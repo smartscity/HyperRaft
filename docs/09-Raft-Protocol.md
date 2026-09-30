@@ -74,22 +74,22 @@ appliedIndex = StateMachine execution progress
 
 A Follower may hold Log entries beyond `commitIndex`; those entries are not applied.
 
-## Read
+## Read — ReadIndex Batching (v1)
 
-Goal: establish a safe Raft read position for a Query without appending a business LogEntry.
-
-Mechanisms include ReadIndex and Lease optimization.
+Leader-only linearizable `Query` does not append a business LogEntry per read. After satisfying the **current-term committed-entry** prerequisite, the Leader batches only compatible requests received before a **fresh contextual quorum confirmation** for that batch. A simple heartbeat ACK obtained before request arrival is not evidence for a new read.
 
 ```text
-Query
-→ establish safe read position
-→ wait until appliedIndex reaches that position
-→ StateAgent
-→ StateMachine.query(State, Query)
-→ Response
+Query → validate Leader/term/deadline → bounded per-Group ReadBatcher
+→ establish fresh current-term ReadIndex quorum barrier (joint: both quorums)
+→ capture readIndex → async await StateAgent.appliedIndex >= readIndex
+→ execute read-only StateMachine.query in StateAgent order → response
 ```
 
-ManagedState is not on the normal Query path.
+On leadership/epoch changes, member transition, timeout, or lost quorum, invalidate/reroute the affected batch. StateAgent/ReplicaAgent must **never block** while waiting. In v1, explicit stale follower read is a separate policy; verifiable bounded-staleness requires known progress/freshness evidence. Lease reads and Follower linearizable reads remain later, separately proven optimizations. `../flows/03-Read-Flow.md` owns orchestration; `../08-thread-model/13-ReadIndex-Batching.md` owns scheduling and proposed tuning.
+
+## Membership transition contract
+
+`GroupMembership` (`../07-Data-Structures/consensus/14-Membership.md`) is an **effective configuration view**, not the whole pending protocol state. Implement and test the actual configuration-entry activation point, persistence/recovery and in-flight transition rules used by HyperRaft. During active Joint Consensus, both previous and next voter quorums apply for election, commit and ReadIndex; `GroupMembershipConfig` remains a single voter/learner set. Control Plane `expectedVersion` must be reconciled against authoritative state and cannot force membership via discovery alone.
 
 ## Snapshot
 
