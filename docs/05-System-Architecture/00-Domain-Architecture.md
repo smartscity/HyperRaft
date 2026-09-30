@@ -232,3 +232,6 @@ classDiagram
 - StateMachine emits deterministic business events through `EventEmitter`; runtime assigns `EventPosition` and an encoded, versioned `EventEnvelope`, which is the recoverable delivery unit.
 - Real-time `MatchPushSink` runs outside apply and submits a new, idempotent command to an **independent** Matching Group. Async Kafka delivery uses its own cursor/retry domain; no cross-Group transaction is implied.
 - Snapshot/Object Storage uses an S3-compatible adapter; local WAL/Snapshot use filesystem. Prometheus scrapes HTTP. Detailed protocol field schemas live in Raft protocol and codec docs.
+
+
+**Data-structure ownership:** consult `../07-Data-Structures/00-README.md` for physically grouped authoritative definitions; no parallel field schemas belong in domain diagrams. ReadIndex Batching is required in v1 (`../flows/03-Read-Flow.md`).

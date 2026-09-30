@@ -1,44 +1,14 @@
-# HyperRaft Data Structures
+# Data Structures — Domain Ownership
 
-This directory is the field-level Source of Truth. Each core structure has one numbered file for direct review and implementation.
+Each linked file is the **only field-level source of truth**. Directories follow bounded contexts; operational algorithms belong to protocol/design documents, not these value definitions.
 
-| Order | Structure | Source of Truth |
-|---:|---|---|
-| 01 | `ClusterId` | `01-ClusterId.md` |
-| 02 | `NodeId` | `02-NodeId.md` |
-| 03 | `GroupId` | `03-GroupId.md` |
-| 04 | `SinkId` | `04-SinkId.md` |
-| 05 | `Endpoint` | `05-Endpoint.md` |
-| 06 | `Cluster` | `06-Cluster.md` |
-| 07 | `Node` | `07-Node.md` |
-| 08 | `Group` | `08-Group.md` |
-| 09 | `Replica` | `09-Replica.md` |
-| 10 | `Log` | `10-Log.md` |
-| 11 | `LogEntry` | `11-LogEntry.md` |
-| 12 | `Command` | `12-Command.md` |
-| 13 | `Query` | `13-Query.md` |
-| 14 | `Membership` | `14-Membership.md` |
-| 15 | `GroupMembershipConfig` | `15-GroupMembershipConfig.md` |
-| 16 | `PeerReplicationProgress` | `16-PeerReplicationProgress.md` |
-| 17 | `AppendEntriesRequest` | `17-AppendEntriesRequest.md` |
-| 18 | `AppendEntriesResponse` | `18-AppendEntriesResponse.md` |
-| 19 | `ManagedState` | `19-ManagedState.md` |
-| 20 | `Snapshot` | `20-Snapshot.md` |
-| 21 | `ApplicationEvent` | `21-ApplicationEvent.md` |
-| 22 | `EventPosition` | `22-EventPosition.md` |
-| 23 | `SinkConfiguration` | `23-SinkConfiguration.md` |
-| 24 | `SinkCursor` | `24-SinkCursor.md` |
-| 25 | `SinkDeliveryRecord` | `25-SinkDeliveryRecord.md` |
-| 26 | `DurabilityWorkRecord` | `26-DurabilityWorkRecord.md` |
-| 27 | `DurabilityCompletionRecord` | `27-DurabilityCompletionRecord.md` |
-| 28 | `StateWorkRecord` | `28-StateWorkRecord.md` |
-| 29 | `StateProgressRecord` | `29-StateProgressRecord.md` |
-| 30 | `SnapshotWorkRecord` | `30-SnapshotWorkRecord.md` |
-| 31 | `Enums` | `31-Enums.md` |
-| 32 | `Physical-Record-Rules` | `32-Physical-Record-Rules.md` |
-| 33 | `EventEnvelope` | `33-EventEnvelope.md` |
-| 34 | `EventEmitter` | `34-EventEmitter.md` |
+| Domain | Types | Owner module | Main usage |
+|---|---|---|---|
+| [identity](identity/00-README.md) | IDs, Endpoint, Cluster/Node/Group/Replica | `hyperraft-api` IDs; `hyperraft-core` topology | startup, discovery, routing |
+| [consensus](consensus/00-README.md) | Log, membership, replication messages/progress | `hyperraft-core` (Codec owns wire layout) | election, replication, transfer |
+| [application](application/00-README.md) | Command, Query, ManagedState, ApplicationEvent, EventEmitter | `hyperraft-api` SPI; runtime executes | write/apply/read |
+| [snapshot](snapshot/00-README.md) | Snapshot, SnapshotWorkRecord | `hyperraft-storage` logical artifact; `hyperraft-runtime` work record | capture/recovery |
+| [event-delivery](event-delivery/00-README.md) | EventPosition, EventEnvelope, Sink configuration/cursor/delivery | `hyperraft-api` event contracts; `hyperraft-sink` execution | publish/replay |
+| [runtime](runtime/00-README.md) | Agent handoff records, enum/rules | `hyperraft-runtime` | bounded cross-agent queues |
 
-Legacy aggregate files `01-Identity-Topology.md` through `04-Event-Sink.md` are navigation/reference summaries only; individual numbered files are authoritative.
-
-`../06-Class-Design/` owns class existence/responsibility. This directory owns fields and record contracts.
+See also [`../flows/00-README.md`](../flows/00-README.md) and [`../06-Class-Design/00-README.md`](../06-Class-Design/00-README.md). Legacy flat files moved into their domains; **delete** the old paths according to `PATCH-README.md`. Do not retain navigation-only aggregate schemas.

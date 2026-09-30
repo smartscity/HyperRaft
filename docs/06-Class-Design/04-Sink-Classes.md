@@ -6,7 +6,7 @@ Business code defines an immutable `ApplicationEvent` and emits it through final
 classDiagram
  class ApplicationEvent { <<interface>> }
  class EventEmitter { <<interface>> +emit(ApplicationEvent) void }
- class EventPosition { +GroupId groupId +long index +int ordinal }
+ class EventPosition { +GroupId groupId +long logIndex +int eventSequence }
  class EventEnvelope~T~ { +EventPosition position +String eventType +int schemaVersion +T payload }
  class EventSink~T~ { <<interface>> +deliver(EventEnvelope~T~) CompletionStage~DeliveryResult~ }
  class RealTimeSinkAgent { +poll() +retry() +checkpoint() }
@@ -35,7 +35,8 @@ public interface EventSink<T extends ApplicationEvent> {
 ```text
 hyperraft-api: ApplicationEvent, EventEmitter, EventPosition and public typed EventEnvelope contracts
 hyperraft-sink:
-  spi/             EventSink, DeliveryResult, SinkConfiguration, SinkCursor contract
+  spi/             EventSink, DeliveryResult, SinkConfiguration
+  runtime/         SinkCursor, SinkDeliveryRecord, replay/cursor store
   realtime/        RealTimeSinkAgent, bounded queue, cursor/retry/replay orchestration
   async/           AsyncSinkAgent, batching, cursor/retry/replay orchestration
   adapter/kafka/   optional Kafka adapter (must not leak Kafka dependencies to core)
@@ -43,3 +44,6 @@ application repo: MatchPushSink and Matching command mapping
 ```
 
 Sync `LocalEventSink` is **excluded** from the first-version core due to replayable side effects. Each sink's cursor and retry policy are independent; agent queue handles are temporary, never authoritative durable event storage. Group `EventProfile` is persisted and must not drift by Node.
+
+
+`SinkCursor` is internal to delivery runtime (expose read-only admin diagnostics if required). See `../07-Data-Structures/event-delivery/00-README.md` for source-of-truth schemas.
