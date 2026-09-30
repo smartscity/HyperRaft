@@ -8,7 +8,7 @@
 - `commitIndex` never decreases;
 - `appliedIndex <= commitIndex`;
 - apply is contiguous and strictly ordered;
-- membership changes only through committed Configuration;
+- membership changes only through the Raft configuration-entry protocol; a stable configuration becomes authoritative at its prescribed commit point;
 - Joint Consensus satisfies both required quorums.
 
 ## Replication / Commit / Apply Separation
@@ -19,7 +19,7 @@ A Follower may durably store entries beyond `commitIndex` but must not apply the
 
 Leader advances commit from replication progress only under the Raft current-term commit rule and configured durability contract.
 
-Follower learns commit progress from `leaderCommit` and applies only after local `commitIndex` advances.
+Follower learns commit progress from `leaderCommit` and applies only after local `commitIndex` advances. Under the initial RPO=0 policy, local durability bounds that advancement even if a higher `leaderCommit` arrives first.
 
 ## Durability
 
