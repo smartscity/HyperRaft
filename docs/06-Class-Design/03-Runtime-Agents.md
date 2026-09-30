@@ -2,7 +2,7 @@
 
 ## Runtime Classes
 
-Runtime execution ownership is defined in `../thread-model/`.
+Runtime execution ownership is defined in `../08-thread-model/`.
 
 ### ReplicaAgent
 Protocol executor for multiple local Replicas.
