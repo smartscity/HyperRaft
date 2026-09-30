@@ -1,9 +1,57 @@
 # HyperRaft Correctness
 
-Raft invariants: term never decreases; one vote per voter per term; committed LogEntry is never replaced; commitIndex never decreases; appliedIndex <= commitIndex; apply is contiguous; membership changes through committed configuration; Joint Consensus satisfies quorum.
+## Raft Safety
 
-Snapshot: exact applied position; stale Snapshot cannot replace newer state; only verified durable Snapshot is recovery evidence.
+- term never decreases;
+- one vote per voter per term;
+- committed LogEntry is never replaced;
+- `commitIndex` never decreases;
+- `appliedIndex <= commitIndex`;
+- apply is contiguous and strictly ordered;
+- membership changes only through committed Configuration;
+- Joint Consensus satisfies both required quorums.
 
-Durability: durable before dependent visible effect; stale completion cannot finish newer transaction; pinned ownership is retained until transfer completes.
+## Replication / Commit / Apply Separation
 
-Recovery: Recovery Metadata + Verified Snapshot + Committed Log Suffix → Recovered State.
+`matchIndex`, `commitIndex`, and `appliedIndex` are different facts.
+
+A Follower may durably store entries beyond `commitIndex` but must not apply them.
+
+Leader advances commit from replication progress only under the Raft current-term commit rule and configured durability contract.
+
+Follower learns commit progress from `leaderCommit` and applies only after local `commitIndex` advances.
+
+## Durability
+
+- Leader self replication progress is counted only after required local durability completes.
+- Follower ACK semantics must match the configured durability contract; RPO=0 mode requires durable/fsync acknowledgement.
+- stale completion cannot finish a newer generation/transaction.
+- pinned ownership remains valid until transfer completes.
+
+## Snapshot
+
+- Snapshot corresponds to one exact applied position;
+- Snapshot index/term/configuration/application state are one consistent capture;
+- stale Snapshot cannot replace newer State;
+- only verified durable Snapshot is recovery evidence.
+
+## Recovery
+
+```text
+Verified Snapshot
++ committed local Log suffix
+→ recovered local State
+→ online Leader catch-up
+```
+
+Uncommitted local tail is never applied merely because bytes exist on disk.
+
+## Sink Safety
+
+- Sink consumes only committed execution output.
+- Sink never participates in source Raft quorum.
+- Sink never mutates source Group authoritative State.
+- Real-time delivery and Async delivery use stable `EventPosition`.
+- delivery retry is based on Sink Cursor / replayable source, not Leader-only in-memory flags.
+- downstream failure must not block StateAgent indefinitely.
+- a downstream system that needs to change source State submits a new Command through the normal Raft path.
