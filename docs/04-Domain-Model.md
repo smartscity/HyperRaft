@@ -40,6 +40,85 @@ One Node may host many Replicas.
 
 One Group spans multiple Nodes through multiple Replicas.
 
+### Node
+
+A Node represents one HyperRaft server / process.
+
+Core data includes:
+
+```text
+Node
+├── nodeId
+└── endpoint
+    ├── host
+    └── port
+```
+
+`nodeId` is the stable Node identity.
+
+`endpoint` is the current network location used by HyperRaft nodes to communicate.
+
+Identity and location are separate concepts: changing a Node's host or port does not change its NodeId or Group membership.
+
+### Endpoint
+
+`Endpoint` is a network-address value object:
+
+```text
+Endpoint
+├── host
+└── port
+```
+
+The current model defines one HyperRaft communication endpoint per Node.
+
+Additional client or administration endpoints may be introduced later when those interfaces are designed.
+
+### Node Discovery
+
+Node location is resolved through a discovery boundary:
+
+```text
+NodeId
+  ↓
+NodeDiscovery
+  ↓
+Endpoint
+```
+
+The default implementation uses static bootstrap configuration.
+
+`NodeDiscovery` is an SPI so deployments may later provide registry-backed or Control-Plane-backed discovery.
+
+Discovery answers:
+
+> Where is this Node?
+
+It does not decide Group membership.
+
+### Discovery / Membership Boundary
+
+```text
+Group.Configuration
+        │
+        └── NodeId[]
+               │
+               ▼
+         NodeDiscovery
+               │
+               ▼
+           Endpoint
+               │
+               ▼
+           Transport
+```
+
+`Configuration` defines which Nodes belong to a Group.
+
+`NodeDiscovery` resolves where those Nodes can currently be reached.
+
+A discovery change does not automatically add or remove a Node from a Group. Group membership changes are committed through the Raft membership protocol.
+
 ### Replica
 
 A Replica represents one Group's local Raft state on one Node.
