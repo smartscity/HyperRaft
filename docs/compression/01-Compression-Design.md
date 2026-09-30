@@ -44,6 +44,6 @@ Compressed physical records must carry enough codec/version information for dete
 
 ## Thread Ownership
 
-See `../thread-model/10-Compression-Threading.md`.
+See `../08-thread-model/10-Compression-Threading.md`.
 
 No generic CompressionAgent exists in the initial runtime.
