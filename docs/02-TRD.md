@@ -1,7 +1,7 @@
 # HyperRaft TRD
 
 ## Goals
-Learn Raft/JRaft semantics: Election, Heartbeat, Replication, Commit, Membership, Snapshot, Recovery, Linearizable Read.
+Learn Raft/JRaft semantics: Election, Heartbeat, Log Replication, Commit, Membership, Snapshot, Recovery, Linearizable Read.
 
 Learn Aeron discipline: Single Writer, Agent, Bounded Queue, Preallocation, Flyweight, Low Allocation, Batch, Sequential IO, Explicit Backpressure.
 
