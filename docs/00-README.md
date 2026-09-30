@@ -19,3 +19,21 @@
 其他文档不得复制上述定义，只引用对应文档。
 
 设计优先级：PRD → TRD → 专项设计 → AGENT.md → Code。
+
+## Design Flow
+
+```text
+PRD
+→ Raft Protocol Capability
+→ Domain Model
+→ Ownership
+→ Class Design
+→ Thread Model
+→ Code
+```
+
+Protocol capability/function definitions are owned by `10-Raft-Protocol.md`.
+
+Do not convert a protocol feature name directly into a Java class name.
+
+- Raft 功能/协议机制 → `10-Raft-Protocol.md`

@@ -31,7 +31,7 @@ StateMachine：
 
 ```java
 interface StateMachine {
-    void apply(CommittedCommand command);
+    void apply(Command command);
     Response query(Query query);
     Snapshot capture();
     void restore(Snapshot snapshot);
@@ -65,7 +65,7 @@ Request 可携带可选 `IdempotencyKey`。
 ### StateMachine Semantics
 
 ```text
-apply()    CommittedCommand → State
+apply()    Command          → State
 query()    Query            → Response
 capture()  State            → Snapshot
 restore()  Snapshot         → State
