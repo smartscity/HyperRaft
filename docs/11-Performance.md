@@ -12,7 +12,7 @@ Domain owns semantic objects/flyweights; Runtime owns Agents/lifecycle; Infrastr
 
 Hot-path compression must be bounded and allocation-controlled. LZ4 is the initial wire-capable algorithm. GZIP is forbidden on ReplicaAgent/StateAgent Hot Paths.
 
-Bulk Snapshot/archive compression runs on background owners defined by `thread-model/09-Compression-Threading.md`.
+Bulk Snapshot/archive compression runs on background owners defined by `thread-model/10-Compression-Threading.md`.
 
 
 ## Precomputation
@@ -53,3 +53,18 @@ Preferred order:
 5. Disruptor-style dependency graph only after a concrete multi-consumer requirement and benchmark evidence.
 
 No blocking lock is allowed on the per-entry Hot Path unless separately reviewed and measured.
+
+## Sink Latency Isolation
+
+Real-time Sink is latency-priority but not inline downstream IO on StateAgent.
+
+```text
+StateAgent
+→ preallocated Real-time Sink ring buffer
+→ RealTimeSinkAgent
+→ adapter / MatchClient
+```
+
+StateAgent must not wait for remote Match/Kafka acknowledgement.
+
+Real-time and Async Sink use separate bounded queues so throughput-oriented downstream work cannot create head-of-line blocking for low-latency delivery.

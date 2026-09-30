@@ -299,3 +299,25 @@ Observability implementation is lower priority than Core correctness and
 complete runtime functionality, but metric registration points must be
 designed before production code freezes so Hot Path instrumentation does
 not require architectural rewrites later.
+
+## Replication / Commit / Apply Progress
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `hyperraft_replica_match_index` | Gauge | Leader-known durable replication progress per peer |
+| `hyperraft_commit_index` | Gauge | Local committed index |
+| `hyperraft_applied_index` | Gauge | Local applied index |
+| `hyperraft_commit_apply_lag` | Gauge | `commitIndex - appliedIndex` |
+| `hyperraft_replication_commit_lag` | Gauge | Leader last index / peer matchIndex lag |
+
+## Sink Metrics
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `hyperraft_realtime_sink_delivery_total` | Counter | Real-time Sink delivery result count |
+| `hyperraft_realtime_sink_latency_seconds` | Histogram | Event handoff to downstream acknowledgement latency |
+| `hyperraft_realtime_sink_cursor` | Gauge | Last acknowledged source index (ordinal exported separately if needed) |
+| `hyperraft_async_sink_delivery_total` | Counter | Async Sink delivery result count |
+| `hyperraft_async_sink_latency_seconds` | Histogram | Async downstream delivery latency |
+| `hyperraft_sink_queue_depth` | Gauge | Bounded Sink queue depth |
+| `hyperraft_sink_replay_total` | Counter | Replayed delivery count after retry/recovery |

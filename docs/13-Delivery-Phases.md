@@ -327,3 +327,14 @@ After the base SDK is stable, separately evaluate:
 
 The future DSL must reuse the existing ManagedState / Snapshot /
 Recovery architecture rather than creating a second runtime.
+
+## Sink Validation Addendum
+
+Integration validation must include:
+
+- committed Event → RealTimeSinkAgent → independent destination Cluster Command;
+- source Leader crash after downstream ACK but before local volatile bookkeeping;
+- Sink Cursor recovery/replay without duplicate authoritative source mutation;
+- downstream unavailable while source Raft continues commit/apply within configured bounded buffering/replay policy;
+- proof that destination Matching Cluster is not counted in source quorum;
+- Follower receives Log before commit, learns `leaderCommit`, then applies in order.
