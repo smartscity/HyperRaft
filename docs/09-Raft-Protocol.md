@@ -1,102 +1,101 @@
 # HyperRaft Raft Protocol Capabilities
 
-This document defines Raft capabilities and mechanisms.
-
-It does not decide Java class structure.
+This document defines Raft capabilities and mechanisms. It does not decide Java class structure.
 
 ## Election
 
 Goal: elect one valid Leader for a Group.
 
-Mechanisms include:
-
--   election timeout
--   PreVote
--   Vote
--   term transition
--   Replica role transition
+Mechanisms include election timeout, PreVote, Vote, term transition, and Replica role transition.
 
 ## Heartbeat
 
-Goal:
+Heartbeat maintains Leader authority and propagates term, leadership, commit progress, failure-detection information, and read-safety information.
 
--   maintain Leader authority;
--   propagate current term and leadership information;
--   propagate commit progress;
--   support failure detection and read-safety mechanisms.
-
-Heartbeat is protocol behavior between Replicas.
+An empty AppendEntries may carry `leaderCommit` even when there is no new LogEntry.
 
 ## Log Replication
 
-Goal: synchronize new LogEntry data from the Leader Replica to other
-Replicas.
+Leader may pipeline Log replication while local durability is in progress.
 
-``` text
-Replica      = protocol participant
-Log / LogEntry = replicated data
-replicate    = behavior
+Follower processing:
+
+```text
+receive AppendEntries
+→ validate prevLogIndex / prevLogTerm
+→ append entries
+→ satisfy configured local durability requirement
+→ ACK matchIndex
 ```
 
-Mechanisms include:
+Receiving or durably storing a LogEntry does not make it committed and does not permit StateMachine apply.
 
--   append
--   acknowledge
--   conflict detection
--   backtracking
--   follower catch-up
--   pipeline
--   batch
+## Replication Progress
 
-Log Replication is a protocol capability.
+Leader tracks per-peer `nextIndex` and `matchIndex`.
+
+`matchIndex` is replication progress. It is not `commitIndex` or `appliedIndex`.
 
 ## Commit
 
-Goal: advance the committed Log position when Raft quorum rules are
-satisfied.
+Leader advances `commitIndex` only when Raft commit rules and configured durability semantics are satisfied.
 
-Commit is a protocol state transition over the Log.
+For candidate commit index `N`:
+
+```text
+quorum matchIndex >= N
+AND log[N].term == currentTerm
+AND local durability requirements are satisfied
+```
+
+Leader self-progress is counted only after its local durability condition is satisfied.
+
+## Commit Propagation to Followers
+
+Leader communicates commit progress using `leaderCommit` in AppendEntries/heartbeat.
+
+Follower processing:
+
+```text
+receive leaderCommit
+→ commitIndex = min(leaderCommit, local lastLogIndex)
+→ publish newly committed range to StateAgent
+→ StateMachine.apply in strict Log order
+→ advance appliedIndex
+```
+
+Three progress concepts must remain distinct:
+
+```text
+matchIndex   = replicated/durable peer progress
+commitIndex  = committed Raft progress
+appliedIndex = StateMachine execution progress
+```
+
+A Follower may hold Log entries beyond `commitIndex`; those entries are not applied.
 
 ## Read
 
-Goal: establish a safe Raft read position for a Query without appending
-a business LogEntry.
+Goal: establish a safe Raft read position for a Query without appending a business LogEntry.
 
-Mechanisms include:
+Mechanisms include ReadIndex and Lease optimization.
 
--   ReadIndex
--   Lease optimization
-
-The read path is:
-
-``` text
+```text
 Query
-  ↓
-establish safe read position
-  ↓
-wait until appliedIndex reaches that position
-  ↓
-StateAgent
-  ↓
-StateMachine.query(ManagedState.state(), Query)
-  ↓
-Response
+→ establish safe read position
+→ wait until appliedIndex reaches that position
+→ StateAgent
+→ StateMachine.query(State, Query)
+→ Response
 ```
 
-Read owns consistency safety.
-
-ManagedState owns application State.
-
-StateMachine owns application query behavior.
+ManagedState is not on the normal Query path.
 
 ## Snapshot
 
-Goal: preserve and restore the complete recoverable state of a Group at
-an exact Log position.
+Goal: preserve and restore complete recoverable Group state at an exact applied Log position.
 
-Logical structure:
-
-``` text
+```text
 Snapshot
 ├── index
 ├── term
@@ -104,69 +103,39 @@ Snapshot
 └── applicationState
 ```
 
-ManagedState owns application-state capture and restore.
-
-Runtime, Codec, and Storage own physical Snapshot processing.
-
-Processing stages include:
-
--   capture
--   serialize
--   persist
--   verify
--   install
--   restore
-
-Advanced ManagedState implementations may customize the
-application-state representation while preserving the same logical
-Snapshot and recovery invariants.
+StateAgent selects the exact applied capture position. ManagedState owns capture/restore lifecycle. SnapshotAgent/Codec/Storage own expensive physical processing.
 
 ## Membership
 
 Goal: safely change Group membership.
 
-Mechanisms include:
+Mechanisms include stable configuration, Learner, Joint Consensus, promotion, and removal.
 
--   stable configuration
--   learner
--   joint consensus
--   promotion
--   removal
-
-### Discovery Boundary
-
-Membership stores stable Node identities.
-
-NodeDiscovery resolves those identities to current Endpoints for
-communication.
-
-``` text
-Configuration
-  └── NodeId[]
-         ↓
-   NodeDiscovery
-         ↓
-     Endpoint
-```
-
-Discovery changes network location, not membership.
-
-Adding or removing a Node from a Group requires Raft Membership Change.
+NodeDiscovery resolves NodeId to Endpoint; discovery does not change committed Group Configuration.
 
 ## Recovery
 
-Goal: recover one legal committed state after restart.
-
-``` text
-Recovery Metadata
-+ Snapshot
-+ Committed Log Suffix
-→ Recovered State
+```text
+Verified Snapshot
++ local committed Log suffix
+→ local recovered state
+→ activate Replica
+→ Leader catch-up
+→ ready
 ```
+
+Only committed local suffix is replayed during local recovery.
+
+## Sink Boundary
+
+Sink delivery is not Raft replication.
+
+A source Group first commits and applies its Command. Deterministic `ApplicationEvent` output may then be delivered by Real-time or Async Sink.
+
+A Real-time Sink may convert the committed Event into a new Command for an independent HyperRaft/JRaft Cluster, such as Account → Matching.
+
+The destination Cluster owns its own Leader, Followers, Log, commitIndex, StateMachine, and State.
 
 ## Design Rule
 
 A protocol feature does not automatically become a class.
-
-Class design requires ownership, state, lifecycle, invariant, and
-responsibility analysis.
