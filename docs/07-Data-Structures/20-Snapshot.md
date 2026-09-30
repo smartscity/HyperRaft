@@ -4,5 +4,5 @@
 |---|---|---|---|
 | `index` | `long` | Yes | Last applied Log index represented by Snapshot |
 | `term` | `long` | Yes | Term at Snapshot index |
-| `configuration` | `Configuration` | Yes | Configuration at Snapshot position |
+| `membership` | `GroupMembershipConfig` | Yes | Committed membership and active joint-transition metadata, if any, at Snapshot index |
 | `applicationState` | `S / Handle` | Yes | Recoverable application state |
