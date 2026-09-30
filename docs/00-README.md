@@ -16,3 +16,17 @@
 Design flow: PRD → Protocol Capability → Domain → Ownership → Class → Thread → Code.
 
 One fact has one Source of Truth. Protocol feature names must not be mechanically converted into classes.
+
+## State Model
+
+State-model ownership is split across:
+
+- product/API intent → `01-PRD.md`
+- terminology → `03-Ubiquitous-Language.md`
+- domain ownership → `04-Domain-Model.md`
+- class relationships → `06-Class-Design.md`
+- runtime ownership → `07-Thread-Model.md`
+
+The default application model is based on `StateMachine`, `ManagedState`, and `Snapshot`.
+
+Future Schema / DSL design must build on this model without exposing Raft Log, Snapshot persistence, Recovery, Codec, or Storage mechanics to ordinary applications.

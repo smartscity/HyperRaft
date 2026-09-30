@@ -16,17 +16,40 @@ group.query(request, callback);
 
 Request/Response are API contracts.
 
-## StateMachine
+## Application Model
+
+The default application model is Managed State.
+
+Applications define business state and behavior:
+
 ```java
-interface StateMachine {
-    void apply(Command command);
-    Response query(Query query);
-    Snapshot capture();
-    void restore(Snapshot snapshot);
+interface StateMachine<S> {
+    void apply(S state, Command command);
+    Response query(S state, Query query);
 }
 ```
 
-`apply()` has no Response. API write completion is separate from state mutation.
+HyperRaft owns the state lifecycle required for Snapshot and Recovery.
+
+Ordinary applications do not manage Raft Log, Snapshot persistence, Recovery, Codec, or Storage.
+
+### Advanced State
+
+The architecture reserves an advanced state extension for applications that require explicit control over:
+
+- immutable state;
+- copy-on-write;
+- MVCC;
+- off-heap state;
+- custom indexes;
+- custom snapshot representation.
+
+This extension must preserve the default StateMachine contract.
+
+### Future Schema / DSL
+
+A future declarative Schema / DSL may allow applications to describe State, Command, and Query while HyperRaft generates or manages the corresponding state representation, serialization, Snapshot, and Recovery behavior.
+
 
 ## Idempotency
 Request may carry optional `IdempotencyKey`.
@@ -36,4 +59,4 @@ Same key + different write: reject.
 State survives Snapshot/Recovery.
 
 ## Non-goals
-No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL/Managed State, production Control Plane, production Snapshot/Log GC.
+No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL engine, production Control Plane, production Snapshot/Log GC.

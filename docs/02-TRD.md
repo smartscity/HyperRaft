@@ -25,3 +25,36 @@ Requirements → Protocol Capabilities → Domain → Class/Method → Runtime.
 A protocol feature becomes a class only when ownership, state, lifecycle, invariant and responsibility justify it.
 
 See `10-Raft-Protocol.md`.
+
+## State Architecture
+
+```text
+Application
+StateMachine
+  ├── apply
+  └── query
+        │
+        ▼
+ManagedState
+  ├── owns application State
+  ├── capture
+  ├── restore
+  └── release
+        │
+        ▼
+Snapshot
+        │
+        ▼
+Runtime / Codec / Storage
+```
+
+Responsibilities:
+
+- `StateMachine` owns application behavior.
+- `ManagedState` owns application-state lifecycle.
+- `Snapshot` represents complete recoverable state at an exact Log position.
+- Runtime / Codec / Storage own physical snapshot processing and durability.
+
+The default application API exposes State, Command, Query, and StateMachine behavior while HyperRaft manages the lifecycle mechanics.
+
+Future advanced state implementations may customize COW, MVCC, off-heap, or snapshot representation without changing the default StateMachine contract.

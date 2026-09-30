@@ -12,10 +12,13 @@ This document is the single source of truth for HyperRaft terminology.
 
 ## Application Semantic
 
+- `State`: application business state.
 - `Command`: application state-change semantic.
 - `Query`: application state-read semantic.
-- `StateMachine`: application state implementation.
-- `Snapshot`: immutable application-state snapshot returned by `StateMachine.capture()`.
+- `StateMachine`: application behavior over State.
+- `ManagedState`: HyperRaft-owned lifecycle of application State.
+- `Snapshot`: complete recoverable state of a Group at an exact Log position.
+
 
 ## Raft Domain
 
@@ -23,19 +26,18 @@ This document is the single source of truth for HyperRaft terminology.
 - `Node`: one HyperRaft server / process.
 - `Group`: one independent logical Raft group.
 - `Replica`: one Group's local replica on one Node.
-- `Log`: the logical Raft log owned by a Group.
-- `LogEntry`: one indexed and termed entry in a Log.
+- `Log`: the ordered logical Raft log of a Group.
+- `LogEntry`: one indexed and termed record in a Log.
 - `Membership`: membership relationship of a Group.
 - `Configuration`: one generation of Group membership configuration.
 
-`Replica.role` is a value of:
+`Replica.role`:
 
 - `LEADER`
 - `FOLLOWER`
 - `CANDIDATE`
 - `LEARNER`
 
-`Role` is a property of `Replica`, not a standalone domain.
 
 ## Protocol Capabilities
 
