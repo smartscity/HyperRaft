@@ -6,6 +6,8 @@ Java low-latency Multi-Group Raft SDK: mature Raft/JRaft semantics + Aeron perfo
 ## Capabilities
 Election, Heartbeat, Log Replication, Majority Commit, Linearizable Read, Membership, Snapshot, Recovery, Idempotency, Multi-Group.
 
+Compression is an infrastructure capability: `NONE` and `LZ4` are supported initially; additional algorithms such as GZIP are reserved for cold paths.
+
 ## API
 ```java
 HyperRaft raft = HyperRaft.open(config);
