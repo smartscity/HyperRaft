@@ -83,7 +83,7 @@ Business Gateway and `hyperraft-control` embed the same SDK but use different AP
 
 ## 3. Data Plane
 
-The Data Plane describes logical execution. Thread ownership belongs to `../thread-model/`.
+The Data Plane describes logical execution. Thread ownership belongs to `../08-thread-model/`.
 
 ```mermaid
 flowchart LR

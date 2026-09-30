@@ -2,7 +2,7 @@
 
 This directory is the Source of Truth for top-level deployment architecture, Data Plane / Control Plane boundaries, module relationships, and communication protocols.
 
-Each file owns one architecture concern. Detailed Control Plane internals remain in `../control-plane/01-Control-Plane-Design.md`; end-to-end sequencing remains in `../flows/`.
+Each file owns one architecture concern. Detailed Control Plane internals remain in `../control-plane/00-README.md`; end-to-end sequencing remains in `../flows/`.
 
 | Order | Concern | Source of Truth |
 |---:|---|---|
@@ -15,7 +15,7 @@ Each file owns one architecture concern. Detailed Control Plane internals remain
 ## Rules
 
 - Architecture files define system/module boundaries, not thread ownership.
-- Thread ownership belongs to `../thread-model/`.
+- Thread ownership belongs to `../08-thread-model/`.
 - UML collaboration views belong to `../uml/`.
 - End-to-end sequencing belongs to `../flows/`.
 - Do not duplicate Control Plane internal layering here.

@@ -80,7 +80,7 @@ Registry-specific NodeDiscovery implementations remain adapters outside Core.
 
 Prometheus/Grafana integration remains outside Core.
 
-Hot Path metric recording uses the internal observability contract defined by `../12-Observability.md`.
+Hot Path metric recording uses the internal observability contract defined by `../12-Observability/00-README.md`.
 
 ## 9. Architecture Rules
 
@@ -104,6 +104,6 @@ Control API provides management capabilities and requires explicit authorization
 
 Control Plane is a management product with Dashboard, Admin API, operational workflows, release management, and cluster management.
 
-System Architecture does not define Agent/thread execution details; those belong to `../thread-model/00-README.md`.
+System Architecture does not define Agent/thread execution details; those belong to `../08-thread-model/00-README.md`.
 
 System Architecture does not define detailed Control Plane use-case sequencing; that belongs to `../control-plane/` and `../flows/`.
