@@ -58,3 +58,40 @@ Responsibilities:
 The default application API exposes State, Command, Query, and StateMachine behavior while HyperRaft manages the lifecycle mechanics.
 
 Future advanced state implementations may customize COW, MVCC, off-heap, or snapshot representation without changing the default StateMachine contract.
+
+## Discovery Architecture
+
+```text
+Bootstrap Configuration
+        ↓
+NodeDiscovery
+        ↓
+NodeId → Endpoint
+        ↓
+Transport
+```
+
+Group membership is a separate concern:
+
+```text
+Group
+  ↓
+Configuration
+  ↓
+NodeId[]
+  ↓
+Membership Change
+```
+
+The boundaries are strict:
+
+```text
+Discovery  = where a Node is
+Membership = which Nodes belong to a Group
+```
+
+A registry event must not directly change Raft membership.
+
+The default discovery implementation is static configuration.
+
+The SPI allows future adapters for external registries or a HyperRaft Control Plane without introducing those systems into Raft Core.

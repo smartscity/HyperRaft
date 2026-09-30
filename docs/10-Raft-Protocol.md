@@ -108,6 +108,26 @@ Mechanisms include:
 - promotion
 - removal
 
+
+### Discovery Boundary
+
+Membership stores stable Node identities.
+
+NodeDiscovery resolves those identities to current Endpoints for communication.
+
+```text
+Configuration
+  └── NodeId[]
+         ↓
+   NodeDiscovery
+         ↓
+     Endpoint
+```
+
+Discovery changes network location, not membership.
+
+Adding or removing a Node from a Group requires Raft Membership Change.
+
 ## Recovery
 
 Goal: recover one legal committed state after restart.

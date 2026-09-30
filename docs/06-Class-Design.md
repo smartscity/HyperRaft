@@ -128,3 +128,40 @@ Capability
 → Responsibility
 → Class / Method
 ```
+
+## Node Discovery
+
+```mermaid
+classDiagram
+class Node {
+  +NodeId nodeId
+  +Endpoint endpoint
+}
+class Endpoint {
+  +String host
+  +int port
+}
+class NodeDiscovery {
+  <<interface>>
+  +resolve(NodeId) Endpoint
+}
+class StaticNodeDiscovery
+
+Node --> Endpoint
+NodeDiscovery --> Endpoint
+StaticNodeDiscovery ..|> NodeDiscovery
+```
+
+Initial SPI:
+
+```java
+interface NodeDiscovery {
+    Endpoint resolve(NodeId nodeId);
+}
+```
+
+The initial contract is intentionally small.
+
+Dynamic watch/subscription APIs are added only when a concrete Control Plane or registry integration requires them.
+
+`NodeDiscovery` never changes `Group.Configuration`.

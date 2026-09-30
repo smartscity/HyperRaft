@@ -59,4 +59,20 @@ Same key + different write: reject.
 State survives Snapshot/Recovery.
 
 ## Non-goals
-No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL engine, production Control Plane, production Snapshot/Log GC.
+No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL/Managed State, production Control Plane, production Snapshot/Log GC.
+
+## Node Discovery
+
+HyperRaft supports a minimal discovery boundary for resolving a stable Node identity to its current network address.
+
+Default behavior uses static bootstrap configuration.
+
+A discovery SPI is reserved for dynamic environments and external service registries.
+
+Discovery answers:
+
+> Where is this Node?
+
+Discovery does not change Group membership.
+
+Runtime Group membership changes continue to use Raft Membership Change.

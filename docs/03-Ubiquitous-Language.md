@@ -23,7 +23,9 @@ This document is the single source of truth for HyperRaft terminology.
 ## Raft Domain
 
 - `Cluster`: HyperRaft cluster boundary.
-- `Node`: one HyperRaft server / process.
+- `Node`: one HyperRaft server / process identified by a stable NodeId.
+- `Endpoint`: the current network address used to reach a Node, expressed as host and port.
+- `NodeDiscovery`: SPI that resolves NodeId to Endpoint.
 - `Group`: one independent logical Raft group.
 - `Replica`: one Group's local replica on one Node.
 - `Log`: the ordered logical Raft log of a Group.
@@ -31,7 +33,7 @@ This document is the single source of truth for HyperRaft terminology.
 - `Membership`: membership relationship of a Group.
 - `Configuration`: one generation of Group membership configuration.
 
-`Replica.role`:
+`Replica.role` is a value of:
 
 - `LEADER`
 - `FOLLOWER`
