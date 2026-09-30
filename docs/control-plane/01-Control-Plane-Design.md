@@ -419,7 +419,7 @@ HyperRaft Metrics
 → Dashboard
 ```
 
-Metric definitions remain owned by `12-Observability.md`.
+Metric definitions remain owned by `../12-Observability.md`.
 
 Control Plane does not redefine metric semantics.
 
