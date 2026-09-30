@@ -1,0 +1,130 @@
+# HyperRaft Class Design
+
+This document contains only class relationships that are already justified by the domain model.
+
+Protocol capabilities are defined in `10-Raft-Protocol.md`.
+
+## Topology Classes
+
+```mermaid
+classDiagram
+class Cluster {
+  +ClusterId id
+}
+class Node {
+  +NodeId id
+}
+class Group {
+  +GroupId id
+}
+class Replica {
+  +GroupId groupId
+  +NodeId nodeId
+  +Role role
+}
+class Role {
+  <<enum>>
+  LEADER
+  FOLLOWER
+  CANDIDATE
+  LEARNER
+}
+
+Cluster "1" o-- "*" Node
+Cluster "1" o-- "*" Group
+Node "1" o-- "*" Replica : hosts
+Group "1" o-- "*" Replica : consists of
+Replica --> Role
+```
+
+`Role` is a value type owned by Replica, not an independent subsystem.
+
+## StateMachine / ManagedState
+
+```mermaid
+classDiagram
+class StateMachine~S~ {
+  <<interface>>
+  +apply(S, Command)
+  +query(S, Query) Response
+}
+class ManagedState~S~ {
+  +state() S
+  +capture() Snapshot
+  +restore(Snapshot)
+  +release()
+}
+class Snapshot {
+  +index
+  +term
+  +configuration
+  +applicationState
+}
+
+StateMachine --> ManagedState : operates on State
+ManagedState --> Snapshot : capture / restore
+```
+
+`StateMachine` owns application behavior.
+
+`ManagedState` owns application-state lifecycle.
+
+`Snapshot` is the recoverable state produced and consumed by ManagedState.
+
+
+## Log
+
+```mermaid
+classDiagram
+class Log {
+  +append(LogEntry)
+  +entry(index) LogEntry
+  +match(index, term)
+  +truncate(index)
+}
+class LogEntry {
+  +index
+  +term
+  +kind
+  +payload
+}
+
+Log "1" o-- "*" LogEntry
+```
+
+`Log` is the aggregate.
+
+`LogEntry` is one record in that aggregate.
+
+## Snapshot
+
+Snapshot is a single recoverable model:
+
+```text
+Snapshot
+├── index
+├── term
+├── configuration
+└── applicationState
+```
+
+The application-state representation is selected by ManagedState.
+
+Physical serialization and persistence remain Runtime / Codec / Storage responsibilities.
+
+
+## Protocol Capabilities and Classes
+
+Election, PreVote, Vote, Heartbeat, Log Replication, Commit, Read, ReadIndex, and Lease are protocol capabilities or mechanisms.
+
+Class design for these capabilities follows:
+
+```text
+Capability
+→ Ownership
+→ State
+→ Lifecycle
+→ Invariant
+→ Responsibility
+→ Class / Method
+```
