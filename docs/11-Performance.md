@@ -12,7 +12,7 @@ Domain owns semantic objects/flyweights; Runtime owns Agents/lifecycle; Infrastr
 
 Hot-path compression must be bounded and allocation-controlled. LZ4 is the initial wire-capable algorithm. GZIP is forbidden on ReplicaAgent/StateAgent Hot Paths.
 
-Bulk Snapshot/archive compression runs on background owners defined by `thread-model/10-Compression-Threading.md`.
+Bulk Snapshot/archive compression runs on background owners defined by `08-thread-model/10-Compression-Threading.md`.
 
 
 ## Precomputation
@@ -36,7 +36,7 @@ StateAgent and StorageAgent may batch bounded work to amortize overhead.
 
 Batching changes execution mechanics, not semantic ordering.
 
-StateAgent batch rules are defined by `thread-model/02-StateAgent.md`.
+StateAgent batch rules are defined by `08-thread-model/02-StateAgent.md`.
 
 Storage batching must preserve the configured durability contract.
 

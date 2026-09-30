@@ -9,14 +9,14 @@
 | 05 | System/deployment/module architecture | `05-System-Architecture/00-README.md` |
 | 06 | Class responsibilities and relationships | `06-Class-Design/00-README.md` |
 | 07 | Class fields, records and value objects | `07-Data-Structures/00-README.md` |
-| 08 | Runtime thread/Agent ownership, queues, lifecycle and backpressure | `thread-model/00-README.md` |
+| 08 | Runtime thread/Agent ownership, queues, lifecycle and backpressure | `08-thread-model/00-README.md` |
 | 09 | Raft protocol capabilities and behavior | `09-Raft-Protocol.md` |
 | 10 | Safety, durability and recovery invariants | `10-Correctness.md` |
 | 11 | Hot Path and performance rules | `11-Performance.md` |
-| 12 | Metrics, Prometheus export and diagnostics | `12-Observability.md` |
+| 12 | Metrics, Prometheus export and diagnostics | `12-Observability/00-README.md` |
 | 13 | Delivery phases and validation gates | `13-Delivery-Phases.md` |
 | CMP | Compression capability and algorithm policy | `compression/01-Compression-Design.md` |
-| CP | Control Plane architecture | `control-plane/01-Control-Plane-Design.md` |
+| CP | Control Plane architecture | `control-plane/00-README.md` |
 | Flow | End-to-end flows | `flows/00-README.md` |
 
 ## Review Order
@@ -40,7 +40,7 @@ PRD → TRD → Language → Domain → System Architecture
 - System architecture: `05-System-Architecture/00-README.md`
 - Class design: `06-Class-Design/00-README.md`
 - Data structures: `07-Data-Structures/00-README.md`
-- Thread model: `thread-model/00-README.md`
+- Thread model: `08-thread-model/00-README.md`
 - UML: `uml/00-README.md`
 - End-to-end flows: `flows/00-README.md`
 - Compression: `compression/01-Compression-Design.md`

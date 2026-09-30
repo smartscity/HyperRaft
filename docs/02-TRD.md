@@ -15,7 +15,7 @@ Core has no Agent/thread, Queue, IO, Storage/Transport implementation, file, bus
 Core != Codec. Core does not depend on Codec.
 
 ## Runtime
-Runtime execution ownership is defined by `thread-model/00-README.md`.
+Runtime execution ownership is defined by `08-thread-model/00-README.md`.
 
 ReplicaAgent drives protocol processing; StateAgent owns application execution; StorageAgent owns local durability; SnapshotAgent owns background snapshot work; AsyncSinkAgent isolates asynchronous publishing; ArchiveAgent isolates remote archive IO.
 
