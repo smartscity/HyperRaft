@@ -1,7 +1,11 @@
-# Operation State(todo)
-Long-running operations may use:
+# Persistent Operation State
+
+**Purpose:** recoverable, idempotent Control Plane orchestration. The Operation Store is Control Plane persistence, **not** the Group Raft Log, and persists request idempotency key, principal/audit, target Group/Node, requested change, `operationId`, expected configuration index, created/updated timestamps, status and observed authoritative result.
+
 ```text
-PENDING → RUNNING → SUCCEEDED
+ACCEPTED → RUNNING → SUCCEEDED
                   ↘ FAILED
+                  ↘ RECONCILING → SUCCEEDED / FAILED / RUNNING
 ```
-Examples: rollout, Node drain, membership migration, Snapshot. Persistence belongs to Control Plane storage, not Raft Log.
+
+A network timeout is **RECONCILING**, never inferred failure/success. Check authoritative Group state and the original idempotency operation before retry. Limit retries and preserve history for operator diagnostics. For long-running releases, membership changes, node drain and snapshot requests, return HTTP 202 with `operationId`; poll status through authorized HTTPS REST. Synchronous validation errors can return 4xx before registration. Ownership of concrete member/transfer protocols remains with their respective designs.
