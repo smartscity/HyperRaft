@@ -68,3 +68,8 @@ StateAgent
 StateAgent must not wait for remote Match/Kafka acknowledgement.
 
 Real-time and Async Sink use separate bounded queues so throughput-oriented downstream work cannot create head-of-line blocking for low-latency delivery.
+
+
+## ReadIndex Batching v1 benchmark gate
+
+ReadIndex Batching is a first-release requirement. Use identical hardware, 3-voter topology, durability contract, state-machine workload, client concurrency, serialization and read/write mix when comparing with JRaft. Report P50/P99 read/write latency, sustained QPS, CPU%, GC, admission rejects and quorum confirmations per 1000 reads. Compare 1/16/64/256 concurrency with batching enabled/disabled; add term-change, member joint-transition, follower lag and saturated bounded queue tests. HyperRaft may optimize only after correctness equivalence; do not assert superiority without measured results. See `08-thread-model/13-ReadIndex-Batching.md`.
