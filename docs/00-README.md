@@ -41,3 +41,5 @@ PRD → TRD → Language → Domain → System Architecture
 - UML: `uml/00-README.md`
 - End-to-end flows: `flows/00-README.md`
 - Compression: `compression/01-Compression-Design.md`
+
+For write-path implementation, all three must agree on `matchIndex → commitIndex → appliedIndex` and on `leaderCommit` propagation to Followers.
