@@ -34,3 +34,10 @@ PRD → TRD → Language → Domain → System Architecture
 - End-to-end sequencing is defined only under `flows/`.
 - Flow documents reference Domain/Class/Thread concepts; they do not redefine them.
 - A protocol capability does not automatically imply a class.
+
+## Implementation Views
+
+- Thread model: `thread-model/00-README.md`
+- UML: `uml/00-README.md`
+- End-to-end flows: `flows/00-README.md`
+- Compression: `compression/01-Compression-Design.md`
