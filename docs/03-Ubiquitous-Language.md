@@ -1,60 +1,70 @@
 # HyperRaft Ubiquitous Language
 
-One concept, one name. One name, one concept.
+This document is the single source of truth for HyperRaft terminology.
+
+> One concept, one name. One name, one concept.
 
 ## API
-- Request: API/Facade input DTO.
-- Response: API/Facade output DTO.
-- IdempotencyKey: optional Request idempotency identity.
+
+- `Request`: API / Facade input DTO.
+- `Response`: API / Facade output DTO.
+- `IdempotencyKey`: optional request identity used for idempotency.
 
 ## Application Semantic
-- Command: application state-change semantic.
-- Query: application state-read semantic.
-- StateMachine: application state implementation.
-- Snapshot: immutable application state snapshot.
 
-No `CommittedCommand`. Commit is a LogEntry/log-position fact, not a second Command type.
-
-Command/Query common abstraction is not frozen yet.
+- `Command`: application state-change semantic.
+- `Query`: application state-read semantic.
+- `StateMachine`: application state implementation.
+- `Snapshot`: immutable state snapshot at an exact application state position.
 
 ## Raft Domain
-- Cluster: HyperRaft cluster boundary.
-- Node: HyperRaft server/process.
-- Group: independent logical Raft group.
-- Replica: one Group's local replica on one Node.
-- Role: Replica role.
-- Log: logical Raft log.
-- LogEntry: indexed/termed log entry.
-- Membership: Group membership.
-- Configuration: one membership generation.
 
-No `ConsensusPlan`.
-No `ReplicatedEntry` in the current domain baseline; an intermediate replication entity must be justified by data design before introduction.
+- `Cluster`: HyperRaft cluster boundary.
+- `Node`: one HyperRaft server / process.
+- `Group`: one independent logical Raft group.
+- `Replica`: one Group's local replica on one Node.
+- `Log`: the logical Raft log owned by a Group.
+- `LogEntry`: one indexed and termed entry in a Log.
+- `Membership`: membership relationship of a Group.
+- `Configuration`: one generation of Group membership configuration.
 
-## Protocol Capability
-Election, PreVote, Vote, Heartbeat, Log Replication, Commit, Read, ReadIndex, Lease, Snapshot installation are capabilities/mechanisms, not automatically classes.
+`Replica.role` is a value of:
+
+- `LEADER`
+- `FOLLOWER`
+- `CANDIDATE`
+- `LEARNER`
+
+`Role` is a property of `Replica`, not a standalone domain.
+
+## Protocol Capabilities
+
+The following names describe protocol capabilities or mechanisms:
+
+- Election
+- PreVote
+- Vote
+- Heartbeat
+- Log Replication
+- Commit
+- Read
+- ReadIndex
+- Lease
+- Snapshot Installation
+
+A protocol capability does not automatically imply a Java class.
 
 ## Runtime
-ReplicaAgent, StateAgent, StorageAgent, SnapshotAgent.
-No Lane/Loop/Processor/Worker synonyms.
+
+Runtime execution units use the Aeron-style `Agent` model:
+
+- `ReplicaAgent`
+- `StateAgent`
+- `StorageAgent`
+- `SnapshotAgent`
 
 ## Naming
-Types are nouns. Methods express actions.
 
-## Entity vs Behavior
-
-`Replica` and `Log Replication` are deliberately different concepts:
-
-- `Replica` is a Raft domain entity: one Group's local replica on one Node.
-- `Log Replication` is a protocol capability: Leader Replica synchronizes LogEntry data to other Replicas.
-- `replicate` is behavior, not a domain entity.
-
-Model:
-
-```text
-Replica = who participates
-Log / LogEntry = what is synchronized
-replicate() = behavior
-```
-
-Action nouns such as `Replication` do not automatically become domain classes.
+- Class / Interface / Record / Enum names are nouns.
+- Methods express actions.
+- A capability name becomes a class only when independent ownership, state, lifecycle, invariants, and responsibility justify it.
