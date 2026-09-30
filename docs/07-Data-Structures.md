@@ -168,6 +168,6 @@ Physical storage records, queue records, Segment layouts, checksums, alignment, 
 
 ## Runtime Queue Records
 
-Runtime queue records are added after `08-Thread-Model.md` freezes each cross-Agent channel.
+Runtime queue records are added after `thread-model/00-README.md` freezes each cross-Agent channel.
 
 Each queue record must define its own field table in this document after the record is approved.

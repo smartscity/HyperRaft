@@ -15,7 +15,11 @@ Core has no Agent/thread, Queue, IO, Storage/Transport implementation, file, bus
 Core != Codec. Core does not depend on Codec.
 
 ## Runtime
-ReplicaAgent drives local Replica protocol processing and runtime effects. Storage/Transport/State/Snapshot remain outside Core.
+Runtime execution ownership is defined by `thread-model/00-README.md`.
+
+ReplicaAgent drives protocol processing; StateAgent owns application execution; StorageAgent owns local durability; SnapshotAgent owns background snapshot work; AsyncSinkAgent isolates asynchronous publishing; ArchiveAgent isolates remote archive IO.
+
+Transport/Storage/State/Snapshot/Sink/Archive remain outside Core.
 
 Do not introduce generic Plan/Output/Action bags as domain models.
 

@@ -162,7 +162,7 @@ The exact authentication mechanism and permission catalog are owned by the Contr
 
 The Data Plane describes logical execution.
 
-Thread ownership belongs to `08-Thread-Model.md`.
+Thread ownership belongs to `thread-model/00-README.md`.
 
 ```mermaid
 flowchart LR
@@ -466,6 +466,6 @@ Control API provides management capabilities and requires explicit authorization
 
 Control Plane is a management product with Dashboard, Admin API, operational workflows, release management, and cluster management.
 
-System Architecture does not define Agent/thread execution details; those belong to `08-Thread-Model.md`.
+System Architecture does not define Agent/thread execution details; those belong to `thread-model/00-README.md`.
 
 System Architecture does not define detailed Control Plane use-case sequencing; that belongs to `control-plane/` and `flows/`.

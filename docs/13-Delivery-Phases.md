@@ -81,6 +81,7 @@ Implement production code for:
 -   Snapshot persistence format;
 -   Codec;
 -   peer Transport;
+-   compression SPI and initial LZ4 codec;
 -   backpressure;
 -   NodeDiscovery static implementation and SPI boundary.
 
@@ -94,11 +95,14 @@ Implement production code for:
 -   StateAgent;
 -   StorageAgent;
 -   SnapshotAgent;
+-   AsyncSinkAgent;
+-   ArchiveAgent when archive is enabled;
 -   bounded handoff queues;
 -   ManagedState;
 -   StateMachine execution;
 -   Snapshot capture/restore path;
--   startup Recovery;
+-   startup Recovery execution;
+-   compression ownership according to thread-model;
 -   shutdown/drain ordering;
 -   Multi-Group Agent assignment.
 

@@ -168,19 +168,29 @@ Dynamic watch/subscription APIs are added only when a concrete Control Plane or 
 
 ## Runtime Classes
 
-The following runtime classes are justified by the frozen Agent model.
+Runtime execution ownership is defined in `thread-model/`.
 
 ### ReplicaAgent
-Runtime driver for multiple local Replicas. Owns protocol execution mechanics, timers, handoff and backpressure.
+Protocol executor for multiple local Replicas.
 
 ### StateAgent
-Single-owner executor for ManagedState of assigned Groups.
+Single-writer executor for Application State and StateMachine execution.
 
 ### StorageAgent
-Single-owner executor for physical durability work.
+Single owner of local physical durability IO.
 
 ### SnapshotAgent
-Background worker for expensive Snapshot processing.
+Background Snapshot serialization/compression/verification executor.
+
+### AsyncSinkAgent
+Background asynchronous Sink delivery and Cursor owner.
+
+### ArchiveAgent
+Optional remote object-storage/archive IO executor.
+
+Recovery and lifecycle coordination are execution phases, not permanent per-Group Agents.
+
+The initial design intentionally has no generic TransportAgent, CompressionAgent, RecoveryAgent, TimerAgent, or Agent-per-Group.
 
 ## Infrastructure Interfaces
 

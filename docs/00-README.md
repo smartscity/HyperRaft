@@ -9,12 +9,13 @@
 | 05 | System/deployment/module architecture | `05-System-Architecture.md` |
 | 06 | Class responsibilities and relationships | `06-Class-Design.md` |
 | 07 | Class fields, records and value objects | `07-Data-Structures.md` |
-| 08 | Agent/thread ownership, queues and backpressure | `08-Thread-Model.md` |
+| 08 | Runtime thread/Agent ownership, queues, lifecycle and backpressure | `thread-model/00-README.md` |
 | 09 | Raft protocol capabilities and behavior | `09-Raft-Protocol.md` |
 | 10 | Safety, durability and recovery invariants | `10-Correctness.md` |
 | 11 | Hot Path and performance rules | `11-Performance.md` |
 | 12 | Metrics, Prometheus export and diagnostics | `12-Observability.md` |
 | 13 | Delivery phases and validation gates | `13-Delivery-Phases.md` |
+| CMP | Compression capability and algorithm policy | `compression/01-Compression-Design.md` |
 | CP | Control Plane architecture | `control-plane/01-Control-Plane-Design.md` |
 | Flow | End-to-end flows | `flows/00-README.md` |
 
