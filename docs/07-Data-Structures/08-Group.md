@@ -4,4 +4,4 @@
 |---|---|---|---|
 | `groupId` | `GroupId` | Yes | Stable Group identity |
 | `membership` | `Membership` | Yes | Group membership state |
-| `configuration` | `Configuration` | Yes | Current committed membership configuration |
+| `membership` | `GroupMembershipConfig` | Yes | Current committed membership configuration |
