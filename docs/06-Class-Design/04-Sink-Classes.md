@@ -1,23 +1,45 @@
-# Sink Classes
+# Sink Classes — SPI vs Runtime
 
-## Sink Classes
+Business code defines an immutable `ApplicationEvent` and emits it through final `EventEmitter` during committed StateMachine apply. HyperRaft adds `EventPosition` and encoded/versioned `EventEnvelope`, then dispatches it **outside** consensus/apply. Spring inspires the marker + publisher + handler split, but HyperRaft guarantees deterministic capture and recoverable delivery, **not** synchronous application listeners.
 
-`Sink` consumes deterministic output produced after committed StateMachine execution.
-
-`RealTimeSink` is a low-latency delivery adapter. A typical implementation is `MatchPushSink`, which converts a committed Account Event into a new Command sent through `hyperraft-client` to an independent Matching Cluster.
-
-`AsyncSink` is a throughput/retry-oriented adapter such as Kafka publishing.
-
-A Sink is never a Follower/Replica of the source Group and cannot mutate the source Group authoritative State.
-
-## Package Placement
-
-```text
-hyperraft-sink
-├── spi/
-├── realtime/
-└── adapter/
-    └── kafka/
+```mermaid
+classDiagram
+ class ApplicationEvent { <<interface>> }
+ class EventEmitter { <<interface>> +emit(ApplicationEvent) void }
+ class EventPosition { +GroupId groupId +long index +int ordinal }
+ class EventEnvelope~T~ { +EventPosition position +String eventType +int schemaVersion +T payload }
+ class EventSink~T~ { <<interface>> +deliver(EventEnvelope~T~) CompletionStage~DeliveryResult~ }
+ class RealTimeSinkAgent { +poll() +retry() +checkpoint() }
+ class AsyncSinkAgent { +pollBatch() +retry() +checkpoint() }
+ class MatchPushSink { +deliver(EventEnvelope) CompletionStage }
+ ApplicationEvent <|.. MatchBusinessEvent
+ EventEmitter --> ApplicationEvent
+ EventEnvelope --> EventPosition
+ EventSink <|.. MatchPushSink
+ RealTimeSinkAgent --> EventSink
+ AsyncSinkAgent --> EventSink
 ```
 
-`RealTimeSinkAgent` is the low-latency delivery runtime. `MatchPushSink` is an adapter/use-case implementation that sends a new Command to an independent Matching Cluster; Matching itself is not a Sink and not a source Replica.
+Illustrative SPI:
+
+```java
+public interface EventSink<T extends ApplicationEvent> {
+    CompletionStage<DeliveryResult> deliver(EventEnvelope<T> event);
+}
+```
+
+`MatchPushSink` converts source event into a new Matching command with `EventPosition` as idempotency key and submits it via independent `HyperRaftGroup`. **Only confirmed downstream durable business acceptance** returns delivery success; unknown outcomes remain retry/reconcile candidates. Matching persists deduplication atomically with its state mutation. Cross-Group atomicity is not claimed.
+
+## Module/package ownership
+
+```text
+hyperraft-api: ApplicationEvent, EventEmitter, EventPosition and public typed EventEnvelope contracts
+hyperraft-sink:
+  spi/             EventSink, DeliveryResult, SinkConfiguration, SinkCursor contract
+  realtime/        RealTimeSinkAgent, bounded queue, cursor/retry/replay orchestration
+  async/           AsyncSinkAgent, batching, cursor/retry/replay orchestration
+  adapter/kafka/   optional Kafka adapter (must not leak Kafka dependencies to core)
+application repo: MatchPushSink and Matching command mapping
+```
+
+Sync `LocalEventSink` is **excluded** from the first-version core due to replayable side effects. Each sink's cursor and retry policy are independent; agent queue handles are temporary, never authoritative durable event storage. Group `EventProfile` is persisted and must not drift by Node.

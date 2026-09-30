@@ -13,17 +13,17 @@ class ManagedState~S~ {
   +state() S
   +capture() Snapshot
   +restore(Snapshot)
-  +release()
+  +close()
 }
 class Snapshot {
   +index
   +term
-  +configuration
+  +membership
   +applicationState
 }
 
 StateMachine --> State : apply / query
-ManagedState --> State : capture / restore lifecycle
+ManagedState --> State : owns state / snapshot boundary
 ManagedState --> Snapshot : capture / restore
 ```
 
@@ -41,7 +41,7 @@ Snapshot is a single recoverable model:
 Snapshot
 ├── index
 ├── term
-├── configuration
+├── membership
 └── applicationState
 ```
 
