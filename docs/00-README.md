@@ -6,9 +6,9 @@
 | 02 | Architecture principles and module intent | `02-TRD.md` |
 | 03 | Ubiquitous language and naming | `03-Ubiquitous-Language.md` |
 | 04 | Domain entities and ownership | `04-Domain-Model.md` |
-| 05 | System/deployment/module architecture | `05-System-Architecture.md` |
-| 06 | Class responsibilities and relationships | `06-Class-Design.md` |
-| 07 | Class fields, records and value objects | `07-Data-Structures.md` |
+| 05 | System/deployment/module architecture | `05-System-Architecture/00-README.md` |
+| 06 | Class responsibilities and relationships | `06-Class-Design/00-README.md` |
+| 07 | Class fields, records and value objects | `07-Data-Structures/00-README.md` |
 | 08 | Runtime thread/Agent ownership, queues, lifecycle and backpressure | `thread-model/00-README.md` |
 | 09 | Raft protocol capabilities and behavior | `09-Raft-Protocol.md` |
 | 10 | Safety, durability and recovery invariants | `10-Correctness.md` |
@@ -37,9 +37,12 @@ PRD → TRD → Language → Domain → System Architecture
 
 ## Implementation Views
 
+- System architecture: `05-System-Architecture/00-README.md`
+- Class design: `06-Class-Design/00-README.md`
+- Data structures: `07-Data-Structures/00-README.md`
 - Thread model: `thread-model/00-README.md`
 - UML: `uml/00-README.md`
 - End-to-end flows: `flows/00-README.md`
 - Compression: `compression/01-Compression-Design.md`
 
-For write-path implementation, all three must agree on `matchIndex → commitIndex → appliedIndex` and on `leaderCommit` propagation to Followers.
+For write-path implementation, Thread Model, UML and Flow must agree on `matchIndex → commitIndex → appliedIndex` and `leaderCommit` propagation to Followers.
