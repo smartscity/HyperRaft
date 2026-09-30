@@ -342,4 +342,21 @@ Integration validation must include:
 
 ## Additional mandatory v1 gate — ReadIndex Batching
 
-Implement and validate per-Group bounded ReadIndex Batching alongside the baseline linearizable read before declaring the corresponding Raft read phase complete. Required: current-term commit prerequisite, fresh quorum context, joint-quorum correctness, StateAgent async apply barrier, term/role/deadline invalidation, explicit BUSY rejection, metrics, and comparable JRaft benchmark. `flows/03-Read-Flow.md` and `08-thread-model/13-ReadIndex-Batching.md` own the technical design.
+Implement and validate per-Group bounded ReadIndex Batching alongside the baseline linearizable read before declaring the corresponding Raft read phase complete. Required: current-term commit prerequisite, fresh quorum context, joint-quorum correctness, StateAgent async apply barrier, term/role/deadline invalidation, explicit BUSY rejection, metrics, and comparable JRaft benchmark. `flows/03-Read-Flow.md` and `08-thread-model/10-ReadIndex-Batching.md` own the technical design.
+
+## Historical regression gates to include in Phase 6/7 plans
+
+Design these cases now; implement them only in the designated validation phases:
+
+- follower durable ACK ordering versus fsync completion;
+- higher-term fencing while durability/replication completions are in flight;
+- stale generation/epoch buffer and queue completions;
+- fixed-record ring publication under wrap-around;
+- ReadIndex stale-context rejection and Joint Consensus read quorum;
+- Snapshot capture while Apply advances and stale Snapshot handle release;
+- crash between Snapshot artifact durability and recovery-anchor update;
+- corrupted middle Segment / CRC mismatch enters quarantine rather than silent truncation;
+- Snapshot + committed suffix replay produces exact State and progress;
+- Sink notification overflow followed by Cursor rescan; multiple Events at one index preserve ordinal completion;
+- archive/GC cannot remove the last recovery or Event replay source;
+- deterministic fault simulation uses a recorded seed and reports the exact failing transition.
