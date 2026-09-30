@@ -1,20 +1,28 @@
-# Sink UML
+# Sink UML — Logical Event Delivery
+
+One coherent view of delivery objects; field-level definitions live in `../07-Data-Structures/event-delivery/`. The runtime record's lifecycle belongs to `11-Sink-Runtime-Classes.md`.
 
 ```mermaid
-flowchart LR
- subgraph ACCOUNT[Account Group]
-  ASM[Account StateMachine] -->|deterministic emit| EM[EventEmitter]
-  ASM -->|committed mutation| STATE[Account State]
-  EM --> ENV[Runtime EventPosition + EventEnvelope]
-  ENV --> DS[Durable/reconstructible Event Source]
- end
- DS --> RTQ[[Realtime notification queue]] --> RSA[RealTimeSinkAgent]
- RSA --> SPI[MatchPushSink / EventSink SPI] --> SDK[HyperRaftGroup SDK]
- SDK -->|Aeron UDP Client Protocol / idempotent MatchCommand| MATCH[Independent Matching Group consensus]
- DS --> ASQ[[Async notification queue]] --> ASA[AsyncSinkAgent]
- ASA --> KAF[Kafka Sink adapter] -->|Kafka Producer Protocol| K[Kafka]
- RSA --> RTC[Realtime durable SinkCursor]
- ASA --> ASC[Async durable SinkCursor]
+flowchart TB
+    SM[Application StateMachine] --> EM[EventEmitter]
+    EM --> EVENT[ApplicationEvent]
+    EVENT --> POS[Runtime-assigned EventPosition]
+    POS --> ENV[Versioned EventEnvelope]
+    ENV --> DS[(Durable or reconstructible Event Source)]
+    SC[SinkConfiguration for each Sink] --> RT[RealTimeSinkAgent]
+    SC --> AS[AsyncSinkAgent]
+    DS --> RT
+    DS --> AS
+    CUR1[(SinkCursor - Matching)] --> RT
+    CUR2[(SinkCursor - Kafka)] --> AS
+    RT --> REC1[Transient SinkDeliveryRecord]
+    AS --> REC2[Transient SinkDeliveryRecord]
+    REC1 --> SPI[MatchPushSink / EventSink SPI]
+    SPI -->|Aeron UDP client and idempotent command| MATCH[Independent Matching Group]
+    REC2 --> KAF[Optional Kafka adapter]
+    KAF -->|Kafka Producer Protocol| KB[Kafka]
+    MATCH -.->|confirmed acceptance| CUR1
+    KB -.->|ACK under selected policy| CUR2
 ```
 
-Matching is not an Account follower or learner. Each Sink has independent retry/cursor; downstream acceptance must be durably confirmed before checkpoint. Queues are not durable event sources.
+Dashed ACK arrows represent Agent-verified durable checkpoint updates, **not direct external writes to Cursor**. Neither sink participates in Account Group quorum. Queues are bounded notifications, never durable storage.
