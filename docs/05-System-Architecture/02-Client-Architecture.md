@@ -1,72 +1,49 @@
-# HyperRaft Client Architecture
+# HyperRaft Client SDK Architecture
 
-## 2. Client Architecture
-
-HyperRaft exposes one Client SDK with two API surfaces.
+One embeddable `hyperraft-client` SDK exposes **Business API** and **authorized Control API** capability surfaces. SDK is a library, not a standalone gateway or an Agent.
 
 ```mermaid
 flowchart TB
-    SDK["hyperraft-client SDK"]
-
-    BIZ["Business API<br/>submit(Command)<br/>query(Query)"]
-    CTRL["Control API<br/>Leadership / Membership<br/>Snapshot / Release / Inspect"]
-
-    AUTH["Authorization<br/>Principal → Role → Permission"]
-
-    CORE["Client Core<br/>Routing / Discovery<br/>Transport / Timeout / Retry"]
-
-    SDK --> BIZ
-    SDK --> CTRL
-
-    BIZ --> CORE
-    CTRL --> AUTH
-    AUTH --> CORE
+ APP[Business Gateway / Worker] -->|Java API| SDK[HyperRaftClient.open config]
+ CTRL[Control Service] -->|Authorized Java API| SDK
+ SDK --> DISC[ClusterDiscovery / Group Directory]
+ SDK --> ROUTE[GroupRouter / Leader Cache / Redirect]
+ SDK --> TM[ClientTransport / Aeron UDP]
+ SDK --> POL[Timeout / Bounded Retry / Backpressure / Request Identity]
+ SDK --> H[HyperRaftGroup: logical Group handle]
+ H -->|submit / query| ROUTE
+ ROUTE --> TM -->|Client Protocol, GroupId in envelope| NODE[Node / target Replica]
 ```
 
-### Business API
+## Public API (illustrative contract)
 
-Business API is intentionally narrow:
-
-```text
-submit(Command)
-query(Query)
+```java
+try (HyperRaftClient client = HyperRaftClient.open(clientConfig)) {
+    HyperRaftGroup account = client.connect(accountGroupId);
+    CompletionStage<CommandResult> result = account.submit(command, requestOptions);
+    CompletionStage<QueryResult> read = account.query(query, readOptions);
+}
 ```
 
-Normal business applications do not receive management permissions.
+- `open(config)` validates config and initializes SDK runtime/discovery/transport; it does not start a Raft Node and does not imply a known Leader.
+- `connect(groupId)` binds a **logical** Group handle and resolves initial topology/route within the requested timeout. It is not TCP connect; Aeron publications may be lazy/shared. A transiently unavailable Leader must not invalidate an otherwise valid handle. The readiness guarantee must be explicit in implementation.
+- `submit` routes to the current Leader. `query` uses the specified read consistency and corresponding route.
+- `NOT_LEADER` / transport failure invalidates the route and triggers **bounded** topology refresh. Retries are only automatic under declared deduplication/retry-safe semantics; an unknown command outcome must remain distinguishable from failure.
+- `close` stops ingress, resolves outstanding requests according to close policy, and releases SDK-owned resources. Handles become unusable after parent close.
 
-### Control API
+## Internal responsibilities
 
-Control API provides HyperRaft management capabilities such as:
+| Component | Owns | Does not own |
+|---|---|---|
+| `HyperRaftClient` | SDK resource lifecycle and Group handle registry | Raft election |
+| `HyperRaftGroup` | Group-scoped submit/query facade | Peer replication |
+| `ClusterDiscovery` | NodeId → Endpoint and Group topology discovery | Membership authority or Leader election |
+| `GroupRouter` | Cached Group leader/read route + refresh | Raft term/votes |
+| `ClientTransport` | Aeron UDP client sessions/correlation | Business command semantics |
+| `RequestPolicy` | deadlines, retries, backpressure, request identity | deciding unknown outcomes are safe to replay |
 
-- transfer leadership;
-- add/remove voter;
-- add/promote/remove Learner;
-- trigger Snapshot;
-- inspect Cluster / Node / Group;
-- routing management;
-- release management;
-- diagnostics.
+### Control boundary
 
-Control API access requires authorization.
+Control SDK reuses discovery, transport, and routing but requires an authenticated management identity and **server-side** authorization for every operation. Dashboard/CLI → HTTPS Admin API → Control Service → SDK Control API → Aeron Client Protocol; no direct Runtime dependency.
 
-### Authorization
-
-Management authority is not determined by which SDK artifact is used.
-
-It is determined by the authenticated identity and granted permissions.
-
-```text
-Request
-→ Authentication
-→ Principal
-→ Role
-→ Permission
-→ Authorization
-→ Operation
-```
-
-Roles group permissions.
-
-Permissions authorize concrete operations.
-
-The exact authentication mechanism and permission catalog are owned by the Control Plane security design.
+See `../flows/01-Client-Connect-Flow.md` for the client sequence and `../control-plane/` for management use cases.

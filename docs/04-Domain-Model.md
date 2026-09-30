@@ -14,7 +14,7 @@ State / Command / Query / StateMachine / ManagedState
 Raft / Platform
 Cluster / Node / Group / Replica
 Log / LogEntry
-Membership / Configuration
+Membership / GroupMembershipConfig
 Snapshot / Recovery
 ```
 
@@ -99,7 +99,7 @@ It does not decide Group membership.
 ### Discovery / Membership Boundary
 
 ```text
-Group.Configuration
+Group.Membership
         │
         └── NodeId[]
                │
@@ -113,7 +113,7 @@ Group.Configuration
            Transport
 ```
 
-`Configuration` defines which Nodes belong to a Group.
+`GroupMembershipConfig` defines which Nodes belong to a Group.
 
 `NodeDiscovery` resolves where those Nodes can currently be reached.
 
@@ -203,11 +203,11 @@ Core data includes:
 `payload` contains the corresponding entry data.
 
 
-## Membership / Configuration
+## Membership / GroupMembershipConfig
 
 Membership defines the Nodes participating in a Group.
 
-Configuration represents one membership generation, including voters and learners.
+GroupMembershipConfig represents one membership generation, including voters and learners.
 
 ## ManagedState
 
@@ -241,7 +241,7 @@ Snapshot
 
 - `index`: the last Log index represented by the Snapshot.
 - `term`: the term of the LogEntry at that index.
-- `configuration`: the Group Configuration at that position.
+- `configuration`: the GroupMembershipConfig (plus joint-state metadata if applicable) at that position.
 - `applicationState`: the application state required for recovery.
 
 `applicationState` is opaque to Raft semantics.

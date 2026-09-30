@@ -18,7 +18,7 @@ flowchart TB
         TRANSPORT["hyperraft-transport"]
         CONTROL["hyperraft-control"]
         OBS["hyperraft-observability"]
-        SINK["hyperraft-sink<br/>spi / realtime / adapter"]
+        SINK["hyperraft-sink<br/>spi / realtime / async / adapter"]
     end
 
     CONTROL -->|"embed / Java API<br/>Control API"| CLIENT
@@ -60,11 +60,13 @@ flowchart TB
 hyperraft-sink
 ├── spi/
 ├── realtime/
+├── async/
 └── adapter/
     └── kafka/
 ```
 
 - `spi/` owns stable Sink contracts and delivery semantics.
+- `async/` owns bounded async delivery orchestration and per-Sink cursor/replay.
 - `realtime/` owns low-latency Real-time Sink runtime such as `RealTimeSinkAgent` and reliable cursor/replay support.
 - `adapter/kafka/` owns Kafka-specific client, batching, transaction and compression integration.
 - `spi/` must not depend on Kafka or MatchClient-specific implementations.

@@ -15,6 +15,9 @@
 | Kafka Sink | Kafka | Kafka Producer Protocol |
 | Snapshot / Archive Adapter | Object Storage | S3-compatible API |
 | Prometheus | Metrics Endpoint | HTTP / Prometheus Scrape |
+| Business `MatchPushSink` | Independent Matching Group (via SDK) | Java API → Aeron UDP Client Protocol; stable EventPosition idempotency key |
+| StateAgent / EventEmitter | Event delivery runtime | In-process deterministic event staging → recoverable EventEnvelope; **no network in apply** |
+| StorageAgent | Local WAL / Snapshot | Filesystem / configured durability API |
 
 ## 8. Dependency Rules
 

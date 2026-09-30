@@ -96,11 +96,11 @@ flowchart LR
     MS["ManagedState"] -->|"capture(State)"| SNAP["Snapshot"]
     SNAP -->|"persist"| STORE["Storage"]
 
-    SM -->|"committed ApplicationEvent"| RTQ[["Real-time Sink Queue"]]
+    SM -->|"recoverable EventEnvelope after committed deterministic apply"| RTQ[["Real-time Sink Queue"]]
     RTQ --> RSA["RealTimeSinkAgent"]
     RSA --> RTS["Real-time Sink Adapter"]
 
-    SM -->|"committed ApplicationEvent"| AQ[["Async Sink Queue"]]
+    SM -->|"recoverable EventEnvelope after committed deterministic apply"| AQ[["Async Sink Queue"]]
     AQ --> ASA["AsyncSinkAgent"]
     ASA --> AS["Async Sink Adapter"]
 ```

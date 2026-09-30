@@ -6,6 +6,7 @@ Each file owns one architecture concern. Detailed Control Plane internals remain
 
 | Order | Concern | Source of Truth |
 |---:|---|---|
+| 00 | Domain architecture, upstream/downstream, core and protocols | `00-Domain-Architecture.md` |
 | 01 | Deployment and Data Plane | `01-Deployment-Data-Plane.md` |
 | 02 | Client SDK | `02-Client-Architecture.md` |
 | 03 | Control Plane boundary | `03-Control-Plane-Boundary.md` |
