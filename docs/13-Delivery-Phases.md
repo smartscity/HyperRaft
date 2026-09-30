@@ -338,3 +338,8 @@ Integration validation must include:
 - downstream unavailable while source Raft continues commit/apply within configured bounded buffering/replay policy;
 - proof that destination Matching Cluster is not counted in source quorum;
 - Follower receives Log before commit, learns `leaderCommit`, then applies in order.
+
+
+## Additional mandatory v1 gate — ReadIndex Batching
+
+Implement and validate per-Group bounded ReadIndex Batching alongside the baseline linearizable read before declaring the corresponding Raft read phase complete. Required: current-term commit prerequisite, fresh quorum context, joint-quorum correctness, StateAgent async apply barrier, term/role/deadline invalidation, explicit BUSY rejection, metrics, and comparable JRaft benchmark. `flows/03-Read-Flow.md` and `08-thread-model/13-ReadIndex-Batching.md` own the technical design.
