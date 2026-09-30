@@ -15,6 +15,7 @@
 | 11 | Hot Path and performance rules | `11-Performance.md` |
 | 12 | Metrics, Prometheus export and diagnostics | `12-Observability/00-README.md` |
 | 13 | Delivery phases and validation gates | `13-Delivery-Phases.md` |
+| 14 | Java packages, core interfaces, algorithms and code-level implementation | `14-Code-Level-Design/00-README.md` |
 | CMP | Compression capability and algorithm policy | `compression/01-Compression-Design.md` |
 | CP | Control Plane architecture | `control-plane/00-README.md` |
 | Flow | End-to-end flows | `flows/00-README.md` |
@@ -46,3 +47,7 @@ PRD → TRD → Language → Domain → System Architecture
 - Compression: `compression/01-Compression-Design.md`
 
 For write-path implementation, Thread Model, UML and Flow must agree on `matchIndex → commitIndex → appliedIndex` and `leaderCommit` propagation to Followers.
+
+## Code-Level Design
+
+[14-Code-Level-Design](14-Code-Level-Design/00-README.md) freezes the concrete Java/package/method view. It refines existing illustrative class signatures; semantic field owners, protocol rules and thread defaults remain in their owning documents. Read the source-alignment decisions before changing an implementation based on older illustrations.
