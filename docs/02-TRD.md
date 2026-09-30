@@ -1,86 +1,27 @@
 # HyperRaft TRD
 
-## 设计目标
+## Goals
+Learn Raft/JRaft semantics: Election, Heartbeat, Replication, Commit, Membership, Snapshot, Recovery, Linearizable Read.
 
-HyperRaft 学习：
+Learn Aeron discipline: Single Writer, Agent, Bounded Queue, Preallocation, Flyweight, Low Allocation, Batch, Sequential IO, Explicit Backpressure.
 
-**Raft/JRaft**
-- Election / Vote
-- Replication
-- Commit
-- Membership
-- Snapshot
-- Recovery
-- Linearizable Read
-
-**Aeron**
-- Single Writer
-- Agent
-- Bounded Queue
-- Preallocation
-- Flyweight
-- Low Allocation
-- Batch
-- Sequential IO
-- Explicit Backpressure
+Avoid NodeImpl/FSMCaller/Closure God Classes, per-Group thread pools, RocksDB default Raft Log, object-materialized Hot Path, Manager/Helper/Utils/Context dumping grounds.
 
 ## Core
+Core = pure Raft semantic domain + protocol algorithms.
 
-Core 是纯 Raft 领域与算法层。
+Core has no Agent/thread, Queue, IO, Storage/Transport implementation, file, business schema, Client or deterministic metadata.
 
-```text
-Input
-  ↓
-Consensus
-  ↓
-Election / Replication / Commit / Read
-  ↓
-  ↓
-ReplicaAgent dispatch
-```
-
-Core 只回答：
-
-> 根据当前 Raft 状态和输入，下一步应该做什么？
-
-Core 不执行 IO/线程/Transport/Storage/Snapshot 文件操作。
+Core != Codec. Core does not depend on Codec.
 
 ## Runtime
+ReplicaAgent drives local Replica protocol processing and runtime effects. Storage/Transport/State/Snapshot remain outside Core.
 
-Runtime 通过 Agent 执行 Core 产生的 Plan。
+Do not introduce generic Plan/Output/Action bags as domain models.
 
-```text
-Ingress
-  ↓
-ReplicaAgent
-  ↓
-Consensus
-  ↓
-  ↓
-ReplicaAgent
-  ├→ Storage
-  ├→ Transport
-  ├→ State
-  └→ Snapshot
-```
+## Design Discipline
+Requirements → Protocol Capabilities → Domain → Class/Method → Runtime.
 
-## Codec
+A protocol feature becomes a class only when ownership, state, lifecycle, invariant and responsibility justify it.
 
-Core != Codec。
-
-```text
-Core  = semantic domain + protocol algorithms
-Codec = semantic model ↔ physical bytes
-```
-
-Core 不依赖 Codec。
-
-详细定义：
-
-- 术语：`03-Ubiquitous-Language.md`
-- Domain：`04-Domain-Model.md`
-- Package：`05-Package-Architecture.md`
-- Class：`06-Class-Design.md`
-- Thread：`07-Thread-Model.md`
-- Performance：`08-Performance.md`
-- Correctness：`09-Correctness.md`
+See `10-Raft-Protocol.md`.

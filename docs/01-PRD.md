@@ -1,34 +1,22 @@
 # HyperRaft PRD
 
-## 定位
+## Position
+Java low-latency Multi-Group Raft SDK: mature Raft/JRaft semantics + Aeron performance discipline.
 
-HyperRaft 是面向 Java 低延迟系统的多 Group Raft SDK。
+## Capabilities
+Election, Heartbeat, Log Replication, Majority Commit, Linearizable Read, Membership, Snapshot, Recovery, Idempotency, Multi-Group.
 
-目标：Raft/JRaft 的成熟一致性能力 + Aeron 的性能工程纪律。
-
-## 核心目标
-
-- Raft majority consistency
-- 单节点多 Group
-- 低延迟、低 GC
-- Snapshot + Log Recovery
-- Membership / Learner / Joint Consensus
-- Linearizable Read
-- 简洁 StateMachine API
-- 可验证、可故障注入
-
-## 用户模型
-
+## API
 ```java
 HyperRaft raft = HyperRaft.open(config);
 Group group = raft.group(groupId);
-
 group.submit(request, callback);
 group.query(request, callback);
 ```
 
-StateMachine：
+Request/Response are API contracts.
 
+## StateMachine
 ```java
 interface StateMachine {
     void apply(Command command);
@@ -38,41 +26,14 @@ interface StateMachine {
 }
 ```
 
+`apply()` has no Response. API write completion is separate from state mutation.
+
 ## Idempotency
+Request may carry optional `IdempotencyKey`.
+No key: no request-level Exactly-Once guarantee.
+Same key + same write: no duplicate execution.
+Same key + different write: reject.
+State survives Snapshot/Recovery.
 
-Request 可携带可选 `IdempotencyKey`。
-
-- 无 key：不承诺请求级 Exactly-Once；
-- same key + same Command：不得重复执行，返回原 Response；
-- same key + different Command：拒绝；
-- Leader Change / Retry / Recovery 后保持语义；
-- 幂等状态必须进入 Snapshot / Recovery。
-
-## 非目标
-
-首版不实现：
-
-- 跨 Group 事务
-- SQL / Managed State
-- 业务 Command 类型体系
-- Deterministic Time / Random
-- 业务 Timer capability
-- Control Plane production implementation
-- Snapshot/Log GC production implementation
-
-术语定义见 `03-Ubiquitous-Language.md`。
-
-### StateMachine Semantics
-
-```text
-apply()    Command          → State
-query()    Query            → Response
-capture()  State            → Snapshot
-restore()  Snapshot         → State
-```
-
-`apply()` does not return `Response`.
-
-A committed write and an API write-response are separate concerns. HyperRaft Runtime may acknowledge commit/apply status independently; application-specific command results, if required, must be designed as a separate mechanism rather than forcing every StateMachine write to return a Response.
-
-`CommandContext`, `QueryContext`, and `ResponseSink` are not part of the base StateMachine contract.
+## Non-goals
+No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL/Managed State, production Control Plane, production Snapshot/Log GC.
