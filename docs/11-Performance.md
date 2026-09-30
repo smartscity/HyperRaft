@@ -72,4 +72,13 @@ Real-time and Async Sink use separate bounded queues so throughput-oriented down
 
 ## ReadIndex Batching v1 benchmark gate
 
-ReadIndex Batching is a first-release requirement. Use identical hardware, 3-voter topology, durability contract, state-machine workload, client concurrency, serialization and read/write mix when comparing with JRaft. Report P50/P99 read/write latency, sustained QPS, CPU%, GC, admission rejects and quorum confirmations per 1000 reads. Compare 1/16/64/256 concurrency with batching enabled/disabled; add term-change, member joint-transition, follower lag and saturated bounded queue tests. HyperRaft may optimize only after correctness equivalence; do not assert superiority without measured results. See `08-thread-model/13-ReadIndex-Batching.md`.
+ReadIndex Batching is a first-release requirement. Use identical hardware, 3-voter topology, durability contract, state-machine workload, client concurrency, serialization and read/write mix when comparing with JRaft. Report P50/P99 read/write latency, sustained QPS, CPU%, GC, admission rejects and quorum confirmations per 1000 reads. Compare 1/16/64/256 concurrency with batching enabled/disabled; add term-change, member joint-transition, follower lag and saturated bounded queue tests. HyperRaft may optimize only after correctness equivalence; do not assert superiority without measured results. See `08-thread-model/10-ReadIndex-Batching.md`.
+
+## Low-level structure rules retained from prior reviews
+
+- single-writer ownership is preferred over concurrent containers; `ConcurrentHashMap` is reserved for genuinely shared registries, not owner-local Replica/Application State;
+- SPSC handoff uses a preallocated ring/array structure; MPSC/Disruptor is used only when producer cardinality actually requires it and benchmark evidence justifies the complexity;
+- fixed multi-field runtime records use one-slot claim/write/release publication;
+- hot-path temporary object creation, captured lambdas, Streams and formatting are avoided unless measurement proves the cost irrelevant;
+- padded counters/sequence fields are used where measured false sharing exists;
+- performance-motivated complexity requires benchmark evidence.
