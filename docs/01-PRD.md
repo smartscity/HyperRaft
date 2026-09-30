@@ -59,7 +59,7 @@ Same key + different write: reject.
 State survives Snapshot/Recovery.
 
 ## Non-goals
-No deterministic time/random, logicalTime/randomSeed/SplittableRandom, business Timer capability, cross-Group transaction, SQL/Managed State, production Control Plane, production Snapshot/Log GC.
+No deterministic time/random, business Timer capability, cross-Group transaction, SQL engine, production Control Plane, or production Snapshot/Log GC.
 
 ## Node Discovery
 

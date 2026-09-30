@@ -24,7 +24,7 @@ Requirements → Protocol Capabilities → Domain → Class/Method → Runtime.
 
 A protocol feature becomes a class only when ownership, state, lifecycle, invariant and responsibility justify it.
 
-See `10-Raft-Protocol.md`.
+See `09-Raft-Protocol.md`.
 
 ## State Architecture
 

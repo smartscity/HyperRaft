@@ -2,7 +2,7 @@
 
 This document contains only class relationships that are already justified by the domain model.
 
-Protocol capabilities are defined in `10-Raft-Protocol.md`.
+Protocol capabilities are defined in `09-Raft-Protocol.md`.
 
 ## Topology Classes
 
@@ -165,3 +165,35 @@ The initial contract is intentionally small.
 Dynamic watch/subscription APIs are added only when a concrete Control Plane or registry integration requires them.
 
 `NodeDiscovery` never changes `Group.Configuration`.
+
+## Runtime Classes
+
+The following runtime classes are justified by the frozen Agent model.
+
+### ReplicaAgent
+Runtime driver for multiple local Replicas. Owns protocol execution mechanics, timers, handoff and backpressure.
+
+### StateAgent
+Single-owner executor for ManagedState of assigned Groups.
+
+### StorageAgent
+Single-owner executor for physical durability work.
+
+### SnapshotAgent
+Background worker for expensive Snapshot processing.
+
+## Infrastructure Interfaces
+
+### Transport
+Physical peer-message boundary with explicit backpressure.
+
+### Storage
+Physical persistence boundary for Log and Snapshot data.
+
+Storage does not own Raft protocol decisions.
+
+## Review Rule
+
+This document defines class responsibility and collaboration only.
+
+Every field, enum value, queue record, handle and persisted record is reviewed in `07-Data-Structures.md`.
