@@ -15,7 +15,7 @@ This document is the single source of truth for HyperRaft terminology.
 - `Command`: application state-change semantic.
 - `Query`: application state-read semantic.
 - `StateMachine`: application state implementation.
-- `Snapshot`: immutable state snapshot at an exact application state position.
+- `Snapshot`: immutable application-state snapshot returned by `StateMachine.capture()`.
 
 ## Raft Domain
 
