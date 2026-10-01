@@ -20,7 +20,7 @@ The **Client SDK** is a separate library embedded in callers and the control pla
 flowchart TB
     subgraph CALLER["Business Caller · Process"]
         APP["Gateway / Business Service"]
-        CLIENT["HyperRaft Client SDK<br/>Business API · Codec"]
+        CLIENT["HyperRaft Client SDK<br/>Business API · Transport SPI"]
         APP <-->|"In-process API"| CLIENT
     end
 
@@ -28,7 +28,7 @@ flowchart TB
 
     subgraph CONTROL["Control Plane · Separate Process"]
         ADMIN["HTTP Admin API<br/>Authorization · Management · Operations"]
-        CONTROL_CLIENT["HyperRaft Client SDK<br/>Control API · Codec"]
+        CONTROL_CLIENT["HyperRaft Client SDK<br/>Control API · Transport SPI"]
         ADMIN <-->|"In-process API"| CONTROL_CLIENT
     end
 
@@ -37,10 +37,10 @@ flowchart TB
             BUSINESS["Application StateMachine<br/>Account State · Command Handling · Queries"]
 
             subgraph RUNTIME["HyperRaft Server Runtime · Embedded Framework"]
-                WIRE["Server Communication Endpoint<br/>Aeron · Codec"]
+                WIRE["Server Communication Endpoint<br/>Transport SPI · Default: Aeron"]
                 GROUP["Group Runtime<br/>Consensus · Replication<br/>Execution · Durability · Recovery"]
                 REALTIME["Real-time Sink"]
-                SINK_CLIENT["HyperRaft Client SDK<br/>Outbound Commands · Codec"]
+                SINK_CLIENT["HyperRaft Client SDK<br/>Outbound Commands · Transport SPI"]
                 ASYNC["Async Sink<br/>Kafka Adapter"]
                 SNAPSHOT["Snapshot Management<br/>Capture · Store · Restore"]
                 REGISTRY["Metrics Registry"]
@@ -59,7 +59,7 @@ flowchart TB
         end
 
         PEERS["Other Account Servers<br/>Same Runtime + Business Implementation"]
-        FILES["Node-local File Storage<br/>WAL · Metadata · Snapshots"]
+        FILES["Node-local Storage<br/>Raft Log · Metadata · Snapshots"]
     end
 
     MATCH["Matching Cluster<br/>Independent HyperRaft-based Service"]
@@ -68,11 +68,11 @@ flowchart TB
     MONITOR["Prometheus / Metrics Collector"]
 
     OPS <-->|"HTTPS · Admin API"| ADMIN
-    CLIENT <-->|"Aeron · Client Protocol"| WIRE
-    CONTROL_CLIENT <-->|"Aeron · Authorized Control Requests"| WIRE
-    WIRE <-->|"Aeron · Raft Peer Protocol"| PEERS
+    CLIENT <-->|"Transport SPI · Default: Aeron · Client Protocol"| WIRE
+    CONTROL_CLIENT <-->|"Transport SPI · Default: Aeron · Authorized Control Requests"| WIRE
+    WIRE <-->|"Transport SPI · Default: Aeron · Raft Peer Protocol"| PEERS
 
-    SINK_CLIENT <-->|"Aeron · New Business Commands / Responses"| MATCH
+    SINK_CLIENT <-->|"Transport SPI · Default: Aeron · New Business Commands / Responses"| MATCH
     ASYNC -->|"Kafka Protocol"| KAFKA
 
     GROUP <-->|"File I/O · Log Persistence / Recovery"| FILES
@@ -83,6 +83,8 @@ flowchart TB
 ```
 
 The diagram expands **one application-server process**. Other nodes follow the same composition and have their own local storage. Network codecs belong to the communicating endpoints; storage encoding remains internal to persistence.
+
+Transport SPI is the architecture-level contract. Aeron is the default transport implementation, not the only supported transport.
 
 ## 3. Domain Responsibilities
 

@@ -33,6 +33,7 @@ classDiagram
     class Node
     class Replica
     class Log
+    class LogEntry
     class StateMachine
     class ApplicationState
     class Snapshot
@@ -46,8 +47,9 @@ classDiagram
     Group "1" o-- "1..*" Replica : replicated by
     Node "1" o-- "0..*" Replica : hosts
 
-    Replica "1" *-- "1" Log : owns
-    Replica "1" *-- "1" StateMachine : owns
+    Replica "1" --> "1" Log : local logical log
+    Replica "1" --> "1" StateMachine : local execution boundary
+    Log "1" *-- "0..*" LogEntry : contains
     StateMachine "1" *-- "1" ApplicationState : owns
 
     Group "1" o-- "0..*" Snapshot : recovery checkpoints
@@ -109,10 +111,7 @@ Conceptually:
 Replica = Group × Node
 ```
 
-A Replica owns its local runtime state, including:
-
-- Log
-- StateMachine instance
+A Replica defines the local Group execution boundary on one Node. Its runtime realization associates that Replica with a local `Log` and `StateMachine` instance.
 
 Protocol roles such as leader, follower, voter, and learner are not modeled in this core domain diagram.
 
@@ -120,11 +119,20 @@ Protocol roles such as leader, follower, voter, and learner are not modeled in t
 
 ### Log
 
-Represents the local replicated log owned by one Replica.
+Represents the logical Raft log associated with one Replica.
 
 The Log stores the ordered history required by the Raft protocol and recovery process.
 
-LogEntry and storage internals are intentionally excluded from this domain layer.
+A `Log` contains ordered `LogEntry` domain objects. Physical persistence belongs to `hyperraft-storage` through `LogStorage`; segment files, fsync, page cache, and other storage internals are excluded from this domain layer.
+
+
+---
+
+### LogEntry
+
+Represents one ordered Raft log record inside a `Log`.
+
+`LogEntry` belongs to the Core domain model. Its physical encoding and persistence format belong to `hyperraft-storage`.
 
 ---
 
@@ -249,7 +257,6 @@ Term
 Vote
 CommitIndex
 AppliedIndex
-LogEntry
 Replication
 ConsensusEngine
 ReadIndex

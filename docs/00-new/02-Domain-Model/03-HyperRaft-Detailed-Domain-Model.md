@@ -58,6 +58,7 @@ classDiagram
     }
 
     class Log
+    class LogEntry
     class StateMachine
     class ApplicationState
     class Snapshot
@@ -81,8 +82,9 @@ classDiagram
     Member --> MemberRole : role
     Member ..> Node : references by NodeId
 
-    Replica "1" *-- "1" Log : owns
-    Replica "1" *-- "1" StateMachine : owns
+    Replica "1" --> "1" Log : local logical log
+    Replica "1" --> "1" StateMachine : local execution boundary
+    Log "1" *-- "0..*" LogEntry : contains
     StateMachine "1" *-- "1" ApplicationState : owns
 
     Group "1" o-- "0..*" Snapshot : recovery checkpoints
@@ -236,7 +238,7 @@ Node 3
 Replica(Group100, Node3)
 ```
 
-A Replica owns runtime state such as:
+A Replica identifies the local Group placement. Its runtime realization associates runtime state such as:
 
 ```text
 Log
@@ -407,7 +409,7 @@ The exact Java validation strategy is left to the code-level design layer.
 
 ## 10. Replica Domain
 
-Each Replica owns:
+Each Replica is associated at runtime with:
 
 ```text
 Replica
@@ -418,9 +420,16 @@ Replica
 
 ### Log
 
-Represents the local replicated log owned by one Replica.
+Represents the logical Raft log associated with one Replica.
 
-LogEntry structure, WAL format, page cache behavior, fsync policy, and storage layout belong to storage design.
+`LogEntry` is part of the Core domain model. Its physical encoding, `LogStorage`, segment format, page-cache behavior, fsync policy, and storage layout belong to storage design.
+
+
+### LogEntry
+
+Represents one ordered Raft log record inside a `Log`.
+
+`LogEntry` is a Core domain object; storage-specific representation must not leak into it.
 
 ### StateMachine
 
@@ -540,7 +549,6 @@ Term
 Vote
 CommitIndex
 AppliedIndex
-LogEntry
 Replication
 ConsensusEngine
 ReadIndex
