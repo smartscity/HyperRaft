@@ -58,3 +58,22 @@ MembershipUtils
 SnapshotUtils
 SinkUtils
 ```
+
+## Package Layout
+
+```text
+io.hyperraft.tools
+├── binary
+├── compression
+├── checksum
+├── time
+├── number
+├── collection
+└── validation
+```
+
+### Package Rules
+
+- `io.hyperraft.tools` contains no Raft/domain semantics.
+- Subpackages must remain independently reusable.
+- Domain-specific helpers are forbidden.
