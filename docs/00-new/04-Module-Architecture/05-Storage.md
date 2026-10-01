@@ -8,6 +8,9 @@ Owns durable local storage and recovery data.
 
 ```text
 io.hyperraft.storage
+├── config
+│   └── StorageConfig
+│
 ├── log
 │   └── LogStorage
 │
@@ -73,6 +76,8 @@ hyperraft-storage
 ## Design Notes
 
 `log.LogStorage` is the Raft Log storage abstraction.
+
+`config.StorageConfig` is the fixed first-version configuration record: `Path dataDirectory` is the local persistence root, `long segmentSize` is the Log segment file size, and `boolean sync` requires durable synchronization after append when true. The recommended default is `sync = true`. Server / Runtime directly initialize HyperRaft's segmented-file `LogStorage`, `MetadataStorage`, and `SnapshotStorage` from this configuration. The first version has no Storage provider selection.
 
 `snapshot.SnapshotStorage` is the Snapshot storage abstraction.
 
