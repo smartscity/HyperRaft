@@ -15,7 +15,7 @@ public interface Query<R> {
 
 public enum ReadConsistency {
     LINEARIZABLE,
-    FOLLOWER
+    LOCAL
 }
 ```
 
