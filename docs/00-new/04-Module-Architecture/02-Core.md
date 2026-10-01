@@ -30,7 +30,8 @@ io.hyperraft.core
 │   └── MemberRole
 │
 ├── command
-│   └── Command
+│   ├── Command
+│   └── WriteResult
 │
 ├── query
 │   └── Query
@@ -76,6 +77,8 @@ Consensus algorithm
 Metrics
 Control Plane
 ```
+
+`WriteResult` is the shared result model for committed writes and may be used by Runtime, Client, and `Response<WriteResult>`.
 
 `protocol` defines transport-neutral request/response envelopes only.
 

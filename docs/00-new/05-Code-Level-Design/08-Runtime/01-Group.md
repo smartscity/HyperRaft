@@ -42,10 +42,6 @@ public enum ReadConsistency {
     FOLLOWER
 }
 
-public record WriteResult(
-        long logIndex,
-        long term
-) {}
 ```
 
 `GroupRuntime` delegates Group-level behavior to:
