@@ -2,19 +2,53 @@
 
 ## Responsibility
 
-Leader-to-Follower log replication.
+Owns Leader-to-Follower log replication behavior.
 
-## Scope
+## Package Layout
 
 ```text
-Append replication
-Follower progress
-nextIndex
-matchIndex
-Conflict detection
-Conflict repair
-Catch-up
-Replication batching/window
+io.hyperraft.replication
+├── leader
+│   ├── LeaderReplication
+│   └── ReplicationPlan
+│
+├── follower
+│   ├── FollowerReplication
+│   └── AppendDecision
+│
+├── progress
+│   ├── ReplicationProgress
+│   └── ReplicationProgressTracker
+│
+├── conflict
+│   ├── LogConflict
+│   └── ConflictResolver
+│
+└── catchup
+    ├── CatchUpPlan
+    └── CatchUpState
 ```
 
-Consensus defines safety rules; Replication performs synchronization.
+## Boundary
+
+Does not contain:
+
+```text
+Consensus decision
+Transport implementation
+WAL / fsync implementation
+StateMachine execution
+Snapshot storage
+Runtime Agent
+```
+
+## Dependencies
+
+```text
+hyperraft-replication
+├── hyperraft-core
+├── hyperraft-consensus
+├── hyperraft-storage
+├── hyperraft-transport
+└── hyperraft-tools
+```
