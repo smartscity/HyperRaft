@@ -24,17 +24,22 @@ io.hyperraft.core
 │   └── Replica
 │
 ├── membership
-│   ├── Membership
-│   ├── MembershipState
-│   ├── Member
-│   └── MemberRole
+│   ├── model
+│   │   ├── Membership
+│   │   ├── MembershipState
+│   │   ├── Member
+│   │   └── MemberRole
+│   └── command
+│       ├── MembershipChange
+│       └── MembershipChangeType
 │
 ├── command
 │   ├── Command
 │   └── WriteResult
 │
 ├── query
-│   └── Query
+│   ├── Query
+│   └── ReadConsistency
 │
 ├── log
 │   ├── Log
@@ -82,7 +87,11 @@ Control Plane
 
 `protocol` defines transport-neutral request/response envelopes only.
 
+`MessageHeader` carries `requestId`, `clusterId`, and `groupId`. A non-null `groupId` identifies a Group request; a null `groupId` identifies a Cluster/Node request. Sender identities belong in their Raft payloads; Routing/Transport selects the target Core `Endpoint`.
+
 `io.hyperraft.core.endpoint.Endpoint` is the single shared address model (`host`, `port`). `io.hyperraft.core.cluster.Node` consists of `NodeId` and that `Endpoint`; it does not carry registry settings or Aeron stream/MTU settings. Discovery resolves where a Node is, while Transport uses its Endpoint to access it.
+
+The separate `hyperraft-discovery` module owns `NodeDiscovery` and its local configuration implementation, reusing Core `Node`, `NodeId`, and `Endpoint`. `ReadConsistency` remains in Core query; current membership state belongs to `core.membership.model`, while change requests belong to `core.membership.command`. Consensus and Runtime consume these shared values without redefining them.
 
 Transport encoding, network I/O, connection handling, and protocol-specific codecs remain outside `hyperraft-core`.
 
