@@ -20,7 +20,7 @@ flowchart TB
 ```java
 try (HyperRaftClient client = HyperRaftClient.open(clientConfig)) {
     HyperRaftGroup account = client.connect(accountGroupId);
-    CompletionStage<CommandResult> result = account.submit(command, requestOptions);
+    CompletionStage<LogPosition> result = account.submit(command, requestOptions);
     CompletionStage<QueryResult> read = account.query(query, readOptions);
 }
 ```

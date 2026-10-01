@@ -36,7 +36,7 @@ flowchart TB
 
   subgraph CLUSTER["④ 核心：HyperRaft Cluster（逻辑边界）"]
     DISC["NodeDiscovery · NodeId → Endpoint（默认静态）"]
-    CONF["GroupMembershipConfig · Voter / Learner · 经 Raft 提交"]
+    CONF["GroupMembership · Stable/Joint 规则 · Members 投票名单"]
     subgraph NODES["物理 Node 层：每个 Node 可托管多个 Group Replica"]
       N1["Node A · NodeRuntime / Transport"]
       N2["Node B · NodeRuntime / Transport"]
@@ -47,8 +47,8 @@ flowchart TB
       R2["Replica B · Follower"]
       R3["Replica C · Follower"]
       LEARN["Replica D · Learner · 非投票（可选）"]
-      R1 <-->|"Aeron UDP · Raft Peer Protocol / AppendEntries"| R2
-      R1 <-->|"Aeron UDP · Raft Peer Protocol / AppendEntries"| R3
+      R1 <-->|"Aeron UDP · Raft Peer Protocol / Replication"| R2
+      R1 <-->|"Aeron UDP · Raft Peer Protocol / Replication"| R3
       R2 <-.->|"Aeron UDP · Raft Peer / Election"| R3
       R1 -->|"Aeron UDP · Log replication"| LEARN
     end
@@ -138,18 +138,20 @@ flowchart TB
 classDiagram
   class Cluster { +ClusterId }
   class Node { +NodeId +Endpoint +NodeRuntime }
-  class Group { +GroupId +GroupMembershipConfig }
+  class Group { +GroupId +GroupName +GroupMembership }
   class Replica { +GroupId +NodeId +Role +Term +CommitIndex +AppliedIndex }
-  class GroupMembershipConfig { +Voters +Learners }
+  class GroupMembership { +configuration +configurationLogIndex }
+  class Members { +Voters +Learners }
   class ConsensusEngine { +elect() +replicate() +commit() }
-  class StateMachine { +apply(Command) +query(Query) }
-  class ManagedState { +snapshot() +restore() }
+  class StateMachine { +apply(S, Command) void +query(S, Query) Result }
+  class ManagedState { +state() S +capture(SnapshotPosition) StateSnapshot +restore(SnapshotReader) void }
   class StorageAgent { +append() +recover() }
   class SnapshotAgent { +capture() +install() }
   class SinkRuntime { +deliver() +replay() }
   Cluster "1" o-- "1..*" Node : runtime membership / deployment
   Cluster "1" o-- "1..*" Group : logical groups
-  Group "1" *-- "1" GroupMembershipConfig
+  Group "1" *-- "1" GroupMembership
+  GroupMembership --> Members : Stable or both Joint sides
   Group "1" o-- "1..*" Replica : same GroupId
   Node "1" o-- "0..*" Replica : hosts
   Replica "1" *-- "1" ConsensusEngine
@@ -157,7 +159,8 @@ classDiagram
   Replica "1" *-- "1" StorageAgent
   Replica "1" o-- "1" SnapshotAgent
   StateMachine --> ManagedState
-  StateMachine ..> SinkRuntime : committed event (outbound only)
+  StateMachine ..> EventEmitter : Group-local bounded emit during Apply
+  StateAgent ..> SinkRuntime : finalized recoverable event notification
 ```
 
 实体与边界：`Cluster` 是管理/部署边界；`Node` 是物理进程；`Group` 是独立一致性域；`Replica=(GroupId,NodeId)` 是两者交叉点，角色属于 Replica 而非 Node。一个 Node 可以同时持有不同 Group 的 Leader 和 Follower。
@@ -171,7 +174,7 @@ classDiagram
 | 业务 Gateway / Worker → Client SDK | 进程内 Java API | `open / connect / submit / query` | SDK API 优化建议；并非确认已实现 |
 | Client SDK → Node | Aeron UDP / HyperRaft Client Protocol | Command、Query、route refresh、request id | 当前设计；重试必须满足幂等语义 |
 | Control SDK → Node | Aeron UDP / 授权控制请求 | Leadership、Membership、Snapshot 等 | 当前设计；不能凭 SDK 类型授权 |
-| Node ↔ Node | Aeron UDP / Raft Peer Protocol | PreVote / Vote / AppendEntries 等 | 当前设计；详细字段由 Raft Protocol 定义 |
+| Node ↔ Node | Aeron UDP / Raft Peer Protocol | PreVote / Vote / Replication 等 | 当前设计；详细字段由 Raft Protocol 定义 |
 | Leader → Learner | Aeron UDP / Log Replication | 复制记录和进度 | 当前设计，Learner 不参与多数派 |
 | Commit/Apply → Sink Runtime | 进程内事件移交（非网络协议） | 确定性已提交事件、EventId、Cursor | 严禁在 apply 中同步依赖下游可用性 |
 | RealTimeSink SPI → Matching SDK → Matching Cluster | Java SPI + Aeron UDP Client Protocol | 新 Matching Command | 独立 Group / 独立共识；下游持久化去重 |
@@ -185,7 +188,7 @@ classDiagram
 
 ## 4. 核心执行路径（独立于线程实现）
 
-1. **业务写**：`Gateway → SDK → route Leader → Leader Replica → WAL durable gate → quorum commit → deterministic apply → result`；Follower 复制自己的 WAL，不是只有 Leader 执行 StateMachine。
+1. **业务写**：`Gateway → SDK → route Leader → Leader Replica → WAL durable gate → quorum commit → deterministic void apply → LogPosition`；Follower 复制自己的 WAL，不是只有 Leader 执行 StateMachine。
 2. **业务读**：`SDK → Group route → Read policy / read barrier → replica State`。线性一致性读、Follower 读必须明确隔离条件，不能默认本地读取都线性一致。
 3. **主动切主**：`Control Plane → Preflight/target selection → Leadership Transfer → 标准 Raft Election → route refresh`，管理员选择候选目标但不能直接指定结果。
 4. **异常恢复**：`verify metadata/WAL → choose verified snapshot → restore → committed replay → rejoin/catch-up → readiness gate`；无可靠恢复证明时隔离。
@@ -198,7 +201,7 @@ classDiagram
 | 入口层 | Gateway、Worker、Dashboard、CLI、自动化 | 共识实现 |
 | SDK / 接入层 | Java API、Discovery、Group routing、retry/timeout、transport client | 应用状态机、管理员权限本身 |
 | 控制面 | RBAC、Operation 状态、Group/Node 管理、Placement、Drain、Release、Diagnostics | Raft 安全投票逻辑 |
-| 共识领域层 | Cluster、Node、Group、Replica、GroupMembershipConfig、ConsensusEngine、Log/Commit | Kafka/S3/Spring 实现依赖 |
+| 共识领域层 | Cluster、Node、Group、Replica、Members、ConsensusEngine、Log/Commit | Kafka/S3/Spring 实现依赖 |
 | 运行时执行层 | ReplicaAgent、StateAgent、StorageAgent、SnapshotAgent、queues/durability gate | 业务专属 Sink 实现 |
 | 应用状态层 | Deterministic StateMachine、State、ManagedState、Query | 外部不可重放副作用 |
 | 发布层 | Sink SPI、RealTime/Async Runtime、Cursor/Replay、Kafka Adapter | 源 Group 状态修改、跨 Group 原子承诺 |
