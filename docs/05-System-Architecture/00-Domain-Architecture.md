@@ -59,7 +59,7 @@ flowchart TB
       DUR["DurabilityGate · StorageAgent · WAL / fsync"]
       COMMIT["CommitIndex / quorum gate"]
       APPLY["StateAgent · deterministic StateMachine.apply"]
-      STATE["Application State · ManagedState / Query"]
+      STATE["Application State · StateMachine / Query"]
       SNAP["SnapshotAgent · capture / install"]
       REC["Recovery · metadata check / snapshot restore / WAL replay / catch-up"]
       INGRESS --> REPL --> LOG --> DUR --> COMMIT --> APPLY --> STATE
@@ -143,8 +143,7 @@ classDiagram
   class GroupMembership { +configuration +configurationLogIndex }
   class Members { +Voters +Learners }
   class ConsensusEngine { +elect() +replicate() +commit() }
-  class StateMachine { +apply(S, Command) void +query(S, Query) Result }
-  class ManagedState { +state() S +capture(SnapshotPosition) StateSnapshot +restore(SnapshotReader) void }
+  class StateMachine { +initialize() void +apply(Command) void +query(Query) Result +capture(SnapshotPosition) StateSnapshot +restore(SnapshotReader) void +close() void }
   class StorageAgent { +append() +recover() }
   class SnapshotAgent { +capture() +install() }
   class SinkRuntime { +deliver() +replay() }
@@ -155,10 +154,9 @@ classDiagram
   Group "1" o-- "1..*" Replica : same GroupId
   Node "1" o-- "0..*" Replica : hosts
   Replica "1" *-- "1" ConsensusEngine
-  Replica "1" *-- "1" StateMachine
+  StateAgent "1" o-- "0..*" StateMachine : owns Group-local lifecycle
   Replica "1" *-- "1" StorageAgent
   Replica "1" o-- "1" SnapshotAgent
-  StateMachine --> ManagedState
   StateMachine ..> EventEmitter : Group-local bounded emit during Apply
   StateAgent ..> SinkRuntime : finalized recoverable event notification
 ```
@@ -203,7 +201,7 @@ classDiagram
 | 控制面 | RBAC、Operation 状态、Group/Node 管理、Placement、Drain、Release、Diagnostics | Raft 安全投票逻辑 |
 | 共识领域层 | Cluster、Node、Group、Replica、Members、ConsensusEngine、Log/Commit | Kafka/S3/Spring 实现依赖 |
 | 运行时执行层 | ReplicaAgent、StateAgent、StorageAgent、SnapshotAgent、queues/durability gate | 业务专属 Sink 实现 |
-| 应用状态层 | Deterministic StateMachine、State、ManagedState、Query | 外部不可重放副作用 |
+| 应用状态层 | Deterministic StateMachine、私有 State、Query、StateSnapshot | 外部不可重放副作用 |
 | 发布层 | Sink SPI、RealTime/Async Runtime、Cursor/Replay、Kafka Adapter | 源 Group 状态修改、跨 Group 原子承诺 |
 | 基础设施 | Aeron Transport、Codec/LZ4、Buffer ownership、Observability、Security、Configuration | 控制面的具体业务操作 |
 | 存储 | 本地 WAL/元数据/快照、可选 S3 归档/恢复 | 用 S3 代替本地 WAL fsync 或 quorum |
