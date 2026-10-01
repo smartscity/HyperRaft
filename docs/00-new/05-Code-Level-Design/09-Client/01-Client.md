@@ -64,14 +64,14 @@ The public Client API does not expose transport envelopes.
 
 `ClientConfig.discovery` imports `io.hyperraft.discovery.NodeDiscovery`. The local implementation is defined in [Discovery](../14-Discovery/01-Node-Discovery.md); future registry-backed implementations belong to separate adapter modules. No registry URL, credential, namespace, or watch policy is a TransportConfig field. `ReadConsistency` comes from Core query and `MembershipChange` from `io.hyperraft.core.membership.command`.
 
-`HyperRaftClient.create(ClientConfig)` validates the cluster ID, discovery, and concrete transport config. It loads `ServiceLoader<TransportProvider>` and selects the unique provider whose `name()` matches `config.transport().provider()` and whose `supports(config.transport())` succeeds. The Client calls `createClient(config.transport())` directly, then builds the existing `GroupRouter`; no generic capture cast is needed. Missing, duplicate-name, or unsupported providers fail creation before the first request. A caller can supply `AeronTransportConfig.defaults()` to select the default `"aeron"` provider; Client does not depend directly on Aeron. `GroupRouter` uses discovered `Node` values and leader information to resolve `GroupId` to a Core Endpoint and may refresh that routing after leadership changes. Discovery itself does not perform Group routing.
+`HyperRaftClient.create(ClientConfig)` validates the cluster ID, discovery, and concrete transport config. `ServiceLoader` discovers providers; Client selects the unique provider whose `name()` matches `config.transport().provider()`. At this dynamic assembly boundary, Client invokes `createClient` with the selected provider's concrete config type; an incompatible pairing fails creation before the first request. One process activates one provider at a time. A caller can supply `AeronTransportConfig.defaults()` to select the default `"aeron"` provider; Client does not depend directly on Aeron. `GroupRouter` uses discovered `Node` values and leader information to resolve `GroupId` to a Core Endpoint and may refresh that routing after leadership changes. Discovery itself does not perform Group routing.
 
 ```text
 HyperRaftClient.create(ClientConfig)
   → io.hyperraft.discovery.NodeDiscovery.nodes()/find(NodeId)
   → Node(NodeId, core.endpoint.Endpoint)
   → GroupRouter.route(GroupId)
-  → ServiceLoader<TransportProvider>: TransportConfig.provider() matches name() and supports(config)
-  → TransportProvider.createClient(TransportConfig)
+  → ServiceLoader: TransportConfig.provider() matches selected provider name()
+  → selected TransportProvider<C>.createClient(C)
   → TransportClient.request(core.endpoint.Endpoint, Request<?>)
 ```
