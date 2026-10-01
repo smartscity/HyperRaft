@@ -20,9 +20,6 @@ io.hyperraft.transport
 ├── server
 │   └── TransportServer
 │
-├── message
-│   └── Message
-│
 ├── codec
 │   ├── MessageEncoder
 │   └── MessageDecoder
@@ -36,6 +33,7 @@ io.hyperraft.transport
 Does not contain:
 
 ```text
+Request / Response protocol model
 Aeron implementation
 gRPC implementation
 Netty implementation
@@ -46,18 +44,19 @@ Storage logic
 Runtime orchestration
 ```
 
-Transport-specific implementations belong to modules such as:
+Shared protocol models remain in:
 
 ```text
-hyperraft-transport-aeron
-hyperraft-transport-grpc
-hyperraft-transport-netty
+io.hyperraft.core.protocol
+├── Request
+├── Response
+├── MessageHeader
+└── ResponseStatus
 ```
 
 ## Dependencies
 
 ```text
-
 hyperraft-transport
 ├── hyperraft-core
 ├── hyperraft-tools

@@ -42,10 +42,18 @@ hyperraft-client public API
 
 This module implements `hyperraft-transport` contracts only.
 
+`AeronFrameCodec` encodes and decodes the shared protocol envelopes:
+
+```text
+Request<T>
+Response<T>
+```
+
+It does not define another Request / Response model.
+
 ## Dependencies
 
 ```text
-
 hyperraft-transport-aeron
 ├── hyperraft-transport
 ├── hyperraft-core

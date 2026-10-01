@@ -9,9 +9,11 @@ Owns Raft consensus rules and protocol decisions.
 ```text
 io.hyperraft.consensus
 ├── election
-│   ├── ElectionState
+│   ├── Vote
+│   ├── VoteResult
 │   ├── VoteDecision
-│   └── VoteResult
+│   ├── ElectionState
+│   └── ElectionPolicy
 │
 ├── leadership
 │   ├── LeadershipState
@@ -38,22 +40,37 @@ io.hyperraft.consensus
 Does not contain:
 
 ```text
+Request / Response envelope
 Transport implementation
 Network I/O
 WAL / fsync
 StateMachine execution
 Snapshot storage
 Sink delivery
-Runtime Agent
+Runtime orchestration
 Thread / Queue
 ```
 
-`Membership`, `Member`, `MembershipState`, and `MemberRole` remain in `hyperraft-core`.
+Shared protocol envelopes remain in:
+
+```text
+io.hyperraft.core.protocol
+├── Request
+├── Response
+├── MessageHeader
+└── ResponseStatus
+```
+
+Example:
+
+```text
+Request<Vote>
+Response<VoteResult>
+```
 
 ## Dependencies
 
 ```text
-
 hyperraft-consensus
 ├── hyperraft-core
 ├── hyperraft-tools

@@ -8,6 +8,9 @@ Owns Leader-to-Follower log replication behavior.
 
 ```text
 io.hyperraft.replication
+├── Replication
+├── ReplicationResult
+│
 ├── leader
 │   ├── LeaderReplication
 │   └── ReplicationPlan
@@ -34,18 +37,35 @@ io.hyperraft.replication
 Does not contain:
 
 ```text
+Request / Response envelope
 Consensus decision
 Transport implementation
 WAL / fsync implementation
 StateMachine execution
 Snapshot storage
-Runtime Agent
+Runtime orchestration
+```
+
+Shared protocol envelopes remain in:
+
+```text
+io.hyperraft.core.protocol
+├── Request
+├── Response
+├── MessageHeader
+└── ResponseStatus
+```
+
+Replication messages use:
+
+```text
+Request<Replication>
+Response<ReplicationResult>
 ```
 
 ## Dependencies
 
 ```text
-
 hyperraft-replication
 ├── hyperraft-core
 ├── hyperraft-consensus

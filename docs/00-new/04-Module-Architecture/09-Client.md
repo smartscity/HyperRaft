@@ -33,16 +33,23 @@ Business StateMachine logic
 Consensus implementation
 Server Runtime logic
 Transport-specific implementation
+Request / Response definitions
 ```
 
-`HyperRaftClient` is the primary application-facing entry point and provides:
+`HyperRaftClient` is the primary application-facing entry point.
+
+Outbound operations use the shared protocol envelope:
 
 ```text
-Command submission
-Query
-Routing
-Retry
-Session management
+Request<Command>
+Request<Query<?>>
+Request<MembershipChange>
+```
+
+Responses use:
+
+```text
+Response<T>
 ```
 
 `ControlClient` provides management operations used by the Control Plane.
