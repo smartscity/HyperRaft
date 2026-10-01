@@ -24,8 +24,6 @@ io.hyperraft.consensus
 │   └── Quorum
 │
 ├── membership
-│   ├── MembershipChange
-│   ├── MembershipChangeType
 │   ├── MembershipTransition
 │   ├── MembershipTransitionValidator
 │   └── JointQuorum
@@ -67,6 +65,8 @@ Example:
 Request<Vote>
 Response<VoteResult>
 ```
+
+Membership protocol rules consume current state from `io.hyperraft.core.membership.model` and change requests from `io.hyperraft.core.membership.command`; Consensus does not redefine either.
 
 ## Dependencies
 
