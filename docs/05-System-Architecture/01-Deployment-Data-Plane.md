@@ -91,9 +91,9 @@ flowchart LR
     HR --> LOG["Log / LogEntry"]
     LOG --> COMMIT["Commit"]
     COMMIT --> SM["StateMachine"]
-    SM -->|"apply(State, Command)"| STATE["Application State"]
+    SM -->|"apply(Command)"| STATE["Private Application State"]
 
-    MS["ManagedState"] -->|"capture(State)"| SNAP["Snapshot"]
+    SM -->|"capture(SnapshotPosition)"| SNAP["StateSnapshot → Snapshot"]
     SNAP -->|"persist"| STORE["Storage"]
 
     SM -->|"recoverable EventEnvelope after committed deterministic apply"| RTQ[["Real-time Sink Queue"]]
@@ -107,7 +107,7 @@ flowchart LR
 
 `StateMachine` owns application behavior and authoritative State mutation after commit.
 
-`ManagedState` owns Snapshot lifecycle and is not the normal Query access path.
+StateAgent drives StateMachine lifecycle and captures a stable StateSnapshot; SnapshotAgent/StorageAgent encode and persist it. Query reads the same instance's private state under StateAgent ownership.
 
 Sink consumes committed execution output only. Sink cannot mutate source authoritative State.
 
