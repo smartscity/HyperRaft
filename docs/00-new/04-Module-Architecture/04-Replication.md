@@ -80,3 +80,5 @@ hyperraft-replication
 `ReplicationProgressTracker.rewind(...)` moves `nextIndex` backward after conflict.
 
 Inbound request orchestration belongs to Runtime. Replication must not absorb storage scheduling or response-flow coordination.
+
+Replication tracks peers by Core `NodeId`; when a peer needs a network address, Runtime uses `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` to obtain `Node.endpoint()` for Transport. Replication depends on neither Client nor Discovery directly.
