@@ -11,19 +11,11 @@ io.hyperraft.client
 ├── HyperRaftClient
 ├── ClientConfig
 │
-├── discovery
-│   ├── NodeDiscovery
-│   └── ConfigNodeDiscovery
-│
 ├── routing
-│   ├── GroupRouter
-│   └── LeaderRouter
+│   └── GroupRouter
 │
 ├── retry
 │   └── RetryPolicy
-│
-├── session
-│   └── ClientSession
 │
 └── control
     └── ControlClient
@@ -43,9 +35,9 @@ Request / Response definitions
 
 `HyperRaftClient` is the primary application-facing entry point.
 
-`NodeDiscovery` answers where Nodes are by returning Core `Node(NodeId, Endpoint)` values. `ConfigNodeDiscovery` reads locally configured Nodes; future registry-backed implementations may be named `NacosNodeDiscovery`, `EtcdNodeDiscovery`, or `ConsulNodeDiscovery` within this package. Discovery configuration stays here and never enters TransportConfig.
+`io.hyperraft.discovery.NodeDiscovery` answers where Nodes are by returning Core `Node(NodeId, Endpoint)` values. `ConfigNodeDiscovery` reads locally configured Nodes; future registry-backed implementations belong to independent Discovery adapter modules. Discovery configuration belongs to those implementations and never enters TransportConfig.
 
-`ClientConfig` contains `ClusterId`, `NodeDiscovery`, and `TransportConfig`. `HyperRaftClient.create(ClientConfig)` uses discovery to supply Nodes to `GroupRouter`, then uses the single installed compatible `TransportProvider` to create a `TransportClient`. The routed address is always the shared Core Endpoint. No Aeron stream/MTU settings belong in Node.
+`ClientConfig` contains `ClusterId`, shared `NodeDiscovery`, and `TransportConfig`. `HyperRaftClient.create(ClientConfig)` uses Discovery to supply Nodes to `GroupRouter`, then selects the non-generic `TransportProvider` whose `name()` matches `TransportConfig.provider()` and whose `supports(config)` succeeds before creating a `TransportClient`. Discovery does not map `GroupId` to a Leader; that remains `GroupRouter`'s responsibility. The routed address is always the shared Core Endpoint. No Aeron stream/MTU settings belong in Node.
 
 Outbound operations use the shared protocol envelope:
 
@@ -63,11 +55,14 @@ Response<T>
 
 `ControlClient` provides management operations used by the Control Plane.
 
+Its `MembershipChange` request type is `io.hyperraft.core.membership.command.MembershipChange`.
+
 ## Dependencies
 
 ```text
 hyperraft-client
 ├── hyperraft-core
+├── hyperraft-discovery
 ├── hyperraft-transport
 └── hyperraft-tools
 ```
