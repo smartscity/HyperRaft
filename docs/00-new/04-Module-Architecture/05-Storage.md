@@ -2,23 +2,62 @@
 
 ## Responsibility
 
-Durable local storage.
+Owns durable local storage and recovery data.
 
-## Initial Structure
+## Package Layout
 
 ```text
-log
-wal
-metadata
-snapshot
+io.hyperraft.storage
+├── log
+│   └── LogStorage
+│
+├── metadata
+│   ├── RaftMetadata
+│   └── MetadataStorage
+│
+├── snapshot
+│   ├── SnapshotMetadata
+│   └── SnapshotStorage
+│
+├── segment
+│   ├── Segment
+│   ├── SegmentIndex
+│   └── SegmentMetadata
+│
+└── recovery
+    ├── RecoveryScanner
+    └── RecoveryResult
 ```
 
-## Scope
+`Log` and `LogEntry` remain in:
 
 ```text
-Raft Log
-WAL
-Persistent Raft Metadata
-Local Snapshot Storage
-Recovery Data
+io.hyperraft.core.log
+├── Log
+└── LogEntry
+```
+
+## Boundary
+
+Does not contain:
+
+```text
+Consensus algorithm
+Replication policy
+StateMachine execution
+Transport implementation
+Runtime Agent
+S3-specific adapter implementation
+```
+
+`WAL` is not modeled as a separate top-level abstraction.
+
+`LogStorage` is responsible for durable Raft Log persistence and may internally use segmented append-only files, OS page cache, fsync, or another storage engine.
+
+## Dependencies
+
+```text
+hyperraft-storage
+├── hyperraft-core
+└── hyperraft-tools
 ```

@@ -32,6 +32,10 @@ io.hyperraft.core
 ├── query
 │   └── Query
 │
+├── log
+│   ├── Log
+│   └── LogEntry
+│
 ├── state
 │   ├── StateMachine
 │   └── ApplicationState
