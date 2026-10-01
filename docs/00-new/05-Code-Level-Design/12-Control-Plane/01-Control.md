@@ -1,8 +1,10 @@
 # Control Plane Types
 
-`MembershipChange` is imported from `io.hyperraft.core.membership`. Control Plane calls Client and does not depend on Consensus.
+`MembershipChange` is imported from `io.hyperraft.core.membership.command`. Control Plane calls Client and does not depend on Consensus.
 
 ```java
+import io.hyperraft.core.membership.command.MembershipChange;
+
 public interface AdminApi {
 }
 

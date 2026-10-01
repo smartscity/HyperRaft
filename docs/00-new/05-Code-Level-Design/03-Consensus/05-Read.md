@@ -1,6 +1,8 @@
 # Read
 
 ```java
+import io.hyperraft.core.membership.model.Membership;
+
 public record ReadBarrier(
         GroupId groupId,
         long term,

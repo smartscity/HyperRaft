@@ -1,6 +1,8 @@
 # Commit
 
 ```java
+import io.hyperraft.core.membership.model.Membership;
+
 public record CommitDecision(
         long commitIndex,
         boolean advanced

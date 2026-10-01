@@ -39,4 +39,4 @@ Request<Vote>
 Response<VoteResult>
 ```
 
-`candidateId` is part of `Vote`; the request header uses Core `GroupScope` for `clusterId` and `groupId`.
+`candidateId` is part of `Vote`; its Group request header carries `clusterId` and a non-null `groupId`.

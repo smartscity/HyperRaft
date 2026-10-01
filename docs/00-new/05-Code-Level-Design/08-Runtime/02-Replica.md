@@ -37,6 +37,8 @@ interface RoleTransition {
 
 `RoleTransition` owns Replica role transitions.
 
+For each local Group/Replica, Server assembly calls the shared `StateMachineFactory.create(groupId)` once before recovery and passes the returned `StateMachine` to Runtime. Runtime retains that instance for the Group alone and does not import the Server-owned factory type. Each instance owns independent `ApplicationState`/MemoryDB; the factory may be reused across Groups.
+
 Transport envelopes are handled outside these flows; Runtime operates on protocol payloads.
 
 For outbound replication, Runtime resolves `Member.nodeId` through `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` and passes the resulting Core `Node.endpoint()` to `TransportClient`. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.

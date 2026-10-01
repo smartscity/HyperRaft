@@ -1,6 +1,8 @@
 # Group Runtime
 
 ```java
+import io.hyperraft.core.membership.command.MembershipChange;
+
 public final class GroupRuntime {
 
     public GroupId groupId();
@@ -52,6 +54,6 @@ SnapshotCoordinator
 
 `FOLLOWER` allows follower reads and may return stale state.
 
-`ReadConsistency` is imported from `io.hyperraft.core.query`; `MembershipChange` is imported from `io.hyperraft.core.membership`. Runtime does not define either shared API type.
+`ReadConsistency` is imported from `io.hyperraft.core.query`; `MembershipChange` is imported from `io.hyperraft.core.membership.command`. Runtime does not define either shared API type.
 
 `GroupRuntimeContext`, `LinearizableReadFlow`, `FollowerReadFlow`, and `SnapshotFlow` are not retained.

@@ -8,23 +8,26 @@ Primary shared contracts:
 Request<T>
 Response<T>
 MessageHeader
-MessageScope                 (core.protocol)
-ClusterScope                 (core.protocol)
-GroupScope                   (core.protocol)
 ResponseStatus
 
 Endpoint
 NodeDiscovery                 (io.hyperraft.discovery)
 ConfigNodeDiscovery           (io.hyperraft.discovery)
 ReadConsistency               (core.query)
-MembershipChange              (core.membership)
-MembershipChangeType          (core.membership)
+Membership                    (core.membership.model)
+MembershipState               (core.membership.model)
+Member                        (core.membership.model)
+MemberRole                    (core.membership.model)
+MembershipChange              (core.membership.command)
+MembershipChangeType          (core.membership.command)
 
 HyperRaftClient
 ClientConfig
 
 HyperRaftServer
 ServerConfig
+ApplicationDefinition        (server.application)
+StateMachineFactory          (server.application)
 
 TransportConfig
 TransportProvider

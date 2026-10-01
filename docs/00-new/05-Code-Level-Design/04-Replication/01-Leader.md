@@ -24,6 +24,6 @@ public interface LeaderReplication {
 }
 ```
 
-`leaderId` is part of `Replication`; the request header uses Core `GroupScope` for `clusterId` and `groupId`. Runtime/Transport selects the target Endpoint outside the header.
+`leaderId` is part of `Replication`; its Group request header carries `clusterId` and a non-null `groupId`. Runtime/Transport selects the target Endpoint outside the header.
 
 `ReplicationProgress` identifies the target follower and its current replication position, so a separate `ReplicationPlan` is not required.

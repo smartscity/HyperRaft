@@ -1,6 +1,7 @@
 # Membership
 
 ```java
+// io.hyperraft.core.membership.model
 public enum MembershipState {
     STABLE,
     JOINT
@@ -10,18 +11,6 @@ public enum MemberRole {
     VOTER,
     LEARNER
 }
-
-public enum MembershipChangeType {
-    ADD_MEMBER,
-    REMOVE_MEMBER,
-    PROMOTE_TO_VOTER,
-    DEMOTE_TO_LEARNER
-}
-
-public record MembershipChange(
-        MembershipChangeType type,
-        NodeId nodeId
-) {}
 
 public record Member(
         NodeId nodeId,
@@ -51,4 +40,19 @@ public final class Membership {
 }
 ```
 
-`MembershipChange` and `MembershipChangeType` belong to `io.hyperraft.core.membership`; Consensus validates and applies changes using these shared values.
+```java
+// io.hyperraft.core.membership.command
+public enum MembershipChangeType {
+    ADD_MEMBER,
+    REMOVE_MEMBER,
+    PROMOTE_TO_VOTER,
+    DEMOTE_TO_LEARNER
+}
+
+public record MembershipChange(
+        MembershipChangeType type,
+        NodeId nodeId
+) {}
+```
+
+`membership.model` describes the current configuration. `membership.command` describes a requested change. Consensus validates and applies these Core values without redefining them.

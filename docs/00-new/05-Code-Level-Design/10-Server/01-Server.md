@@ -25,17 +25,13 @@ public record ServerConfig(
         ObservabilityConfig observability
 ) {}
 
+// io.hyperraft.server.application
 public interface StateMachineFactory {
     StateMachine<?> create(GroupId groupId);
 }
 
-public record StateMachineBinding(
-        String applicationType,
-        StateMachineFactory factory
-) {}
-
 public record ApplicationDefinition(
-        List<StateMachineBinding> stateMachines
+        StateMachineFactory stateMachineFactory
 ) {}
 ```
 
@@ -47,6 +43,8 @@ Response<T>
 ```
 
 `HyperRaftServer` does not define another protocol envelope.
+
+One Server receives one `ApplicationDefinition` with one shareable `StateMachineFactory`. Server assembly invokes `application.stateMachineFactory().create(groupId)` once for each local Group/Replica and hands the distinct `StateMachine` to Runtime for recovery and lifecycle. It rejects a null or identity-reused instance before admitting the affected Groups; the business factory must also give each instance private `ApplicationState`/MemoryDB. No mutable StateMachine instance is shared between Groups. The factory and explicitly stateless components may be shared. Runtime does not import the Server-owned factory type.
 
 `ServerConfig.discovery` imports `io.hyperraft.discovery.NodeDiscovery`; `ServerConfig.storage` is `io.hyperraft.storage.config.StorageConfig`. Server uses the local Core `Node` for its identity and listening Endpoint. Runtime uses the shared Discovery contract to resolve replication peer `NodeId` values to Core Endpoints. Server does not depend on Client.
 
@@ -60,5 +58,8 @@ HyperRaftServer.create(ServerConfig, ApplicationDefinition)
   → ServiceLoader<TransportProvider>: TransportConfig.provider() matches name() and supports(config)
   → TransportProvider.createServer(TransportConfig)
   → TransportServer
+  → application.stateMachineFactory()
+  → for each local Group/Replica: StateMachineFactory.create(groupId)
+  → hand distinct StateMachine and private ApplicationState/MemoryDB to Runtime
   → Runtime replication: NodeDiscovery.find(peer NodeId) → peer Node.endpoint()
 ```

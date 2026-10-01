@@ -16,8 +16,5 @@ io.hyperraft.core.protocol
 ├── Request
 ├── Response
 ├── MessageHeader
-├── MessageScope
-├── ClusterScope
-├── GroupScope
 └── ResponseStatus
 ```
