@@ -2,21 +2,58 @@
 
 ## Responsibility
 
-Raft consensus rules and decisions.
+Owns Raft consensus rules and protocol decisions.
 
-## Scope
+## Package Layout
 
 ```text
-Election
-Leadership
-Term / Vote
-Commit Decision
-Read Barrier
-Joint Consensus
-Membership Transition
-Leader Step-down
+io.hyperraft.consensus
+├── election
+│   ├── ElectionState
+│   ├── VoteDecision
+│   └── VoteResult
+│
+├── leadership
+│   ├── LeadershipState
+│   └── LeadershipDecision
+│
+├── commit
+│   ├── CommitDecision
+│   └── Quorum
+│
+├── membership
+│   ├── MembershipChange
+│   ├── MembershipChangeType
+│   ├── MembershipTransition
+│   ├── MembershipTransitionValidator
+│   └── JointQuorum
+│
+└── read
+    ├── ReadBarrier
+    └── ReadDecision
 ```
 
 ## Boundary
 
-Does not own transport, WAL implementation, StateMachine execution, Snapshot files, or Sink delivery.
+Does not contain:
+
+```text
+Transport implementation
+Network I/O
+WAL / fsync
+StateMachine execution
+Snapshot storage
+Sink delivery
+Runtime Agent
+Thread / Queue
+```
+
+`Membership`, `Member`, `MembershipState`, and `MemberRole` remain in `hyperraft-core`.
+
+## Dependencies
+
+```text
+hyperraft-consensus
+├── hyperraft-core
+└── hyperraft-tools
+```
