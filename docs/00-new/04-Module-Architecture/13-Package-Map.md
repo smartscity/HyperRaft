@@ -119,3 +119,5 @@ hyperraft-control-plane
 ```
 
 No circular Gradle-module dependency is allowed.
+
+`hyperraft-storage` owns the fixed first-version `io.hyperraft.storage.config.StorageConfig` and segmented-file implementation. Server / Runtime assemble storage directly; no separate storage selection module participates in this dependency map.
