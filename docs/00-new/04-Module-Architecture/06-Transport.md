@@ -11,9 +11,6 @@ io.hyperraft.transport
 ├── spi
 │   └── TransportProvider
 │
-├── endpoint
-│   └── Endpoint
-│
 ├── client
 │   └── TransportClient
 │
@@ -21,11 +18,11 @@ io.hyperraft.transport
 │   └── TransportServer
 │
 ├── codec
-│   ├── MessageEncoder
-│   └── MessageDecoder
+│   ├── ProtocolEncoder
+│   └── ProtocolDecoder
 │
 └── handler
-    └── MessageHandler
+    └── RequestHandler
 ```
 
 ## Boundary
@@ -34,6 +31,7 @@ Does not contain:
 
 ```text
 Request / Response protocol model
+Endpoint domain model
 Aeron implementation
 gRPC implementation
 Netty implementation
@@ -52,6 +50,13 @@ io.hyperraft.core.protocol
 ├── Response
 ├── MessageHeader
 └── ResponseStatus
+```
+
+Shared endpoint model remains in:
+
+```text
+io.hyperraft.core.endpoint
+└── Endpoint
 ```
 
 ## Dependencies

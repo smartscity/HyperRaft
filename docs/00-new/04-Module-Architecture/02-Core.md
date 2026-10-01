@@ -14,6 +14,9 @@ io.hyperraft.core
 │   ├── GroupId
 │   └── SnapshotId
 │
+├── endpoint
+│   └── Endpoint
+│
 ├── cluster
 │   ├── Cluster
 │   ├── Node
