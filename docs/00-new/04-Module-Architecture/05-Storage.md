@@ -16,13 +16,11 @@ io.hyperraft.storage
 │   └── MetadataStorage
 │
 ├── snapshot
-│   ├── SnapshotMetadata
 │   └── SnapshotStorage
 │
 ├── segment
 │   ├── Segment
-│   ├── SegmentIndex
-│   └── SegmentMetadata
+│   └── SegmentIndex
 │
 └── recovery
     ├── RecoveryScanner
@@ -37,6 +35,13 @@ io.hyperraft.core.log
 └── LogEntry
 ```
 
+`Snapshot` remains in:
+
+```text
+io.hyperraft.core.snapshot
+└── Snapshot
+```
+
 ## Boundary
 
 Does not contain:
@@ -46,18 +51,19 @@ Consensus algorithm
 Replication policy
 StateMachine execution
 Transport implementation
-Runtime Agent
+Runtime orchestration
 S3-specific adapter implementation
 ```
 
 `WAL` is not modeled as a separate top-level abstraction.
 
-`LogStorage` is responsible for durable Raft Log persistence and may internally use segmented append-only files, OS page cache, fsync, or another storage engine.
+`LogStorage` is responsible for durable Raft Log persistence.
+
+`SnapshotStorage` persists the Core `Snapshot` domain object and its snapshot data.
 
 ## Dependencies
 
 ```text
-
 hyperraft-storage
 ├── hyperraft-core
 ├── hyperraft-tools
@@ -66,6 +72,10 @@ hyperraft-storage
 
 ## Design Notes
 
-`log.LogStorage` is the storage abstraction.
+`log.LogStorage` is the Raft Log storage abstraction.
+
+`snapshot.SnapshotStorage` is the Snapshot storage abstraction.
 
 `segment.*` is an internal segmented-file implementation detail and must not become a cross-module public API.
+
+`Segment` contains its own segment metadata such as `baseIndex`, `lastIndex`, and `createdAt`.
