@@ -53,7 +53,7 @@ Transport implementations are loaded through `hyperraft-transport` SPI.
 
 One `HyperRaftServer` receives one `ApplicationDefinition` holding one shared `StateMachineFactory`. During assembly, Server calls `application.stateMachineFactory().create(groupId)` exactly once for each local Group/Replica and passes the distinct `StateMachine` to Runtime for lifecycle and recovery. Each instance owns private `ApplicationState`/MemoryDB. The factory may be shared; Server rejects a null or identity-reused StateMachine before admitting the affected Groups. Mutable instances must never be shared across Groups. Server performs no application-type lookup.
 
-`ServerConfig` carries the local Core `Node`, shared `io.hyperraft.discovery.NodeDiscovery` for peer addresses, `TransportConfig`, and storage `StorageConfig`. Server selects the provider named by `TransportConfig.provider()`, requires `supports(config)`, then calls `createServer`; Runtime resolves replication peers through Discovery. No dependency on Client is required.
+`ServerConfig` carries the local Core `Node`, shared `io.hyperraft.discovery.NodeDiscovery` for peer addresses, `TransportConfig`, and the fixed `StorageConfig` record. Server selects one active generic Transport provider named by `TransportConfig.provider()` and calls `createServer(node.endpoint(), config)` with its concrete config type. Server / Runtime directly initialize the default segmented-file `LogStorage`, `MetadataStorage`, and `SnapshotStorage` from `StorageConfig`; Runtime resolves replication peers through Discovery. No dependency on Client is required.
 
 ## Dependencies
 
