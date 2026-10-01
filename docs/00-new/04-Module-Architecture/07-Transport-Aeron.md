@@ -45,7 +45,7 @@ hyperraft-client public API
 
 This module implements `hyperraft-transport` contracts only.
 
-`AeronTransportProvider` implements the non-generic `TransportProvider` and `supports(config)` accepts only `AeronTransportConfig`. The implementation's strongly typed configuration holds `clientStreamId`, `peerStreamId`, and `mtuLength`, with defaults `1001`, `2001`, and `1408`. Local/startup configuration supplies those values. They are not Node fields or registry data. Aeron constructs communication channels from the shared `Node.endpoint` and this configuration; it does not define another Endpoint.
+`AeronTransportProvider` implements `TransportProvider<AeronTransportConfig>`. Its strongly typed configuration holds `clientStreamId`, `peerStreamId`, and `mtuLength`, with defaults `1001`, `2001`, and `1408`. Local/startup configuration supplies those values. They are not Node fields or registry data. Aeron constructs communication channels from the shared Core `Endpoint` and this configuration; it does not define another Endpoint.
 
 `AeronTransportConfig.provider()` and `AeronTransportProvider.name()` both return `"aeron"`. `AeronTransportConfig.defaults()` is the default Transport configuration used at startup.
 
