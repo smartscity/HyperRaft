@@ -30,7 +30,7 @@ ApplicationDefinition        (server.application)
 StateMachineFactory          (server.application)
 
 TransportConfig
-TransportProvider
+TransportProvider<C extends TransportConfig>
 TransportClient
 TransportServer
 AeronTransportConfig
@@ -45,7 +45,7 @@ VoteResult
 Replication
 ReplicationResult
 
-StorageConfig                 (storage.config)
+StorageConfig                 (storage.config; fixed record)
 LogStorage
 MetadataStorage
 SnapshotStorage
@@ -60,3 +60,5 @@ ObservabilityConfig
 ```
 
 Internal implementation types should remain package-private unless a cross-module contract requires otherwise.
+
+The field contract for `StorageConfig` is defined in [Storage Configuration](05-Storage/05-Config.md); the generic Transport SPI signature is defined in [Transport SPI](06-Transport/01-SPI.md).
