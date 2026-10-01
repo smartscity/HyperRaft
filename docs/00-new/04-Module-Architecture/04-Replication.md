@@ -12,24 +12,18 @@ io.hyperraft.replication
 ├── ReplicationResult
 │
 ├── leader
-│   ├── LeaderReplication
-│   └── ReplicationPlan
+│   └── LeaderReplication
 │
 ├── follower
-│   ├── FollowerReplication
-│   └── AppendDecision
+│   └── FollowerReplication
 │
 ├── progress
 │   ├── ReplicationProgress
 │   └── ReplicationProgressTracker
 │
-├── conflict
-│   ├── LogConflict
-│   └── ConflictResolver
-│
-└── catchup
-    ├── CatchUpPlan
-    └── CatchUpState
+└── conflict
+    ├── LogConflict
+    └── ConflictResolver
 ```
 
 ## Boundary
@@ -77,6 +71,12 @@ hyperraft-replication
 
 ## Design Notes
 
-`FollowerReplication` owns follower-side replication behavior and decisions.
+`LeaderReplication.next(...)` produces the next `Replication` payload based on `ReplicationProgress`.
+
+`FollowerReplication.accept(...)` handles follower-side replication semantics and returns `ReplicationResult`.
+
+`ReplicationProgressTracker.advance(...)` moves replication progress forward.
+
+`ReplicationProgressTracker.rewind(...)` moves `nextIndex` backward after conflict.
 
 Inbound request orchestration belongs to Runtime. Replication must not absorb storage scheduling or response-flow coordination.
