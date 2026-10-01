@@ -2,24 +2,56 @@
 
 ## Responsibility
 
-Application-facing and control-facing Client SDK.
+Owns the application-facing and control-facing HyperRaft Client SDK.
 
-## Scope
+## Package Layout
+
+```text
+io.hyperraft.client
+├── HyperRaftClient
+│
+├── routing
+│   ├── GroupRouter
+│   └── LeaderRouter
+│
+├── retry
+│   └── RetryPolicy
+│
+├── session
+│   └── ClientSession
+│
+└── control
+    └── ControlClient
+```
+
+## Boundary
+
+Does not contain:
+
+```text
+Business StateMachine logic
+Consensus implementation
+Server Runtime logic
+Transport-specific implementation
+```
+
+`HyperRaftClient` is the primary application-facing entry point and provides:
 
 ```text
 Command submission
 Query
-Group routing
-Leader routing
+Routing
 Retry
-Timeout
-Control request
-Response handling
+Session management
 ```
 
-Depends on:
+`ControlClient` provides management operations used by the Control Plane.
+
+## Dependencies
 
 ```text
-hyperraft-core
-hyperraft-transport
+hyperraft-client
+├── hyperraft-core
+├── hyperraft-transport
+└── hyperraft-tools
 ```

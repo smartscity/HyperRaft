@@ -2,19 +2,56 @@
 
 ## Responsibility
 
-Embeddable Server entry point.
+Embeddable HyperRaft Server entry point and module assembly.
 
-## Scope
+## Package Layout
 
 ```text
-Server bootstrap
-Node lifecycle
-Configuration
-Runtime assembly
-StateMachine registration
-Start
-Stop
-Shutdown
+io.hyperraft.server
+├── HyperRaftServer
+│
+├── config
+│   └── ServerConfig
+│
+└── application
+    ├── ApplicationDefinition
+    ├── StateMachineFactory
+    └── StateMachineBinding
 ```
 
-The module must remain thin.
+## Boundary
+
+Does not contain:
+
+```text
+Consensus implementation
+Replication implementation
+Storage implementation
+Transport-specific implementation
+Runtime Flow / Coordinator implementation
+```
+
+`HyperRaftServer` is the single Server entry point and is responsible for:
+
+```text
+create
+start
+stop
+close
+module assembly
+application binding
+```
+
+Transport implementations are loaded through `hyperraft-transport` SPI.
+
+## Dependencies
+
+```text
+hyperraft-server
+├── hyperraft-core
+├── hyperraft-runtime
+├── hyperraft-storage
+├── hyperraft-transport
+├── hyperraft-observability
+└── hyperraft-tools
+```
