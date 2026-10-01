@@ -1,0 +1,288 @@
+# HyperRaft Core Domain Model
+
+## 1. Purpose
+
+This document defines the **core domain model** of HyperRaft.
+
+It intentionally contains only the stable, top-level domain entities and their relationships.
+
+It does **not** model protocol details such as:
+
+- membership transitions
+- voter / learner roles
+- leader / follower / candidate state
+- term / vote state
+- joint consensus
+- replication internals
+- ReadIndex
+- thread / agent / queue ownership
+- runtime delivery records
+
+Those belong to later design layers.
+
+---
+
+## 2. Core Domain Relationships
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Cluster
+    class Group
+    class Node
+    class Replica
+    class Log
+    class StateMachine
+    class ApplicationState
+    class Snapshot
+    class Sink
+    class RealTimeSink
+    class AsyncSink
+
+    Cluster ..> Group : manages
+    Cluster --> Node : hosts
+
+    Group "1" o-- "1..*" Replica : replicated by
+    Node "1" o-- "0..*" Replica : hosts
+
+    Replica "1" *-- "1" Log : owns
+    Replica "1" *-- "1" StateMachine : owns
+    StateMachine "1" *-- "1" ApplicationState : owns
+
+    Group "1" o-- "0..*" Snapshot : recovery checkpoints
+
+    Group "1" o-- "0..*" Sink : configures
+    Sink <|-- RealTimeSink
+    Sink <|-- AsyncSink
+```
+
+---
+
+## 3. Core Entities
+
+### Cluster
+
+Represents one managed HyperRaft deployment boundary.
+
+A Cluster manages:
+
+- logical Groups
+- runtime Nodes
+
+Cluster does not represent one Raft consensus group.
+
+---
+
+### Group
+
+Represents an independent Raft consistency boundary.
+
+Each Group has its own:
+
+- replicated state
+- command ordering
+- consensus lifecycle
+- recovery history
+
+A Group is implemented by multiple Replicas distributed across Nodes.
+
+---
+
+### Node
+
+Represents one running application-server process.
+
+A Node can host Replicas from multiple Groups.
+
+Node itself is not permanently a leader or follower. Leadership is always associated with a specific Group replica.
+
+---
+
+### Replica
+
+Represents one Group running on one Node.
+
+Conceptually:
+
+```text
+Replica = Group × Node
+```
+
+A Replica owns its local runtime state, including:
+
+- Log
+- StateMachine instance
+
+Protocol roles such as leader, follower, voter, and learner are not modeled in this core domain diagram.
+
+---
+
+### Log
+
+Represents the local replicated log owned by one Replica.
+
+The Log stores the ordered history required by the Raft protocol and recovery process.
+
+LogEntry and storage internals are intentionally excluded from this domain layer.
+
+---
+
+### StateMachine
+
+Represents the application-provided deterministic business execution boundary hosted by a Replica.
+
+The StateMachine:
+
+- applies committed commands
+- updates application state
+- serves application queries through the runtime
+
+After Apply completes, Runtime derives output from the frozen Command and its Group/log position. StateMachine does not publish output. This output cannot reveal business acceptance from a void Apply.
+
+---
+
+### ApplicationState
+
+Represents the private business state owned by the StateMachine.
+
+Examples include:
+
+- account balances
+- positions
+- order state
+- matching state
+
+`ApplicationState` is a domain concept, not necessarily a required public Java interface.
+
+---
+
+### Snapshot
+
+Represents a recoverable checkpoint of a Group at a defined applied position.
+
+Snapshots support:
+
+- state recovery
+- replica rebuild
+- log compaction
+
+Snapshot storage backends such as local files and S3-compatible storage are infrastructure concerns and are not separate core domain entities.
+
+---
+
+### Sink
+
+Represents a configured outbound delivery capability associated with a Group.
+
+Sink delivery is outside the source Group's consensus quorum.
+
+HyperRaft supports two primary Sink categories.
+
+#### RealTimeSink
+
+Used for low-latency delivery to another business service.
+
+Typical example:
+
+```text
+Account Group
+    -> RealTimeSink
+    -> Matching Cluster
+```
+
+#### AsyncSink
+
+Used for asynchronous delivery to messaging infrastructure.
+
+Typical example:
+
+```text
+Account Group
+    -> AsyncSink
+    -> Kafka
+```
+
+Internal delivery models, cursors, queues, replay records, and backpressure structures are intentionally excluded from the core domain model.
+
+---
+
+## 4. Canonical Topology
+
+The essential topology is:
+
+```text
+Cluster
+├── Group
+└── Node
+
+Group
+└── Replica
+
+Node
+└── Replica
+```
+
+This means:
+
+- Cluster manages Groups and Nodes.
+- Group defines the logical consistency boundary.
+- Node provides the runtime host.
+- Replica is where a Group and a Node intersect.
+
+Everything else is built around this relationship.
+
+---
+
+## 5. Explicitly Excluded from the Core Domain Model
+
+The following concepts are important, but belong to later design layers:
+
+```text
+Membership
+Member
+Voter
+Learner
+Stable / Joint configuration
+Leader / Follower / Candidate
+Term
+Vote
+CommitIndex
+AppliedIndex
+LogEntry
+Replication
+ConsensusEngine
+ReadIndex
+SinkCursor
+RuntimeOutput
+DeliveryRecord
+Agent
+Thread
+RingBuffer
+Backpressure
+Transport
+Codec
+Metrics
+Control Plane
+```
+
+Their absence from this diagram does not mean the capability does not exist.
+
+It means they are **protocol, runtime, transport, observability, or management concerns rather than top-level core domain entities**.
+
+---
+
+## 6. Design Principle
+
+The core domain model should remain stable even when protocol and runtime implementations evolve.
+
+The canonical relationship is therefore intentionally small:
+
+```text
+Cluster
+  -> Group
+  -> Replica
+  <- Node
+```
+
+with Replica owning execution state, and Group owning recovery and outbound-delivery relationships.
