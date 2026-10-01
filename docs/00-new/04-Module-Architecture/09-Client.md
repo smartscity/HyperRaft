@@ -9,6 +9,11 @@ Owns the application-facing and control-facing HyperRaft Client SDK.
 ```text
 io.hyperraft.client
 ├── HyperRaftClient
+├── ClientConfig
+│
+├── discovery
+│   ├── NodeDiscovery
+│   └── ConfigNodeDiscovery
 │
 ├── routing
 │   ├── GroupRouter
@@ -37,6 +42,10 @@ Request / Response definitions
 ```
 
 `HyperRaftClient` is the primary application-facing entry point.
+
+`NodeDiscovery` answers where Nodes are by returning Core `Node(NodeId, Endpoint)` values. `ConfigNodeDiscovery` reads locally configured Nodes; future registry-backed implementations may be named `NacosNodeDiscovery`, `EtcdNodeDiscovery`, or `ConsulNodeDiscovery` within this package. Discovery configuration stays here and never enters TransportConfig.
+
+`ClientConfig` contains `ClusterId`, `NodeDiscovery`, and `TransportConfig`. `HyperRaftClient.create(ClientConfig)` uses discovery to supply Nodes to `GroupRouter`, then uses the single installed compatible `TransportProvider` to create a `TransportClient`. The routed address is always the shared Core Endpoint. No Aeron stream/MTU settings belong in Node.
 
 Outbound operations use the shared protocol envelope:
 

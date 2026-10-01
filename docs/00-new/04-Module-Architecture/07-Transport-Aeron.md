@@ -11,6 +11,9 @@ io.hyperraft.transport.aeron
 ├── spi
 │   └── AeronTransportProvider
 │
+├── config
+│   └── AeronTransportConfig
+│
 ├── client
 │   └── AeronTransportClient
 │
@@ -41,6 +44,8 @@ hyperraft-client public API
 ```
 
 This module implements `hyperraft-transport` contracts only.
+
+`AeronTransportProvider` implements `TransportProvider<AeronTransportConfig>`. The implementation's strongly typed configuration holds `clientStreamId`, `peerStreamId`, and `mtuLength`, with defaults `1001`, `2001`, and `1408`. Local/startup configuration supplies those values. They are not Node fields or registry data. Aeron constructs communication channels from the shared `Node.endpoint` and this configuration; it does not define another Endpoint.
 
 `AeronFrameCodec` encodes and decodes the shared protocol envelopes:
 

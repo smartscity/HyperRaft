@@ -3,11 +3,13 @@
 ```java
 public record Cluster(ClusterId clusterId) {}
 
+// io.hyperraft.core.endpoint — the only Endpoint declaration
 public record Endpoint(
         String host,
         int port
 ) {}
 
+// io.hyperraft.core.cluster
 public record Node(
         NodeId nodeId,
         Endpoint endpoint
@@ -45,7 +47,7 @@ NodeId
 = stable logical Node identity
 
 Endpoint
-= current reachable network address
+= shared stable address model (host, port) for reaching a Node
 
 GroupId
 = stable Group identity
@@ -77,4 +79,4 @@ runtime state
 
 These belong to Runtime or Observability.
 
-`Endpoint` should be shared by both `Node` and Transport.
+`Node.endpoint` is the address supplied by discovery and consumed by Transport. `Endpoint` has exactly one definition in `io.hyperraft.core.endpoint`; neither Transport nor Aeron declares a second address type. `Node` contains no registry configuration, Aeron stream IDs, or MTU length.

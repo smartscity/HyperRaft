@@ -9,7 +9,8 @@ Owns transport-neutral communication contracts and SPI.
 ```text
 io.hyperraft.transport
 ├── spi
-│   └── TransportProvider
+│   ├── TransportConfig
+│   └── TransportProvider<C extends TransportConfig>
 │
 ├── client
 │   └── TransportClient
@@ -58,6 +59,8 @@ Shared endpoint model remains in:
 io.hyperraft.core.endpoint
 └── Endpoint
 ```
+
+`TransportConfig` is an empty SPI configuration interface. A provider binds its own strong configuration type; the transport module owns neither a property-map configuration nor a second Endpoint. Discovery/registry settings remain with the Client discovery implementation, not in TransportConfig.
 
 ## Dependencies
 

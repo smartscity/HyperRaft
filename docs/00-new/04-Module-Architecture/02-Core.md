@@ -82,6 +82,8 @@ Control Plane
 
 `protocol` defines transport-neutral request/response envelopes only.
 
+`io.hyperraft.core.endpoint.Endpoint` is the single shared address model (`host`, `port`). `io.hyperraft.core.cluster.Node` consists of `NodeId` and that `Endpoint`; it does not carry registry settings or Aeron stream/MTU settings. Discovery resolves where a Node is, while Transport uses its Endpoint to access it.
+
 Transport encoding, network I/O, connection handling, and protocol-specific codecs remain outside `hyperraft-core`.
 
 ## Dependencies
