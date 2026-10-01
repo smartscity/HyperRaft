@@ -2,27 +2,61 @@
 
 ## Responsibility
 
-Independent operational management plane.
+Owns operational management APIs, CLI, and management workflows.
 
-## Scope
-
-```text
-Admin API
-CLI support
-Dashboard backend
-Cluster management
-Node management
-Group management
-Membership operations
-Leadership operations
-Diagnostics
-```
-
-Downstream access:
+## Package Layout
 
 ```text
-Control Plane
-    -> HyperRaft Client
-    -> hyperraft-transport
-    -> Server
+io.hyperraft.control
+├── api
+│   └── AdminApi
+│
+├── cli
+│   └── HyperRaftCli
+│
+├── cluster
+│   └── ClusterManagement
+│
+├── node
+│   └── NodeManagement
+│
+├── group
+│   └── GroupManagement
+│
+├── membership
+│   └── MembershipManagement
+│
+├── leadership
+│   └── LeadershipManagement
+│
+└── diagnostics
+    └── DiagnosticsManagement
 ```
+
+## Boundary
+
+Does not access Server internals directly.
+
+All Server operations go through `hyperraft-client`.
+
+Control Plane does not reimplement:
+
+```text
+Routing
+Retry
+Leader discovery
+Transport
+Protocol codec
+Connection handling
+```
+
+## Dependencies
+
+```text
+hyperraft-control-plane
+├── hyperraft-client
+├── hyperraft-core
+└── hyperraft-tools
+```
+
+`hyperraft-client` is the primary downstream integration boundary for all control operations.
