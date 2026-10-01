@@ -1,0 +1,35 @@
+# Control Plane Types
+
+```java
+public interface AdminApi {
+}
+
+public final class HyperRaftCli {
+}
+
+public final class ClusterManagement {
+    public ClusterManagement(HyperRaftClient client);
+}
+
+public final class NodeManagement {
+    public NodeManagement(HyperRaftClient client);
+}
+
+public final class GroupManagement {
+    public GroupManagement(HyperRaftClient client);
+}
+
+public final class MembershipManagement {
+    public MembershipManagement(HyperRaftClient client);
+    public CompletionStage<Void> change(GroupId groupId, MembershipChange change);
+}
+
+public final class LeadershipManagement {
+    public LeadershipManagement(HyperRaftClient client);
+    public CompletionStage<Void> transfer(GroupId groupId, NodeId targetNodeId);
+}
+
+public final class DiagnosticsManagement {
+    public DiagnosticsManagement(HyperRaftClient client);
+}
+```
