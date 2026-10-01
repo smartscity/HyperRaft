@@ -10,13 +10,10 @@ Owns Server-side runtime state and execution-flow orchestration.
 io.hyperraft.runtime
 ├── group
 │   ├── GroupRuntime
-│   ├── GroupRuntimeContext
 │   └── flow
 │       ├── WriteFlow
-│       ├── LinearizableReadFlow
-│       ├── FollowerReadFlow
-│       ├── MembershipChangeFlow
-│       └── SnapshotFlow
+│       ├── ReadFlow
+│       └── MembershipChangeFlow
 │
 ├── replica
 │   ├── ReplicaRuntime
@@ -69,7 +66,6 @@ Executor    = focused execution capability
 ## Dependencies
 
 ```text
-
 hyperraft-runtime
 ├── hyperraft-core
 ├── hyperraft-consensus
@@ -83,15 +79,21 @@ hyperraft-runtime
 ## Design Notes
 
 ```text
-FollowerAppendFlow
-= inbound follower append use-case orchestration
-= replication decision -> storage -> response
+WriteFlow
+= Group write orchestration
 
-SnapshotFlow
-= Group-level snapshot use case
+ReadFlow
+= Group read orchestration
+= LINEARIZABLE / FOLLOWER
+
+MembershipChangeFlow
+= Group membership-change orchestration
+
+FollowerAppendFlow
+= inbound follower replication orchestration
+= replication -> storage -> response
 
 SnapshotCoordinator
-= snapshot capability orchestration
 = capture / persist / restore / install
 ```
 
