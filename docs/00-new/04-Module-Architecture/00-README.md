@@ -28,44 +28,8 @@ It is the starting point for module-by-module detailed design.
 
 ## Dependency Direction
 
-```text
-hyperraft-tools
-        ↑
-hyperraft-core
-        ↑
-├── hyperraft-consensus
-├── hyperraft-replication
-├── hyperraft-storage
-└── hyperraft-transport
-        ↑
-hyperraft-runtime
-        ↑
-hyperraft-server
-```
+Canonical module dependencies are defined in [13-Package-Map.md](13-Package-Map.md).
 
-Parallel modules:
-
-```text
-hyperraft-client
-    ├── hyperraft-core
-    └── hyperraft-transport
-
-hyperraft-observability
-    └── hyperraft-core
-
-hyperraft-control-plane
-    └── hyperraft-client
-```
-
-Transport implementations:
-
-```text
-hyperraft-transport
-        ↑
-├── hyperraft-transport-aeron
-├── hyperraft-transport-grpc      // future
-└── hyperraft-transport-netty     // future
-```
 
 ## Module Design Template
 
