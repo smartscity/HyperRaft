@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Owns HyperRaft stable domain models and domain contracts.
+Owns HyperRaft stable domain models, domain contracts, and shared protocol envelopes.
 
 ## Package Layout
 
@@ -43,15 +43,21 @@ io.hyperraft.core
 ├── snapshot
 │   └── Snapshot
 │
-└── sink
-    ├── Sink
-    ├── RealTimeSink
-    └── AsyncSink
+├── sink
+│   ├── Sink
+│   ├── RealTimeSink
+│   └── AsyncSink
+│
+└── protocol
+    ├── Request
+    ├── Response
+    ├── MessageHeader
+    └── ResponseStatus
 ```
 
 ## Boundary
 
-`hyperraft-core` contains stable domain types only.
+`hyperraft-core` contains stable domain types and shared protocol models only.
 
 It does not contain:
 
@@ -67,6 +73,10 @@ Consensus algorithm
 Metrics
 Control Plane
 ```
+
+`protocol` defines transport-neutral request/response envelopes only.
+
+Transport encoding, network I/O, connection handling, and protocol-specific codecs remain outside `hyperraft-core`.
 
 ## Dependencies
 
