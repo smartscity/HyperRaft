@@ -2,48 +2,74 @@
 
 ## Responsibility
 
-Owns stable HyperRaft domain models.
+Owns HyperRaft stable domain models and domain contracts.
 
-## Initial Structure
+## Package Layout
 
 ```text
-core
-├── model
+io.hyperraft.core
+├── identity
+│   ├── ClusterId
+│   ├── NodeId
+│   ├── GroupId
+│   └── SnapshotId
+│
 ├── cluster
+│   ├── Cluster
+│   ├── Node
+│   ├── Group
+│   └── Replica
+│
 ├── membership
+│   ├── Membership
+│   ├── MembershipState
+│   ├── Member
+│   └── MemberRole
+│
+├── command
+│   └── Command
+│
+├── query
+│   └── Query
+│
 ├── state
+│   ├── StateMachine
+│   └── ApplicationState
+│
 ├── snapshot
+│   └── Snapshot
+│
 └── sink
-```
-
-## Initial Domain Types
-
-```text
-ClusterId
-NodeId
-GroupId
-SnapshotId
-
-Cluster
-Node
-Group
-Replica
-
-Membership
-MembershipState
-Member
-MemberRole
-
-StateMachine
-ApplicationState
-
-Snapshot
-
-Sink
-RealTimeSink
-AsyncSink
+    ├── Sink
+    ├── RealTimeSink
+    └── AsyncSink
 ```
 
 ## Boundary
 
-No Agent, Thread, Queue, RingBuffer, Transport implementation, Storage implementation, or Runtime orchestration.
+`hyperraft-core` contains stable domain types only.
+
+It does not contain:
+
+```text
+Agent
+Thread
+Queue
+RingBuffer
+Transport implementation
+Storage implementation
+Runtime orchestration
+Consensus algorithm
+Metrics
+Control Plane
+```
+
+## Dependencies
+
+```text
+hyperraft-core
+├── JDK
+└── hyperraft-tools
+```
+
+Other HyperRaft modules may depend on `hyperraft-core`.
