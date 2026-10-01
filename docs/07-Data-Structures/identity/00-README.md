@@ -13,3 +13,4 @@ Logical identity, placement and discovery; discovery cannot grant votes.
 | [`Node`](07-Node.md) | See **Purpose and usage** in the definition. |
 | [`Group`](08-Group.md) | See **Purpose and usage** in the definition. |
 | [`Replica`](09-Replica.md) | See **Purpose and usage** in the definition. |
+| [`OperationId`](10-OperationId.md) | Durable control operation identity; not a communication request ID. |
