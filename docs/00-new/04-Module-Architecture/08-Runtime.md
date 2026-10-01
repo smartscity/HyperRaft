@@ -69,11 +69,30 @@ Executor    = focused execution capability
 ## Dependencies
 
 ```text
+
 hyperraft-runtime
 ├── hyperraft-core
 ├── hyperraft-consensus
 ├── hyperraft-replication
 ├── hyperraft-storage
 ├── hyperraft-transport
-└── hyperraft-tools
+├── hyperraft-tools
+└── hyperraft-observability
 ```
+
+## Design Notes
+
+```text
+FollowerAppendFlow
+= inbound follower append use-case orchestration
+= replication decision -> storage -> response
+
+SnapshotFlow
+= Group-level snapshot use case
+
+SnapshotCoordinator
+= snapshot capability orchestration
+= capture / persist / restore / install
+```
+
+If a Flow becomes only a trivial delegate, remove it instead of preserving symmetry.

@@ -53,7 +53,9 @@ Thread / Queue
 ## Dependencies
 
 ```text
+
 hyperraft-consensus
 ├── hyperraft-core
-└── hyperraft-tools
+├── hyperraft-tools
+└── hyperraft-observability
 ```

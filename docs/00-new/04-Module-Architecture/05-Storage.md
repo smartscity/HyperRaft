@@ -57,7 +57,15 @@ S3-specific adapter implementation
 ## Dependencies
 
 ```text
+
 hyperraft-storage
 ├── hyperraft-core
-└── hyperraft-tools
+├── hyperraft-tools
+└── hyperraft-observability
 ```
+
+## Design Notes
+
+`log.LogStorage` is the storage abstraction.
+
+`segment.*` is an internal segmented-file implementation detail and must not become a cross-module public API.

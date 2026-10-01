@@ -57,7 +57,9 @@ hyperraft-transport-netty
 ## Dependencies
 
 ```text
+
 hyperraft-transport
 ├── hyperraft-core
-└── hyperraft-tools
+├── hyperraft-tools
+└── hyperraft-observability
 ```

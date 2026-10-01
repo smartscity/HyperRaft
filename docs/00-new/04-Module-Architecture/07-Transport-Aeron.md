@@ -45,9 +45,11 @@ This module implements `hyperraft-transport` contracts only.
 ## Dependencies
 
 ```text
+
 hyperraft-transport-aeron
 ├── hyperraft-transport
 ├── hyperraft-core
 ├── hyperraft-tools
-└── Aeron
+├── Aeron
+└── hyperraft-observability
 ```

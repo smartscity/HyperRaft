@@ -45,10 +45,18 @@ Runtime Agent
 ## Dependencies
 
 ```text
+
 hyperraft-replication
 ├── hyperraft-core
 ├── hyperraft-consensus
 ├── hyperraft-storage
 ├── hyperraft-transport
-└── hyperraft-tools
+├── hyperraft-tools
+└── hyperraft-observability
 ```
+
+## Design Notes
+
+`FollowerReplication` owns follower-side replication behavior and decisions.
+
+Inbound request orchestration belongs to Runtime. Replication must not absorb storage scheduling or response-flow coordination.
