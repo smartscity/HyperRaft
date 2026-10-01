@@ -2,29 +2,78 @@
 
 ## Responsibility
 
-Coordinates the HyperRaft Server Runtime.
+Owns Server-side runtime state and execution-flow orchestration.
 
-## Scope
-
-```text
-Group Runtime
-Replica Lifecycle
-Consensus coordination
-Replication coordination
-State execution
-Storage coordination
-Snapshot coordination
-Sink delivery coordination
-Recovery
-```
-
-Later runtime components such as:
+## Package Layout
 
 ```text
-StateAgent
-StorageAgent
-SnapshotAgent
-SinkAgent
+io.hyperraft.runtime
+├── group
+│   ├── GroupRuntime
+│   ├── GroupRuntimeContext
+│   └── flow
+│       ├── WriteFlow
+│       ├── LinearizableReadFlow
+│       ├── FollowerReadFlow
+│       ├── MembershipChangeFlow
+│       └── SnapshotFlow
+│
+├── replica
+│   ├── ReplicaRuntime
+│   └── flow
+│       ├── ApplyCommittedFlow
+│       ├── FollowerAppendFlow
+│       └── RoleTransitionFlow
+│
+├── state
+│   └── StateExecutor
+│
+├── storage
+│   └── StorageCoordinator
+│
+├── snapshot
+│   └── SnapshotCoordinator
+│
+├── sink
+│   ├── SinkRuntime
+│   └── flow
+│       ├── DeliveryFlow
+│       ├── RetryFlow
+│       └── ReplayFlow
+│
+└── recovery
+    └── RecoveryCoordinator
 ```
 
-belong primarily here.
+## Boundary
+
+Does not redefine:
+
+```text
+Core domain model
+Consensus rules
+Replication rules
+Transport implementation
+Storage implementation
+```
+
+Runtime responsibilities follow:
+
+```text
+Runtime     = runtime state + entry point
+Flow        = use-case / protocol-flow orchestration
+Coordinator = cross-component coordination
+Executor    = focused execution capability
+```
+
+## Dependencies
+
+```text
+hyperraft-runtime
+├── hyperraft-core
+├── hyperraft-consensus
+├── hyperraft-replication
+├── hyperraft-storage
+├── hyperraft-transport
+└── hyperraft-tools
+```
