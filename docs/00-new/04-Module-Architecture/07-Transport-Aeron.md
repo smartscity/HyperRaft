@@ -4,16 +4,50 @@
 
 Default Aeron implementation of `hyperraft-transport`.
 
-## Scope
+## Package Layout
 
 ```text
-Aeron Publication
-Aeron Subscription
-Channel / Stream mapping
-Aeron TransportProvider
-Client transport
-Raft peer transport
-Transport-specific codec integration
+io.hyperraft.transport.aeron
+├── spi
+│   └── AeronTransportProvider
+│
+├── client
+│   └── AeronTransportClient
+│
+├── server
+│   └── AeronTransportServer
+│
+├── peer
+│   └── AeronPeerTransport
+│
+├── channel
+│   ├── AeronChannel
+│   └── AeronChannelManager
+│
+└── codec
+    └── AeronFrameCodec
 ```
 
-Aeron-specific APIs must not leak into Core, Consensus, Runtime, or Client public APIs.
+## Boundary
+
+Aeron-specific types must not leak into:
+
+```text
+hyperraft-core
+hyperraft-consensus
+hyperraft-replication public API
+hyperraft-runtime public API
+hyperraft-client public API
+```
+
+This module implements `hyperraft-transport` contracts only.
+
+## Dependencies
+
+```text
+hyperraft-transport-aeron
+├── hyperraft-transport
+├── hyperraft-core
+├── hyperraft-tools
+└── Aeron
+```

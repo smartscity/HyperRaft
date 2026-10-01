@@ -2,32 +2,62 @@
 
 ## Responsibility
 
-Transport abstraction and SPI.
+Owns transport-neutral communication contracts and SPI.
 
-## Initial Types
-
-```text
-Transport
-TransportProvider
-TransportServer
-TransportClient
-Connection
-Endpoint
-MessageHandler
-Message / Frame Contract
-```
-
-## SPI
+## Package Layout
 
 ```text
-TransportProvider
-├── AeronTransportProvider
-├── GrpcTransportProvider      // future
-└── NettyTransportProvider     // future
+io.hyperraft.transport
+├── spi
+│   └── TransportProvider
+│
+├── endpoint
+│   └── Endpoint
+│
+├── client
+│   └── TransportClient
+│
+├── server
+│   └── TransportServer
+│
+├── message
+│   └── Message
+│
+├── codec
+│   ├── MessageEncoder
+│   └── MessageDecoder
+│
+└── handler
+    └── MessageHandler
 ```
 
 ## Boundary
 
-Runtime and Client depend only on this abstraction.
+Does not contain:
 
-Transport-specific APIs must not leak through this module.
+```text
+Aeron implementation
+gRPC implementation
+Netty implementation
+Transport-specific Connection
+Transport-specific Frame
+Consensus logic
+Storage logic
+Runtime orchestration
+```
+
+Transport-specific implementations belong to modules such as:
+
+```text
+hyperraft-transport-aeron
+hyperraft-transport-grpc
+hyperraft-transport-netty
+```
+
+## Dependencies
+
+```text
+hyperraft-transport
+├── hyperraft-core
+└── hyperraft-tools
+```
