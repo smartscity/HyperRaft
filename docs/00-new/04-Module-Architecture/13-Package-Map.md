@@ -1,0 +1,113 @@
+# 04.13 HyperRaft Package Map
+
+## Responsibility
+
+Defines the canonical Gradle module, Java package, and dependency mapping.
+
+## Package Layout
+
+```text
+hyperraft-tools            -> io.hyperraft.tools
+hyperraft-core             -> io.hyperraft.core
+hyperraft-consensus        -> io.hyperraft.consensus
+hyperraft-replication      -> io.hyperraft.replication
+hyperraft-storage          -> io.hyperraft.storage
+hyperraft-transport        -> io.hyperraft.transport
+hyperraft-transport-aeron  -> io.hyperraft.transport.aeron
+hyperraft-runtime          -> io.hyperraft.runtime
+hyperraft-client           -> io.hyperraft.client
+hyperraft-server           -> io.hyperraft.server
+hyperraft-observability    -> io.hyperraft.observability
+hyperraft-control-plane    -> io.hyperraft.control
+```
+
+## Boundary
+
+Package ownership follows module ownership.
+
+Do not create generic dumping packages such as:
+
+```text
+common
+misc
+helper
+util
+manager
+impl
+dto
+```
+
+unless there is a specific architectural reason.
+
+## Dependencies
+
+```text
+hyperraft-tools
+
+hyperraft-core
+├── hyperraft-tools
+└── JDK
+
+hyperraft-observability
+├── hyperraft-core
+└── hyperraft-tools
+
+hyperraft-consensus
+├── hyperraft-core
+├── hyperraft-tools
+└── hyperraft-observability
+
+hyperraft-storage
+├── hyperraft-core
+├── hyperraft-tools
+└── hyperraft-observability
+
+hyperraft-transport
+├── hyperraft-core
+├── hyperraft-tools
+└── hyperraft-observability
+
+hyperraft-transport-aeron
+├── hyperraft-transport
+├── hyperraft-core
+├── hyperraft-tools
+├── hyperraft-observability
+└── Aeron
+
+hyperraft-replication
+├── hyperraft-core
+├── hyperraft-consensus
+├── hyperraft-storage
+├── hyperraft-transport
+├── hyperraft-tools
+└── hyperraft-observability
+
+hyperraft-runtime
+├── hyperraft-core
+├── hyperraft-consensus
+├── hyperraft-replication
+├── hyperraft-storage
+├── hyperraft-transport
+├── hyperraft-tools
+└── hyperraft-observability
+
+hyperraft-client
+├── hyperraft-core
+├── hyperraft-transport
+└── hyperraft-tools
+
+hyperraft-server
+├── hyperraft-core
+├── hyperraft-runtime
+├── hyperraft-storage
+├── hyperraft-transport
+├── hyperraft-observability
+└── hyperraft-tools
+
+hyperraft-control-plane
+├── hyperraft-client
+├── hyperraft-core
+└── hyperraft-tools
+```
+
+No circular Gradle-module dependency is allowed.
