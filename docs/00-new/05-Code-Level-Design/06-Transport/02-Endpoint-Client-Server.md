@@ -30,4 +30,6 @@ public interface TransportServer {
 io.hyperraft.core.endpoint.Endpoint
 ```
 
-Both `TransportClient` target arguments and `TransportServer.endpoint()` use that exact Core type. `NodeDiscovery` supplies `Node(NodeId, Endpoint)` to Client routing; Transport consumes the selected Endpoint and does not own discovery or registry settings. `hyperraft-transport` does not define another `Endpoint`.
+Both `TransportClient` target arguments and `TransportServer.endpoint()` use that exact Core type. `io.hyperraft.discovery.NodeDiscovery` supplies `Node(NodeId, Endpoint)` to Client routing and Server/Runtime peer resolution; Transport consumes the selected Endpoint and does not own discovery or registry settings. `hyperraft-transport` does not define another `Endpoint` or depend on Discovery.
+
+The target `Endpoint` is supplied to `TransportClient.request(Endpoint, Request<?>)` by Routing/Discovery, outside `MessageHeader`. The header contains only `requestId` and a Core `MessageScope`.

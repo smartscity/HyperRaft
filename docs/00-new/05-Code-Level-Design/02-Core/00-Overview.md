@@ -5,6 +5,7 @@
 ```text
 io.hyperraft.core
 ├── identity
+├── endpoint
 ├── cluster
 ├── membership
 ├── command
@@ -15,3 +16,5 @@ io.hyperraft.core
 ├── sink
 └── protocol
 ```
+
+`query` owns `ReadConsistency`; `membership` owns `MembershipChange` and `MembershipChangeType`. Node discovery belongs to the separate `hyperraft-discovery` module, which consumes Core `Node`, `NodeId`, and `Endpoint`.

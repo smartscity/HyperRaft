@@ -52,11 +52,14 @@ Response<T>
 
 Transport implementations are loaded through `hyperraft-transport` SPI.
 
+`ServerConfig` carries the local Core `Node`, shared `io.hyperraft.discovery.NodeDiscovery` for peer addresses, `TransportConfig`, and storage `StorageConfig`. Server selects the provider named by `TransportConfig.provider()`, requires `supports(config)`, then calls `createServer`; Runtime resolves replication peers through Discovery. No dependency on Client is required.
+
 ## Dependencies
 
 ```text
 hyperraft-server
 ├── hyperraft-core
+├── hyperraft-discovery
 ├── hyperraft-runtime
 ├── hyperraft-storage
 ├── hyperraft-transport

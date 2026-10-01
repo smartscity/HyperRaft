@@ -8,21 +8,32 @@ public record AeronTransportConfig(
         int mtuLength
 ) implements TransportConfig {
 
+    @Override
+    public String provider() {
+        return "aeron";
+    }
+
     public static AeronTransportConfig defaults() {
         return new AeronTransportConfig(1001, 2001, 1408);
     }
 }
 
 // io.hyperraft.transport.aeron.spi
-public final class AeronTransportProvider implements TransportProvider<AeronTransportConfig> {
+public final class AeronTransportProvider implements TransportProvider {
 
-    public String name();
+    public String name() {
+        return "aeron";
+    }
+
+    public boolean supports(TransportConfig config) {
+        return config instanceof AeronTransportConfig;
+    }
 
     public TransportClient createClient(
-            AeronTransportConfig config);
+            TransportConfig config);
 
     public TransportServer createServer(
-            AeronTransportConfig config);
+            TransportConfig config);
 }
 
 public final class AeronTransportClient
@@ -81,7 +92,9 @@ final class AeronProtocolCodec
 
 `Endpoint` is `io.hyperraft.core.endpoint.Endpoint`; `Node` is `io.hyperraft.core.cluster.Node`. `AeronChannelManager` uses the passed `Node.endpoint()` (or a routed Core Endpoint for Client calls) plus its `AeronTransportConfig` to construct channel URIs and stream/MTU settings. It does not resolve NodeId through a registry or create another Endpoint type.
 
-`AeronTransportConfig.defaults()` supplies local startup defaults. Local configuration may override the three values before provider creation; `clientStreamId`, `peerStreamId`, and `mtuLength` are never registry fields or members of `Node`. A provider receives only this config type; mismatched TransportConfig is rejected at startup.
+`AeronTransportConfig.defaults()` supplies local startup defaults. Local configuration may override the three values before provider creation; `clientStreamId`, `peerStreamId`, and `mtuLength` are never registry fields or members of `Node`. `AeronTransportProvider.supports(config)` accepts only `AeronTransportConfig`; both `createClient` and `createServer` reject unsupported configs before using Aeron-specific fields.
+
+`AeronTransportProvider.name()` returns `"aeron"`, matching `AeronTransportConfig.provider()`. Aeron remains the default Transport through `AeronTransportConfig.defaults()`; Client and Server depend only on the Transport SPI when selecting it.
 
 `AeronProtocolCodec` implements the transport-neutral `ProtocolEncoder` / `ProtocolDecoder` contracts.
 

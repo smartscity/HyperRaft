@@ -2,8 +2,8 @@
 
 ```text
 io.hyperraft.observability
+├── ObservabilityConfig
 ├── metrics
 ├── export
-├── health
-└── diagnostics
+└── health
 ```

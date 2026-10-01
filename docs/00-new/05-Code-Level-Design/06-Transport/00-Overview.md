@@ -3,7 +3,6 @@
 ```text
 io.hyperraft.transport
 ├── spi
-├── endpoint
 ├── client
 ├── server
 ├── codec
@@ -17,5 +16,8 @@ io.hyperraft.core.protocol
 ├── Request
 ├── Response
 ├── MessageHeader
+├── MessageScope
+├── ClusterScope
+├── GroupScope
 └── ResponseStatus
 ```

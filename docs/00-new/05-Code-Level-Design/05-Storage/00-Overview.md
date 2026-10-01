@@ -2,6 +2,7 @@
 
 ```text
 io.hyperraft.storage
+├── config
 ├── log
 ├── metadata
 ├── snapshot

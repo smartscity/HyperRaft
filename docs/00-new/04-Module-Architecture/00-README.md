@@ -23,7 +23,8 @@ It is the starting point for module-by-module detailed design.
 ├── 10-Server.md
 ├── 11-Observability.md
 ├── 12-Control-Plane.md
-└── 13-Package-Map.md
+├── 13-Package-Map.md
+└── 14-Discovery.md
 ```
 
 ## Dependency Direction

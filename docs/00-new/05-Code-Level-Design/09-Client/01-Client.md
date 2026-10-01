@@ -1,24 +1,14 @@
 # HyperRaftClient
 
 ```java
+import io.hyperraft.discovery.NodeDiscovery;
+
 // io.hyperraft.client
 public record ClientConfig(
         ClusterId clusterId,
         NodeDiscovery discovery,
         TransportConfig transport
 ) {}
-
-// io.hyperraft.client.discovery
-public interface NodeDiscovery {
-    Collection<Node> nodes();
-    Optional<Node> find(NodeId nodeId);
-}
-
-public final class ConfigNodeDiscovery implements NodeDiscovery {
-    public ConfigNodeDiscovery(Collection<Node> configuredNodes);
-    @Override public Collection<Node> nodes();
-    @Override public Optional<Node> find(NodeId nodeId);
-}
 
 // io.hyperraft.client
 public final class HyperRaftClient implements AutoCloseable {
@@ -71,15 +61,16 @@ and receive `Response<T>`.
 
 The public Client API does not expose transport envelopes.
 
-`ConfigNodeDiscovery` takes locally configured Core `Node` values, validates unique `NodeId` values and usable `Node.endpoint()`, and returns an immutable Node collection. Future `NacosNodeDiscovery`, `EtcdNodeDiscovery`, and `ConsulNodeDiscovery` belong to the same discovery package, not to TransportConfig. No registry URL, credential, namespace, or watch policy is a TransportConfig field.
+`ClientConfig.discovery` imports `io.hyperraft.discovery.NodeDiscovery`. The local implementation is defined in [Discovery](../14-Discovery/01-Node-Discovery.md); future registry-backed implementations belong to separate adapter modules. No registry URL, credential, namespace, or watch policy is a TransportConfig field. `ReadConsistency` comes from Core query and `MembershipChange` from Core membership.
 
-`HyperRaftClient.create(ClientConfig)` validates the cluster ID, discovery, and concrete transport config. It loads `TransportProvider` implementations through the JDK `ServiceLoader`; because this three-field ClientConfig has no provider selector, exactly one provider must be installed for this Client. The provider validates that the supplied config is its `C`, creates the `TransportClient`, and the Client builds the existing `GroupRouter`. Missing, multiple, or mismatched providers fail creation before the first request; Client does not depend directly on Aeron. `GroupRouter` uses discovered `Node` values to resolve the shared Core Endpoint and may refresh that routing after leadership changes.
+`HyperRaftClient.create(ClientConfig)` validates the cluster ID, discovery, and concrete transport config. It loads `ServiceLoader<TransportProvider>` and selects the unique provider whose `name()` matches `config.transport().provider()` and whose `supports(config.transport())` succeeds. The Client calls `createClient(config.transport())` directly, then builds the existing `GroupRouter`; no generic capture cast is needed. Missing, duplicate-name, or unsupported providers fail creation before the first request. A caller can supply `AeronTransportConfig.defaults()` to select the default `"aeron"` provider; Client does not depend directly on Aeron. `GroupRouter` uses discovered `Node` values and leader information to resolve `GroupId` to a Core Endpoint and may refresh that routing after leadership changes. Discovery itself does not perform Group routing.
 
 ```text
 HyperRaftClient.create(ClientConfig)
-  → NodeDiscovery.nodes()/find(NodeId)
+  → io.hyperraft.discovery.NodeDiscovery.nodes()/find(NodeId)
   → Node(NodeId, core.endpoint.Endpoint)
   → GroupRouter.route(GroupId)
-  → TransportProvider<C extends TransportConfig>.createClient(C)
+  → ServiceLoader<TransportProvider>: TransportConfig.provider() matches name() and supports(config)
+  → TransportProvider.createClient(TransportConfig)
   → TransportClient.request(core.endpoint.Endpoint, Request<?>)
 ```

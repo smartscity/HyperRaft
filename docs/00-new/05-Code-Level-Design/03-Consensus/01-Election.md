@@ -3,6 +3,7 @@
 ```java
 public record Vote(
         long term,
+        NodeId candidateId,
         long lastLogIndex,
         long lastLogTerm
 ) {}
@@ -38,4 +39,4 @@ Request<Vote>
 Response<VoteResult>
 ```
 
-`candidateId` and `groupId` come from `MessageHeader`.
+`candidateId` is part of `Vote`; the request header uses Core `GroupScope` for `clusterId` and `groupId`.

@@ -9,6 +9,7 @@ Defines the canonical Gradle module, Java package, and dependency mapping.
 ```text
 hyperraft-tools            -> io.hyperraft.tools
 hyperraft-core             -> io.hyperraft.core
+hyperraft-discovery        -> io.hyperraft.discovery
 hyperraft-consensus        -> io.hyperraft.consensus
 hyperraft-replication      -> io.hyperraft.replication
 hyperraft-storage          -> io.hyperraft.storage
@@ -48,6 +49,10 @@ hyperraft-core
 ├── hyperraft-tools
 └── JDK
 
+hyperraft-discovery
+├── hyperraft-core
+└── hyperraft-tools
+
 hyperraft-observability
 ├── hyperraft-core
 └── hyperraft-tools
@@ -84,6 +89,7 @@ hyperraft-replication
 
 hyperraft-runtime
 ├── hyperraft-core
+├── hyperraft-discovery
 ├── hyperraft-consensus
 ├── hyperraft-replication
 ├── hyperraft-storage
@@ -93,11 +99,13 @@ hyperraft-runtime
 
 hyperraft-client
 ├── hyperraft-core
+├── hyperraft-discovery
 ├── hyperraft-transport
 └── hyperraft-tools
 
 hyperraft-server
 ├── hyperraft-core
+├── hyperraft-discovery
 ├── hyperraft-runtime
 ├── hyperraft-storage
 ├── hyperraft-transport

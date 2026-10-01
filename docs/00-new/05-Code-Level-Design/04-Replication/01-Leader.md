@@ -3,6 +3,7 @@
 ```java
 public record Replication(
         long term,
+        NodeId leaderId,
         long prevLogIndex,
         long prevLogTerm,
         List<LogEntry> entries,
@@ -23,6 +24,6 @@ public interface LeaderReplication {
 }
 ```
 
-`leaderId` and `groupId` are carried by `MessageHeader`.
+`leaderId` is part of `Replication`; the request header uses Core `GroupScope` for `clusterId` and `groupId`. Runtime/Transport selects the target Endpoint outside the header.
 
 `ReplicationProgress` identifies the target follower and its current replication position, so a separate `ReplicationPlan` is not required.

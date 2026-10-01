@@ -3,13 +3,15 @@
 ```java
 // io.hyperraft.transport.spi
 public interface TransportConfig {
+    String provider();
 }
 
-public interface TransportProvider<C extends TransportConfig> {
+public interface TransportProvider {
     String name();
-    TransportClient createClient(C config);
-    TransportServer createServer(C config);
+    boolean supports(TransportConfig config);
+    TransportClient createClient(TransportConfig config);
+    TransportServer createServer(TransportConfig config);
 }
 ```
 
-`TransportConfig` is only the marker for an implementation's strongly typed settings. It carries no registry/discovery configuration and does not define an Endpoint. Provider/config compatibility is checked before creating a client or server; an unsupported pairing fails configuration rather than falling back to a property map.
+`TransportConfig.provider()` selects a provider by `name()`. Client and Server load `ServiceLoader<TransportProvider>`, require a unique name match and `supports(config)`, then call `createClient(config)` or `createServer(config)` directly with `TransportConfig`. Missing, duplicate-name, or unsupported provider/config pairings fail startup. Implementations retain their own strongly typed config records. The SPI config carries no registry/discovery settings and does not define an Endpoint or property map.

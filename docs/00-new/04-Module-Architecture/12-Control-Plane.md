@@ -60,3 +60,5 @@ hyperraft-control-plane
 ```
 
 `hyperraft-client` is the primary downstream integration boundary for all control operations.
+
+Membership operations use Core `MembershipChange`; Control Plane does not depend on Consensus.

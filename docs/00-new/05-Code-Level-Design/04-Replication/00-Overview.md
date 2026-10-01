@@ -7,8 +7,7 @@ io.hyperraft.replication
 ├── leader
 ├── follower
 ├── progress
-├── conflict
-└── catchup
+└── conflict
 ```
 
 Protocol usage:
@@ -17,3 +16,7 @@ Protocol usage:
 Request<Replication>
 Response<ReplicationResult>
 ```
+
+`Replication` carries `leaderId`; its request header uses Core `GroupScope` for the Group identity.
+
+Replication progress identifies peers by Core `NodeId`. Runtime uses `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` to obtain `Node.endpoint()` before handing the address to Transport; the Replication module imports neither Client nor Discovery.

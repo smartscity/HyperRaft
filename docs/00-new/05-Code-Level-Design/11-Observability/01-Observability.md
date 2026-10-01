@@ -48,6 +48,7 @@ public enum HealthStatus {
     DOWN
 }
 
+// io.hyperraft.observability
 public record ObservabilityConfig(
         boolean metricsEnabled,
         int metricsPort

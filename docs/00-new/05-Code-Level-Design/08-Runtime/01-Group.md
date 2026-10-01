@@ -37,11 +37,6 @@ interface MembershipChangeFlow {
             MembershipChange change);
 }
 
-public enum ReadConsistency {
-    LINEARIZABLE,
-    FOLLOWER
-}
-
 ```
 
 `GroupRuntime` delegates Group-level behavior to:
@@ -56,5 +51,7 @@ SnapshotCoordinator
 `LINEARIZABLE` represents linearizable reads.
 
 `FOLLOWER` allows follower reads and may return stale state.
+
+`ReadConsistency` is imported from `io.hyperraft.core.query`; `MembershipChange` is imported from `io.hyperraft.core.membership`. Runtime does not define either shared API type.
 
 `GroupRuntimeContext`, `LinearizableReadFlow`, `FollowerReadFlow`, and `SnapshotFlow` are not retained.

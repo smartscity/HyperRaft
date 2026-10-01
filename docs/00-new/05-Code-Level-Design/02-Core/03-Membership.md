@@ -11,6 +11,18 @@ public enum MemberRole {
     LEARNER
 }
 
+public enum MembershipChangeType {
+    ADD_MEMBER,
+    REMOVE_MEMBER,
+    PROMOTE_TO_VOTER,
+    DEMOTE_TO_LEARNER
+}
+
+public record MembershipChange(
+        MembershipChangeType type,
+        NodeId nodeId
+) {}
+
 public record Member(
         NodeId nodeId,
         MemberRole role
@@ -38,3 +50,5 @@ public final class Membership {
     public Optional<Member> nextMember(NodeId nodeId);
 }
 ```
+
+`MembershipChange` and `MembershipChangeType` belong to `io.hyperraft.core.membership`; Consensus validates and applies changes using these shared values.

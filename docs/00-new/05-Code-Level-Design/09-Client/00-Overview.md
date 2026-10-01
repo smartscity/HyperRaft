@@ -4,13 +4,9 @@
 io.hyperraft.client
 ├── HyperRaftClient
 ├── ClientConfig
-├── discovery
-│   ├── NodeDiscovery
-│   └── ConfigNodeDiscovery
 ├── routing
 ├── retry
-├── session
 └── control
 ```
 
-`NodeDiscovery` locates Core Nodes, `Node.endpoint()` supplies the shared address, and `ClientConfig.transport` carries the selected Transport SPI implementation's typed configuration. Registry-backed discovery implementations may be added in `discovery` later; registry settings do not belong to TransportConfig.
+Client imports `io.hyperraft.discovery.NodeDiscovery` to locate Core Nodes; `Node.endpoint()` supplies the shared address. `GroupRouter` owns Group routing. `ClientConfig.transport.provider()` selects the Transport SPI implementation. Registry-backed discovery implementations belong to separate adapter modules; registry settings do not belong to TransportConfig.

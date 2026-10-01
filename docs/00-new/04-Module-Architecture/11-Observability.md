@@ -2,12 +2,13 @@
 
 ## Responsibility
 
-Owns HyperRaft metrics, health, diagnostics, and local observability export.
+Owns HyperRaft metrics, health, and local observability export.
 
 ## Package Layout
 
 ```text
 io.hyperraft.observability
+├── ObservabilityConfig
 ├── metrics
 │   ├── MetricsRegistry
 │   ├── Counter
@@ -17,11 +18,8 @@ io.hyperraft.observability
 ├── export
 │   └── HttpMetricsExporter
 │
-├── health
-│   └── HealthStatus
-│
-└── diagnostics
-    └── DiagnosticSnapshot
+└── health
+    └── HealthStatus
 ```
 
 ## Boundary

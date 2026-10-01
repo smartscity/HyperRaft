@@ -38,3 +38,5 @@ interface RoleTransition {
 `RoleTransition` owns Replica role transitions.
 
 Transport envelopes are handled outside these flows; Runtime operates on protocol payloads.
+
+For outbound replication, Runtime resolves `Member.nodeId` through `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` and passes the resulting Core `Node.endpoint()` to `TransportClient`. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.
