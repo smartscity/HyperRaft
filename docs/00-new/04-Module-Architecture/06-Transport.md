@@ -60,7 +60,9 @@ io.hyperraft.core.endpoint
 └── Endpoint
 ```
 
-`TransportConfig` is an empty SPI configuration interface. A provider binds its own strong configuration type; the transport module owns neither a property-map configuration nor a second Endpoint. Discovery/registry settings remain with the Client discovery implementation, not in TransportConfig.
+`TransportConfig.provider()` names the selected `TransportProvider<C extends TransportConfig>.name()`. Each provider receives its own strongly typed configuration through `createClient(C)` or `createServer(Endpoint, C)`. Client and Server select one active provider per process by name and fail startup if the selected provider/configuration pair is incompatible. The transport module owns neither a property-map configuration nor a second Endpoint. Node discovery belongs to `hyperraft-discovery`; registry settings belong to future Discovery adapters.
+
+Routing/Discovery supplies the target Core `Endpoint` to Transport. `MessageHeader` carries `requestId`, `clusterId`, and nullable `groupId`; it has no target Node or Endpoint.
 
 ## Dependencies
 
