@@ -34,16 +34,18 @@ See `09-Raft-Protocol.md`.
 
 ```text
 Application
-StateMachine
-  ├── apply
-  └── query
+Supplier<? extends StateMachine> per local Group
         │
         ▼
-ManagedState
-  ├── owns application State
-  ├── capture
-  ├── restore
-  └── release
+StateAgent drives lifecycle
+        │
+        ▼
+StateMachine
+  ├── owns private application State
+  ├── initialize / restore / close
+  ├── apply
+  ├── query
+  └── capture → business Snapshot → close
         │
         ▼
 Snapshot
@@ -54,12 +56,11 @@ Runtime / Codec / Storage
 
 Responsibilities:
 
-- `StateMachine` owns application behavior.
-- `ManagedState` owns application-state lifecycle.
-- `Snapshot` represents complete recoverable state at an exact Log position.
+- `StateMachine` owns application behavior, state, capture/restore and resource release; `StateAgent` drives its lifecycle.
+- `Snapshot` represents business state only; Runtime metadata and the published storage artifact supply the exact Raft recovery boundary.
 - Runtime / Codec / Storage own physical snapshot processing and durability.
 
-The default application API exposes State, Command, Query, and StateMachine behavior while HyperRaft manages the lifecycle mechanics.
+The application API exposes StateMachine, Command, Query, Result and business Snapshot. `GroupRegistration` holds `Supplier<? extends StateMachine>`; StateAgent obtains a distinct instance for each local Group replica, initializes it, restores a Codec-decoded verified business Snapshot if present, replays the committed suffix, then opens service. Runtime maintains the corresponding Raft metadata separately. Failures close the instance without serving empty state. Leadership changes do not create another instance.
 
 Future advanced state implementations may customize COW, MVCC, off-heap, or snapshot representation without changing the default StateMachine contract.
 

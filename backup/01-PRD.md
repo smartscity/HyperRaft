@@ -16,22 +16,26 @@ group.submit(request, callback);
 group.query(request, callback);
 ```
 
-Request/Response are API contracts.
+`api.message.Request/Response` are communication contracts. Business query output is `api.application.Result`; successful write acknowledgement is `LogPosition` after Commit + Apply.
 
 ## Application Model
 
-The default application model is Managed State.
+The default application model is a Group-local StateMachine that owns its business state.
 
 Applications define business state and behavior:
 
 ```java
-interface StateMachine<S> {
-    void apply(S state, Command command);
-    Response query(S state, Query query);
+interface StateMachine extends AutoCloseable {
+    void initialize();
+    void apply(Command<?> command);
+    Result<?> query(Query<?> query);
+    Snapshot capture();
+    void restore(Snapshot snapshot);
+    void close();
 }
 ```
 
-HyperRaft owns the state lifecycle required for Snapshot and Recovery.
+StateAgent drives each StateMachine's lifecycle and safe execution; the instance owns its private business state.
 
 Ordinary applications do not manage Raft Log, Snapshot persistence, Recovery, Codec, or Storage.
 
