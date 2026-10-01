@@ -22,7 +22,8 @@ It is the starting point for module-by-module detailed design.
 ├── 09-Client.md
 ├── 10-Server.md
 ├── 11-Observability.md
-└── 12-Control-Plane.md
+├── 12-Control-Plane.md
+└── 13-Package-Map.md
 ```
 
 ## Dependency Direction
@@ -84,3 +85,8 @@ Each module document should eventually define:
 12. Persistence ownership
 13. UML
 14. Code-ready checklist
+
+
+## Package Freeze
+
+The canonical Java package map is defined in [13-Package-Map.md](13-Package-Map.md). Code-Level Design must follow that map unless this module architecture is explicitly revised first.
