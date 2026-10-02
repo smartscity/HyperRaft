@@ -28,7 +28,7 @@ The factory is passed directly to Server creation; no intermediate application b
 
 ## Creation Rule
 
-Only when Placement or recovered local assignment determines that the current Node hosts a Group Replica:
+Only when effective Membership includes the current Node as a Group Replica, after recovery or explicitly authorized first creation:
 
 ```text
 local Group Replica

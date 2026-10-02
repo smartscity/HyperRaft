@@ -9,13 +9,13 @@ The configuration model must reflect the final Multi-Raft-Group topology:
 ```text
 Configured GroupIds
         ↓
-Group Placement
+Control Plane desired Group Placement
         ↓
-ClusterId
+authorized initial Membership / MembershipChange
         ↓
-Cluster Nodes
+effective Membership
         ↓
-Replica Placement
+Group Replica Nodes
         ↓
 Raft Election
         ↓

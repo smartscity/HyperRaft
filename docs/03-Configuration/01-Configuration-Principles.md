@@ -23,7 +23,7 @@ What are commitIndex and appliedIndex?
 
 Do not mix the two.
 
-## 2. Group Assignment Is Calculated
+## 2. Desired Group Assignment Is Calculated
 
 Do not manually configure:
 
@@ -37,14 +37,16 @@ Instead:
 ```text
 Configured GroupIds
         ↓
-Placement
+Control Plane Placement
         ↓
-GroupId -> ClusterId
+desired GroupId -> ClusterId and Replica Nodes
         ↓
-Cluster-local Replica placement
+authorized initial Membership or reviewed MembershipChange
+        ↓
+effective Membership
 ```
 
-The current Node derives which Group Replicas it should host.
+The current Node hosts a Group Replica only when effective Membership includes it. Recalculating desired Placement does not change that Membership.
 
 ## 3. Leader Is Group-Local Runtime State
 

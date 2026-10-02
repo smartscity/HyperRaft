@@ -46,7 +46,7 @@ They do not mean:
 this Node hosts these Groups
 ```
 
-Local Replica ownership is derived through Placement.
+For a brand-new Group, Control Plane Placement proposes Replica Nodes for the authorized initial Membership. For an existing Group, effective Membership determines local Replica ownership; recomputed desired Placement cannot change it directly.
 
 ## Business Routing
 

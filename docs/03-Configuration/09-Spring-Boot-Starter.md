@@ -87,9 +87,9 @@ describes the logical GroupIds known to the deployment/domain.
 
 It does not mean the current Node manually hosts every listed Group.
 
-Placement determines the Cluster and local Replica assignment.
+Placement proposes the initial Cluster and Replica Nodes for a brand-new Group. Effective Membership determines actual hosting after creation.
 
-The example is a one-Cluster local deployment. For multiple Clusters, the Starter must receive a common, versioned [PlacementSnapshot](../05-Code-Level-Design/02-Core/10-Placement.md) from the Control Plane, registry, or topology configuration. Its local `cluster.id` does not describe other Clusters. The Starter neither calculates global assignments independently nor requires each local YAML to repeat the full assignment map.
+The example is a one-Cluster local deployment. For multiple Clusters, `GroupManagement` needs complete topology and the common placement policy to calculate desired assignments; the local `cluster.id` does not describe other Clusters. The Starter binds stable inputs but neither calculates global assignments independently nor passes desired Placement into Core or `ServerConfig`. Existing Groups recover their effective Membership from storage.
 
 ## Node Example
 
@@ -171,7 +171,7 @@ resolve ClusterId
 resolve Node
 resolve GroupIds
 assemble Discovery
-resolve common PlacementSnapshot
+make configured GroupIds/topology available to GroupManagement
 resolve Node-local Storage
     ↓
 HyperRaftServer.create(

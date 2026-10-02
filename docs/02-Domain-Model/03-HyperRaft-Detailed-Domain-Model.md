@@ -156,7 +156,7 @@ It owns the local execution and recovery state required for that Group on that N
 
 ### 4.1 Membership
 
-`Membership` describes the effective Raft membership configuration of one Group.
+`Membership` describes the effective Raft membership configuration of one Group. Its `Member` NodeIds determine actual Replica participation. Control Plane Placement computes desired Cluster and Replica Nodes outside Core; a difference becomes a `MembershipChange` request and takes effect only through the applicable consensus transition.
 
 ```text
 Membership

@@ -74,7 +74,7 @@ A Cluster contains:
 
 One Group belongs to exactly one Cluster at a time. All Replicas of that Group are hosted by Nodes inside the same Cluster.
 
-Cluster does not represent one Raft consensus group and does not have a Cluster-global Leader.
+Cluster does not represent one Raft consensus group and does not have a Cluster-global Leader. This relationship describes actual Group hosting; desired Placement is calculated outside the Core domain model and does not override effective Group Membership.
 
 ---
 

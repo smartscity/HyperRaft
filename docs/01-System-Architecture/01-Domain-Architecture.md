@@ -110,7 +110,7 @@ Transport SPI is the architecture-level contract. Aeron is the default transport
 
 A node may host replicas of multiple Groups. **Leader and Follower are per-Group replica roles, not permanent roles of an entire server.** Each replica hosts its own application state machine and state.
 
-For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; the shared Placement snapshot maps that Group to its Cluster before the Client routes to its Leader.
+For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; the Client routes using the Group's current effective Cluster and Leader, not a desired Placement calculation.
 
 Independent application clusters, such as account and matching, communicate through new business commands. They do not share a state machine or automatically share a cross-Group transaction.
 
