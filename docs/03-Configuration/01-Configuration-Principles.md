@@ -73,13 +73,7 @@ Replica Policy
 
 Existing Group Membership is recovered from durable Raft state.
 
-Do not expose ordinary user configuration such as:
-
-```text
-initial-members
-initialMembers
-bootstrap.members
-```
+Ordinary user configuration contains no per-Group initial Member list.
 
 ## 5. Existing Domain Types Are Reused
 
@@ -92,18 +86,11 @@ GroupId
 Node
 Endpoint
 Member
-MemberRole
+MembershipRole
 Membership
 ```
 
-Do not create duplicate configuration-domain wrappers such as:
-
-```text
-GroupDefinition
-GroupSpec
-GroupMembershipConfig
-MembershipSpec
-```
+Do not create duplicate configuration-domain wrappers for Groups or Membership.
 
 ## 6. Spring Is an Adapter
 
