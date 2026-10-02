@@ -63,7 +63,7 @@ flowchart TB
     end
 
     MATCH["Matching Cluster<br/>Independent HyperRaft-based Service"]
-    KAFKA["Kafka<br/>Asynchronous Event Consumers"]
+    KAFKA["Kafka<br/>Asynchronous Output Consumers"]
     S3["S3-compatible Object Storage<br/>Snapshot Archive / Recovery Source"]
     MONITOR["Prometheus / Metrics Collector"]
 
@@ -99,11 +99,13 @@ flowchart LR
     REG --> CM
     ROUTER --> CM
     CM --> T[TransportClient: connect to Endpoint]
-    T --> CONN[Connection: send on existing channel]
-    CLIENT --> CONN
+    T --> CONN[Connection: send / receive byte arrays]
+    CM --> RPC[RpcClient: encode / match response]
+    RPC --> CONN
+    CLIENT --> RPC
 ```
 
-Registry is a topology snapshot and contains neither Group-local Replica roles nor live connections. `ClientRouter` owns dynamic Group assignment and request-specific target selection. `ConnectionManager` establishes and caches Node connections before they become eligible for requests; `TransportClient` creates each connection and `Connection` sends over its physical channel. A Group move changes Router state without making topology or connection state a second Membership authority.
+Registry is a topology snapshot and contains neither Group-local Replica roles nor live connections. `ClientRouter` owns dynamic Group assignment and request-specific target selection. `ConnectionManager` establishes and caches Node connections and their `RpcClient` instances before they become eligible for requests; `TransportClient` creates each connection, RPC handles Request/Response, and `Connection` moves complete encoded messages over its physical channel. A Group move changes Router state without making topology or connection state a second Membership authority.
 
 ## 3. Domain Responsibilities
 
@@ -129,7 +131,6 @@ Registry is a topology snapshot and contains neither Group-local Replica roles n
 
 A node may host replicas of multiple Groups. **Leader and Follower are per-Group replica roles, not permanent roles of an entire server.** Each replica hosts its own application state machine and state.
 
-For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; `HyperRaftDiscovery` supplies Cluster/Node topology while the Client's internal `ClientRouter` maintains current Group assignment and Replica targets. Neither Registry topology nor desired Placement proves current leadership; the receiving Server validates it.
 
 Independent application clusters, such as account and matching, communicate through new business commands. They do not share a state machine or automatically share a cross-Group transaction.
 
