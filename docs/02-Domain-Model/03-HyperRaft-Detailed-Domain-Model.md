@@ -614,6 +614,8 @@ Control Plane
 
 They are protocol state, runtime components, transport concerns, observability concerns, or management concerns.
 
+The wire-facing `VoteResult` belongs to the [Election protocol design](../05-Code-Level-Design/03-Consensus/01-Election.md), rather than to this domain model. It carries the responder term and a grant flag; reasons for rejection stay inside the election implementation.
+
 ---
 
 ## 14. Canonical Summary

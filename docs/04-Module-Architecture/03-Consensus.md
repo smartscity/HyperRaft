@@ -11,7 +11,6 @@ io.hyperraft.consensus
 ├── election
 │   ├── Vote
 │   ├── VoteResult
-│   ├── VoteDecision
 │   ├── ElectionState
 │   └── ElectionPolicy
 │
@@ -65,6 +64,8 @@ Example:
 Request<Vote>
 Response<VoteResult>
 ```
+
+The wire-facing `VoteResult` contains only the responder's current term and a granted flag. Rejection details remain internal to `ElectionPolicy` and are not a protocol type.
 
 Membership protocol rules consume current state from `io.hyperraft.core.membership.model` and change requests from `io.hyperraft.core.membership.command`; Consensus does not redefine either.
 

@@ -18,14 +18,14 @@ Does not contain:
 
 ```text
 GroupId -> Leader routing
-GroupRouter
+LeaderLocator
 Transport implementation
 Consensus logic
 Membership logic
 Registry-specific SDK implementation
 ```
 
-Client's `GroupRouter` owns Group routing. Runtime uses Discovery only to resolve member `NodeId` values to peer Endpoints; Discovery never changes Group membership or elects a Leader.
+Client's `LeaderLocator` owns `GroupId -> Leader Endpoint` lookup. Runtime uses Discovery only to resolve member `NodeId` values to peer Endpoints; Discovery never changes Group membership or elects a Leader.
 
 Future registry adapters belong in independent modules such as `hyperraft-discovery-nacos`, `hyperraft-discovery-etcd`, and `hyperraft-discovery-consul`. Each adapter depends on `hyperraft-discovery`, `hyperraft-core`, and its own registry SDK; none is implemented in this version.
 

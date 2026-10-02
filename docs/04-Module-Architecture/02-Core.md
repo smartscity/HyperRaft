@@ -28,7 +28,7 @@ io.hyperraft.core
 │   │   ├── Membership
 │   │   ├── MembershipState
 │   │   ├── Member
-│   │   └── MemberRole
+│   │   └── MembershipRole
 │   └── command
 │       ├── MembershipChange
 │       └── MembershipChangeType
@@ -90,6 +90,8 @@ Control Plane
 `MessageHeader` carries `requestId`, `clusterId`, and `groupId`. A non-null `groupId` identifies a Group request; a null `groupId` identifies a Cluster/Node request. Sender identities belong in their Raft payloads; Routing/Transport selects the target Core `Endpoint`.
 
 `io.hyperraft.core.endpoint.Endpoint` is the single shared address model (`host`, `port`). `io.hyperraft.core.cluster.Node` consists of `NodeId` and that `Endpoint`; it does not carry registry settings or Aeron stream/MTU settings. Discovery resolves where a Node is, while Transport uses its Endpoint to access it.
+
+`ClusterId` is a stable String identity; `GroupId` remains a stable 64-bit identity. Core `Membership` represents effective Group membership, not desired Placement. Placement scheduling belongs to the Control Plane; Node discovery belongs to the separate Discovery module.
 
 The separate `hyperraft-discovery` module owns `NodeDiscovery` and its local configuration implementation, reusing Core `Node`, `NodeId`, and `Endpoint`. `ReadConsistency` remains in Core query; current membership state belongs to `core.membership.model`, while change requests belong to `core.membership.command`. Consensus and Runtime consume these shared values without redefining them.
 
