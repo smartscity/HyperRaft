@@ -8,10 +8,7 @@ Keep Transport pluggable while avoiding premature public tuning.
 
 Keep:
 
-```java
-public interface TransportProvider<C extends TransportConfig> {
-}
-```
+See the exact generic [Transport SPI](../05-Code-Level-Design/06-Transport/01-SPI.md).
 
 Do not remove:
 
