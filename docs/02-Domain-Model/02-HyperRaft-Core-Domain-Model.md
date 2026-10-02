@@ -41,8 +41,8 @@ classDiagram
     class RealTimeSink
     class AsyncSink
 
-    Cluster ..> Group : manages
-    Cluster --> Node : hosts
+    Cluster "1" o-- "0..*" Group : assigns
+    Cluster "1" o-- "1..*" Node : hosts
 
     Group "1" o-- "1..*" Replica : replicated by
     Node "1" o-- "0..*" Replica : hosts
@@ -65,14 +65,16 @@ classDiagram
 
 ### Cluster
 
-Represents one managed HyperRaft deployment boundary.
+Represents one HyperRaft placement and failure-domain boundary.
 
-A Cluster manages:
+A Cluster contains:
 
-- logical Groups
 - runtime Nodes
+- Groups assigned to this Cluster
 
-Cluster does not represent one Raft consensus group.
+One Group belongs to exactly one Cluster at a time. All Replicas of that Group are hosted by Nodes inside the same Cluster.
+
+Cluster does not represent one Raft consensus group and does not have a Cluster-global Leader.
 
 ---
 
@@ -87,7 +89,9 @@ Each Group has its own:
 - consensus lifecycle
 - recovery history
 
-A Group is implemented by multiple Replicas distributed across Nodes.
+A Group is implemented by multiple Replicas distributed across Nodes of its assigned Cluster.
+
+Each Group performs its own independent Raft election and therefore has its own Group-local Leader.
 
 ---
 
@@ -97,7 +101,17 @@ Represents one running application-server process.
 
 A Node can host Replicas from multiple Groups.
 
-Node itself is not permanently a leader or follower. Leadership is always associated with a specific Group replica.
+Node itself is never globally a leader or follower.
+
+The same Node may simultaneously host:
+
+```text
+Group-1001 Replica -> LEADER
+Group-1002 Replica -> FOLLOWER
+Group-1003 Replica -> LEARNER
+```
+
+Leadership and follower/learner roles are always associated with a specific Group Replica.
 
 ---
 
@@ -113,7 +127,15 @@ Replica = Group × Node
 
 A Replica defines the local Group execution boundary on one Node. Its runtime realization associates that Replica with a local `Log` and `StateMachine` instance.
 
-Protocol roles such as leader, follower, voter, and learner are not modeled in this core domain diagram.
+Protocol roles are not expanded in this core domain diagram, but their ownership is explicit:
+
+```text
+Leader / Follower / Learner
+=
+Group-local Replica role
+```
+
+They are never Node-global roles.
 
 ---
 
@@ -233,10 +255,12 @@ Node
 
 This means:
 
-- Cluster manages Groups and Nodes.
-- Group defines the logical consistency boundary.
+- Cluster is the placement boundary containing Nodes and its assigned Groups.
+- One Group is assigned to exactly one Cluster at a time.
+- Group defines an independent Raft consistency and election boundary.
 - Node provides the runtime host.
 - Replica is where a Group and a Node intersect.
+- Leader/Follower/Learner are Replica roles scoped to one Group.
 
 Everything else is built around this relationship.
 

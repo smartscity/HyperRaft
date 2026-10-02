@@ -67,8 +67,8 @@ classDiagram
     class RealTimeSink
     class AsyncSink
 
-    Cluster ..> Group : manages
-    Cluster --> Node : hosts
+    Cluster "1" o-- "0..*" Group : assigns
+    Cluster "1" o-- "1..*" Node : hosts
 
     Group "1" o-- "1..*" Replica : replicated by
     Node "1" o-- "0..*" Replica : hosts
@@ -120,6 +120,24 @@ Conceptually:
 Replica = Group × Node
 ```
 
+A Group is assigned to exactly one Cluster at a time, and all Replicas of that Group must be hosted by Nodes inside that Cluster.
+
+```text
+Cluster
+├── Node-1
+│   ├── Replica(Group-1001) -> LEADER
+│   ├── Replica(Group-1002) -> FOLLOWER
+│   └── Replica(Group-1007) -> FOLLOWER
+├── Node-2
+│   ├── Replica(Group-1001) -> FOLLOWER
+│   ├── Replica(Group-1003) -> LEADER
+│   └── Replica(Group-1007) -> FOLLOWER
+└── Node-3
+    ├── Replica(Group-1001) -> FOLLOWER
+    ├── Replica(Group-1002) -> LEADER
+    └── Replica(Group-1003) -> FOLLOWER
+```
+
 `Replica` is a runtime entity.
 
 It owns the local execution and recovery state required for that Group on that Node.
@@ -140,17 +158,7 @@ Membership
 └── nextMembers
 ```
 
-It replaces the previous layered model built around:
-
-```text
-GroupMembership
-GroupMembershipConfig
-MembershipConfiguration
-StableMembership
-JointMembership
-```
-
-The goal is to keep the model explicit while avoiding unnecessary wrapper types.
+The model is intentionally direct and avoids unnecessary wrapper types.
 
 ---
 
@@ -248,6 +256,17 @@ apply progress
 runtime role
 ```
 
+Runtime role is Group-local:
+
+```text
+Node-1
+├── Group-1001 Replica -> LEADER
+├── Group-1002 Replica -> FOLLOWER
+└── Group-1003 Replica -> LEARNER
+```
+
+A Node therefore has no global Leader/Follower role.
+
 ### Member
 
 Member describes **consensus configuration**:
@@ -276,6 +295,25 @@ Canonical interpretation:
 `Member` references `Node` by `NodeId`.
 
 It does not own a Replica, and Replica is not a subtype of Member.
+
+
+### Cluster Boundary
+
+A Group belongs to exactly one Cluster at a time.
+
+Its Membership may reference only Nodes that belong to that Cluster.
+
+Therefore:
+
+```text
+Group-1001 -> PROD-HK-03
+```
+
+means every Replica and every election participant for Group-1001 is inside `PROD-HK-03`.
+
+Leader election cannot select a Node from another Cluster.
+
+A Cluster may contain many Groups, and each Group elects its own Leader independently. There is no Cluster-global Leader.
 
 ---
 
