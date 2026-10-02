@@ -17,6 +17,7 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.replication.leader.LeaderReplication;
 import io.hyperraft.replication.leader.ReplicationProgress;
@@ -51,6 +52,7 @@ public final class ReplicaRuntime implements AutoCloseable {
     private final ElectionMetadataStorage metadataStorage;
     private final LogStorage log;
     private final PeerTransport transport;
+    private final ApplyCoordinator applyCoordinator;
     private final ElectionPolicy electionPolicy = new ElectionPolicy();
     private final LeaderReplication leaderReplication;
     private final FollowerReplication followerReplication = new FollowerReplication();
@@ -86,7 +88,8 @@ public final class ReplicaRuntime implements AutoCloseable {
     public ReplicaRuntime(ClusterId clusterId, GroupId groupId, NodeId nodeId,
                           Membership membership, Map<NodeId, Endpoint> peerEndpoints,
                           ElectionConfig config, ElectionMetadataStorage metadataStorage,
-                          LogStorage log, PeerTransport transport) {
+                          LogStorage log, PeerTransport transport,
+                          ApplyCoordinator applyCoordinator) {
         this.clusterId = Objects.requireNonNull(clusterId, "clusterId");
         this.groupId = Objects.requireNonNull(groupId, "groupId");
         this.nodeId = Objects.requireNonNull(nodeId, "nodeId");
@@ -96,6 +99,7 @@ public final class ReplicaRuntime implements AutoCloseable {
         this.metadataStorage = Objects.requireNonNull(metadataStorage, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
         this.transport = Objects.requireNonNull(transport, "transport");
+        this.applyCoordinator = Objects.requireNonNull(applyCoordinator, "applyCoordinator");
         this.leaderReplication = new LeaderReplication(nodeId, membership, log);
         if (!membership.isVoter(nodeId) || !this.peerEndpoints.keySet().containsAll(
                 membership.currentMembers().stream().map(member -> member.nodeId()).toList())) {
@@ -442,10 +446,14 @@ public final class ReplicaRuntime implements AutoCloseable {
             replyReplication(message, accepted);
             return;
         }
+        long beforeCommit = log.commitIndex();
         persistStorage(() -> log.replaceSuffix(decision.keepIndex(),
                         decision.replacement(), decision.commitIndex()),
                 () -> {
                     publish();
+                    if (log.commitIndex() > beforeCommit) {
+                        applyCoordinator.request(groupId);
+                    }
                     replyReplication(message, accepted);
                 }, ignored -> { });
     }
@@ -497,6 +505,7 @@ public final class ReplicaRuntime implements AutoCloseable {
         if (candidate > log.commitIndex()) {
             persistStorage(() -> log.commit(candidate), () -> {
                 publish();
+                applyCoordinator.request(groupId);
                 sendReplications();
             }, ignored -> { });
         }

@@ -14,6 +14,7 @@ import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.storage.config.StorageConfig;
@@ -30,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
+import java.util.function.BiFunction;
 
 final class ClusterHarness implements AutoCloseable {
     static final ClusterId CLUSTER = new ClusterId("integration-cluster");
@@ -42,13 +44,24 @@ final class ClusterHarness implements AutoCloseable {
     private final HyperRaftServer[] servers;
     private final Map<GroupId, Membership> groups;
     private final HyperRaftDiscovery discovery;
+    private final BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory;
+    private final int stateStripes;
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
         this(temporary, size, election, List.of(GROUP));
     }
 
     ClusterHarness(Path temporary, int size, ElectionConfig election, List<GroupId> groupIds) {
+        this(temporary, size, election, groupIds, (nodeId, groupId) -> entry -> { }, 2);
+    }
+
+    ClusterHarness(Path temporary, int size, ElectionConfig election,
+                   List<GroupId> groupIds,
+                   BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
+                   int stateStripes) {
         this.election = election;
+        this.applierFactory = applierFactory;
+        this.stateStripes = stateStripes;
         this.storageRoot = temporary.resolve("storage");
         this.aeronDirectory = temporary.resolve("aeron").toString();
         driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
@@ -99,7 +112,11 @@ final class ClusterHarness implements AutoCloseable {
                 discovery, election,
                 new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
                 new StorageConfig(storageRoot));
-        servers[index] = HyperRaftServer.create(config);
+        Map<GroupId, CommittedEntryApplier> appliers = new HashMap<>();
+        for (GroupId groupId : groups.keySet()) {
+            appliers.put(groupId, applierFactory.apply(id, groupId));
+        }
+        servers[index] = HyperRaftServer.create(config, appliers, stateStripes);
         servers[index].start();
     }
 

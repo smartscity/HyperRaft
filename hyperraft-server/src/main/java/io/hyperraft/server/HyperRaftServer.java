@@ -7,10 +7,14 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.replica.ReplicaDispatcher;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.state.ApplyCoordinator;
+import io.hyperraft.runtime.state.ApplyView;
+import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.ServerResources;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.transport.peer.PeerTransport;
 import io.hyperraft.transport.peer.PeerTransportProvider;
 import io.hyperraft.transport.peer.TransportConfig;
@@ -27,13 +31,24 @@ public final class HyperRaftServer implements AutoCloseable {
     private final PeerTransport transport;
     private final Map<GroupId, ReplicaRuntime> replicas;
     private final ReplicaDispatcher dispatcher;
+    private final ApplyCoordinator applyCoordinator;
+    private final int stateStripes;
     private final AtomicLong unknownGroupMessages = new AtomicLong();
     private ServerResources resources;
     private boolean closed;
 
-    private HyperRaftServer(ServerConfig config) {
+    private HyperRaftServer(ServerConfig config,
+                            Map<GroupId, CommittedEntryApplier> appliers,
+                            int stateStripes) {
         this.config = Objects.requireNonNull(config, "config");
+        this.stateStripes = stateStripes;
         this.transport = createTransport(config.node().endpoint(), config.transport());
+        Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
+        for (GroupId groupId : config.groups().keySet()) {
+            logs.put(groupId, new FileLogStorage(config.storage().directory(),
+                    config.node().nodeId(), groupId));
+        }
+        applyCoordinator = new ApplyCoordinator(logs, appliers, stateStripes);
         Map<GroupId, ReplicaRuntime> assembled = new LinkedHashMap<>();
         for (var group : config.groups().entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
@@ -46,15 +61,25 @@ public final class HyperRaftServer implements AutoCloseable {
                     config.node().nodeId(), group.getValue(), peers, config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
                             config.node().nodeId(), groupId),
-                    new FileLogStorage(config.storage().directory(),
-                            config.node().nodeId(), groupId), transport));
+                    logs.get(groupId), transport, applyCoordinator));
         }
         replicas = Collections.unmodifiableMap(assembled);
         dispatcher = new ReplicaDispatcher(assembled.values().stream().toList());
     }
 
     public static HyperRaftServer create(ServerConfig config) {
-        return new HyperRaftServer(config);
+        Map<GroupId, CommittedEntryApplier> noOp = new LinkedHashMap<>();
+        for (GroupId groupId : config.groups().keySet()) {
+            noOp.put(groupId, entry -> { });
+        }
+        return new HyperRaftServer(config, noOp, 2);
+    }
+
+    /** MVP-only internal Apply SPI; this does not define the business StateMachine API. */
+    public static HyperRaftServer create(ServerConfig config,
+                                         Map<GroupId, CommittedEntryApplier> appliers,
+                                         int stateStripes) {
+        return new HyperRaftServer(config, appliers, stateStripes);
     }
 
     private static PeerTransport createTransport(Endpoint endpoint, TransportConfig config) {
@@ -85,8 +110,9 @@ public final class HyperRaftServer implements AutoCloseable {
         if (closed || resources != null) {
             throw new IllegalStateException("server closed or already started");
         }
-        resources = new ServerResources(config.node().nodeId());
+        resources = new ServerResources(config.node().nodeId(), stateStripes);
         try {
+            applyCoordinator.start(resources.stateExecutor());
             for (ReplicaRuntime replica : replicas.values()) {
                 replica.start(resources.executor());
             }
@@ -95,6 +121,7 @@ public final class HyperRaftServer implements AutoCloseable {
         } catch (RuntimeException exception) {
             dispatcher.close();
             transport.close();
+            applyCoordinator.close();
             resources.close();
             replicas.values().forEach(ReplicaRuntime::stop);
             resources = null;
@@ -105,6 +132,8 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public synchronized void stop() {
         if (resources != null) {
+            closed = true;
+            applyCoordinator.close();
             dispatcher.close();
             transport.close();
             resources.close();
@@ -144,6 +173,18 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public ReplicaView view(GroupId groupId) {
         return replica(groupId).view();
+    }
+
+    public ApplyView applyView(GroupId groupId) {
+        return applyCoordinator.view(groupId);
+    }
+
+    public int maxPendingApplyGroups() {
+        return applyCoordinator.maxPendingGroups();
+    }
+
+    public long enqueuedApplyGroups() {
+        return applyCoordinator.enqueuedGroups();
     }
 
     /** Local durable append; the returned entry is not a quorum commit receipt. */
