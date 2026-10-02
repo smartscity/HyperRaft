@@ -28,7 +28,7 @@ Core modules must not depend on Spring.
 bind external properties
 resolve ClusterId
 resolve local Node
-assemble NodeDiscovery
+assemble HyperRaftDiscovery with Registry topology
 bind logical GroupIds
 assemble Storage
 create HyperRaftServer

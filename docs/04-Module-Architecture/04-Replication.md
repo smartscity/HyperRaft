@@ -81,4 +81,4 @@ hyperraft-replication
 
 Inbound request orchestration belongs to Runtime. Replication must not absorb storage scheduling or response-flow coordination.
 
-Replication tracks peers by Core `NodeId`; when a peer needs a network address, Runtime uses `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` to obtain `Node.endpoint()` for Transport. Replication depends on neither Client nor Discovery directly.
+Replication tracks peers by Core `NodeId`; when a peer needs a network address, Runtime reads the current `io.hyperraft.discovery.Registry.nodes()` topology and obtains the Core `Node.endpoint()` for Transport. A missing Node blocks peer communication; Registry cannot change effective Membership. Replication depends on neither Client nor Discovery directly.

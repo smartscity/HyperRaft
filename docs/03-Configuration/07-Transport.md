@@ -18,6 +18,8 @@ Do not remove:
 
 Each Transport provider owns its concrete typed configuration.
 
+The Client passes the selected `TransportConfig` directly at creation; no Client configuration wrapper is needed. `ConnectionManager` prepares channels at Client startup through `TransportClient.prepare(Endpoint)`. Request sending reuses prepared channels, and Aeron stream/MTU settings remain local Transport configuration rather than registry data.
+
 ## First Version
 
 Aeron is the first Transport implementation.

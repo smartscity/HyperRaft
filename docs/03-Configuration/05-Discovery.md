@@ -2,61 +2,20 @@
 
 ## Goal
 
-Resolve Node identity to network Endpoint without taking over Group placement or Raft membership.
-
-## NodeDiscovery
+Supply a transport-independent snapshot of current Cluster and Node topology. [HyperRaftDiscovery and Registry](../05-Code-Level-Design/14-Discovery/01-HyperRaft-Discovery.md) own the contract.
 
 ```java
-public interface NodeDiscovery {
-
-    Collection<Node> nodes();
-
-    Optional<Node> find(NodeId nodeId);
-}
+HyperRaftDiscovery discovery = () -> configuredRegistry;
 ```
 
-Responsibility:
+Registry contains Cluster-to-Node membership, NodeId-to-Node address facts, and each Node's Transport provider name. It can be replaced atomically as topology or Endpoints change, but contains no Group assignment or Replica role. A local configuration might list:
 
 ```text
-NodeId
-    ↓
-Node
-    ↓
-Endpoint
+Cluster-A: Node-1@127.0.0.1:8001, Node-2@127.0.0.1:8002, Node-3@127.0.0.1:8003
+Cluster-B: Node-4@127.0.0.1:8004, Node-5@127.0.0.1:8005
+Provider: aeron
 ```
 
-## Local Example
+The Control Plane supplies topology facts to a Discovery implementation. Desired Group placement and effective Group membership remain distinct. Dynamic `GroupId -> ClusterId`, Leader, Follower, and Learner information belongs to the Client's internal `ClientRouter` state, not Registry. The receiving Server remains authoritative for its own effective Membership and role.
 
-```text
-1@127.0.0.1:8001
-2@127.0.0.1:8002
-3@127.0.0.1:8003
-4@127.0.0.1:8004
-5@127.0.0.1:8005
-```
-
-## Discovery Does Not Own
-
-```text
-GroupId -> ClusterId
-Group placement
-Replica placement
-Leader selection
-Membership
-quorum
-business key -> GroupId
-```
-
-Those belong to Placement, Consensus, or the business layer.
-
-## Future Adapters
-
-Future implementations may include:
-
-```text
-Nacos
-Etcd
-Consul
-```
-
-Registry-specific configuration remains in the adapter module.
+Future Nacos, Etcd, and Consul implementations belong in separate adapter modules. Their addresses, credentials, and watch policy remain adapter configuration. They never enter `TransportConfig` or Core `Node`.

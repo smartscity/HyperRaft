@@ -93,7 +93,7 @@ Control Plane
 
 `ClusterId` is a stable String identity; `GroupId` remains a stable 64-bit identity. Core `Membership` represents effective Group membership, not desired Placement. Placement scheduling belongs to the Control Plane; Node discovery belongs to the separate Discovery module.
 
-The separate `hyperraft-discovery` module owns `NodeDiscovery` and its local configuration implementation, reusing Core `Node`, `NodeId`, and `Endpoint`. `ReadConsistency` remains in Core query; current membership state belongs to `core.membership.model`, while change requests belong to `core.membership.command`. Consensus and Runtime consume these shared values without redefining them.
+The separate `hyperraft-discovery` module owns `HyperRaftDiscovery` and `Registry`, reusing Core `ClusterId`, `Node`, `NodeId`, and `Endpoint`. It supplies topology facts, not Group routing or Replica roles. `ReadConsistency` remains in Core query; current membership state belongs to `core.membership.model`, while change requests belong to `core.membership.command`. Consensus and Runtime consume these shared values without redefining them.
 
 Transport encoding, network I/O, connection handling, and protocol-specific codecs remain outside `hyperraft-core`.
 
