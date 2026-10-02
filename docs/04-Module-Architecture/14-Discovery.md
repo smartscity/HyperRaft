@@ -26,7 +26,7 @@ Membership logic
 Registry-specific SDK implementation
 ```
 
-The Registry records Cluster/Node membership, Node addresses, and Node Transport provider names. It excludes dynamic Group assignments and Replica roles. Client's internal `ClientRouter` owns dynamic Group routing state; its `ConnectionManager` owns channel readiness and lifecycle. Runtime uses Registry only to resolve effective Member `NodeId` values to peer Endpoints; Discovery never changes Group membership or elects a Leader.
+The Registry records Cluster/Node membership, Node addresses, and Node Transport provider names. It excludes dynamic Group assignments and Replica roles. Client's internal `ClientRouter` owns dynamic Group routing state; its `ConnectionManager` owns active connection caching and lifecycle. Runtime uses Registry only to resolve effective Member `NodeId` values to peer Endpoints; Discovery never changes Group membership or elects a Leader.
 
 Future registry adapters belong in independent modules such as `hyperraft-discovery-nacos`, `hyperraft-discovery-etcd`, and `hyperraft-discovery-consul`. Each adapter depends on `hyperraft-discovery`, `hyperraft-core`, and its own registry SDK; none is implemented in this version.
 

@@ -15,7 +15,8 @@ io.hyperraft.transport.aeron
 │   └── AeronTransportConfig
 │
 ├── client
-│   └── AeronTransportClient
+│   ├── AeronTransportClient
+│   └── AeronConnection
 │
 ├── server
 │   └── AeronTransportServer
@@ -49,7 +50,7 @@ This module implements `hyperraft-transport` contracts only.
 
 `AeronTransportConfig.provider()` and `AeronTransportProvider.name()` both return `"aeron"`. `AeronTransportConfig.defaults()` is the default Transport configuration used at startup.
 
-`AeronTransportClient.prepare(Endpoint)` delegates local channel creation/reuse to `AeronChannelManager`. Subsequent sends use that prepared channel; a request never creates an Aeron channel. Startup preparation need not mean the remote subscriber is online, and channel failure remains visible to Client/Runtime for bounded retry or recovery.
+`AeronTransportClient.connect(Endpoint)` asks `AeronChannelManager` to open a local channel and returns an active `AeronConnection`. The transport client does not cache connections or know Registry, Node discovery, startup preparation, or routing strategy. `AeronConnection` sends on its existing channel; a request never creates an Aeron channel. Local connection readiness need not mean the remote subscriber is online. Client `ConnectionManager` and Runtime's existing peer connection owner manage reuse, reconnection, and close after in-flight use.
 
 `AeronProtocolCodec` encodes and decodes the shared protocol envelopes:
 

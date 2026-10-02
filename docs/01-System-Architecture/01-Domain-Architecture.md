@@ -95,13 +95,15 @@ flowchart LR
     REG --> CLIENT[HyperRaftClient]
     OBS[Observed current Group state] --> ROUTER[ClientRouter: dynamic Group and Replica selection]
     CLIENT --> ROUTER
-    CLIENT --> CM[ConnectionManager: prepared Node channels]
+    CLIENT --> CM[ConnectionManager: cached Node connections]
     REG --> CM
     ROUTER --> CM
-    CM --> T[TransportClient: send on existing channel]
+    CM --> T[TransportClient: connect to Endpoint]
+    T --> CONN[Connection: send on existing channel]
+    CLIENT --> CONN
 ```
 
-Registry is a topology snapshot and contains neither Group-local Replica roles nor live connections. `ClientRouter` owns dynamic Group assignment and request-specific target selection. `ConnectionManager` prepares Node channels before they become eligible for requests; Transport owns the physical channel and send operation. A Group move changes Router state without making topology or connection state a second Membership authority.
+Registry is a topology snapshot and contains neither Group-local Replica roles nor live connections. `ClientRouter` owns dynamic Group assignment and request-specific target selection. `ConnectionManager` establishes and caches Node connections before they become eligible for requests; `TransportClient` creates each connection and `Connection` sends over its physical channel. A Group move changes Router state without making topology or connection state a second Membership authority.
 
 ## 3. Domain Responsibilities
 

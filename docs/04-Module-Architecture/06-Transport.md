@@ -15,6 +15,9 @@ io.hyperraft.transport
 ├── client
 │   └── TransportClient
 │
+├── connection
+│   └── Connection
+│
 ├── server
 │   └── TransportServer
 │
@@ -36,7 +39,6 @@ Endpoint domain model
 Aeron implementation
 gRPC implementation
 Netty implementation
-Transport-specific Connection
 Transport-specific Frame
 Consensus logic
 Storage logic
@@ -64,7 +66,7 @@ io.hyperraft.core.endpoint
 
 Routing/Discovery supplies the target Core `Endpoint` to Transport. `MessageHeader` carries `requestId`, `clusterId`, and nullable `groupId`; it has no target Node or Endpoint.
 
-`TransportClient.prepare(Endpoint)` allocates provider channels asynchronously before request traffic. `request` and `send` reuse prepared channels and fail when the required channel is unavailable; they do not create one during a request. The owning Client or Runtime coordinates preparation and retry. Transport owns physical channel creation and communication, not Group routing or registry data.
+`TransportClient.connect(Endpoint)` creates a low-level connection asynchronously and returns a `Connection`. Request sending belongs to `Connection`, while caching, reuse, reconnect decisions, and release belong to the Client's `ConnectionManager` or Runtime's existing peer connection owner. `TransportClient` does not read Registry, discover Nodes, coordinate startup, or choose Group routes. A request uses an existing connection and never establishes one on its hot path. Closing a `Connection` releases its channel resources.
 
 ## Dependencies
 

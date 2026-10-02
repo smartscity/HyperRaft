@@ -19,4 +19,4 @@ io.hyperraft.core
 └── protocol
 ```
 
-`query` owns `ReadConsistency`. `membership.model` owns current membership state; `membership.command` owns `MembershipChange` and `MembershipChangeType`. Node discovery belongs to the separate `hyperraft-discovery` module, which consumes Core `Node`, `NodeId`, and `Endpoint`.
+`query` owns `ReadConsistency`. `membership.model` owns current membership state; `membership.command` owns `MembershipChange` and `MembershipChangeType`. The separate `hyperraft-discovery` module owns `HyperRaftDiscovery` and its static-topology `Registry`, which consume Core `ClusterId`, `Node`, `NodeId`, and `Endpoint`.
