@@ -28,7 +28,9 @@ sequenceDiagram
         FR-->>F: ReplicationResult(accepted)
         F->>SC: append(entries)
         SC->>LS: append(entries)
-        SC->>LS: sync()
+        opt StorageConfig.sync() is true
+            SC->>LS: sync()
+        end
         F-->>L: Response<ReplicationResult>
         L->>PT: advance(nodeId, matchIndex)
     else conflict
@@ -47,4 +49,7 @@ commit != apply
 
 ACK timing must match the intended durability boundary.
 
+`StorageConfig.sync()` controls whether append requires `LogStorage.sync()` before the response. The recommended default is `true`; when false, the response must not be described as a durable sync acknowledgement.
+
 Runtime uses `io.hyperraft.discovery.NodeDiscovery` for the peer address; Replication still owns progress and does not depend on Discovery.
+The peer `Member` comes from `io.hyperraft.core.membership.model`.

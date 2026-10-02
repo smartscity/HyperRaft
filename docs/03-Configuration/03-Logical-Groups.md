@@ -1,0 +1,75 @@
+# Logical Groups
+
+## Goal
+
+Define the logical Raft Groups that exist in the deployment.
+
+## Explicit GroupIds
+
+HyperRaft does not derive GroupIds from `group-count`.
+
+The configured GroupId set is authoritative for the logical layout.
+
+Example:
+
+```text
+1001
+1002
+1003
+1004
+...
+```
+
+If 80 GroupIds are configured:
+
+```text
+80 GroupIds
+=
+80 logical Raft Groups
+=
+80 independent Raft Logs
+=
+80 logical StateMachine partitions
+=
+80 independent Elections
+=
+80 Group-local Leaders
+```
+
+## GroupIds Are Global Logical Identities
+
+Configured GroupIds describe which logical Groups exist.
+
+They do not mean:
+
+```text
+this Node hosts these Groups
+```
+
+Local Replica ownership is derived through Placement.
+
+## Business Routing
+
+A business may route:
+
+```text
+accountId
+    ↓
+Business Router
+    ↓
+GroupId
+```
+
+For example:
+
+```java
+GroupId route(AccountId accountId);
+```
+
+Many accounts may map to the same Group.
+
+HyperRaft Core does not own the business sharding algorithm.
+
+## Stability
+
+A `GroupId` is a stable logical identity and must not be reused for a different logical Group.

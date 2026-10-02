@@ -1,5 +1,7 @@
 # Membership Change Flow
 
+`MembershipChange` comes from `io.hyperraft.core.membership.command`; current `Membership` state comes from `io.hyperraft.core.membership.model`. Consensus owns the transition rules.
+
 ## Goal
 
 Validate `STABLE -> JOINT -> STABLE`.

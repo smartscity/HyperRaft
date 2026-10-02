@@ -24,3 +24,5 @@ sequenceDiagram
     S->>O: stop()
     S-->>APP: STOPPED
 ```
+
+`StorageConfig` determines the append-time sync behavior. Shutdown finishes required storage synchronization and closes the existing `LogStorage`, `MetadataStorage`, and `SnapshotStorage` directly.

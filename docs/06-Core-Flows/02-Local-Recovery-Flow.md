@@ -38,6 +38,7 @@ sequenceDiagram
 
 ## Key Invariants
 
+- Server / Runtime initialize the existing `MetadataStorage`, `SnapshotStorage`, and `LogStorage` contracts from the fixed `StorageConfig` before this recovery flow begins.
 - `currentTerm` / `votedFor` must survive restart.
 - Snapshot restore precedes post-snapshot log replay.
 - Uncommitted entries must not be applied.

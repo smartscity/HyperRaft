@@ -32,7 +32,7 @@ sequenceDiagram
 
 ```text
 NodeDiscovery = NodeId -> Node -> Endpoint (io.hyperraft.discovery)
-Membership    = consensus participants
+Membership    = consensus participants (io.hyperraft.core.membership.model)
 GroupRouter   = Client-side GroupId -> Leader routing
 ```
 
