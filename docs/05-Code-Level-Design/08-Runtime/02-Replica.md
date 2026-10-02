@@ -43,4 +43,4 @@ For each local Group/Replica, Server assembly calls the shared `StateMachineFact
 
 Transport envelopes are handled outside these flows; Runtime operates on protocol payloads.
 
-For outbound replication, Runtime resolves `Member.nodeId` through `io.hyperraft.discovery.NodeDiscovery.find(NodeId)` and passes the resulting Core `Node.endpoint()` to `TransportClient`. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.
+For outbound replication, Runtime resolves each effective `Member.nodeId` through `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` and passes the resulting Core `Node.endpoint()` to the peer connection owner, which calls `TransportClient.connect(endpoint)` before replication traffic and retains the returned `Connection`. Missing topology blocks that peer connection; it does not change Membership. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.

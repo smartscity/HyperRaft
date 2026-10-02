@@ -3,11 +3,10 @@
 ```text
 io.hyperraft.client
 ├── HyperRaftClient
-├── ClientConfig
-├── routing
-│   └── LeaderLocator
+├── ClientRouter          (internal)
+├── ConnectionManager     (internal)
 ├── retry
 └── control
 ```
 
-Client `LeaderLocator` resolves `GroupId -> Leader Endpoint`; cache and refresh are implementation details. The Control Plane supplies the Group's current `ClusterId` separately for `MessageHeader`, so the Client remains able to address multiple Clusters. `io.hyperraft.discovery.NodeDiscovery` resolves Node addresses and does not select the Group Leader. Client does not consume desired Placement as current Membership. `ClientConfig.transport.provider()` selects the Transport SPI implementation. Registry-backed discovery implementations belong to separate adapter modules; registry settings do not belong to TransportConfig.
+`HyperRaftDiscovery.registry()` supplies static Cluster/Node topology. Internal `ClientRouter` owns dynamic Group assignment and Replica target state, then selects a Node for writes, linearizable reads, or local reads. Internal `ConnectionManager` establishes, caches, reuses, reconnects, and closes Node connections; `TransportClient.connect(endpoint)` creates one connection and `Connection` sends on it. A Group move updates Router state, not the Registry's role or connection data. The Client accepts `TransportConfig` directly, selects its provider, and never copies registry settings into Transport configuration. See [Client contract](01-Client.md) and [Registry contract](../14-Discovery/01-HyperRaft-Discovery.md).
