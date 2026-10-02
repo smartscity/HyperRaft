@@ -24,7 +24,8 @@ It is the starting point for module-by-module detailed design.
 ├── 11-Observability.md
 ├── 12-Control-Plane.md
 ├── 13-Package-Map.md
-└── 14-Discovery.md
+├── 14-Discovery.md
+└── 15-Spring-Boot-Starter.md
 ```
 
 ## Dependency Direction

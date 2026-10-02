@@ -29,7 +29,7 @@ io.hyperraft.consensus
 │   └── JointQuorum
 │
 └── read
-    ├── ReadBarrier
+    ├── ReadIndexPolicy
     └── ReadDecision
 ```
 
