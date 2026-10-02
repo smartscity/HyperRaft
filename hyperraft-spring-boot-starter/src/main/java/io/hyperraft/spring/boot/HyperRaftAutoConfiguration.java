@@ -8,6 +8,8 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Member;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -15,6 +17,8 @@ import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -29,6 +33,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 
 @AutoConfiguration
@@ -37,7 +42,10 @@ import org.springframework.context.annotation.Bean;
 public class HyperRaftAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
-    public HyperRaftServer hyperRaftServer(HyperRaftProperties properties) {
+    public HyperRaftServer hyperRaftServer(HyperRaftProperties properties,
+                                          ObjectProvider<StateMachine> stateMachine,
+                                          ObjectProvider<StateMachineFactory> stateMachineFactory,
+                                          ObjectProvider<CommandCodec> commandCodec) {
         ClusterId clusterId = new ClusterId(properties.getCluster().getId());
         NodeId localId = new NodeId(properties.getNode().getId());
         Endpoint localEndpoint = Endpoint.parse(properties.getNode().getEndpoint());
@@ -110,7 +118,31 @@ public class HyperRaftAutoConfiguration {
                 new Node(localId, localEndpoint), groups,
                 discovery, election, transport,
                 new StorageConfig(Path.of(properties.getStorage().getDirectory())));
-        return HyperRaftServer.create(config);
+        StateMachine machine = stateMachine.getIfAvailable();
+        StateMachineFactory factory = stateMachineFactory.getIfAvailable();
+        if (machine != null && factory != null) {
+            throw new IllegalArgumentException(
+                    "configure StateMachine or StateMachineFactory, not both");
+        }
+        if (machine == null && factory == null) {
+            return HyperRaftServer.create(config);
+        }
+        Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
+        if (machine != null) {
+            if (groups.size() != 1) {
+                throw new IllegalArgumentException(
+                        "multiple Groups require StateMachineFactory");
+            }
+            machines.put(groups.keySet().iterator().next(), machine);
+        } else {
+            for (GroupId groupId : groups.keySet()) {
+                machines.put(groupId, factory.create(groupId));
+            }
+        }
+        CommandCodec codec = commandCodec.getIfAvailable();
+        return HyperRaftServer.createTyped(config, machines,
+                codec == null ? new DefaultCommandCodec() : codec,
+                io.hyperraft.server.config.TypedWriteSettings.defaults());
     }
 
     @Bean

@@ -21,6 +21,7 @@ data/generated/*
 .gradle/
 build/
 **/build/
+benchmark-results/
 .java-version
 .env
 .env.*

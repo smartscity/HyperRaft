@@ -1,0 +1,24 @@
+package io.hyperraft.runtime.state;
+
+import io.hyperraft.core.command.Command;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.transport.codec.CommandCodec;
+import java.util.Objects;
+
+/** Decodes only at the committed apply boundary. */
+public final class TypedStateMachineApplier implements CommittedEntryApplier {
+    private final StateMachine stateMachine;
+    private final CommandCodec codec;
+
+    public TypedStateMachineApplier(StateMachine stateMachine, CommandCodec codec) {
+        this.stateMachine = Objects.requireNonNull(stateMachine, "stateMachine");
+        this.codec = Objects.requireNonNull(codec, "codec");
+    }
+
+    @Override
+    public void apply(LogEntry entry) {
+        Command command = codec.decode(entry.payload());
+        stateMachine.apply(command);
+    }
+}

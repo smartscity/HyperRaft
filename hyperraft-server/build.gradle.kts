@@ -4,4 +4,5 @@ dependencies {
     api(project(":hyperraft-discovery"))
     api(project(":hyperraft-storage"))
     api(project(":hyperraft-transport"))
+    implementation(project(":hyperraft-transport-aeron"))
 }

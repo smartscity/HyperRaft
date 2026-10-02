@@ -4,25 +4,38 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.runtime.replica.ReplicaDispatcher;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
+import io.hyperraft.runtime.state.TypedStateMachineApplier;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.ServerResources;
+import io.hyperraft.server.config.TypedWriteSettings;
+import io.hyperraft.server.write.WriteCompletionTracker;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.transport.peer.PeerTransport;
 import io.hyperraft.transport.peer.PeerTransportProvider;
 import io.hyperraft.transport.peer.TransportConfig;
+import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import io.hyperraft.transport.aeron.rpc.AeronWriteServer;
+import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.rpc.WriteRequest;
+import io.hyperraft.transport.rpc.WriteResponse;
+import io.hyperraft.transport.rpc.WriteStatus;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -33,22 +46,34 @@ public final class HyperRaftServer implements AutoCloseable {
     private final ReplicaDispatcher dispatcher;
     private final ApplyCoordinator applyCoordinator;
     private final int stateStripes;
+    private final Set<GroupId> typedGroups;
+    private final AeronWriteServer writeServer;
+    private final WriteCompletionTracker writeTracker;
     private final AtomicLong unknownGroupMessages = new AtomicLong();
+    private final AtomicLong failedWriteResponses = new AtomicLong();
     private ServerResources resources;
     private boolean closed;
 
     private HyperRaftServer(ServerConfig config,
                             Map<GroupId, CommittedEntryApplier> appliers,
-                            int stateStripes) {
+                            TypedWriteSettings settings,
+                            Set<GroupId> typedGroups) {
         this.config = Objects.requireNonNull(config, "config");
-        this.stateStripes = stateStripes;
+        this.stateStripes = settings.stateStripes();
+        this.typedGroups = Set.copyOf(typedGroups);
         this.transport = createTransport(config.node().endpoint(), config.transport());
         Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
         for (GroupId groupId : config.groups().keySet()) {
             logs.put(groupId, new FileLogStorage(config.storage().directory(),
                     config.node().nodeId(), groupId));
         }
-        applyCoordinator = new ApplyCoordinator(logs, appliers, stateStripes);
+        for (GroupId groupId : typedGroups) {
+            if (logs.get(groupId).commitIndex() > 0) {
+                throw new IllegalStateException("RECOVERY_REQUIRED: " + groupId.value());
+            }
+        }
+        applyCoordinator = new ApplyCoordinator(logs, appliers, stateStripes,
+                settings.maxEntriesPerDrain(), settings.slowApplyThreshold());
         Map<GroupId, ReplicaRuntime> assembled = new LinkedHashMap<>();
         for (var group : config.groups().entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
@@ -65,6 +90,18 @@ public final class HyperRaftServer implements AutoCloseable {
         }
         replicas = Collections.unmodifiableMap(assembled);
         dispatcher = new ReplicaDispatcher(assembled.values().stream().toList());
+        if (typedGroups.isEmpty()) {
+            writeServer = null;
+            writeTracker = null;
+        } else {
+            if (!(config.transport() instanceof AeronTransportConfig aeronConfig)) {
+                throw new IllegalArgumentException("Typed Write MVP requires Aeron transport");
+            }
+            writeServer = new AeronWriteServer(config.node().endpoint(), aeronConfig);
+            writeTracker = new WriteCompletionTracker(replicas, applyCoordinator,
+                    settings.maxPendingWrites(), settings.pendingTimeout(),
+                    this::sendWriteResponse);
+        }
     }
 
     public static HyperRaftServer create(ServerConfig config) {
@@ -72,14 +109,51 @@ public final class HyperRaftServer implements AutoCloseable {
         for (GroupId groupId : config.groups().keySet()) {
             noOp.put(groupId, entry -> { });
         }
-        return new HyperRaftServer(config, noOp, 2);
+        return new HyperRaftServer(config, noOp, TypedWriteSettings.defaults(), Set.of());
     }
 
     /** MVP-only internal Apply SPI; this does not define the business StateMachine API. */
     public static HyperRaftServer create(ServerConfig config,
                                          Map<GroupId, CommittedEntryApplier> appliers,
                                          int stateStripes) {
-        return new HyperRaftServer(config, appliers, stateStripes);
+        TypedWriteSettings defaults = TypedWriteSettings.defaults();
+        return new HyperRaftServer(config, appliers,
+                new TypedWriteSettings(stateStripes, defaults.maxEntriesPerDrain(),
+                        defaults.slowApplyThreshold(), defaults.maxPendingWrites(),
+                        defaults.pendingTimeout()), Set.of());
+    }
+
+    public static HyperRaftServer createTyped(ServerConfig config,
+                                              Map<GroupId, StateMachine> stateMachines) {
+        return createTyped(config, stateMachines, new DefaultCommandCodec(),
+                TypedWriteSettings.defaults());
+    }
+
+    public static HyperRaftServer createTyped(ServerConfig config,
+                                              Map<GroupId, StateMachine> stateMachines,
+                                              CommandCodec codec,
+                                              TypedWriteSettings settings) {
+        Objects.requireNonNull(config, "config");
+        Objects.requireNonNull(stateMachines, "stateMachines");
+        Objects.requireNonNull(codec, "codec");
+        Objects.requireNonNull(settings, "settings");
+        if (stateMachines.isEmpty() || !config.groups().keySet()
+                .containsAll(stateMachines.keySet())) {
+            throw new IllegalArgumentException("typed Group configuration mismatch");
+        }
+        IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
+        for (StateMachine machine : stateMachines.values()) {
+            if (identities.put(Objects.requireNonNull(machine, "StateMachine"), true) != null) {
+                throw new IllegalArgumentException("StateMachine instance shared by Groups");
+            }
+        }
+        Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
+        for (GroupId groupId : config.groups().keySet()) {
+            StateMachine machine = stateMachines.get(groupId);
+            appliers.put(groupId, machine == null ? entry -> { }
+                    : new TypedStateMachineApplier(machine, codec));
+        }
+        return new HyperRaftServer(config, appliers, settings, stateMachines.keySet());
     }
 
     private static PeerTransport createTransport(Endpoint endpoint, TransportConfig config) {
@@ -118,7 +192,13 @@ public final class HyperRaftServer implements AutoCloseable {
             }
             transport.start(this::routePeerMessage, resources.executor());
             dispatcher.start(resources.executor());
+            if (writeServer != null) {
+                writeServer.start(this::acceptWriteRequest,
+                        writeTracker::tick, resources.executor());
+            }
         } catch (RuntimeException exception) {
+            if (writeTracker != null) writeTracker.stop();
+            if (writeServer != null) writeServer.close();
             dispatcher.close();
             transport.close();
             applyCoordinator.close();
@@ -133,6 +213,8 @@ public final class HyperRaftServer implements AutoCloseable {
     public synchronized void stop() {
         if (resources != null) {
             closed = true;
+            if (writeTracker != null) writeTracker.stop();
+            if (writeServer != null) writeServer.close();
             applyCoordinator.close();
             dispatcher.close();
             transport.close();
@@ -187,6 +269,18 @@ public final class HyperRaftServer implements AutoCloseable {
         return applyCoordinator.enqueuedGroups();
     }
 
+    public int pendingWrites(GroupId groupId) {
+        return writeTracker == null ? 0 : writeTracker.pending(groupId);
+    }
+
+    public long acceptedWriteRequests(GroupId groupId) {
+        return writeTracker == null ? 0 : writeTracker.accepted(groupId);
+    }
+
+    public long failedWriteResponses() {
+        return failedWriteResponses.get();
+    }
+
     /** Local durable append; the returned entry is not a quorum commit receipt. */
     public CompletableFuture<LogEntry> append(GroupId groupId, byte[] payload) {
         return replica(groupId).append(payload);
@@ -206,6 +300,25 @@ public final class HyperRaftServer implements AutoCloseable {
             return;
         }
         replica.onPeerMessage(message);
+    }
+
+    private void acceptWriteRequest(WriteRequest request) {
+        if (!config.clusterId().equals(request.clusterId())) {
+            sendWriteResponse(request.replyEndpoint(), WriteResponse.failure(
+                    request.requestId(), WriteStatus.INVALID_REQUEST, null));
+        } else if (!typedGroups.contains(request.groupId())) {
+            sendWriteResponse(request.replyEndpoint(), WriteResponse.failure(
+                    request.requestId(), replicas.containsKey(request.groupId())
+                            ? WriteStatus.INVALID_REQUEST : WriteStatus.NOT_LEADER, null));
+        } else {
+            writeTracker.accept(request);
+        }
+    }
+
+    private void sendWriteResponse(Endpoint endpoint, WriteResponse response) {
+        writeServer.send(endpoint, response).whenComplete((ignored, failure) -> {
+            if (failure != null) failedWriteResponses.incrementAndGet();
+        });
     }
 
     @Override

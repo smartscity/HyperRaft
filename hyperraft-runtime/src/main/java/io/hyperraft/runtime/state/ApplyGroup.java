@@ -16,6 +16,9 @@ final class ApplyGroup {
     volatile ApplyStatus status = ApplyStatus.RUNNING;
     volatile long failedIndex;
     volatile String failure;
+    volatile long slowApplyCount;
+    volatile long slowApplyIndex;
+    volatile long slowApplyNanos;
 
     ApplyGroup(GroupId groupId, LogStorage log, CommittedEntryApplier applier,
                int stripe) {
@@ -30,7 +33,8 @@ final class ApplyGroup {
         long committed = log.commitIndex();
         long last = log.lastIndex();
         return new ApplyView(groupId, last, committed,
-                applied, status, failedIndex, failure, pending.get(), stripe);
+                applied, status, failedIndex, failure, pending.get(), stripe,
+                slowApplyCount, slowApplyIndex, slowApplyNanos);
     }
 
     void fail(long index, String reason, Throwable cause) {
@@ -44,5 +48,11 @@ final class ApplyGroup {
         if (status == ApplyStatus.RUNNING) {
             status = ApplyStatus.STOPPED;
         }
+    }
+
+    void recordSlow(long index, long elapsedNanos) {
+        slowApplyIndex = index;
+        slowApplyNanos = elapsedNanos;
+        slowApplyCount++;
     }
 }

@@ -14,12 +14,15 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.time.Duration;
 
 /** Coalesces commit notifications into at most one queued or active item per Group. */
 public final class ApplyCoordinator implements AutoCloseable {
     private final Map<GroupId, ApplyGroup> groups;
     private final List<ArrayBlockingQueue<ApplyGroup>> queues;
     private final StateExecutor stateExecutor = new StateExecutor();
+    private final int maxEntriesPerDrain;
+    private final long slowApplyThresholdNanos;
     private final List<Future<?>> workers = new ArrayList<>();
     private final AtomicInteger pendingGroups = new AtomicInteger();
     private final AtomicInteger maxPendingGroups = new AtomicInteger();
@@ -30,11 +33,23 @@ public final class ApplyCoordinator implements AutoCloseable {
     public ApplyCoordinator(Map<GroupId, LogStorage> logs,
                             Map<GroupId, CommittedEntryApplier> appliers,
                             int stripeCount) {
+        this(logs, appliers, stripeCount, 64, Duration.ofMillis(100));
+    }
+
+    public ApplyCoordinator(Map<GroupId, LogStorage> logs,
+                            Map<GroupId, CommittedEntryApplier> appliers,
+                            int stripeCount, int maxEntriesPerDrain,
+                            Duration slowApplyThreshold) {
         Objects.requireNonNull(logs, "logs");
         Objects.requireNonNull(appliers, "appliers");
-        if (logs.isEmpty() || stripeCount < 1 || !logs.keySet().equals(appliers.keySet())) {
+        Objects.requireNonNull(slowApplyThreshold, "slowApplyThreshold");
+        if (logs.isEmpty() || stripeCount < 1 || maxEntriesPerDrain < 1
+                || slowApplyThreshold.isZero() || slowApplyThreshold.isNegative()
+                || !logs.keySet().equals(appliers.keySet())) {
             throw new IllegalArgumentException("Group logs/appliers or stripe count invalid");
         }
+        this.maxEntriesPerDrain = maxEntriesPerDrain;
+        this.slowApplyThresholdNanos = slowApplyThreshold.toNanos();
         Map<GroupId, ApplyGroup> assembled = new HashMap<>();
         int[] counts = new int[stripeCount];
         for (var entry : logs.entrySet()) {
@@ -97,7 +112,8 @@ public final class ApplyCoordinator implements AutoCloseable {
                 if (group == null) {
                     continue;
                 }
-                stateExecutor.applyCommitted(group, () -> accepting);
+                stateExecutor.applyCommitted(group, () -> accepting,
+                        maxEntriesPerDrain, slowApplyThresholdNanos);
                 group.pending.set(false);
                 pendingGroups.decrementAndGet();
                 if (accepting && group.status == ApplyStatus.RUNNING

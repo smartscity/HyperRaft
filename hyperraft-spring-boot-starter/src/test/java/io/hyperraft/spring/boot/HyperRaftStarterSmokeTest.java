@@ -6,9 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.command.Command;
+import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.server.HyperRaftServer;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.SpringApplication;
@@ -16,6 +22,7 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Bean;
 
 class HyperRaftStarterSmokeTest {
     @Test
@@ -81,6 +88,61 @@ class HyperRaftStarterSmokeTest {
         assertFalse(server.running());
         assertFalse(server.replica(a).running());
         assertFalse(server.replica(b).running());
+    }
+
+    @Test
+    void stateMachineBeanUsesDefaultCodecForCommittedApply(@TempDir Path temporary)
+            throws Exception {
+        SpringApplication application = new SpringApplication(TypedApplication.class);
+        application.setWebApplicationType(WebApplicationType.NONE);
+        application.setDefaultProperties(Map.of(
+                "hyperraft.cluster.id", "typed-cluster",
+                "hyperraft.node.id", "node-1",
+                "hyperraft.node.endpoint", "127.0.0.1:19201",
+                "hyperraft.group-id", "typed-group",
+                "hyperraft.storage.directory", temporary.resolve("storage").toString(),
+                "hyperraft.transport.aeron-directory", temporary.resolve("aeron").toString(),
+                "hyperraft.peers[node-1]", "aeron:udp?endpoint=127.0.0.1:19201"));
+        try (ConfigurableApplicationContext context = application.run()) {
+            HyperRaftServer server = context.getBean(HyperRaftServer.class);
+            CounterMachine machine = (CounterMachine) context.getBean(StateMachine.class);
+            waitUntil(() -> server.view().role() == ReplicaRole.LEADER);
+            server.append(new GroupId("typed-group"),
+                    new DefaultCommandCodec().encode(new Increment(10)))
+                    .get(5, TimeUnit.SECONDS);
+            waitUntil(() -> machine.value == 10);
+            assertEquals(1, server.applyView(new GroupId("typed-group")).appliedIndex());
+        }
+    }
+
+    private static void waitUntil(java.util.function.BooleanSupplier condition) {
+        long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+        while (System.nanoTime() < deadline) {
+            if (condition.getAsBoolean()) return;
+            LockSupport.parkNanos(Duration.ofMillis(10).toNanos());
+        }
+        throw new AssertionError("timed out");
+    }
+
+    public record Increment(long delta) implements Command {
+    }
+
+    static class CounterMachine implements StateMachine {
+        volatile long value;
+
+        @Override
+        public void apply(Command command) {
+            value += ((Increment) command).delta();
+        }
+    }
+
+    @SpringBootConfiguration
+    @EnableAutoConfiguration
+    static class TypedApplication {
+        @Bean
+        StateMachine counterStateMachine() {
+            return new CounterMachine();
+        }
     }
 
     @SpringBootConfiguration

@@ -6,7 +6,14 @@ import java.util.function.BooleanSupplier;
 /** Applies one Group's committed entries in index order on a shared stripe. */
 final class StateExecutor {
     void applyCommitted(ApplyGroup group, BooleanSupplier accepting) {
-        while (accepting.getAsBoolean() && group.status == ApplyStatus.RUNNING) {
+        applyCommitted(group, accepting, Integer.MAX_VALUE, Long.MAX_VALUE);
+    }
+
+    void applyCommitted(ApplyGroup group, BooleanSupplier accepting,
+                        int maxEntries, long slowThresholdNanos) {
+        int processed = 0;
+        while (processed < maxEntries && accepting.getAsBoolean()
+                && group.status == ApplyStatus.RUNNING) {
             long next = group.appliedIndex + 1;
             long committed;
             LogEntry entry;
@@ -24,13 +31,20 @@ final class StateExecutor {
                 group.fail(next, "MISSING_COMMITTED_ENTRY", null);
                 return;
             }
+            long started = System.nanoTime();
             try {
                 group.applier.apply(entry);
             } catch (Throwable cause) {
                 group.fail(next, "APPLIER_FAILURE", cause);
                 return;
+            } finally {
+                long elapsed = System.nanoTime() - started;
+                if (elapsed >= slowThresholdNanos) {
+                    group.recordSlow(next, elapsed);
+                }
             }
             group.appliedIndex = next;
+            processed++;
         }
     }
 }

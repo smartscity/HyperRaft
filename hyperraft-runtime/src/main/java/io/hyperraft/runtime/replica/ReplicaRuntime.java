@@ -149,9 +149,10 @@ public final class ReplicaRuntime implements AutoCloseable {
         CompletableFuture<LogEntry> result = new CompletableFuture<>();
         if (payload.length > 32 * 1024) {
             result.completeExceptionally(new IllegalArgumentException("LogEntry payload too large"));
-        } else if (!running || !appends.offer(new AppendRequest(payload.clone(), result))) {
-            result.completeExceptionally(new IllegalStateException(
-                    "replica stopped or local append queue full"));
+        } else if (!running) {
+            result.completeExceptionally(new IllegalStateException("SERVER_STOPPED"));
+        } else if (!appends.offer(new AppendRequest(payload.clone(), result))) {
+            result.completeExceptionally(new IllegalStateException("BACKPRESSURE"));
         }
         return result;
     }
@@ -205,6 +206,11 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     private void handleAppend(AppendRequest request) {
+        if (applyCoordinator.view(groupId).status()
+                == io.hyperraft.runtime.state.ApplyStatus.APPLY_FAILED) {
+            request.result().completeExceptionally(new IllegalStateException("APPLY_FAILED"));
+            return;
+        }
         if (role != ReplicaRole.LEADER) {
             request.result().completeExceptionally(new IllegalStateException("NOT_LEADER"));
             return;

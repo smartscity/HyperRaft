@@ -17,7 +17,7 @@ public final class ServerResources implements AutoCloseable {
             throw new IllegalArgumentException("stateStripes");
         }
         AtomicInteger sequence = new AtomicInteger();
-        executor = new ThreadPoolExecutor(3, 3, 0, TimeUnit.MILLISECONDS,
+        executor = new ThreadPoolExecutor(4, 4, 0, TimeUnit.MILLISECONDS,
                 new ArrayBlockingQueue<>(4096), task -> {
                     Thread thread = new Thread(task,
                             "hyperraft-" + nodeId.value() + "-" + sequence.incrementAndGet());

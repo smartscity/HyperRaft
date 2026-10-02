@@ -10,6 +10,8 @@ include(
     "hyperraft-discovery",
     "hyperraft-runtime",
     "hyperraft-server",
+    "hyperraft-client",
     "hyperraft-spring-boot-starter",
     "hyperraft-integration-test"
+    ,"hyperraft-benchmark"
 )
