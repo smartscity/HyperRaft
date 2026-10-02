@@ -52,7 +52,7 @@ SnapshotCoordinator
 
 `LINEARIZABLE` represents linearizable reads.
 
-`FOLLOWER` allows follower reads and may return stale state.
+`LOCAL` reads the StateMachine of a Replica hosted by the current Node and may return stale state. An unhosted Group returns `GROUP_NOT_HOSTED`; this path does not create a Replica or query another Node.
 
 `ReadConsistency` is imported from `io.hyperraft.core.query`; `MembershipChange` is imported from `io.hyperraft.core.membership.command`. Runtime does not define either shared API type.
 
