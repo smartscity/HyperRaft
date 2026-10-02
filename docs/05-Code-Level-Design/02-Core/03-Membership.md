@@ -7,14 +7,14 @@ public enum MembershipState {
     JOINT
 }
 
-public enum MemberRole {
+public enum MembershipRole {
     VOTER,
     LEARNER
 }
 
 public record Member(
         NodeId nodeId,
-        MemberRole role
+        MembershipRole role
 ) {}
 
 public final class Membership {
@@ -56,3 +56,5 @@ public record MembershipChange(
 ```
 
 `membership.model` describes the current configuration. `membership.command` describes a requested change. Consensus validates and applies these Core values without redefining them.
+
+`MembershipRole` is a Group Membership qualification: `VOTER` participates in elections and quorum; `LEARNER` replicates the log but cannot vote or count toward quorum. It is distinct from the Group-local runtime `ReplicaRole`. A VOTER Replica can be FOLLOWER or LEADER; a LEARNER Member runs as a LEARNER Replica. During a JOINT transition, eligibility and quorum use the applicable effective old/new configurations.
