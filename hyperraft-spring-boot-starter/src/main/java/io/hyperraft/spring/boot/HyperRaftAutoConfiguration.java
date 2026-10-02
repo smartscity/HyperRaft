@@ -19,6 +19,9 @@ import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,7 +40,6 @@ public class HyperRaftAutoConfiguration {
     public HyperRaftServer hyperRaftServer(HyperRaftProperties properties) {
         ClusterId clusterId = new ClusterId(properties.getCluster().getId());
         NodeId localId = new NodeId(properties.getNode().getId());
-        GroupId groupId = new GroupId(properties.getGroupId());
         Endpoint localEndpoint = Endpoint.parse(properties.getNode().getEndpoint());
         String provider = properties.getTransport().getProvider();
         if (!"aeron".equals(provider)) {
@@ -59,9 +61,34 @@ public class HyperRaftAutoConfiguration {
         Registry registry = new Registry(Map.of(clusterId, Set.copyOf(nodes.keySet())),
                 nodes, providers);
         HyperRaftDiscovery discovery = () -> registry;
-        Membership membership = Membership.stable(0, nodes.keySet().stream()
-                .map(id -> new Member(id, MembershipRole.VOTER))
-                .collect(Collectors.toSet()));
+        Map<GroupId, Membership> groups = new LinkedHashMap<>();
+        List<HyperRaftProperties.Group> configuredGroups = properties.getGroups();
+        if (configuredGroups == null || configuredGroups.isEmpty()) {
+            if (properties.getGroupId() == null) {
+                throw new IllegalArgumentException("at least one Group is required");
+            }
+            groups.put(new GroupId(properties.getGroupId()), membership(nodes.keySet()));
+        } else {
+            if (properties.getGroupId() != null) {
+                throw new IllegalArgumentException("configure groups or group-id, not both");
+            }
+            for (HyperRaftProperties.Group group : configuredGroups) {
+                GroupId id = new GroupId(group.getGroupId());
+                List<String> voters = group.getVoters();
+                if (voters == null || voters.isEmpty()) {
+                    throw new IllegalArgumentException("Group voters are required: " + id);
+                }
+                Set<NodeId> voterIds = new LinkedHashSet<>();
+                for (String voter : voters) {
+                    if (!voterIds.add(new NodeId(voter))) {
+                        throw new IllegalArgumentException("duplicate Group voter: " + voter);
+                    }
+                }
+                if (groups.putIfAbsent(id, membership(voterIds)) != null) {
+                    throw new IllegalArgumentException("duplicate Group: " + id);
+                }
+            }
+        }
         ElectionConfig election = new ElectionConfig(
                 properties.getElection().getTimeoutMin(),
                 properties.getElection().getTimeoutMax(),
@@ -80,7 +107,7 @@ public class HyperRaftAutoConfiguration {
                 properties.getTransport().getSendTimeoutMillis(),
                 properties.getTransport().isEmbeddedDriver());
         ServerConfig config = new ServerConfig(clusterId,
-                new Node(localId, localEndpoint), groupId, membership,
+                new Node(localId, localEndpoint), groups,
                 discovery, election, transport,
                 new StorageConfig(Path.of(properties.getStorage().getDirectory())));
         return HyperRaftServer.create(config);
@@ -97,5 +124,11 @@ public class HyperRaftAutoConfiguration {
             return Endpoint.parse(address.substring("aeron:udp?endpoint=".length()));
         }
         return Endpoint.parse(address);
+    }
+
+    private static Membership membership(Set<NodeId> voters) {
+        return Membership.stable(0, voters.stream()
+                .map(id -> new Member(id, MembershipRole.VOTER))
+                .collect(Collectors.toSet()));
     }
 }

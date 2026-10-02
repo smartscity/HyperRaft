@@ -40,10 +40,14 @@ final class ClusterHarness implements AutoCloseable {
     private final ElectionConfig election;
     private final Map<NodeId, Node> nodes = new HashMap<>();
     private final HyperRaftServer[] servers;
-    private final Membership membership;
+    private final Map<GroupId, Membership> groups;
     private final HyperRaftDiscovery discovery;
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
+        this(temporary, size, election, List.of(GROUP));
+    }
+
+    ClusterHarness(Path temporary, int size, ElectionConfig election, List<GroupId> groupIds) {
         this.election = election;
         this.storageRoot = temporary.resolve("storage");
         this.aeronDirectory = temporary.resolve("aeron").toString();
@@ -60,7 +64,13 @@ final class ClusterHarness implements AutoCloseable {
             providers.put(id, "aeron");
             members.add(new Member(id, MembershipRole.VOTER));
         }
-        membership = Membership.stable(0, members);
+        Map<GroupId, Membership> configured = new HashMap<>();
+        for (GroupId groupId : groupIds) {
+            if (configured.putIfAbsent(groupId, Membership.stable(0, members)) != null) {
+                throw new IllegalArgumentException("duplicate Group: " + groupId);
+            }
+        }
+        groups = Map.copyOf(configured);
         Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodes.keySet())),
                 nodes, providers);
         discovery = () -> registry;
@@ -85,8 +95,8 @@ final class ClusterHarness implements AutoCloseable {
             throw new IllegalStateException("already started");
         }
         NodeId id = id(index);
-        ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), GROUP,
-                membership, discovery, election,
+        ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), groups,
+                discovery, election,
                 new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
                 new StorageConfig(storageRoot));
         servers[index] = HyperRaftServer.create(config);
@@ -121,20 +131,28 @@ final class ClusterHarness implements AutoCloseable {
     }
 
     List<ReplicaView> activeViews() {
+        return activeViews(GROUP);
+    }
+
+    List<ReplicaView> activeViews(GroupId groupId) {
         List<ReplicaView> views = new ArrayList<>();
         for (HyperRaftServer server : servers) {
             if (server != null && server.running()) {
-                views.add(server.view());
+                views.add(server.view(groupId));
             }
         }
         return views;
     }
 
     int leaderIndex() {
+        return leaderIndex(GROUP);
+    }
+
+    int leaderIndex(GroupId groupId) {
         int leader = -1;
         for (int index = 0; index < servers.length; index++) {
             if (servers[index] != null && servers[index].running()
-                    && servers[index].view().role()
+                    && servers[index].view(groupId).role()
                             == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
                 if (leader >= 0) {
                     return -1;
@@ -149,16 +167,19 @@ final class ClusterHarness implements AutoCloseable {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
             Map<Long, NodeId> leadersByTerm = new HashMap<>();
-            for (ReplicaView view : activeViews()) {
-                if (view.failure() != null) {
-                    throw new AssertionError("replica failed: " + activeViews());
-                }
-                if (view.role() == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
-                    NodeId previous = leadersByTerm.putIfAbsent(view.currentTerm(),
-                            view.nodeId());
-                    if (previous != null && !previous.equals(view.nodeId())) {
-                        throw new AssertionError("two leaders in term " + view.currentTerm()
-                                + ": " + activeViews());
+            for (GroupId groupId : groups.keySet()) {
+                leadersByTerm.clear();
+                for (ReplicaView view : activeViews(groupId)) {
+                    if (view.failure() != null) {
+                        throw new AssertionError("replica failed: " + activeViews(groupId));
+                    }
+                    if (view.role() == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
+                        NodeId previous = leadersByTerm.putIfAbsent(view.currentTerm(),
+                                view.nodeId());
+                        if (previous != null && !previous.equals(view.nodeId())) {
+                            throw new AssertionError("two leaders in term " + view.currentTerm()
+                                    + ": " + activeViews(groupId));
+                        }
                     }
                 }
             }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.server.HyperRaftServer;
 import java.nio.file.Path;
 import java.util.Map;
@@ -42,6 +43,44 @@ class HyperRaftStarterSmokeTest {
             assertEquals(3, server.config().membership().currentMembers().size());
         }
         assertFalse(server.running());
+    }
+
+    @Test
+    void configurationStartsAndStopsTwoGroupsWithTheirOwnVoters(@TempDir Path temporary) {
+        SpringApplication application = new SpringApplication(TestApplication.class);
+        application.setWebApplicationType(WebApplicationType.NONE);
+        application.setDefaultProperties(Map.ofEntries(
+                Map.entry("hyperraft.cluster.id", "test-cluster"),
+                Map.entry("hyperraft.node.id", "node-1"),
+                Map.entry("hyperraft.node.endpoint", "127.0.0.1:19101"),
+                Map.entry("hyperraft.groups[0].group-id", "account-a"),
+                Map.entry("hyperraft.groups[0].voters[0]", "node-1"),
+                Map.entry("hyperraft.groups[0].voters[1]", "node-2"),
+                Map.entry("hyperraft.groups[0].voters[2]", "node-3"),
+                Map.entry("hyperraft.groups[1].group-id", "account-b"),
+                Map.entry("hyperraft.groups[1].voters[0]", "node-1"),
+                Map.entry("hyperraft.groups[1].voters[1]", "node-2"),
+                Map.entry("hyperraft.storage.directory", temporary.resolve("storage").toString()),
+                Map.entry("hyperraft.transport.aeron-directory", temporary.resolve("aeron").toString()),
+                Map.entry("hyperraft.peers[node-1]", "aeron:udp?endpoint=127.0.0.1:19101"),
+                Map.entry("hyperraft.peers[node-2]", "aeron:udp?endpoint=127.0.0.1:19102"),
+                Map.entry("hyperraft.peers[node-3]", "aeron:udp?endpoint=127.0.0.1:19103")));
+
+        HyperRaftServer server;
+        GroupId a = new GroupId("account-a");
+        GroupId b = new GroupId("account-b");
+        try (ConfigurableApplicationContext context = application.run()) {
+            server = context.getBean(HyperRaftServer.class);
+            assertTrue(server.running());
+            assertEquals(2, server.replicas().size());
+            assertTrue(server.replica(a).running());
+            assertTrue(server.replica(b).running());
+            assertEquals(3, server.config().groups().get(a).currentMembers().size());
+            assertEquals(2, server.config().groups().get(b).currentMembers().size());
+        }
+        assertFalse(server.running());
+        assertFalse(server.replica(a).running());
+        assertFalse(server.replica(b).running());
     }
 
     @SpringBootConfiguration

@@ -1,7 +1,9 @@
 package io.hyperraft.spring.boot;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -13,6 +15,7 @@ public class HyperRaftProperties {
     private final Transport transport = new Transport();
     private final Storage storage = new Storage();
     private String groupId;
+    private List<Group> groups = new ArrayList<>();
     private Map<String, String> peers = new LinkedHashMap<>();
 
     public Cluster getCluster() { return cluster; }
@@ -22,6 +25,8 @@ public class HyperRaftProperties {
     public Storage getStorage() { return storage; }
     public String getGroupId() { return groupId; }
     public void setGroupId(String groupId) { this.groupId = groupId; }
+    public List<Group> getGroups() { return groups; }
+    public void setGroups(List<Group> groups) { this.groups = groups; }
     public Map<String, String> getPeers() { return peers; }
     public void setPeers(Map<String, String> peers) { this.peers = peers; }
 
@@ -38,6 +43,15 @@ public class HyperRaftProperties {
         public void setId(String id) { this.id = id; }
         public String getEndpoint() { return endpoint; }
         public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
+    }
+
+    public static class Group {
+        private String groupId;
+        private List<String> voters = new ArrayList<>();
+        public String getGroupId() { return groupId; }
+        public void setGroupId(String groupId) { this.groupId = groupId; }
+        public List<String> getVoters() { return voters; }
+        public void setVoters(List<String> voters) { this.voters = voters; }
     }
 
     public static class Election {

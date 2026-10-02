@@ -30,13 +30,10 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.LockSupport;
 
-/** One Group's consensus state is changed only by its Server-owned serial task. */
+/** One Group's consensus state is changed only by the Server-owned serial dispatcher. */
 public final class ReplicaRuntime implements AutoCloseable {
     private final ClusterId clusterId;
     private final GroupId groupId;
@@ -57,7 +54,6 @@ public final class ReplicaRuntime implements AutoCloseable {
     private volatile boolean running;
     private volatile ReplicaView view;
     private volatile ElectionState electionStateSnapshot;
-    private Future<?> execution;
     private ExecutorService resources;
     private PendingSave pendingSave;
     private ReplicaRole role = ReplicaRole.FOLLOWER;
@@ -107,7 +103,6 @@ public final class ReplicaRuntime implements AutoCloseable {
         resetElectionDeadline();
         running = true;
         publish();
-        execution = resources.submit(this::runLoop);
     }
 
     public void onPeerMessage(PeerMessage message) {
@@ -121,39 +116,39 @@ public final class ReplicaRuntime implements AutoCloseable {
         }
     }
 
-    private void runLoop() {
+    boolean step() {
+        if (!running) {
+            return false;
+        }
         try {
-            while (running) {
-                if (pendingSave != null) {
-                    if (pendingSave.future().isDone()) {
-                        completeSave();
-                    } else {
-                        LockSupport.parkNanos(200_000);
-                    }
-                    continue;
+            if (pendingSave != null) {
+                if (pendingSave.future().isDone()) {
+                    completeSave();
+                    return true;
                 }
-                long now = System.nanoTime();
-                if (role == ReplicaRole.LEADER && now >= nextHeartbeatNanos) {
-                    sendHeartbeats();
-                    nextHeartbeatNanos = now + config.heartbeatInterval().toNanos();
-                } else if (role == ReplicaRole.FOLLOWER && now >= electionDeadlineNanos) {
-                    startPreVote();
-                }
-                if (pendingSave != null || !running) {
-                    continue;
-                }
-                PeerMessage message = inbound.poll(2, TimeUnit.MILLISECONDS);
-                if (message != null) {
-                    handle(message);
-                }
+                return false;
             }
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
+            long now = System.nanoTime();
+            if (role == ReplicaRole.LEADER && now >= nextHeartbeatNanos) {
+                sendHeartbeats();
+                nextHeartbeatNanos = now + config.heartbeatInterval().toNanos();
+                return true;
+            }
+            if (role == ReplicaRole.FOLLOWER && now >= electionDeadlineNanos) {
+                startPreVote();
+                return true;
+            }
+            PeerMessage message = inbound.poll();
+            if (message != null) {
+                handle(message);
+                return true;
+            }
         } catch (Throwable exception) {
             failure = exception.toString();
             running = false;
             publish();
         }
+        return false;
     }
 
     private void handle(PeerMessage message) {
@@ -460,9 +455,6 @@ public final class ReplicaRuntime implements AutoCloseable {
         view = new ReplicaView(snapshot.nodeId(), snapshot.groupId(), snapshot.role(),
                 snapshot.currentTerm(), snapshot.leaderId(), snapshot.votedFor(),
                 snapshot.electionRound(), false, snapshot.failure());
-        if (execution != null) {
-            execution.cancel(true);
-        }
     }
 
     @Override

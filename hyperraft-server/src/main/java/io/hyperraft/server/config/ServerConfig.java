@@ -9,13 +9,14 @@ import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.peer.TransportConfig;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public record ServerConfig(
         ClusterId clusterId,
         Node node,
-        GroupId groupId,
-        Membership membership,
+        Map<GroupId, Membership> groups,
         HyperRaftDiscovery discovery,
         ElectionConfig election,
         TransportConfig transport,
@@ -24,29 +25,60 @@ public record ServerConfig(
     public ServerConfig {
         Objects.requireNonNull(clusterId, "clusterId");
         Objects.requireNonNull(node, "node");
-        Objects.requireNonNull(groupId, "groupId");
-        Objects.requireNonNull(membership, "membership");
+        groups = java.util.Collections.unmodifiableMap(
+                new LinkedHashMap<>(Objects.requireNonNull(groups, "groups")));
+        if (groups.isEmpty()) {
+            throw new IllegalArgumentException("at least one Group is required");
+        }
         Objects.requireNonNull(discovery, "discovery");
         Objects.requireNonNull(election, "election");
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(storage, "storage");
         Registry registry = Objects.requireNonNull(discovery.registry(), "registry");
-        if (!membership.isVoter(node.nodeId())) {
-            throw new IllegalArgumentException("local node is not a Group voter");
-        }
-        if (!registry.clusterNodes().getOrDefault(clusterId, java.util.Set.of())
-                .containsAll(membership.currentMembers().stream()
-                        .map(member -> member.nodeId()).toList())) {
-            throw new IllegalArgumentException("Group voters must belong to the Cluster");
-        }
         if (!node.equals(registry.nodes().get(node.nodeId()))) {
             throw new IllegalArgumentException("local Node conflicts with Discovery");
         }
-        for (var member : membership.currentMembers()) {
-            if (!transport.provider().equals(
-                    registry.transportProviders().get(member.nodeId()))) {
-                throw new IllegalArgumentException("voter transport provider mismatch");
+        for (var group : groups.entrySet()) {
+            Objects.requireNonNull(group.getKey(), "groupId");
+            Membership membership = Objects.requireNonNull(group.getValue(), "membership");
+            if (!membership.isVoter(node.nodeId())) {
+                throw new IllegalArgumentException("local node is not a voter of " + group.getKey());
             }
+            if (!registry.clusterNodes().getOrDefault(clusterId, java.util.Set.of())
+                    .containsAll(membership.currentMembers().stream()
+                            .map(member -> member.nodeId()).toList())) {
+                throw new IllegalArgumentException("Group voters must belong to the Cluster");
+            }
+            for (var member : membership.currentMembers()) {
+                if (!transport.provider().equals(
+                        registry.transportProviders().get(member.nodeId()))) {
+                    throw new IllegalArgumentException("voter transport provider mismatch");
+                }
+            }
+        }
+    }
+
+    public ServerConfig(ClusterId clusterId, Node node, GroupId groupId,
+                        Membership membership, HyperRaftDiscovery discovery,
+                        ElectionConfig election, TransportConfig transport,
+                        StorageConfig storage) {
+        this(clusterId, node, Map.of(groupId, membership), discovery,
+                election, transport, storage);
+    }
+
+    public GroupId groupId() {
+        requireSingleGroup();
+        return groups.keySet().iterator().next();
+    }
+
+    public Membership membership() {
+        requireSingleGroup();
+        return groups.values().iterator().next();
+    }
+
+    private void requireSingleGroup() {
+        if (groups.size() != 1) {
+            throw new IllegalStateException("use groups() for a multi-Group Server");
         }
     }
 }
