@@ -1,6 +1,6 @@
 # Spring Boot Starter
 
-The optional `io.hyperraft.spring.boot` module owns property binding, `HyperRaftAutoConfiguration`, lifecycle integration, and `HyperRaftMeterBinder`. The application supplies one `StateMachineFactory` Bean. Auto-configuration resolves a local `ClusterId` and `Node`, `NodeDiscovery`, fixed `StorageConfig`, default Aeron `TransportConfig`, and the Server's other stable configuration, then calls `HyperRaftServer.create(ServerConfig, StateMachineFactory)` once. Desired Placement remains with Control Plane `GroupManagement`.
+The optional `io.hyperraft.spring.boot` module owns property binding, `HyperRaftAutoConfiguration`, lifecycle integration, and `HyperRaftMeterBinder`. The application supplies one `StateMachineFactory` Bean. Auto-configuration resolves a local `ClusterId` and `Node`, `HyperRaftDiscovery` with Registry topology, fixed `StorageConfig`, default Aeron `TransportConfig`, and the Server's other stable configuration, then calls `HyperRaftServer.create(ServerConfig, StateMachineFactory)` once. Desired Placement remains with Control Plane `GroupManagement`.
 
 `HyperRaftProperties` binds only the stable YAML inputs. `HyperRaftLifecycle` starts the Server after assembly and closes it when the Spring context stops. Auto-configuration fails if the required factory Bean, local identity, or Discovery is missing or inconsistent. Configured GroupIds alone cannot bootstrap empty local storage; first creation requires explicit authorization and complete deterministic inputs.
 
