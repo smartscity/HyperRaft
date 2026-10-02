@@ -3,12 +3,6 @@
 ```java
 import io.hyperraft.core.membership.model.Membership;
 
-public record ReadBarrier(
-        GroupId groupId,
-        long term,
-        long readIndex
-) {}
-
 public enum ReadDecision {
     ACCEPT,
     REJECT_NOT_LEADER,
@@ -16,7 +10,7 @@ public enum ReadDecision {
     REJECT_QUORUM_NOT_CONFIRMED
 }
 
-public interface ReadBarrierPolicy {
+public interface ReadIndexPolicy {
     ReadDecision validate(
             LeadershipState leadership,
             Membership membership,
