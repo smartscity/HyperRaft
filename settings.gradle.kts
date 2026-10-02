@@ -3,6 +3,7 @@ rootProject.name = "hyperraft"
 include(
     "hyperraft-core",
     "hyperraft-consensus",
+    "hyperraft-replication",
     "hyperraft-storage",
     "hyperraft-transport",
     "hyperraft-transport-aeron",

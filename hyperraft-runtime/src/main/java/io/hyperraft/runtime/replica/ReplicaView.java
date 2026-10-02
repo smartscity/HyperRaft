@@ -6,5 +6,6 @@ import io.hyperraft.core.identity.NodeId;
 
 public record ReplicaView(NodeId nodeId, GroupId groupId, ReplicaRole role,
                           long currentTerm, NodeId leaderId, NodeId votedFor,
-                          long electionRound, boolean running, String failure) {
+                          long electionRound, long lastLogIndex, long lastLogTerm,
+                          long commitIndex, boolean running, String failure) {
 }

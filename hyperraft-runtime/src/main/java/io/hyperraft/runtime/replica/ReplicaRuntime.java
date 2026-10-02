@@ -11,13 +11,18 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.replication.follower.FollowerReplication;
+import io.hyperraft.replication.leader.LeaderReplication;
+import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
+import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
@@ -26,12 +31,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /** One Group's consensus state is changed only by the Server-owned serial dispatcher. */
 public final class ReplicaRuntime implements AutoCloseable {
@@ -42,20 +49,27 @@ public final class ReplicaRuntime implements AutoCloseable {
     private final Map<NodeId, Endpoint> peerEndpoints;
     private final ElectionConfig config;
     private final ElectionMetadataStorage metadataStorage;
+    private final LogStorage log;
     private final PeerTransport transport;
     private final ElectionPolicy electionPolicy = new ElectionPolicy();
+    private final LeaderReplication leaderReplication;
+    private final FollowerReplication followerReplication = new FollowerReplication();
     private final ArrayBlockingQueue<PeerMessage> inbound = new ArrayBlockingQueue<>(4096);
+    private final ArrayBlockingQueue<AppendRequest> appends = new ArrayBlockingQueue<>(4096);
     private final Map<Long, PendingVote> pendingVotes = new HashMap<>();
+    private final Map<NodeId, PendingReplication> pendingReplications = new HashMap<>();
     private final Set<NodeId> granted = new HashSet<>();
     private final AtomicLong rejectedInbound = new AtomicLong();
     private final AtomicLong failedSends = new AtomicLong();
     private final AtomicLong heartbeatBatches = new AtomicLong();
+    private final AtomicLong replicationBacktracks = new AtomicLong();
 
     private volatile boolean running;
     private volatile ReplicaView view;
     private volatile ElectionState electionStateSnapshot;
+    private volatile Map<NodeId, ReplicationProgress> progressSnapshot = Map.of();
     private ExecutorService resources;
-    private PendingSave pendingSave;
+    private PendingStorage pendingStorage;
     private ReplicaRole role = ReplicaRole.FOLLOWER;
     private long currentTerm;
     private NodeId votedFor;
@@ -67,11 +81,12 @@ public final class ReplicaRuntime implements AutoCloseable {
     private long electionDeadlineNanos;
     private long nextHeartbeatNanos;
     private String failure;
+    private boolean preferAppend;
 
     public ReplicaRuntime(ClusterId clusterId, GroupId groupId, NodeId nodeId,
                           Membership membership, Map<NodeId, Endpoint> peerEndpoints,
                           ElectionConfig config, ElectionMetadataStorage metadataStorage,
-                          PeerTransport transport) {
+                          LogStorage log, PeerTransport transport) {
         this.clusterId = Objects.requireNonNull(clusterId, "clusterId");
         this.groupId = Objects.requireNonNull(groupId, "groupId");
         this.nodeId = Objects.requireNonNull(nodeId, "nodeId");
@@ -79,7 +94,9 @@ public final class ReplicaRuntime implements AutoCloseable {
         this.peerEndpoints = Map.copyOf(peerEndpoints);
         this.config = Objects.requireNonNull(config, "config");
         this.metadataStorage = Objects.requireNonNull(metadataStorage, "metadataStorage");
+        this.log = Objects.requireNonNull(log, "log");
         this.transport = Objects.requireNonNull(transport, "transport");
+        this.leaderReplication = new LeaderReplication(nodeId, membership, log);
         if (!membership.isVoter(nodeId) || !this.peerEndpoints.keySet().containsAll(
                 membership.currentMembers().stream().map(member -> member.nodeId()).toList())) {
             throw new IllegalArgumentException("incomplete voter topology");
@@ -93,6 +110,9 @@ public final class ReplicaRuntime implements AutoCloseable {
         }
         this.resources = Objects.requireNonNull(resources, "resources");
         ElectionMetadata metadata = metadataStorage.load();
+        if (metadata.currentTerm() < log.lastTerm()) {
+            throw new IllegalStateException("log term exceeds persisted election term");
+        }
         currentTerm = metadata.currentTerm();
         votedFor = metadata.votedFor();
         role = ReplicaRole.FOLLOWER;
@@ -100,6 +120,9 @@ public final class ReplicaRuntime implements AutoCloseable {
         phase = null;
         failure = null;
         nextRequestId = 0;
+        pendingReplications.clear();
+        leaderReplication.stop();
+        progressSnapshot = Map.of();
         resetElectionDeadline();
         running = true;
         publish();
@@ -116,14 +139,27 @@ public final class ReplicaRuntime implements AutoCloseable {
         }
     }
 
+    /** Completes after the leader's local durable append; quorum commit is separate. */
+    public CompletableFuture<LogEntry> append(byte[] payload) {
+        Objects.requireNonNull(payload, "payload");
+        CompletableFuture<LogEntry> result = new CompletableFuture<>();
+        if (payload.length > 32 * 1024) {
+            result.completeExceptionally(new IllegalArgumentException("LogEntry payload too large"));
+        } else if (!running || !appends.offer(new AppendRequest(payload.clone(), result))) {
+            result.completeExceptionally(new IllegalStateException(
+                    "replica stopped or local append queue full"));
+        }
+        return result;
+    }
+
     boolean step() {
         if (!running) {
             return false;
         }
         try {
-            if (pendingSave != null) {
-                if (pendingSave.future().isDone()) {
-                    completeSave();
+            if (pendingStorage != null) {
+                if (pendingStorage.future().isDone()) {
+                    completeStorage();
                     return true;
                 }
                 return false;
@@ -138,17 +174,44 @@ public final class ReplicaRuntime implements AutoCloseable {
                 startPreVote();
                 return true;
             }
+            if (preferAppend) {
+                AppendRequest append = appends.poll();
+                if (append != null) {
+                    preferAppend = false;
+                    handleAppend(append);
+                    return true;
+                }
+            }
             PeerMessage message = inbound.poll();
             if (message != null) {
+                preferAppend = true;
                 handle(message);
                 return true;
             }
+            AppendRequest append = appends.poll();
+            if (append != null) {
+                preferAppend = false;
+                handleAppend(append);
+                return true;
+            }
         } catch (Throwable exception) {
-            failure = exception.toString();
-            running = false;
-            publish();
+            failReplica(exception);
         }
         return false;
+    }
+
+    private void handleAppend(AppendRequest request) {
+        if (role != ReplicaRole.LEADER) {
+            request.result().completeExceptionally(new IllegalStateException("NOT_LEADER"));
+            return;
+        }
+        LogEntry entry = new LogEntry(log.lastIndex() + 1, currentTerm, request.payload());
+        persistStorage(() -> log.append(entry), () -> {
+            publish();
+            request.result().complete(entry);
+            sendReplications();
+            advanceCommit();
+        }, request.result()::completeExceptionally);
     }
 
     private void handle(PeerMessage message) {
@@ -181,7 +244,8 @@ public final class ReplicaRuntime implements AutoCloseable {
             startFormalElection();
             return;
         }
-        sendVoteRequests(new Vote(proposedTerm, nodeId, 0, 0, VotePhase.PRE_VOTE));
+        sendVoteRequests(new Vote(proposedTerm, nodeId, log.lastIndex(),
+                log.lastTerm(), VotePhase.PRE_VOTE));
     }
 
     private void startFormalElection() {
@@ -201,7 +265,8 @@ public final class ReplicaRuntime implements AutoCloseable {
             if (Quorum.reached(membership, granted)) {
                 becomeLeader();
             } else {
-                sendVoteRequests(new Vote(currentTerm, nodeId, 0, 0,
+                sendVoteRequests(new Vote(currentTerm, nodeId,
+                        log.lastIndex(), log.lastTerm(),
                         VotePhase.ELECTION));
             }
         });
@@ -295,6 +360,9 @@ public final class ReplicaRuntime implements AutoCloseable {
         leaderId = nodeId;
         phase = null;
         pendingVotes.clear();
+        leaderReplication.start();
+        pendingReplications.clear();
+        progressSnapshot = leaderReplication.progress();
         publish();
         sendHeartbeats();
         nextHeartbeatNanos = System.nanoTime() + config.heartbeatInterval().toNanos();
@@ -305,50 +373,132 @@ public final class ReplicaRuntime implements AutoCloseable {
             return;
         }
         heartbeatBatches.incrementAndGet();
-        Replication heartbeat = new Replication(currentTerm, nodeId, 0, 0, 0,
-                new byte[0]);
-        byte[] payload = RaftPeerCodec.encode(heartbeat);
+        sendReplications();
+    }
+
+    private void sendReplications() {
+        if (role != ReplicaRole.LEADER) {
+            return;
+        }
         for (var member : membership.currentMembers()) {
             if (!member.nodeId().equals(nodeId)) {
-                send(member.nodeId(), MessageType.REPLICATION,
-                        ++nextRequestId, payload);
+                sendReplication(member.nodeId());
             }
         }
     }
 
-    private void handleReplication(PeerMessage message, Replication heartbeat) {
-        if (!heartbeat.leaderId().equals(message.sourceNodeId())) {
+    private void sendReplication(NodeId peer) {
+        long now = System.nanoTime();
+        PendingReplication pending = pendingReplications.get(peer);
+        if (pending != null && now < pending.deadlineNanos()) {
             return;
         }
-        if (heartbeat.term() < currentTerm) {
-            replyReplication(message, false);
-        } else if (heartbeat.term() > currentTerm) {
-            higherTerm(heartbeat.term(), () -> acceptHeartbeat(message));
+        Replication request = leaderReplication.next(peer, currentTerm, log.commitIndex());
+        long requestId = ++nextRequestId;
+        long timeout = Math.max(250_000_000L,
+                config.heartbeatInterval().toNanos() * 3);
+        pendingReplications.put(peer, new PendingReplication(requestId, currentTerm,
+                request.prevLogIndex(), request.prevLogIndex() + request.entries().size(),
+                now + timeout));
+        send(peer, MessageType.REPLICATION, requestId, RaftPeerCodec.encode(request));
+    }
+
+    private void handleReplication(PeerMessage message, Replication request) {
+        if (!request.leaderId().equals(message.sourceNodeId())) {
+            return;
+        }
+        if (request.term() < currentTerm) {
+            replyReplication(message, new ReplicationResult(currentTerm, false,
+                    0, 0));
+        } else if (request.term() > currentTerm) {
+            higherTerm(request.term(), () -> acceptReplication(message, request));
         } else {
-            acceptHeartbeat(message);
+            acceptReplication(message, request);
         }
     }
 
-    private void acceptHeartbeat(PeerMessage message) {
+    private void acceptReplication(PeerMessage message, Replication request) {
         role = ReplicaRole.FOLLOWER;
+        leaderReplication.stop();
+        progressSnapshot = Map.of();
+        pendingReplications.clear();
         phase = null;
         pendingVotes.clear();
         granted.clear();
         leaderId = message.sourceNodeId();
         resetElectionDeadline();
         publish();
-        replyReplication(message, true);
+        FollowerReplication.Decision decision = followerReplication.inspect(log, request);
+        if (!decision.accepted()) {
+            replyReplication(message, new ReplicationResult(currentTerm, false,
+                    0, decision.conflictIndex()));
+            return;
+        }
+        ReplicationResult accepted = new ReplicationResult(currentTerm, true,
+                decision.matchIndex(), 0);
+        if (decision.keepIndex() == log.lastIndex()
+                && decision.replacement().isEmpty()
+                && decision.commitIndex() == log.commitIndex()) {
+            replyReplication(message, accepted);
+            return;
+        }
+        persistStorage(() -> log.replaceSuffix(decision.keepIndex(),
+                        decision.replacement(), decision.commitIndex()),
+                () -> {
+                    publish();
+                    replyReplication(message, accepted);
+                }, ignored -> { });
     }
 
-    private void replyReplication(PeerMessage request, boolean success) {
+    private void replyReplication(PeerMessage request, ReplicationResult result) {
         send(request.sourceNodeId(), MessageType.REPLICATION_RESULT,
-                request.requestId(), RaftPeerCodec.encode(
-                        new ReplicationResult(currentTerm, success)));
+                request.requestId(), RaftPeerCodec.encode(result));
     }
 
     private void handleReplicationResult(PeerMessage message, ReplicationResult result) {
         if (result.term() > currentTerm) {
             higherTerm(result.term(), () -> { });
+            return;
+        }
+        if (role != ReplicaRole.LEADER || result.term() != currentTerm) {
+            return;
+        }
+        PendingReplication pending = pendingReplications.get(message.sourceNodeId());
+        if (pending == null || pending.requestId() != message.requestId()
+                || pending.term() != currentTerm) {
+            return;
+        }
+        pendingReplications.remove(message.sourceNodeId());
+        if (result.success()) {
+            if (result.matchIndex() < pending.prevIndex()) {
+                return;
+            }
+            leaderReplication.advance(message.sourceNodeId(),
+                    Math.min(result.matchIndex(), pending.sentThroughIndex()));
+            progressSnapshot = leaderReplication.progress();
+            advanceCommit();
+            if (leaderReplication.progress().get(message.sourceNodeId()).nextIndex()
+                    <= log.lastIndex()) {
+                sendReplication(message.sourceNodeId());
+            }
+        } else {
+            leaderReplication.rewind(message.sourceNodeId(), result.conflictIndex());
+            replicationBacktracks.incrementAndGet();
+            progressSnapshot = leaderReplication.progress();
+            sendReplication(message.sourceNodeId());
+        }
+    }
+
+    private void advanceCommit() {
+        if (role != ReplicaRole.LEADER || pendingStorage != null) {
+            return;
+        }
+        long candidate = leaderReplication.committableIndex(currentTerm, log.commitIndex());
+        if (candidate > log.commitIndex()) {
+            persistStorage(() -> log.commit(candidate), () -> {
+                publish();
+                sendReplications();
+            }, ignored -> { });
         }
     }
 
@@ -360,6 +510,9 @@ public final class ReplicaRuntime implements AutoCloseable {
         votedFor = null;
         leaderId = null;
         role = ReplicaRole.FOLLOWER;
+        leaderReplication.stop();
+        progressSnapshot = Map.of();
+        pendingReplications.clear();
         phase = null;
         pendingVotes.clear();
         granted.clear();
@@ -369,28 +522,52 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     private ElectionState electionStateInternal() {
-        return new ElectionState(currentTerm, votedFor, 0, 0,
+        return new ElectionState(currentTerm, votedFor,
+                log.lastIndex(), log.lastTerm(),
                 phase == VotePhase.ELECTION);
     }
 
     private void persist(Runnable afterPersistence) {
         ElectionMetadata metadata = new ElectionMetadata(currentTerm, votedFor);
-        CompletableFuture<Void> future = CompletableFuture.runAsync(
-                () -> metadataStorage.save(metadata), resources);
-        pendingSave = new PendingSave(future, afterPersistence);
+        persistStorage(() -> metadataStorage.save(metadata), afterPersistence,
+                ignored -> { });
     }
 
-    private void completeSave() {
-        PendingSave completed = pendingSave;
-        pendingSave = null;
+    private void persistStorage(Runnable io, Runnable afterPersistence,
+                                Consumer<Throwable> onFailure) {
+        try {
+            CompletableFuture<Void> future = CompletableFuture.runAsync(io, resources);
+            pendingStorage = new PendingStorage(future, afterPersistence, onFailure);
+        } catch (RuntimeException exception) {
+            onFailure.accept(exception);
+            throw exception;
+        }
+    }
+
+    private void completeStorage() {
+        PendingStorage completed = pendingStorage;
+        pendingStorage = null;
         try {
             completed.future().join();
-            completed.afterPersistence().run();
         } catch (CompletionException exception) {
-            failure = "election metadata persistence failed: " + exception.getCause();
-            running = false;
-            publish();
+            completed.onFailure().accept(exception.getCause());
+            failReplica(exception.getCause());
+            return;
         }
+        completed.afterPersistence().run();
+    }
+
+    private void failReplica(Throwable exception) {
+        failure = "replica operation failed: " + exception;
+        running = false;
+        leaderReplication.stop();
+        progressSnapshot = Map.of();
+        pendingReplications.clear();
+        AppendRequest request;
+        while ((request = appends.poll()) != null) {
+            request.result().completeExceptionally(exception);
+        }
+        publish();
     }
 
     private void send(NodeId peer, MessageType type, long requestId, byte[] payload) {
@@ -417,7 +594,8 @@ public final class ReplicaRuntime implements AutoCloseable {
 
     private void publish() {
         view = new ReplicaView(nodeId, groupId, role, currentTerm, leaderId,
-                votedFor, electionRound, running, failure);
+                votedFor, electionRound, log.lastIndex(), log.lastTerm(),
+                log.commitIndex(), running, failure);
         electionStateSnapshot = electionStateInternal();
     }
 
@@ -449,12 +627,34 @@ public final class ReplicaRuntime implements AutoCloseable {
         return heartbeatBatches.get();
     }
 
+    public long replicationBacktracks() {
+        return replicationBacktracks.get();
+    }
+
+    public Optional<LogEntry> entry(long index) {
+        return log.entry(index);
+    }
+
+    public ReplicationProgress progress(NodeId peer) {
+        return progressSnapshot.get(peer);
+    }
+
     public synchronized void stop() {
         running = false;
+        if (pendingStorage != null) {
+            pendingStorage.onFailure().accept(new IllegalStateException(
+                    "server stopped; pending storage outcome may be durable"));
+            pendingStorage = null;
+        }
+        AppendRequest request;
+        while ((request = appends.poll()) != null) {
+            request.result().completeExceptionally(new IllegalStateException("server stopped"));
+        }
         ReplicaView snapshot = view;
         view = new ReplicaView(snapshot.nodeId(), snapshot.groupId(), snapshot.role(),
                 snapshot.currentTerm(), snapshot.leaderId(), snapshot.votedFor(),
-                snapshot.electionRound(), false, snapshot.failure());
+                snapshot.electionRound(), snapshot.lastLogIndex(),
+                snapshot.lastLogTerm(), snapshot.commitIndex(), false, snapshot.failure());
     }
 
     @Override
@@ -465,6 +665,15 @@ public final class ReplicaRuntime implements AutoCloseable {
     private record PendingVote(NodeId peer, VotePhase phase, long term, long round) {
     }
 
-    private record PendingSave(CompletableFuture<Void> future, Runnable afterPersistence) {
+    private record PendingStorage(CompletableFuture<Void> future,
+                                  Runnable afterPersistence,
+                                  Consumer<Throwable> onFailure) {
+    }
+
+    private record PendingReplication(long requestId, long term, long prevIndex,
+                                      long sentThroughIndex, long deadlineNanos) {
+    }
+
+    private record AppendRequest(byte[] payload, CompletableFuture<LogEntry> result) {
     }
 }

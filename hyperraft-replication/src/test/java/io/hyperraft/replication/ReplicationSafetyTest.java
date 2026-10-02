@@ -1,0 +1,57 @@
+package io.hyperraft.replication;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.membership.model.Member;
+import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.replication.follower.FollowerReplication;
+import io.hyperraft.replication.leader.LeaderReplication;
+import io.hyperraft.storage.log.FileLogStorage;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ReplicationSafetyTest {
+    private static final NodeId LOCAL = new NodeId("node-1");
+    private static final NodeId PEER = new NodeId("node-2");
+    private static final NodeId THIRD = new NodeId("node-3");
+
+    @Test
+    void majorityOfOldTermEntryCannotCommitUntilCurrentTermEntryDoes(@TempDir Path root) {
+        FileLogStorage log = new FileLogStorage(root, LOCAL, new GroupId("group"));
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        Membership membership = Membership.stable(0, Set.of(
+                new Member(LOCAL, MembershipRole.VOTER),
+                new Member(PEER, MembershipRole.VOTER),
+                new Member(THIRD, MembershipRole.VOTER)));
+        LeaderReplication leader = new LeaderReplication(LOCAL, membership, log);
+        leader.start();
+        leader.advance(PEER, 1);
+        assertEquals(0, leader.committableIndex(2, 0));
+        log.append(new LogEntry(2, 2, new byte[] {2}));
+        leader.advance(PEER, 2);
+        assertEquals(2, leader.committableIndex(2, 0));
+    }
+
+    @Test
+    void followerRejectsConflictAtCommittedIndex(@TempDir Path root) {
+        FileLogStorage log = new FileLogStorage(root, LOCAL, new GroupId("group"));
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        log.commit(1);
+        Replication conflicting = new Replication(2, PEER, 0, 0, 0,
+                List.of(new LogEntry(1, 2, new byte[] {2})));
+        FollowerReplication.Decision decision = new FollowerReplication().inspect(log,
+                conflicting);
+        assertFalse(decision.accepted());
+        assertEquals(1, log.commitIndex());
+        assertEquals(1, log.entry(1).orElseThrow().term());
+    }
+}

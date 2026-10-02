@@ -4,15 +4,20 @@ import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class RaftPeerCodec {
     private static final int MAX_ID_BYTES = 1024;
+    private static final int MAX_ENTRY_BYTES = 32 * 1024;
+    private static final int MAX_REPLICATION_BYTES = 64 * 1024;
 
     private RaftPeerCodec() {
     }
@@ -64,11 +69,27 @@ public final class RaftPeerCodec {
 
     public static byte[] encode(Replication replication) {
         byte[] leader = idBytes(replication.leaderId());
-        ByteBuffer bytes = allocate(8 * 4 + 4 * 2 + leader.length);
+        int size = 8 * 4 + 4 * 2 + leader.length;
+        for (LogEntry entry : replication.entries()) {
+            int length = entry.payload().length;
+            if (length > MAX_ENTRY_BYTES) {
+                throw new IllegalArgumentException("LogEntry payload too large");
+            }
+            size = Math.addExact(size, 8 * 2 + 4 + length);
+        }
+        if (size > MAX_REPLICATION_BYTES) {
+            throw new IllegalArgumentException("Replication payload too large");
+        }
+        ByteBuffer bytes = allocate(size);
         bytes.putLong(replication.term()).putLong(replication.prevLogIndex());
         bytes.putLong(replication.prevLogTerm()).putLong(replication.leaderCommit());
         bytes.putInt(leader.length).put(leader);
-        bytes.putInt(0);
+        bytes.putInt(replication.entries().size());
+        for (LogEntry entry : replication.entries()) {
+            byte[] payload = entry.payload();
+            bytes.putLong(entry.index()).putLong(entry.term());
+            bytes.putInt(payload.length).put(payload);
+        }
         return bytes.array();
     }
 
@@ -80,20 +101,34 @@ public final class RaftPeerCodec {
             long prevLogTerm = bytes.getLong();
             long leaderCommit = bytes.getLong();
             NodeId leaderId = readId(bytes);
-            int entriesLength = bytes.getInt();
-            requireEnd(bytes);
-            if (entriesLength != 0) {
-                throw new IllegalArgumentException("MVP heartbeat must be empty");
+            int count = bytes.getInt();
+            if (count < 0 || count > 128) {
+                throw new IllegalArgumentException("Replication entry count");
             }
+            List<LogEntry> entries = new ArrayList<>(count);
+            for (int index = 0; index < count; index++) {
+                long logIndex = bytes.getLong();
+                long logTerm = bytes.getLong();
+                int length = bytes.getInt();
+                if (length < 0 || length > MAX_ENTRY_BYTES || length > bytes.remaining()) {
+                    throw new IllegalArgumentException("LogEntry payload length");
+                }
+                byte[] entryPayload = new byte[length];
+                bytes.get(entryPayload);
+                entries.add(new LogEntry(logIndex, logTerm, entryPayload));
+            }
+            requireEnd(bytes);
             return new Replication(term, leaderId, prevLogIndex,
-                    prevLogTerm, leaderCommit, new byte[0]);
+                    prevLogTerm, leaderCommit, entries);
         } catch (BufferUnderflowException exception) {
             throw new IllegalArgumentException("truncated Replication", exception);
         }
     }
 
     public static byte[] encode(ReplicationResult result) {
-        return allocate(9).putLong(result.term()).put((byte) (result.success() ? 1 : 0)).array();
+        return allocate(25).putLong(result.term())
+                .put((byte) (result.success() ? 1 : 0))
+                .putLong(result.matchIndex()).putLong(result.conflictIndex()).array();
     }
 
     public static ReplicationResult replicationResult(byte[] payload) {
@@ -101,8 +136,10 @@ public final class RaftPeerCodec {
         try {
             long term = bytes.getLong();
             boolean success = readBoolean(bytes);
+            long matchIndex = bytes.getLong();
+            long conflictIndex = bytes.getLong();
             requireEnd(bytes);
-            return new ReplicationResult(term, success);
+            return new ReplicationResult(term, success, matchIndex, conflictIndex);
         } catch (BufferUnderflowException exception) {
             throw new IllegalArgumentException("truncated ReplicationResult", exception);
         }

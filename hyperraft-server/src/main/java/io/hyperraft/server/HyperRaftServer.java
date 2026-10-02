@@ -3,12 +3,14 @@ package io.hyperraft.server;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.replica.ReplicaDispatcher;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.ServerResources;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
+import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.transport.peer.PeerTransport;
 import io.hyperraft.transport.peer.PeerTransportProvider;
 import io.hyperraft.transport.peer.TransportConfig;
@@ -17,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class HyperRaftServer implements AutoCloseable {
@@ -42,6 +45,8 @@ public final class HyperRaftServer implements AutoCloseable {
             assembled.put(groupId, new ReplicaRuntime(config.clusterId(), groupId,
                     config.node().nodeId(), group.getValue(), peers, config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
+                            config.node().nodeId(), groupId),
+                    new FileLogStorage(config.storage().directory(),
                             config.node().nodeId(), groupId), transport));
         }
         replicas = Collections.unmodifiableMap(assembled);
@@ -139,6 +144,11 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public ReplicaView view(GroupId groupId) {
         return replica(groupId).view();
+    }
+
+    /** Local durable append; the returned entry is not a quorum commit receipt. */
+    public CompletableFuture<LogEntry> append(GroupId groupId, byte[] payload) {
+        return replica(groupId).append(payload);
     }
 
     public long unknownGroupMessages() {
