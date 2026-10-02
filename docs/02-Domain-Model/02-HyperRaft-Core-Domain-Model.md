@@ -113,6 +113,8 @@ Group-1003 Replica -> LEARNER
 
 Leadership and follower/learner roles are always associated with a specific Group Replica.
 
+Membership qualification uses `MembershipRole.VOTER` or `MembershipRole.LEARNER`; the current Replica running role uses `ReplicaRole.LEADER`, `ReplicaRole.FOLLOWER`, or `ReplicaRole.LEARNER`. A VOTER may be LEADER or FOLLOWER; a LEARNER Member is a LEARNER Replica and cannot vote.
+
 ---
 
 ### Replica

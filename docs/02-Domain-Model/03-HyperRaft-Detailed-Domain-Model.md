@@ -33,6 +33,13 @@ classDiagram
     class Node
     class Replica
 
+    class ReplicaRole {
+        <<enumeration>>
+        LEADER
+        FOLLOWER
+        LEARNER
+    }
+
     class Membership {
         +state: MembershipState
         +configurationLogIndex: long
@@ -48,10 +55,10 @@ classDiagram
 
     class Member {
         +nodeId: NodeId
-        +role: MemberRole
+        +role: MembershipRole
     }
 
-    class MemberRole {
+    class MembershipRole {
         <<enumeration>>
         VOTER
         LEARNER
@@ -72,6 +79,7 @@ classDiagram
 
     Group "1" o-- "1..*" Replica : replicated by
     Node "1" o-- "0..*" Replica : hosts
+    Replica --> ReplicaRole : runtime role
 
     Group "1" *-- "1" Membership : membership
 
@@ -79,7 +87,7 @@ classDiagram
     Membership "1" *-- "0..*" Member : nextMembers
     Membership --> MembershipState : state
 
-    Member --> MemberRole : role
+    Member --> MembershipRole : role
     Member ..> Node : references by NodeId
 
     Replica "1" --> "1" Log : local logical log
@@ -189,7 +197,7 @@ Meaning:
 ```java
 public record Member(
         NodeId nodeId,
-        MemberRole role
+        MembershipRole role
 ) {
 }
 ```
@@ -202,12 +210,12 @@ A Member is a **configuration concept**, not a runtime Replica.
 
 ---
 
-### 4.4 MemberRole
+### 4.4 MembershipRole
 
-`MemberRole` describes how one Member participates in Raft consensus.
+`MembershipRole` describes how one Member participates in Raft consensus.
 
 ```java
-public enum MemberRole {
+public enum MembershipRole {
     VOTER,
     LEARNER
 }
@@ -217,6 +225,8 @@ Meaning:
 
 - `VOTER`: participates in quorum and elections.
 - `LEARNER`: receives replicated state but does not participate in voting quorum.
+
+`MembershipRole` is a Group Membership qualification. `ReplicaRole` is the current Group-local runtime role: VOTER maps to FOLLOWER or LEADER, while LEARNER maps to LEARNER. Formal candidacy is an election phase of a VOTER Replica, not another persistent runtime role.
 
 The first version intentionally does not include generic fields such as:
 
@@ -438,7 +448,7 @@ Recommended invariants:
 - `nodeId` must be unique within `nextMembers`.
 - `nextMembers` must be empty when `state == STABLE`.
 - `nextMembers` must be non-empty when `state == JOINT`.
-- `MemberRole` must be explicit for every Member.
+- `MembershipRole` must be explicit for every Member.
 - `configurationLogIndex` identifies the Raft log position associated with the effective membership state.
 
 The exact Java validation strategy is left to the code-level design layer.
