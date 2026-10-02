@@ -1,0 +1,180 @@
+package io.hyperraft.integration;
+
+import io.aeron.driver.MediaDriver;
+import io.aeron.driver.ThreadingMode;
+import io.hyperraft.core.cluster.Node;
+import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.membership.model.Member;
+import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.discovery.HyperRaftDiscovery;
+import io.hyperraft.discovery.Registry;
+import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.server.HyperRaftServer;
+import io.hyperraft.server.config.ServerConfig;
+import io.hyperraft.storage.config.StorageConfig;
+import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import java.net.DatagramSocket;
+import java.net.SocketException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
+
+final class ClusterHarness implements AutoCloseable {
+    static final ClusterId CLUSTER = new ClusterId("integration-cluster");
+    static final GroupId GROUP = new GroupId("election-group");
+    private final MediaDriver driver;
+    private final String aeronDirectory;
+    private final Path storageRoot;
+    private final ElectionConfig election;
+    private final Map<NodeId, Node> nodes = new HashMap<>();
+    private final HyperRaftServer[] servers;
+    private final Membership membership;
+    private final HyperRaftDiscovery discovery;
+
+    ClusterHarness(Path temporary, int size, ElectionConfig election) {
+        this.election = election;
+        this.storageRoot = temporary.resolve("storage");
+        this.aeronDirectory = temporary.resolve("aeron").toString();
+        driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
+                .aeronDirectoryName(aeronDirectory)
+                .threadingMode(ThreadingMode.SHARED)
+                .dirDeleteOnShutdown(true));
+        servers = new HyperRaftServer[size];
+        Set<Member> members = new HashSet<>();
+        Map<NodeId, String> providers = new HashMap<>();
+        for (int index = 0; index < size; index++) {
+            NodeId id = new NodeId("node-" + (index + 1));
+            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", freeUdpPort())));
+            providers.put(id, "aeron");
+            members.add(new Member(id, MembershipRole.VOTER));
+        }
+        membership = Membership.stable(0, members);
+        Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodes.keySet())),
+                nodes, providers);
+        discovery = () -> registry;
+    }
+
+    private static int freeUdpPort() {
+        try (DatagramSocket socket = new DatagramSocket(0)) {
+            return socket.getLocalPort();
+        } catch (SocketException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    void startAll() {
+        for (int index = 0; index < servers.length; index++) {
+            start(index);
+        }
+    }
+
+    void start(int index) {
+        if (servers[index] != null) {
+            throw new IllegalStateException("already started");
+        }
+        NodeId id = id(index);
+        ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), GROUP,
+                membership, discovery, election,
+                new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
+                new StorageConfig(storageRoot));
+        servers[index] = HyperRaftServer.create(config);
+        servers[index].start();
+    }
+
+    void stop(int index) {
+        if (servers[index] != null) {
+            servers[index].close();
+            servers[index] = null;
+        }
+    }
+
+    HyperRaftServer server(int index) {
+        return servers[index];
+    }
+
+    NodeId id(int index) {
+        return new NodeId("node-" + (index + 1));
+    }
+
+    Endpoint endpoint(int index) {
+        return nodes.get(id(index)).endpoint();
+    }
+
+    int size() {
+        return servers.length;
+    }
+
+    String aeronDirectory() {
+        return aeronDirectory;
+    }
+
+    List<ReplicaView> activeViews() {
+        List<ReplicaView> views = new ArrayList<>();
+        for (HyperRaftServer server : servers) {
+            if (server != null && server.running()) {
+                views.add(server.view());
+            }
+        }
+        return views;
+    }
+
+    int leaderIndex() {
+        int leader = -1;
+        for (int index = 0; index < servers.length; index++) {
+            if (servers[index] != null && servers[index].running()
+                    && servers[index].view().role()
+                            == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
+                if (leader >= 0) {
+                    return -1;
+                }
+                leader = index;
+            }
+        }
+        return leader;
+    }
+
+    void await(BooleanSupplier condition, Duration timeout) {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (System.nanoTime() < deadline) {
+            Map<Long, NodeId> leadersByTerm = new HashMap<>();
+            for (ReplicaView view : activeViews()) {
+                if (view.failure() != null) {
+                    throw new AssertionError("replica failed: " + activeViews());
+                }
+                if (view.role() == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
+                    NodeId previous = leadersByTerm.putIfAbsent(view.currentTerm(),
+                            view.nodeId());
+                    if (previous != null && !previous.equals(view.nodeId())) {
+                        throw new AssertionError("two leaders in term " + view.currentTerm()
+                                + ": " + activeViews());
+                    }
+                }
+            }
+            if (condition.getAsBoolean()) {
+                return;
+            }
+            LockSupport.parkNanos(Duration.ofMillis(10).toNanos());
+        }
+        throw new AssertionError("condition timed out; views=" + activeViews());
+    }
+
+    @Override
+    public void close() {
+        for (int index = 0; index < servers.length; index++) {
+            stop(index);
+        }
+        driver.close();
+    }
+}
