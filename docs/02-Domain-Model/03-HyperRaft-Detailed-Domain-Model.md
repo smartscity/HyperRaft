@@ -16,7 +16,6 @@ The purpose of this layer is to clarify protocol-level domain concepts that are 
 - StateMachine
 - Log
 - Snapshot
-- Sink
 
 Implementation details such as threads, agents, queues, transport internals, codecs, ReadIndex batching, and storage layout are intentionally excluded.
 
@@ -70,9 +69,6 @@ classDiagram
     class ApplicationState
     class Snapshot
 
-    class Sink
-    class RealTimeSink
-    class AsyncSink
 
     Cluster "1" o-- "0..*" Group : assigns
     Cluster "1" o-- "1..*" Node : hosts
@@ -97,9 +93,6 @@ classDiagram
 
     Group "1" o-- "0..*" Snapshot : recovery checkpoints
 
-    Group "1" o-- "0..*" Sink : configures
-    Sink <|-- RealTimeSink
-    Sink <|-- AsyncSink
 ```
 
 ---
@@ -491,7 +484,7 @@ The StateMachine:
 - updates application state
 - serves application queries
 
-The StateMachine does not manually publish events.
+The StateMachine only applies Commands and changes its private state. Runtime derives Command Derived Output after apply; delivery is outside deterministic StateMachine execution.
 
 ### ApplicationState
 
@@ -534,56 +527,9 @@ These are storage backends, not separate core domain entities.
 
 ---
 
-## 12. Sink Domain
+## 12. Runtime delivery boundary
 
-A Group may configure zero or more Sinks.
-
-```text
-Group
-└── Sink*
-      ├── RealTimeSink
-      └── AsyncSink
-```
-
-### RealTimeSink
-
-Used for low-latency delivery into another business system.
-
-Example:
-
-```text
-Account Group
-    -> RealTimeSink
-    -> Matching Cluster
-```
-
-### AsyncSink
-
-Used for asynchronous delivery into messaging infrastructure.
-
-Example:
-
-```text
-Account Group
-    -> AsyncSink
-    -> Kafka
-```
-
-Runtime delivery structures such as:
-
-```text
-SinkCursor
-DeliveryRecord
-RuntimeOutput
-RingBuffer
-SinkAgent
-Retry State
-Backpressure State
-```
-
-are not part of this domain layer.
-
-They belong to Runtime / Sink detailed design.
+Sink, Command Derived Output, Delivery Records, cursors, retry, replay, and backpressure belong to [Runtime Sink](../05-Code-Level-Design/08-Runtime/05-Sink.md) and the [delivery flow](../06-Core-Flows/14-Sink-Delivery-And-Replay-Flow.md). They are optional integration capabilities, not Core Raft domain entities. StateMachine apply never calls a Sink.
 
 ---
 
@@ -605,6 +551,7 @@ ReadIndex
 RuntimeOutput
 DeliveryRecord
 SinkCursor
+Sink
 Agent
 Thread
 RingBuffer
@@ -632,8 +579,7 @@ Cluster
 Group
 ├── Replica*
 ├── Membership
-├── Snapshot*
-└── Sink*
+└── Snapshot*
 
 Node
 └── Replica*

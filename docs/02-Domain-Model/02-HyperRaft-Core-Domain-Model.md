@@ -317,5 +317,3 @@ Cluster
   -> Replica
   <- Node
 ```
-
-with Replica owning execution state, and Group owning recovery and outbound-delivery relationships.
