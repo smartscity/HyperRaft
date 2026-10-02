@@ -9,10 +9,8 @@ Owns the application-facing and control-facing HyperRaft Client SDK.
 ```text
 io.hyperraft.client
 ├── HyperRaftClient
-├── ClientConfig
-│
-├── routing
-│   └── LeaderLocator
+├── ClientRouter          (internal)
+├── ConnectionManager     (internal)
 │
 ├── retry
 │   └── RetryPolicy
@@ -35,9 +33,11 @@ Request / Response definitions
 
 `HyperRaftClient` is the primary application-facing entry point.
 
-`io.hyperraft.discovery.NodeDiscovery` answers where Nodes are by returning Core `Node(NodeId, Endpoint)` values. `ConfigNodeDiscovery` reads locally configured Nodes; future registry-backed implementations belong to independent Discovery adapter modules. Discovery configuration belongs to those implementations and never enters TransportConfig.
+`io.hyperraft.discovery.HyperRaftDiscovery` returns a Registry snapshot of Cluster/Node topology, Node Endpoints, and Transport provider names. It does not publish current Group assignments, Replica roles, or live connections. Future registry-backed implementations belong to independent Discovery adapter modules; their configuration never enters TransportConfig.
 
-`LeaderLocator` is the Client's only Leader routing abstraction: it resolves `GroupId -> Leader Endpoint`. Its cache and refresh strategy stay inside its implementation; no cache, location, or metadata wrapper is part of the public routing model. Current `GroupId -> ClusterId` ownership is supplied by the Control Plane outside Leader routing and remains a separate input for `MessageHeader`. A missing Cluster assignment or Leader Endpoint fails the request. Discovery supplies Node addresses only. `HyperRaftClient.create(ClientConfig)` selects the single active `TransportProvider<C extends TransportConfig>` whose `name()` matches `TransportConfig.provider()` before creating a `TransportClient` with its concrete config type. No Aeron stream/MTU settings belong in Node.
+`ClientRouter` owns dynamic Group-to-Cluster and Group-local Leader/Follower/Learner routing state. It selects a target Node for each request type and `ReadConsistency`, using Registry only to validate topology; it does not establish connections or send messages. `ConnectionManager` owns prepared Node Endpoint readiness and channel lifecycle. Transport owns physical channel creation and communication. When a Group moves, Router updates the Group's current Cluster and Replica selection atomically; Registry topology and prepared channels need not be rebuilt if the destination Nodes already exist. A missing current Group assignment, eligible Replica, or prepared Endpoint fails closed.
+
+`HyperRaftClient.create(HyperRaftDiscovery, TransportConfig)` selects the single active `TransportProvider<C extends TransportConfig>` whose `name()` matches `TransportConfig.provider()`. `start()` prepares registered Node channels through `ConnectionManager` before traffic; requests reuse them. The public API has no extra Client configuration or route DTO. Aeron stream/MTU settings remain local Transport configuration, not Node or Registry fields.
 
 Outbound operations use the shared protocol envelope:
 

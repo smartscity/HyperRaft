@@ -49,6 +49,8 @@ This module implements `hyperraft-transport` contracts only.
 
 `AeronTransportConfig.provider()` and `AeronTransportProvider.name()` both return `"aeron"`. `AeronTransportConfig.defaults()` is the default Transport configuration used at startup.
 
+`AeronTransportClient.prepare(Endpoint)` delegates local channel creation/reuse to `AeronChannelManager`. Subsequent sends use that prepared channel; a request never creates an Aeron channel. Startup preparation need not mean the remote subscriber is online, and channel failure remains visible to Client/Runtime for bounded retry or recovery.
+
 `AeronProtocolCodec` encodes and decodes the shared protocol envelopes:
 
 ```text

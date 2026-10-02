@@ -64,6 +64,8 @@ io.hyperraft.core.endpoint
 
 Routing/Discovery supplies the target Core `Endpoint` to Transport. `MessageHeader` carries `requestId`, `clusterId`, and nullable `groupId`; it has no target Node or Endpoint.
 
+`TransportClient.prepare(Endpoint)` allocates provider channels asynchronously before request traffic. `request` and `send` reuse prepared channels and fail when the required channel is unavailable; they do not create one during a request. The owning Client or Runtime coordinates preparation and retry. Transport owns physical channel creation and communication, not Group routing or registry data.
+
 ## Dependencies
 
 ```text
