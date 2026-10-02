@@ -20,6 +20,7 @@ hyperraft-client           -> io.hyperraft.client
 hyperraft-server           -> io.hyperraft.server
 hyperraft-observability    -> io.hyperraft.observability
 hyperraft-control-plane    -> io.hyperraft.control
+hyperraft-spring-boot-starter -> io.hyperraft.spring.boot
 ```
 
 ## Boundary
@@ -116,6 +117,15 @@ hyperraft-control-plane
 ├── hyperraft-client
 ├── hyperraft-core
 └── hyperraft-tools
+
+hyperraft-spring-boot-starter
+├── hyperraft-server
+├── hyperraft-core
+├── hyperraft-discovery
+├── hyperraft-storage
+├── hyperraft-transport
+├── hyperraft-observability
+└── Spring Boot / Micrometer
 ```
 
 No circular Gradle-module dependency is allowed.

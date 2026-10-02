@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-The optional `io.hyperraft.spring.boot` adapter binds stable Spring properties, resolves `ClusterId`, local `Node`, configured logical GroupIds and the shared Placement snapshot, assembles Discovery and Storage, injects the application `StateMachineFactory` Bean, creates `HyperRaftServer`, manages its lifecycle, and binds internal metrics to Spring's `MeterRegistry`. Its [configuration contract](../03-Configuration/09-Spring-Boot-Starter.md) is the source of truth.
+The optional `io.hyperraft.spring.boot` adapter binds stable Spring properties, resolves `ClusterId`, local `Node`, and configured logical GroupIds, assembles Discovery and Storage, injects the application `StateMachineFactory` Bean, creates `HyperRaftServer`, manages its lifecycle, and binds internal metrics to Spring's `MeterRegistry`. Control Plane `GroupManagement` computes desired Placement; the Starter does not pass it into Core or `ServerConfig`. Its [configuration contract](../03-Configuration/09-Spring-Boot-Starter.md) is the source of truth.
 
 ```text
 io.hyperraft.spring.boot
