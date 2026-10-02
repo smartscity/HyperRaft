@@ -81,7 +81,7 @@ hyperraft-runtime
 
 Runtime uses Core `ReadConsistency` for reads, `io.hyperraft.core.membership.command.MembershipChange` for membership requests, and `io.hyperraft.discovery.NodeDiscovery` to resolve replication peer `NodeId` values to `Node.endpoint()` before Transport calls. It does not depend on Client or redefine these shared types.
 
-At local Group/Replica creation, Server assembly calls its shared `StateMachineFactory.create(groupId)` once and passes the resulting Group-specific `StateMachine` to Runtime. Runtime owns that instance's lifecycle and recovery without importing the Server-owned factory type; mutable application state/MemoryDB is not shared with another Group.
+At local Group/Replica creation, Server assembly calls its shared `StateMachineFactory.create(groupId)` once only after effective Membership confirms the local Node hosts that Group. Runtime owns the distinct instance's lifecycle and recovery without importing the Server-owned factory type; an unhosted Group creates no Replica, StateMachine, or Group directory.
 
 ```text
 WriteFlow
@@ -89,7 +89,7 @@ WriteFlow
 
 ReadFlow
 = Group read orchestration
-= LINEARIZABLE / FOLLOWER
+= LINEARIZABLE / LOCAL
 
 MembershipChangeFlow
 = Group membership-change orchestration

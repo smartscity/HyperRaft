@@ -37,7 +37,7 @@ Request / Response definitions
 
 `io.hyperraft.discovery.NodeDiscovery` answers where Nodes are by returning Core `Node(NodeId, Endpoint)` values. `ConfigNodeDiscovery` reads locally configured Nodes; future registry-backed implementations belong to independent Discovery adapter modules. Discovery configuration belongs to those implementations and never enters TransportConfig.
 
-`ClientConfig` contains `ClusterId`, shared `NodeDiscovery`, and `TransportConfig`. `HyperRaftClient.create(ClientConfig)` uses Discovery to supply Nodes to `GroupRouter`, then selects the single active `TransportProvider<C extends TransportConfig>` whose `name()` matches `TransportConfig.provider()` before creating a `TransportClient` with the provider's concrete config type. Discovery does not map `GroupId` to a Leader; that remains `GroupRouter`'s responsibility. The routed address is always the shared Core Endpoint. No Aeron stream/MTU settings belong in Node.
+`ClientConfig` contains the shared `PlacementSnapshot`, `NodeDiscovery`, and `TransportConfig`. `GroupRouter` resolves `GroupId -> ClusterId` from Placement, restricts its candidate Nodes to that Cluster, and resolves the Group-local Leader. Discovery supplies Node Endpoints only. `HyperRaftClient.create(ClientConfig)` selects the single active `TransportProvider<C extends TransportConfig>` whose `name()` matches `TransportConfig.provider()` before creating a `TransportClient` with its concrete config type. No Aeron stream/MTU settings belong in Node.
 
 Outbound operations use the shared protocol envelope:
 
