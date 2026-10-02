@@ -57,3 +57,5 @@ io.hyperraft.core.protocol
 ```
 
 `hyperraft-transport` does not define another `Message`, `Request`, or `Response` model.
+
+For `Response<VoteResult>`, the codec follows the [Election payload contract](../03-Consensus/01-Election.md): responder term and granted flag only. It must not serialize an election rejection reason. The shared `MessageHeader(requestId, clusterId, groupId)` is unchanged.

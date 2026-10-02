@@ -5,8 +5,9 @@ io.hyperraft.client
 ├── HyperRaftClient
 ├── ClientConfig
 ├── routing
+│   └── LeaderLocator
 ├── retry
 └── control
 ```
 
-Client imports `io.hyperraft.discovery.NodeDiscovery` to locate Core Nodes; `Node.endpoint()` supplies the shared address. `GroupRouter` owns Group routing. `ClientConfig.transport.provider()` selects the Transport SPI implementation. Registry-backed discovery implementations belong to separate adapter modules; registry settings do not belong to TransportConfig.
+Client `LeaderLocator` resolves `GroupId -> Leader Endpoint`; cache and refresh are implementation details. The Control Plane supplies the Group's current `ClusterId` separately for `MessageHeader`, so the Client remains able to address multiple Clusters. `io.hyperraft.discovery.NodeDiscovery` resolves Node addresses and does not select the Group Leader. Client does not consume desired Placement as current Membership. `ClientConfig.transport.provider()` selects the Transport SPI implementation. Registry-backed discovery implementations belong to separate adapter modules; registry settings do not belong to TransportConfig.
