@@ -277,6 +277,8 @@ Node-1
 
 A Node therefore has no global Leader/Follower role.
 
+Client Registry topology does not attach a role to `Node`. The Client's internal Router may cache observed roles **per Group** to choose a request target, but this is a routing hint; the Server's effective Membership and local Replica role remain authoritative.
+
 ### Member
 
 Member describes **consensus configuration**:

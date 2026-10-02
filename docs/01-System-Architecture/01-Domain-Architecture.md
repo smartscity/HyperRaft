@@ -86,6 +86,23 @@ The diagram expands **one application-server process**. Other nodes follow the s
 
 Transport SPI is the architecture-level contract. Aeron is the default transport implementation, not the only supported transport.
 
+### Client discovery and routing
+
+```mermaid
+flowchart LR
+    CP[Control Plane topology] --> D[HyperRaftDiscovery]
+    D --> REG[Registry: Clusters, Nodes, Endpoints, providers]
+    REG --> CLIENT[HyperRaftClient]
+    OBS[Observed current Group state] --> ROUTER[ClientRouter: dynamic Group and Replica selection]
+    CLIENT --> ROUTER
+    CLIENT --> CM[ConnectionManager: prepared Node channels]
+    REG --> CM
+    ROUTER --> CM
+    CM --> T[TransportClient: send on existing channel]
+```
+
+Registry is a topology snapshot and contains neither Group-local Replica roles nor live connections. `ClientRouter` owns dynamic Group assignment and request-specific target selection. `ConnectionManager` prepares Node channels before they become eligible for requests; Transport owns the physical channel and send operation. A Group move changes Router state without making topology or connection state a second Membership authority.
+
 ## 3. Domain Responsibilities
 
 | Domain | Responsibility | Boundary |
@@ -110,7 +127,7 @@ Transport SPI is the architecture-level contract. Aeron is the default transport
 
 A node may host replicas of multiple Groups. **Leader and Follower are per-Group replica roles, not permanent roles of an entire server.** Each replica hosts its own application state machine and state.
 
-For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; the Control Plane supplies the current Cluster assignment and the Client's `LeaderLocator` resolves the Group Leader Endpoint. Neither uses desired Placement as proof of current leadership.
+For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; `HyperRaftDiscovery` supplies Cluster/Node topology while the Client's internal `ClientRouter` maintains current Group assignment and Replica targets. Neither Registry topology nor desired Placement proves current leadership; the receiving Server validates it.
 
 Independent application clusters, such as account and matching, communicate through new business commands. They do not share a state machine or automatically share a cross-Group transaction.
 

@@ -62,6 +62,8 @@ future configuration-center adapter
 
 Core only consumes the final `Node`.
 
+`HyperRaftDiscovery.registry()` publishes Cluster-to-Node topology, Node Endpoints, and Transport provider names as an immutable snapshot. Client startup prepares local Transport channels for those registered Endpoints. Group assignment and per-Group Replica roles are dynamic Client Router state, not Node or Registry fields. A Group can change its current Cluster without changing the meaning of `Node` or embedding a connection in the Registry.
+
 ## Important Boundary
 
 Node does not own a global Raft role.

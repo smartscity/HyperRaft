@@ -70,6 +70,8 @@ Many accounts may map to the same Group.
 
 HyperRaft Core does not own the business sharding algorithm.
 
+This business key-to-`GroupId` mapping is separate from the Client SDK's internal `ClientRouter`, which selects a current Replica Node after the caller has supplied the `GroupId`. A Group move changes the latter state without changing the business GroupId.
+
 ## Stability
 
 A `GroupId` is a stable logical identity and must not be reused for a different logical Group.
