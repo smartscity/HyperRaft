@@ -103,12 +103,14 @@ Transport SPI is the architecture-level contract. Aeron is the default transport
 
 | Concept | Meaning |
 |---|---|
-| **Cluster** | The managed collection of nodes and Groups forming an application deployment. |
+| **Cluster** | A fixed set of physical Nodes forming one Group placement and failure domain; a deployment may contain several Clusters. |
 | **Node** | An application-server process hosting Group replicas. |
 | **Group** | An independent command-ordering, replicated-state, and consensus boundary. |
 | **Replica** | One Group's local instance on one node, including its business state and recovery data. |
 
 A node may host replicas of multiple Groups. **Leader and Follower are per-Group replica roles, not permanent roles of an entire server.** Each replica hosts its own application state machine and state.
+
+For example, 25 Nodes may form five independent five-Node Clusters. Eighty configured logical Groups can be placed across those Clusters, about 16 per Cluster with the first-version stable policy. Each Group's Replicas remain inside one Cluster and independently elect one Group-local Leader. A Cluster has no global Leader. Business routing maps a business key to `GroupId`; the shared Placement snapshot maps that Group to its Cluster before the Client routes to its Leader.
 
 Independent application clusters, such as account and matching, communicate through new business commands. They do not share a state machine or automatically share a cross-Group transaction.
 
