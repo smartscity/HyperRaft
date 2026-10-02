@@ -11,22 +11,24 @@ MessageHeader
 ResponseStatus
 
 Endpoint
+ClusterId                    (core.identity; stable String)
+GroupId                      (core.identity; stable long)
 NodeDiscovery                 (io.hyperraft.discovery)
 ConfigNodeDiscovery           (io.hyperraft.discovery)
 ReadConsistency               (core.query)
 Membership                    (core.membership.model)
 MembershipState               (core.membership.model)
 Member                        (core.membership.model)
-MemberRole                    (core.membership.model)
+MembershipRole              (core.membership.model)
 MembershipChange              (core.membership.command)
 MembershipChangeType          (core.membership.command)
 
 HyperRaftClient
 ClientConfig
+LeaderLocator                 (client.routing; only Leader routing abstraction)
 
 HyperRaftServer
 ServerConfig
-ApplicationDefinition        (server.application)
 StateMachineFactory          (server.application)
 
 TransportConfig
@@ -41,7 +43,7 @@ WriteResult
 Query
 
 Vote
-VoteResult
+VoteResult                   (consensus.election; term + granted)
 Replication
 ReplicationResult
 
@@ -52,12 +54,15 @@ SnapshotStorage
 
 GroupRuntime
 ReplicaRuntime
+ReplicaRole                 (consensus.leadership)
 
 MetricsRegistry
 HttpMetricsExporter
 HealthStatus
 ObservabilityConfig
 ```
+
+Starter adapter types (owned only by `io.hyperraft.spring.boot`): `HyperRaftProperties`, `HyperRaftAutoConfiguration`, `HyperRaftLifecycle`, and `HyperRaftMeterBinder`. See the [Starter design](15-Spring-Boot-Starter/00-Overview.md).
 
 Internal implementation types should remain package-private unless a cross-module contract requires otherwise.
 

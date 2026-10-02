@@ -42,6 +42,8 @@ Response<T>
 
 `HyperRaftServer` does not define another protocol envelope.
 
+For a Group request, Server validates `MessageHeader.clusterId` against its own Cluster and checks the local Replica's role before serving a Leader-only operation. A stale Cluster assignment or Leader Endpoint is rejected; Client must refresh its separate Cluster lookup and `LeaderLocator` before retrying. An Endpoint alone never proves leadership.
+
 One Server receives one shareable `StateMachineFactory` directly. `ServerConfig` contains neither desired Placement nor a Node-local `List<GroupId>`. Server scans local Raft storage and recovers effective `Membership` for existing Groups; only a local Node present in that Membership hosts a Replica. It does not derive Cluster topology from `NodeDiscovery`. Explicitly authorized first creation uses the Control Plane's validated deterministic desired placement to persist one initial STABLE Membership. For each local Replica in effective Membership, Server calls `stateMachineFactory.create(groupId)` exactly once and hands that distinct `StateMachine` to Runtime for recovery and lifecycle. No StateMachine, Replica, or Group storage directory is created for an unhosted Group. A null or identity-reused instance fails startup before service opens; each instance owns private `ApplicationState`/MemoryDB. Runtime does not import the Server-owned factory type.
 
 `ServerConfig.discovery` imports `io.hyperraft.discovery.NodeDiscovery`; `ServerConfig.storage` is the fixed `io.hyperraft.storage.config.StorageConfig` record. Server uses the local Core `Node` for its identity and listening Endpoint. Runtime uses the shared Discovery contract to resolve replication peer `NodeId` values to Core Endpoints. Server does not depend on Client.
