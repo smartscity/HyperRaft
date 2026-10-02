@@ -24,13 +24,7 @@ HyperRaftServer.create(
         StateMachineFactory stateMachineFactory);
 ```
 
-Do not introduce:
-
-```text
-ApplicationDefinition
-StateMachineBinding
-applicationType
-```
+The factory is passed directly to Server creation; no intermediate application binding or type-based factory lookup is needed.
 
 ## Creation Rule
 

@@ -13,7 +13,7 @@ Spring Boot Application
         ↓
 hyperraft-spring-boot-starter
         ↓
-hyperraft-server / hyperraft-client
+hyperraft-server
         ↓
 runtime / consensus / transport / storage / discovery
         ↓
@@ -89,6 +89,8 @@ It does not mean the current Node manually hosts every listed Group.
 
 Placement determines the Cluster and local Replica assignment.
 
+The example is a one-Cluster local deployment. For multiple Clusters, the Starter must receive a common, versioned [PlacementSnapshot](../05-Code-Level-Design/02-Core/10-Placement.md) from the Control Plane, registry, or topology configuration. Its local `cluster.id` does not describe other Clusters. The Starter neither calculates global assignments independently nor requires each local YAML to repeat the full assignment map.
+
 ## Node Example
 
 ```text
@@ -137,6 +139,8 @@ HyperRaftServer.create(
 
 Spring Boot already owns `MeterRegistry` and exporter lifecycle.
 
+The Starter binds HyperRaft's internal metrics to that registry and leaves HTTP export to Actuator; it does not start HyperRaft's standalone exporter in this mode.
+
 Starter only binds HyperRaft metrics:
 
 ```text
@@ -167,6 +171,7 @@ resolve ClusterId
 resolve Node
 resolve GroupIds
 assemble Discovery
+resolve common PlacementSnapshot
 resolve Node-local Storage
     ↓
 HyperRaftServer.create(
