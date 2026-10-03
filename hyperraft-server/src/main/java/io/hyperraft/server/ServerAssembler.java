@@ -4,7 +4,10 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.runtime.config.ReadSettings;
+import io.hyperraft.runtime.recovery.RecoveryFailure;
+import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
@@ -17,6 +20,7 @@ import io.hyperraft.server.rpc.ClientServiceFactory;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.file.StorageIoFailure;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
 import io.hyperraft.transport.codec.DefaultQueryCodec;
@@ -132,6 +136,25 @@ final class ServerAssembler {
                 readSettings);
     }
 
+    /**
+     * Creates one fresh business StateMachine for every locally hosted typed Group.
+     */
+    static HyperRaftServer createTyped(
+            ServerConfig config,
+            StateMachineFactory factory,
+            CommandCodec codec,
+            QueryCodec queryCodec,
+            TypedWriteSettings settings,
+            ReadSettings readSettings) {
+        Objects.requireNonNull(config, "config");
+        Objects.requireNonNull(factory, "factory");
+        Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
+        for (GroupId group : config.groups().keySet()) {
+            machines.put(group, Objects.requireNonNull(factory.create(group), "StateMachine"));
+        }
+        return createTyped(config, machines, codec, queryCodec, settings, readSettings);
+    }
+
     private static HyperRaftServer assemble(
             ServerConfig config,
             Map<GroupId, CommittedEntryApplier> appliers,
@@ -141,9 +164,9 @@ final class ServerAssembler {
             QueryCodec queryCodec,
             ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
+        Map<GroupId, LogStorage> logs = createLogs(config);
         PeerTransport transport =
                 PeerTransportFactory.create(config.node().endpoint(), config.transport());
-        Map<GroupId, LogStorage> logs = createLogs(config, typedGroups);
         ApplyCoordinator apply =
                 new ApplyCoordinator(
                         logs,
@@ -172,16 +195,19 @@ final class ServerAssembler {
         return new HyperRaftServer(config, replicas, apply, clients, peers, lifecycle);
     }
 
-    private static Map<GroupId, LogStorage> createLogs(
-            ServerConfig config, Set<GroupId> typedGroups) {
+    private static Map<GroupId, LogStorage> createLogs(ServerConfig config) {
         Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
         for (GroupId group : config.groups().keySet()) {
-            LogStorage log =
-                    new FileLogStorage(config.storage().directory(), config.node().nodeId(), group);
-            if (typedGroups.contains(group) && log.commitIndex() > 0) {
-                throw new IllegalStateException("RECOVERY_REQUIRED: " + group.value());
+            try {
+                logs.put(
+                        group,
+                        new FileLogStorage(
+                                config.storage().directory(), config.node().nodeId(), group));
+            } catch (StorageIoFailure failure) {
+                throw new RecoveryFailure(Reason.STORAGE_IO_FAILURE, 0, failure);
+            } catch (RuntimeException failure) {
+                throw new RecoveryFailure(Reason.LOG_CORRUPTION, 0, failure);
             }
-            logs.put(group, log);
         }
         return logs;
     }

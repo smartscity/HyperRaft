@@ -3,6 +3,7 @@ package io.hyperraft.server;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
@@ -77,6 +78,21 @@ public final class HyperRaftServer implements AutoCloseable {
             ReadSettings readSettings) {
         return ServerAssembler.createTyped(
                 config, stateMachines, codec, queryCodec, settings, readSettings);
+    }
+
+    /**
+     * Assembles a fresh StateMachine per hosted Group and replays its durable
+     * committed prefix before the Server can start protocol traffic.
+     */
+    public static HyperRaftServer createTyped(
+            ServerConfig config,
+            StateMachineFactory factory,
+            CommandCodec codec,
+            QueryCodec queryCodec,
+            TypedWriteSettings settings,
+            ReadSettings readSettings) {
+        return ServerAssembler.createTyped(
+                config, factory, codec, queryCodec, settings, readSettings);
     }
 
     public synchronized void start() {

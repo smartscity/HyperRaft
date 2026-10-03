@@ -103,6 +103,29 @@ public final class ApplyCoordinator implements AutoCloseable {
         require(groupId).request();
     }
 
+    /**
+     * Returns the Group's business apply adapter for serial startup replay.
+     *
+     * <p>Call before {@link #start(ExecutorService)} so replay cannot race with
+     * normal apply or query execution.
+     */
+    public synchronized CommittedEntryApplier recoveryApplier(GroupId groupId) {
+        if (started) {
+            throw new IllegalStateException("recovery after State stripes started");
+        }
+        return require(groupId).applier();
+    }
+
+    /**
+     * Hands the actually replayed index to its Group owner before scheduling.
+     */
+    public synchronized void restore(GroupId groupId, long replayedIndex) {
+        if (started) {
+            throw new IllegalStateException("recovery after State stripes started");
+        }
+        require(groupId).restore(replayedIndex);
+    }
+
     public <R> CompletableFuture<R> query(
             GroupId groupId, Callable<R> callback, long deadlineNanos) {
         CommittedApply apply = groups.get(groupId);

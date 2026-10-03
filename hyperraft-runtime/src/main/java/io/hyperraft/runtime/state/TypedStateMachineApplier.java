@@ -22,7 +22,12 @@ public final class TypedStateMachineApplier implements CommittedEntryApplier {
     @Override
     public void apply(LogEntry entry) {
         if (entry.kind() == LogEntryKind.NO_OP) return;
-        Command command = codec.decode(entry.payload());
+        Command command;
+        try {
+            command = codec.decode(entry.payload());
+        } catch (RuntimeException failure) {
+            throw new CommandDecodeFailure(failure);
+        }
         stateMachine.apply(command);
     }
 }

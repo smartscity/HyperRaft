@@ -19,22 +19,24 @@ final class ReplicaStorage {
     private final ElectionMetadataStorage metadata;
     private final LogStorage log;
     private final Runnable publish;
+    private final ElectionMetadata recoveredElection;
     private ExecutorService executor;
     private Operation pending;
 
-    ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish) {
+    ReplicaStorage(
+            ElectionMetadataStorage metadata,
+            LogStorage log,
+            Runnable publish,
+            ElectionMetadata recoveredElection) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
         this.publish = publish;
+        this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
     }
 
     ElectionMetadata start(ExecutorService executor) {
         this.executor = Objects.requireNonNull(executor, "resources");
-        ElectionMetadata loaded = metadata.load();
-        if (loaded.currentTerm() < log.lastTerm()) {
-            throw new IllegalStateException("log term exceeds persisted election term");
-        }
-        return loaded;
+        return recoveredElection;
     }
 
     void saveElection(ReplicaElection election, Runnable after) {

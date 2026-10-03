@@ -29,7 +29,7 @@ public final class AtomicStorageFile {
             }
             return Files.readAllBytes(path);
         } catch (IOException failure) {
-            throw new IllegalStateException("unable to read " + path, failure);
+            throw new StorageIoFailure("unable to read " + path, failure);
         }
     }
 
@@ -59,7 +59,7 @@ public final class AtomicStorageFile {
                 channel.force(true);
             }
         } catch (IOException failure) {
-            throw new IllegalStateException("unable to persist " + path, failure);
+            throw new StorageIoFailure("unable to persist " + path, failure);
         }
     }
 }

@@ -48,6 +48,14 @@ final class CommittedApply implements StateWork {
         return group.view(pending.get());
     }
 
+    CommittedEntryApplier applier() {
+        return group.applier();
+    }
+
+    void restore(long replayedIndex) {
+        group.restore(replayedIndex);
+    }
+
     <R> CompletableFuture<R> query(Callable<R> callback, long deadlineNanos) {
         return stripe.query(new StateQuery<>(group, stripe, callback, deadlineNanos));
     }

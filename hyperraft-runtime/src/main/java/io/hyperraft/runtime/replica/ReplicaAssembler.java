@@ -6,6 +6,7 @@ import io.hyperraft.replication.leader.LeaderReplication;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.recovery.ReplicaRecovery;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.runtime.replica.readindex.ReadIndexCoordinator;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -37,10 +38,13 @@ final class ReplicaAssembler {
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(apply, "applyCoordinator");
+        var recovered =
+                ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()));
+        apply.restore(topology.groupId(), recovered.appliedIndex());
         var lifecycle = new ReplicaLifecycle();
         var election = new ReplicaElection(topology.nodeId(), topology.membership(), config);
         var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle);
-        var storage = new ReplicaStorage(metadata, log, diagnostics);
+        var storage = new ReplicaStorage(metadata, log, diagnostics, recovered.election());
         var peers = new ReplicaPeerChannel(topology, transport);
         var index =
                 new ReadIndexCoordinator(

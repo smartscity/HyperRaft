@@ -4,10 +4,12 @@ import io.hyperraft.client.HyperRaftClient;
 import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -101,6 +103,10 @@ final class RaftClusterHarness implements AutoCloseable {
         return cluster.server(node).view(GROUP);
     }
 
+    ApplyView applyView(int node) {
+        return cluster.server(node).applyView(GROUP);
+    }
+
     List<ReplicaView> groupView() {
         return cluster.activeViews(GROUP);
     }
@@ -126,6 +132,11 @@ final class RaftClusterHarness implements AutoCloseable {
 
     WriteResult write(long amount) throws Exception {
         return writeAsync(amount, WAIT).get(WAIT.toSeconds(), TimeUnit.SECONDS);
+    }
+
+    LogEntry appendLocally(int node, long amount) throws Exception {
+        byte[] payload = new DefaultCommandCodec().encode(new CounterStateMachine.Add(amount));
+        return cluster.server(node).append(GROUP, payload).get(WAIT.toSeconds(), TimeUnit.SECONDS);
     }
 
     CompletableFuture<WriteResult> writeAsync(long amount, Duration timeout) {

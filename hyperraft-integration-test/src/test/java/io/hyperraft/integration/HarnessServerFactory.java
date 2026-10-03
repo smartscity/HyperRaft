@@ -38,18 +38,13 @@ interface HarnessServerFactory {
             QueryCodec queries,
             TypedWriteSettings writes,
             ReadSettings reads) {
-        return (config, node) -> {
-            Map<GroupId, StateMachine> machines = new HashMap<>();
-            config.groups()
-                    .keySet()
-                    .forEach(group -> machines.put(group, factory.apply(node, group)));
-            return HyperRaftServer.createTyped(
+        return (config, node) ->
+            HyperRaftServer.createTyped(
                     config,
-                    machines,
+                    group -> factory.apply(node, group),
                     commands == null ? new DefaultCommandCodec() : commands,
                     queries == null ? new DefaultQueryCodec() : queries,
                     writes == null ? TypedWriteSettings.defaults() : writes,
                     reads == null ? ReadSettings.defaults() : reads);
-        };
     }
 }

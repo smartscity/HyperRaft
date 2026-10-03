@@ -35,6 +35,20 @@ final class ApplyGroup {
         return groupId;
     }
 
+    /**
+     * Installs the position reached by startup replay before this Group is scheduled.
+     */
+    void restore(long replayedIndex) {
+        if (appliedIndex != 0 || replayedIndex < 0 || replayedIndex != log.commitIndex()) {
+            throw new IllegalArgumentException("invalid replayed apply position");
+        }
+        appliedIndex = replayedIndex;
+    }
+
+    CommittedEntryApplier applier() {
+        return applier;
+    }
+
     ApplyView view(boolean pending) {
         long applied = appliedIndex;
         long committed = log.commitIndex();

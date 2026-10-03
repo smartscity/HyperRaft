@@ -839,7 +839,7 @@ final class TypedWriteIntegrationTest {
     }
 
     @Test
-    void restartWithCommittedTypedLogFailsRecoveryRequired(@TempDir Path temporary)
+    void restartWithCommittedTypedLogRebuildsBusinessState(@TempDir Path temporary)
             throws Exception {
         Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
         try (ClusterHarness cluster = cluster(temporary, counters)) {
@@ -850,9 +850,10 @@ final class TypedWriteIntegrationTest {
                         .get(20, TimeUnit.SECONDS);
             }
             cluster.stop(leader);
-            IllegalStateException failure = assertThrows(IllegalStateException.class,
-                    () -> cluster.start(leader));
-            assertTrue(failure.getMessage().contains("RECOVERY_REQUIRED"));
+            cluster.start(leader);
+            cluster.await(() -> counters.get(cluster.id(leader)).value() == 10
+                    && cluster.server(leader).applyView(GROUP).appliedIndex()
+                            == cluster.server(leader).view(GROUP).commitIndex(), WAIT);
         }
     }
 
