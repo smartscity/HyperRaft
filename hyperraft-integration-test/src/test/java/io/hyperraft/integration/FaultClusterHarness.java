@@ -7,6 +7,7 @@ import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.MessageType;
 
@@ -34,23 +35,36 @@ final class FaultClusterHarness implements AutoCloseable {
     private final List<GroupId> groups;
 
     FaultClusterHarness(String gateId, Path temporary, int voters, List<GroupId> groups) {
+        this(gateId, temporary, voters, voters, groups);
+    }
+
+    FaultClusterHarness(String gateId, Path temporary, int nodes, int voters,
+                        List<GroupId> groups) {
         this.gateId = gateId;
         this.groups = List.copyOf(groups);
-        cluster = ClusterHarness.untypedWithTransport(
-                temporary, voters, ELECTION, groups,
+        cluster = ClusterHarness.untypedWithLearnersAndTransport(
+                temporary, nodes, voters, ELECTION, groups,
                 (node, group) -> {
                     ApplyLedger ledger = new ApplyLedger();
                     ledgers.computeIfAbsent(node, ignored -> new HashMap<>()).put(group, ledger);
                     return ledger::record;
                 }, 2,
                 (node, aeron) -> new FaultTransportConfig(node, aeron, network));
-        for (int index = 0; index < voters; index++) {
+        for (int index = 0; index < nodes; index++) {
             network.register(cluster.id(index), cluster.endpoint(index));
         }
     }
 
     void start() {
         cluster.startAll();
+    }
+
+    void stopNode(int index) {
+        cluster.stop(index);
+    }
+
+    void startNode(int index) {
+        cluster.start(index);
     }
 
     int awaitLeader(GroupId group) {
@@ -64,6 +78,10 @@ final class FaultClusterHarness implements AutoCloseable {
 
     NodeId node(int index) {
         return cluster.id(index);
+    }
+
+    HyperRaftServer server(int index) {
+        return cluster.server(index);
     }
 
     ReplicaView view(int index, GroupId group) {
@@ -212,10 +230,14 @@ final class FaultClusterHarness implements AutoCloseable {
     String diagnostics(String reason, GroupId group) {
         List<String> state = new ArrayList<>();
         for (int index = 0; index < size(); index++) {
-            ReplicaView view = view(index, group);
-            state.add(node(index) + " role=" + view.role() + " term=" + view.currentTerm()
-                    + " commit=" + view.commitIndex() + " applied=" + applied(index, group)
-                    + " last=" + view.lastLogIndex() + " failure=" + view.failure());
+            if (server(index) == null) {
+                state.add(node(index) + " stopped");
+            } else {
+                ReplicaView view = view(index, group);
+                state.add(node(index) + " role=" + view.role() + " term=" + view.currentTerm()
+                        + " commit=" + view.commitIndex() + " applied=" + applied(index, group)
+                        + " last=" + view.lastLogIndex() + " failure=" + view.failure());
+            }
         }
         return "Gate=" + gateId + " Group=" + group + " reason=" + reason + " nodes=" + state
                 + " faults=" + network.describe();

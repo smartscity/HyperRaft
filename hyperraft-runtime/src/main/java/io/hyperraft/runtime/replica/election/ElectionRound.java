@@ -4,7 +4,7 @@ import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,13 +16,13 @@ import java.util.Set;
  * owner.
  */
 final class ElectionRound {
-    private final Membership membership;
+    private final GroupMembership membership;
     private final VotePhase phase;
     private final long term;
     private final Map<NodeId, Long> requests = new HashMap<>();
     private final Set<NodeId> granted = new HashSet<>();
 
-    ElectionRound(Membership membership, NodeId localNode, VotePhase phase, long term) {
+    ElectionRound(GroupMembership membership, NodeId localNode, VotePhase phase, long term) {
         if (!membership.isVoter(localNode)) {
             throw new IllegalArgumentException("local node is not a voter");
         }
@@ -63,5 +63,9 @@ final class ElectionRound {
 
     long term() {
         return term;
+    }
+
+    boolean uses(GroupMembership current) {
+        return membership.equals(current);
     }
 }

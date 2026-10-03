@@ -1,9 +1,17 @@
 package io.hyperraft.consensus.election;
 
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 
 public final class ElectionPolicy {
     public boolean evaluate(Vote vote, ElectionState state, Membership membership) {
+        return evaluate(vote, state, membership.asGroupMembership());
+    }
+
+    /**
+     * Applies the current effective voter eligibility and Raft log freshness rule.
+     */
+    public boolean evaluate(Vote vote, ElectionState state, GroupMembership membership) {
         if (!membership.isVoter(vote.candidateId())) {
             return false;
         }

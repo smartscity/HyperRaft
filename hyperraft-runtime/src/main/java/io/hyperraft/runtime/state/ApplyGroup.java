@@ -148,7 +148,7 @@ final class ApplyGroup {
 
     private boolean apply(LogEntry entry) {
         try {
-            if (entry.kind() != LogEntryKind.NO_OP) {
+            if (entry.kind() == LogEntryKind.DATA) {
                 applier.apply(entry);
             }
             return true;

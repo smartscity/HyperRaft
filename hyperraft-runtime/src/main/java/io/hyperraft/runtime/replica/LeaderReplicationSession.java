@@ -37,6 +37,14 @@ final class LeaderReplicationSession {
         publish();
     }
 
+    /**
+     * Reconciles session ownership with the effective log configuration.
+     */
+    void reconfigure() {
+        publish();
+        inflight.keySet().removeIf(peer -> !snapshot.containsKey(peer));
+    }
+
     void stop() {
         replication.stop();
         inflight.clear();
@@ -100,7 +108,8 @@ final class LeaderReplicationSession {
     }
 
     boolean behind(NodeId peer, long lastIndex) {
-        return snapshot.get(peer).nextIndex() <= lastIndex;
+        ReplicationProgress state = snapshot.get(peer);
+        return state != null && state.nextIndex() <= lastIndex;
     }
 
     ReplicationProgress progress(NodeId peer) {

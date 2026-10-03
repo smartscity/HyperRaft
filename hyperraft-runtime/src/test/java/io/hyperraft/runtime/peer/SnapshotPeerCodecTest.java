@@ -10,7 +10,11 @@ import io.hyperraft.core.identity.SnapshotId;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.core.snapshot.Snapshot;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.JointMembership;
 import java.util.Arrays;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Verifies bounded versioned Snapshot wire messages and malformed input rejection. */
@@ -36,6 +40,18 @@ class SnapshotPeerCodecTest {
                 SNAPSHOT.snapshotId(), data.length, 42,
                 InstallSnapshotResult.Status.INSTALLED);
         assertEquals(result, SnapshotPeerCodec.result(SnapshotPeerCodec.encode(result)));
+    }
+
+    @Test
+    void jointConfigurationTravelsWithSnapshotChunk() {
+        GroupMembership membership = new GroupMembership(new JointMembership(
+                GroupMembershipConfig.voters(Set.of(new NodeId("A"), new NodeId("B"))),
+                GroupMembershipConfig.voters(Set.of(new NodeId("B"), new NodeId("C")))), 39);
+        InstallSnapshotChunk original = new InstallSnapshotChunk(4, new NodeId("A"),
+                SNAPSHOT, 2, 0, new byte[] {1, 2}, true, membership);
+        InstallSnapshotChunk decoded = SnapshotPeerCodec.chunk(SnapshotPeerCodec.encode(original));
+        assertEquals(membership, decoded.membership());
+        assertArrayEquals(original.data(), decoded.data());
     }
 
     @Test

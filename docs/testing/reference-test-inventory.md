@@ -76,15 +76,15 @@ Each row is an obligation. A named test is an implementation candidate, **not a 
 | R | HR-SNAPSHOT-006 — §7 snapshot boundary | Corrupt snapshot is rejected | SnapshotAcceptanceTest#corruptedSnapshotPreventsProtocolStartup; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot; FileSnapshotStorageTest#unknownChecksummedManifestVersionIsRejected (internal unit) | SNAPSHOT | ACTIVE_GATE |
 | R | HR-SNAPSHOT-007 — §7 snapshot boundary | Compaction waits for completed snapshot | SnapshotServiceTest#concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage (internal unit); SnapshotAcceptanceTest#failedCaptureKeepsLogAndReplicaAvailable; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot (internal unit) | SNAPSHOT | ACTIVE_GATE |
 | R | HR-SNAPSHOT-008 — §7 snapshot boundary | Snapshots stay Group-local | SnapshotAcceptanceTest#independentGroupsCaptureAndRecoverWithoutCrossContamination; SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently | SNAPSHOT | ACTIVE_GATE |
-| J3 | HR-MEMBER-001 — NodeTest.testTripleNodesWithLearners | Learner does not vote | SPEC ONLY | MEMBER | FUTURE_GATE |
-| J3 | HR-MEMBER-002 — NodeTest.testTripleNodesWithLearners | Learner is excluded from voter quorum | SPEC ONLY | MEMBER | FUTURE_GATE |
-| J3 | HR-MEMBER-003 — NodeTest.testTripleNodesWithLearners | Added learner catches up | SPEC ONLY | MEMBER | FUTURE_GATE |
-| R | HR-MEMBER-004 — §6 joint consensus | Promotion uses valid membership transition | SPEC ONLY | MEMBER | FUTURE_GATE |
-| J3 | HR-MEMBER-005 — NodeTest.testChangePeersStepsDownInJointConsensus | Joint consensus requires old and new quorums | SPEC ONLY | MEMBER | FUTURE_GATE |
-| R | HR-MEMBER-006 — §6 joint consensus | Removed voter stops counting in quorum | SPEC ONLY | MEMBER | FUTURE_GATE |
-| R | HR-MEMBER-007 — §6 joint consensus | Only one concurrent Group membership change | SPEC ONLY | MEMBER | FUTURE_GATE |
-| R | HR-MEMBER-008 — §6 joint consensus | Leader removal or transfer preserves safety | SPEC ONLY | MEMBER | FUTURE_GATE |
-| R | HR-MEMBER-009 — §6 joint consensus | Restart during joint consensus restores membership | SPEC ONLY | MEMBER | FUTURE_GATE |
+| J3 | HR-MEMBER-001 — NodeTest.testTripleNodesWithLearners | Learner does not vote | MembershipAcceptanceTest#isolatedLearnerNeverCampaignsOrBecomesLeader; GroupMembershipTest#learnerNeverCountsAndConfigurationSetsRemainDisjoint (internal unit) | MEMBER | ACTIVE_GATE |
+| J3 | HR-MEMBER-002 — NodeTest.testTripleNodesWithLearners | Learner is excluded from voter quorum | MembershipCommitTest#learnerAcknowledgementCannotCommit (internal unit); MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus | MEMBER | ACTIVE_GATE |
+| J3 | HR-MEMBER-003 — NodeTest.testTripleNodesWithLearners | Added learner catches up | MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus; MembershipSnapshotAcceptanceTest#learnerInstallsSnapshotWithMembershipAndResumesTail | MEMBER | ACTIVE_GATE |
+| R | HR-MEMBER-004 — §6 joint consensus | Promotion uses valid membership transition | MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus; MembershipFaultAcceptanceTest#newLeaderFinishesCommittedJointAfterOldLeaderStops | MEMBER | ACTIVE_GATE |
+| J3 | HR-MEMBER-005 — NodeTest.testChangePeersStepsDownInJointConsensus | Joint consensus requires old and new quorums | MembershipCommitTest#neitherOldOnlyNorNewOnlyMajorityCanCommitJoint (internal unit); MembershipFaultAcceptanceTest#oldMajorityAloneCannotCommitJointOrConfirmReadIndex | MEMBER | ACTIVE_GATE |
+| R | HR-MEMBER-006 — §6 joint consensus | Removed voter stops counting in quorum | MembershipCommitTest#removedVoterAcknowledgementCannotCommitFinalConfiguration (internal unit); MembershipAcceptanceTest#currentLeaderStepsDownAfterItsRemovalCommits | MEMBER | ACTIVE_GATE |
+| R | HR-MEMBER-007 — §6 joint consensus | Only one concurrent Group membership change | MembershipAcceptanceTest#duplicateRequestIsIdempotentAndCatchUpSerializesChanges | MEMBER | ACTIVE_GATE |
+| R | HR-MEMBER-008 — §6 joint consensus | Leader removal or transfer preserves safety | MembershipAcceptanceTest#currentLeaderStepsDownAfterItsRemovalCommits | MEMBER | ACTIVE_GATE |
+| R | HR-MEMBER-009 — §6 joint consensus | Restart during joint consensus restores membership | MembershipLogTest#restartFromUncommittedJointUsesTheEffectiveJointRule (internal unit); MembershipFaultAcceptanceTest#newLeaderFinishesCommittedJointAfterOldLeaderStops; MembershipSnapshotAcceptanceTest#snapshotAtCommittedJointBoundaryCarriesJointRule | MEMBER | ACTIVE_GATE |
 | HyperRaft original goals | HR-MULTI-001 — independent Raft Groups | Groups have independent terms leaders logs commit apply and state | MultiGroupIntegrationTest#threeNodesElectOneLeaderPerGroup | MULTI | ACTIVE_GATE |
 | HyperRaft original goals | HR-MULTI-002 — independent Raft Groups | Group failure does not stop other Group consensus | TypedWriteIntegrationTest#applyFailureInOneGroupDoesNotStopAnotherGroup | MULTI | ACTIVE_GATE |
 | HyperRaft original goals | HR-MULTI-003 — independent Raft Groups | Group count does not create per-Group pools | ResourceOwnershipAcceptanceTest#oneTenAndHundredGroupsUseBoundedServerOwnedWorkers | MULTI | ARCHITECTURE_GATE |
@@ -114,6 +114,6 @@ Each row is an obligation. A named test is an implementation candidate, **not a 
 | HyperRaft original goals | HR-BOUND-005 — bounded queue and overload contract | Apply scheduling is bounded | TypedWriteIntegrationTest#hotGroupYieldsStripeToOtherGroupAfterBoundedDrain | BOUND | ARCHITECTURE_GATE |
 | HyperRaft original goals | HR-BOUND-006 — bounded queue and overload contract | Overload returns explicit backpressure | PeerTransportIntegrationTest#boundedAeronOutboundRejectsOverflowAndCloseFailsPending | BOUND | ARCHITECTURE_GATE |
 
-Total: 109 gates; ACTIVE_GATE=88, FUTURE_GATE=9, ARCHITECTURE_GATE=12.
+Total: 109 gates; ACTIVE_GATE=97, FUTURE_GATE=0, ARCHITECTURE_GATE=12.
 
 `PERFORMANCE_GATE` is intentionally deferred: no benchmark, allocation benchmark, or IO performance test is created or run in this stage.

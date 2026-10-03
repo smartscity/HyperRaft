@@ -1,8 +1,8 @@
 # Future capability gates
 
-These are specifications, not ignored JUnit methods. Recovery and Snapshot are
-`ACTIVE_GATE` obligations mapped in the inventory. Membership remains
-`FUTURE_GATE`; no future scenario below is claimed to pass today.
+These are scenario specifications, not ignored JUnit methods. Recovery,
+Snapshot, and Membership are `ACTIVE_GATE` obligations mapped to executable
+tests in the inventory. Performance gates remain deferred.
 
 ## Deterministic fault mode
 
@@ -44,7 +44,8 @@ and subsequent committed tail. Executable mappings are in the inventory.
 
 ## Membership and learner
 
-Use an Append Ledger so quorum and membership changes cannot be confused with equal final Counter values.
+Membership scenarios are active. Use log indices and an Append Ledger so quorum
+and membership changes cannot be confused with equal final Counter values.
 
 | IDs | Setup and action | Required observation |
 |---|---|---|

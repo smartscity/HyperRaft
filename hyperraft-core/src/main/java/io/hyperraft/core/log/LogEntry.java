@@ -16,6 +16,9 @@ public record LogEntry(long index, long term, LogEntryKind kind, byte[] payload)
         if (kind == LogEntryKind.NO_OP && payload.length != 0) {
             throw new IllegalArgumentException("NO_OP payload must be empty");
         }
+        if (kind == LogEntryKind.CONFIGURATION && payload.length == 0) {
+            throw new IllegalArgumentException("CONFIGURATION payload must not be empty");
+        }
         payload = payload.clone();
     }
 

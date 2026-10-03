@@ -41,8 +41,8 @@ public record ServerConfig(
         for (var group : groups.entrySet()) {
             Objects.requireNonNull(group.getKey(), "groupId");
             Membership membership = Objects.requireNonNull(group.getValue(), "membership");
-            if (!membership.isVoter(node.nodeId())) {
-                throw new IllegalArgumentException("local node is not a voter of " + group.getKey());
+            if (!membership.contains(node.nodeId())) {
+                throw new IllegalArgumentException("local node is not a participant of " + group.getKey());
             }
             if (!registry.clusterNodes().getOrDefault(clusterId, java.util.Set.of())
                     .containsAll(membership.currentMembers().stream()

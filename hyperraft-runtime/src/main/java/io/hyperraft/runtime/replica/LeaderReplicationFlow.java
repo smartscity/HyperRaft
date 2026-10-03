@@ -67,12 +67,17 @@ final class LeaderReplicationFlow {
         if (!isLeader()) {
             return;
         }
+        session.reconfigure();
         for (NodeId peer : peers.peers()) {
             send(peer);
         }
     }
 
     private void send(NodeId peer) {
+        session.reconfigure();
+        if (session.progress(peer) == null) {
+            return;
+        }
         long now = System.nanoTime();
         if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
             snapshots.send(peer, now);

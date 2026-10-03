@@ -3,6 +3,9 @@ package io.hyperraft.storage.snapshot;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.SnapshotId;
 import io.hyperraft.core.snapshot.Snapshot;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.MembershipConfiguration;
+import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.storage.snapshot.SnapshotFailure.Reason;
 
 import java.nio.ByteBuffer;
@@ -16,9 +19,11 @@ import java.util.zip.CRC32;
 final class SnapshotManifestCodec {
     private static final int MANIFEST_MAGIC = 0x4852534e;
     private static final int POINTER_MAGIC = 0x48525350;
-    private static final int VERSION = 1;
-    static final int MAX_MANIFEST_BYTES = 2048;
+    private static final int MANIFEST_VERSION = 2;
+    private static final int POINTER_VERSION = 1;
+    static final int MAX_MANIFEST_BYTES = ConfigurationCodec.MAX_BYTES + 2048;
     static final int MAX_POINTER_BYTES = 256;
+    private final ConfigurationCodec configurations = new ConfigurationCodec();
 
     byte[] manifest(SnapshotDescriptor descriptor) {
         byte[] group = descriptor.snapshot().groupId().value().getBytes(StandardCharsets.UTF_8);
@@ -26,13 +31,22 @@ final class SnapshotManifestCodec {
             throw new IllegalArgumentException("Group identity too long");
         }
         byte[] id = descriptor.snapshot().snapshotId().value().getBytes(StandardCharsets.US_ASCII);
-        ByteBuffer out = ByteBuffer.allocate(4 + 4 + 8 * 3 + 4 + group.length + id.length + 4)
+        GroupMembership membership = descriptor.membership();
+        byte[] config = membership == null
+                ? new byte[0] : configurations.encode(membership.configuration());
+        int extension = membership == null ? 0 : Long.BYTES + Integer.BYTES + config.length;
+        ByteBuffer out = ByteBuffer.allocate(4 + 4 + 8 * 3 + 4 + group.length
+                        + id.length + extension + 4)
                 .order(ByteOrder.BIG_ENDIAN);
-        out.putInt(MANIFEST_MAGIC).putInt(VERSION)
+        out.putInt(MANIFEST_MAGIC).putInt(membership == null ? 1 : MANIFEST_VERSION)
                 .putLong(descriptor.snapshot().lastIncludedIndex())
                 .putLong(descriptor.snapshot().lastIncludedTerm())
                 .putLong(descriptor.payloadLength())
                 .putInt(group.length).put(group).put(id);
+        if (membership != null) {
+            out.putLong(membership.configurationLogIndex())
+                    .putInt(config.length).put(config);
+        }
         checksum(out);
         return out.array();
     }
@@ -47,24 +61,46 @@ final class SnapshotManifestCodec {
             throw corrupt("manifest magic");
         }
         int version = in.getInt();
-        if (version != VERSION) {
+        if (version != 1 && version != MANIFEST_VERSION) {
             throw new SnapshotFailure(Reason.UNSUPPORTED_VERSION, "snapshot manifest version " + version);
         }
         long index = in.getLong();
         long term = in.getLong();
         long length = in.getLong();
         int groupLength = in.getInt();
-        if (groupLength < 1 || groupLength > 1024 || in.remaining() != groupLength + 64 + 4) {
+        if (groupLength < 1 || groupLength > 1024
+                || in.remaining() < groupLength + 64 + 4) {
             throw corrupt("manifest identity length");
         }
         byte[] group = new byte[groupLength];
         byte[] id = new byte[64];
         in.get(group).get(id);
         try {
+            GroupMembership membership = null;
+            if (version == 1) {
+                if (in.remaining() != Integer.BYTES) {
+                    throw corrupt("legacy manifest trailing bytes");
+                }
+            } else {
+                if (in.remaining() < Long.BYTES + Integer.BYTES * 2) {
+                    throw corrupt("manifest membership missing");
+                }
+                long configurationIndex = in.getLong();
+                int configLength = in.getInt();
+                if (configLength < 1 || configLength > ConfigurationCodec.MAX_BYTES
+                        || in.remaining() != configLength + Integer.BYTES) {
+                    throw corrupt("manifest membership length");
+                }
+                byte[] encodedConfiguration = new byte[configLength];
+                in.get(encodedConfiguration);
+                MembershipConfiguration configuration =
+                        configurations.decode(encodedConfiguration);
+                membership = new GroupMembership(configuration, configurationIndex);
+            }
             return new SnapshotDescriptor(
                     new Snapshot(new SnapshotId(new String(id, StandardCharsets.US_ASCII)),
                             new GroupId(new String(group, StandardCharsets.UTF_8)), index, term),
-                    length);
+                    length, membership);
         } catch (IllegalArgumentException failure) {
             throw new SnapshotFailure(Reason.CORRUPT_SNAPSHOT, "invalid manifest fields", failure);
         }
@@ -77,7 +113,7 @@ final class SnapshotManifestCodec {
         }
         ByteBuffer out = ByteBuffer.allocate(4 + 4 + 4 + name.length + 4)
                 .order(ByteOrder.BIG_ENDIAN);
-        out.putInt(POINTER_MAGIC).putInt(VERSION).putInt(name.length).put(name);
+        out.putInt(POINTER_MAGIC).putInt(POINTER_VERSION).putInt(name.length).put(name);
         checksum(out);
         return out.array();
     }
@@ -92,7 +128,7 @@ final class SnapshotManifestCodec {
             throw corrupt("snapshot pointer magic");
         }
         int version = in.getInt();
-        if (version != VERSION) {
+        if (version != POINTER_VERSION) {
             throw new SnapshotFailure(Reason.UNSUPPORTED_VERSION, "snapshot pointer version " + version);
         }
         int length = in.getInt();

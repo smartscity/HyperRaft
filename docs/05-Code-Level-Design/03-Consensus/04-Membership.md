@@ -1,23 +1,11 @@
 # Membership
 
-`Membership` is imported from `io.hyperraft.core.membership.model`; `MembershipChange` is imported from `io.hyperraft.core.membership.command`, which also owns `MembershipChangeType`. This Consensus package defines only transition and quorum behavior.
+Consensus uses the effective `GroupMembership` from Core for election and commit decisions. Stable and Joint quorum behavior belongs to `MembershipConfiguration`; Consensus delegates to that domain rule. Runtime owns durable configuration transitions and the transient membership change operation.
 
 ```java
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.command.MembershipChange;
-
-public interface MembershipTransition {
-    Membership toJoint(Membership current, MembershipChange change, long logIndex);
-    Membership toStable(Membership joint, long logIndex);
-}
-
-public interface MembershipTransitionValidator {
-    void validate(Membership current, MembershipChange change);
-}
-
-public interface JointQuorum {
-    boolean reached(
-            Set<NodeId> acknowledged,
-            Membership jointMembership);
-}
+GroupMembership.hasQuorum(acknowledgedNodeIds)
+ElectionPolicy.evaluate(vote, state, effectiveGroupMembership)
+Quorum.reached(effectiveGroupMembership, replicatedNodeIds)
 ```
+
+The configured voter set and Joint majority rule are read from the same effective log-backed membership. Learners are never counted for election or commit. No second Consensus-owned membership state exists.

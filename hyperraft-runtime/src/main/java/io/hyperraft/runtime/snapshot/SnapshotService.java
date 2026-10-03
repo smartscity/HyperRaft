@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.snapshot;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.log.LogStorage;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.function.BiConsumer;
 
 /**
  * Server-composed manual Snapshot admission over shared bounded storage workers.
@@ -29,13 +31,38 @@ public final class SnapshotService implements AutoCloseable {
                            Map<GroupId, SnapshotStateMachine> machines,
                            Map<GroupId, SnapshotStorage> stores,
                            Map<GroupId, LogStorage> logs) {
+        this(apply, machines, stores, logs, Map.of());
+    }
+
+    /**
+     * Assembles capture with the bootstrap configuration for legacy Groups.
+     * Persisted Snapshot and log membership supersede this bootstrap value.
+     */
+    public SnapshotService(ApplyCoordinator apply,
+                           Map<GroupId, SnapshotStateMachine> machines,
+                           Map<GroupId, SnapshotStorage> stores,
+                           Map<GroupId, LogStorage> logs,
+                           Map<GroupId, GroupMembership> bootstrapMemberships) {
+        this(apply, machines, stores, logs, bootstrapMemberships, Map.of());
+    }
+
+    /**
+     * Binds each Replica's membership owner before the Snapshot compacts its log.
+     */
+    public SnapshotService(ApplyCoordinator apply,
+                           Map<GroupId, SnapshotStateMachine> machines,
+                           Map<GroupId, SnapshotStorage> stores,
+                           Map<GroupId, LogStorage> logs,
+                           Map<GroupId, GroupMembership> bootstrapMemberships,
+                           Map<GroupId, BiConsumer<GroupMembership, Long>> baselines) {
         this.apply = Objects.requireNonNull(apply, "apply");
         Map<GroupId, SnapshotGroup> assembled = new HashMap<>();
         for (var entry : machines.entrySet()) {
             GroupId group = entry.getKey();
             assembled.put(group, new SnapshotGroup(group, entry.getValue(),
                     Objects.requireNonNull(stores.get(group), "SnapshotStorage"),
-                    Objects.requireNonNull(logs.get(group), "LogStorage")));
+                    Objects.requireNonNull(logs.get(group), "LogStorage"),
+                    bootstrapMemberships.get(group), baselines.get(group)));
         }
         groups = Map.copyOf(assembled);
     }

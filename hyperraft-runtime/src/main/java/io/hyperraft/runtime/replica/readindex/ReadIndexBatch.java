@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica.readindex;
 import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 
@@ -26,7 +27,7 @@ final class ReadIndexBatch {
     private record Read(long deadline, CompletableFuture<Long> result) {}
 
     private final long createdNanos;
-    private final Membership membership;
+    private final GroupMembership membership;
     private final List<Read> reads = new ArrayList<>();
     private final Map<NodeId, Long> requests = new HashMap<>();
     private final Set<NodeId> granted = new HashSet<>();

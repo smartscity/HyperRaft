@@ -1,6 +1,8 @@
 package io.hyperraft.server;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
@@ -8,6 +10,7 @@ import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.snapshot.SnapshotService;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
@@ -167,6 +170,69 @@ public final class HyperRaftServer implements AutoCloseable {
      */
     public CompletableFuture<LogEntry> append(GroupId groupId, byte[] payload) {
         return replica(groupId).append(payload);
+    }
+
+    /**
+     * Returns the Group's effective immutable membership for retry reconciliation.
+     */
+    public GroupMembership queryMembership(GroupId groupId) {
+        return replica(groupId).queryMembership();
+    }
+
+    /**
+     * Returns the Group's effective membership and any local Leader change.
+     *
+     * <p>The operation part is diagnostic. A caller resolving an ambiguous
+     * result should use the effective membership as the authoritative state.
+     */
+    public MembershipView membershipView(GroupId groupId) {
+        return replica(groupId).membershipView();
+    }
+
+    /**
+     * Asks the Group Leader to add a nonvoting Learner.
+     *
+     * <p>The returned stage completes after the configuration commits or with
+     * a typed Runtime failure. The bounded request runs on the Replica owner.
+     */
+    public CompletableFuture<GroupMembership> addLearner(GroupId groupId, NodeId target) {
+        return replica(groupId).addLearner(target);
+    }
+
+    /**
+     * Removes a Learner through a committed Stable configuration entry.
+     *
+     * <p>Completion and ownership match {@link #addLearner(GroupId, NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> removeLearner(GroupId groupId, NodeId target) {
+        return replica(groupId).removeLearner(target);
+    }
+
+    /**
+     * Promotes a caught-up Learner through Joint Consensus.
+     *
+     * <p>Completion and ownership match {@link #addLearner(GroupId, NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> promoteLearner(GroupId groupId, NodeId target) {
+        return replica(groupId).promoteLearner(target);
+    }
+
+    /**
+     * Adds a Voter after Learner staging and a fixed catch-up barrier.
+     *
+     * <p>Completion and ownership match {@link #addLearner(GroupId, NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> addVoter(GroupId groupId, NodeId target) {
+        return replica(groupId).addVoter(target);
+    }
+
+    /**
+     * Removes a Voter through Joint Consensus and final Stable commit.
+     *
+     * <p>Completion and ownership match {@link #addLearner(GroupId, NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> removeVoter(GroupId groupId, NodeId target) {
+        return replica(groupId).removeVoter(target);
     }
 
     @Override

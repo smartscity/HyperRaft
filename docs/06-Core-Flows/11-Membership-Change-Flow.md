@@ -1,35 +1,55 @@
 # Membership Change Flow
 
-`MembershipChange` comes from `io.hyperraft.core.membership.command`; current `Membership` state comes from `io.hyperraft.core.membership.model`. Consensus owns the transition rules.
+`MembershipChangeFlow` runs on the Group's existing Replica dispatcher. It
+accepts one bounded Leader-owned operation at a time. The operation records
+transient progress; `MembershipLog` reconstructs the effective
+`GroupMembership` from a verified Snapshot and durable configuration entries.
 
-## Goal
+`MembershipRole` denotes voting qualification. A change never makes a Learner
+eligible for an election until the effective configuration promotes it to
+Voter. Members stay inside the Group's assigned Cluster; cross-Cluster
+migration needs a separately reviewed Control Plane protocol.
 
-Validate `STABLE -> JOINT -> STABLE`.
-
-```mermaid
-stateDiagram-v2
-    [*] --> STABLE
-    STABLE --> JOINT: MembershipChange validated
-    JOINT --> STABLE: final configuration committed
-```
+## Voter change
 
 ```mermaid
 sequenceDiagram
-    participant CC as ControlClient
-    participant G as Leader GroupRuntime
-    participant V as MembershipTransitionValidator
-    participant MT as MembershipTransition
-    participant RP as Replication
-    participant JQ as JointQuorum
-
-    CC->>G: MembershipChange
-    G->>V: validate(current, change)
-    G->>MT: toJoint(...)
-    MT-->>G: JOINT Membership
-    G->>RP: replicate joint config
-    G->>JQ: verify current + next quorum
-    JQ-->>G: reached
-    G->>MT: toStable(...)
-    MT-->>G: STABLE Membership
-    G->>RP: replicate final config
+    participant Admin
+    participant L as Leader membership operation
+    participant Log as Durable Raft log
+    participant R as Existing replication
+    Admin->>L: addVoter or promoteLearner
+    L->>Log: append Learner config if needed
+    L->>R: replicate to Learner
+    R-->>L: matchIndex >= fixed catch-up barrier
+    L->>Log: append Joint(previous, next)
+    Note over L,Log: Joint is effective on durable append
+    R-->>L: old and new voter majorities commit Joint
+    L->>Log: append Stable(next)
+    Note over L,Log: Stable is effective on durable append
+    R-->>L: next voter majority commits Stable
+    L-->>Admin: completed effective membership
 ```
+
+`removeVoter` follows the same Joint then Stable sequence without a catch-up
+stage. A removed Leader steps down after the final entry commits. A Learner-only
+change uses one Stable entry because its voter quorum does not change.
+
+## Recovery and failure
+
+Configuration entries take effect on durable append, including uncommitted
+entries. A suffix replacement recomputes membership before acknowledging the
+Leader. Election, commit, and ReadIndex use that effective configuration.
+Snapshot capture stores the configuration at the included applied index before
+log compaction; InstallSnapshot restores it before normal protocol resumes.
+
+After failover, a new Leader with an effective Joint entry commits a
+current-term entry under Joint quorum, then appends the final Stable entry.
+The old Leader's operation object is never needed for recovery. Requests that
+time out have an ambiguous outcome; `queryMembership` reports the authoritative
+effective rule for reconciliation.
+
+`membershipView` exposes that rule together with the local Leader's transient
+operation phase, target, required configuration index or fixed catch-up
+barrier, and target replication match index. The operation view may change or
+disappear after leadership changes; only its `GroupMembership` is authoritative.

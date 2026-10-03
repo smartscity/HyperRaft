@@ -56,6 +56,7 @@ final class ClusterHarness implements AutoCloseable {
     private final HyperRaftDiscovery discovery;
     private final HarnessServerFactory serverFactory;
     private final BiPredicate<NodeId, GroupId> hostsGroup;
+    private final int initialVoters;
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
         this(temporary, size, election, List.of(GROUP));
@@ -138,6 +139,23 @@ final class ClusterHarness implements AutoCloseable {
                 (nodeId, groupId) -> true);
     }
 
+    static ClusterHarness typedWithLearnersAndReads(
+            Path temporary,
+            int nodes,
+            int voters,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec commandCodec,
+            QueryCodec queryCodec,
+            TypedWriteSettings writeSettings,
+            ReadSettings readSettings) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                HarnessServerFactory.typed(factory, commandCodec, queryCodec,
+                        writeSettings, readSettings), (node, group) -> true,
+                (node, aeron) -> aeron, voters);
+    }
+
     static ClusterHarness typedWithReadsAndTransport(
             Path temporary,
             int size,
@@ -158,6 +176,24 @@ final class ClusterHarness implements AutoCloseable {
                         writeSettings, readSettings),
                 (node, group) -> true,
                 transportFactory);
+    }
+
+    static ClusterHarness typedWithLearnersAndReadsAndTransport(
+            Path temporary,
+            int nodes,
+            int voters,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec commandCodec,
+            QueryCodec queryCodec,
+            TypedWriteSettings writeSettings,
+            ReadSettings readSettings,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                HarnessServerFactory.typed(factory, commandCodec, queryCodec,
+                        writeSettings, readSettings), (node, group) -> true,
+                transportFactory, voters);
     }
 
     private ClusterHarness(
@@ -189,6 +225,20 @@ final class ClusterHarness implements AutoCloseable {
                 transportFactory);
     }
 
+    static ClusterHarness untypedWithLearnersAndTransport(
+            Path temporary,
+            int nodes,
+            int voters,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
+            int stateStripes,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                HarnessServerFactory.untyped(applierFactory, stateStripes),
+                (node, group) -> true, transportFactory, voters);
+    }
+
     static ClusterHarness typedWithTransport(
             Path temporary,
             int size,
@@ -215,7 +265,24 @@ final class ClusterHarness implements AutoCloseable {
             HarnessServerFactory serverFactory,
             BiPredicate<NodeId, GroupId> hostsGroup,
             BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        this(temporary, size, election, groupIds, serverFactory, hostsGroup,
+                transportFactory, size);
+    }
+
+    private ClusterHarness(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            HarnessServerFactory serverFactory,
+            BiPredicate<NodeId, GroupId> hostsGroup,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory,
+            int initialVoters) {
+        if (initialVoters < 1 || initialVoters > size) {
+            throw new IllegalArgumentException("invalid initial voter count");
+        }
         this.election = election;
+        this.initialVoters = initialVoters;
         this.serverFactory = serverFactory;
         this.hostsGroup = hostsGroup;
         this.storageRoot = temporary.resolve("storage");
@@ -238,7 +305,9 @@ final class ClusterHarness implements AutoCloseable {
                     Objects.requireNonNull(transportFactory.apply(id, aeron), "transport");
             transportConfigs.put(id, transport);
             providers.put(id, transport.provider());
-            members.add(new Member(id, MembershipRole.VOTER));
+            if (index < initialVoters) {
+                members.add(new Member(id, MembershipRole.VOTER));
+            }
         }
         Map<GroupId, Membership> configured = new HashMap<>();
         for (GroupId groupId : groupIds) {
@@ -272,7 +341,13 @@ final class ClusterHarness implements AutoCloseable {
         Map<GroupId, Membership> hosted = new HashMap<>();
         for (var group : groups.entrySet()) {
             if (hostsGroup.test(id, group.getKey())) {
-                hosted.put(group.getKey(), group.getValue());
+                if (index < initialVoters) {
+                    hosted.put(group.getKey(), group.getValue());
+                } else {
+                    Set<Member> bootstrap = new HashSet<>(group.getValue().currentMembers());
+                    bootstrap.add(new Member(id, MembershipRole.LEARNER));
+                    hosted.put(group.getKey(), Membership.stable(0, bootstrap));
+                }
             }
         }
         ServerConfig config =

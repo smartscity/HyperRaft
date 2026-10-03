@@ -6,6 +6,8 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
@@ -185,9 +187,17 @@ final class ServerAssembler {
                         settings.stateStripes(),
                         settings.maxEntriesPerDrain(),
                         readSettings.maxPendingReadsPerGroup());
-        SnapshotService snapshots = new SnapshotService(apply, capable, stores, logs);
+        Map<GroupId, GroupMembership> bootstraps = new LinkedHashMap<>();
+        config.groups().forEach((group, membership) -> bootstraps.put(group,
+                membership.asGroupMembership()));
         HostedReplicas replicas = assembleReplicas(
                 config, logs, stores, capable, transport, apply, readSettings);
+        Map<GroupId, java.util.function.BiConsumer<GroupMembership, Long>> baselines =
+                new LinkedHashMap<>();
+        replicas.view().forEach((group, replica) -> baselines.put(group,
+                replica::snapshotBaseline));
+        SnapshotService snapshots = new SnapshotService(apply, capable, stores, logs,
+                bootstraps, baselines);
         ClientService clients =
                 ClientServiceFactory.create(
                         config,
@@ -246,8 +256,8 @@ final class ServerAssembler {
         Map<GroupId, ReplicaRuntime> replicas = new LinkedHashMap<>();
         for (var group : config.groups().entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
-            for (var member : group.getValue().currentMembers()) {
-                NodeId id = member.nodeId();
+            for (NodeId id : config.discovery().registry().clusterNodes()
+                    .getOrDefault(config.clusterId(), java.util.Set.of())) {
                 peers.put(id, config.discovery().registry().nodes().get(id).endpoint());
             }
             GroupId id = group.getKey();

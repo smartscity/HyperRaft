@@ -1,60 +1,38 @@
 # Membership
 
-```java
-// io.hyperraft.core.membership.model
-public enum MembershipState {
-    STABLE,
-    JOINT
-}
+This document owns the effective Raft membership schema. `GroupMembership`
+contains exactly one `MembershipConfiguration` and the log index that installed
+it. `MembershipConfiguration` is either `StableMembership` with one
+`GroupMembershipConfig`, or `JointMembership` with `previous` and `next`
+configurations. A config contains disjoint voter and learner `NodeId` sets and
+at least one voter. There is no second runtime membership truth.
 
-public enum MembershipRole {
-    VOTER,
-    LEARNER
-}
-
-public record Member(
-        NodeId nodeId,
-        MembershipRole role
-) {}
-
-public final class Membership {
-    public static Membership stable(
-            long configurationLogIndex,
-            Set<Member> currentMembers);
-
-    public static Membership joint(
-            long configurationLogIndex,
-            Set<Member> currentMembers,
-            Set<Member> nextMembers);
-
-    public MembershipState state();
-    public long configurationLogIndex();
-    public Set<Member> currentMembers();
-    public Set<Member> nextMembers();
-
-    public boolean isStable();
-    public boolean isJoint();
-
-    public Optional<Member> currentMember(NodeId nodeId);
-    public Optional<Member> nextMember(NodeId nodeId);
-}
+```text
+GroupMembership(configuration, configurationLogIndex)
+  MembershipConfiguration
+    StableMembership(members: GroupMembershipConfig)
+    JointMembership(previous: GroupMembershipConfig,
+                    next: GroupMembershipConfig)
+  GroupMembershipConfig(voters, learners)
 ```
 
-```java
-// io.hyperraft.core.membership.command
-public enum MembershipChangeType {
-    ADD_MEMBER,
-    REMOVE_MEMBER,
-    PROMOTE_TO_VOTER,
-    DEMOTE_TO_LEARNER
-}
+Stable quorum is a strict majority of `members.voters`. Joint quorum requires
+strict majorities of both `previous.voters` and `next.voters`; a union majority
+is insufficient. Learners receive replication and Snapshot installation but
+never vote, campaign, lead, or count for commit or ReadIndex. Joint election
+participants are voters in either side, with both majorities required to elect.
 
-public record MembershipChange(
-        MembershipChangeType type,
-        NodeId nodeId
-) {}
-```
+`configurationLogIndex` identifies the latest effective configuration entry,
+or zero for bootstrap. A configuration entry becomes effective when durably
+appended to the local Raft log, regardless of commitment. Truncating the suffix
+recomputes the effective configuration from the Snapshot boundary and retained
+entries. The Snapshot carries the configuration effective at its included index.
 
-`membership.model` describes the current configuration. `membership.command` describes a requested change. Consensus validates and applies these Core values without redefining them.
+`MembershipChange` represents a requested administrative operation. Its
+transient progress is separate from `GroupMembership`, and recovery requires
+only the Snapshot and Raft log. This entry type is internal Raft data, never a
+business `Command` passed to the StateMachine.
 
-`MembershipRole` is a Group Membership qualification: `VOTER` participates in elections and quorum; `LEARNER` replicates the log but cannot vote or count toward quorum. It is distinct from the Group-local runtime `ReplicaRole`. A VOTER Replica can be FOLLOWER or LEADER; a LEARNER Member runs as a LEARNER Replica. During a JOINT transition, eligibility and quorum use the applicable effective old/new configurations.
+The older `Membership`/`Member` value remains a bootstrap configuration input
+for existing Server constructors. It converts once to `GroupMembership`; no
+election, replication, commit, or ReadIndex decision reads it after recovery.

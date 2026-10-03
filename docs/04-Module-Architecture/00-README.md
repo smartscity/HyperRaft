@@ -25,12 +25,15 @@ It is the starting point for module-by-module detailed design.
 ├── 12-Control-Plane.md
 ├── 13-Package-Map.md
 ├── 14-Discovery.md
-└── 15-Spring-Boot-Starter.md
+├── 15-Spring-Boot-Starter.md
+└── 16-Membership-Ownership.md
 ```
 
 ## Dependency Direction
 
 Canonical module dependencies are defined in [13-Package-Map.md](13-Package-Map.md).
+The current Learner and Dynamic Membership phase uses the ownership revision
+in [16-Membership-Ownership.md](16-Membership-Ownership.md).
 
 
 ## Module Design Template

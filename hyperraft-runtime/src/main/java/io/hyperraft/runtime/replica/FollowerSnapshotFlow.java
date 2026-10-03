@@ -7,6 +7,7 @@ import io.hyperraft.core.protocol.InstallSnapshotResult.Status;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.snapshot.IncomingSnapshot;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
@@ -35,12 +36,14 @@ final class FollowerSnapshotFlow {
     private final ApplyCoordinator apply;
     private final SnapshotStorage snapshots;
     private final SnapshotStateMachine machine;
+    private final MembershipLog membership;
     private SnapshotInstallSession session;
 
     FollowerSnapshotFlow(GroupId groupId, ReplicaElection election,
                          ReplicaStorage storage, ReplicaPeerChannel peers,
                          RoleTransitionFlow transitions, ApplyCoordinator apply,
-                         SnapshotStorage snapshots, SnapshotStateMachine machine) {
+                         SnapshotStorage snapshots, SnapshotStateMachine machine,
+                         MembershipLog membership) {
         this.groupId = groupId;
         this.election = election;
         this.storage = storage;
@@ -49,6 +52,7 @@ final class FollowerSnapshotFlow {
         this.apply = apply;
         this.snapshots = snapshots;
         this.machine = machine;
+        this.membership = membership;
     }
 
     void onChunk(PeerRequest<InstallSnapshotChunk> request) {
@@ -57,7 +61,9 @@ final class FollowerSnapshotFlow {
                 || !groupId.equals(chunk.snapshot().groupId())) {
             return;
         }
-        if (chunk.term() < election.currentTerm() || machine == null || snapshots == null) {
+        if (chunk.term() < election.currentTerm() || machine == null || snapshots == null
+                || (chunk.membership() == null
+                        && membership.current().configurationLogIndex() > 0)) {
             reply(request, Status.REJECTED, 0, 0);
         } else if (chunk.term() > election.currentTerm()) {
             transitions.higherTerm(chunk.term(), () -> accept(request));
@@ -74,7 +80,8 @@ final class FollowerSnapshotFlow {
             replyAlreadyApplied(request);
             return;
         }
-        SnapshotDescriptor descriptor = new SnapshotDescriptor(chunk.snapshot(), chunk.payloadLength());
+        SnapshotDescriptor descriptor = new SnapshotDescriptor(
+                chunk.snapshot(), chunk.payloadLength(), chunk.membership());
         if (session != null && (!session.descriptor().equals(descriptor)
                 || session.leaderTerm() != chunk.term())) {
             if (session.phase() != SnapshotInstallSession.Phase.RECEIVING) {
@@ -177,6 +184,9 @@ final class FollowerSnapshotFlow {
                 },
                 () -> {
                     if (active == session) {
+                        membership.installedBaseline(descriptor.membership() == null
+                                        ? membership.current() : descriptor.membership(),
+                                descriptor.snapshot().lastIncludedIndex());
                         active.restoring(image.get(),
                                 apply.completeInstall(groupId, machine, image.get(),
                                         descriptor.snapshot().lastIncludedIndex()));

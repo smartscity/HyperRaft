@@ -1,8 +1,8 @@
 # Current Gate results
 
-Generated 2026-10-03 18:36 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Generated 2026-10-03 20:22 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
 Final-tree build: PASS: ./gradlew clean build --offline --no-daemon. Benchmark: NOT RUN.
-Current Gate totals: 100; PASS=100; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
+Current Gate totals: 109; PASS=109; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.
 Coverage review may downgrade a green JUnit mapping to FAIL when its scenario does not yet prove the full Gate. This never upgrades a failing or absent JUnit result.
@@ -81,6 +81,15 @@ Coverage review may downgrade a green JUnit mapping to FAIL when its scenario do
 | HR-SNAPSHOT-006 | Corrupt snapshot is rejected | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotAcceptanceTest#corruptedSnapshotPreventsProtocolStartup; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot; FileSnapshotStorageTest#unknownChecksummedManifestVersionIsRejected | PASS | — | — |
 | HR-SNAPSHOT-007 | Compaction waits for completed snapshot | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotServiceTest#concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage; SnapshotAcceptanceTest#failedCaptureKeepsLogAndReplicaAvailable; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot | PASS | — | — |
 | HR-SNAPSHOT-008 | Snapshots stay Group-local | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotAcceptanceTest#independentGroupsCaptureAndRecoverWithoutCrossContamination; SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently | PASS | — | — |
+| HR-MEMBER-001 | Learner does not vote | J3: NodeTest.testTripleNodesWithLearners | ACTIVE_GATE | MembershipAcceptanceTest#isolatedLearnerNeverCampaignsOrBecomesLeader; GroupMembershipTest#learnerNeverCountsAndConfigurationSetsRemainDisjoint | PASS | — | — |
+| HR-MEMBER-002 | Learner is excluded from voter quorum | J3: NodeTest.testTripleNodesWithLearners | ACTIVE_GATE | MembershipCommitTest#learnerAcknowledgementCannotCommit; MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus | PASS | — | — |
+| HR-MEMBER-003 | Added learner catches up | J3: NodeTest.testTripleNodesWithLearners | ACTIVE_GATE | MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus; MembershipSnapshotAcceptanceTest#learnerInstallsSnapshotWithMembershipAndResumesTail | PASS | — | — |
+| HR-MEMBER-004 | Promotion uses valid membership transition | R: §6 joint consensus | ACTIVE_GATE | MembershipAcceptanceTest#learnerDoesNotBlockCommitAndPromotionUsesJointConsensus; MembershipFaultAcceptanceTest#newLeaderFinishesCommittedJointAfterOldLeaderStops | PASS | — | — |
+| HR-MEMBER-005 | Joint consensus requires old and new quorums | J3: NodeTest.testChangePeersStepsDownInJointConsensus | ACTIVE_GATE | MembershipCommitTest#neitherOldOnlyNorNewOnlyMajorityCanCommitJoint; MembershipFaultAcceptanceTest#oldMajorityAloneCannotCommitJointOrConfirmReadIndex | PASS | — | — |
+| HR-MEMBER-006 | Removed voter stops counting in quorum | R: §6 joint consensus | ACTIVE_GATE | MembershipCommitTest#removedVoterAcknowledgementCannotCommitFinalConfiguration; MembershipAcceptanceTest#currentLeaderStepsDownAfterItsRemovalCommits | PASS | — | — |
+| HR-MEMBER-007 | Only one concurrent Group membership change | R: §6 joint consensus | ACTIVE_GATE | MembershipAcceptanceTest#duplicateRequestIsIdempotentAndCatchUpSerializesChanges | PASS | — | — |
+| HR-MEMBER-008 | Leader removal or transfer preserves safety | R: §6 joint consensus | ACTIVE_GATE | MembershipAcceptanceTest#currentLeaderStepsDownAfterItsRemovalCommits | PASS | — | — |
+| HR-MEMBER-009 | Restart during joint consensus restores membership | R: §6 joint consensus | ACTIVE_GATE | MembershipLogTest#restartFromUncommittedJointUsesTheEffectiveJointRule; MembershipFaultAcceptanceTest#newLeaderFinishesCommittedJointAfterOldLeaderStops; MembershipSnapshotAcceptanceTest#snapshotAtCommittedJointBoundaryCarriesJointRule | PASS | — | — |
 | HR-MULTI-001 | Groups have independent terms leaders logs commit apply and state | HyperRaft original goals: independent Raft Groups | ACTIVE_GATE | MultiGroupIntegrationTest#threeNodesElectOneLeaderPerGroup | PASS | — | — |
 | HR-MULTI-002 | Group failure does not stop other Group consensus | HyperRaft original goals: independent Raft Groups | ACTIVE_GATE | TypedWriteIntegrationTest#applyFailureInOneGroupDoesNotStopAnotherGroup | PASS | — | — |
 | HR-MULTI-003 | Group count does not create per-Group pools | HyperRaft original goals: independent Raft Groups | ARCHITECTURE_GATE | ResourceOwnershipAcceptanceTest#oneTenAndHundredGroupsUseBoundedServerOwnedWorkers | PASS | — | — |

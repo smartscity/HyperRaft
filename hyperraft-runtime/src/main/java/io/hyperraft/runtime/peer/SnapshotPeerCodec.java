@@ -6,6 +6,9 @@ import io.hyperraft.core.identity.SnapshotId;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.core.snapshot.Snapshot;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.MembershipConfiguration;
+import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.tools.binary.BinaryReader;
 import io.hyperraft.tools.binary.BinaryWriter;
 import io.hyperraft.transport.codec.ProtocolText;
@@ -19,7 +22,8 @@ import java.nio.charset.StandardCharsets;
  * Versioned bounded wire format for InstallSnapshot chunks and acknowledgements.
  */
 public final class SnapshotPeerCodec {
-    private static final byte VERSION = 1;
+    private static final byte VERSION = 2;
+    private static final ConfigurationCodec CONFIGURATIONS = new ConfigurationCodec();
 
     private SnapshotPeerCodec() {}
 
@@ -27,18 +31,27 @@ public final class SnapshotPeerCodec {
         byte[] leader = ProtocolText.encode(chunk.leaderId().value());
         byte[] group = ProtocolText.encode(chunk.snapshot().groupId().value());
         byte[] payload = chunk.data();
-        int size = 1 + 8 * 5 + 4 * 3 + 64 + 1 + leader.length + group.length + payload.length;
+        GroupMembership membership = chunk.membership();
+        byte[] configuration = membership == null
+                ? new byte[0] : CONFIGURATIONS.encode(membership.configuration());
+        int extension = membership == null ? 0 : Long.BYTES + Integer.BYTES + configuration.length;
+        int size = 1 + 8 * 5 + 4 * 3 + 64 + 1 + leader.length + group.length
+                + payload.length + extension;
         if (size > PeerProtocolCodec.MAX_PAYLOAD_BYTES) {
             throw new IllegalArgumentException("Snapshot chunk wire size");
         }
         ByteBuffer out = BinaryWriter.allocate(size);
-        out.put(VERSION).putLong(chunk.term());
+        out.put(membership == null ? (byte) 1 : VERSION).putLong(chunk.term());
         BinaryWriter.putBytes(out, leader);
         BinaryWriter.putBytes(out, group);
         out.put(chunk.snapshot().snapshotId().value().getBytes(StandardCharsets.US_ASCII));
         out.putLong(chunk.snapshot().lastIncludedIndex())
                 .putLong(chunk.snapshot().lastIncludedTerm())
                 .putLong(chunk.payloadLength()).putLong(chunk.offset());
+        if (membership != null) {
+            out.putLong(membership.configurationLogIndex());
+            BinaryWriter.putBytes(out, configuration);
+        }
         BinaryWriter.putBytes(out, payload);
         out.put((byte) (chunk.done() ? 1 : 0));
         return out.array();
@@ -47,7 +60,10 @@ public final class SnapshotPeerCodec {
     public static InstallSnapshotChunk chunk(byte[] encoded) {
         ByteBuffer in = BinaryReader.wrap(encoded, PeerProtocolCodec.MAX_PAYLOAD_BYTES);
         try {
-            requireVersion(in);
+            byte version = in.get();
+            if (version != 1 && version != VERSION) {
+                throw new IllegalArgumentException("InstallSnapshot wire version");
+            }
             long term = in.getLong();
             NodeId leader = new NodeId(ProtocolText.read(in));
             GroupId group = new GroupId(ProtocolText.read(in));
@@ -58,10 +74,20 @@ public final class SnapshotPeerCodec {
                     group, in.getLong(), in.getLong());
             long length = in.getLong();
             long offset = in.getLong();
+            GroupMembership membership = null;
+            if (version == VERSION) {
+                long configurationIndex = in.getLong();
+                byte[] encodedConfiguration =
+                        BinaryReader.readBytes(in, ConfigurationCodec.MAX_BYTES);
+                MembershipConfiguration configuration =
+                        CONFIGURATIONS.decode(encodedConfiguration);
+                membership = new GroupMembership(configuration, configurationIndex);
+            }
             byte[] data = BinaryReader.readBytes(in, InstallSnapshotChunk.MAX_DATA_BYTES);
             boolean done = BinaryReader.readBoolean(in);
             BinaryReader.requireEnd(in);
-            return new InstallSnapshotChunk(term, leader, snapshot, length, offset, data, done);
+            return new InstallSnapshotChunk(term, leader, snapshot, length, offset, data,
+                    done, membership);
         } catch (BufferUnderflowException failure) {
             throw new IllegalArgumentException("truncated InstallSnapshot chunk", failure);
         }
@@ -100,7 +126,8 @@ public final class SnapshotPeerCodec {
     }
 
     private static void requireVersion(ByteBuffer in) {
-        if (in.get() != VERSION) {
+        byte version = in.get();
+        if (version != 1 && version != VERSION) {
             throw new IllegalArgumentException("InstallSnapshot wire version");
         }
     }

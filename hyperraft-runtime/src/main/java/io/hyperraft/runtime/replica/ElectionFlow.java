@@ -60,6 +60,9 @@ final class ElectionFlow {
     private void requestVotes() {
         Vote vote = election.request(storage.log().lastIndex(), storage.log().lastTerm());
         for (var peer : peers.peers()) {
+            if (!election.isVoter(peer)) {
+                continue;
+            }
             long id = peers.nextRequestId();
             election.track(peer, id);
             peers.vote(peer, id, vote);

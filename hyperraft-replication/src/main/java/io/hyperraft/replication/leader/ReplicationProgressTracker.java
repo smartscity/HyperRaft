@@ -1,7 +1,7 @@
 package io.hyperraft.replication.leader;
 
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,12 +14,21 @@ import java.util.Set;
 final class ReplicationProgressTracker {
     private final Map<NodeId, ReplicationProgress> peers = new HashMap<>();
 
-    void start(NodeId local, Membership membership, long lastIndex) {
+    void start(NodeId local, GroupMembership membership, long lastIndex) {
         peers.clear();
-        for (var member : membership.currentMembers()) {
-            NodeId peer = member.nodeId();
+        reconfigure(local, membership, lastIndex);
+    }
+
+    /**
+     * Preserves progress for retained peers and bounds sessions to the latest
+     * effective voter and learner participants.
+     */
+    void reconfigure(NodeId local, GroupMembership membership, long lastIndex) {
+        Set<NodeId> required = membership.configuration().participants();
+        peers.keySet().removeIf(peer -> !required.contains(peer));
+        for (NodeId peer : required) {
             if (!peer.equals(local)) {
-                peers.put(peer, new ReplicationProgress(peer, lastIndex + 1, 0));
+                peers.putIfAbsent(peer, new ReplicationProgress(peer, lastIndex + 1, 0));
             }
         }
     }
@@ -53,7 +62,7 @@ final class ReplicationProgressTracker {
     ReplicationProgress require(NodeId peer) {
         ReplicationProgress progress = peers.get(peer);
         if (progress == null) {
-            throw new IllegalArgumentException("peer is not a follower voter: " + peer);
+            throw new IllegalArgumentException("peer is not a replication participant: " + peer);
         }
         return progress;
     }

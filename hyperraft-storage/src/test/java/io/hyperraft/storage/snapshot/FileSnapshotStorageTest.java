@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.identity.SnapshotId;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.JointMembership;
 import io.hyperraft.core.snapshot.Snapshot;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
@@ -16,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.zip.CRC32;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -44,6 +48,24 @@ class FileSnapshotStorageTest {
             assertArrayEquals(Arrays.copyOfRange(expected, 65_536, expected.length),
                     reader.readChunk(65_536, 32_768));
         }
+    }
+
+    @Test
+    void jointMembershipSurvivesSnapshotAndInstall(@TempDir Path root) {
+        GroupMembership membership = new GroupMembership(new JointMembership(
+                GroupMembershipConfig.voters(Set.of(new NodeId("A"), new NodeId("B"))),
+                GroupMembershipConfig.voters(Set.of(new NodeId("B"), new NodeId("C")))), 9);
+        FileSnapshotStorage source = new FileSnapshotStorage(root.resolve("source"), NODE, GROUP);
+        SnapshotDescriptor descriptor = source.save(12, 3,
+                output -> output.write(new byte[] {1, 2, 3}), membership);
+        assertEquals(membership, source.latest().orElseThrow().membership());
+
+        FileSnapshotStorage target = new FileSnapshotStorage(root.resolve("target"), NODE, GROUP);
+        try (IncomingSnapshot incoming = target.beginInstall(descriptor)) {
+            incoming.append(0, new byte[] {1, 2, 3});
+            incoming.finish();
+        }
+        assertEquals(membership, target.latest().orElseThrow().membership());
     }
 
     @Test

@@ -17,7 +17,8 @@ public final class RecoveryFailure extends IllegalStateException {
         STORAGE_IO_FAILURE,
         SNAPSHOT_CORRUPTION,
         SNAPSHOT_BOUNDARY_CONFLICT,
-        SNAPSHOT_RESTORE_FAILURE
+        SNAPSHOT_RESTORE_FAILURE,
+        MEMBERSHIP_CORRUPTION
     }
 
     private final Reason reason;

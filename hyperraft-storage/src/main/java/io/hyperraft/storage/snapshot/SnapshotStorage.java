@@ -1,6 +1,7 @@
 package io.hyperraft.storage.snapshot;
 
 import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.membership.model.GroupMembership;
 import java.util.Optional;
 
 /**
@@ -9,7 +10,17 @@ import java.util.Optional;
 public interface SnapshotStorage {
     Optional<SnapshotDescriptor> latest();
 
-    SnapshotDescriptor save(long lastIncludedIndex, long lastIncludedTerm, SnapshotImage image);
+    SnapshotDescriptor save(long lastIncludedIndex, long lastIncludedTerm, SnapshotImage image,
+                            GroupMembership membership);
+
+    /**
+     * Writes a legacy image only for compatibility with snapshots created
+     * before dynamic membership was introduced.
+     */
+    default SnapshotDescriptor save(long lastIncludedIndex, long lastIncludedTerm,
+                                    SnapshotImage image) {
+        return save(lastIncludedIndex, lastIncludedTerm, image, null);
+    }
 
     SnapshotReader open(SnapshotDescriptor descriptor);
 

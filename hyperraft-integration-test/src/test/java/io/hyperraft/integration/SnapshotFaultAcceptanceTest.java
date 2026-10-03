@@ -122,8 +122,16 @@ class SnapshotFaultAcceptanceTest {
             fixture.cluster.await(() -> fixture.network.delayedCount() == 1, WAIT);
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(lagging));
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(successor));
-            fixture.cluster.await(() -> fixture.cluster.server(successor).view(GROUP).role()
-                    == ReplicaRole.LEADER, WAIT);
+            try {
+                fixture.cluster.await(() -> fixture.cluster.server(successor).view(GROUP).role()
+                        == ReplicaRole.LEADER, WAIT);
+            } catch (AssertionError failure) {
+                throw new AssertionError("Snapshot transfer leader-change views: "
+                        + fixture.cluster.server(oldLeader).view(GROUP) + " / "
+                        + fixture.cluster.server(lagging).view(GROUP) + " / "
+                        + fixture.cluster.server(successor).view(GROUP)
+                        + "; faults=" + fixture.network.describe(), failure);
+            }
             fixture.write(successor, 6);
             fixture.cluster.await(() -> fixture.counter(lagging).observedValue() == 21, WAIT);
             fixture.network.heal();
@@ -238,7 +246,7 @@ class SnapshotFaultAcceptanceTest {
                         InstallSnapshotChunk changed = new InstallSnapshotChunk(
                                 original.term(), original.leaderId(), original.snapshot(),
                                 original.payloadLength(), original.offset(), corrupted,
-                                original.done());
+                                original.done(), original.membership());
                         return new PeerMessage(message.type(), message.requestId(),
                                 message.clusterId(), message.groupId(), message.sourceNodeId(),
                                 SnapshotPeerCodec.encode(changed));

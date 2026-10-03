@@ -3,6 +3,8 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.ElectionState;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -59,14 +61,20 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
+            boolean membershipProgress = protocol.membershipTick();
+            if (storage.busy()) {
+                return true;
+            }
             boolean heartbeatProgress = protocol.heartbeat(now);
-            boolean inboundProgress = inbox.drain(protocol::receive, protocol::append);
+            boolean inboundProgress = inbox.drain(protocol::receive, protocol::append,
+                    protocol::change);
             if (storage.busy()) {
                 return true;
             }
             return protocol.elect(System.nanoTime())
                     || heartbeatProgress
                     || snapshotProgress
+                    || membershipProgress
                     || inboundProgress
                     || readProgress;
         } catch (Throwable cause) {
@@ -90,7 +98,7 @@ final class ReplicaAgent {
 
     private void terminate(Throwable cause) {
         reads.requests().stop(cause);
-        protocol.stop(storage.pendingCompletion());
+        protocol.stop(storage.pendingCompletion(), cause);
         storage.stop(cause);
         inbox.stop(cause);
         diagnostics.run();
@@ -102,6 +110,23 @@ final class ReplicaAgent {
 
     CompletableFuture<LogEntry> append(byte[] payload) {
         return inbox.append(payload);
+    }
+
+    CompletableFuture<GroupMembership> change(ReplicaInbox.MembershipAction action,
+                                              NodeId target) {
+        return inbox.change(action, target);
+    }
+
+    GroupMembership membership() {
+        return protocol.membership();
+    }
+
+    MembershipView membershipView() {
+        return protocol.membershipView();
+    }
+
+    void snapshotBaseline(GroupMembership membership, long index) {
+        protocol.snapshotBaseline(membership, index);
     }
 
     CompletableFuture<Long> readIndex(long deadline) {

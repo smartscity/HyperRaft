@@ -165,7 +165,7 @@ public final class ReplicaRecovery {
     }
 
     private static void replay(CommittedEntryApplier applier, LogEntry entry) {
-        if (entry.kind() == LogEntryKind.NO_OP) {
+        if (entry.kind() != LogEntryKind.DATA) {
             return;
         }
         try {

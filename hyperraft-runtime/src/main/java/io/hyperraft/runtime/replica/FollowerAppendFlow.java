@@ -2,7 +2,9 @@ package io.hyperraft.runtime.replica;
 
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.replication.follower.FollowerReplication;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import java.util.function.BooleanSupplier;
 
@@ -20,6 +22,7 @@ final class FollowerAppendFlow {
     private final RoleTransitionFlow transitions;
     private final Runnable committed;
     private final BooleanSupplier installingSnapshot;
+    private final MembershipLog membership;
     private final FollowerReplication replication = new FollowerReplication();
 
     void onReplication(PeerRequest<Replication> request) {
@@ -63,6 +66,9 @@ final class FollowerAppendFlow {
             return;
         }
         long beforeCommit = log.commitIndex();
+        boolean configurationChanged = decision.keepIndex() < membership.current().configurationLogIndex()
+                || decision.replacement().stream()
+                        .anyMatch(entry -> entry.kind() == LogEntryKind.CONFIGURATION);
         storage.submit(
                 () ->
                         log.replaceSuffix(
@@ -70,6 +76,9 @@ final class FollowerAppendFlow {
                                 decision.replacement(),
                                 decision.commitIndex()),
                 () -> {
+                    if (configurationChanged) {
+                        membership.refresh();
+                    }
                     election.replicationPersisted();
                     if (log.commitIndex() > beforeCommit) {
                         committed.run();

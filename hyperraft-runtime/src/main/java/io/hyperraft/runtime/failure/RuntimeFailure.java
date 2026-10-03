@@ -6,7 +6,9 @@ package io.hyperraft.runtime.failure;
  */
 public final class RuntimeFailure extends IllegalStateException {
     public enum Reason {
-        NOT_LEADER, LEADERSHIP_CHANGED, BACKPRESSURE, SERVER_STOPPED, TIMEOUT, APPLY_FAILED
+        NOT_LEADER, LEADERSHIP_CHANGED, BACKPRESSURE, SERVER_STOPPED, TIMEOUT, APPLY_FAILED,
+        MEMBERSHIP_CHANGE_IN_PROGRESS, NOT_MEMBER, NOT_LEARNER, NOT_VOTER,
+        TARGET_NOT_CAUGHT_UP, INVALID_MEMBERSHIP, INSUFFICIENT_VOTERS
     }
 
     private final Reason reason;

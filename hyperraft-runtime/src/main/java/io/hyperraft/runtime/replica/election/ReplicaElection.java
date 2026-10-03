@@ -8,7 +8,10 @@ import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.runtime.config.ElectionConfig;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -19,7 +22,7 @@ import lombok.experimental.Accessors;
  */
 public final class ReplicaElection {
     private final NodeId localNode;
-    private final Membership membership;
+    private final Supplier<GroupMembership> membership;
     private final ElectionDeadline deadline;
     private final ElectionPolicy policy = new ElectionPolicy();
 
@@ -46,8 +49,16 @@ public final class ReplicaElection {
     private ElectionRound round;
 
     public ReplicaElection(NodeId localNode, Membership membership, ElectionConfig config) {
+        this(localNode, () -> membership.asGroupMembership(), config);
+    }
+
+    /**
+     * Reads the log-backed effective configuration for each protocol decision.
+     */
+    public ReplicaElection(NodeId localNode, Supplier<GroupMembership> membership,
+                           ElectionConfig config) {
         this.localNode = localNode;
-        this.membership = membership;
+        this.membership = Objects.requireNonNull(membership, "membership");
         this.deadline = new ElectionDeadline(config);
     }
 
@@ -61,20 +72,25 @@ public final class ReplicaElection {
         if (role != ReplicaRole.FOLLOWER) {
             throw new IllegalStateException("only a follower can begin pre-vote");
         }
+        if (!isVoter(localNode)) {
+            throw new IllegalStateException("learner or removed member cannot campaign");
+        }
         roundNumber++;
-        round = new ElectionRound(membership, localNode, VotePhase.PRE_VOTE, currentTerm + 1);
+        round = new ElectionRound(membership.get(), localNode, VotePhase.PRE_VOTE,
+                currentTerm + 1);
         leaderId = null;
         deadline.reset();
     }
 
     public boolean beginFormalElection() {
-        if (phase() != VotePhase.PRE_VOTE || !round.hasQuorum() || round.term() <= currentTerm) {
+        if (phase() != VotePhase.PRE_VOTE || !round.uses(membership.get())
+                || !round.hasQuorum() || round.term() <= currentTerm) {
             return false;
         }
         currentTerm = round.term();
         votedFor = localNode;
         leaderId = null;
-        round = new ElectionRound(membership, localNode, VotePhase.ELECTION, currentTerm);
+        round = new ElectionRound(membership.get(), localNode, VotePhase.ELECTION, currentTerm);
         deadline.reset();
         return true;
     }
@@ -94,17 +110,18 @@ public final class ReplicaElection {
     }
 
     public boolean record(NodeId peer, long requestId, VoteResult result) {
-        return round != null
+        return round != null && round.uses(membership.get())
                 && round.record(peer, requestId, result, currentTerm)
                 && round.hasQuorum();
     }
 
     public boolean hasQuorum() {
-        return round != null && round.hasQuorum();
+        return round != null && round.uses(membership.get()) && round.hasQuorum();
     }
 
     public boolean becomeLeader() {
-        if (phase() != VotePhase.ELECTION || !round.hasQuorum()) {
+        if (phase() != VotePhase.ELECTION || !round.uses(membership.get())
+                || !round.hasQuorum()) {
             return false;
         }
         role = ReplicaRole.LEADER;
@@ -137,14 +154,15 @@ public final class ReplicaElection {
                                 && !deadline.expired(System.nanoTime())))) {
             return false;
         }
-        return policy.evaluate(vote, snapshot(lastLogIndex, lastLogTerm), membership);
+        return isVoter(localNode)
+                && policy.evaluate(vote, snapshot(lastLogIndex, lastLogTerm), membership.get());
     }
 
     /**
      * Returns whether the accepted vote changed durable metadata.
      */
     public boolean grant(NodeId candidate) {
-        if (!membership.isVoter(candidate)) {
+        if (!isVoter(localNode) || !isVoter(candidate)) {
             throw new IllegalArgumentException("candidate is not a voter");
         }
         if (votedFor != null && !votedFor.equals(candidate)) {
@@ -179,7 +197,7 @@ public final class ReplicaElection {
     }
 
     public boolean expired(long now) {
-        return role == ReplicaRole.FOLLOWER && deadline.expired(now);
+        return role == ReplicaRole.FOLLOWER && isVoter(localNode) && deadline.expired(now);
     }
 
     public ElectionState snapshot(long lastLogIndex, long lastLogTerm) {
@@ -189,5 +207,9 @@ public final class ReplicaElection {
 
     public VotePhase phase() {
         return round == null ? null : round.phase();
+    }
+
+    public boolean isVoter(NodeId node) {
+        return membership.get().isVoter(node);
     }
 }

@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica.readindex;
 
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayDeque;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
  * Owns the admission bound and lifecycle of a replica's ReadIndex batches.
@@ -19,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReadIndexBatches {
-    private final Membership membership;
+    private final Supplier<GroupMembership> membership;
     private final ReadSettings settings;
     private final ArrayDeque<ReadIndexBatch> queued = new ArrayDeque<>();
     private ReadIndexBatch open;
@@ -40,7 +42,7 @@ final class ReadIndexBatches {
             return;
         }
         if (open == null) {
-            open = new ReadIndexBatch(now, membership);
+            open = new ReadIndexBatch(now, membership.get());
         }
         open.add(deadline, result);
         pending++;

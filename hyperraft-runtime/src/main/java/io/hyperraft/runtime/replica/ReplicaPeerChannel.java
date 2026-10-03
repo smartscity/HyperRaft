@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
@@ -22,11 +23,14 @@ import java.util.concurrent.CompletionStage;
 final class ReplicaPeerChannel {
     private final ReplicaTopology topology;
     private final PeerTransport transport;
+    private final MembershipLog membership;
     private long sequence;
 
-    ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport) {
+    ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
+                       MembershipLog membership) {
         this.topology = topology;
         this.transport = java.util.Objects.requireNonNull(transport, "transport");
+        this.membership = java.util.Objects.requireNonNull(membership, "membership");
     }
 
     void reset() {
@@ -38,7 +42,8 @@ final class ReplicaPeerChannel {
     }
 
     List<NodeId> peers() {
-        return topology.peers();
+        return membership.current().configuration().participants().stream()
+                .filter(peer -> !peer.equals(topology.nodeId())).toList();
     }
 
     NodeId localNode() {

@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.zip.CRC32;
 
 /**
- * Owns persisted v1/v2/v3 compatibility and integrity; independent of file
+ * Owns persisted v1/v2/v3/v4 compatibility and integrity; independent of file
  * replacement.
  */
 final class LogFileCodec {
     private static final int MAGIC = 0x48524c47;
-    private static final int VERSION = 3;
+    private static final int VERSION = 4;
     static final int MAX_FILE_BYTES = 64 * 1024 * 1024;
     static final int MAX_ENTRY_BYTES = 32 * 1024;
 
@@ -30,14 +30,14 @@ final class LogFileCodec {
             throw new IllegalStateException("invalid log file header");
         }
         int version = bytes.getInt();
-        if (version != 1 && version != 2 && version != VERSION) {
+        if (version < 1 || version > VERSION) {
             throw new IllegalStateException("invalid log file version");
         }
         long committed = bytes.getLong();
-        long boundaryIndex = version == VERSION ? bytes.getLong() : 0;
-        long boundaryTerm = version == VERSION ? bytes.getLong() : 0;
+        long boundaryIndex = version >= 3 ? bytes.getLong() : 0;
+        long boundaryTerm = version >= 3 ? bytes.getLong() : 0;
         int count = bytes.getInt();
-        int headerBytes = version == VERSION ? 40 : 24;
+        int headerBytes = version >= 3 ? 40 : 24;
         if (raw.length < headerBytes || count < 0
                 || count > (raw.length - headerBytes) / (version == 1 ? 20 : 21)) {
             throw new IllegalStateException("invalid log entry count");
@@ -49,7 +49,7 @@ final class LogFileCodec {
             }
             long storedIndex = bytes.getLong();
             long term = bytes.getLong();
-            LogEntryKind kind = version == 1 ? LogEntryKind.DATA : kind(bytes.get());
+            LogEntryKind kind = version == 1 ? LogEntryKind.DATA : kind(bytes.get(), version);
             int length = bytes.getInt();
             if (storedIndex != index
                     || length < 0
@@ -86,7 +86,11 @@ final class LogFileCodec {
             byte[] payload = entry.payload();
             bytes.putLong(entry.index())
                     .putLong(entry.term())
-                    .put((byte) (entry.kind() == LogEntryKind.DATA ? 1 : 2));
+                    .put((byte) switch (entry.kind()) {
+                        case DATA -> 1;
+                        case NO_OP -> 2;
+                        case CONFIGURATION -> 3;
+                    });
             bytes.putInt(payload.length).put(payload);
         }
         CRC32 checksum = new CRC32();
@@ -95,10 +99,16 @@ final class LogFileCodec {
         return bytes.array();
     }
 
-    private static LogEntryKind kind(byte code) {
+    private static LogEntryKind kind(byte code, int version) {
         return switch (code) {
             case 1 -> LogEntryKind.DATA;
             case 2 -> LogEntryKind.NO_OP;
+            case 3 -> {
+                if (version < 4) {
+                    throw new IllegalStateException("configuration entry in old log version");
+                }
+                yield LogEntryKind.CONFIGURATION;
+            }
             default -> throw new IllegalStateException("invalid log entry kind");
         };
     }

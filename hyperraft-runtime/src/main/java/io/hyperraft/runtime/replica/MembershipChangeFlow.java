@@ -1,0 +1,277 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.JointMembership;
+import io.hyperraft.core.membership.model.MembershipConfiguration;
+import io.hyperraft.core.membership.model.StableMembership;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
+import io.hyperraft.runtime.membership.MembershipLog;
+import io.hyperraft.runtime.membership.MembershipView;
+import io.hyperraft.runtime.replica.election.ReplicaElection;
+import io.hyperraft.storage.log.ConfigurationCodec;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Advances one Leader-owned membership operation through durable Raft entries.
+ *
+ * <p>This owner keeps only transient operation progress. The effective rule is
+ * always read from {@link MembershipLog}. A new Leader can reconcile an
+ * unfinished Joint entry without recovering this object's former state.
+ */
+final class MembershipChangeFlow {
+    private final ReplicaElection election;
+    private final ReplicaStorage storage;
+    private final ReplicaTopology topology;
+    private final MembershipLog membership;
+    private final LeaderReplicationFlow replication;
+    private final LeaderReplicationSession session;
+    private final RoleTransitionFlow transitions;
+    private final ConfigurationCodec codec = new ConfigurationCodec();
+    private volatile MembershipChangeOperation active;
+
+    MembershipChangeFlow(ReplicaElection election, ReplicaStorage storage,
+                         ReplicaTopology topology, MembershipLog membership,
+                         LeaderReplicationFlow replication, LeaderReplicationSession session,
+                         RoleTransitionFlow transitions) {
+        this.election = election;
+        this.storage = storage;
+        this.topology = topology;
+        this.membership = membership;
+        this.replication = replication;
+        this.session = session;
+        this.transitions = transitions;
+    }
+
+    void change(ReplicaInbox.Change request) {
+        if (election.role() != ReplicaRole.LEADER
+                || !membership.current().isVoter(topology.nodeId())) {
+            reject(request, Reason.NOT_LEADER);
+            return;
+        }
+        if (active != null) {
+            if (active.sameRequest(request)) {
+                active.result().whenComplete((result, failure) -> {
+                    if (failure == null) {
+                        request.result().complete(result);
+                    } else {
+                        request.result().completeExceptionally(failure);
+                    }
+                });
+            } else {
+                reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
+            }
+            return;
+        }
+        if (membership.current().configurationLogIndex() > storage.log().commitIndex()) {
+            reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
+            return;
+        }
+        if (!(membership.current().configuration() instanceof StableMembership stable)) {
+            reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
+            return;
+        }
+        GroupMembershipConfig desired;
+        try {
+            desired = desired(stable.members(), request);
+        } catch (RuntimeFailure failure) {
+            request.result().completeExceptionally(failure);
+            return;
+        }
+        if (desired.equals(stable.members())) {
+            request.result().complete(membership.current());
+            return;
+        }
+        active = new MembershipChangeOperation(request, desired);
+        if (request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
+                && !stable.members().learners().contains(request.target())) {
+            Set<NodeId> learners = new HashSet<>(stable.members().learners());
+            learners.add(request.target());
+            append(new StableMembership(new GroupMembershipConfig(stable.members().voters(),
+                    learners)), active::awaitLearner);
+        } else if (stable.members().voters().equals(desired.voters())) {
+            append(new StableMembership(desired), active::awaitStable);
+        } else if (request.action() == ReplicaInbox.MembershipAction.PROMOTE_LEARNER
+                || request.action() == ReplicaInbox.MembershipAction.ADD_VOTER) {
+            active.catchUp(storage.log().lastIndex());
+            replication.sendAll();
+        } else {
+            append(new JointMembership(stable.members(), desired), active::awaitJoint);
+        }
+    }
+
+    /**
+     * Moves an operation only when its preceding entry is committed or the
+     * fixed catch-up barrier is replicated to the candidate voter.
+     */
+    boolean tick() {
+        if (election.role() != ReplicaRole.LEADER) {
+            if (active != null) {
+                active.result().completeExceptionally(
+                        new RuntimeFailure(Reason.LEADERSHIP_CHANGED));
+                active = null;
+            }
+            return false;
+        }
+        if (storage.busy()) {
+            return false;
+        }
+        if (active == null && membership.current().configuration()
+                instanceof JointMembership joint) {
+            active = MembershipChangeOperation.reconcile(joint.next(),
+                    membership.current().configurationLogIndex());
+        }
+        if (active == null) {
+            return false;
+        }
+        return active.advance(this);
+    }
+
+    long committedIndex() {
+        return storage.log().commitIndex();
+    }
+
+    /**
+     * Publishes an immutable observation without mutating protocol state.
+     */
+    MembershipView view() {
+        MembershipChangeOperation observed = active;
+        if (observed == null) {
+            return new MembershipView(membership.current(), null);
+        }
+        var progress = observed.target() == null ? null : session.progress(observed.target());
+        long matchIndex = progress == null ? -1 : progress.matchIndex();
+        return new MembershipView(membership.current(), observed.view(matchIndex));
+    }
+
+    long lastIndex() {
+        return storage.log().lastIndex();
+    }
+
+    boolean caughtUp(NodeId target, long barrier) {
+        var progress = session.progress(target);
+        return progress != null && progress.matchIndex() >= barrier;
+    }
+
+    void replicate() {
+        replication.sendAll();
+    }
+
+    void appendJoint(MembershipChangeOperation operation) {
+        var stable = (StableMembership) membership.current().configuration();
+        append(new JointMembership(stable.members(), operation.desired()),
+                operation::awaitJoint);
+    }
+
+    void appendStable(MembershipChangeOperation operation) {
+        append(new StableMembership(operation.desired()), operation::awaitStable);
+    }
+
+    void complete(MembershipChangeOperation operation) {
+        GroupMembership result = membership.current();
+        active = null;
+        if (!result.isVoter(topology.nodeId())) {
+            transitions.follow(null);
+        }
+        operation.result().complete(result);
+    }
+
+    void stop(Throwable cause) {
+        if (active != null) {
+            active.result().completeExceptionally(cause);
+            active = null;
+        }
+    }
+
+    private long append(MembershipConfiguration configuration,
+                        java.util.function.LongConsumer stage) {
+        var log = storage.log();
+        byte[] payload;
+        try {
+            payload = codec.encode(configuration);
+        } catch (IllegalArgumentException failure) {
+            stop(new RuntimeFailure(Reason.INVALID_MEMBERSHIP));
+            return -1;
+        }
+        LogEntry entry = new LogEntry(log.lastIndex() + 1, election.currentTerm(),
+                LogEntryKind.CONFIGURATION, payload);
+        stage.accept(entry.index());
+        storage.submit(() -> log.append(entry), () -> {
+                    membership.refresh();
+                    replication.sendAll();
+                    replication.advanceCommit();
+                }, failure -> {
+                    if (active != null) {
+                        active.result().completeExceptionally(failure);
+                        active = null;
+                    }
+                });
+        return entry.index();
+    }
+
+    private GroupMembershipConfig desired(GroupMembershipConfig current,
+                                          ReplicaInbox.Change request) {
+        Set<NodeId> voters = new HashSet<>(current.voters());
+        Set<NodeId> learners = new HashSet<>(current.learners());
+        NodeId target = request.target();
+        switch (request.action()) {
+            case ADD_LEARNER -> {
+                if (voters.contains(target)) {
+                    throw new RuntimeFailure(Reason.INVALID_MEMBERSHIP);
+                }
+                requireEndpoint(target);
+                learners.add(target);
+            }
+            case REMOVE_LEARNER -> {
+                if (voters.contains(target)) {
+                    throw new RuntimeFailure(Reason.NOT_LEARNER);
+                }
+                learners.remove(target);
+            }
+            case PROMOTE_LEARNER -> {
+                if (voters.contains(target)) {
+                    return current;
+                }
+                if (!learners.remove(target)) {
+                    throw new RuntimeFailure(Reason.NOT_LEARNER);
+                }
+                requireEndpoint(target);
+                voters.add(target);
+            }
+            case ADD_VOTER -> {
+                if (voters.contains(target)) {
+                    return current;
+                }
+                requireEndpoint(target);
+                learners.remove(target);
+                voters.add(target);
+            }
+            case REMOVE_VOTER -> {
+                if (!voters.contains(target)) {
+                    return current;
+                }
+                if (voters.size() == 1) {
+                    throw new RuntimeFailure(Reason.INSUFFICIENT_VOTERS);
+                }
+                voters.remove(target);
+            }
+        }
+        return new GroupMembershipConfig(voters, learners);
+    }
+
+    private void requireEndpoint(NodeId target) {
+        if (!topology.endpoints().containsKey(target)) {
+            throw new RuntimeFailure(Reason.INVALID_MEMBERSHIP);
+        }
+    }
+
+    private static void reject(ReplicaInbox.Change request, Reason reason) {
+        request.result().completeExceptionally(new RuntimeFailure(reason));
+    }
+}

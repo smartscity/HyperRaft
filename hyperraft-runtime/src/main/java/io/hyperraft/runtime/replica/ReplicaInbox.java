@@ -1,15 +1,20 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.transport.peer.PeerAdmission;
+import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Owns bounded peer/append admission, fair draining, and terminal completion of accepted appends.
@@ -17,18 +22,37 @@ import java.util.function.Consumer;
 final class ReplicaInbox {
     record Append(byte[] payload, CompletableFuture<LogEntry> result) {}
 
+    enum MembershipAction {
+        ADD_LEARNER, REMOVE_LEARNER, PROMOTE_LEARNER, ADD_VOTER, REMOVE_VOTER
+    }
+
+    record Change(MembershipAction action, NodeId target,
+                  CompletableFuture<GroupMembership> result) {}
+
     private final ReplicaTopology topology;
+    private final Supplier<GroupMembership> membership;
     private final ArrayBlockingQueue<PeerMessage> messages;
     private final ArrayBlockingQueue<Append> appends = new ArrayBlockingQueue<>(4096);
+    private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
     private boolean accepting;
     private boolean preferAppend;
 
     ReplicaInbox(ReplicaTopology topology) {
-        this(topology, 4096);
+        this(topology, topology.membership()::asGroupMembership, 4096);
     }
 
     ReplicaInbox(ReplicaTopology topology, int peerCapacity) {
+        this(topology, topology.membership()::asGroupMembership, peerCapacity);
+    }
+
+    ReplicaInbox(ReplicaTopology topology, MembershipLog membership) {
+        this(topology, membership::current, 4096);
+    }
+
+    private ReplicaInbox(ReplicaTopology topology, Supplier<GroupMembership> membership,
+                         int peerCapacity) {
         this.topology = Objects.requireNonNull(topology, "topology");
+        this.membership = Objects.requireNonNull(membership, "membership");
         this.messages = new ArrayBlockingQueue<>(peerCapacity);
     }
 
@@ -36,11 +60,26 @@ final class ReplicaInbox {
         accepting = true;
     }
 
+    /**
+     * Admits bounded transport work without treating Discovery as a voter rule.
+     *
+     * <p>A retained voter may lag behind a newly elected Leader's configuration.
+     * Replication and Snapshot messages from known Cluster endpoints can reach
+     * the protocol owner so it can catch up; vote eligibility and every quorum
+     * decision still use the log-backed effective membership.
+     */
     synchronized PeerAdmission receive(PeerMessage message) {
         if (!accepting) {
             return PeerAdmission.STOPPED;
         }
-        if (!topology.accepts(message.clusterId(), message.groupId(), message.sourceNodeId())) {
+        boolean replication = message.type() == MessageType.REPLICATION
+                || message.type() == MessageType.INSTALL_SNAPSHOT;
+        boolean admitted = topology.clusterId().equals(message.clusterId())
+                && topology.groupId().equals(message.groupId())
+                && topology.endpoints().containsKey(message.sourceNodeId())
+                && (membership.get().configuration().participants()
+                        .contains(message.sourceNodeId()) || replication);
+        if (!admitted) {
             return PeerAdmission.REJECTED;
         }
         return messages.offer(message) ? PeerAdmission.ACCEPTED : PeerAdmission.BACKPRESSURED;
@@ -60,7 +99,28 @@ final class ReplicaInbox {
         return result;
     }
 
-    boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler) {
+    /**
+     * Admits a bounded local administration request for Replica-owned execution.
+     */
+    synchronized CompletableFuture<GroupMembership> change(MembershipAction action, NodeId target) {
+        Objects.requireNonNull(action, "action");
+        Objects.requireNonNull(target, "target");
+        CompletableFuture<GroupMembership> result = new CompletableFuture<>();
+        if (!accepting) {
+            result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
+        } else if (!changes.offer(new Change(action, target, result))) {
+            result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        return result;
+    }
+
+    boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler,
+                  Consumer<Change> changeHandler) {
+        Change change = changes.poll();
+        if (change != null) {
+            changeHandler.accept(change);
+            return true;
+        }
         if (preferAppend && drainAppend(appendHandler)) {
             return true;
         }
@@ -71,6 +131,12 @@ final class ReplicaInbox {
             return true;
         }
         return drainAppend(appendHandler);
+    }
+
+    boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler) {
+        return drain(peerHandler, appendHandler, change -> {
+            throw new IllegalStateException("membership handler is required");
+        });
     }
 
     private boolean drainAppend(Consumer<Append> handler) {
@@ -89,6 +155,10 @@ final class ReplicaInbox {
         Append append;
         while ((append = appends.poll()) != null) {
             append.result().completeExceptionally(cause);
+        }
+        Change change;
+        while ((change = changes.poll()) != null) {
+            change.result().completeExceptionally(cause);
         }
     }
 }

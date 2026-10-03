@@ -5,6 +5,7 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.identity.SnapshotId;
 import io.hyperraft.core.snapshot.Snapshot;
 import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.storage.file.AtomicStorageFile;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 import io.hyperraft.storage.snapshot.SnapshotFailure.Reason;
@@ -65,7 +66,8 @@ public final class FileSnapshotStorage implements SnapshotStorage {
     }
 
     @Override
-    public SnapshotDescriptor save(long index, long term, SnapshotImage image) {
+    public SnapshotDescriptor save(long index, long term, SnapshotImage image,
+                                   GroupMembership membership) {
         if (index < 1 || term < 0 || image == null) {
             throw new IllegalArgumentException("invalid Snapshot capture");
         }
@@ -82,7 +84,8 @@ public final class FileSnapshotStorage implements SnapshotStorage {
             }
             Snapshot snapshot = new Snapshot(new SnapshotId(HexFormat.of().formatHex(digest.digest())),
                     groupId, index, term);
-            SnapshotDescriptor descriptor = new SnapshotDescriptor(snapshot, Files.size(payload));
+            SnapshotDescriptor descriptor = new SnapshotDescriptor(
+                    snapshot, Files.size(payload), membership);
             finishGeneration(staging, descriptor);
             return publish(staging, descriptor);
         } catch (IOException failure) {

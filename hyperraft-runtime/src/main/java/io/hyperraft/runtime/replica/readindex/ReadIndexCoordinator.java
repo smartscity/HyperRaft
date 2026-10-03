@@ -2,6 +2,7 @@ package io.hyperraft.runtime.replica.readindex;
 
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Coordinates leader confirmation for ReadIndex requests on one replica.
@@ -32,11 +34,12 @@ public final class ReadIndexCoordinator {
     }
 
     private final NodeId localNode;
-    private final Membership membership;
+    private final Supplier<GroupMembership> membership;
     private final LongSupplier requestIds;
     private final PeerSender sender;
     private final ReadIndexBatches batches;
     private long term;
+    private GroupMembership pendingMembership;
 
     public ReadIndexCoordinator(
             NodeId localNode,
@@ -44,7 +47,20 @@ public final class ReadIndexCoordinator {
             ReadSettings settings,
             LongSupplier requestIds,
             PeerSender sender) {
-        this(localNode, membership, requestIds, sender, new ReadIndexBatches(membership, settings));
+        this(localNode, () -> membership.asGroupMembership(), settings, requestIds, sender);
+    }
+
+    /**
+     * Admits reads against the current log-backed voter configuration.
+     */
+    public ReadIndexCoordinator(
+            NodeId localNode,
+            Supplier<GroupMembership> membership,
+            ReadSettings settings,
+            LongSupplier requestIds,
+            PeerSender sender) {
+        this(localNode, membership, requestIds, sender,
+                new ReadIndexBatches(membership, settings));
     }
 
     /**
@@ -69,10 +85,13 @@ public final class ReadIndexCoordinator {
             result.completeExceptionally(new RuntimeFailure(Reason.TIMEOUT));
             return;
         }
-        if (!batches.empty() && term != currentTerm) {
+        GroupMembership current = membership.get();
+        if (!batches.empty() && (term != currentTerm
+                || !current.equals(pendingMembership))) {
             invalidate(Reason.LEADERSHIP_CHANGED);
         }
         term = currentTerm;
+        pendingMembership = current;
         batches.admit(deadlineNanos, result, now);
     }
 
@@ -94,7 +113,8 @@ public final class ReadIndexCoordinator {
         if (batches.empty()) {
             return false;
         }
-        if (!leader || term != currentTerm) {
+        if (!leader || term != currentTerm
+                || !membership.get().equals(pendingMembership)) {
             invalidate(leader ? Reason.LEADERSHIP_CHANGED : Reason.NOT_LEADER);
             return true;
         }
@@ -125,8 +145,9 @@ public final class ReadIndexCoordinator {
         ReadIndexBatch batch = batches.active();
         if (batch == null
                 || term != currentTerm
+                || !membership.get().equals(pendingMembership)
                 || result.term() != term
-                || !membership.isVoter(peer)) {
+                || !membership.get().isVoter(peer)) {
             return false;
         }
         if (!batch.acknowledge(peer, requestId, result.success())) {
@@ -152,8 +173,7 @@ public final class ReadIndexCoordinator {
             batches.complete(commitIndex);
             return;
         }
-        for (var member : membership.currentMembers()) {
-            NodeId peer = member.nodeId();
+        for (NodeId peer : membership.get().configuration().voters()) {
             if (peer.equals(localNode)) {
                 continue;
             }

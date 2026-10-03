@@ -120,4 +120,33 @@ final class ReplicaInboxBackpressureTest {
         inbox.stop(new IllegalStateException("test stopped"));
         assertEquals(PeerAdmission.STOPPED, inbox.receive(first));
     }
+
+    @Test
+    void laggingVoterAdmitsKnownNewLeaderReplicationButNotItsVote() {
+        ClusterId cluster = new ClusterId("cluster");
+        GroupId group = new GroupId("group");
+        NodeId local = new NodeId("local");
+        NodeId oldPeer = new NodeId("old-peer");
+        NodeId newLeader = new NodeId("new-leader");
+        Membership old = Membership.stable(0, Set.of(
+                new Member(local, MembershipRole.VOTER),
+                new Member(oldPeer, MembershipRole.VOTER)));
+        ReplicaTopology topology = new ReplicaTopology(cluster, group, local, old,
+                Map.of(local, new Endpoint("127.0.0.1", 20201),
+                        oldPeer, new Endpoint("127.0.0.1", 20202),
+                        newLeader, new Endpoint("127.0.0.1", 20203)));
+        ReplicaInbox inbox = new ReplicaInbox(topology, 2);
+        inbox.start();
+        try {
+            assertEquals(PeerAdmission.REJECTED, inbox.receive(new PeerMessage(
+                    MessageType.VOTE, 1, cluster, group, newLeader, new byte[0])));
+            assertEquals(PeerAdmission.ACCEPTED, inbox.receive(new PeerMessage(
+                    MessageType.REPLICATION, 2, cluster, group, newLeader, new byte[0])));
+            assertEquals(PeerAdmission.REJECTED, inbox.receive(new PeerMessage(
+                    MessageType.REPLICATION, 3, cluster, group,
+                    new NodeId("outside-cluster"), new byte[0])));
+        } finally {
+            inbox.stop(new IllegalStateException("test stopped"));
+        }
+    }
 }

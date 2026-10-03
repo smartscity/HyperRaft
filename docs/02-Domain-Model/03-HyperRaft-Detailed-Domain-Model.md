@@ -39,17 +39,27 @@ classDiagram
         LEARNER
     }
 
-    class Membership {
-        +state: MembershipState
+    class GroupMembership {
+        +configuration: MembershipConfiguration
         +configurationLogIndex: long
-        +currentMembers: Set~Member~
-        +nextMembers: Set~Member~
     }
 
-    class MembershipState {
-        <<enumeration>>
-        STABLE
-        JOINT
+    class MembershipConfiguration {
+        <<sealed interface>>
+    }
+
+    class StableMembership {
+        +members: GroupMembershipConfig
+    }
+
+    class JointMembership {
+        +previous: GroupMembershipConfig
+        +next: GroupMembershipConfig
+    }
+
+    class GroupMembershipConfig {
+        +voters: Set~NodeId~
+        +learners: Set~NodeId~
     }
 
     class Member {
@@ -77,11 +87,12 @@ classDiagram
     Node "1" o-- "0..*" Replica : hosts
     Replica --> ReplicaRole : runtime role
 
-    Group "1" *-- "1" Membership : membership
-
-    Membership "1" *-- "1..*" Member : currentMembers
-    Membership "1" *-- "0..*" Member : nextMembers
-    Membership --> MembershipState : state
+    Group "1" *-- "1" GroupMembership : membership
+    GroupMembership --> MembershipConfiguration : configuration
+    StableMembership ..|> MembershipConfiguration
+    JointMembership ..|> MembershipConfiguration
+    StableMembership --> GroupMembershipConfig : members
+    JointMembership --> GroupMembershipConfig : previous and next
 
     Member --> MembershipRole : role
     Member ..> Node : references by NodeId
@@ -149,43 +160,28 @@ It owns the local execution and recovery state required for that Group on that N
 
 ### 4.1 Membership
 
-`Membership` describes the effective Raft membership configuration of one Group. Its `Member` NodeIds determine actual Replica participation. Control Plane Placement computes desired Cluster and Replica Nodes outside Core; a difference becomes a `MembershipChange` request and takes effect only through the applicable consensus transition.
+`GroupMembership` describes the effective Raft membership configuration of one Group. Its voter and learner NodeIds determine actual Replica participation. Control Plane Placement computes desired Cluster and Replica Nodes outside Core; a difference becomes a membership change request and takes effect only through the applicable consensus transition.
 
 ```text
-Membership
-├── state
+GroupMembership
+├── configuration: StableMembership | JointMembership
 ├── configurationLogIndex
-├── currentMembers
-└── nextMembers
+└── GroupMembershipConfig(voters, learners)
 ```
 
-The model is intentionally direct and avoids unnecessary wrapper types.
+The configuration is effective on durable log append, even before commit. Snapshot metadata carries the configuration effective at its included index.
 
 ---
 
-### 4.2 MembershipState
+### 4.2 MembershipConfiguration
 
-`MembershipState` describes the configuration phase of the entire Group membership.
-
-```java
-public enum MembershipState {
-    STABLE,
-    JOINT
-}
-```
-
-Meaning:
-
-- `STABLE`: the Group has one effective membership configuration.
-- `JOINT`: the Group is transitioning between two configurations using Raft Joint Consensus.
-
-`MembershipState` belongs to `Membership`, not to `Member`.
+`MembershipConfiguration` is a sealed domain rule: `StableMembership` holds one configuration, and `JointMembership` holds `previous` and `next`. Each `GroupMembershipConfig` has disjoint immutable voter and learner sets with at least one voter. Stable quorum is a strict voter majority; Joint quorum requires both previous and next voter majorities.
 
 ---
 
 ### 4.3 Member
 
-`Member` represents one node entry inside a Group membership configuration.
+`Member` is retained for bootstrap configuration compatibility. The effective `GroupMembershipConfig` uses voter and learner `NodeId` sets directly.
 
 ```java
 public record Member(
@@ -219,7 +215,7 @@ Meaning:
 - `VOTER`: participates in quorum and elections.
 - `LEARNER`: receives replicated state but does not participate in voting quorum.
 
-`MembershipRole` is a Group Membership qualification. `ReplicaRole` is the current Group-local runtime role: VOTER maps to FOLLOWER or LEADER, while LEARNER maps to LEARNER. Formal candidacy is an election phase of a VOTER Replica, not another persistent runtime role.
+`MembershipRole` qualifies bootstrap members. A Learner remains a runtime Follower that never campaigns, votes, or leads; voter eligibility comes from the effective `GroupMembership` rule.
 
 The first version intentionally does not include generic fields such as:
 
@@ -324,53 +320,40 @@ A Cluster may contain many Groups, and each Group elects its own Leader independ
 
 ## 6. Stable Membership
 
-A stable configuration contains only `currentMembers`.
+A stable configuration contains one `GroupMembershipConfig`.
 
 Example:
 
 ```text
-state = STABLE
-
-currentMembers:
-    A VOTER
-    B VOTER
-    C VOTER
-
-nextMembers:
-    empty
+StableMembership(
+    voters = {A, B, C},
+    learners = {}
+)
 ```
 
-In this state, all quorum calculations use `currentMembers`.
+In this state, quorum calculations use a strict majority of `voters`.
 
 ---
 
 ## 7. Joint Membership
 
-During membership transition, the Group enters `JOINT`.
+During a voter transition, the Group enters `JointMembership`.
 
 Example: adding Node D as a Voter.
 
 ```text
-state = JOINT
-
-currentMembers:
-    A VOTER
-    B VOTER
-    C VOTER
-
-nextMembers:
-    A VOTER
-    B VOTER
-    C VOTER
-    D VOTER
+JointMembership(
+    previous = (voters = {A, B, C}, learners = {D}),
+    next = (voters = {A, B, C, D}, learners = {})
+)
 ```
 
 During Joint Consensus:
 
 ```text
-quorum(currentMembers)
+quorum(previous.voters)
 AND
-quorum(nextMembers)
+quorum(next.voters)
 ```
 
 must both be satisfied.
@@ -378,36 +361,27 @@ must both be satisfied.
 After the transition completes:
 
 ```text
-state = STABLE
-
-currentMembers = previous nextMembers
-nextMembers = empty
+StableMembership(next)
 ```
 
 ---
 
 ## 8. Role Transition
 
-The model also supports role changes without introducing additional membership wrapper types.
+Role changes use the same `GroupMembershipConfig` values.
 
 Example: promoting Node D from Learner to Voter.
 
 ```text
-currentMembers:
-    D LEARNER
-
-nextMembers:
-    D VOTER
+previous.learners contains D
+next.voters contains D
 ```
 
 Example: removing Node C.
 
 ```text
-currentMembers:
-    C VOTER
-
-nextMembers:
-    C absent
+previous.voters contains C
+next.voters excludes C
 ```
 
 This avoids fields such as:
@@ -418,32 +392,26 @@ nextRole
 membershipState on Member
 ```
 
-The old and new configurations are represented directly by the two member sets.
+The old and new configurations are represented by `JointMembership.previous` and `.next`.
 
 ---
 
 ## 9. Membership Structure
 
-Recommended structure:
+Effective structure:
 
 ```java
-public record Membership(
-        MembershipState state,
-        long configurationLogIndex,
-        Set<Member> currentMembers,
-        Set<Member> nextMembers
+public record GroupMembership(
+        MembershipConfiguration configuration,
+        long configurationLogIndex
 ) {
 }
 ```
 
 Recommended invariants:
 
-- `currentMembers` must not be empty for an active Group.
-- `nodeId` must be unique within `currentMembers`.
-- `nodeId` must be unique within `nextMembers`.
-- `nextMembers` must be empty when `state == STABLE`.
-- `nextMembers` must be non-empty when `state == JOINT`.
-- `MembershipRole` must be explicit for every Member.
+- Every configuration has at least one voter and disjoint voter and learner sets.
+- Joint `previous` and `next` are valid and have different voter sets.
 - `configurationLogIndex` identifies the Raft log position associated with the effective membership state.
 
 The exact Java validation strategy is left to the code-level design layer.

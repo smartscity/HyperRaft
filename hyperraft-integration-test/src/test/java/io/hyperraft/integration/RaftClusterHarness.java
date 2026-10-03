@@ -4,6 +4,7 @@ import io.hyperraft.client.HyperRaftClient;
 import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.core.state.StateMachine;
@@ -42,11 +43,11 @@ final class RaftClusterHarness implements AutoCloseable {
         this(temporary, voters, 0);
     }
 
-    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes) {
-        this(temporary, voters, snapshotPaddingBytes, null);
+    RaftClusterHarness(Path temporary, int nodes, int voters, int snapshotPaddingBytes) {
+        this(temporary, nodes, voters, snapshotPaddingBytes, null);
     }
 
-    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes,
+    RaftClusterHarness(Path temporary, int nodes, int voters, int snapshotPaddingBytes,
                        FaultNetwork faults) {
         BiFunction<NodeId, GroupId, StateMachine> factory = (node, group) -> {
             CounterStateMachine counter = new CounterStateMachine(snapshotPaddingBytes);
@@ -54,20 +55,30 @@ final class RaftClusterHarness implements AutoCloseable {
             return counter;
         };
         if (faults == null) {
-            cluster = ClusterHarness.typedWithReads(temporary, voters, ELECTION,
+            cluster = ClusterHarness.typedWithLearnersAndReads(temporary, nodes, voters, ELECTION,
                     List.of(GROUP), factory, new DefaultCommandCodec(),
                     new DefaultQueryCodec(), TypedWriteSettings.defaults(),
                     ReadSettings.defaults());
         } else {
-            cluster = ClusterHarness.typedWithReadsAndTransport(temporary, voters, ELECTION,
+            cluster = ClusterHarness.typedWithLearnersAndReadsAndTransport(
+                    temporary, nodes, voters, ELECTION,
                     List.of(GROUP), factory, new DefaultCommandCodec(),
                     new DefaultQueryCodec(), TypedWriteSettings.defaults(),
                     ReadSettings.defaults(),
                     (node, aeron) -> new FaultTransportConfig(node, aeron, faults));
-            for (int index = 0; index < voters; index++) {
+            for (int index = 0; index < nodes; index++) {
                 faults.register(cluster.id(index), cluster.endpoint(index));
             }
         }
+    }
+
+    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes) {
+        this(temporary, voters, snapshotPaddingBytes, null);
+    }
+
+    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes,
+                       FaultNetwork faults) {
+        this(temporary, voters, voters, snapshotPaddingBytes, faults);
     }
 
     void startCluster() {
@@ -126,6 +137,14 @@ final class RaftClusterHarness implements AutoCloseable {
 
     ReplicaView nodeView(int node) {
         return cluster.server(node).view(GROUP);
+    }
+
+    HyperRaftServer server(int node) {
+        return cluster.server(node);
+    }
+
+    NodeId nodeId(int node) {
+        return cluster.id(node);
     }
 
     ApplyView applyView(int node) {

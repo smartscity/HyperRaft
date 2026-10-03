@@ -8,6 +8,8 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -116,6 +118,86 @@ public final class ReplicaRuntime implements AutoCloseable {
      */
     public CompletableFuture<LogEntry> append(byte[] payload) {
         return agent.append(payload);
+    }
+
+    /**
+     * Returns the effective durable membership for reconciliation.
+     *
+     * <p>An appended configuration may be effective before commitment. The
+     * returned immutable value is safe to read outside the Replica dispatcher.
+     */
+    public GroupMembership queryMembership() {
+        return agent.membership();
+    }
+
+    /**
+     * Returns the effective membership and local Leader operation progress.
+     *
+     * <p>Operation progress is a read-only observation and is not a second
+     * source of membership truth. It may change immediately after this call.
+     */
+    public MembershipView membershipView() {
+        return agent.membershipView();
+    }
+
+    /**
+     * Advances the effective membership owner's baseline before Snapshot compaction.
+     *
+     * <p>Only the Server's Snapshot composition path calls this after a durable
+     * Snapshot publication and before removing its covered log prefix.
+     */
+    public void snapshotBaseline(GroupMembership membership, long index) {
+        agent.snapshotBaseline(membership, index);
+    }
+
+    /**
+     * Adds a nonvoting replication participant through one committed config entry.
+     *
+     * <p>The bounded request is executed by the Replica owner. Completion means
+     * the configuration committed; leadership loss completes exceptionally and
+     * the caller can reconcile an ambiguous result with {@link #queryMembership()}.
+     */
+    public CompletableFuture<GroupMembership> addLearner(NodeId target) {
+        return agent.change(ReplicaInbox.MembershipAction.ADD_LEARNER, target);
+    }
+
+    /**
+     * Removes a Learner after its Stable configuration entry commits.
+     *
+     * <p>Execution and failure semantics match {@link #addLearner(NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> removeLearner(NodeId target) {
+        return agent.change(ReplicaInbox.MembershipAction.REMOVE_LEARNER, target);
+    }
+
+    /**
+     * Promotes a caught-up Learner through Joint then Stable configurations.
+     *
+     * <p>The fixed catch-up barrier precedes Joint append. Completion and
+     * failure semantics match {@link #addLearner(NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> promoteLearner(NodeId target) {
+        return agent.change(ReplicaInbox.MembershipAction.PROMOTE_LEARNER, target);
+    }
+
+    /**
+     * Adds a Voter, first staging an absent target as a Learner.
+     *
+     * <p>Catch-up and Joint quorum precede the final Stable commit. Failure
+     * semantics match {@link #addLearner(NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> addVoter(NodeId target) {
+        return agent.change(ReplicaInbox.MembershipAction.ADD_VOTER, target);
+    }
+
+    /**
+     * Removes a Voter through Joint then Stable configurations.
+     *
+     * <p>A removed local Leader steps down after the final entry commits.
+     * Failure semantics match {@link #addLearner(NodeId)}.
+     */
+    public CompletableFuture<GroupMembership> removeVoter(NodeId target) {
+        return agent.change(ReplicaInbox.MembershipAction.REMOVE_VOTER, target);
     }
 
     /**

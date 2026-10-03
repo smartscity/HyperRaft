@@ -22,11 +22,6 @@ io.hyperraft.consensus
 │   ├── CommitDecision
 │   └── Quorum
 │
-├── membership
-│   ├── MembershipTransition
-│   ├── MembershipTransitionValidator
-│   └── JointQuorum
-│
 └── read
     ├── ReadIndexPolicy
     └── ReadDecision
@@ -67,13 +62,17 @@ Response<VoteResult>
 
 The wire-facing `VoteResult` contains only the responder's current term and a granted flag. Rejection details remain internal to `ElectionPolicy` and are not a protocol type.
 
-Membership protocol rules consume current state from `io.hyperraft.core.membership.model` and change requests from `io.hyperraft.core.membership.command`; Consensus does not redefine either.
+Election and commit consume the effective `GroupMembership` from Core. The
+Stable and Joint majority rules belong to its `MembershipConfiguration` domain
+objects; Consensus delegates quorum evaluation and never keeps a parallel
+membership state. Runtime owns the log-backed effective configuration and the
+transient Leader membership-change operation. This phase does not add a
+Consensus membership-transition package.
 
 ## Dependencies
 
 ```text
 hyperraft-consensus
 ├── hyperraft-core
-├── hyperraft-tools
-└── hyperraft-observability
+└── hyperraft-tools
 ```

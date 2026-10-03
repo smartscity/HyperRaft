@@ -2,6 +2,7 @@ package io.hyperraft.core.protocol;
 
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.snapshot.Snapshot;
+import io.hyperraft.core.membership.model.GroupMembership;
 import java.util.Objects;
 
 /**
@@ -9,7 +10,7 @@ import java.util.Objects;
  */
 public record InstallSnapshotChunk(long term, NodeId leaderId, Snapshot snapshot,
                                    long payloadLength, long offset,
-                                   byte[] data, boolean done) {
+                                   byte[] data, boolean done, GroupMembership membership) {
     public static final int MAX_DATA_BYTES = 32 * 1024;
 
     public InstallSnapshotChunk {
@@ -23,7 +24,20 @@ public record InstallSnapshotChunk(long term, NodeId leaderId, Snapshot snapshot
                 || done != (offset + data.length == payloadLength)) {
             throw new IllegalArgumentException("invalid InstallSnapshot chunk");
         }
+        if (membership != null
+                && membership.configurationLogIndex() > snapshot.lastIncludedIndex()) {
+            throw new IllegalArgumentException("Snapshot membership exceeds boundary");
+        }
         data = data.clone();
+    }
+
+    /**
+     * Reads a legacy transfer whose Snapshot predates membership metadata.
+     */
+    public InstallSnapshotChunk(long term, NodeId leaderId, Snapshot snapshot,
+                                long payloadLength, long offset,
+                                byte[] data, boolean done) {
+        this(term, leaderId, snapshot, payloadLength, offset, data, done, null);
     }
 
     @Override

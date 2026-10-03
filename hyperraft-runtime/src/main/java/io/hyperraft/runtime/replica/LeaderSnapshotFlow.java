@@ -117,7 +117,8 @@ final class LeaderSnapshotFlow {
                         boolean done = session.offset() + bytes.length == selected.payloadLength();
                         var chunk = new InstallSnapshotChunk(
                                 session.term(), peers.localNode(), selected.snapshot(),
-                                selected.payloadLength(), session.offset(), bytes, done);
+                                selected.payloadLength(), session.offset(), bytes, done,
+                                selected.membership());
                         transmit(session, chunk, System.nanoTime());
                     }
                 },

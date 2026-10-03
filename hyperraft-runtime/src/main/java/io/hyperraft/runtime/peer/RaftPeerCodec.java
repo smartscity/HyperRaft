@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class RaftPeerCodec {
-    private static final byte REPLICATION_VERSION = 2;
+    private static final byte REPLICATION_VERSION = 3;
     private static final int MAX_ENTRY_BYTES = 32 * 1024;
 
     private RaftPeerCodec() {}
@@ -97,7 +97,11 @@ public final class RaftPeerCodec {
             byte[] payload = entry.payload();
             bytes.putLong(entry.index())
                     .putLong(entry.term())
-                    .put((byte) (entry.kind() == LogEntryKind.DATA ? 1 : 2));
+                    .put((byte) switch (entry.kind()) {
+                        case DATA -> 1;
+                        case NO_OP -> 2;
+                        case CONFIGURATION -> 3;
+                    });
             bytes.putInt(payload.length).put(payload);
         }
         return bytes.array();
@@ -106,7 +110,8 @@ public final class RaftPeerCodec {
     public static Replication replication(byte[] payload) {
         ByteBuffer bytes = read(payload);
         try {
-            if (bytes.get() != REPLICATION_VERSION) {
+            byte version = bytes.get();
+            if (version != 2 && version != REPLICATION_VERSION) {
                 throw new IllegalArgumentException("Replication version");
             }
             long term = bytes.getLong();
@@ -126,6 +131,12 @@ public final class RaftPeerCodec {
                         switch (bytes.get()) {
                             case 1 -> LogEntryKind.DATA;
                             case 2 -> LogEntryKind.NO_OP;
+                            case 3 -> {
+                                if (version < 3) {
+                                    throw new IllegalArgumentException("configuration requires v3");
+                                }
+                                yield LogEntryKind.CONFIGURATION;
+                            }
                             default -> throw new IllegalArgumentException("LogEntry kind");
                         };
                 byte[] entryPayload = BinaryReader.readBytes(bytes, MAX_ENTRY_BYTES);

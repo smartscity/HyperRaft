@@ -1,10 +1,12 @@
 package io.hyperraft.runtime.snapshot;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.SnapshotCapture;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
@@ -12,6 +14,7 @@ import io.hyperraft.storage.snapshot.SnapshotStorage;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.function.BiConsumer;
 
 /**
  * One Group's at-most-one local capture, durable save, and subsequent compaction.
@@ -21,14 +24,20 @@ final class SnapshotGroup {
     private final SnapshotStateMachine machine;
     private final SnapshotStorage store;
     private final LogStorage log;
+    private final GroupMembership bootstrapMembership;
+    private final BiConsumer<GroupMembership, Long> baseline;
     private CompletableFuture<SnapshotDescriptor> pending;
 
     SnapshotGroup(GroupId groupId, SnapshotStateMachine machine,
-                  SnapshotStorage store, LogStorage log) {
+                  SnapshotStorage store, LogStorage log,
+                  GroupMembership bootstrapMembership,
+                  BiConsumer<GroupMembership, Long> baseline) {
         this.groupId = groupId;
         this.machine = machine;
         this.store = store;
         this.log = log;
+        this.bootstrapMembership = bootstrapMembership;
+        this.baseline = baseline;
     }
 
     synchronized CompletableFuture<SnapshotDescriptor> capture(
@@ -57,7 +66,12 @@ final class SnapshotGroup {
         Throwable failure = null;
         SnapshotDescriptor descriptor = null;
         try {
-            descriptor = store.save(captured.lastIncludedIndex(), captured.lastIncludedTerm(), image);
+            GroupMembership membership = snapshotMembership(captured.lastIncludedIndex());
+            descriptor = store.save(captured.lastIncludedIndex(), captured.lastIncludedTerm(),
+                    image, membership);
+            if (baseline != null && membership != null) {
+                baseline.accept(membership, captured.lastIncludedIndex());
+            }
             log.compactPrefix(captured.lastIncludedIndex(), captured.lastIncludedTerm());
         } catch (Throwable cause) {
             failure = cause;
@@ -67,6 +81,18 @@ final class SnapshotGroup {
         } else {
             finish(result, image, failure);
         }
+    }
+
+    private GroupMembership snapshotMembership(long snapshotIndex) {
+        if (bootstrapMembership == null) {
+            return null;
+        }
+        SnapshotDescriptor prior = store.latest().orElse(null);
+        GroupMembership baseline = prior != null && prior.membership() != null
+                ? prior.membership() : bootstrapMembership;
+        long baselineIndex = prior == null ? log.boundaryIndex()
+                : prior.snapshot().lastIncludedIndex();
+        return new MembershipLog(log, baseline, baselineIndex).at(snapshotIndex);
     }
 
     private void finish(CompletableFuture<SnapshotDescriptor> result,
