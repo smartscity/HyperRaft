@@ -3,6 +3,7 @@ package io.hyperraft.client;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.discovery.Registry;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,17 @@ final class ClientRouter {
         if (leader != null && !attempted.contains(leader)) {
             return new Selection(leader, registry.nodes().get(leader).endpoint());
         }
+        for (NodeId nodeId : bootstrap) {
+            if (!attempted.contains(nodeId)) {
+                return new Selection(nodeId, registry.nodes().get(nodeId).endpoint());
+            }
+        }
+        return null;
+    }
+
+    Selection selectRead(GroupId groupId, ReadConsistency consistency,
+                         Set<NodeId> attempted) {
+        if (consistency == ReadConsistency.LINEARIZABLE) return next(groupId, attempted);
         for (NodeId nodeId : bootstrap) {
             if (!attempted.contains(nodeId)) {
                 return new Selection(nodeId, registry.nodes().get(nodeId).endpoint());

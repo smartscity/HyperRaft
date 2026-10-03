@@ -12,6 +12,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.time.Duration;
@@ -19,7 +23,8 @@ import java.time.Duration;
 /** Coalesces commit notifications into at most one queued or active item per Group. */
 public final class ApplyCoordinator implements AutoCloseable {
     private final Map<GroupId, ApplyGroup> groups;
-    private final List<ArrayBlockingQueue<ApplyGroup>> queues;
+    private final List<ArrayBlockingQueue<Object>> queues;
+    private final List<Semaphore> queryCredits;
     private final StateExecutor stateExecutor = new StateExecutor();
     private final int maxEntriesPerDrain;
     private final long slowApplyThresholdNanos;
@@ -40,10 +45,18 @@ public final class ApplyCoordinator implements AutoCloseable {
                             Map<GroupId, CommittedEntryApplier> appliers,
                             int stripeCount, int maxEntriesPerDrain,
                             Duration slowApplyThreshold) {
+        this(logs, appliers, stripeCount, maxEntriesPerDrain, slowApplyThreshold, 256);
+    }
+
+    public ApplyCoordinator(Map<GroupId, LogStorage> logs,
+                            Map<GroupId, CommittedEntryApplier> appliers,
+                            int stripeCount, int maxEntriesPerDrain,
+                            Duration slowApplyThreshold, int maxQueuedQueriesPerGroup) {
         Objects.requireNonNull(logs, "logs");
         Objects.requireNonNull(appliers, "appliers");
         Objects.requireNonNull(slowApplyThreshold, "slowApplyThreshold");
         if (logs.isEmpty() || stripeCount < 1 || maxEntriesPerDrain < 1
+                || maxQueuedQueriesPerGroup < 1
                 || slowApplyThreshold.isZero() || slowApplyThreshold.isNegative()
                 || !logs.keySet().equals(appliers.keySet())) {
             throw new IllegalArgumentException("Group logs/appliers or stripe count invalid");
@@ -59,11 +72,16 @@ public final class ApplyCoordinator implements AutoCloseable {
             counts[stripe]++;
         }
         groups = Map.copyOf(assembled);
-        List<ArrayBlockingQueue<ApplyGroup>> bounded = new ArrayList<>(stripeCount);
+        List<ArrayBlockingQueue<Object>> bounded = new ArrayList<>(stripeCount);
+        List<Semaphore> credits = new ArrayList<>(stripeCount);
         for (int stripe = 0; stripe < stripeCount; stripe++) {
-            bounded.add(new ArrayBlockingQueue<>(Math.max(1, counts[stripe])));
+            bounded.add(new ArrayBlockingQueue<>(Math.max(1,
+                    Math.multiplyExact(counts[stripe], maxQueuedQueriesPerGroup + 1))));
+            credits.add(new Semaphore(Math.multiplyExact(counts[stripe],
+                    maxQueuedQueriesPerGroup)));
         }
         queues = List.copyOf(bounded);
+        queryCredits = List.copyOf(credits);
     }
 
     public synchronized void start(ExecutorService executionPool) {
@@ -104,14 +122,47 @@ public final class ApplyCoordinator implements AutoCloseable {
         enqueuedGroups.incrementAndGet();
     }
 
+    /** Enqueues a business read on the same Group stripe as committed apply. */
+    public <R> CompletableFuture<R> query(GroupId groupId, Callable<R> callback,
+                                           long deadlineNanos) {
+        ApplyGroup group = groups.get(groupId);
+        if (group == null) {
+            return CompletableFuture.failedFuture(new IllegalArgumentException("UNKNOWN_GROUP"));
+        }
+        if (!accepting || group.status == ApplyStatus.STOPPED) {
+            return CompletableFuture.failedFuture(new IllegalStateException("SERVER_STOPPED"));
+        }
+        if (group.status == ApplyStatus.APPLY_FAILED) {
+            return CompletableFuture.failedFuture(new IllegalStateException("APPLY_FAILED"));
+        }
+        QueryWork<R> work = new QueryWork<>(group, callback, deadlineNanos,
+                new CompletableFuture<>());
+        ArrayBlockingQueue<Object> queue = queues.get(group.stripe);
+        Semaphore credits = queryCredits.get(group.stripe);
+        if (!credits.tryAcquire()) {
+            return CompletableFuture.failedFuture(new RejectedExecutionException("BACKPRESSURE"));
+        }
+        if (!queue.offer(work)) {
+            credits.release();
+            return CompletableFuture.failedFuture(new RejectedExecutionException("BACKPRESSURE"));
+        }
+        return work.result;
+    }
+
     private void executeStripe(int stripe) {
-        ArrayBlockingQueue<ApplyGroup> queue = queues.get(stripe);
+        ArrayBlockingQueue<Object> queue = queues.get(stripe);
         try {
             while (accepting) {
-                ApplyGroup group = queue.poll(10, TimeUnit.MILLISECONDS);
-                if (group == null) {
+                Object work = queue.poll(10, TimeUnit.MILLISECONDS);
+                if (work == null) {
                     continue;
                 }
+                if (work instanceof QueryWork<?> query) {
+                    queryCredits.get(query.group.stripe).release();
+                    executeQuery(query);
+                    continue;
+                }
+                ApplyGroup group = (ApplyGroup) work;
                 stateExecutor.applyCommitted(group, () -> accepting,
                         maxEntriesPerDrain, slowApplyThresholdNanos);
                 group.pending.set(false);
@@ -128,6 +179,43 @@ public final class ApplyCoordinator implements AutoCloseable {
             }
         } catch (Throwable exception) {
             failStripe(stripe, exception);
+        } finally {
+            Object work;
+            while ((work = queue.poll()) != null) {
+                if (work instanceof QueryWork<?> query) {
+                    queryCredits.get(query.group.stripe).release();
+                    query.result.completeExceptionally(
+                            new IllegalStateException("SERVER_STOPPED"));
+                } else {
+                    ((ApplyGroup) work).pending.set(false);
+                    pendingGroups.decrementAndGet();
+                }
+            }
+        }
+    }
+
+    private <R> void executeQuery(QueryWork<R> work) {
+        if (work.result.isDone()) return;
+        if (!accepting || work.group.status == ApplyStatus.STOPPED) {
+            work.result.completeExceptionally(new IllegalStateException("SERVER_STOPPED"));
+        } else if (work.group.status == ApplyStatus.APPLY_FAILED) {
+            work.result.completeExceptionally(new IllegalStateException("APPLY_FAILED"));
+        } else if (System.nanoTime() >= work.deadlineNanos) {
+            work.result.completeExceptionally(new IllegalStateException("TIMEOUT"));
+        } else {
+            try {
+                R value = stateExecutor.query(work.callback);
+                if (System.nanoTime() >= work.deadlineNanos) {
+                    work.result.completeExceptionally(new IllegalStateException("TIMEOUT"));
+                } else {
+                    work.result.complete(value);
+                }
+            } catch (Exception failure) {
+                work.result.completeExceptionally(failure);
+            } catch (Error failure) {
+                work.result.completeExceptionally(failure);
+                throw failure;
+            }
         }
     }
 
@@ -187,4 +275,7 @@ public final class ApplyCoordinator implements AutoCloseable {
             Thread.currentThread().interrupt();
         }
     }
+
+    private record QueryWork<R>(ApplyGroup group, Callable<R> callback,
+                                long deadlineNanos, CompletableFuture<R> result) { }
 }

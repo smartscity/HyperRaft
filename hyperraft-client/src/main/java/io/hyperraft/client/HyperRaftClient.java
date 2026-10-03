@@ -6,12 +6,20 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.query.Query;
+import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.aeron.rpc.AeronWriteClient;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.DefaultQueryCodec;
+import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.QueryResponse;
+import io.hyperraft.transport.rpc.QueryRpcCodec;
+import io.hyperraft.transport.rpc.QueryStatus;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteRpcCodec;
@@ -37,22 +45,27 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class HyperRaftClient implements AutoCloseable {
     private final ClusterId clusterId;
     private final CommandCodec codec;
+    private final QueryCodec queryCodec;
     private final Duration defaultTimeout;
     private final ClientRouter router;
     private final AeronWriteClient transport;
     private final ClientResources resources;
     private final Semaphore inflight;
+    private final Semaphore readInflight;
     private final Map<Long, Pending> pending = new ConcurrentHashMap<>();
+    private final Map<Long, PendingQuery<?>> pendingQueries = new ConcurrentHashMap<>();
     private final AtomicLong requestIds = new AtomicLong();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean dropNextResponseForTesting = new AtomicBoolean();
+    private final AtomicBoolean dropNextQueryResponseForTesting = new AtomicBoolean();
 
     private HyperRaftClient(Builder builder) {
         clusterId = Objects.requireNonNull(builder.clusterId, "clusterId");
         codec = Objects.requireNonNull(builder.codec, "commandCodec");
+        queryCodec = Objects.requireNonNull(builder.queryCodec, "queryCodec");
         defaultTimeout = Objects.requireNonNull(builder.timeout, "timeout");
         if (defaultTimeout.isZero() || defaultTimeout.isNegative()
-                || builder.maxInflightRequests < 1) {
+                || builder.maxInflightRequests < 1 || builder.maxPendingReadsPerClient < 1) {
             throw new IllegalArgumentException("invalid Client limits");
         }
         AeronTransportConfig config = Objects.requireNonNull(builder.transport, "transport");
@@ -75,12 +88,14 @@ public final class HyperRaftClient implements AutoCloseable {
         router = new ClientRouter(registry, bootstrap, members,
                 Math.max(16, builder.maxInflightRequests));
         inflight = new Semaphore(builder.maxInflightRequests);
+        readInflight = new Semaphore(builder.maxPendingReadsPerClient);
         Endpoint reply = builder.replyEndpoint == null
                 ? new Endpoint("127.0.0.1", freeUdpPort()) : builder.replyEndpoint;
         transport = new AeronWriteClient(reply, config);
         resources = new ClientResources();
         try {
-            transport.start(this::onResponse, this::expireRequests,
+            transport.start(this::onResponse, this::onQueryResponse,
+                    this::expireRequests,
                     this::transportFailed, resources.executor());
         } catch (RuntimeException exception) {
             transport.close();
@@ -139,6 +154,96 @@ public final class HyperRaftClient implements AutoCloseable {
         return write.result;
     }
 
+    public <R> CompletionStage<R> query(GroupId groupId, Query<R> query) {
+        return query(groupId, query, ReadConsistency.LINEARIZABLE, defaultTimeout);
+    }
+
+    public <R> CompletionStage<R> query(GroupId groupId, Query<R> query,
+                                        ReadConsistency consistency) {
+        return query(groupId, query, consistency, defaultTimeout);
+    }
+
+    public <R> CompletionStage<R> query(GroupId groupId, Query<R> query,
+                                        ReadConsistency consistency, Duration timeout) {
+        Objects.requireNonNull(groupId, "groupId");
+        Objects.requireNonNull(query, "query");
+        Objects.requireNonNull(consistency, "consistency");
+        Objects.requireNonNull(timeout, "timeout");
+        if (timeout.isZero() || timeout.isNegative()) {
+            return CompletableFuture.failedFuture(new IllegalArgumentException("timeout"));
+        }
+        long deadlineNanos;
+        try {
+            deadlineNanos = Math.addExact(System.nanoTime(), timeout.toNanos());
+        } catch (ArithmeticException failure) {
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("timeout is too large", failure));
+        }
+        if (closed.get()) {
+            return CompletableFuture.failedFuture(new QueryFailure(QueryStatus.SERVER_STOPPED));
+        }
+        if (!readInflight.tryAcquire()) {
+            return CompletableFuture.failedFuture(new QueryFailure(QueryStatus.BACKPRESSURE));
+        }
+        byte[] payload;
+        try {
+            payload = queryCodec.encodeQuery(query);
+            if (payload == null || payload.length > QueryRpcCodec.MAX_PAYLOAD_BYTES) {
+                throw new IllegalArgumentException("Query payload exceeds 32 KiB");
+            }
+        } catch (Throwable failure) {
+            readInflight.release();
+            return CompletableFuture.failedFuture(failure);
+        }
+        if (closed.get()) {
+            readInflight.release();
+            return CompletableFuture.failedFuture(new QueryFailure(QueryStatus.SERVER_STOPPED));
+        }
+        PendingQuery<R> read = new PendingQuery<>(requestIds.incrementAndGet(), groupId,
+                query, consistency, payload, deadlineNanos);
+        pendingQueries.put(read.requestId, read);
+        read.result.whenComplete((ignored, failure) -> {
+            if (read.result.isCancelled() && read.done.compareAndSet(false, true)) {
+                pendingQueries.remove(read.requestId);
+                readInflight.release();
+            }
+        });
+        attemptQuery(read);
+        return read.result;
+    }
+
+    private void attemptQuery(PendingQuery<?> read) {
+        if (read.done.get()) return;
+        long now = System.nanoTime();
+        if (now >= read.deadlineNanos) {
+            finishQueryFailure(read, QueryStatus.TIMEOUT);
+            return;
+        }
+        ClientRouter.Selection selection;
+        synchronized (read) {
+            selection = router.selectRead(read.groupId, read.consistency, read.attempted);
+            if (selection != null) {
+                read.attempted.add(selection.nodeId());
+                read.lastTarget = selection.nodeId();
+            }
+        }
+        if (selection == null) {
+            finishQueryFailure(read, read.lastFailure);
+            return;
+        }
+        QueryRequest request = new QueryRequest(read.requestId, clusterId,
+                read.groupId, transport.replyEndpoint(), read.consistency,
+                Math.max(1, read.deadlineNanos - now), read.payload);
+        try {
+            transport.send(selection.endpoint(), request, read.deadlineNanos)
+                    .whenComplete((ignored, failure) -> {
+                        if (failure != null && !read.done.get()) attemptQuery(read);
+                    });
+        } catch (RuntimeException failure) {
+            attemptQuery(read);
+        }
+    }
+
     private void attempt(Pending write) {
         if (write.done.get()) return;
         ClientRouter.Selection selection;
@@ -190,6 +295,59 @@ public final class HyperRaftClient implements AutoCloseable {
         }
     }
 
+    private void onQueryResponse(QueryResponse response) {
+        if (dropNextQueryResponseForTesting.compareAndSet(true, false)) return;
+        PendingQuery<?> read = pendingQueries.get(response.requestId());
+        if (read == null || read.done.get()) return;
+        switch (response.status()) {
+            case SUCCESS -> {
+                if (response.leaderHint() != null) {
+                    router.hint(read.groupId, response.leaderHint());
+                } else if (read.consistency == ReadConsistency.LINEARIZABLE) {
+                    router.hint(read.groupId, read.lastTarget);
+                }
+                finishQuerySuccess(read, response.resultPayload());
+            }
+            case NOT_LEADER, LEADERSHIP_CHANGED -> {
+                read.lastFailure = response.status();
+                router.hint(read.groupId, response.leaderHint());
+                attemptQuery(read);
+            }
+            case UNKNOWN_GROUP -> {
+                read.lastFailure = QueryStatus.UNKNOWN_GROUP;
+                attemptQuery(read);
+            }
+            default -> finishQueryFailure(read, response.status());
+        }
+    }
+
+    private <R> void finishQuerySuccess(PendingQuery<R> read, byte[] payload) {
+        R decoded;
+        try {
+            decoded = queryCodec.decodeResult(read.query, payload);
+        } catch (RuntimeException failure) {
+            finishQueryFailure(read, QueryStatus.RESULT_DECODE_FAILED, failure);
+            return;
+        }
+        if (read.done.compareAndSet(false, true)) {
+            pendingQueries.remove(read.requestId);
+            readInflight.release();
+            read.result.complete(decoded);
+        }
+    }
+
+    private void finishQueryFailure(PendingQuery<?> read, QueryStatus status) {
+        finishQueryFailure(read, status, null);
+    }
+
+    private void finishQueryFailure(PendingQuery<?> read, QueryStatus status, Throwable cause) {
+        if (read.done.compareAndSet(false, true)) {
+            pendingQueries.remove(read.requestId);
+            readInflight.release();
+            read.result.completeExceptionally(new QueryFailure(status, cause));
+        }
+    }
+
     private void expireRequests() {
         long now = System.nanoTime();
         for (Pending write : pending.values()) {
@@ -198,12 +356,18 @@ public final class HyperRaftClient implements AutoCloseable {
                         ? WriteStatus.UNKNOWN_OUTCOME : WriteStatus.NOT_LEADER);
             }
         }
+        for (PendingQuery<?> read : pendingQueries.values()) {
+            if (now >= read.deadlineNanos) finishQueryFailure(read, QueryStatus.TIMEOUT);
+        }
     }
 
     private void transportFailed() {
         for (Pending write : pending.values()) {
             finishFailure(write, write.sentUnresolved
                     ? WriteStatus.UNKNOWN_OUTCOME : WriteStatus.SERVER_STOPPED);
+        }
+        for (PendingQuery<?> read : pendingQueries.values()) {
+            finishQueryFailure(read, QueryStatus.SERVER_STOPPED);
         }
     }
 
@@ -228,7 +392,7 @@ public final class HyperRaftClient implements AutoCloseable {
     }
 
     public int inflightCount() {
-        return pending.size();
+        return pending.size() + pendingQueries.size();
     }
 
     public Endpoint replyEndpoint() {
@@ -240,6 +404,11 @@ public final class HyperRaftClient implements AutoCloseable {
         dropNextResponseForTesting.set(true);
     }
 
+    /** Fault injection for a lost Query response. */
+    public void dropNextQueryResponseForTesting() {
+        dropNextQueryResponseForTesting.set(true);
+    }
+
     @Override
     public void close() {
         if (!closed.compareAndSet(false, true)) return;
@@ -247,6 +416,9 @@ public final class HyperRaftClient implements AutoCloseable {
         for (Pending write : pending.values()) {
             finishFailure(write, write.sentUnresolved
                     ? WriteStatus.UNKNOWN_OUTCOME : WriteStatus.SERVER_STOPPED);
+        }
+        for (PendingQuery<?> read : pendingQueries.values()) {
+            finishQueryFailure(read, QueryStatus.SERVER_STOPPED);
         }
         resources.close();
     }
@@ -279,13 +451,40 @@ public final class HyperRaftClient implements AutoCloseable {
         }
     }
 
+    private static final class PendingQuery<R> {
+        private final long requestId;
+        private final GroupId groupId;
+        private final Query<R> query;
+        private final ReadConsistency consistency;
+        private final byte[] payload;
+        private final long deadlineNanos;
+        private final Set<NodeId> attempted = new HashSet<>();
+        private final CompletableFuture<R> result = new CompletableFuture<>();
+        private final AtomicBoolean done = new AtomicBoolean();
+        private volatile NodeId lastTarget;
+        private volatile QueryStatus lastFailure = QueryStatus.NOT_LEADER;
+
+        private PendingQuery(long requestId, GroupId groupId, Query<R> query,
+                             ReadConsistency consistency, byte[] payload,
+                             long deadlineNanos) {
+            this.requestId = requestId;
+            this.groupId = groupId;
+            this.query = query;
+            this.consistency = consistency;
+            this.payload = payload;
+            this.deadlineNanos = deadlineNanos;
+        }
+    }
+
     public static final class Builder {
         private ClusterId clusterId;
         private HyperRaftDiscovery discovery;
         private AeronTransportConfig transport;
         private CommandCodec codec = new DefaultCommandCodec();
+        private QueryCodec queryCodec = new DefaultQueryCodec();
         private Duration timeout = Duration.ofSeconds(5);
         private int maxInflightRequests = 256;
+        private int maxPendingReadsPerClient = 256;
         private List<NodeId> bootstrapNodes;
         private Endpoint replyEndpoint;
 
@@ -296,9 +495,13 @@ public final class HyperRaftClient implements AutoCloseable {
         public Builder discovery(HyperRaftDiscovery value) { discovery = value; return this; }
         public Builder transport(AeronTransportConfig value) { transport = value; return this; }
         public Builder commandCodec(CommandCodec value) { codec = value; return this; }
+        public Builder queryCodec(QueryCodec value) { queryCodec = value; return this; }
         public Builder defaultTimeout(Duration value) { timeout = value; return this; }
         public Builder maxInflightRequests(int value) {
             maxInflightRequests = value; return this;
+        }
+        public Builder maxPendingReadsPerClient(int value) {
+            maxPendingReadsPerClient = value; return this;
         }
         public Builder bootstrapNodes(List<NodeId> value) {
             bootstrapNodes = value == null ? null : new ArrayList<>(value);

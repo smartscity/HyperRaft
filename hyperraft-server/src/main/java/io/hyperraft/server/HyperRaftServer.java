@@ -8,6 +8,7 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.runtime.replica.ReplicaDispatcher;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
@@ -16,6 +17,8 @@ import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.ServerResources;
 import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.server.write.WriteCompletionTracker;
+import io.hyperraft.server.query.QueryCompletionTracker;
+import io.hyperraft.server.query.QueryProcessView;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
@@ -27,6 +30,11 @@ import io.hyperraft.transport.aeron.peer.AeronPeerTransport;
 import io.hyperraft.transport.aeron.rpc.AeronWriteServer;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.DefaultQueryCodec;
+import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.QueryResponse;
+import io.hyperraft.transport.rpc.QueryStatus;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteStatus;
@@ -34,6 +42,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.Set;
@@ -50,15 +59,20 @@ public final class HyperRaftServer implements AutoCloseable {
     private final Set<GroupId> typedGroups;
     private final AeronWriteServer writeServer;
     private final WriteCompletionTracker writeTracker;
+    private final QueryCompletionTracker queryTracker;
     private final AtomicLong unknownGroupMessages = new AtomicLong();
     private final AtomicLong failedWriteResponses = new AtomicLong();
+    private final AtomicLong failedQueryResponses = new AtomicLong();
     private ServerResources resources;
     private boolean closed;
 
     private HyperRaftServer(ServerConfig config,
                             Map<GroupId, CommittedEntryApplier> appliers,
                             TypedWriteSettings settings,
-                            Set<GroupId> typedGroups) {
+                            Set<GroupId> typedGroups,
+                            Map<GroupId, StateMachine> stateMachines,
+                            QueryCodec queryCodec,
+                            ReadSettings readSettings) {
         this.config = Objects.requireNonNull(config, "config");
         this.stateStripes = settings.stateStripes();
         this.typedGroups = Set.copyOf(typedGroups);
@@ -74,7 +88,8 @@ public final class HyperRaftServer implements AutoCloseable {
             }
         }
         applyCoordinator = new ApplyCoordinator(logs, appliers, stateStripes,
-                settings.maxEntriesPerDrain(), settings.slowApplyThreshold());
+                settings.maxEntriesPerDrain(), settings.slowApplyThreshold(),
+                readSettings.maxPendingReadsPerGroup());
         Map<GroupId, ReplicaRuntime> assembled = new LinkedHashMap<>();
         for (var group : config.groups().entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
@@ -87,13 +102,14 @@ public final class HyperRaftServer implements AutoCloseable {
                     config.node().nodeId(), group.getValue(), peers, config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
                             config.node().nodeId(), groupId),
-                    logs.get(groupId), transport, applyCoordinator));
+                    logs.get(groupId), transport, applyCoordinator, readSettings));
         }
         replicas = Collections.unmodifiableMap(assembled);
         dispatcher = new ReplicaDispatcher(assembled.values().stream().toList());
         if (typedGroups.isEmpty()) {
             writeServer = null;
             writeTracker = null;
+            queryTracker = null;
         } else {
             if (!(config.transport() instanceof AeronTransportConfig aeronConfig)) {
                 throw new IllegalArgumentException("Typed Write MVP requires Aeron transport");
@@ -102,6 +118,8 @@ public final class HyperRaftServer implements AutoCloseable {
             writeTracker = new WriteCompletionTracker(replicas, applyCoordinator,
                     settings.maxPendingWrites(), settings.pendingTimeout(),
                     this::sendWriteResponse);
+            queryTracker = new QueryCompletionTracker(replicas, stateMachines,
+                    applyCoordinator, queryCodec, readSettings, this::sendQueryResponse);
         }
     }
 
@@ -110,7 +128,8 @@ public final class HyperRaftServer implements AutoCloseable {
         for (GroupId groupId : config.groups().keySet()) {
             noOp.put(groupId, entry -> { });
         }
-        return new HyperRaftServer(config, noOp, TypedWriteSettings.defaults(), Set.of());
+        return new HyperRaftServer(config, noOp, TypedWriteSettings.defaults(),
+                Set.of(), Map.of(), new DefaultQueryCodec(), ReadSettings.defaults());
     }
 
     /** MVP-only internal Apply SPI; this does not define the business StateMachine API. */
@@ -121,7 +140,8 @@ public final class HyperRaftServer implements AutoCloseable {
         return new HyperRaftServer(config, appliers,
                 new TypedWriteSettings(stateStripes, defaults.maxEntriesPerDrain(),
                         defaults.slowApplyThreshold(), defaults.maxPendingWrites(),
-                        defaults.pendingTimeout()), Set.of());
+                        defaults.pendingTimeout()), Set.of(), Map.of(),
+                new DefaultQueryCodec(), ReadSettings.defaults());
     }
 
     public static HyperRaftServer createTyped(ServerConfig config,
@@ -134,10 +154,21 @@ public final class HyperRaftServer implements AutoCloseable {
                                               Map<GroupId, StateMachine> stateMachines,
                                               CommandCodec codec,
                                               TypedWriteSettings settings) {
+        return createTyped(config, stateMachines, codec, new DefaultQueryCodec(),
+                settings, ReadSettings.defaults());
+    }
+
+    public static HyperRaftServer createTyped(ServerConfig config,
+                                              Map<GroupId, StateMachine> stateMachines,
+                                              CommandCodec codec, QueryCodec queryCodec,
+                                              TypedWriteSettings settings,
+                                              ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(stateMachines, "stateMachines");
         Objects.requireNonNull(codec, "codec");
         Objects.requireNonNull(settings, "settings");
+        Objects.requireNonNull(queryCodec, "queryCodec");
+        Objects.requireNonNull(readSettings, "readSettings");
         if (stateMachines.isEmpty() || !config.groups().keySet()
                 .containsAll(stateMachines.keySet())) {
             throw new IllegalArgumentException("typed Group configuration mismatch");
@@ -154,7 +185,8 @@ public final class HyperRaftServer implements AutoCloseable {
             appliers.put(groupId, machine == null ? entry -> { }
                     : new TypedStateMachineApplier(machine, codec));
         }
-        return new HyperRaftServer(config, appliers, settings, stateMachines.keySet());
+        return new HyperRaftServer(config, appliers, settings,
+                stateMachines.keySet(), stateMachines, queryCodec, readSettings);
     }
 
     private static PeerTransport createTransport(Endpoint endpoint, TransportConfig config) {
@@ -194,11 +226,13 @@ public final class HyperRaftServer implements AutoCloseable {
             transport.start(this::routePeerMessage, resources.executor());
             dispatcher.start(resources.executor());
             if (writeServer != null) {
-                writeServer.start(this::acceptWriteRequest,
-                        writeTracker::tick, resources.executor());
+                writeServer.start(this::acceptWriteRequest, this::acceptQueryRequest,
+                        () -> { writeTracker.tick(); queryTracker.tick(); },
+                        resources.executor());
             }
         } catch (RuntimeException exception) {
             if (writeTracker != null) writeTracker.stop();
+            if (queryTracker != null) queryTracker.stop();
             if (writeServer != null) writeServer.close();
             dispatcher.close();
             transport.close();
@@ -215,6 +249,7 @@ public final class HyperRaftServer implements AutoCloseable {
         if (resources != null) {
             closed = true;
             if (writeTracker != null) writeTracker.stop();
+            if (queryTracker != null) queryTracker.stop();
             if (writeServer != null) writeServer.close();
             applyCoordinator.close();
             dispatcher.close();
@@ -286,6 +321,52 @@ public final class HyperRaftServer implements AutoCloseable {
         return failedWriteResponses.get();
     }
 
+    public int pendingReads(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.pending(groupId);
+    }
+
+    public List<QueryProcessView> queryProcesses(GroupId groupId) {
+        return queryTracker == null ? List.of() : queryTracker.processList(groupId);
+    }
+
+    public long slowQueryCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.slowQueries(groupId);
+    }
+
+    public long querySuccessCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.successes(groupId);
+    }
+
+    public long queryFailureCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.failures(groupId);
+    }
+
+    public long localReadCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.localReads(groupId);
+    }
+
+    public long linearizableReadCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.linearizableReads(groupId);
+    }
+
+    public long readTimeoutCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.timeouts(groupId);
+    }
+
+    public long readBackpressureCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.backpressured(groupId);
+    }
+
+    public long readLeadershipInvalidationCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.leadershipInvalidations(groupId);
+    }
+
+    public long readBarrierWaitCount(GroupId groupId) {
+        return queryTracker == null ? 0 : queryTracker.barrierWaits(groupId);
+    }
+
+    public long failedQueryResponses() { return failedQueryResponses.get(); }
+
     public long peerTransportBackpressuredOffers() {
         return transport instanceof AeronPeerTransport aeron
                 ? aeron.backpressuredOffers() : 0;
@@ -330,9 +411,27 @@ public final class HyperRaftServer implements AutoCloseable {
         }
     }
 
+    private void acceptQueryRequest(QueryRequest request) {
+        if (!config.clusterId().equals(request.clusterId())) {
+            sendQueryResponse(request.replyEndpoint(), QueryResponse.failure(
+                    request.requestId(), QueryStatus.INVALID_REQUEST, null));
+        } else if (queryTracker == null) {
+            sendQueryResponse(request.replyEndpoint(), QueryResponse.failure(
+                    request.requestId(), QueryStatus.UNKNOWN_GROUP, null));
+        } else {
+            queryTracker.accept(request);
+        }
+    }
+
     private void sendWriteResponse(Endpoint endpoint, WriteResponse response) {
         writeServer.send(endpoint, response).whenComplete((ignored, failure) -> {
             if (failure != null) failedWriteResponses.incrementAndGet();
+        });
+    }
+
+    private void sendQueryResponse(Endpoint endpoint, QueryResponse response) {
+        writeServer.send(endpoint, response).whenComplete((ignored, failure) -> {
+            if (failure != null) failedQueryResponses.incrementAndGet();
         });
     }
 

@@ -52,7 +52,7 @@ public final class LeaderReplication {
         for (long index = state.nextIndex(); index <= log.lastIndex()
                 && batch.size() < MAX_BATCH_ENTRIES; index++) {
             LogEntry entry = log.entry(index).orElseThrow();
-            int nextBytes = entry.payload().length + 20;
+            int nextBytes = entry.payload().length + 21;
             if (!batch.isEmpty() && bytes + nextBytes > MAX_BATCH_BYTES) {
                 break;
             }

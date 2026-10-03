@@ -2,6 +2,7 @@ package io.hyperraft.runtime.state;
 
 import io.hyperraft.core.command.Command;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.transport.codec.CommandCodec;
 import java.util.Objects;
@@ -18,6 +19,7 @@ public final class TypedStateMachineApplier implements CommittedEntryApplier {
 
     @Override
     public void apply(LogEntry entry) {
+        if (entry.kind() == LogEntryKind.NO_OP) return;
         Command command = codec.decode(entry.payload());
         stateMachine.apply(command);
     }

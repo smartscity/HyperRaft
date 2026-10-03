@@ -111,7 +111,7 @@ class HyperRaftStarterSmokeTest {
                     new DefaultCommandCodec().encode(new Increment(10)))
                     .get(5, TimeUnit.SECONDS);
             waitUntil(() -> machine.value == 10);
-            assertEquals(1, server.applyView(new GroupId("typed-group")).appliedIndex());
+            assertEquals(2, server.applyView(new GroupId("typed-group")).appliedIndex());
         }
     }
 
@@ -133,6 +133,11 @@ class HyperRaftStarterSmokeTest {
         @Override
         public void apply(Command command) {
             value += ((Increment) command).delta();
+        }
+
+        @Override
+        public <R> R query(io.hyperraft.core.query.Query<R> query) {
+            throw new UnsupportedOperationException("smoke test does not issue Queries");
         }
     }
 

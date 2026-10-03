@@ -14,6 +14,7 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.server.HyperRaftServer;
@@ -22,6 +23,9 @@ import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.DefaultQueryCodec;
+import io.hyperraft.transport.codec.QueryCodec;
 import java.net.DatagramSocket;
 import java.net.SocketException;
 import java.nio.file.Path;
@@ -52,7 +56,9 @@ final class ClusterHarness implements AutoCloseable {
     private final int stateStripes;
     private final BiFunction<NodeId, GroupId, StateMachine> stateMachineFactory;
     private final CommandCodec commandCodec;
+    private final QueryCodec queryCodec;
     private final TypedWriteSettings typedSettings;
+    private final ReadSettings readSettings;
     private final BiPredicate<NodeId, GroupId> hostsGroup;
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
@@ -68,7 +74,7 @@ final class ClusterHarness implements AutoCloseable {
                    BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
                    int stateStripes) {
         this(temporary, size, election, groupIds, applierFactory, stateStripes,
-                null, null, null, (nodeId, groupId) -> true);
+                null, null, null, null, null, (nodeId, groupId) -> true);
     }
 
     static ClusterHarness typed(Path temporary, int size, ElectionConfig election,
@@ -86,7 +92,19 @@ final class ClusterHarness implements AutoCloseable {
                                 BiPredicate<NodeId, GroupId> hostsGroup) {
         return new ClusterHarness(temporary, size, election, groupIds,
                 (nodeId, groupId) -> entry -> { }, settings.stateStripes(),
-                factory, codec, settings, hostsGroup);
+                factory, codec, null, settings, null, hostsGroup);
+    }
+
+    static ClusterHarness typedWithReads(Path temporary, int size, ElectionConfig election,
+                                         List<GroupId> groupIds,
+                                         BiFunction<NodeId, GroupId, StateMachine> factory,
+                                         CommandCodec commandCodec, QueryCodec queryCodec,
+                                         TypedWriteSettings writeSettings,
+                                         ReadSettings readSettings) {
+        return new ClusterHarness(temporary, size, election, groupIds,
+                (nodeId, groupId) -> entry -> { }, writeSettings.stateStripes(),
+                factory, commandCodec, queryCodec, writeSettings, readSettings,
+                (nodeId, groupId) -> true);
     }
 
     private ClusterHarness(Path temporary, int size, ElectionConfig election,
@@ -94,14 +112,17 @@ final class ClusterHarness implements AutoCloseable {
                            BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
                            int stateStripes,
                            BiFunction<NodeId, GroupId, StateMachine> stateMachineFactory,
-                           CommandCodec commandCodec, TypedWriteSettings typedSettings,
+                           CommandCodec commandCodec, QueryCodec queryCodec,
+                           TypedWriteSettings typedSettings, ReadSettings readSettings,
                            BiPredicate<NodeId, GroupId> hostsGroup) {
         this.election = election;
         this.applierFactory = applierFactory;
         this.stateStripes = stateStripes;
         this.stateMachineFactory = stateMachineFactory;
         this.commandCodec = commandCodec;
+        this.queryCodec = queryCodec;
         this.typedSettings = typedSettings;
+        this.readSettings = readSettings;
         this.hostsGroup = hostsGroup;
         this.storageRoot = temporary.resolve("storage");
         this.aeronDirectory = temporary.resolve("aeron").toString();
@@ -170,10 +191,14 @@ final class ClusterHarness implements AutoCloseable {
             for (GroupId groupId : hosted.keySet()) {
                 machines.put(groupId, stateMachineFactory.apply(id, groupId));
             }
-            servers[index] = commandCodec == null
+            servers[index] = commandCodec == null && queryCodec == null
+                    && readSettings == null
                     ? HyperRaftServer.createTyped(config, machines)
                     : HyperRaftServer.createTyped(config, machines,
-                            commandCodec, typedSettings);
+                            commandCodec == null ? new DefaultCommandCodec() : commandCodec,
+                            queryCodec == null ? new DefaultQueryCodec() : queryCodec,
+                            typedSettings == null ? TypedWriteSettings.defaults() : typedSettings,
+                            readSettings == null ? ReadSettings.defaults() : readSettings);
         }
         servers[index].start();
     }

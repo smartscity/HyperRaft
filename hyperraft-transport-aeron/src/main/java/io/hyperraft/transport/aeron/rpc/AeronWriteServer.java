@@ -9,6 +9,9 @@ import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteRpcCodec;
+import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.QueryResponse;
+import io.hyperraft.transport.rpc.QueryRpcCodec;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -47,7 +50,14 @@ public final class AeronWriteServer implements AutoCloseable {
 
     public synchronized void start(Consumer<WriteRequest> inbound,
                                    Runnable maintenance, Executor executor) {
+        start(inbound, ignored -> { }, maintenance, executor);
+    }
+
+    public synchronized void start(Consumer<WriteRequest> inbound,
+                                   Consumer<QueryRequest> queries,
+                                   Runnable maintenance, Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
+        Objects.requireNonNull(queries, "queries");
         Objects.requireNonNull(maintenance, "maintenance");
         Objects.requireNonNull(executor, "executor");
         if (!running.compareAndSet(false, true)) {
@@ -57,7 +67,7 @@ public final class AeronWriteServer implements AutoCloseable {
             aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
             requests = aeron.addSubscription(channel(localEndpoint),
                     config.peerStreamId() + 1);
-            executor.execute(() -> poll(inbound, maintenance));
+            executor.execute(() -> poll(inbound, queries, maintenance));
         } catch (RuntimeException exception) {
             close();
             throw exception;
@@ -65,10 +75,17 @@ public final class AeronWriteServer implements AutoCloseable {
     }
 
     public CompletionStage<Void> send(Endpoint target, WriteResponse response) {
+        return sendBytes(target, WriteRpcCodec.encodeResponse(response));
+    }
+
+    public CompletionStage<Void> send(Endpoint target, QueryResponse response) {
+        return sendBytes(target, QueryRpcCodec.encodeResponse(response));
+    }
+
+    private CompletionStage<Void> sendBytes(Endpoint target, byte[] encoded) {
         if (!running.get()) {
             return CompletableFuture.failedFuture(new IllegalStateException("write RPC stopped"));
         }
-        byte[] encoded = WriteRpcCodec.encodeResponse(response);
         if (!outboundCredits.tryAcquire()) {
             return CompletableFuture.failedFuture(new RejectedExecutionException(
                     "write response queue full"));
@@ -79,12 +96,17 @@ public final class AeronWriteServer implements AutoCloseable {
         return result;
     }
 
-    private void poll(Consumer<WriteRequest> inbound, Runnable maintenance) {
+    private void poll(Consumer<WriteRequest> inbound, Consumer<QueryRequest> queries,
+                      Runnable maintenance) {
         FragmentAssembler assembler = new FragmentAssembler((buffer, offset, length, header) -> {
             byte[] bytes = new byte[length];
             buffer.getBytes(offset, bytes);
             try {
-                inbound.accept(WriteRpcCodec.decodeRequest(bytes));
+                if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
+                    queries.accept(QueryRpcCodec.decodeRequest(bytes));
+                } else {
+                    inbound.accept(WriteRpcCodec.decodeRequest(bytes));
+                }
             } catch (IllegalArgumentException exception) {
                 // Malformed frames have no trustworthy reply endpoint.
             }
@@ -157,6 +179,12 @@ public final class AeronWriteServer implements AutoCloseable {
 
     @Override
     public synchronized void close() {
+        if (!running.get()) return;
+        long deadline = System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L;
+        while (outboundCredits.availablePermits() < config.outboundCapacity()
+                && System.nanoTime() < deadline) {
+            LockSupport.parkNanos(100_000);
+        }
         if (!running.getAndSet(false)) return;
         Outbound item;
         while ((item = outbound.poll()) != null) {

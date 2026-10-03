@@ -1,10 +1,16 @@
 package io.hyperraft.runtime.state;
 
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
 import java.util.function.BooleanSupplier;
+import java.util.concurrent.Callable;
 
 /** Applies one Group's committed entries in index order on a shared stripe. */
 final class StateExecutor {
+    <R> R query(Callable<R> callback) throws Exception {
+        return callback.call();
+    }
+
     void applyCommitted(ApplyGroup group, BooleanSupplier accepting) {
         applyCommitted(group, accepting, Integer.MAX_VALUE, Long.MAX_VALUE);
     }
@@ -30,6 +36,11 @@ final class StateExecutor {
             if (entry == null || entry.index() != next) {
                 group.fail(next, "MISSING_COMMITTED_ENTRY", null);
                 return;
+            }
+            if (entry.kind() == LogEntryKind.NO_OP) {
+                group.appliedIndex = next;
+                processed++;
+                continue;
             }
             long started = System.nanoTime();
             try {

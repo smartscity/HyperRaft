@@ -5,6 +5,7 @@ import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import java.nio.BufferUnderflowException;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class RaftPeerCodec {
+    private static final byte REPLICATION_VERSION = 2;
     private static final int MAX_ID_BYTES = 1024;
     private static final int MAX_ENTRY_BYTES = 32 * 1024;
     private static final int MAX_REPLICATION_BYTES = 64 * 1024;
@@ -69,25 +71,27 @@ public final class RaftPeerCodec {
 
     public static byte[] encode(Replication replication) {
         byte[] leader = idBytes(replication.leaderId());
-        int size = 8 * 4 + 4 * 2 + leader.length;
+        int size = 1 + 8 * 4 + 4 * 2 + leader.length;
         for (LogEntry entry : replication.entries()) {
             int length = entry.payload().length;
             if (length > MAX_ENTRY_BYTES) {
                 throw new IllegalArgumentException("LogEntry payload too large");
             }
-            size = Math.addExact(size, 8 * 2 + 4 + length);
+            size = Math.addExact(size, 8 * 2 + 1 + 4 + length);
         }
         if (size > MAX_REPLICATION_BYTES) {
             throw new IllegalArgumentException("Replication payload too large");
         }
         ByteBuffer bytes = allocate(size);
-        bytes.putLong(replication.term()).putLong(replication.prevLogIndex());
+        bytes.put(REPLICATION_VERSION).putLong(replication.term())
+                .putLong(replication.prevLogIndex());
         bytes.putLong(replication.prevLogTerm()).putLong(replication.leaderCommit());
         bytes.putInt(leader.length).put(leader);
         bytes.putInt(replication.entries().size());
         for (LogEntry entry : replication.entries()) {
             byte[] payload = entry.payload();
-            bytes.putLong(entry.index()).putLong(entry.term());
+            bytes.putLong(entry.index()).putLong(entry.term())
+                    .put((byte) (entry.kind() == LogEntryKind.DATA ? 1 : 2));
             bytes.putInt(payload.length).put(payload);
         }
         return bytes.array();
@@ -96,6 +100,9 @@ public final class RaftPeerCodec {
     public static Replication replication(byte[] payload) {
         ByteBuffer bytes = read(payload);
         try {
+            if (bytes.get() != REPLICATION_VERSION) {
+                throw new IllegalArgumentException("Replication version");
+            }
             long term = bytes.getLong();
             long prevLogIndex = bytes.getLong();
             long prevLogTerm = bytes.getLong();
@@ -109,13 +116,18 @@ public final class RaftPeerCodec {
             for (int index = 0; index < count; index++) {
                 long logIndex = bytes.getLong();
                 long logTerm = bytes.getLong();
+                LogEntryKind kind = switch (bytes.get()) {
+                    case 1 -> LogEntryKind.DATA;
+                    case 2 -> LogEntryKind.NO_OP;
+                    default -> throw new IllegalArgumentException("LogEntry kind");
+                };
                 int length = bytes.getInt();
                 if (length < 0 || length > MAX_ENTRY_BYTES || length > bytes.remaining()) {
                     throw new IllegalArgumentException("LogEntry payload length");
                 }
                 byte[] entryPayload = new byte[length];
                 bytes.get(entryPayload);
-                entries.add(new LogEntry(logIndex, logTerm, entryPayload));
+                entries.add(new LogEntry(logIndex, logTerm, kind, entryPayload));
             }
             requireEnd(bytes);
             return new Replication(term, leaderId, prevLogIndex,

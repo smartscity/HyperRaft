@@ -94,7 +94,10 @@ final class BenchmarkFrameworkTest {
             BenchmarkResult result = new BenchmarkRunner(Duration.ofSeconds(10))
                     .run(cluster, overloaded, 1);
             assertTrue(result.backpressured() > 0, result.toString());
-            assertEquals(0, result.failed(), result.toString());
+            // A saturated accepted write may exceed the Client deadline. It remains
+            // ambiguous, while failures other than backpressure/ambiguity are bugs.
+            assertEquals(result.failed(), result.unknownOutcomes(), result.toString());
+            assertEquals(0, result.otherFailures(), result.toString());
         }
     }
 

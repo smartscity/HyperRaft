@@ -11,6 +11,9 @@ import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteRpcCodec;
+import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.QueryResponse;
+import io.hyperraft.transport.rpc.QueryRpcCodec;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -46,7 +49,15 @@ public final class AeronWriteClient implements AutoCloseable {
     public synchronized void start(Consumer<WriteResponse> inbound,
                                    Runnable maintenance, Runnable onFailure,
                                    Executor executor) {
+        start(inbound, ignored -> { }, maintenance, onFailure, executor);
+    }
+
+    public synchronized void start(Consumer<WriteResponse> inbound,
+                                   Consumer<QueryResponse> queries,
+                                   Runnable maintenance, Runnable onFailure,
+                                   Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
+        Objects.requireNonNull(queries, "queries");
         Objects.requireNonNull(maintenance, "maintenance");
         Objects.requireNonNull(onFailure, "onFailure");
         Objects.requireNonNull(executor, "executor");
@@ -64,7 +75,7 @@ public final class AeronWriteClient implements AutoCloseable {
             aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
             responses = aeron.addSubscription(channel(replyEndpoint),
                     config.peerStreamId() + 2);
-            executor.execute(() -> poll(inbound, maintenance, onFailure));
+            executor.execute(() -> poll(inbound, queries, maintenance, onFailure));
         } catch (RuntimeException exception) {
             close();
             throw exception;
@@ -74,10 +85,19 @@ public final class AeronWriteClient implements AutoCloseable {
     /** Normal completion proves local offer only. Failure proves no offer succeeded. */
     public CompletionStage<Void> send(Endpoint target, WriteRequest request,
                                       long deadlineNanos) {
+        return sendBytes(target, WriteRpcCodec.encodeRequest(request), deadlineNanos);
+    }
+
+    public CompletionStage<Void> send(Endpoint target, QueryRequest request,
+                                      long deadlineNanos) {
+        return sendBytes(target, QueryRpcCodec.encodeRequest(request), deadlineNanos);
+    }
+
+    private CompletionStage<Void> sendBytes(Endpoint target, byte[] encoded,
+                                             long deadlineNanos) {
         if (!running.get()) {
             return CompletableFuture.failedFuture(new IllegalStateException("client stopped"));
         }
-        byte[] encoded = WriteRpcCodec.encodeRequest(request);
         if (!outboundCredits.tryAcquire()) {
             return CompletableFuture.failedFuture(new RejectedExecutionException(
                     "write client outbound queue full"));
@@ -93,13 +113,17 @@ public final class AeronWriteClient implements AutoCloseable {
         return replyEndpoint;
     }
 
-    private void poll(Consumer<WriteResponse> inbound, Runnable maintenance,
-                      Runnable onFailure) {
+    private void poll(Consumer<WriteResponse> inbound, Consumer<QueryResponse> queries,
+                      Runnable maintenance, Runnable onFailure) {
         FragmentAssembler assembler = new FragmentAssembler((buffer, offset, length, header) -> {
             byte[] bytes = new byte[length];
             buffer.getBytes(offset, bytes);
             try {
-                inbound.accept(WriteRpcCodec.decodeResponse(bytes));
+                if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
+                    queries.accept(QueryRpcCodec.decodeResponse(bytes));
+                } else {
+                    inbound.accept(WriteRpcCodec.decodeResponse(bytes));
+                }
             } catch (IllegalArgumentException exception) {
                 // Ignore malformed responses with no trustworthy request ID.
             }
