@@ -23,6 +23,7 @@ import io.hyperraft.transport.peer.PeerTransport;
 import io.hyperraft.transport.peer.PeerTransportProvider;
 import io.hyperraft.transport.peer.TransportConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import io.hyperraft.transport.aeron.peer.AeronPeerTransport;
 import io.hyperraft.transport.aeron.rpc.AeronWriteServer;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -265,6 +266,10 @@ public final class HyperRaftServer implements AutoCloseable {
         return applyCoordinator.maxPendingGroups();
     }
 
+    public int pendingApplyGroups() {
+        return applyCoordinator.pendingGroups();
+    }
+
     public long enqueuedApplyGroups() {
         return applyCoordinator.enqueuedGroups();
     }
@@ -279,6 +284,16 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public long failedWriteResponses() {
         return failedWriteResponses.get();
+    }
+
+    public long peerTransportBackpressuredOffers() {
+        return transport instanceof AeronPeerTransport aeron
+                ? aeron.backpressuredOffers() : 0;
+    }
+
+    public long peerTransportOutboundRejections() {
+        return transport instanceof AeronPeerTransport aeron
+                ? aeron.outboundRejections() : 0;
     }
 
     /** Local durable append; the returned entry is not a quorum commit receipt. */

@@ -65,6 +65,8 @@ public final class ReplicaRuntime implements AutoCloseable {
     private final AtomicLong failedSends = new AtomicLong();
     private final AtomicLong heartbeatBatches = new AtomicLong();
     private final AtomicLong replicationBacktracks = new AtomicLong();
+    private final AtomicLong replicationRequests = new AtomicLong();
+    private final AtomicLong replicationEntries = new AtomicLong();
 
     private volatile boolean running;
     private volatile ReplicaView view;
@@ -404,6 +406,8 @@ public final class ReplicaRuntime implements AutoCloseable {
             return;
         }
         Replication request = leaderReplication.next(peer, currentTerm, log.commitIndex());
+        replicationRequests.incrementAndGet();
+        replicationEntries.addAndGet(request.entries().size());
         long requestId = ++nextRequestId;
         long timeout = Math.max(250_000_000L,
                 config.heartbeatInterval().toNanos() * 3);
@@ -644,6 +648,15 @@ public final class ReplicaRuntime implements AutoCloseable {
 
     public long replicationBacktracks() {
         return replicationBacktracks.get();
+    }
+
+    /** Diagnostic outbound replication counts, including empty heartbeats. */
+    public long replicationRequests() {
+        return replicationRequests.get();
+    }
+
+    public long replicationEntries() {
+        return replicationEntries.get();
     }
 
     public Optional<LogEntry> entry(long index) {

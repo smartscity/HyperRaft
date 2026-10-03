@@ -13,5 +13,10 @@ include(
     "hyperraft-client",
     "hyperraft-spring-boot-starter",
     "hyperraft-integration-test"
-    ,"hyperraft-benchmark"
 )
+
+// Keep the long-running benchmark module out of normal builds.
+// Opt in only when benchmark work is intentionally resumed.
+if (providers.gradleProperty("includeBenchmark").orNull == "true") {
+    include("hyperraft-benchmark")
+}

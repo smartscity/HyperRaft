@@ -58,3 +58,12 @@ public record ObservabilityConfig(
 `Map<String, String>` is retained for metric labels because labels are naturally string key/value dimensions.
 
 `DiagnosticSnapshot` is not retained for now. Diagnostics should be modeled later when concrete diagnostic data and structure are defined.
+
+For the Benchmark Baseline phase, the existing Aeron peer transport exposes read-only,
+monotonic local counters for `Publication.BACK_PRESSURED` offer results and bounded
+outbound-queue rejections. The Server exposes those counters without a new metrics
+exporter, wire field, or cross-Agent mutation. Benchmark reports use deltas across
+the measurement window and label peer transport pressure separately from Client
+or Server write-admission backpressure.
+The existing Apply Coordinator also exposes its current number of admitted queued
+or active Groups as a read-only gauge for benchmark queue-depth sampling.

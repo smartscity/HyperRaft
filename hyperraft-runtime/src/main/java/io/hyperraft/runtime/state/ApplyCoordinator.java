@@ -155,6 +155,10 @@ public final class ApplyCoordinator implements AutoCloseable {
         return maxPendingGroups.get();
     }
 
+    public int pendingGroups() {
+        return pendingGroups.get();
+    }
+
     public long enqueuedGroups() {
         return enqueuedGroups.get();
     }
