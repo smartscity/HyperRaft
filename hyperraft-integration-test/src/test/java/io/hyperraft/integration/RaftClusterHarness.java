@@ -1,0 +1,177 @@
+package io.hyperraft.integration;
+
+import io.hyperraft.client.HyperRaftClient;
+import io.hyperraft.core.command.WriteResult;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.query.ReadConsistency;
+import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.config.ReadSettings;
+import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.server.config.TypedWriteSettings;
+import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.DefaultQueryCodec;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+
+/** Real-Aeron, test-only facade for observable single-Group Raft behavior. */
+final class RaftClusterHarness implements AutoCloseable {
+    static final GroupId GROUP = new GroupId("acceptance-counter");
+    private static final Duration WAIT = Duration.ofSeconds(20);
+    private static final ElectionConfig ELECTION = new ElectionConfig(
+            Duration.ofMillis(300), Duration.ofMillis(600), Duration.ofMillis(70));
+
+    private final Map<NodeId, CounterStateMachine> counters = new ConcurrentHashMap<>();
+    private final ClusterHarness cluster;
+    private HyperRaftClient client;
+    private boolean closed;
+
+    RaftClusterHarness(Path temporary, int voters) {
+        cluster = ClusterHarness.typedWithReads(temporary, voters, ELECTION,
+                List.of(GROUP), (node, group) -> {
+                    CounterStateMachine counter = new CounterStateMachine();
+                    counters.put(node, counter);
+                    return counter;
+                }, new DefaultCommandCodec(), new DefaultQueryCodec(),
+                TypedWriteSettings.defaults(), ReadSettings.defaults());
+    }
+
+    void startCluster() {
+        cluster.startAll();
+    }
+
+    void stopCluster() {
+        if (!closed) {
+            closed = true;
+            if (client != null) {
+                client.close();
+                client = null;
+            }
+            cluster.close();
+        }
+    }
+
+    void startNode(int node) {
+        cluster.start(node);
+    }
+
+    void stopNode(int node) {
+        cluster.stop(node);
+    }
+
+    void restartNode(int node) {
+        stopNode(node);
+        startNode(node);
+    }
+
+    int awaitLeader() {
+        cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
+        return cluster.leaderIndex(GROUP);
+    }
+
+    int leader() {
+        return cluster.leaderIndex(GROUP);
+    }
+
+    List<Integer> followers() {
+        List<Integer> result = new ArrayList<>();
+        for (int node = 0; node < nodeCount(); node++) {
+            if (cluster.server(node) != null && nodeView(node).role()
+                    == io.hyperraft.consensus.leadership.ReplicaRole.FOLLOWER) {
+                result.add(node);
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    int awaitNewLeader(int formerLeader) {
+        cluster.await(() -> cluster.leaderIndex(GROUP) >= 0
+                && cluster.leaderIndex(GROUP) != formerLeader, WAIT);
+        return cluster.leaderIndex(GROUP);
+    }
+
+    ReplicaView nodeView(int node) {
+        return cluster.server(node).view(GROUP);
+    }
+
+    List<ReplicaView> groupView() {
+        return cluster.activeViews(GROUP);
+    }
+
+    int nodeCount() {
+        return cluster.size();
+    }
+
+    CounterStateMachine counter(int node) {
+        return counters.get(cluster.id(node));
+    }
+
+    void connectClient(int bootstrap) {
+        if (client != null) {
+            client.close();
+        }
+        client = HyperRaftClient.builder().clusterId(ClusterHarness.CLUSTER)
+                .discovery(cluster.discovery())
+                .transport(new AeronTransportConfig(cluster.aeronDirectory(),
+                        2001, 2048, 2000, false))
+                .bootstrapNodes(List.of(cluster.id(bootstrap))).build();
+    }
+
+    WriteResult write(long amount) throws Exception {
+        return writeAsync(amount, WAIT).get(WAIT.toSeconds(), TimeUnit.SECONDS);
+    }
+
+    CompletableFuture<WriteResult> writeAsync(long amount, Duration timeout) {
+        return client.execute(GROUP, new CounterStateMachine.Add(amount), timeout)
+                .toCompletableFuture();
+    }
+
+    long query() throws Exception {
+        return client.query(GROUP, new CounterStateMachine.Value(),
+                ReadConsistency.LINEARIZABLE).toCompletableFuture()
+                .get(WAIT.toSeconds(), TimeUnit.SECONDS);
+    }
+
+    void awaitConverged(long expectedValue, List<Long> expectedOrder) {
+        cluster.await(() -> counters.size() == nodeCount()
+                && counters.values().stream().allMatch(counter ->
+                        counter.observedValue() == expectedValue
+                                && counter.appliedAmounts().equals(expectedOrder)), WAIT);
+    }
+
+    void awaitCommitted(long index) {
+        cluster.await(() -> !groupView().isEmpty() && groupView().stream()
+                .allMatch(view -> view.commitIndex() >= index), WAIT);
+    }
+
+    void awaitApplied(long index) {
+        cluster.await(() -> !groupView().isEmpty() && groupView().stream()
+                .allMatch(view -> cluster.server(nodeIndex(view.nodeId()))
+                        .applyView(GROUP).appliedIndex() >= index), WAIT);
+    }
+
+    private int nodeIndex(NodeId id) {
+        for (int node = 0; node < nodeCount(); node++) {
+            if (cluster.id(node).equals(id)) {
+                return node;
+            }
+        }
+        throw new IllegalArgumentException("unknown test node: " + id);
+    }
+
+    void await(Duration duration, java.util.function.BooleanSupplier condition) {
+        cluster.await(condition, duration);
+    }
+
+    @Override
+    public void close() {
+        stopCluster();
+    }
+}

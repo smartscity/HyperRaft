@@ -25,6 +25,24 @@ class ReplicationSafetyTest {
     private static final NodeId THIRD = new NodeId("node-3");
 
     @Test
+    void followerWithShortLog_capsLeaderCommitAtLocalEndWithoutRegression(
+            @TempDir Path root) {
+        FileLogStorage log = new FileLogStorage(root, LOCAL, new GroupId("group"));
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        log.append(new LogEntry(2, 1, new byte[] {2}));
+        FollowerReplication follower = new FollowerReplication();
+
+        Replication ahead = new Replication(2, PEER, 2, 1, 10, List.of());
+        FollowerReplication.Decision capped = follower.inspect(log, ahead);
+        assertEquals(2, capped.commitIndex());
+        assertEquals(2, capped.matchIndex());
+
+        log.commit(1);
+        Replication staleCommit = new Replication(2, PEER, 2, 1, 0, List.of());
+        assertEquals(1, follower.inspect(log, staleCommit).commitIndex());
+    }
+
+    @Test
     void majorityOfOldTermEntryCannotCommitUntilCurrentTermEntryDoes(@TempDir Path root) {
         FileLogStorage log = new FileLogStorage(root, LOCAL, new GroupId("group"));
         log.append(new LogEntry(1, 1, new byte[] {1}));
