@@ -8,4 +8,6 @@ The test layers are protocol acceptance, Aeron discipline, architecture, and fut
 
 Execution tiers: `./gradlew test -x :hyperraft-integration-test:test` runs unit tests and the fast module boundary check; `./gradlew :hyperraft-integration-test:test` runs real Aeron integration acceptance; `./gradlew clean build` runs both tiers. The future seeded fault suite will be separate. The benchmark module is excluded from normal settings and is not part of this work.
 
-Current gate failures must be reported with expected behavior, actual behavior, reference, and reproduction. Do not change acceptance expectations to fit implementation or modify production behavior during this rebuild.
+Current gate failures must be reported with expected behavior, actual behavior, reference, and reproduction. Keep acceptance expectations intact; confirmed production gaps are repaired under the Architecture Constitution. `gate-results.md` is generated from the inventory, a reviewed coverage file, and Gradle JUnit XML.
+
+After a full build, regenerate the matrix with `python3 scripts/generate_gate_results.py --build 'PASS: ./gradlew clean build'`. When Gradle writes module results under a separate root, pass `--reports-root /path/to/root`; the generator accepts both standard `module/build/test-results` and isolated `module/test-results` layouts. The coverage review in `gate-coverage-review.json` records Gates whose mapped tests run but do not yet prove the full requirement.

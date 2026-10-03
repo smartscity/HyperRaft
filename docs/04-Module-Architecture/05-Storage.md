@@ -4,6 +4,12 @@
 
 Owns durable local storage and recovery data.
 
+The current restart/replay implementation uses `file.AtomicStorageFile`,
+`election.FileElectionMetadataStorage`, and `log.FileLogStorage`. Each Group's
+atomic log image stores both entries and the committed boundary with a checksum.
+Storage owns file integrity and replacement, while Runtime owns business replay.
+The segment, snapshot, and storage recovery scanner layout below is future design.
+
 ## Package Layout
 
 ```text

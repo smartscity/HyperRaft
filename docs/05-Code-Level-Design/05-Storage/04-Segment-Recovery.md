@@ -1,5 +1,11 @@
 # Segment / Recovery
 
+The `Segment`, `SegmentIndex`, and `RecoveryScanner` sketch below is a future
+segmented-storage design. The current file adapter stores one atomic log image;
+the active no-snapshot replay contract is owned by
+[Runtime Recovery](../08-Runtime/04-Snapshot-Sink-Recovery.md). Do not implement
+the snapshot field in this future sketch as part of restart/replay MVP.
+
 ```java
 final class Segment {
 

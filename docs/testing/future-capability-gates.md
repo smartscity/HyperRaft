@@ -1,6 +1,9 @@
 # Future capability gates
 
-These are specifications, not ignored JUnit methods. The deterministic fault cases in the first section are already `ACTIVE_GATE` obligations with a missing test adapter. Recovery of persisted election metadata (`RECOVERY-001`) is also active and mapped in the inventory. The remaining recovery, snapshot, and membership sections are `FUTURE_GATE`: promote each ID when its capability is implemented, first adding an executable business/cluster scenario. No future scenario below is claimed to pass today.
+These are specifications, not ignored JUnit methods. The deterministic fault cases and
+Recovery `RECOVERY-001` through `RECOVERY-009` are `ACTIVE_GATE` obligations mapped in
+the inventory. Snapshot and membership remain `FUTURE_GATE`; no future scenario below
+is claimed to pass today.
 
 ## Deterministic fault mode
 
@@ -14,13 +17,14 @@ The current real-Aeron harness can stop and start nodes but cannot delay, drop, 
 
 ## Recovery
 
-Use real file storage and a tiny deterministic Counter/Append Ledger. Node stop/start must preserve the same Group storage path. A restart that currently reports `RECOVERY_REQUIRED` is a production gap, not an expected success result.
+The Recovery scenarios below are active acceptance requirements. They use real file
+storage and a deterministic Counter. Node restart preserves the same Group path.
 
 | IDs | Setup and action | Required observation |
 |---|---|---|
-| RECOVERY-002 | Append committed data; stop a typed node and restart from the same Group storage. | The log and commit boundary survive and become available to the restored runtime. Election metadata alone is covered by active `RECOVERY-001`. |
+| RECOVERY-002 | Append committed data; stop a typed node and restart from the same Group storage. | The log and commit boundary survive and become available to the restored runtime. Election metadata is covered by `RECOVERY-001`. |
 | RECOVERY-003–006 | Commit A and B; create uncommitted C on a minority old leader; crash/restart nodes and elect surviving majority. | Replay contains A/B exactly in order; C is absent from business state; state matches committed history. |
-| RECOVERY-007 | Repeat stop/restart three times with no new writes. | Same state and indices every time; no duplicate apply. |
+| RECOVERY-007 | Replay the same stable files three times into fresh StateMachines. | Same business state, committed boundary, and applied index each time; no duplicate apply. A live re-election may append and commit a new Raft NO_OP without changing business state. |
 | RECOVERY-008 | Inject crash before and after metadata/log sync boundaries and separately corrupt persisted bytes. | Recovered state is a valid Raft state or startup fails explicitly; never guess success or silently skip corruption. |
 | RECOVERY-009 | Keep follower offline during committed writes, restart it, wait for catch-up. | Its committed ledger equals healthy replicas in order. |
 

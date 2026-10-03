@@ -14,7 +14,7 @@ Prioritize safety, durability, leadership and client-visible ambiguity. A cell r
 | Slow follower | LOG-004 | Catch-up and convergence after recovery | Real Aeron stop/start evidence exists; controlled slow delivery missing |
 | Slow StateMachine | APPLY-006; READ-004; BOUND-005 | No skipped apply; read waits; bounded scheduling | Existing apply/query integration tests |
 | Saturated outbound / backpressure | AERON-002; AERON-006–007 | No silent loss of admitted correctness work | Existing overflow test; pressure-recovery scenario missing |
-| Crash at persistence boundary | RECOVERY-008; ELECT-007 | Recovered state is Raft-valid or explicitly fails | Future typed recovery gate |
+| Crash at persistence boundary | RECOVERY-008; ELECT-007 | Recovered state is Raft-valid or explicitly fails | Active recovery and election gates |
 | Snapshot corruption | SNAPSHOT-006 | Never serve corrupt state | Future snapshot gate |
 | Lost client response after send | WRITE-003 | `UNKNOWN_OUTCOME`; no automatic side-effect resend | Existing typed-write test |
 
