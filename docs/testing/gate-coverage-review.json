@@ -1,0 +1,32 @@
+{
+  "HR-ELECT-012": {
+    "result": "FAIL",
+    "blocking_reason": "Mapped stop/restart scenarios do not exercise a live minority leader and majority under simultaneous network partition",
+    "production_gap": "Undetermined until deterministic partition acceptance runs"
+  },
+  "HR-LOG-005": {
+    "result": "FAIL",
+    "blocking_reason": "Follower decision unit is idempotent; duplicate delivery through a live Replica has not been exercised",
+    "production_gap": "Undetermined until duplicate-message acceptance runs"
+  },
+  "HR-LOG-006": {
+    "result": "FAIL",
+    "blocking_reason": "Prefix mismatch unit passes; delayed old-term replication through a live Replica has not been exercised",
+    "production_gap": "Undetermined until stale-message acceptance runs"
+  },
+  "HR-MULTI-004": {
+    "result": "FAIL",
+    "blocking_reason": "Rejected worker submissions are explicit in units; cross-Group shared-pool saturation is untested",
+    "production_gap": "Undetermined until multi-Group saturation acceptance runs"
+  },
+  "HR-MULTI-005": {
+    "result": "FAIL",
+    "blocking_reason": "Mapped tests cover Group independence but do not force distinct leader placements and compare correctness",
+    "production_gap": "Undetermined until controlled leader-placement acceptance runs"
+  },
+  "HR-ARCH-001": {
+    "result": "FAIL",
+    "blocking_reason": "Static ingress/dispatcher check covers the peer path but does not verify every protocol mutation path",
+    "production_gap": "Undetermined pending complete single-writer audit"
+  }
+}

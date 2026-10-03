@@ -198,3 +198,9 @@ Never invent evidence.
 ## 8. Working Rule
 
 > **Read relevant design → Model objects and ownership → Identify pattern opportunities → Implement → Verify correctness → Architecture review → Design-pattern review → Report**
+
+## Implementation Conventions
+
+- Prefer Lombok for assignment-only constructors, property accessors, and Builder boilerplate. Preserve validation, defaults, defensive copies, and API compatibility; do not add setters to owned protocol state.
+- Framework-owned thread pools are created through the shared `io.hyperraft.tools.concurrent.ExecutorFactory` template and retained as individually owned `ManagedExecutor` handles. Client/Server compose their lifecycles; no pool per Group.
+- Keep conventional expanded Java formatting. Never compress line breaks or statements to meet a line-count target.

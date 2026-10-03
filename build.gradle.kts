@@ -11,6 +11,13 @@ allprojects {
 subprojects {
     apply(plugin = "java-library")
 
+    dependencies {
+        "compileOnly"("org.projectlombok:lombok:1.18.48")
+        "annotationProcessor"("org.projectlombok:lombok:1.18.48")
+        "testCompileOnly"("org.projectlombok:lombok:1.18.48")
+        "testAnnotationProcessor"("org.projectlombok:lombok:1.18.48")
+    }
+
     configure<JavaPluginExtension> {
         toolchain.languageVersion.set(JavaLanguageVersion.of(21))
     }

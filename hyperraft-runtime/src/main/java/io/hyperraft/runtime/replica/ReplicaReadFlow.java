@@ -1,21 +1,19 @@
 package io.hyperraft.runtime.replica;
 
+import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.log.LogStorage;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /** Joins ReadIndex admission to the current-term commit barrier without doing business queries. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaReadFlow {
-    record Progress(boolean worked, boolean admitted) {
-    }
+    record Progress(boolean worked, boolean admitted) {}
 
     private final ReplicaReads reads;
     private final ReplicaElection election;
     private final LogStorage log;
-
-    ReplicaReadFlow(ReplicaReads reads, ReplicaElection election, LogStorage log) {
-        this.reads = reads;
-        this.election = election;
-        this.log = log;
-    }
 
     Progress step(long now) {
         boolean worked = reads.tick(now, election, log);

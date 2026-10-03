@@ -2,12 +2,23 @@ package io.hyperraft.server;
 
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.server.config.ServerResources;
+import io.hyperraft.server.rpc.ClientService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import java.util.function.Supplier;
 
 /** Server-owned resource lifecycle, including partial-start rollback and ordered shutdown. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ServerLifecycle {
     private enum State {
-        NEW, STARTING, RUNNING, STOPPING, STOPPED, FAILED
+        NEW,
+        STARTING,
+        RUNNING,
+        STOPPING,
+        STOPPED,
+        FAILED
     }
 
     private final Supplier<ServerResources> resourcesFactory;
@@ -16,14 +27,6 @@ final class ServerLifecycle {
     private final ClientService clients;
     private volatile State state = State.NEW;
     private ServerResources resources;
-
-    ServerLifecycle(Supplier<ServerResources> resourcesFactory, ApplyCoordinator apply,
-            PeerService peers, ClientService clients) {
-        this.resourcesFactory = resourcesFactory;
-        this.apply = apply;
-        this.peers = peers;
-        this.clients = clients;
-    }
 
     synchronized void start() {
         if (state != State.NEW) {
@@ -64,8 +67,13 @@ final class ServerLifecycle {
             return;
         }
         RuntimeException failure = null;
-        for (Runnable step : java.util.List.<Runnable>of(clients::close, apply::close,
-                peers::close, resources::close, peers::finishShutdown)) {
+        for (Runnable step :
+                java.util.List.<Runnable>of(
+                        clients::close,
+                        apply::close,
+                        peers::close,
+                        resources::close,
+                        peers::finishShutdown)) {
             try {
                 step.run();
             } catch (RuntimeException cause) {

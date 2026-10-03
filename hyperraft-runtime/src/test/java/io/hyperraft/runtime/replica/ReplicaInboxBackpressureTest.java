@@ -1,7 +1,6 @@
 package io.hyperraft.runtime.replica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
@@ -10,12 +9,16 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Member;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.MembershipRole;
-import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.transport.peer.MessageType;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.junit.jupiter.api.Test;
 
 /** Architecture gate: admitted peer work must never disappear on overload. */
 final class ReplicaInboxBackpressureTest {
@@ -25,22 +28,52 @@ final class ReplicaInboxBackpressureTest {
         GroupId groupId = new GroupId("group");
         NodeId local = new NodeId("local");
         NodeId peer = new NodeId("peer");
-        Membership membership = Membership.stable(0, Set.of(
-                new Member(local, MembershipRole.VOTER),
-                new Member(peer, MembershipRole.VOTER)));
-        ReplicaTopology topology = new ReplicaTopology(clusterId, groupId, local,
-                membership, Map.of(local, new Endpoint("127.0.0.1", 20101),
-                        peer, new Endpoint("127.0.0.1", 20102)));
-        ReplicaInbox inbox = new ReplicaInbox(topology);
+        Membership membership =
+                Membership.stable(
+                        0,
+                        Set.of(
+                                new Member(local, MembershipRole.VOTER),
+                                new Member(peer, MembershipRole.VOTER)));
+        ReplicaTopology topology =
+                new ReplicaTopology(
+                        clusterId,
+                        groupId,
+                        local,
+                        membership,
+                        Map.of(
+                                local,
+                                new Endpoint("127.0.0.1", 20101),
+                                peer,
+                                new Endpoint("127.0.0.1", 20102)));
+        ReplicaInbox inbox = new ReplicaInbox(topology, 2);
         inbox.start();
-        for (int request = 0; request < 4096; request++) {
-            inbox.receive(new PeerMessage(MessageType.VOTE, request, clusterId,
-                    groupId, peer, new byte[0]));
-        }
+        PeerMessage first =
+                new PeerMessage(MessageType.VOTE, 1, clusterId, groupId, peer, new byte[0]);
+        PeerMessage second =
+                new PeerMessage(MessageType.VOTE, 2, clusterId, groupId, peer, new byte[0]);
+        PeerMessage third =
+                new PeerMessage(MessageType.VOTE, 3, clusterId, groupId, peer, new byte[0]);
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(first));
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(second));
+        assertEquals(PeerAdmission.BACKPRESSURED, inbox.receive(third));
 
-        RuntimeFailure failure = assertThrows(RuntimeFailure.class,
-                () -> inbox.receive(new PeerMessage(MessageType.VOTE, 4096,
-                        clusterId, groupId, peer, new byte[0])));
-        assertEquals(RuntimeFailure.Reason.BACKPRESSURE, failure.reason());
+        List<Long> processed = new ArrayList<>();
+        inbox.drain(message -> processed.add(message.requestId()), ignored -> {});
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(third));
+        inbox.drain(message -> processed.add(message.requestId()), ignored -> {});
+        inbox.drain(message -> processed.add(message.requestId()), ignored -> {});
+        assertEquals(List.of(1L, 2L, 3L), processed);
+
+        PeerMessage unknown =
+                new PeerMessage(
+                        MessageType.VOTE,
+                        4,
+                        clusterId,
+                        groupId,
+                        new NodeId("unknown"),
+                        new byte[0]);
+        assertEquals(PeerAdmission.REJECTED, inbox.receive(unknown));
+        inbox.stop(new IllegalStateException("test stopped"));
+        assertEquals(PeerAdmission.STOPPED, inbox.receive(first));
     }
 }

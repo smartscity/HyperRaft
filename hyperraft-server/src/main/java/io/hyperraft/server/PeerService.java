@@ -1,20 +1,23 @@
 package io.hyperraft.server;
 
 import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import java.util.concurrent.ExecutorService;
 
-/** Hosts peer ingress and the shared replica dispatcher; resolves Group routing before admission. */
+/**
+ * Hosts peer ingress and the shared replica dispatcher; resolves Group routing before admission.
+ */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class PeerService implements AutoCloseable {
     private final ClusterId clusterId;
     private final HostedReplicas replicas;
     private final PeerTransport transport;
-    PeerService(ClusterId clusterId, HostedReplicas replicas, PeerTransport transport) {
-        this.clusterId = clusterId;
-        this.replicas = replicas;
-        this.transport = transport;
-    }
 
     void start(ExecutorService resources) {
         replicas.start(resources);
@@ -22,14 +25,12 @@ final class PeerService implements AutoCloseable {
         replicas.dispatch(resources);
     }
 
-    private void receive(PeerMessage message) {
+    private PeerAdmission receive(PeerMessage message) {
         if (!clusterId.equals(message.clusterId())) {
-            return;
+            return PeerAdmission.REJECTED;
         }
         var replica = replicas.find(message.groupId());
-        if (replica != null) {
-            replica.onPeerMessage(message);
-        }
+        return replica == null ? PeerAdmission.REJECTED : replica.onPeerMessage(message);
     }
 
     @Override
@@ -45,5 +46,4 @@ final class PeerService implements AutoCloseable {
     boolean running() {
         return replicas.running();
     }
-
 }

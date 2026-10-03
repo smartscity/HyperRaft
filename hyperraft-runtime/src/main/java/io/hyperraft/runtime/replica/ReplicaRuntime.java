@@ -8,14 +8,16 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.state.ApplyCoordinator;
-import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
+
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -25,31 +27,60 @@ import java.util.concurrent.ExecutorService;
 public final class ReplicaRuntime implements AutoCloseable {
     private final ReplicaAgent agent;
 
-    public ReplicaRuntime(ClusterId clusterId, GroupId groupId, NodeId nodeId,
-            Membership membership, Map<NodeId, Endpoint> peerEndpoints,
-            ElectionConfig config, ElectionMetadataStorage metadataStorage,
-            LogStorage log, PeerTransport transport,
+    public ReplicaRuntime(
+            ClusterId clusterId,
+            GroupId groupId,
+            NodeId nodeId,
+            Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints,
+            ElectionConfig config,
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            PeerTransport transport,
             ApplyCoordinator applyCoordinator) {
-        this(clusterId, groupId, nodeId, membership, peerEndpoints, config,
-                metadataStorage, log, transport, applyCoordinator, ReadSettings.defaults());
+        this(
+                clusterId,
+                groupId,
+                nodeId,
+                membership,
+                peerEndpoints,
+                config,
+                metadataStorage,
+                log,
+                transport,
+                applyCoordinator,
+                ReadSettings.defaults());
     }
 
-    public ReplicaRuntime(ClusterId clusterId, GroupId groupId, NodeId nodeId,
-            Membership membership, Map<NodeId, Endpoint> peerEndpoints,
-            ElectionConfig config, ElectionMetadataStorage metadataStorage,
-            LogStorage log, PeerTransport transport,
-            ApplyCoordinator applyCoordinator, ReadSettings readSettings) {
-        agent = ReplicaAssembler.assemble(new ReplicaTopology(clusterId, groupId, nodeId,
-                membership, peerEndpoints), config, metadataStorage, log, transport,
-                applyCoordinator, readSettings);
+    public ReplicaRuntime(
+            ClusterId clusterId,
+            GroupId groupId,
+            NodeId nodeId,
+            Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints,
+            ElectionConfig config,
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            PeerTransport transport,
+            ApplyCoordinator applyCoordinator,
+            ReadSettings readSettings) {
+        agent =
+                ReplicaAssembler.assemble(
+                        new ReplicaTopology(clusterId, groupId, nodeId, membership, peerEndpoints),
+                        config,
+                        metadataStorage,
+                        log,
+                        transport,
+                        applyCoordinator,
+                        readSettings);
     }
 
     public synchronized void start(ExecutorService resources) {
         agent.start(resources);
     }
 
-    public void onPeerMessage(PeerMessage message) {
-        agent.receive(message);
+    public PeerAdmission onPeerMessage(PeerMessage message) {
+        return agent.receive(message);
     }
 
     /** Completes at local durability, before quorum commit or business apply. */

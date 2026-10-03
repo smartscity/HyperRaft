@@ -1,28 +1,30 @@
 package io.hyperraft.client;
 
+import io.hyperraft.client.channel.AeronClientChannel;
+import io.hyperraft.client.request.ClientOperations;
 import io.hyperraft.core.endpoint.Endpoint;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Owns shared transport/poller lifecycle and closes both request admission lanes. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientSession implements AutoCloseable {
     private final AeronClientChannel channel;
     private final ClientResources resources;
-    private final ClientRequests<WriteExchange> writes;
-    private final ClientRequests<QueryExchange<?>> reads;
+    private final ClientOperations operations;
     private final AtomicBoolean closed = new AtomicBoolean();
 
-    ClientSession(AeronClientChannel channel, ClientResources resources,
-                  ClientRequests<WriteExchange> writes, ClientRequests<QueryExchange<?>> reads) {
-        this.channel = channel;
-        this.resources = resources;
-        this.writes = writes;
-        this.reads = reads;
-    }
-
-    void start(ClientWrites writeResponses, ClientQueries readResponses) {
+    void start() {
         try {
-            channel.start(writeResponses::response, readResponses::response,
-                    this::tick, this::transportFailed, resources.executor());
+            channel.start(
+                    operations::response,
+                    operations::response,
+                    this::tick,
+                    this::transportFailed,
+                    resources.executor());
         } catch (RuntimeException failure) {
             close();
             throw failure;
@@ -31,17 +33,15 @@ final class ClientSession implements AutoCloseable {
 
     private void tick() {
         long now = System.nanoTime();
-        writes.expire(now);
-        reads.expire(now);
+        operations.expire(now);
     }
 
     private void transportFailed() {
-        writes.failAll();
-        reads.failAll();
+        operations.failAll();
     }
 
     int inflight() {
-        return writes.size() + reads.size();
+        return operations.inflight();
     }
 
     Endpoint replyEndpoint() {
@@ -53,8 +53,7 @@ final class ClientSession implements AutoCloseable {
         if (!closed.compareAndSet(false, true)) {
             return;
         }
-        writes.quiesce();
-        reads.quiesce();
+        operations.quiesce();
         try {
             channel.close();
         } finally {

@@ -6,8 +6,13 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.replication.leader.ReplicationProgress;
+import io.hyperraft.runtime.replica.election.ReplicaElection;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /** Leader replication orchestration; progress decisions remain in the Replication module. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderReplicationFlow {
     private final ReplicaElection election;
     private final ReplicaStorage storage;
@@ -15,30 +20,27 @@ final class LeaderReplicationFlow {
     private final LeaderReplicationSession session;
     private final Runnable committed;
 
-    LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
-            ReplicaPeerChannel peers, LeaderReplicationSession session,
-            Runnable committed) {
-        this.election = election;
-        this.storage = storage;
-        this.peers = peers;
-        this.session = session;
-        this.committed = committed;
-    }
-
     void start() {
         session.start();
         var log = storage.log();
-        if (log.entry(log.commitIndex()).map(entry -> entry.term() == election.currentTerm())
+        if (log.entry(log.commitIndex())
+                .map(entry -> entry.term() == election.currentTerm())
                 .orElse(false)) {
             heartbeat(System.nanoTime());
         } else {
-            LogEntry noOp = new LogEntry(log.lastIndex() + 1, election.currentTerm(),
-                    LogEntryKind.NO_OP, new byte[0]);
-            storage.submit(() -> log.append(noOp), () -> {
-                heartbeat(System.nanoTime());
-                advanceCommit();
-            }, ignored -> {
-            });
+            LogEntry noOp =
+                    new LogEntry(
+                            log.lastIndex() + 1,
+                            election.currentTerm(),
+                            LogEntryKind.NO_OP,
+                            new byte[0]);
+            storage.submit(
+                    () -> log.append(noOp),
+                    () -> {
+                        heartbeat(System.nanoTime());
+                        advanceCommit();
+                    },
+                    ignored -> {});
         }
     }
 
@@ -94,11 +96,13 @@ final class LeaderReplicationFlow {
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {
-            storage.submit(() -> log.commit(candidate), () -> {
-                committed.run();
-                sendAll();
-            }, ignored -> {
-            });
+            storage.submit(
+                    () -> log.commit(candidate),
+                    () -> {
+                        committed.run();
+                        sendAll();
+                    },
+                    ignored -> {});
         }
     }
 

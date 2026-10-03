@@ -1,27 +1,35 @@
 package io.hyperraft.runtime.replica;
 
 import static io.hyperraft.runtime.replica.PeerMessageDispatcher.bind;
+
 import io.hyperraft.replication.leader.LeaderReplication;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.election.ReplicaElection;
+import io.hyperraft.runtime.replica.readindex.ReadIndexCoordinator;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyStatus;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerTransport;
+
 import java.util.Map;
 import java.util.Objects;
 
 /** Composition root for one replica, with no retained state and no runtime event handling. */
 final class ReplicaAssembler {
-    private ReplicaAssembler() {
-    }
+    private ReplicaAssembler() {}
 
-    static ReplicaAgent assemble(ReplicaTopology topology, ElectionConfig config,
-            ElectionMetadataStorage metadata, LogStorage log,
-            PeerTransport transport, ApplyCoordinator apply, ReadSettings settings) {
+    static ReplicaAgent assemble(
+            ReplicaTopology topology,
+            ElectionConfig config,
+            ElectionMetadataStorage metadata,
+            LogStorage log,
+            PeerTransport transport,
+            ApplyCoordinator apply,
+            ReadSettings settings) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
@@ -31,26 +39,50 @@ final class ReplicaAssembler {
         var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle);
         var storage = new ReplicaStorage(metadata, log, diagnostics);
         var peers = new ReplicaPeerChannel(topology, transport);
-        var index = new ReadIndexCoordinator(topology.nodeId(), topology.membership(), settings,
-                peers::nextRequestId, peers::confirmRead);
-        var reads = new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics, lifecycle);
-        var session = new LeaderReplicationSession(new LeaderReplication(topology.nodeId(),
-                topology.membership(), log), config);
+        var index =
+                new ReadIndexCoordinator(
+                        topology.nodeId(),
+                        topology.membership(),
+                        settings,
+                        peers::nextRequestId,
+                        peers::confirmRead);
+        var reads =
+                new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics, lifecycle);
+        var session =
+                new LeaderReplicationSession(
+                        new LeaderReplication(topology.nodeId(), topology.membership(), log),
+                        config);
         Runnable committed = () -> apply.request(topology.groupId());
         var leader = new LeaderReplicationFlow(election, storage, peers, session, committed);
         var transitions = new RoleTransitionFlow(election, storage, leader, reads, diagnostics);
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics);
         var follower = new FollowerAppendFlow(election, storage, peers, transitions, committed);
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
-        var appends = new LeaderAppendFlow(election, storage, leader,
-                () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
-        var dispatcher = new PeerMessageDispatcher(Map.of(
-                MessageType.VOTE, bind(RaftPeerCodec::vote, votes::onVote),
-                MessageType.VOTE_RESULT, bind(RaftPeerCodec::voteResult, votes::onResult),
-                MessageType.REPLICATION, bind(RaftPeerCodec::replication, follower::onReplication),
-                MessageType.REPLICATION_RESULT, bind(RaftPeerCodec::replicationResult, responses::onResult)));
+        var appends =
+                new LeaderAppendFlow(
+                        election,
+                        storage,
+                        leader,
+                        () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+        var dispatcher =
+                new PeerMessageDispatcher(
+                        Map.of(
+                                MessageType.VOTE, bind(RaftPeerCodec::vote, votes::onVote),
+                                MessageType.VOTE_RESULT,
+                                        bind(RaftPeerCodec::voteResult, votes::onResult),
+                                MessageType.REPLICATION,
+                                        bind(RaftPeerCodec::replication, follower::onReplication),
+                                MessageType.REPLICATION_RESULT,
+                                        bind(
+                                                RaftPeerCodec::replicationResult,
+                                                responses::onResult)));
         var protocol = new ReplicaProtocol(votes, leader, appends, dispatcher);
-        return new ReplicaAgent(lifecycle, new ReplicaInbox(topology), storage, protocol,
-                new ReplicaReadFlow(reads, election, log), diagnostics);
+        return new ReplicaAgent(
+                lifecycle,
+                new ReplicaInbox(topology),
+                storage,
+                protocol,
+                new ReplicaReadFlow(reads, election, log),
+                diagnostics);
     }
 }

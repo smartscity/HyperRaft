@@ -3,24 +3,20 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
+import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /** Election request/reply flow, including the durable term/vote-before-grant boundary. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ElectionFlow {
     private final ReplicaElection election;
     private final ReplicaStorage storage;
     private final ReplicaPeerChannel peers;
     private final RoleTransitionFlow transitions;
     private final Runnable publish;
-
-    ElectionFlow(ReplicaElection election, ReplicaStorage storage, ReplicaPeerChannel peers,
-            RoleTransitionFlow transitions, Runnable publish) {
-        this.election = election;
-        this.storage = storage;
-        this.peers = peers;
-        this.transitions = transitions;
-        this.publish = publish;
-    }
 
     void restore(ElectionMetadata metadata) {
         election.restore(metadata.currentTerm(), metadata.votedFor());
@@ -35,8 +31,7 @@ final class ElectionFlow {
         publish.run();
         if (election.hasQuorum()) {
             beginFormalElection();
-        }
-        else {
+        } else {
             requestVotes();
         }
         return true;
@@ -47,14 +42,16 @@ final class ElectionFlow {
             return;
         }
         publish.run();
-        storage.saveElection(election, () -> {
-            if (election.hasQuorum()) {
-                transitions.elected();
-            }
-            else {
-                requestVotes();
-            }
-        });
+        storage.saveElection(
+                election,
+                () -> {
+                    election.votePersisted();
+                    if (election.hasQuorum()) {
+                        transitions.elected();
+                    } else {
+                        requestVotes();
+                    }
+                });
     }
 
     private void requestVotes() {
@@ -75,23 +72,27 @@ final class ElectionFlow {
             reply(request, evaluate(vote));
         } else if (vote.term() < election.currentTerm()) {
             reply(request, false);
-        } else if (vote.term() > election.currentTerm()) {
-            transitions.higherTerm(vote.term(), () -> grantFormalVote(request));
         } else {
             grantFormalVote(request);
         }
     }
 
     private void grantFormalVote(PeerRequest<Vote> request) {
-        if (!evaluate(request.payload())) {
-            reply(request, false);
-            return;
-        }
-        if (election.grant(request.payload().candidateId())) {
+        boolean termChanged = transitions.stageHigherTerm(request.payload().term());
+        boolean granted = evaluate(request.payload());
+        boolean voteChanged = granted && election.grant(request.payload().candidateId());
+        if (termChanged || voteChanged) {
             publish.run();
-            storage.saveElection(election, () -> reply(request, true));
+            storage.saveElection(
+                    election,
+                    () -> {
+                        if (granted) {
+                            election.votePersisted();
+                        }
+                        reply(request, granted);
+                    });
         } else {
-            reply(request, true);
+            reply(request, granted);
         }
     }
 
@@ -105,13 +106,11 @@ final class ElectionFlow {
 
     void onResult(PeerRequest<VoteResult> reply) {
         if (reply.payload().term() > election.currentTerm()) {
-            transitions.higherTerm(reply.payload().term(), () -> {
-            });
+            transitions.higherTerm(reply.payload().term(), () -> {});
         } else if (election.record(reply.source(), reply.id(), reply.payload())) {
             if (election.phase() == VotePhase.PRE_VOTE) {
                 beginFormalElection();
-            }
-            else {
+            } else {
                 transitions.elected();
             }
         }

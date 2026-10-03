@@ -1,8 +1,10 @@
 package io.hyperraft.runtime.replica;
 
+import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -34,8 +36,7 @@ final class ReplicaStorage {
 
     void saveElection(ReplicaElection election, Runnable after) {
         ElectionMetadata value = new ElectionMetadata(election.currentTerm(), election.votedFor());
-        submit(() -> metadata.save(value), after, ignored -> {
-        });
+        submit(() -> metadata.save(value), after, ignored -> {});
     }
 
     void submit(Runnable io, Runnable after, Consumer<Throwable> failed) {
@@ -83,7 +84,6 @@ final class ReplicaStorage {
         return log;
     }
 
-    private record Operation(CompletableFuture<Void> future, Runnable after,
-            Consumer<Throwable> failed) {
-    }
+    private record Operation(
+            CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed) {}
 }

@@ -1,12 +1,13 @@
 package io.hyperraft.runtime.state;
 
-import io.hyperraft.runtime.failure.RuntimeFailure;
-import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.core.identity.GroupId;
-import io.hyperraft.storage.log.LogStorage;
-import java.util.Objects;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
+import io.hyperraft.storage.log.LogStorage;
+
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
 
@@ -21,8 +22,7 @@ final class ApplyGroup {
     private volatile long failedIndex;
     private volatile String failure;
 
-    ApplyGroup(GroupId groupId, LogStorage log, CommittedEntryApplier applier,
-            int stripe) {
+    ApplyGroup(GroupId groupId, LogStorage log, CommittedEntryApplier applier, int stripe) {
         this.groupId = Objects.requireNonNull(groupId, "groupId");
         this.log = Objects.requireNonNull(log, "log");
         this.applier = Objects.requireNonNull(applier, "applier");
@@ -37,13 +37,13 @@ final class ApplyGroup {
         long applied = appliedIndex;
         long committed = log.commitIndex();
         long last = log.lastIndex();
-        return new ApplyView(groupId, last, committed,
-                applied, status, failedIndex, failure, pending, stripe);
+        return new ApplyView(
+                groupId, last, committed, applied, status, failedIndex, failure, pending, stripe);
     }
 
-    void fail(long index, String reason, Throwable cause) {
+    private void fail(long index, Failure reason, Throwable cause) {
         failedIndex = index;
-        failure = cause == null ? reason : reason + ": " + cause;
+        failure = cause == null ? reason.name() : reason + ": " + cause;
         status = ApplyStatus.APPLY_FAILED;
     }
 
@@ -54,39 +54,44 @@ final class ApplyGroup {
     }
 
     void applyCommitted(BooleanSupplier accepting, int maxEntries) {
-        int processed = 0;
-        while (processed < maxEntries && accepting.getAsBoolean()
-                && status == ApplyStatus.RUNNING) {
-            long next = appliedIndex + 1;
-            long committed;
-            LogEntry entry;
-            try {
-                committed = log.commitIndex();
-                if (next > committed) {
-                    return;
-                }
-                entry = log.entry(next).orElse(null);
-            } catch (Throwable cause) {
-                fail(next, "APPLY_STORAGE_FAILURE", cause);
+        for (int processed = 0;
+                processed < maxEntries && accepting.getAsBoolean() && status == ApplyStatus.RUNNING;
+                processed++) {
+            LogEntry entry = nextCommittedEntry();
+            if (entry == null || !apply(entry)) {
                 return;
             }
+            appliedIndex = entry.index();
+        }
+    }
+
+    private LogEntry nextCommittedEntry() {
+        long next = appliedIndex + 1;
+        try {
+            if (next > log.commitIndex()) {
+                return null;
+            }
+            LogEntry entry = log.entry(next).orElse(null);
             if (entry == null || entry.index() != next) {
-                fail(next, "MISSING_COMMITTED_ENTRY", null);
-                return;
+                fail(next, Failure.MISSING_COMMITTED_ENTRY, null);
+                return null;
             }
-            if (entry.kind() == LogEntryKind.NO_OP) {
-                appliedIndex = next;
-                processed++;
-                continue;
-            }
-            try {
+            return entry;
+        } catch (Throwable cause) {
+            fail(next, Failure.APPLY_STORAGE_FAILURE, cause);
+            return null;
+        }
+    }
+
+    private boolean apply(LogEntry entry) {
+        try {
+            if (entry.kind() != LogEntryKind.NO_OP) {
                 applier.apply(entry);
-            } catch (Throwable cause) {
-                fail(next, "APPLIER_FAILURE", cause);
-                return;
             }
-            appliedIndex = next;
-            processed++;
+            return true;
+        } catch (Throwable cause) {
+            fail(entry.index(), Failure.APPLIER_FAILURE, cause);
+            return false;
         }
     }
 
@@ -96,7 +101,7 @@ final class ApplyGroup {
 
     void failExecutor(Throwable cause) {
         if (status == ApplyStatus.RUNNING) {
-            fail(appliedIndex + 1, "STATE_EXECUTOR_FAILURE", cause);
+            fail(appliedIndex + 1, Failure.STATE_EXECUTOR_FAILURE, cause);
         }
     }
 
@@ -121,5 +126,12 @@ final class ApplyGroup {
         if (System.nanoTime() >= deadlineNanos) {
             throw new RuntimeFailure(Reason.TIMEOUT);
         }
+    }
+
+    private enum Failure {
+        APPLY_STORAGE_FAILURE,
+        MISSING_COMMITTED_ENTRY,
+        APPLIER_FAILURE,
+        STATE_EXECUTOR_FAILURE
     }
 }

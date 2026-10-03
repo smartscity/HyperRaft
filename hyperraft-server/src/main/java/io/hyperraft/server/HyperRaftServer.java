@@ -3,19 +3,21 @@ package io.hyperraft.server;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
-import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.server.query.QueryProcessView;
+import io.hyperraft.server.rpc.ClientService;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.QueryCodec;
-import java.util.Map;
+
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /** Public facade over the independently assembled Server subsystems. */
@@ -27,8 +29,13 @@ public final class HyperRaftServer implements AutoCloseable {
     private final PeerService peers;
     private final ServerLifecycle lifecycle;
 
-    HyperRaftServer(ServerConfig config, HostedReplicas replicas, ApplyCoordinator apply,
-            ClientService clients, PeerService peers, ServerLifecycle lifecycle) {
+    HyperRaftServer(
+            ServerConfig config,
+            HostedReplicas replicas,
+            ApplyCoordinator apply,
+            ClientService clients,
+            PeerService peers,
+            ServerLifecycle lifecycle) {
         this.config = config;
         this.replicas = replicas;
         this.applyCoordinator = apply;
@@ -41,30 +48,33 @@ public final class HyperRaftServer implements AutoCloseable {
         return ServerAssembler.create(config);
     }
 
-    public static HyperRaftServer create(ServerConfig config,
-            Map<GroupId, CommittedEntryApplier> appliers,
-            int stateStripes) {
+    public static HyperRaftServer create(
+            ServerConfig config, Map<GroupId, CommittedEntryApplier> appliers, int stateStripes) {
         return ServerAssembler.create(config, appliers, stateStripes);
     }
 
-    public static HyperRaftServer createTyped(ServerConfig config,
-            Map<GroupId, StateMachine> stateMachines) {
+    public static HyperRaftServer createTyped(
+            ServerConfig config, Map<GroupId, StateMachine> stateMachines) {
         return ServerAssembler.createTyped(config, stateMachines);
     }
 
-    public static HyperRaftServer createTyped(ServerConfig config,
+    public static HyperRaftServer createTyped(
+            ServerConfig config,
             Map<GroupId, StateMachine> stateMachines,
             CommandCodec codec,
             TypedWriteSettings settings) {
         return ServerAssembler.createTyped(config, stateMachines, codec, settings);
     }
 
-    public static HyperRaftServer createTyped(ServerConfig config,
+    public static HyperRaftServer createTyped(
+            ServerConfig config,
             Map<GroupId, StateMachine> stateMachines,
-            CommandCodec codec, QueryCodec queryCodec,
+            CommandCodec codec,
+            QueryCodec queryCodec,
             TypedWriteSettings settings,
             ReadSettings readSettings) {
-        return ServerAssembler.createTyped(config, stateMachines, codec, queryCodec, settings, readSettings);
+        return ServerAssembler.createTyped(
+                config, stateMachines, codec, queryCodec, settings, readSettings);
     }
 
     public synchronized void start() {

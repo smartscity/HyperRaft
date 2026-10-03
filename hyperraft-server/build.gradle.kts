@@ -1,4 +1,5 @@
 dependencies {
+    implementation(project(":hyperraft-tools"))
     api(project(":hyperraft-core"))
     api(project(":hyperraft-runtime"))
     api(project(":hyperraft-discovery"))

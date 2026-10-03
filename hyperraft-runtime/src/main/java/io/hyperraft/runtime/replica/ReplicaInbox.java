@@ -1,46 +1,57 @@
 package io.hyperraft.runtime.replica;
 
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
-import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
+
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-/** Owns bounded peer/append admission, fair draining, and terminal completion of accepted appends. */
+/**
+ * Owns bounded peer/append admission, fair draining, and terminal completion of accepted appends.
+ */
 final class ReplicaInbox {
-    record Append(byte[] payload, CompletableFuture<LogEntry> result) {
-    }
+    record Append(byte[] payload, CompletableFuture<LogEntry> result) {}
 
     private final ReplicaTopology topology;
-    private final ArrayBlockingQueue<PeerMessage> messages = new ArrayBlockingQueue<>(4096);
+    private final ArrayBlockingQueue<PeerMessage> messages;
     private final ArrayBlockingQueue<Append> appends = new ArrayBlockingQueue<>(4096);
     private boolean accepting;
     private boolean preferAppend;
 
     ReplicaInbox(ReplicaTopology topology) {
-        this.topology = topology;
+        this(topology, 4096);
+    }
+
+    ReplicaInbox(ReplicaTopology topology, int peerCapacity) {
+        this.topology = Objects.requireNonNull(topology, "topology");
+        this.messages = new ArrayBlockingQueue<>(peerCapacity);
     }
 
     synchronized void start() {
         accepting = true;
     }
 
-    synchronized void receive(PeerMessage message) {
-        if (!accepting || !topology.accepts(message.clusterId(), message.groupId(),
-                message.sourceNodeId())) {
-            return;
+    synchronized PeerAdmission receive(PeerMessage message) {
+        if (!accepting) {
+            return PeerAdmission.STOPPED;
         }
-        messages.offer(message);
+        if (!topology.accepts(message.clusterId(), message.groupId(), message.sourceNodeId())) {
+            return PeerAdmission.REJECTED;
+        }
+        return messages.offer(message) ? PeerAdmission.ACCEPTED : PeerAdmission.BACKPRESSURED;
     }
 
     synchronized CompletableFuture<LogEntry> append(byte[] payload) {
         Objects.requireNonNull(payload, "payload");
         CompletableFuture<LogEntry> result = new CompletableFuture<>();
         if (payload.length > 32 * 1024) {
-            result.completeExceptionally(new IllegalArgumentException("LogEntry payload too large"));
+            result.completeExceptionally(
+                    new IllegalArgumentException("LogEntry payload too large"));
         } else if (!accepting) {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
         } else if (!appends.offer(new Append(payload.clone(), result))) {

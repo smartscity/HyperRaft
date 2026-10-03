@@ -1,18 +1,24 @@
 package io.hyperraft.runtime.replica;
 
-import io.hyperraft.runtime.failure.RuntimeFailure;
-import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.consensus.election.ElectionState;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.replication.leader.ReplicationProgress;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 
 /** Server-dispatched execution order and lifecycle orchestration; never allocates a worker. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaAgent {
     private final ReplicaLifecycle lifecycle;
     private final ReplicaInbox inbox;
@@ -20,16 +26,6 @@ final class ReplicaAgent {
     private final ReplicaProtocol protocol;
     private final ReplicaReadFlow reads;
     private final ReplicaDiagnostics diagnostics;
-
-    ReplicaAgent(ReplicaLifecycle lifecycle, ReplicaInbox inbox, ReplicaStorage storage,
-            ReplicaProtocol protocol, ReplicaReadFlow reads, ReplicaDiagnostics diagnostics) {
-        this.lifecycle = lifecycle;
-        this.inbox = inbox;
-        this.storage = storage;
-        this.protocol = protocol;
-        this.reads = reads;
-        this.diagnostics = diagnostics;
-    }
 
     synchronized void start(ExecutorService executor) {
         if (lifecycle.running()) {
@@ -56,13 +52,20 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return storage.complete() || readProgress;
             }
-            if (protocol.tick(now)) {
+            boolean heartbeatProgress = protocol.heartbeat(now);
+            boolean inboundProgress = inbox.drain(protocol::receive, protocol::append);
+            if (storage.busy()) {
                 return true;
             }
-            return inbox.drain(protocol::receive, protocol::append) || readProgress;
+            return protocol.elect(System.nanoTime())
+                    || heartbeatProgress
+                    || inboundProgress
+                    || readProgress;
         } catch (Throwable cause) {
-            fail(cause instanceof CompletionException && cause.getCause() != null
-                    ? cause.getCause() : cause);
+            fail(
+                    cause instanceof CompletionException && cause.getCause() != null
+                            ? cause.getCause()
+                            : cause);
             return readProgress;
         }
     }
@@ -85,8 +88,8 @@ final class ReplicaAgent {
         diagnostics.run();
     }
 
-    void receive(PeerMessage message) {
-        inbox.receive(message);
+    PeerAdmission receive(PeerMessage message) {
+        return inbox.receive(message);
     }
 
     CompletableFuture<LogEntry> append(byte[] payload) {

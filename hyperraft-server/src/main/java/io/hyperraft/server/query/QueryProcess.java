@@ -1,8 +1,8 @@
 package io.hyperraft.server.query;
 
-import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.query.ReadConsistency;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -11,6 +11,9 @@ import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.transport.rpc.QueryRequest;
 import io.hyperraft.transport.rpc.QueryResponse;
 import io.hyperraft.transport.rpc.QueryStatus;
+
+import lombok.RequiredArgsConstructor;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.RejectedExecutionException;
@@ -27,18 +30,24 @@ final class QueryProcess {
     private Stage stage;
     private boolean responded;
 
-    QueryProcess(QueryRequest request, ReplicaRuntime replica, ApplyCoordinator apply,
-            QueryInvocation invocation, long timeoutNanos) {
+    QueryProcess(
+            QueryRequest request,
+            ReplicaRuntime replica,
+            ApplyCoordinator apply,
+            QueryInvocation invocation,
+            long timeoutNanos) {
         this.request = request;
         this.term = replica.view().currentTerm();
         this.startedNanos = System.nanoTime();
         long budget = Math.min(request.timeoutNanos(), timeoutNanos);
-        this.deadlineNanos = startedNanos + budget < startedNanos
-                ? Long.MAX_VALUE : startedNanos + budget;
+        this.deadlineNanos =
+                startedNanos + budget < startedNanos ? Long.MAX_VALUE : startedNanos + budget;
         this.apply = apply;
         this.invocation = invocation;
-        stage = request.consistency() == ReadConsistency.LOCAL
-                ? enqueue() : new WaitingReadIndex(replica.readIndex(deadlineNanos));
+        stage =
+                request.consistency() == ReadConsistency.LOCAL
+                        ? enqueue()
+                        : new WaitingReadIndex(replica.readIndex(deadlineNanos));
     }
 
     QueryResponse poll(ReplicaView replica, ApplyView state, long now) {
@@ -79,14 +88,25 @@ final class QueryProcess {
     }
 
     QueryProcessView view(long now) {
-        return new QueryProcessView(request.groupId(), request.requestId(),
-                request.consistency(), stage.name(), execution.queryType(), now - startedNanos);
+        return new QueryProcessView(
+                request.groupId(),
+                request.requestId(),
+                request.consistency(),
+                stage.name(),
+                execution.queryType(),
+                now - startedNanos);
     }
 
     private Stage enqueue() {
-        return new Executing(apply.query(request.groupId(),
-                () -> execution.run(() -> invocation.execute(request, execution, deadlineNanos)),
-                deadlineNanos));
+        return new Executing(
+                apply.query(
+                        request.groupId(),
+                        () ->
+                                execution.run(
+                                        () ->
+                                                invocation.execute(
+                                                        request, execution, deadlineNanos)),
+                        deadlineNanos));
     }
 
     private QueryResponse failure(QueryStatus status, ReplicaView replica) {
@@ -95,17 +115,15 @@ final class QueryProcess {
 
     private interface Stage {
         QueryResponse poll(ReplicaView replica, ApplyView state);
+
         String name();
-        default void cancel() {
-        }
+
+        default void cancel() {}
     }
 
+    @RequiredArgsConstructor
     private final class WaitingReadIndex implements Stage {
         private final CompletableFuture<Long> index;
-
-        private WaitingReadIndex(CompletableFuture<Long> index) {
-            this.index = index;
-        }
 
         @Override
         public QueryResponse poll(ReplicaView replica, ApplyView state) {
@@ -131,12 +149,9 @@ final class QueryProcess {
         }
     }
 
+    @RequiredArgsConstructor
     private final class WaitingApply implements Stage {
         private final long barrier;
-
-        private WaitingApply(long barrier) {
-            this.barrier = barrier;
-        }
 
         @Override
         public QueryResponse poll(ReplicaView replica, ApplyView state) {
@@ -153,12 +168,9 @@ final class QueryProcess {
         }
     }
 
+    @RequiredArgsConstructor
     private final class Executing implements Stage {
         private final CompletableFuture<byte[]> result;
-
-        private Executing(CompletableFuture<byte[]> result) {
-            this.result = result;
-        }
 
         @Override
         public QueryResponse poll(ReplicaView replica, ApplyView state) {
@@ -166,12 +178,17 @@ final class QueryProcess {
                 return null;
             }
             try {
-                return new QueryResponse(request.requestId(), QueryStatus.SUCCESS,
-                        replica.leaderId(), result.join());
+                return new QueryResponse(
+                        request.requestId(),
+                        QueryStatus.SUCCESS,
+                        replica.leaderId(),
+                        result.join());
             } catch (CompletionException failure) {
                 Throwable cause = failure.getCause();
-                QueryStatus status = cause instanceof QueryExecutionFailure query
-                        ? query.status() : stateFailure(cause);
+                QueryStatus status =
+                        cause instanceof QueryExecutionFailure query
+                                ? query.status()
+                                : stateFailure(cause);
                 return failure(status, replica);
             }
         }

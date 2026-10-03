@@ -2,11 +2,16 @@ package io.hyperraft.runtime.state;
 
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
 
 /** Command carrying a business read and its deadline to the Group's serial stripe. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class StateQuery<R> implements StateWork {
     private final ApplyGroup group;
     private final StateStripe stripe;
@@ -14,13 +19,6 @@ final class StateQuery<R> implements StateWork {
     private final long deadlineNanos;
     private final CompletableFuture<R> result = new CompletableFuture<>();
     private boolean queued;
-
-    StateQuery(ApplyGroup group, StateStripe stripe, Callable<R> callback, long deadlineNanos) {
-        this.group = group;
-        this.stripe = stripe;
-        this.callback = callback;
-        this.deadlineNanos = deadlineNanos;
-    }
 
     void queued() {
         queued = true;

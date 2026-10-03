@@ -5,28 +5,28 @@ import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.transport.peer.PeerMessage;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /** Coordinates the four protocol flows; owns no term, vote, replication progress, or I/O state. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaProtocol {
     private final ElectionFlow election;
     private final LeaderReplicationFlow leader;
     private final LeaderAppendFlow appends;
     private final PeerMessageDispatcher messages;
 
-    ReplicaProtocol(ElectionFlow election, LeaderReplicationFlow leader,
-            LeaderAppendFlow appends, PeerMessageDispatcher messages) {
-        this.election = election;
-        this.leader = leader;
-        this.appends = appends;
-        this.messages = messages;
-    }
-
     void start(ElectionMetadata metadata) {
         election.restore(metadata);
         leader.stop();
     }
 
-    boolean tick(long now) {
-        return leader.tick(now) || election.tick(now);
+    boolean heartbeat(long now) {
+        return leader.tick(now);
+    }
+
+    boolean elect(long now) {
+        return election.tick(now);
     }
 
     void receive(PeerMessage message) {

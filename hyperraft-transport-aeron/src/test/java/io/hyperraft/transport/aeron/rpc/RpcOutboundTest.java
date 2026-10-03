@@ -1,0 +1,90 @@
+package io.hyperraft.transport.aeron.rpc;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.aeron.Publication;
+import io.hyperraft.core.endpoint.Endpoint;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+class RpcOutboundTest {
+    private final Endpoint target = new Endpoint("127.0.0.1", 20001);
+
+    @Test
+    void failedOfferRetainsCapacityAndShutdownCompletesAllAcceptedSends() {
+        RpcOutbound queue = new RpcOutbound(1);
+        queue.start();
+        var accepted = queue.submit(target, new byte[] {1}, Long.MAX_VALUE).toCompletableFuture();
+        assertThrows(
+                CompletionException.class,
+                () ->
+                        queue.submit(target, new byte[0], Long.MAX_VALUE)
+                                .toCompletableFuture()
+                                .join());
+        queue.drain(item -> Publication.BACK_PRESSURED);
+        assertFalse(accepted.isDone());
+        assertEquals(1, queue.size());
+        queue.close();
+        assertThrows(CompletionException.class, accepted::join);
+        assertThrows(
+                CompletionException.class,
+                () ->
+                        queue.submit(target, new byte[0], Long.MAX_VALUE)
+                                .toCompletableFuture()
+                                .join());
+        assertEquals(0, queue.size());
+    }
+
+    @Test
+    void concurrentCloseCannotReportFailureAfterAnOfferSucceeded() throws Exception {
+        RpcOutbound queue = new RpcOutbound(1);
+        queue.start();
+        var accepted = queue.submit(target, new byte[] {1}, Long.MAX_VALUE).toCompletableFuture();
+        CountDownLatch offering = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var sender =
+                    workers.submit(
+                            () ->
+                                    queue.drain(
+                                            item -> {
+                                                offering.countDown();
+                                                try {
+                                                    assertTrue(release.await(2, TimeUnit.SECONDS));
+                                                } catch (InterruptedException failure) {
+                                                    throw new AssertionError(failure);
+                                                }
+                                                return 100;
+                                            }));
+            assertTrue(offering.await(2, TimeUnit.SECONDS));
+            var close = workers.submit(queue::close);
+            release.countDown();
+            sender.get(2, TimeUnit.SECONDS);
+            close.get(2, TimeUnit.SECONDS);
+            accepted.get(2, TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+            queue.close();
+        }
+    }
+
+    @Test
+    void expiryNeverInvokesThePublication() {
+        RpcOutbound queue = new RpcOutbound(1);
+        queue.start();
+        var expired =
+                queue.submit(target, new byte[0], System.nanoTime() - 1).toCompletableFuture();
+        queue.drain(
+                item -> {
+                    throw new AssertionError("expired offer was attempted");
+                });
+        assertThrows(CompletionException.class, expired::join);
+        assertEquals(0, queue.size());
+        queue.close();
+    }
+}

@@ -1,73 +1,53 @@
 package io.hyperraft.server.config;
 
 import io.hyperraft.core.identity.NodeId;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
+import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
+import io.hyperraft.tools.concurrent.ExecutorSpec;
+import io.hyperraft.tools.concurrent.ManagedExecutor;
+import io.hyperraft.tools.concurrent.ShutdownPolicy;
 
-/** Server-wide threads are shared by transport, serial Replica execution, and storage I/O. */
+import java.util.concurrent.ExecutorService;
+
+/** Composite owner of isolated protocol/I/O and state lanes, shared by every hosted Group. */
 public final class ServerResources implements AutoCloseable {
-    private final ThreadPoolExecutor executor;
-    private final ThreadPoolExecutor stateExecutor;
+    private final ManagedExecutor protocol;
+    private final ManagedExecutor state;
 
     public ServerResources(NodeId nodeId, int stateStripes) {
         if (stateStripes < 1) {
             throw new IllegalArgumentException("stateStripes");
         }
-        AtomicInteger sequence = new AtomicInteger();
-        executor = new ThreadPoolExecutor(4, 4, 0, TimeUnit.MILLISECONDS,
-                new ArrayBlockingQueue<>(4096), task -> {
-                    Thread thread = new Thread(task,
-                            "hyperraft-" + nodeId.value() + "-" + sequence.incrementAndGet());
-                    thread.setDaemon(false);
-                    return thread;
-                }, new ThreadPoolExecutor.AbortPolicy());
-        AtomicInteger stateSequence = new AtomicInteger();
-        stateExecutor = new ThreadPoolExecutor(stateStripes, stateStripes, 0,
-                TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(stateStripes), task -> {
-                    Thread thread = new Thread(task,
-                            "hyperraft-" + nodeId.value() + "-state-"
-                                    + stateSequence.incrementAndGet());
-                    thread.setDaemon(false);
-                    return thread;
-                }, new ThreadPoolExecutor.AbortPolicy());
+        var factory = BoundedExecutorFactory.INSTANCE;
+        protocol =
+                factory.create(
+                        new ExecutorSpec(
+                                "hyperraft-" + nodeId.value(),
+                                4,
+                                4096,
+                                ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
+        state =
+                factory.create(
+                        new ExecutorSpec(
+                                "hyperraft-" + nodeId.value() + "-state",
+                                stateStripes,
+                                stateStripes,
+                                ShutdownPolicy.DRAIN));
     }
 
     public ExecutorService executor() {
-        return executor;
+        return protocol.executor();
     }
 
     public ExecutorService stateExecutor() {
-        return stateExecutor;
+        return state.executor();
     }
 
     @Override
     public void close() {
-        stateExecutor.shutdown();
-        boolean interrupted = false;
-        while (true) {
-            try {
-                if (stateExecutor.awaitTermination(1, TimeUnit.SECONDS)) {
-                    break;
-                }
-            } catch (InterruptedException exception) {
-                interrupted = true;
-            }
-        }
-        executor.shutdown();
         try {
-            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-                executor.awaitTermination(5, TimeUnit.SECONDS);
-            }
-        } catch (InterruptedException exception) {
-            executor.shutdownNow();
-            interrupted = true;
-        }
-        if (interrupted) {
-            Thread.currentThread().interrupt();
+            state.close();
+        } finally {
+            protocol.close();
         }
     }
 }

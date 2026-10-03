@@ -7,13 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
+import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Member;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -23,6 +26,10 @@ import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -35,9 +42,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /** Drives the real dispatcher step while controlling each storage completion. */
 class ReplicaElectionPersistenceTest {
@@ -57,11 +61,6 @@ class ReplicaElectionPersistenceTest {
 
             fixture.executor.completeNext();
             assertTrue(fixture.replica.step());
-            assertEquals(new ElectionMetadata(1, null), fixture.metadata.durable);
-            assertTrue(fixture.transport.sent.isEmpty());
-
-            fixture.executor.completeNext();
-            assertTrue(fixture.replica.step());
             assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
             assertEquals(1, fixture.transport.sent.size());
             PeerMessage reply = fixture.transport.sent.getFirst();
@@ -75,15 +74,13 @@ class ReplicaElectionPersistenceTest {
         try (Fixture fixture = new Fixture(directory)) {
             fixture.requestVote();
             fixture.replica.step();
-            fixture.executor.completeNext();
-            fixture.replica.step();
             var append = fixture.replica.append(new byte[] {1});
             fixture.metadata.failSave = true;
             fixture.executor.completeNext();
             fixture.replica.step();
             assertFalse(fixture.replica.running());
             assertTrue(fixture.transport.sent.isEmpty());
-            assertEquals(new ElectionMetadata(1, null), fixture.metadata.durable);
+            assertEquals(new ElectionMetadata(0, null), fixture.metadata.durable);
             assertTrue(append.isCompletedExceptionally());
             assertTrue(fixture.replica.view().failure().contains("injected metadata failure"));
         }
@@ -106,8 +103,6 @@ class ReplicaElectionPersistenceTest {
         try (Fixture fixture = new Fixture(directory)) {
             fixture.requestVote();
             fixture.replica.step();
-            fixture.executor.completeNext();
-            fixture.replica.step();
             var append = fixture.replica.append(new byte[] {1});
             fixture.replica.stop();
             fixture.executor.completeNext();
@@ -115,6 +110,198 @@ class ReplicaElectionPersistenceTest {
             assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
             assertTrue(fixture.transport.sent.isEmpty());
             assertTrue(append.isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void slowVotePersistenceDoesNotExpireTheGrantedVoteImmediately(@TempDir Path directory)
+            throws InterruptedException {
+        ElectionConfig timing =
+                new ElectionConfig(
+                        Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.requestVote();
+            fixture.replica.step();
+            Thread.sleep(250); // The accepted vote is still waiting for durable completion.
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
+            assertEquals(1, fixture.transport.sent.size());
+            fixture.replica.step();
+            assertEquals(
+                    0,
+                    fixture.replica.view().electionRound(),
+                    "grant completion must leave the candidate a full election interval");
+        }
+    }
+
+    @Test
+    void slowSelfVotePersistenceDoesNotDiscardItsCorrelatedQuorum(@TempDir Path directory)
+            throws InterruptedException {
+        ElectionConfig timing =
+                new ElectionConfig(
+                        Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            Thread.sleep(250);
+            fixture.replica.step();
+            PeerMessage preVote =
+                    fixture.transport.toB.stream()
+                            .filter(message -> message.type() == MessageType.VOTE)
+                            .findFirst()
+                            .orElseThrow();
+            fixture.replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.VOTE_RESULT,
+                            preVote.requestId(),
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new VoteResult(0, true))));
+            fixture.replica.step();
+            Thread.sleep(250); // The formal request cannot be sent before the self-vote is durable.
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            PeerMessage formal =
+                    fixture.transport.toB.stream()
+                            .filter(
+                                    message ->
+                                            message.type() == MessageType.VOTE
+                                                    && RaftPeerCodec.vote(message.payload()).phase()
+                                                            == VotePhase.ELECTION)
+                            .findFirst()
+                            .orElseThrow();
+            fixture.replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.VOTE_RESULT,
+                            formal.requestId(),
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new VoteResult(1, true))));
+            fixture.replica.step();
+            assertEquals(ReplicaRole.LEADER, fixture.replica.role());
+        }
+    }
+
+    @Test
+    void queuedLeaderContactPrecedesAnExpiredElectionTimer(@TempDir Path directory)
+            throws InterruptedException {
+        ElectionConfig timing =
+                new ElectionConfig(
+                        Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.REPLICATION,
+                            51,
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new Replication(1, B, 0, 0, 0, List.of()))));
+            Thread.sleep(250); // Simulate a dispatcher delayed beyond its timer with input already
+            // ready.
+            fixture.replica.step();
+            assertEquals(
+                    0,
+                    fixture.replica.view().electionRound(),
+                    "queued leader contact must be processed before starting another election");
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(B, fixture.replica.view().leaderId());
+        }
+    }
+
+    @Test
+    void rejectedHigherTermVotePersistsTheNewTermBeforeReply(@TempDir Path directory) {
+        ElectionConfig timing =
+                new ElectionConfig(Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1));
+        try (Fixture fixture = new Fixture(directory, timing, 3)) {
+            fixture.replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.VOTE,
+                            42,
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new Vote(4, B, 0, 0, VotePhase.ELECTION))));
+            fixture.replica.step();
+            assertEquals(new ElectionMetadata(3, null), fixture.metadata.durable);
+            assertTrue(fixture.transport.sent.isEmpty());
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(new ElectionMetadata(4, null), fixture.metadata.durable);
+            assertEquals(1, fixture.transport.sent.size());
+            assertEquals(
+                    new VoteResult(4, false),
+                    RaftPeerCodec.voteResult(fixture.transport.sent.getFirst().payload()));
+        }
+    }
+
+    @Test
+    void localAppendAdmissionCannotPostponeAnOverdueLeaderHeartbeat(@TempDir Path directory)
+            throws InterruptedException {
+        ElectionConfig timing =
+                new ElectionConfig(
+                        Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            Thread.sleep(250);
+            fixture.replica.step();
+            fixture.grantLatestVoteFromB(0);
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            fixture.grantLatestVoteFromB(1);
+            fixture.replica.step();
+            assertEquals(ReplicaRole.LEADER, fixture.replica.role());
+            fixture.executor.completeNext(); // Make the leader's NO_OP durable.
+            fixture.replica.step();
+            int sent = fixture.transport.sent.size();
+            var append = fixture.replica.append(new byte[] {1});
+            Thread.sleep(300); // Both heartbeat and unanswered replication retry are due.
+            fixture.replica.step();
+            assertTrue(
+                    fixture.transport.sent.size() > sent,
+                    "an admitted append must not postpone an already-due heartbeat behind its I/O");
+            assertFalse(append.isDone());
+        }
+    }
+
+    @Test
+    void slowReplicationPersistenceLeavesTimeForTheNextHeartbeat(@TempDir Path directory)
+            throws InterruptedException {
+        ElectionConfig timing =
+                new ElectionConfig(
+                        Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.REPLICATION,
+                            51,
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(
+                                    new Replication(
+                                            1,
+                                            B,
+                                            0,
+                                            0,
+                                            0,
+                                            List.of(new LogEntry(1, 1, new byte[] {1}))))));
+            fixture.replica.step();
+            fixture.executor.completeNext(); // Term persistence precedes replication acceptance.
+            fixture.replica.step();
+            assertTrue(fixture.transport.sent.isEmpty());
+            Thread.sleep(250); // Replica protocol dispatch waits for the accepted log write.
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(1, fixture.transport.sent.size());
+            assertTrue(
+                    RaftPeerCodec.replicationResult(fixture.transport.sent.getFirst().payload())
+                            .success());
+            fixture.replica.step();
+            assertEquals(0, fixture.replica.view().electionRound());
+            assertEquals(B, fixture.replica.view().leaderId());
         }
     }
 
@@ -126,22 +313,72 @@ class ReplicaElectionPersistenceTest {
         private final ReplicaRuntime replica;
 
         private Fixture(Path directory) {
+            this(
+                    directory,
+                    new ElectionConfig(
+                            Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1)));
+        }
+
+        private Fixture(Path directory, ElectionConfig timing) {
+            this(directory, timing, 0);
+        }
+
+        private Fixture(Path directory, ElectionConfig timing, long initialTerm) {
             var log = new FileLogStorage(directory, A, GROUP);
-            apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> { }), 1);
-            Membership membership = Membership.stable(0, Set.of(
-                    new Member(A, MembershipRole.VOTER), new Member(B, MembershipRole.VOTER),
-                    new Member(C, MembershipRole.VOTER)));
-            replica = new ReplicaRuntime(CLUSTER, GROUP, A, membership, Map.of(
-                    A, new Endpoint("localhost", 9001), B, new Endpoint("localhost", 9002),
-                    C, new Endpoint("localhost", 9003)), new ElectionConfig(
-                    Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1)),
-                    metadata, log, transport, apply);
+            if (initialTerm > 0) {
+                log.append(new LogEntry(1, initialTerm, new byte[] {1}));
+                metadata.durable = new ElectionMetadata(initialTerm, null);
+            }
+            apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
+            Membership membership =
+                    Membership.stable(
+                            0,
+                            Set.of(
+                                    new Member(A, MembershipRole.VOTER),
+                                    new Member(B, MembershipRole.VOTER),
+                                    new Member(C, MembershipRole.VOTER)));
+            replica =
+                    new ReplicaRuntime(
+                            CLUSTER,
+                            GROUP,
+                            A,
+                            membership,
+                            Map.of(
+                                    A,
+                                    new Endpoint("localhost", 9001),
+                                    B,
+                                    new Endpoint("localhost", 9002),
+                                    C,
+                                    new Endpoint("localhost", 9003)),
+                            timing,
+                            metadata,
+                            log,
+                            transport,
+                            apply);
             replica.start(executor);
         }
 
+        private void grantLatestVoteFromB(long term) {
+            PeerMessage request = transport.toB.getLast();
+            replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.VOTE_RESULT,
+                            request.requestId(),
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new VoteResult(term, true))));
+        }
+
         private void requestVote() {
-            replica.onPeerMessage(new PeerMessage(MessageType.VOTE, 42, CLUSTER, GROUP, B,
-                    RaftPeerCodec.encode(new Vote(1, B, 0, 0, VotePhase.ELECTION))));
+            replica.onPeerMessage(
+                    new PeerMessage(
+                            MessageType.VOTE,
+                            42,
+                            CLUSTER,
+                            GROUP,
+                            B,
+                            RaftPeerCodec.encode(new Vote(1, B, 0, 0, VotePhase.ELECTION))));
         }
 
         @Override
@@ -157,7 +394,9 @@ class ReplicaElectionPersistenceTest {
         private boolean failSave;
 
         @Override
-        public ElectionMetadata load() { return durable; }
+        public ElectionMetadata load() {
+            return durable;
+        }
 
         @Override
         public void save(ElectionMetadata metadata) {
@@ -168,18 +407,22 @@ class ReplicaElectionPersistenceTest {
 
     private static final class RecordingTransport implements PeerTransport {
         private final List<PeerMessage> sent = new ArrayList<>();
+        private final List<PeerMessage> toB = new ArrayList<>();
 
         @Override
-        public void start(Consumer<PeerMessage> inbound, Executor executor) { }
+        public void start(io.hyperraft.transport.peer.PeerInbound inbound, Executor executor) {}
 
         @Override
         public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
             sent.add(message);
+            if (target.port() == 9002) {
+                toB.add(message);
+            }
             return CompletableFuture.completedFuture(null);
         }
 
         @Override
-        public void close() { }
+        public void close() {}
     }
 
     private static final class ManualStorageExecutor extends AbstractExecutorService {
@@ -199,7 +442,9 @@ class ReplicaElectionPersistenceTest {
         }
 
         @Override
-        public void shutdown() { stopped = true; }
+        public void shutdown() {
+            stopped = true;
+        }
 
         @Override
         public List<Runnable> shutdownNow() {
@@ -210,12 +455,18 @@ class ReplicaElectionPersistenceTest {
         }
 
         @Override
-        public boolean isShutdown() { return stopped; }
+        public boolean isShutdown() {
+            return stopped;
+        }
 
         @Override
-        public boolean isTerminated() { return stopped && pending == null; }
+        public boolean isTerminated() {
+            return stopped && pending == null;
+        }
 
         @Override
-        public boolean awaitTermination(long timeout, TimeUnit unit) { return isTerminated(); }
+        public boolean awaitTermination(long timeout, TimeUnit unit) {
+            return isTerminated();
+        }
     }
 }

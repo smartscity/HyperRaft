@@ -3,6 +3,7 @@ package io.hyperraft.replication.follower;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.storage.log.LogStorage;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -15,40 +16,57 @@ public final class FollowerReplication {
         if (request.prevLogIndex() > lastIndex) {
             return Decision.reject(lastIndex + 1);
         }
-        if (request.prevLogIndex() > 0 && log.entry(request.prevLogIndex())
-                .orElseThrow().term() != request.prevLogTerm()) {
-            long first = request.prevLogIndex();
-            long conflictingTerm = log.entry(first).orElseThrow().term();
-            while (first > 1 && log.entry(first - 1).orElseThrow().term() == conflictingTerm) {
-                first--;
-            }
-            return Decision.reject(first);
+        long conflict = conflictingPrefix(log, request);
+        if (conflict > 0) {
+            return Decision.reject(conflict);
         }
         List<LogEntry> incoming = request.entries();
-        int firstDifferent = incoming.size();
-        for (int offset = 0; offset < incoming.size(); offset++) {
-            LogEntry existing = log.entry(incoming.get(offset).index()).orElse(null);
-            if (existing == null || !existing.equals(incoming.get(offset))) {
-                firstDifferent = offset;
-                break;
-            }
-        }
-        long keepIndex = firstDifferent == incoming.size() ? lastIndex
-                : request.prevLogIndex() + firstDifferent;
+        int firstDifferent = firstDifference(log, incoming);
+        long keepIndex =
+                firstDifferent == incoming.size()
+                        ? lastIndex
+                        : request.prevLogIndex() + firstDifferent;
         if (keepIndex < log.commitIndex()) {
             return Decision.reject(log.commitIndex() + 1);
         }
-        List<LogEntry> replacement = firstDifferent == incoming.size()
-                ? List.of() : incoming.subList(firstDifferent, incoming.size());
+        List<LogEntry> replacement =
+                firstDifferent == incoming.size()
+                        ? List.of()
+                        : incoming.subList(firstDifferent, incoming.size());
         long matched = request.prevLogIndex() + incoming.size();
-        long newCommit = Math.max(log.commitIndex(),
-                Math.min(request.leaderCommit(), matched));
+        long newCommit = Math.max(log.commitIndex(), Math.min(request.leaderCommit(), matched));
         return new Decision(true, matched, 0, keepIndex, replacement, newCommit);
     }
 
-    public record Decision(boolean accepted, long matchIndex, long conflictIndex,
-                           long keepIndex, List<LogEntry> replacement,
-                           long commitIndex) {
+    private long conflictingPrefix(LogStorage log, Replication request) {
+        long index = request.prevLogIndex();
+        if (index == 0 || log.entry(index).orElseThrow().term() == request.prevLogTerm()) {
+            return 0;
+        }
+        long term = log.entry(index).orElseThrow().term();
+        while (index > 1 && log.entry(index - 1).orElseThrow().term() == term) {
+            index--;
+        }
+        return index;
+    }
+
+    private int firstDifference(LogStorage log, List<LogEntry> incoming) {
+        for (int offset = 0; offset < incoming.size(); offset++) {
+            LogEntry existing = log.entry(incoming.get(offset).index()).orElse(null);
+            if (existing == null || !existing.equals(incoming.get(offset))) {
+                return offset;
+            }
+        }
+        return incoming.size();
+    }
+
+    public record Decision(
+            boolean accepted,
+            long matchIndex,
+            long conflictIndex,
+            long keepIndex,
+            List<LogEntry> replacement,
+            long commitIndex) {
         public Decision {
             replacement = List.copyOf(replacement);
         }

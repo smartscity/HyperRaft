@@ -1,16 +1,23 @@
 package io.hyperraft.transport.aeron.peer;
 
 import io.aeron.Aeron;
-import io.aeron.FragmentAssembler;
+import io.aeron.ControlledFragmentAssembler;
 import io.aeron.Publication;
 import io.aeron.Subscription;
 import io.aeron.driver.MediaDriver;
 import io.aeron.driver.ThreadingMode;
+import io.aeron.logbuffer.ControlledFragmentHandler.Action;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
+import io.hyperraft.transport.peer.PeerAdmission;
+import io.hyperraft.transport.peer.PeerInbound;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerProtocolCodec;
 import io.hyperraft.transport.peer.PeerTransport;
+
+import org.agrona.concurrent.SleepingIdleStrategy;
+import org.agrona.concurrent.UnsafeBuffer;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -21,11 +28,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.LockSupport;
-import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.agrona.concurrent.UnsafeBuffer;
 
 public final class AeronPeerTransport implements PeerTransport {
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
@@ -35,18 +39,25 @@ public final class AeronPeerTransport implements PeerTransport {
     private final ConcurrentLinkedQueue<Outbound> outbound = new ConcurrentLinkedQueue<>();
     private final Map<Endpoint, Publication> publications = new ConcurrentHashMap<>();
     private final AtomicBoolean running = new AtomicBoolean();
+    private final OfferAttempt offerAttempt;
     private Aeron aeron;
     private MediaDriver driver;
     private Subscription subscription;
 
     public AeronPeerTransport(Endpoint localEndpoint, AeronTransportConfig config) {
+        this(localEndpoint, config, Publication::offer);
+    }
+
+    AeronPeerTransport(
+            Endpoint localEndpoint, AeronTransportConfig config, OfferAttempt offerAttempt) {
         this.localEndpoint = Objects.requireNonNull(localEndpoint, "localEndpoint");
         this.config = Objects.requireNonNull(config, "config");
+        this.offerAttempt = Objects.requireNonNull(offerAttempt, "offerAttempt");
         this.outboundCredits = new Semaphore(config.outboundCapacity());
     }
 
     @Override
-    public synchronized void start(Consumer<PeerMessage> inbound, Executor executor) {
+    public synchronized void start(PeerInbound inbound, Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(executor, "executor");
         if (!running.compareAndSet(false, true)) {
@@ -54,11 +65,13 @@ public final class AeronPeerTransport implements PeerTransport {
         }
         try {
             if (config.embeddedDriver()) {
-                driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
-                        .aeronDirectoryName(config.directory())
-                        .threadingMode(ThreadingMode.SHARED)
-                        .dirDeleteOnStart(false)
-                        .dirDeleteOnShutdown(true));
+                driver =
+                        MediaDriver.launchEmbedded(
+                                new MediaDriver.Context()
+                                        .aeronDirectoryName(config.directory())
+                                        .threadingMode(ThreadingMode.SHARED)
+                                        .dirDeleteOnStart(false)
+                                        .dirDeleteOnShutdown(true));
             }
             aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
             subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
@@ -78,39 +91,59 @@ public final class AeronPeerTransport implements PeerTransport {
         }
         byte[] encoded = PeerProtocolCodec.encode(message);
         if (!outboundCredits.tryAcquire()) {
-            return CompletableFuture.failedFuture(new RejectedExecutionException(
-                    "Aeron outbound queue is full"));
+            return CompletableFuture.failedFuture(
+                    new RejectedExecutionException("Aeron outbound queue is full"));
         }
         CompletableFuture<Void> result = new CompletableFuture<>();
-        outbound.add(new Outbound(target, new UnsafeBuffer(encoded), result,
-                System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
+        outbound.add(
+                new Outbound(
+                        target,
+                        new UnsafeBuffer(encoded),
+                        result,
+                        System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
         return result;
     }
 
-    private void poll(Consumer<PeerMessage> inbound) {
-        FragmentAssembler assembler = new FragmentAssembler((buffer, offset, length, header) -> {
-            byte[] bytes = new byte[length];
-            buffer.getBytes(offset, bytes);
-            try {
-                inbound.accept(PeerProtocolCodec.decode(bytes));
-            } catch (IllegalArgumentException exception) {
-                // A malformed datagram is rejected before Runtime sees it.
-            }
-        });
+    private void poll(PeerInbound inbound) {
+        SleepingIdleStrategy idle = new SleepingIdleStrategy(100_000);
+        boolean[] aborted = {false};
+        ControlledFragmentAssembler assembler =
+                new ControlledFragmentAssembler(
+                        (buffer, offset, length, header) -> {
+                            byte[] bytes = new byte[length];
+                            buffer.getBytes(offset, bytes);
+                            try {
+                                PeerAdmission admission =
+                                        inbound.admit(PeerProtocolCodec.decode(bytes));
+                                return switch (admission) {
+                                    case ACCEPTED, REJECTED -> Action.CONTINUE;
+                                    case STOPPED -> Action.BREAK;
+                                    case BACKPRESSURED -> {
+                                        aborted[0] = true;
+                                        yield Action.ABORT;
+                                    }
+                                };
+                            } catch (IllegalArgumentException exception) {
+                                // A malformed datagram is rejected before Runtime sees it.
+                            }
+                            return Action.CONTINUE;
+                        });
         try {
             while (running.get()) {
-                int fragments = subscription.poll(assembler, 100);
+                aborted[0] = false;
+                int fragments = subscription.controlledPoll(assembler, 100);
                 int attempted = outbound.size();
+                int settled = 0;
                 for (int index = 0; index < attempted; index++) {
                     Outbound item = outbound.poll();
                     if (item == null) {
                         break;
                     }
-                    offer(item);
+                    if (offer(item)) {
+                        settled++;
+                    }
                 }
-                if (fragments == 0 && attempted == 0) {
-                    LockSupport.parkNanos(100_000);
-                }
+                idle.idle(aborted[0] ? 0 : fragments + settled);
             }
         } catch (RuntimeException exception) {
             if (running.get()) {
@@ -120,33 +153,39 @@ public final class AeronPeerTransport implements PeerTransport {
         }
     }
 
-    private synchronized void offer(Outbound item) {
+    private synchronized boolean offer(Outbound item) {
         if (!running.get()) {
             fail(item, new IllegalStateException("transport stopped"));
-            return;
+            return true;
         }
         if (System.nanoTime() >= item.deadlineNanos()) {
             fail(item, new IllegalStateException("Aeron send timed out"));
-            return;
+            return true;
         }
         try {
-            Publication publication = publications.computeIfAbsent(item.target(),
-                    target -> aeron.addPublication(channel(target), config.peerStreamId()));
-            long position = publication.offer(item.bytes());
+            Publication publication =
+                    publications.computeIfAbsent(
+                            item.target(),
+                            target -> aeron.addPublication(channel(target), config.peerStreamId()));
+            long position = offerAttempt.offer(publication, item.bytes());
             if (position > 0) {
                 outboundCredits.release();
                 item.result().complete(null);
+                return true;
             } else if (position == Publication.BACK_PRESSURED) {
                 outbound.add(item);
             } else if (position == Publication.CLOSED
                     || position == Publication.MAX_POSITION_EXCEEDED) {
                 fail(item, new IllegalStateException("Aeron publication unavailable: " + position));
+                return true;
             } else {
                 outbound.add(item);
             }
         } catch (RuntimeException exception) {
             fail(item, exception);
+            return true;
         }
+        return false;
     }
 
     private void fail(Outbound item, RuntimeException exception) {
@@ -180,7 +219,14 @@ public final class AeronPeerTransport implements PeerTransport {
         }
     }
 
-    private record Outbound(Endpoint target, UnsafeBuffer bytes,
-                            CompletableFuture<Void> result, long deadlineNanos) {
+    private record Outbound(
+            Endpoint target,
+            UnsafeBuffer bytes,
+            CompletableFuture<Void> result,
+            long deadlineNanos) {}
+
+    @FunctionalInterface
+    interface OfferAttempt {
+        long offer(Publication publication, UnsafeBuffer bytes);
     }
 }

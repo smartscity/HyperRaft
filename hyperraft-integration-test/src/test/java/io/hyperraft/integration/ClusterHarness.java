@@ -23,12 +23,8 @@ import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.CommandCodec;
-import io.hyperraft.transport.codec.DefaultCommandCodec;
-import io.hyperraft.transport.codec.DefaultQueryCodec;
 import io.hyperraft.transport.codec.QueryCodec;
-import java.net.DatagramSocket;
-import java.net.BindException;
-import java.net.SocketException;
+
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -38,10 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.LockSupport;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BooleanSupplier;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 
 final class ClusterHarness implements AutoCloseable {
     static final ClusterId CLUSTER = new ClusterId("integration-cluster");
@@ -51,17 +46,11 @@ final class ClusterHarness implements AutoCloseable {
     private final Path storageRoot;
     private final ElectionConfig election;
     private final Map<NodeId, Node> nodes = new HashMap<>();
-    private final Map<NodeId, DatagramSocket> reservedEndpoints = new HashMap<>();
+    private final ReservedEndpoints reservedEndpoints = new ReservedEndpoints();
     private final HyperRaftServer[] servers;
     private final Map<GroupId, Membership> groups;
     private final HyperRaftDiscovery discovery;
-    private final BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory;
-    private final int stateStripes;
-    private final BiFunction<NodeId, GroupId, StateMachine> stateMachineFactory;
-    private final CommandCodec commandCodec;
-    private final QueryCodec queryCodec;
-    private final TypedWriteSettings typedSettings;
-    private final ReadSettings readSettings;
+    private final HarnessServerFactory serverFactory;
     private final BiPredicate<NodeId, GroupId> hostsGroup;
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
@@ -69,76 +58,106 @@ final class ClusterHarness implements AutoCloseable {
     }
 
     ClusterHarness(Path temporary, int size, ElectionConfig election, List<GroupId> groupIds) {
-        this(temporary, size, election, groupIds, (nodeId, groupId) -> entry -> { }, 2);
+        this(temporary, size, election, groupIds, (nodeId, groupId) -> entry -> {}, 2);
     }
 
-    ClusterHarness(Path temporary, int size, ElectionConfig election,
-                   List<GroupId> groupIds,
-                   BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
-                   int stateStripes) {
-        this(temporary, size, election, groupIds, applierFactory, stateStripes,
-                null, null, null, null, null, (nodeId, groupId) -> true);
-    }
-
-    static ClusterHarness typed(Path temporary, int size, ElectionConfig election,
-                                List<GroupId> groupIds,
-                                BiFunction<NodeId, GroupId, StateMachine> factory,
-                                CommandCodec codec, TypedWriteSettings settings) {
-        return typed(temporary, size, election, groupIds, factory, codec,
-                settings, (nodeId, groupId) -> true);
-    }
-
-    static ClusterHarness typed(Path temporary, int size, ElectionConfig election,
-                                List<GroupId> groupIds,
-                                BiFunction<NodeId, GroupId, StateMachine> factory,
-                                CommandCodec codec, TypedWriteSettings settings,
-                                BiPredicate<NodeId, GroupId> hostsGroup) {
-        return new ClusterHarness(temporary, size, election, groupIds,
-                (nodeId, groupId) -> entry -> { }, settings.stateStripes(),
-                factory, codec, null, settings, null, hostsGroup);
-    }
-
-    static ClusterHarness typedWithReads(Path temporary, int size, ElectionConfig election,
-                                         List<GroupId> groupIds,
-                                         BiFunction<NodeId, GroupId, StateMachine> factory,
-                                         CommandCodec commandCodec, QueryCodec queryCodec,
-                                         TypedWriteSettings writeSettings,
-                                         ReadSettings readSettings) {
-        return new ClusterHarness(temporary, size, election, groupIds,
-                (nodeId, groupId) -> entry -> { }, writeSettings.stateStripes(),
-                factory, commandCodec, queryCodec, writeSettings, readSettings,
+    ClusterHarness(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
+            int stateStripes) {
+        this(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.untyped(applierFactory, stateStripes),
                 (nodeId, groupId) -> true);
     }
 
-    private ClusterHarness(Path temporary, int size, ElectionConfig election,
-                           List<GroupId> groupIds,
-                           BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
-                           int stateStripes,
-                           BiFunction<NodeId, GroupId, StateMachine> stateMachineFactory,
-                           CommandCodec commandCodec, QueryCodec queryCodec,
-                           TypedWriteSettings typedSettings, ReadSettings readSettings,
-                           BiPredicate<NodeId, GroupId> hostsGroup) {
+    static ClusterHarness typed(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec codec,
+            TypedWriteSettings settings) {
+        return typed(
+                temporary,
+                size,
+                election,
+                groupIds,
+                factory,
+                codec,
+                settings,
+                (nodeId, groupId) -> true);
+    }
+
+    static ClusterHarness typed(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec codec,
+            TypedWriteSettings settings,
+            BiPredicate<NodeId, GroupId> hostsGroup) {
+        return new ClusterHarness(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.typed(factory, codec, null, settings, null),
+                hostsGroup);
+    }
+
+    static ClusterHarness typedWithReads(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec commandCodec,
+            QueryCodec queryCodec,
+            TypedWriteSettings writeSettings,
+            ReadSettings readSettings) {
+        return new ClusterHarness(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.typed(
+                        factory, commandCodec, queryCodec, writeSettings, readSettings),
+                (nodeId, groupId) -> true);
+    }
+
+    private ClusterHarness(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            HarnessServerFactory serverFactory,
+            BiPredicate<NodeId, GroupId> hostsGroup) {
         this.election = election;
-        this.applierFactory = applierFactory;
-        this.stateStripes = stateStripes;
-        this.stateMachineFactory = stateMachineFactory;
-        this.commandCodec = commandCodec;
-        this.queryCodec = queryCodec;
-        this.typedSettings = typedSettings;
-        this.readSettings = readSettings;
+        this.serverFactory = serverFactory;
         this.hostsGroup = hostsGroup;
         this.storageRoot = temporary.resolve("storage");
         this.aeronDirectory = temporary.resolve("aeron").toString();
-        driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
-                .aeronDirectoryName(aeronDirectory)
-                .threadingMode(ThreadingMode.SHARED)
-                .dirDeleteOnShutdown(true));
+        driver =
+                MediaDriver.launchEmbedded(
+                        new MediaDriver.Context()
+                                .aeronDirectoryName(aeronDirectory)
+                                .threadingMode(ThreadingMode.SHARED)
+                                .dirDeleteOnShutdown(true));
         servers = new HyperRaftServer[size];
         Set<Member> members = new HashSet<>();
         Map<NodeId, String> providers = new HashMap<>();
         for (int index = 0; index < size; index++) {
             NodeId id = new NodeId("node-" + (index + 1));
-            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", reserveUdpPort(id))));
+            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", reservedEndpoints.reserve(id))));
             providers.put(id, "aeron");
             members.add(new Member(id, MembershipRole.VOTER));
         }
@@ -149,35 +168,14 @@ final class ClusterHarness implements AutoCloseable {
             }
         }
         groups = Map.copyOf(configured);
-        Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodes.keySet())),
-                nodes, providers);
+        Registry registry =
+                new Registry(Map.of(CLUSTER, Set.copyOf(nodes.keySet())), nodes, providers);
         discovery = () -> registry;
-    }
-
-    private int reserveUdpPort(NodeId id) {
-        // Listener ports stay below the ephemeral range used by Aeron publications.
-        int first = ThreadLocalRandom.current().nextInt(20_000, 30_000);
-        for (int attempt = 0; attempt < 10_000; attempt++) {
-            int port = 20_000 + (first - 20_000 + attempt) % 10_000;
-            try {
-                DatagramSocket socket = new DatagramSocket(port);
-                reservedEndpoints.put(id, socket);
-                return port;
-            } catch (BindException inUse) {
-                // Other test processes or applications already own this listener port.
-            } catch (SocketException failure) {
-                throw new IllegalStateException(failure);
-            }
-        }
-        throw new IllegalStateException("no integration listener port available");
     }
 
     /** Transfers a reserved listener to either a Server or a directly constructed test Peer. */
     Endpoint bindEndpoint(int index) {
-        DatagramSocket reservation = reservedEndpoints.remove(id(index));
-        if (reservation != null) {
-            reservation.close();
-        }
+        reservedEndpoints.release(id(index));
         return endpoint(index);
     }
 
@@ -198,30 +196,16 @@ final class ClusterHarness implements AutoCloseable {
                 hosted.put(group.getKey(), group.getValue());
             }
         }
-        ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), hosted,
-                discovery, election,
-                new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
-                new StorageConfig(storageRoot));
-        if (stateMachineFactory == null) {
-            Map<GroupId, CommittedEntryApplier> appliers = new HashMap<>();
-            for (GroupId groupId : hosted.keySet()) {
-                appliers.put(groupId, applierFactory.apply(id, groupId));
-            }
-            servers[index] = HyperRaftServer.create(config, appliers, stateStripes);
-        } else {
-            Map<GroupId, StateMachine> machines = new HashMap<>();
-            for (GroupId groupId : hosted.keySet()) {
-                machines.put(groupId, stateMachineFactory.apply(id, groupId));
-            }
-            servers[index] = commandCodec == null && queryCodec == null
-                    && readSettings == null
-                    ? HyperRaftServer.createTyped(config, machines)
-                    : HyperRaftServer.createTyped(config, machines,
-                            commandCodec == null ? new DefaultCommandCodec() : commandCodec,
-                            queryCodec == null ? new DefaultQueryCodec() : queryCodec,
-                            typedSettings == null ? TypedWriteSettings.defaults() : typedSettings,
-                            readSettings == null ? ReadSettings.defaults() : readSettings);
-        }
+        ServerConfig config =
+                new ServerConfig(
+                        CLUSTER,
+                        nodes.get(id),
+                        hosted,
+                        discovery,
+                        election,
+                        new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
+                        new StorageConfig(storageRoot));
+        servers[index] = serverFactory.create(config, id);
         bindEndpoint(index);
         servers[index].start();
     }
@@ -264,8 +248,7 @@ final class ClusterHarness implements AutoCloseable {
     List<ReplicaView> activeViews(GroupId groupId) {
         List<ReplicaView> views = new ArrayList<>();
         for (HyperRaftServer server : servers) {
-            if (server != null && server.running()
-                    && server.replicas().containsKey(groupId)) {
+            if (server != null && server.running() && server.replicas().containsKey(groupId)) {
                 views.add(server.view(groupId));
             }
         }
@@ -279,7 +262,8 @@ final class ClusterHarness implements AutoCloseable {
     int leaderIndex(GroupId groupId) {
         int leader = -1;
         for (int index = 0; index < servers.length; index++) {
-            if (servers[index] != null && servers[index].running()
+            if (servers[index] != null
+                    && servers[index].running()
                     && servers[index].replicas().containsKey(groupId)
                     && servers[index].view(groupId).role()
                             == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
@@ -303,11 +287,14 @@ final class ClusterHarness implements AutoCloseable {
                         throw new AssertionError("replica failed: " + activeViews(groupId));
                     }
                     if (view.role() == io.hyperraft.consensus.leadership.ReplicaRole.LEADER) {
-                        NodeId previous = leadersByTerm.putIfAbsent(view.currentTerm(),
-                                view.nodeId());
+                        NodeId previous =
+                                leadersByTerm.putIfAbsent(view.currentTerm(), view.nodeId());
                         if (previous != null && !previous.equals(view.nodeId())) {
-                            throw new AssertionError("two leaders in term " + view.currentTerm()
-                                    + ": " + activeViews(groupId));
+                            throw new AssertionError(
+                                    "two leaders in term "
+                                            + view.currentTerm()
+                                            + ": "
+                                            + activeViews(groupId));
                         }
                     }
                 }
@@ -325,8 +312,7 @@ final class ClusterHarness implements AutoCloseable {
         for (int index = 0; index < servers.length; index++) {
             stop(index);
         }
-        reservedEndpoints.values().forEach(DatagramSocket::close);
-        reservedEndpoints.clear();
+        reservedEndpoints.close();
         driver.close();
     }
 }
