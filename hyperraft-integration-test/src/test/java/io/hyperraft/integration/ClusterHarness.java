@@ -196,6 +196,32 @@ final class ClusterHarness implements AutoCloseable {
                 transportFactory, voters);
     }
 
+    static ClusterHarness typedWithLearnersAndHosting(
+            Path temporary,
+            int nodes,
+            int voters,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            BiPredicate<NodeId, GroupId> hostsGroup) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                HarnessServerFactory.typed(factory, new DefaultCommandCodec(), null,
+                        TypedWriteSettings.defaults(), null),
+                hostsGroup, (node, aeron) -> aeron, voters);
+    }
+
+    static ClusterHarness typedWithLearnersAndHostingAndTransport(
+            Path temporary, int nodes, int voters, ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            BiPredicate<NodeId, GroupId> hostsGroup,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                HarnessServerFactory.typed(factory, new DefaultCommandCodec(), null,
+                        TypedWriteSettings.defaults(), null),
+                hostsGroup, transportFactory, voters);
+    }
+
     private ClusterHarness(
             Path temporary,
             int size,

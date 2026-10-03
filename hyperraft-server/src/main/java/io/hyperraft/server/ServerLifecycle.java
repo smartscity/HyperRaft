@@ -43,7 +43,7 @@ final class ServerLifecycle {
             apply.start(resources.stateExecutor());
             snapshots.start(resources.snapshotExecutor());
             peers.start(resources.executor());
-            clients.start(resources.executor());
+            clients.start(resources.executor(), resources.administrationExecutor());
             state = State.RUNNING;
         } catch (RuntimeException failure) {
             try {

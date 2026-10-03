@@ -185,6 +185,85 @@ final class MembershipAcceptanceTest {
         }
     }
 
+    @Test
+    void replacingOneVoterRetainsThreeVotersAndCanSwapSourceToLearner()
+            throws Exception {
+        try (FaultClusterHarness cluster = new FaultClusterHarness(
+                "HR-REBALANCE-REPLACE", temporary, 5, 3, List.of(GROUP))) {
+            cluster.start();
+            int leader = awaitConverged(cluster, 3);
+            int source = java.util.stream.IntStream.range(0, 3)
+                    .filter(index -> index != leader).findFirst().orElseThrow();
+            await(cluster, cluster.server(leader).addLearner(GROUP, cluster.node(3)));
+            await(cluster, cluster.server(leader).addLearner(GROUP, cluster.node(4)));
+            var replaced = await(cluster, cluster.server(leader).replaceVoter(
+                    GROUP, cluster.node(source), cluster.node(3), true));
+            assertTrue(replaced.configuration() instanceof StableMembership);
+            assertEquals(3, replaced.configuration().voters().size());
+            assertEquals(2, replaced.configuration().learners().size());
+            assertTrue(replaced.isVoter(cluster.node(3)));
+            assertTrue(replaced.configuration().learners().contains(cluster.node(source)));
+
+            ConfigurationCodec codec = new ConfigurationCodec();
+            var changes = java.util.stream.LongStream.rangeClosed(1,
+                            cluster.view(leader, GROUP).lastLogIndex())
+                    .mapToObj(index -> cluster.server(leader).replica(GROUP).entry(index)
+                            .orElseThrow())
+                    .filter(entry -> entry.kind() == LogEntryKind.CONFIGURATION)
+                    .map(entry -> codec.decode(entry.payload()))
+                    .toList();
+            assertEquals(4, changes.size());
+            assertTrue(changes.get(2) instanceof JointMembership);
+            assertTrue(changes.get(3) instanceof StableMembership);
+        }
+    }
+
+    @Test
+    void leadershipTransfersOnlyAfterTargetIsCaughtUpAndObservedLeader()
+            throws Exception {
+        try (FaultClusterHarness cluster = new FaultClusterHarness(
+                "HR-REBALANCE-TRANSFER", temporary, 3, List.of(GROUP))) {
+            cluster.start();
+            int leader = awaitConverged(cluster, 3);
+            int target = java.util.stream.IntStream.range(0, 3)
+                    .filter(index -> index != leader).findFirst().orElseThrow();
+            var transferred = cluster.server(leader).transferLeadership(GROUP,
+                    cluster.node(target));
+            assertEquals(cluster.node(target), transferred.get(10, TimeUnit.SECONDS));
+            cluster.await("target elected after transfer", GROUP,
+                    () -> cluster.leader(GROUP) == target);
+            cluster.write(GROUP, new byte[] {42});
+        }
+    }
+
+    @Test
+    void leadershipTransferRejectsLearnerAndDoesNotElectPartitionedVoter()
+            throws Exception {
+        try (FaultClusterHarness cluster = new FaultClusterHarness(
+                "HR-REBALANCE-TRANSFER-FAIL", temporary, 4, 3, List.of(GROUP))) {
+            cluster.start();
+            int leader = awaitConverged(cluster, 3);
+            var learnerFailure = assertThrows(ExecutionException.class,
+                    () -> cluster.server(leader).transferLeadership(GROUP,
+                            cluster.node(3)).get(5, TimeUnit.SECONDS));
+            assertEquals(RuntimeFailure.Reason.INVALID_TRANSFER_TARGET,
+                    ((RuntimeFailure) learnerFailure.getCause()).reason());
+
+            int target = java.util.stream.IntStream.range(0, 3)
+                    .filter(index -> index != leader).findFirst().orElseThrow();
+            cluster.isolate(target);
+            cluster.write(GROUP, new byte[] {11});
+            var transfer = cluster.server(leader).transferLeadership(GROUP,
+                    cluster.node(target));
+            var timeout = assertThrows(ExecutionException.class,
+                    () -> transfer.get(10, TimeUnit.SECONDS));
+            assertEquals(RuntimeFailure.Reason.TIMEOUT,
+                    ((RuntimeFailure) timeout.getCause()).reason());
+            assertFalse(cluster.view(target, GROUP).role()
+                    == io.hyperraft.consensus.leadership.ReplicaRole.LEADER);
+        }
+    }
+
     private static GroupMembership await(FaultClusterHarness cluster,
                                           CompletableFuture<GroupMembership> operation)
             throws Exception {

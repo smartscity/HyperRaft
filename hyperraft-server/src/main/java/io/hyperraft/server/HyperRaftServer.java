@@ -3,6 +3,9 @@ package io.hyperraft.server;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.CommittedRemoval;
+import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
@@ -24,6 +27,7 @@ import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 
 import java.util.List;
 import java.util.Map;
+import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -37,6 +41,7 @@ public final class HyperRaftServer implements AutoCloseable {
     private final ClientService clients;
     private final PeerService peers;
     private final ServerLifecycle lifecycle;
+    private final ServerReplicaLifecycle replicaLifecycle;
 
     HyperRaftServer(
             ServerConfig config,
@@ -45,7 +50,8 @@ public final class HyperRaftServer implements AutoCloseable {
             SnapshotService snapshots,
             ClientService clients,
             PeerService peers,
-            ServerLifecycle lifecycle) {
+            ServerLifecycle lifecycle,
+            ServerReplicaLifecycle replicaLifecycle) {
         this.config = config;
         this.replicas = replicas;
         this.applyCoordinator = apply;
@@ -53,6 +59,7 @@ public final class HyperRaftServer implements AutoCloseable {
         this.clients = clients;
         this.peers = peers;
         this.lifecycle = lifecycle;
+        this.replicaLifecycle = replicaLifecycle;
     }
 
     public static HyperRaftServer create(ServerConfig config) {
@@ -137,6 +144,77 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public ReplicaView view(GroupId groupId) {
         return replica(groupId).view();
+    }
+
+    /**
+     * Durably creates and starts one locally hosted Learner Replica.
+     *
+     * <p>The caller supplies a validated current voter/learner seed containing
+     * this Server as Learner. This local authorization does not add the Node to
+     * actual Raft Membership. Repeated calls return the same active Replica;
+     * new Group recovery runs before peer and client admission.
+     */
+    public synchronized ReplicaRuntime ensureReplica(
+            GroupId groupId, GroupMembershipConfig seed) {
+        if (!lifecycle.running()) {
+            throw new IllegalStateException("Server is not running");
+        }
+        return replicaLifecycle.ensure(groupId, seed);
+    }
+
+    /**
+     * Durably withdraws a former local Replica after it has observed stable,
+     * committed Membership removal and its accepted client work has drained.
+     *
+     * <p>A lagging source fails closed. A repeated request completes cleanup
+     * left after a process or operation interruption.
+     */
+    public synchronized void destroyReplica(GroupId groupId) {
+        if (!lifecycle.running()) {
+            throw new IllegalStateException("Server is not running");
+        }
+        replicaLifecycle.destroy(groupId);
+    }
+
+    /**
+     * Confirms a removed Node against the current Leader's quorum ReadIndex.
+     *
+     * <p>The returned precondition is valid only for the observed Stable
+     * Membership. A changed Membership or Leader fails the request; a caller
+     * must reobserve before retrying cleanup.
+     */
+    public CompletableFuture<CommittedRemoval> confirmRemoval(
+            GroupId groupId, NodeId removedNode, Duration timeout) {
+        if (!lifecycle.running()) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("Server is not running"));
+        }
+        if (timeout.isNegative() || timeout.isZero()) {
+            throw new IllegalArgumentException("timeout");
+        }
+        ReplicaRuntime replica = replica(groupId);
+        long deadline = Math.addExact(System.nanoTime(), timeout.toNanos());
+        return replica.readIndex(deadline).thenApply(barrier -> {
+            GroupMembership membership = replica.queryMembership();
+            ReplicaView view = replica.view();
+            if (view.role() != ReplicaRole.LEADER
+                    || membership.configurationLogIndex() > barrier) {
+                throw new IllegalStateException("Leader removal confirmation changed");
+            }
+            return new CommittedRemoval(groupId, removedNode, membership,
+                    barrier, view.nodeId(), view.currentTerm());
+        });
+    }
+
+    /**
+     * Uses a trusted quorum-confirmed Leader observation to clean a removed
+     * local Replica that could not receive its own final Stable entry.
+     */
+    public synchronized void destroyReplica(GroupId groupId, CommittedRemoval removal) {
+        if (!lifecycle.running()) {
+            throw new IllegalStateException("Server is not running");
+        }
+        replicaLifecycle.destroy(groupId, removal);
     }
 
     public ApplyView applyView(GroupId groupId) {
@@ -233,6 +311,28 @@ public final class HyperRaftServer implements AutoCloseable {
      */
     public CompletableFuture<GroupMembership> removeVoter(GroupId groupId, NodeId target) {
         return replica(groupId).removeVoter(target);
+    }
+
+    /**
+     * Replaces one non-Leader Voter with a staged and caught-up Learner.
+     *
+     * <p>The Group Replica owns the Joint then Stable transition. A repeated
+     * request after timeout must query actual Membership before retrying.
+     */
+    public CompletableFuture<GroupMembership> replaceVoter(
+            GroupId groupId, NodeId source, NodeId target,
+            boolean retainSourceAsLearner) {
+        return replica(groupId).replaceVoter(source, target, retainSourceAsLearner);
+    }
+
+    /**
+     * Transfers this Group's leadership to a caught-up retained Voter.
+     *
+     * <p>Completion requires observing the target as actual Leader. Failure
+     * or timeout does not assert that the target stayed or became Leader.
+     */
+    public CompletableFuture<NodeId> transferLeadership(GroupId groupId, NodeId target) {
+        return replica(groupId).transferLeadership(target);
     }
 
     @Override

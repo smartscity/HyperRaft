@@ -23,17 +23,22 @@ final class ReplicaInbox {
     record Append(byte[] payload, CompletableFuture<LogEntry> result) {}
 
     enum MembershipAction {
-        ADD_LEARNER, REMOVE_LEARNER, PROMOTE_LEARNER, ADD_VOTER, REMOVE_VOTER
+        ADD_LEARNER, REMOVE_LEARNER, PROMOTE_LEARNER, ADD_VOTER, REMOVE_VOTER,
+        REPLACE_VOTER
     }
 
-    record Change(MembershipAction action, NodeId target,
+    record Change(MembershipAction action, NodeId target, NodeId source,
+                  boolean retainSourceAsLearner,
                   CompletableFuture<GroupMembership> result) {}
+
+    record Transfer(NodeId target, CompletableFuture<NodeId> result) {}
 
     private final ReplicaTopology topology;
     private final Supplier<GroupMembership> membership;
     private final ArrayBlockingQueue<PeerMessage> messages;
     private final ArrayBlockingQueue<Append> appends = new ArrayBlockingQueue<>(4096);
     private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
+    private final ArrayBlockingQueue<Transfer> transfers = new ArrayBlockingQueue<>(32);
     private boolean accepting;
     private boolean preferAppend;
 
@@ -108,17 +113,53 @@ final class ReplicaInbox {
         CompletableFuture<GroupMembership> result = new CompletableFuture<>();
         if (!accepting) {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
-        } else if (!changes.offer(new Change(action, target, result))) {
+        } else if (!changes.offer(new Change(action, target, null, false, result))) {
+            result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        return result;
+    }
+
+    /**
+     * Admits one bounded atomic Voter replacement on the Replica owner.
+     */
+    synchronized CompletableFuture<GroupMembership> replaceVoter(
+            NodeId source, NodeId target, boolean retainSourceAsLearner) {
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(target, "target");
+        CompletableFuture<GroupMembership> result = new CompletableFuture<>();
+        if (!accepting) {
+            result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
+        } else if (!changes.offer(new Change(MembershipAction.REPLACE_VOTER,
+                target, source, retainSourceAsLearner, result))) {
+            result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        return result;
+    }
+
+    /**
+     * Admits a bounded Leader Transfer request for the same Replica owner.
+     */
+    synchronized CompletableFuture<NodeId> transferLeadership(NodeId target) {
+        Objects.requireNonNull(target, "target");
+        CompletableFuture<NodeId> result = new CompletableFuture<>();
+        if (!accepting) {
+            result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
+        } else if (!transfers.offer(new Transfer(target, result))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
         }
         return result;
     }
 
     boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler,
-                  Consumer<Change> changeHandler) {
+                  Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
         Change change = changes.poll();
         if (change != null) {
             changeHandler.accept(change);
+            return true;
+        }
+        Transfer transfer = transfers.poll();
+        if (transfer != null) {
+            transferHandler.accept(transfer);
             return true;
         }
         if (preferAppend && drainAppend(appendHandler)) {
@@ -136,6 +177,8 @@ final class ReplicaInbox {
     boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler) {
         return drain(peerHandler, appendHandler, change -> {
             throw new IllegalStateException("membership handler is required");
+        }, transfer -> {
+            throw new IllegalStateException("leadership handler is required");
         });
     }
 
@@ -159,6 +202,10 @@ final class ReplicaInbox {
         Change change;
         while ((change = changes.poll()) != null) {
             change.result().completeExceptionally(cause);
+        }
+        Transfer transfer;
+        while ((transfer = transfers.poll()) != null) {
+            transfer.result().completeExceptionally(cause);
         }
     }
 }

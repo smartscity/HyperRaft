@@ -94,6 +94,11 @@ final class ReplicaAssembler {
                         storage,
                         leader,
                         () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+        var changes = new MembershipChangeFlow(election, storage, topology, membership,
+                leader, session, transitions);
+        var transfers = new LeadershipTransferFlow(election, leader, peers, changes,
+                Math.multiplyExact(config.timeoutMax().toNanos(), 3));
+        var leadership = new LeadershipProtocol(votes, transfers);
         var dispatcher =
                 new PeerMessageDispatcher(
                         Map.of(
@@ -110,10 +115,11 @@ final class ReplicaAssembler {
                                         bind(SnapshotPeerCodec::chunk, install::onChunk),
                                 MessageType.INSTALL_SNAPSHOT_RESULT,
                                         bind(SnapshotPeerCodec::result,
-                                                responses::onSnapshotResult)));
-        var changes = new MembershipChangeFlow(election, storage, topology, membership,
-                leader, session, transitions);
-        var protocol = new ReplicaProtocol(votes, leader, install, appends, dispatcher,
+                                                responses::onSnapshotResult),
+                                MessageType.TIMEOUT_NOW,
+                                        bind(RaftPeerCodec::timeoutNow,
+                                                leadership::onTimeoutNow)));
+        var protocol = new ReplicaProtocol(leadership, leader, install, appends, dispatcher,
                 changes, membership);
         return new ReplicaAgent(
                 lifecycle,

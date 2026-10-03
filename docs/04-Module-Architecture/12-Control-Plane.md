@@ -2,9 +2,9 @@
 
 ## Responsibility
 
-Owns desired Placement calculation and, in later phases, operational
-management APIs, CLI, and management workflows. The current MVP implements
-only the pure `io.hyperraft.control.placement` package.
+Owns pure desired Placement calculation and bounded reconciliation of that
+immutable target with observed Raft and Replica state. Management APIs, CLI,
+and automatic scheduling remain later phases.
 
 ## Package Layout
 
@@ -15,6 +15,13 @@ io.hyperraft.control
 │   ├── PlacementInput
 │   ├── GroupPlacementTarget
 │   └── PlacementPlan
+│
+├── rebalance
+│   ├── RebalancePlanner
+│   ├── RebalanceAction
+│   ├── RebalanceExecutor
+│   ├── RebalanceAdministration
+│   └── RebalanceClientAdministration
 │
 ├── api
 │   └── AdminApi
@@ -47,10 +54,14 @@ Does not access Server internals directly.
 
 All Server operations go through `hyperraft-client`.
 
-The current Placement package does not depend on Client, Discovery, Runtime,
+The Placement package does not depend on Client, Discovery, Runtime,
 Server, Aeron, or a Rebalance Executor. It receives immutable Node and Group
 views from its caller and returns desired state without I/O, threads, or
-Membership mutation. Control Plane does not reimplement:
+Membership mutation. The Rebalance adapter uses the bounded Client control
+endpoint to query every configured Node and route one action at a time. A
+missing Node response prevents convergence from being declared. Admin RPC is
+an internal trusted-cluster surface; deployment must restrict its access.
+Control Plane does not reimplement:
 
 ```text
 Routing
@@ -64,14 +75,15 @@ Connection handling
 ## Dependencies
 
 ```text
-hyperraft-control-plane (current Placement MVP)
-└── hyperraft-core
-
-future management composition may also depend on Client and Tools
+hyperraft-control-plane
+├── hyperraft-core
+├── hyperraft-tools
+├── hyperraft-client
+└── hyperraft-transport (typed Admin commands and observations)
 ```
 
-`hyperraft-client` will be the downstream integration boundary for future
-control operations; the current pure Planner needs no Client dependency.
+`hyperraft-client` owns routed control requests; the pure Planner itself
+remains independent of Client.
 
 Future Membership management may use the reviewed Core Membership command
 boundary; no such workflow or Consensus dependency is introduced by this
@@ -80,9 +92,9 @@ Placement MVP.
 The current `PlacementPlanner` computes only Replica-Node targets within one
 Cluster using the [placement policy](../03-Configuration/04-Group-Placement.md).
 Group-to-Cluster assignment remains the documented sorted complete-Group rule;
-future `GroupManagement` will compose that rule with the Planner. Rebalance,
-Membership coordination, persistence of desired state, cross-Cluster migration,
-and Leader balance remain future Control Plane workflows. Desired reassignment
+future `GroupManagement` will compose that rule with the Planner. Desired-state
+persistence, automatic scheduling, cross-Cluster migration, and Leader balance
+remain future Control Plane workflows. Desired reassignment
 cannot replace persisted Membership.
 
 For multi-Cluster Client requests, the internal `ClientRouter` must track the Group's observed current `ClusterId` and Replica targets separately from Discovery's static Registry topology. Current assignment is based on effective Group state, never uncommitted desired Placement; the receiving Server still validates `MessageHeader.clusterId`. The Control Plane's desired-placement calculation is not a Client routing authority.

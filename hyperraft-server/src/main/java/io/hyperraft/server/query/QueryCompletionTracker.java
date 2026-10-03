@@ -16,10 +16,10 @@ import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.rpc.QueryRequest;
 import io.hyperraft.transport.rpc.QueryResponse;
 import io.hyperraft.transport.rpc.QueryStatus;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
@@ -29,6 +29,7 @@ public final class QueryCompletionTracker {
     private final Map<GroupId, GroupReads> groups;
     private final Map<GroupId, ReplicaRuntime> replicas;
     private final ApplyCoordinator apply;
+    private final QueryCodec codec;
     private final ReadSettings settings;
     private final BiConsumer<Endpoint, QueryResponse> responses;
     private volatile boolean accepting = true;
@@ -38,18 +39,47 @@ public final class QueryCompletionTracker {
             ApplyCoordinator apply, QueryCodec codec,
             ReadSettings settings,
             BiConsumer<Endpoint, QueryResponse> responses) {
-        this.replicas = Map.copyOf(replicas);
+        this.replicas = new ConcurrentHashMap<>(replicas);
         this.apply = Objects.requireNonNull(apply, "apply");
-        Objects.requireNonNull(codec, "codec");
+        this.codec = Objects.requireNonNull(codec, "codec");
         this.settings = Objects.requireNonNull(settings, "settings");
         this.responses = Objects.requireNonNull(responses, "responses");
-        Map<GroupId, GroupReads> assembled = new HashMap<>();
+        Map<GroupId, GroupReads> assembled = new ConcurrentHashMap<>();
         for (GroupId groupId : machines.keySet()) {
             GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
                     machines.get(groupId), codec, settings.slowQueryThreshold().toNanos());
             assembled.put(groupId, group);
         }
-        groups = Map.copyOf(assembled);
+        groups = assembled;
+    }
+
+    /**
+     * Adds one recovered typed Group before its route is published.
+     */
+    public synchronized void register(GroupId groupId, ReplicaRuntime replica,
+                                      StateMachine machine) {
+        if (!accepting || groups.containsKey(groupId)) {
+            throw new IllegalStateException("query Group already present or tracker stopped");
+        }
+        GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
+                Objects.requireNonNull(machine, "StateMachine"), codec,
+                settings.slowQueryThreshold().toNanos());
+        replicas.put(groupId, Objects.requireNonNull(replica, "ReplicaRuntime"));
+        groups.put(groupId, group);
+    }
+
+    /**
+     * Withdraws a Group after its admitted Queries have drained.
+     */
+    public synchronized void unregister(GroupId groupId) {
+        GroupReads group = groups.get(groupId);
+        if (group != null) {
+            if (group.pending.size() != 0) {
+                throw new IllegalStateException("accepted Group Queries still pending");
+            }
+            groups.remove(groupId);
+            replicas.remove(groupId);
+        }
     }
 
     /**

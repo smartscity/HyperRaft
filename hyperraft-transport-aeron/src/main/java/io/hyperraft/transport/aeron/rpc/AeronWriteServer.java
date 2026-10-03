@@ -6,6 +6,9 @@ import io.aeron.Subscription;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.AdminRequest;
+import io.hyperraft.transport.rpc.AdminResponse;
+import io.hyperraft.transport.rpc.AdminRpcCodec;
 import io.hyperraft.transport.rpc.QueryResponse;
 import io.hyperraft.transport.rpc.QueryRpcCodec;
 import io.hyperraft.transport.rpc.WriteRequest;
@@ -51,8 +54,18 @@ public final class AeronWriteServer implements AutoCloseable {
             Consumer<QueryRequest> queries,
             Runnable maintenance,
             Executor executor) {
+        start(inbound, queries, ignored -> {}, maintenance, executor);
+    }
+
+    public synchronized void start(
+            Consumer<WriteRequest> inbound,
+            Consumer<QueryRequest> queries,
+            Consumer<AdminRequest> administration,
+            Runnable maintenance,
+            Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(queries, "queries");
+        Objects.requireNonNull(administration, "administration");
         Objects.requireNonNull(maintenance, "maintenance");
         Objects.requireNonNull(executor, "executor");
         if (!running.compareAndSet(false, true)) {
@@ -69,7 +82,7 @@ public final class AeronWriteServer implements AutoCloseable {
             requests =
                     aeron.addSubscription(
                             RpcPublications.channel(localEndpoint), config.peerStreamId() + 1);
-            executor.execute(() -> poll(inbound, queries, maintenance));
+            executor.execute(() -> poll(inbound, queries, administration, maintenance));
         } catch (RuntimeException exception) {
             close();
             throw exception;
@@ -84,20 +97,27 @@ public final class AeronWriteServer implements AutoCloseable {
         return sendBytes(target, QueryRpcCodec.encodeResponse(response));
     }
 
+    public CompletionStage<Void> send(Endpoint target, AdminResponse response) {
+        return sendBytes(target, AdminRpcCodec.encodeResponse(response));
+    }
+
     private CompletionStage<Void> sendBytes(Endpoint target, byte[] encoded) {
         return outbound.submit(
                 target, encoded, System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L);
     }
 
     private void poll(
-            Consumer<WriteRequest> inbound, Consumer<QueryRequest> queries, Runnable maintenance) {
+            Consumer<WriteRequest> inbound, Consumer<QueryRequest> queries,
+            Consumer<AdminRequest> administration, Runnable maintenance) {
         FragmentAssembler assembler =
                 new FragmentAssembler(
                         (buffer, offset, length, header) -> {
                             byte[] bytes = new byte[length];
                             buffer.getBytes(offset, bytes);
                             try {
-                                if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
+                                if (length > 0 && bytes[0] == AdminRpcCodec.VERSION) {
+                                    administration.accept(AdminRpcCodec.decodeRequest(bytes));
+                                } else if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
                                     queries.accept(QueryRpcCodec.decodeRequest(bytes));
                                 } else {
                                     inbound.accept(WriteRpcCodec.decodeRequest(bytes));

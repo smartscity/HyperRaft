@@ -127,6 +127,8 @@ final class MembershipChangeOperation {
 
     private final ReplicaInbox.MembershipAction action;
     private final NodeId target;
+    private final NodeId source;
+    private final boolean retainSourceAsLearner;
     private final GroupMembershipConfig desired;
     private final CompletableFuture<GroupMembership> result;
     private volatile Stage stage;
@@ -134,6 +136,8 @@ final class MembershipChangeOperation {
     MembershipChangeOperation(ReplicaInbox.Change request, GroupMembershipConfig desired) {
         this.action = request.action();
         this.target = request.target();
+        this.source = request.source();
+        this.retainSourceAsLearner = request.retainSourceAsLearner();
         this.desired = desired;
         this.result = request.result();
         this.stage = new Validating();
@@ -142,6 +146,8 @@ final class MembershipChangeOperation {
     private MembershipChangeOperation(GroupMembershipConfig desired) {
         this.action = null;
         this.target = null;
+        this.source = null;
+        this.retainSourceAsLearner = false;
         this.desired = desired;
         this.result = new CompletableFuture<>();
         this.stage = new Validating();
@@ -154,7 +160,9 @@ final class MembershipChangeOperation {
     }
 
     boolean sameRequest(ReplicaInbox.Change request) {
-        return action != null && action == request.action() && target.equals(request.target());
+        return action != null && action == request.action() && target.equals(request.target())
+                && java.util.Objects.equals(source, request.source())
+                && retainSourceAsLearner == request.retainSourceAsLearner();
     }
 
     CompletableFuture<GroupMembership> result() {

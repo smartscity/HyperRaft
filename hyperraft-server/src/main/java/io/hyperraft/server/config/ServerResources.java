@@ -16,6 +16,7 @@ public final class ServerResources implements AutoCloseable {
     private final ManagedExecutor protocol;
     private final ManagedExecutor state;
     private final ManagedExecutor snapshots;
+    private final ManagedExecutor administration;
 
     public ServerResources(NodeId nodeId, int stateStripes) {
         if (stateStripes < 1) {
@@ -43,6 +44,9 @@ public final class ServerResources implements AutoCloseable {
                                 2,
                                 256,
                                 ShutdownPolicy.DRAIN));
+        administration = factory.create(new ExecutorSpec(
+                "hyperraft-" + nodeId.value() + "-admin", 2, 256,
+                ShutdownPolicy.DRAIN));
     }
 
     public ExecutorService executor() {
@@ -57,6 +61,10 @@ public final class ServerResources implements AutoCloseable {
         return snapshots.executor();
     }
 
+    public ExecutorService administrationExecutor() {
+        return administration.executor();
+    }
+
     @Override
     public void close() {
         try {
@@ -65,7 +73,11 @@ public final class ServerResources implements AutoCloseable {
             try {
                 snapshots.close();
             } finally {
-                protocol.close();
+                try {
+                    administration.close();
+                } finally {
+                    protocol.close();
+                }
             }
         }
     }

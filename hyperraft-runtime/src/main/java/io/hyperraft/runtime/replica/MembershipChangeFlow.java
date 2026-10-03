@@ -89,7 +89,8 @@ final class MembershipChangeFlow {
             return;
         }
         active = new MembershipChangeOperation(request, desired);
-        if (request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
+        if ((request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
+                || request.action() == ReplicaInbox.MembershipAction.REPLACE_VOTER)
                 && !stable.members().learners().contains(request.target())) {
             Set<NodeId> learners = new HashSet<>(stable.members().learners());
             learners.add(request.target());
@@ -98,7 +99,8 @@ final class MembershipChangeFlow {
         } else if (stable.members().voters().equals(desired.voters())) {
             append(new StableMembership(desired), active::awaitStable);
         } else if (request.action() == ReplicaInbox.MembershipAction.PROMOTE_LEARNER
-                || request.action() == ReplicaInbox.MembershipAction.ADD_VOTER) {
+                || request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
+                || request.action() == ReplicaInbox.MembershipAction.REPLACE_VOTER) {
             active.catchUp(storage.log().lastIndex());
             replication.sendAll();
         } else {
@@ -135,6 +137,15 @@ final class MembershipChangeFlow {
 
     long committedIndex() {
         return storage.log().commitIndex();
+    }
+
+    /**
+     * Returns whether Leadership Transfer can begin outside a configuration change.
+     */
+    boolean canTransferLeadership() {
+        GroupMembership actual = membership.current();
+        return active == null && actual.configuration() instanceof StableMembership
+                && actual.configurationLogIndex() <= storage.log().commitIndex();
     }
 
     /**
@@ -260,6 +271,31 @@ final class MembershipChangeFlow {
                     throw new RuntimeFailure(Reason.INSUFFICIENT_VOTERS);
                 }
                 voters.remove(target);
+            }
+            case REPLACE_VOTER -> {
+                NodeId source = request.source();
+                if (source.equals(target)) {
+                    throw new RuntimeFailure(Reason.INVALID_MEMBERSHIP);
+                }
+                if (!voters.contains(source)) {
+                    if (voters.contains(target)) {
+                        return current;
+                    }
+                    throw new RuntimeFailure(Reason.NOT_VOTER);
+                }
+                if (source.equals(topology.nodeId())) {
+                    throw new RuntimeFailure(Reason.LEADERSHIP_TRANSFER_REQUIRED);
+                }
+                if (voters.contains(target)) {
+                    throw new RuntimeFailure(Reason.INVALID_MEMBERSHIP);
+                }
+                requireEndpoint(target);
+                voters.remove(source);
+                voters.add(target);
+                learners.remove(target);
+                if (request.retainSourceAsLearner()) {
+                    learners.add(source);
+                }
             }
         }
         return new GroupMembershipConfig(voters, learners);

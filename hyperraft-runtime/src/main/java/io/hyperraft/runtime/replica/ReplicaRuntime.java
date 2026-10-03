@@ -151,6 +151,13 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     /**
+     * Reports whether the local follower owns an active Snapshot install.
+     */
+    public boolean snapshotInstalling() {
+        return agent.snapshotInstalling();
+    }
+
+    /**
      * Adds a nonvoting replication participant through one committed config entry.
      *
      * <p>The bounded request is executed by the Replica owner. Completion means
@@ -198,6 +205,32 @@ public final class ReplicaRuntime implements AutoCloseable {
      */
     public CompletableFuture<GroupMembership> removeVoter(NodeId target) {
         return agent.change(ReplicaInbox.MembershipAction.REMOVE_VOTER, target);
+    }
+
+    /**
+     * Replaces one non-Leader Voter with a caught-up Learner through Joint Consensus.
+     *
+     * <p>The Replica owner stages an absent target as Learner, establishes its
+     * own fixed catch-up barrier, then appends Joint and Stable configurations.
+     * It rejects removal of the local Leader; callers must transfer leadership
+     * before retrying. Completion is the committed Stable membership. Ambiguous
+     * outcomes must be reconciled with {@link #queryMembership()}.
+     */
+    public CompletableFuture<GroupMembership> replaceVoter(
+            NodeId source, NodeId target, boolean retainSourceAsLearner) {
+        return agent.replaceVoter(source, target, retainSourceAsLearner);
+    }
+
+    /**
+     * Requests Leadership Transfer to one caught-up retained Voter.
+     *
+     * <p>The Group owner checks its actual stable membership, waits for the
+     * target's replication barrier, sends a bounded election trigger, and
+     * completes only after observing that target as actual Leader. A timeout
+     * has ambiguous outcome; callers must reobserve leadership.
+     */
+    public CompletableFuture<NodeId> transferLeadership(NodeId target) {
+        return agent.transferLeadership(target);
     }
 
     /**

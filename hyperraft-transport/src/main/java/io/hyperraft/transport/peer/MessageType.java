@@ -6,7 +6,8 @@ public enum MessageType {
     REPLICATION(3),
     REPLICATION_RESULT(4),
     INSTALL_SNAPSHOT(5),
-    INSTALL_SNAPSHOT_RESULT(6);
+    INSTALL_SNAPSHOT_RESULT(6),
+    TIMEOUT_NOW(7);
 
     private final int code;
 

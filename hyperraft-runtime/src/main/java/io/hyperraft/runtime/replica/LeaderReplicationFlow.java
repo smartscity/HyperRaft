@@ -146,6 +146,15 @@ final class LeaderReplicationFlow {
         return session.progress(peer);
     }
 
+    long lastIndex() {
+        return storage.log().lastIndex();
+    }
+
+    boolean caughtUp(NodeId peer, long barrier) {
+        ReplicationProgress progress = session.progress(peer);
+        return progress != null && progress.matchIndex() >= barrier;
+    }
+
     private boolean isLeader() {
         return election.role() == ReplicaRole.LEADER;
     }

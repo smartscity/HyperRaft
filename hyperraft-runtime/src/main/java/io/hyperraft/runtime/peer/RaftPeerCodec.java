@@ -8,6 +8,7 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.core.protocol.TimeoutNow;
 import io.hyperraft.tools.binary.BinaryReader;
 import io.hyperraft.tools.binary.BinaryWriter;
 import io.hyperraft.transport.codec.ProtocolText;
@@ -170,6 +171,30 @@ public final class RaftPeerCodec {
             return new ReplicationResult(term, success, matchIndex, conflictIndex);
         } catch (BufferUnderflowException exception) {
             throw new IllegalArgumentException("truncated ReplicationResult", exception);
+        }
+    }
+
+    /**
+     * Encodes a Leadership Transfer election trigger with no membership truth.
+     */
+    public static byte[] encode(TimeoutNow request) {
+        return BinaryWriter.allocate(16)
+                .putLong(request.term())
+                .putLong(request.barrierIndex())
+                .array();
+    }
+
+    /**
+     * Decodes a bounded Leadership Transfer election trigger.
+     */
+    public static TimeoutNow timeoutNow(byte[] payload) {
+        ByteBuffer bytes = read(payload);
+        try {
+            TimeoutNow request = new TimeoutNow(bytes.getLong(), bytes.getLong());
+            BinaryReader.requireEnd(bytes);
+            return request;
+        } catch (BufferUnderflowException exception) {
+            throw new IllegalArgumentException("truncated TimeoutNow", exception);
         }
     }
 

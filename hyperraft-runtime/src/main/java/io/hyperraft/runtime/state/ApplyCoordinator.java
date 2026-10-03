@@ -6,7 +6,6 @@ import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.storage.log.LogStorage;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -18,7 +17,7 @@ import java.util.concurrent.ExecutorService;
  * Facade for Group apply commands and their shared serial execution stripes.
  */
 public final class ApplyCoordinator implements AutoCloseable {
-    private final Map<GroupId, CommittedApply> groups;
+    private final ApplyGroupRoster roster;
     private final List<StateStripe> stripes;
     private boolean started;
 
@@ -43,46 +42,73 @@ public final class ApplyCoordinator implements AutoCloseable {
             int stripeCount,
             int maxEntriesPerDrain,
             int maxQueuedQueriesPerGroup) {
+        this(logs, appliers, stripeCount, maxEntriesPerDrain,
+                maxQueuedQueriesPerGroup, logs.size());
+    }
+
+    /**
+     * Reserves fixed mailbox capacity for runtime Group attachment.
+     *
+     * <p>The bound includes initially hosted Groups and every distinct Group
+     * attached during this Server lifetime. No new State worker is created.
+     */
+    public ApplyCoordinator(
+            Map<GroupId, LogStorage> logs,
+            Map<GroupId, CommittedEntryApplier> appliers,
+            int stripeCount,
+            int maxEntriesPerDrain,
+            int maxQueuedQueriesPerGroup,
+            int maxHostedGroups) {
         Objects.requireNonNull(logs, "logs");
         Objects.requireNonNull(appliers, "appliers");
-        if (logs.isEmpty()
-                || stripeCount < 1
+        if (stripeCount < 1
                 || maxEntriesPerDrain < 1
                 || maxQueuedQueriesPerGroup < 1
+                || maxHostedGroups < 1
+                || maxHostedGroups < logs.size()
                 || !logs.keySet().equals(appliers.keySet())) {
             throw new IllegalArgumentException("Group logs/appliers or stripe count invalid");
         }
-        List<List<ApplyGroup>> assigned = new ArrayList<>(stripeCount);
-        for (int stripe = 0; stripe < stripeCount; stripe++) {
-            assigned.add(new ArrayList<>());
-        }
-        for (var entry : logs.entrySet()) {
-            int stripe = Math.floorMod(entry.getKey().hashCode(), stripeCount);
-            assigned.get(stripe)
-                    .add(
-                            new ApplyGroup(
-                                    entry.getKey(),
-                                    entry.getValue(),
-                                    appliers.get(entry.getKey()),
-                                    stripe));
-        }
+        roster = new ApplyGroupRoster(logs, appliers, stripeCount, maxEntriesPerDrain);
         List<StateStripe> assembledStripes = new ArrayList<>();
-        Map<GroupId, CommittedApply> assembledGroups = new HashMap<>();
-        for (List<ApplyGroup> stripeGroups : assigned) {
+        for (int index = 0; index < stripeCount; index++) {
+            List<ApplyGroup> stripeGroups = roster.assigned(index);
             StateStripe stripe =
                     new StateStripe(
-                            assembledStripes.size(),
+                            index,
                             stripeGroups.size(),
                             maxQueuedQueriesPerGroup,
+                            Math.max(stripeGroups.size(), maxHostedGroups),
                             failure -> stripeGroups.forEach(group -> group.failExecutor(failure)));
             assembledStripes.add(stripe);
-            for (ApplyGroup group : stripeGroups) {
-                assembledGroups.put(
-                        group.groupId(), new CommittedApply(group, stripe, maxEntriesPerDrain));
-            }
+            roster.attach(index, stripe);
         }
-        groups = Map.copyOf(assembledGroups);
         stripes = List.copyOf(assembledStripes);
+    }
+
+    /**
+     * Attaches a new, initially unexposed Group to its existing State stripe.
+     *
+     * <p>The caller must complete recovery through {@link #restore(GroupId, long)}
+     * before publishing a Replica or typed client route for this Group.
+     */
+    public synchronized void register(GroupId groupId, LogStorage log,
+                                      CommittedEntryApplier applier) {
+        Objects.requireNonNull(groupId, "groupId");
+        Objects.requireNonNull(log, "log");
+        Objects.requireNonNull(applier, "applier");
+        if (!started) {
+            throw new IllegalStateException("State Groups are not started");
+        }
+        roster.register(groupId, log, applier,
+                stripes.get(roster.stripeId(groupId)));
+    }
+
+    /**
+     * Stops admission to one former Group; queued work observes STOPPED.
+     */
+    public synchronized void unregister(GroupId groupId) {
+        roster.unregister(groupId);
     }
 
     public synchronized void start(ExecutorService executionPool) {
@@ -102,7 +128,7 @@ public final class ApplyCoordinator implements AutoCloseable {
     }
 
     public void request(GroupId groupId) {
-        require(groupId).request();
+        roster.active(groupId).request();
     }
 
     /**
@@ -110,14 +136,15 @@ public final class ApplyCoordinator implements AutoCloseable {
      */
     public CompletableFuture<SnapshotCapture> capture(
             GroupId groupId, SnapshotStateMachine machine) {
-        return require(groupId).capture(Objects.requireNonNull(machine, "SnapshotStateMachine"));
+        return roster.active(groupId).capture(
+                Objects.requireNonNull(machine, "SnapshotStateMachine"));
     }
 
     /**
      * Freezes apply and rejects local queries before installing a new Snapshot.
      */
     public CompletableFuture<Boolean> beginInstall(GroupId groupId, long snapshotIndex) {
-        return require(groupId).beginInstall(snapshotIndex);
+        return roster.active(groupId).beginInstall(snapshotIndex);
     }
 
     /**
@@ -126,7 +153,7 @@ public final class ApplyCoordinator implements AutoCloseable {
     public CompletableFuture<Void> completeInstall(
             GroupId groupId, SnapshotStateMachine machine,
             SnapshotImage image, long index) {
-        return require(groupId).completeInstall(machine, image, index);
+        return roster.active(groupId).completeInstall(machine, image, index);
     }
 
     /**
@@ -136,51 +163,46 @@ public final class ApplyCoordinator implements AutoCloseable {
      * normal apply or query execution.
      */
     public synchronized CommittedEntryApplier recoveryApplier(GroupId groupId) {
-        if (started) {
+        if (started && !roster.recovering(groupId)) {
             throw new IllegalStateException("recovery after State stripes started");
         }
-        return require(groupId).applier();
+        return roster.require(groupId).applier();
     }
 
     /**
      * Hands the actually replayed index to its Group owner before scheduling.
      */
     public synchronized void restore(GroupId groupId, long replayedIndex) {
-        if (started) {
+        if (started && !roster.recovering(groupId)) {
             throw new IllegalStateException("recovery after State stripes started");
         }
-        require(groupId).restore(replayedIndex);
+        roster.require(groupId).restore(replayedIndex);
+        roster.restored(groupId);
     }
 
     public <R> CompletableFuture<R> query(
             GroupId groupId, Callable<R> callback, long deadlineNanos) {
-        CommittedApply apply = groups.get(groupId);
-        if (apply == null) {
+        CommittedApply apply;
+        try {
+            apply = roster.active(groupId);
+        } catch (IllegalArgumentException unavailable) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("UNKNOWN_GROUP"));
         }
         return apply.query(callback, deadlineNanos);
     }
 
     public ApplyView view(GroupId groupId) {
-        return require(groupId).view();
+        return roster.active(groupId).view();
     }
 
     public int stripeCount() {
         return stripes.size();
     }
 
-    private CommittedApply require(GroupId groupId) {
-        CommittedApply group = groups.get(groupId);
-        if (group == null) {
-            throw new IllegalArgumentException("UNKNOWN_GROUP: " + groupId);
-        }
-        return group;
-    }
-
     @Override
     public synchronized void close() {
         stripes.forEach(StateStripe::quiesce);
         stripes.forEach(StateStripe::awaitStopped);
-        groups.values().forEach(CommittedApply::stop);
+        roster.stop();
     }
 }

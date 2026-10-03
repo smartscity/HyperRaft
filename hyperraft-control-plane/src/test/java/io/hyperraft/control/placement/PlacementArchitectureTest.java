@@ -27,7 +27,7 @@ final class PlacementArchitectureTest {
     @Test
     void placementDependsOnlyOnCoreAndDoesNotExecuteMigration() throws IOException {
         Path root = repositoryRoot();
-        Path sources = root.resolve("hyperraft-control-plane/src/main/java");
+        Path sources = root.resolve("hyperraft-control-plane/src/main/java/io/hyperraft/control/placement");
         try (Stream<Path> files = Files.walk(sources)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
                 String source = Files.readString(file);

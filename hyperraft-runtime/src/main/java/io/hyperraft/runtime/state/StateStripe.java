@@ -31,21 +31,51 @@ final class StateStripe {
 
     private final BatchMailbox<StateWork> queue;
     private final Semaphore queryCredits;
+    private final int maxGroups;
+    private final int maxQueriesPerGroup;
     private final Consumer<Throwable> onFailure;
+    private int registeredGroups;
     private volatile Lifecycle lifecycle = Lifecycle.NEW;
     private Future<?> worker;
 
     StateStripe(
             int stripeId, int groupCount, int maxQueriesPerGroup, Consumer<Throwable> onFailure) {
+        this(stripeId, groupCount, maxQueriesPerGroup, groupCount, onFailure);
+    }
+
+    StateStripe(int stripeId, int groupCount, int maxQueriesPerGroup,
+                int maxGroups, Consumer<Throwable> onFailure) {
+        if (groupCount < 0 || maxGroups < Math.max(1, groupCount)
+                || maxQueriesPerGroup < 1) {
+            throw new IllegalArgumentException("invalid State stripe Group capacity");
+        }
         int queries = Math.multiplyExact(groupCount, maxQueriesPerGroup);
         queue =
                 DisruptorMailboxFactory.INSTANCE.create(
                         new MailboxSpec(
                                 "state-stripe-" + stripeId,
-                                Math.max(1, Math.addExact(groupCount, queries)),
+                                Math.addExact(maxGroups,
+                                        Math.multiplyExact(maxGroups, maxQueriesPerGroup)),
                                 64));
         queryCredits = new Semaphore(queries);
+        this.maxGroups = maxGroups;
+        this.maxQueriesPerGroup = maxQueriesPerGroup;
+        registeredGroups = groupCount;
         this.onFailure = onFailure;
+    }
+
+    /**
+     * Reserves one bounded Group slot and its query credits before publication.
+     *
+     * <p>Slots remain reserved until Server restart so an accepted work item
+     * cannot lose its mailbox capacity guarantee during Group removal.
+     */
+    synchronized void registerGroup() {
+        if (!running() || registeredGroups >= maxGroups) {
+            throw new IllegalStateException("State stripe Group capacity exhausted or stopped");
+        }
+        registeredGroups++;
+        queryCredits.release(maxQueriesPerGroup);
     }
 
     synchronized void start(ExecutorService pool) {

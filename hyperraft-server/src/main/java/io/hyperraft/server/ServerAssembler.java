@@ -7,7 +7,7 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.membership.model.GroupMembership;
-import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
@@ -27,6 +27,7 @@ import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.storage.file.StorageIoFailure;
+import io.hyperraft.storage.file.FileReplicaHostingCatalog;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
 import io.hyperraft.transport.codec.DefaultQueryCodec;
@@ -44,21 +45,28 @@ import java.util.Set;
  * state.
  */
 final class ServerAssembler {
+    private static final int MAX_HOSTED_GROUPS = 1024;
+
     private ServerAssembler() {}
 
     static HyperRaftServer create(ServerConfig config) {
+        HostingPlan hosting = hosting(config, Set.of());
         Map<GroupId, CommittedEntryApplier> noOp = new LinkedHashMap<>();
-        for (GroupId groupId : config.groups().keySet()) {
+        for (GroupId groupId : hosting.groups().keySet()) {
             noOp.put(groupId, entry -> {});
         }
         return assemble(
                 config,
+                hosting,
                 noOp,
                 TypedWriteSettings.defaults(),
                 Set.of(),
                 Map.of(),
                 new DefaultQueryCodec(),
-                ReadSettings.defaults());
+                ReadSettings.defaults(),
+                null,
+                null,
+                true);
     }
 
     /**
@@ -67,9 +75,14 @@ final class ServerAssembler {
      */
     static HyperRaftServer create(
             ServerConfig config, Map<GroupId, CommittedEntryApplier> appliers, int stateStripes) {
+        HostingPlan hosting = hosting(config, Set.of());
+        if (!appliers.keySet().equals(hosting.groups().keySet())) {
+            throw new IllegalArgumentException("Apply Group configuration mismatch");
+        }
         TypedWriteSettings defaults = TypedWriteSettings.defaults();
         return assemble(
                 config,
+                hosting,
                 appliers,
                 new TypedWriteSettings(
                         stateStripes,
@@ -79,7 +92,10 @@ final class ServerAssembler {
                 Set.of(),
                 Map.of(),
                 new DefaultQueryCodec(),
-                ReadSettings.defaults());
+                ReadSettings.defaults(),
+                null,
+                null,
+                true);
     }
 
     static HyperRaftServer createTyped(
@@ -119,6 +135,7 @@ final class ServerAssembler {
                 || !config.groups().keySet().containsAll(stateMachines.keySet())) {
             throw new IllegalArgumentException("typed Group configuration mismatch");
         }
+        HostingPlan hosting = hosting(config, stateMachines.keySet());
         IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
         for (StateMachine machine : stateMachines.values()) {
             if (identities.put(Objects.requireNonNull(machine, "StateMachine"), true) != null) {
@@ -126,7 +143,7 @@ final class ServerAssembler {
             }
         }
         Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
-        for (GroupId groupId : config.groups().keySet()) {
+        for (GroupId groupId : hosting.groups().keySet()) {
             StateMachine machine = stateMachines.get(groupId);
             appliers.put(
                     groupId,
@@ -134,12 +151,18 @@ final class ServerAssembler {
         }
         return assemble(
                 config,
+                hosting,
                 appliers,
                 settings,
-                stateMachines.keySet(),
+                stateMachines.keySet().stream()
+                        .filter(hosting.groups()::containsKey)
+                        .collect(java.util.stream.Collectors.toUnmodifiableSet()),
                 stateMachines,
                 queryCodec,
-                readSettings);
+                readSettings,
+                null,
+                null,
+                false);
     }
 
     /**
@@ -154,26 +177,52 @@ final class ServerAssembler {
             ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(factory, "factory");
+        HostingPlan hosting = hosting(config, config.groups().keySet(), true);
         Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
-        for (GroupId group : config.groups().keySet()) {
-            machines.put(group, Objects.requireNonNull(factory.create(group), "StateMachine"));
+        IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
+        for (GroupId group : hosting.groups().keySet()) {
+            if (hosting.catalog().typed(group)) {
+                StateMachine machine = Objects.requireNonNull(factory.create(group), "StateMachine");
+                if (identities.put(machine, true) != null) {
+                    throw new IllegalArgumentException("StateMachine instance shared by Groups");
+                }
+                machines.put(group, machine);
+            }
         }
-        return createTyped(config, machines, codec, queryCodec, settings, readSettings);
+        Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
+        hosting.groups().keySet().forEach(group -> {
+            StateMachine machine = machines.get(group);
+            appliers.put(group, machine == null ? entry -> {}
+                    : new TypedStateMachineApplier(machine, codec));
+        });
+        return assemble(config, hosting, appliers, settings, machines.keySet(),
+                machines, queryCodec, readSettings, factory, codec, true);
     }
 
     private static HyperRaftServer assemble(
             ServerConfig config,
+            HostingPlan hosting,
             Map<GroupId, CommittedEntryApplier> appliers,
             TypedWriteSettings settings,
             Set<GroupId> typedGroups,
             Map<GroupId, StateMachine> stateMachines,
             QueryCodec queryCodec,
-            ReadSettings readSettings) {
+            ReadSettings readSettings,
+            StateMachineFactory dynamicMachines,
+            CommandCodec dynamicCodec,
+            boolean allowDynamic) {
         Objects.requireNonNull(config, "config");
-        Map<GroupId, LogStorage> logs = createLogs(config);
-        Map<GroupId, SnapshotStorage> stores = createSnapshotStores(config);
-        Map<GroupId, SnapshotStateMachine> capable = new LinkedHashMap<>();
+        Map<GroupId, LogStorage> logs = createLogs(config, hosting.groups().keySet());
+        Map<GroupId, SnapshotStorage> stores =
+                createSnapshotStores(config, hosting.groups().keySet());
+        Map<GroupId, StateMachine> activeMachines = new LinkedHashMap<>();
         stateMachines.forEach((group, machine) -> {
+            if (hosting.groups().containsKey(group)) {
+                activeMachines.put(group, machine);
+            }
+        });
+        Map<GroupId, SnapshotStateMachine> capable = new LinkedHashMap<>();
+        activeMachines.forEach((group, machine) -> {
             if (machine instanceof SnapshotStateMachine snapshotMachine) {
                 capable.put(group, snapshotMachine);
             }
@@ -186,12 +235,13 @@ final class ServerAssembler {
                         appliers,
                         settings.stateStripes(),
                         settings.maxEntriesPerDrain(),
-                        readSettings.maxPendingReadsPerGroup());
+                        readSettings.maxPendingReadsPerGroup(),
+                        Math.max(MAX_HOSTED_GROUPS, hosting.groups().size()));
         Map<GroupId, GroupMembership> bootstraps = new LinkedHashMap<>();
-        config.groups().forEach((group, membership) -> bootstraps.put(group,
+        hosting.groups().forEach((group, membership) -> bootstraps.put(group,
                 membership.asGroupMembership()));
         HostedReplicas replicas = assembleReplicas(
-                config, logs, stores, capable, transport, apply, readSettings);
+                config, hosting.groups(), logs, stores, capable, transport, apply, readSettings);
         Map<GroupId, java.util.function.BiConsumer<GroupMembership, Long>> baselines =
                 new LinkedHashMap<>();
         replicas.view().forEach((group, replica) -> baselines.put(group,
@@ -203,11 +253,16 @@ final class ServerAssembler {
                         config,
                         typedGroups,
                         replicas.view(),
-                        stateMachines,
+                        activeMachines,
                         apply,
                         settings,
                         queryCodec,
-                        readSettings);
+                        readSettings,
+                        dynamicMachines != null);
+        ServerReplicaLifecycle replicaLifecycle = new ServerReplicaLifecycle(
+                hosting.catalog(), replicas, snapshots,
+                clients, new ServerReplicaFactory(config, transport, apply, readSettings,
+                        dynamicMachines, dynamicCodec, activeMachines), allowDynamic);
         PeerService peers = new PeerService(config.clusterId(), replicas, transport);
         ServerLifecycle lifecycle =
                 new ServerLifecycle(
@@ -216,21 +271,26 @@ final class ServerAssembler {
                         snapshots,
                         peers,
                         clients);
-        return new HyperRaftServer(config, replicas, apply, snapshots, clients, peers, lifecycle);
+        HyperRaftServer server = new HyperRaftServer(config, replicas, apply, snapshots,
+                clients, peers, lifecycle, replicaLifecycle);
+        clients.bindAdministration(new ServerAdminRouter(server)::handle);
+        return server;
     }
 
-    private static Map<GroupId, SnapshotStorage> createSnapshotStores(ServerConfig config) {
+    private static Map<GroupId, SnapshotStorage> createSnapshotStores(
+            ServerConfig config, Set<GroupId> groups) {
         Map<GroupId, SnapshotStorage> stores = new LinkedHashMap<>();
-        for (GroupId group : config.groups().keySet()) {
+        for (GroupId group : groups) {
             stores.put(group, new FileSnapshotStorage(
                     config.storage().directory(), config.node().nodeId(), group));
         }
         return stores;
     }
 
-    private static Map<GroupId, LogStorage> createLogs(ServerConfig config) {
+    private static Map<GroupId, LogStorage> createLogs(
+            ServerConfig config, Set<GroupId> groups) {
         Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
-        for (GroupId group : config.groups().keySet()) {
+        for (GroupId group : groups) {
             try {
                 logs.put(
                         group,
@@ -247,6 +307,7 @@ final class ServerAssembler {
 
     private static HostedReplicas assembleReplicas(
             ServerConfig config,
+            Map<GroupId, Membership> groups,
             Map<GroupId, LogStorage> logs,
             Map<GroupId, SnapshotStorage> stores,
             Map<GroupId, SnapshotStateMachine> machines,
@@ -254,7 +315,7 @@ final class ServerAssembler {
             ApplyCoordinator apply,
             ReadSettings reads) {
         Map<GroupId, ReplicaRuntime> replicas = new LinkedHashMap<>();
-        for (var group : config.groups().entrySet()) {
+        for (var group : groups.entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
             for (NodeId id : config.discovery().registry().clusterNodes()
                     .getOrDefault(config.clusterId(), java.util.Set.of())) {
@@ -281,4 +342,28 @@ final class ServerAssembler {
         }
         return new HostedReplicas(replicas);
     }
+
+    private static HostingPlan hosting(ServerConfig config, Set<GroupId> typed) {
+        return hosting(config, typed, false);
+    }
+
+    private static HostingPlan hosting(ServerConfig config, Set<GroupId> typed,
+                                       boolean supportsDynamicTyped) {
+        FileReplicaHostingCatalog catalog = new FileReplicaHostingCatalog(
+                config.storage().directory(), config.node().nodeId());
+        Map<GroupId, FileReplicaHostingCatalog.HostingSeed> seeds =
+                catalog.initialize(config.groups(), typed);
+        Map<GroupId, Membership> groups = new LinkedHashMap<>();
+        seeds.forEach((group, seed) -> {
+            if (catalog.typed(group) != typed.contains(group)
+                    && (!supportsDynamicTyped || config.groups().containsKey(group))) {
+                throw new IllegalArgumentException("typed Group hosting mismatch");
+            }
+            groups.put(group, seed.bootstrap());
+        });
+        return new HostingPlan(catalog, Map.copyOf(groups));
+    }
+
+    private record HostingPlan(FileReplicaHostingCatalog catalog,
+                               Map<GroupId, Membership> groups) {}
 }

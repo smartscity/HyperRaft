@@ -8,7 +8,7 @@ import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -56,7 +56,7 @@ public final class SnapshotService implements AutoCloseable {
                            Map<GroupId, GroupMembership> bootstrapMemberships,
                            Map<GroupId, BiConsumer<GroupMembership, Long>> baselines) {
         this.apply = Objects.requireNonNull(apply, "apply");
-        Map<GroupId, SnapshotGroup> assembled = new HashMap<>();
+        Map<GroupId, SnapshotGroup> assembled = new LinkedHashMap<>();
         for (var entry : machines.entrySet()) {
             GroupId group = entry.getKey();
             assembled.put(group, new SnapshotGroup(group, entry.getValue(),
@@ -64,7 +64,44 @@ public final class SnapshotService implements AutoCloseable {
                     Objects.requireNonNull(logs.get(group), "LogStorage"),
                     bootstrapMemberships.get(group), baselines.get(group)));
         }
-        groups = Map.copyOf(assembled);
+        groups = assembled;
+    }
+
+    /**
+     * Registers one recovered, locally hosted Snapshot-capable Group.
+     *
+     * <p>The caller publishes the Replica for peer traffic only after this
+     * registration succeeds. The Group's capture runs on existing State and
+     * Snapshot workers and retains the usual one-capture bound.
+     */
+    public synchronized void register(GroupId groupId, SnapshotStateMachine machine,
+                                      SnapshotStorage store, LogStorage log,
+                                      GroupMembership bootstrap,
+                                      BiConsumer<GroupMembership, Long> baseline) {
+        if (closed || io == null || groups.containsKey(groupId)) {
+            throw new IllegalStateException("Snapshot Group already present or service stopped");
+        }
+        groups.put(groupId, new SnapshotGroup(groupId,
+                Objects.requireNonNull(machine, "SnapshotStateMachine"),
+                Objects.requireNonNull(store, "SnapshotStorage"),
+                Objects.requireNonNull(log, "LogStorage"), bootstrap, baseline));
+    }
+
+    /**
+     * Waits for accepted capture before withdrawing one former local Group.
+     */
+    public synchronized void unregister(GroupId groupId) {
+        SnapshotGroup group = groups.remove(groupId);
+        if (group != null) {
+            CompletableFuture<SnapshotDescriptor> pending = group.pending();
+            if (pending != null) {
+                try {
+                    pending.join();
+                } catch (RuntimeException ignored) {
+                    // The capture caller already owns its explicit failure.
+                }
+            }
+        }
     }
 
     public synchronized void start(ExecutorService executor) {

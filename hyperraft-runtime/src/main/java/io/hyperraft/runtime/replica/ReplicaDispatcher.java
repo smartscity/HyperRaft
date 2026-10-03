@@ -10,15 +10,46 @@ import java.util.concurrent.locks.LockSupport;
  * Runs all local Group replicas serially on one Server-owned execution task.
  */
 public final class ReplicaDispatcher implements AutoCloseable {
-    private final List<ReplicaRuntime> replicas;
+    private volatile List<ReplicaRuntime> replicas;
     private volatile boolean running;
     private Future<?> execution;
 
     public ReplicaDispatcher(List<ReplicaRuntime> replicas) {
         this.replicas = List.copyOf(replicas);
-        if (this.replicas.isEmpty()) {
-            throw new IllegalArgumentException("at least one local replica is required");
+    }
+
+    /**
+     * Publishes a started Replica to the shared polling lane.
+     *
+     * <p>The caller owns construction and startup. A copy-on-write roster lets
+     * the dispatcher finish an already captured pass without holding a lock
+     * across protocol work.
+     */
+    public synchronized void add(ReplicaRuntime replica) {
+        Objects.requireNonNull(replica, "replica");
+        if (!replica.running() || !running || replicas.contains(replica)) {
+            throw new IllegalStateException("Replica cannot join dispatcher");
         }
+        java.util.ArrayList<ReplicaRuntime> next = new java.util.ArrayList<>(replicas);
+        next.add(replica);
+        replicas = List.copyOf(next);
+    }
+
+    /**
+     * Stops scheduling a Replica; an already captured pass may still step it.
+     *
+     * <p>The lifecycle owner must stop the Replica after removing it. Its
+     * serial step and stop methods prevent a concurrent protocol step from
+     * crossing the stop boundary.
+     */
+    public synchronized void remove(ReplicaRuntime replica) {
+        Objects.requireNonNull(replica, "replica");
+        if (!replicas.contains(replica)) {
+            return;
+        }
+        java.util.ArrayList<ReplicaRuntime> next = new java.util.ArrayList<>(replicas);
+        next.remove(replica);
+        replicas = List.copyOf(next);
     }
 
     public synchronized void start(ExecutorService resources) {

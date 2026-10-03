@@ -1,0 +1,50 @@
+# Rebalance Convergence Flow
+
+This flow describes ordering only. The [Rebalance design](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
+owns its object model; the [Membership flow](11-Membership-Change-Flow.md)
+owns Joint Consensus semantics.
+
+```mermaid
+sequenceDiagram
+    participant P as Placement Planner
+    participant E as Rebalance Executor
+    participant C as ControlClient
+    participant N as Server Admin Router
+    participant R as Raft Membership / Replication
+    participant L as Replica Lifecycle
+    P-->>E: immutable GroupPlacementTarget
+    loop one action, then reobserve
+        E->>C: observe every known Node
+        C->>N: Observe(Group)
+        N-->>E: actual Membership, Leader, replicas, match indices
+        alt target Replica absent
+            E->>L: ensureReplica(target, current Learner seed)
+        else target absent from Membership
+            E->>R: addLearner(target)
+        else Learner behind barrier
+            E->>C: reobserve Leader progress
+        else Voter replacement ready
+            E->>R: replaceVoter(source, target)
+            Note over R: existing Joint to Stable transition
+        else current Leader must leave
+            E->>R: transferLeadership(retained Voter)
+        else former Replica outside stable Membership
+            E->>R: confirmRemoval via quorum ReadIndex
+            E->>L: destroyReplica(former, confirmation)
+        end
+    end
+    E-->>P: stable Membership and hosted set equal target
+```
+
+Every operation response, timeout, retry, executor restart, or Leader change
+returns to a new observation. The Executor stores no step counter as a Raft
+authority. It does not generate alternate placements. A lost or unavailable
+Node response blocks final verification. Source cleanup occurs only after
+stable removal; the former source might not have received that final log entry,
+so the current Leader confirms removal with ReadIndex before the lifecycle
+owner tombstones local hosting.
+
+One shared bounded Control Client endpoint routes commands; Server Admin work
+and Rebalance Group workers each have separate fixed bounds. Neither creates
+a thread per Group. The internal Admin endpoint requires a trusted deployment
+boundary because its removal confirmation is not a cryptographic certificate.

@@ -33,15 +33,16 @@ public final class ClientServiceFactory {
             ApplyCoordinator apply,
             TypedWriteSettings writes,
             QueryCodec codec,
-            ReadSettings reads) {
-        if (typed.isEmpty()) {
-            return ClientService.NONE;
-        }
+            ReadSettings reads,
+            boolean dynamicTyped) {
         TransportConfig clientTransport = config.transport();
         while (clientTransport instanceof TransportConfigDecorator decorated) {
             clientTransport = decorated.delegate();
         }
         if (!(clientTransport instanceof AeronTransportConfig aeron)) {
+            if (typed.isEmpty() && !dynamicTyped) {
+                return ClientService.NONE;
+            }
             throw new IllegalArgumentException("Typed Write MVP requires Aeron transport");
         }
         var transport = new AeronWriteServer(config.node().endpoint(), aeron);
@@ -62,6 +63,7 @@ public final class ClientServiceFactory {
                         writeTracker,
                         queryTracker,
                         responses);
-        return new TypedClientService(transport, router, writeTracker, queryTracker);
+        return new TypedClientService(transport, router, writeTracker, queryTracker,
+                new AdminRequestExecution(transport));
     }
 }

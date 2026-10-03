@@ -25,7 +25,7 @@ final class ClientRequestRouter {
     private final QueryCompletionTracker queries;
     private final ClientResponses responses;
 
-    void write(WriteRequest request) {
+    synchronized void write(WriteRequest request) {
         WriteStatus status = policy.write(request.clusterId(), request.groupId());
         if (status != WriteStatus.SUCCESS) {
             rejectWrite(request, status);
@@ -39,7 +39,7 @@ final class ClientRequestRouter {
                 request.replyEndpoint(), WriteResponse.failure(request.requestId(), status, null));
     }
 
-    void query(QueryRequest request) {
+    synchronized void query(QueryRequest request) {
         QueryStatus status = policy.query(request.clusterId());
         if (status != QueryStatus.SUCCESS) {
             responses.query(
@@ -48,5 +48,19 @@ final class ClientRequestRouter {
         } else {
             queries.accept(request);
         }
+    }
+
+    /**
+     * Publishes a Group route only after its trackers have been registered.
+     */
+    synchronized void register(io.hyperraft.core.identity.GroupId groupId, boolean typed) {
+        policy.register(groupId, typed);
+    }
+
+    /**
+     * Stops new Group admission before accepted work is drained.
+     */
+    synchronized void unhost(io.hyperraft.core.identity.GroupId groupId) {
+        policy.unhost(groupId);
     }
 }

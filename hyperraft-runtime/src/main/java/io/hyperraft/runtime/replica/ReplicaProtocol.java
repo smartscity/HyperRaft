@@ -18,7 +18,7 @@ import java.util.concurrent.CompletionStage;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaProtocol {
-    private final ElectionFlow election;
+    private final LeadershipProtocol leadership;
     private final LeaderReplicationFlow leader;
     private final FollowerSnapshotFlow snapshots;
     private final LeaderAppendFlow appends;
@@ -26,14 +26,8 @@ final class ReplicaProtocol {
     private final MembershipChangeFlow changes;
     private final MembershipLog membership;
 
-    ReplicaProtocol(ElectionFlow election, LeaderReplicationFlow leader,
-                    FollowerSnapshotFlow snapshots, LeaderAppendFlow appends,
-                    PeerMessageDispatcher messages) {
-        this(election, leader, snapshots, appends, messages, null, null);
-    }
-
     void start(ElectionMetadata metadata) {
-        election.restore(metadata);
+        leadership.restore(metadata);
         leader.stop();
     }
 
@@ -45,12 +39,16 @@ final class ReplicaProtocol {
         return snapshots.tick();
     }
 
+    boolean snapshotInstalling() {
+        return snapshots.installing();
+    }
+
     boolean membershipTick() {
         return changes != null && changes.tick();
     }
 
     boolean elect(long now) {
-        return election.tick(now);
+        return leadership.tick(now);
     }
 
     void receive(PeerMessage message) {
@@ -63,6 +61,10 @@ final class ReplicaProtocol {
 
     void change(ReplicaInbox.Change request) {
         changes.change(request);
+    }
+
+    void transferLeadership(ReplicaInbox.Transfer request) {
+        leadership.transfer(request);
     }
 
     GroupMembership membership() {
@@ -78,6 +80,7 @@ final class ReplicaProtocol {
     }
 
     void stop(CompletionStage<Void> pendingIo, Throwable cause) {
+        leadership.stop(cause);
         if (changes != null) {
             changes.stop(cause);
         }

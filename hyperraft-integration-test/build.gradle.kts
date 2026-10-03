@@ -1,6 +1,7 @@
 dependencies {
     testImplementation(project(":hyperraft-spring-boot-starter"))
     testImplementation(project(":hyperraft-client"))
+    testImplementation(project(":hyperraft-control-plane"))
     testImplementation(project(":hyperraft-transport-aeron"))
     testImplementation("io.aeron:aeron-driver:1.51.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")

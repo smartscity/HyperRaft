@@ -8,6 +8,7 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
+import io.hyperraft.core.protocol.TimeoutNow;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.peer.SnapshotPeerCodec;
 import io.hyperraft.transport.peer.MessageType;
@@ -77,6 +78,14 @@ final class ReplicaPeerChannel {
 
     void confirmRead(NodeId peer, long id, long term, long commitIndex) {
         replicate(peer, id, new Replication(term, localNode(), 0, 0, commitIndex, List.of()));
+    }
+
+    /**
+     * Asks one caught-up retained Voter to start a formal election.
+     */
+    CompletionStage<Void> timeoutNow(NodeId peer, long term, long barrierIndex) {
+        return send(peer, MessageType.TIMEOUT_NOW, nextRequestId(),
+                RaftPeerCodec.encode(new TimeoutNow(term, barrierIndex)));
     }
 
     private CompletionStage<Void> send(NodeId peer, MessageType type, long id, byte[] payload) {

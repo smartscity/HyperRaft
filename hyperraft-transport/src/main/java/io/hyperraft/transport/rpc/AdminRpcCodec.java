@@ -1,0 +1,338 @@
+package io.hyperraft.transport.rpc;
+
+import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.membership.model.CommittedRemoval;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.JointMembership;
+import io.hyperraft.core.membership.model.MembershipConfiguration;
+import io.hyperraft.core.membership.model.StableMembership;
+import io.hyperraft.tools.binary.BinaryReader;
+import io.hyperraft.tools.binary.BinaryWriter;
+import io.hyperraft.transport.codec.ProtocolText;
+import java.nio.BufferOverflowException;
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Bounded versioned wire codec for one-node control requests and responses.
+ *
+ * <p>This transport schema is separate from the Raft configuration log's
+ * durable format. It validates all lengths and exact frame consumption before
+ * any Server administration handler sees decoded data.
+ */
+public final class AdminRpcCodec {
+    public static final byte VERSION = 3;
+    private static final int MAX_FRAME_BYTES = 64 * 1024;
+    private static final int MAX_MEMBERS = 256;
+
+    private AdminRpcCodec() {}
+
+    public static byte[] encodeRequest(AdminRequest request) {
+        ByteBuffer out = ByteBuffer.allocate(MAX_FRAME_BYTES);
+        try {
+            out.put(VERSION).putLong(request.requestId());
+            putText(out, request.clusterId().value());
+            putText(out, request.groupId().value());
+            putText(out, request.replyEndpoint().host());
+            out.putInt(request.replyEndpoint().port());
+            putCommand(out, request.command());
+            return exact(out);
+        } catch (BufferOverflowException failure) {
+            throw new IllegalArgumentException("Admin request exceeds frame bound", failure);
+        }
+    }
+
+    public static AdminRequest decodeRequest(byte[] encoded) {
+        ByteBuffer in = source(encoded);
+        try {
+            version(in);
+            long id = in.getLong();
+            ClusterId cluster = new ClusterId(ProtocolText.read(in));
+            GroupId group = new GroupId(ProtocolText.read(in));
+            Endpoint reply = new Endpoint(ProtocolText.read(in), in.getInt());
+            AdminCommand command = readCommand(in);
+            BinaryReader.requireEnd(in);
+            return new AdminRequest(id, cluster, group, reply, command);
+        } catch (BufferUnderflowException failure) {
+            throw new IllegalArgumentException("truncated Admin request", failure);
+        }
+    }
+
+    public static byte[] encodeResponse(AdminResponse response) {
+        ByteBuffer out = ByteBuffer.allocate(MAX_FRAME_BYTES);
+        try {
+            out.put(VERSION).put((byte) response.status().code())
+                    .putLong(response.requestId());
+            putNullableNode(out, response.leaderHint());
+            if (response.nodeView() != null) {
+                out.put((byte) 1);
+                putView(out, response.nodeView());
+            } else if (response.removal() != null) {
+                out.put((byte) 2);
+                putRemoval(out, response.removal());
+            } else {
+                out.put((byte) 0);
+            }
+            return exact(out);
+        } catch (BufferOverflowException failure) {
+            throw new IllegalArgumentException("Admin response exceeds frame bound", failure);
+        }
+    }
+
+    public static AdminResponse decodeResponse(byte[] encoded) {
+        ByteBuffer in = source(encoded);
+        try {
+            version(in);
+            AdminStatus status = AdminStatus.fromCode(Byte.toUnsignedInt(in.get()));
+            long id = in.getLong();
+            NodeId hint = readNullableNode(in);
+            int kind = Byte.toUnsignedInt(in.get());
+            AdminResponse response = switch (kind) {
+                case 0 -> new AdminResponse(id, status, hint, null, null);
+                case 1 -> new AdminResponse(id, status, hint, readView(in), null);
+                case 2 -> new AdminResponse(id, status, hint, null, readRemoval(in));
+                default -> throw new IllegalArgumentException("Admin result type");
+            };
+            BinaryReader.requireEnd(in);
+            return response;
+        } catch (BufferUnderflowException failure) {
+            throw new IllegalArgumentException("truncated Admin response", failure);
+        }
+    }
+
+    private static void putCommand(ByteBuffer out, AdminCommand command) {
+        if (command instanceof AdminCommand.Observe) {
+            out.put((byte) 1);
+        } else if (command instanceof AdminCommand.EnsureReplica ensure) {
+            out.put((byte) 2);
+            putConfig(out, ensure.seed());
+        } else if (command instanceof AdminCommand.DestroyReplica destroy) {
+            out.put((byte) 3);
+            putRemoval(out, destroy.removal());
+        } else if (command instanceof AdminCommand.ChangeMembership change) {
+            out.put((byte) 4).put(actionCode(change.action()));
+            putText(out, change.target().value());
+            putNullableNode(out, change.source());
+            putBoolean(out, change.retainSourceAsLearner());
+        } else if (command instanceof AdminCommand.TransferLeadership transfer) {
+            out.put((byte) 5);
+            putText(out, transfer.target().value());
+        } else if (command instanceof AdminCommand.ConfirmRemoval confirm) {
+            out.put((byte) 6);
+            putText(out, confirm.removedNode().value());
+            out.putLong(confirm.timeoutNanos());
+        } else {
+            throw new IllegalArgumentException("unknown Admin command");
+        }
+    }
+
+    private static AdminCommand readCommand(ByteBuffer in) {
+        return switch (Byte.toUnsignedInt(in.get())) {
+            case 1 -> new AdminCommand.Observe();
+            case 2 -> new AdminCommand.EnsureReplica(readConfig(in));
+            case 3 -> new AdminCommand.DestroyReplica(readRemoval(in));
+            case 4 -> new AdminCommand.ChangeMembership(
+                    readAction(in.get()), new NodeId(ProtocolText.read(in)),
+                    readNullableNode(in), readBoolean(in));
+            case 5 -> new AdminCommand.TransferLeadership(new NodeId(ProtocolText.read(in)));
+            case 6 -> new AdminCommand.ConfirmRemoval(new NodeId(ProtocolText.read(in)),
+                    in.getLong());
+            default -> throw new IllegalArgumentException("unknown Admin command type");
+        };
+    }
+
+    private static byte actionCode(AdminCommand.ChangeMembership.Action action) {
+        return switch (action) {
+            case ADD_LEARNER -> 1;
+            case REMOVE_LEARNER -> 2;
+            case PROMOTE_LEARNER -> 3;
+            case ADD_VOTER -> 4;
+            case REMOVE_VOTER -> 5;
+            case REPLACE_VOTER -> 6;
+        };
+    }
+
+    private static AdminCommand.ChangeMembership.Action readAction(byte code) {
+        return switch (Byte.toUnsignedInt(code)) {
+            case 1 -> AdminCommand.ChangeMembership.Action.ADD_LEARNER;
+            case 2 -> AdminCommand.ChangeMembership.Action.REMOVE_LEARNER;
+            case 3 -> AdminCommand.ChangeMembership.Action.PROMOTE_LEARNER;
+            case 4 -> AdminCommand.ChangeMembership.Action.ADD_VOTER;
+            case 5 -> AdminCommand.ChangeMembership.Action.REMOVE_VOTER;
+            case 6 -> AdminCommand.ChangeMembership.Action.REPLACE_VOTER;
+            default -> throw new IllegalArgumentException("Admin Membership action");
+        };
+    }
+
+    private static void putView(ByteBuffer out, AdminNodeView view) {
+        putText(out, view.nodeId().value());
+        putBoolean(out, view.hosted());
+        if (!view.hosted()) {
+            return;
+        }
+        putBoolean(out, view.running());
+        putMembership(out, view.membership());
+        putBoolean(out, view.leader());
+        putNullableNode(out, view.leaderHint());
+        out.putLong(view.term()).putLong(view.commitIndex());
+        putBoolean(out, view.membershipChangeInProgress());
+        if (view.matchIndices().size() > MAX_MEMBERS) {
+            throw new IllegalArgumentException("too many Admin progress peers");
+        }
+        out.putShort((short) view.matchIndices().size());
+        view.matchIndices().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey(
+                        java.util.Comparator.comparing(NodeId::value)))
+                .forEach(entry -> {
+                    putText(out, entry.getKey().value());
+                    out.putLong(entry.getValue());
+                });
+    }
+
+    private static AdminNodeView readView(ByteBuffer in) {
+        NodeId node = new NodeId(ProtocolText.read(in));
+        if (!readBoolean(in)) {
+            return AdminNodeView.unhosted(node);
+        }
+        boolean running = readBoolean(in);
+        GroupMembership membership = readMembership(in);
+        boolean leader = readBoolean(in);
+        NodeId hint = readNullableNode(in);
+        long term = in.getLong();
+        long commit = in.getLong();
+        boolean changing = readBoolean(in);
+        int count = Short.toUnsignedInt(in.getShort());
+        if (count > MAX_MEMBERS) {
+            throw new IllegalArgumentException("too many Admin progress peers");
+        }
+        Map<NodeId, Long> progress = new HashMap<>();
+        for (int index = 0; index < count; index++) {
+            if (progress.put(new NodeId(ProtocolText.read(in)), in.getLong()) != null) {
+                throw new IllegalArgumentException("duplicate Admin progress peer");
+            }
+        }
+        return new AdminNodeView(node, true, running, membership, leader, hint,
+                term, commit, changing, progress);
+    }
+
+    private static void putRemoval(ByteBuffer out, CommittedRemoval removal) {
+        putText(out, removal.groupId().value());
+        putText(out, removal.removedNode().value());
+        putMembership(out, removal.membership());
+        out.putLong(removal.readIndex());
+        putText(out, removal.leader().value());
+        out.putLong(removal.leaderTerm());
+    }
+
+    private static CommittedRemoval readRemoval(ByteBuffer in) {
+        return new CommittedRemoval(new GroupId(ProtocolText.read(in)),
+                new NodeId(ProtocolText.read(in)), readMembership(in),
+                in.getLong(), new NodeId(ProtocolText.read(in)), in.getLong());
+    }
+
+    private static void putMembership(ByteBuffer out, GroupMembership membership) {
+        out.putLong(membership.configurationLogIndex());
+        MembershipConfiguration configuration = membership.configuration();
+        if (configuration instanceof StableMembership stable) {
+            out.put((byte) 1);
+            putConfig(out, stable.members());
+        } else if (configuration instanceof JointMembership joint) {
+            out.put((byte) 2);
+            putConfig(out, joint.previous());
+            putConfig(out, joint.next());
+        } else {
+            throw new IllegalArgumentException("unknown Membership configuration");
+        }
+    }
+
+    private static GroupMembership readMembership(ByteBuffer in) {
+        long index = in.getLong();
+        MembershipConfiguration configuration = switch (Byte.toUnsignedInt(in.get())) {
+            case 1 -> new StableMembership(readConfig(in));
+            case 2 -> new JointMembership(readConfig(in), readConfig(in));
+            default -> throw new IllegalArgumentException("Admin Membership form");
+        };
+        return new GroupMembership(configuration, index);
+    }
+
+    private static void putConfig(ByteBuffer out, GroupMembershipConfig config) {
+        putNodes(out, config.voters());
+        putNodes(out, config.learners());
+    }
+
+    private static GroupMembershipConfig readConfig(ByteBuffer in) {
+        return new GroupMembershipConfig(readNodes(in), readNodes(in));
+    }
+
+    private static void putNodes(ByteBuffer out, Set<NodeId> nodes) {
+        if (nodes.size() > MAX_MEMBERS) {
+            throw new IllegalArgumentException("too many Admin Membership Nodes");
+        }
+        out.putShort((short) nodes.size());
+        nodes.stream().map(NodeId::value).sorted().forEach(id -> putText(out, id));
+    }
+
+    private static Set<NodeId> readNodes(ByteBuffer in) {
+        int count = Short.toUnsignedInt(in.getShort());
+        if (count > MAX_MEMBERS) {
+            throw new IllegalArgumentException("too many Admin Membership Nodes");
+        }
+        Set<NodeId> nodes = new HashSet<>();
+        for (int index = 0; index < count; index++) {
+            if (!nodes.add(new NodeId(ProtocolText.read(in)))) {
+                throw new IllegalArgumentException("duplicate Admin Membership Node");
+            }
+        }
+        return Set.copyOf(nodes);
+    }
+
+    private static void putText(ByteBuffer out, String value) {
+        BinaryWriter.putBytes(out, ProtocolText.encode(value));
+    }
+
+    private static void putNullableNode(ByteBuffer out, NodeId node) {
+        BinaryWriter.putBytes(out, BinaryWriter.utf8(
+                node == null ? "" : node.value(), 0, ProtocolText.MAX_BYTES));
+    }
+
+    private static NodeId readNullableNode(ByteBuffer in) {
+        String id = ProtocolText.read(in);
+        return id.isEmpty() ? null : new NodeId(id);
+    }
+
+    private static void putBoolean(ByteBuffer out, boolean value) {
+        out.put((byte) (value ? 1 : 0));
+    }
+
+    private static boolean readBoolean(ByteBuffer in) {
+        return BinaryReader.readBoolean(in);
+    }
+
+    private static ByteBuffer source(byte[] encoded) {
+        if (encoded == null || encoded.length > MAX_FRAME_BYTES) {
+            throw new IllegalArgumentException("Admin frame size");
+        }
+        return BinaryReader.wrap(encoded, MAX_FRAME_BYTES);
+    }
+
+    private static void version(ByteBuffer in) {
+        if (in.get() != VERSION) {
+            throw new IllegalArgumentException("Admin RPC version");
+        }
+    }
+
+    private static byte[] exact(ByteBuffer out) {
+        byte[] result = new byte[out.position()];
+        out.flip();
+        out.get(result);
+        return result;
+    }
+}

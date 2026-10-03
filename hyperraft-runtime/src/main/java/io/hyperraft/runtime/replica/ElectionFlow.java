@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
+import io.hyperraft.core.protocol.TimeoutNow;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 
@@ -120,5 +121,27 @@ final class ElectionFlow {
                 transitions.elected();
             }
         }
+    }
+
+    /**
+     * Starts a durable formal election only for a verified caught-up trigger.
+     */
+    void onTimeoutNow(PeerRequest<TimeoutNow> request) {
+        TimeoutNow trigger = request.payload();
+        if (!election.canAcceptTransfer(request.source(), trigger.term(),
+                storage.log().commitIndex())
+                || storage.log().lastIndex() < trigger.barrierIndex()) {
+            return;
+        }
+        election.beginTransferElection();
+        publish.run();
+        storage.saveElection(election, () -> {
+            election.votePersisted();
+            if (election.hasQuorum()) {
+                transitions.elected();
+            } else {
+                requestVotes();
+            }
+        });
     }
 }

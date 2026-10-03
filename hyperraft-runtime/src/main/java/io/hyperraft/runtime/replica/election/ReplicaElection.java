@@ -9,6 +9,7 @@ import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.runtime.config.ElectionConfig;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -93,6 +94,40 @@ public final class ReplicaElection {
         round = new ElectionRound(membership.get(), localNode, VotePhase.ELECTION, currentTerm);
         deadline.reset();
         return true;
+    }
+
+    /**
+     * Checks a Leader-requested election against the current effective rule.
+     *
+     * <p>Only a follower of the sender at the same term, with a committed
+     * Stable voter configuration, may bypass the usual PreVote delay.
+     */
+    public boolean canAcceptTransfer(NodeId source, long term, long committedIndex) {
+        GroupMembership actual = membership.get();
+        return role == ReplicaRole.FOLLOWER && source != null
+                && source.equals(leaderId) && term == currentTerm
+                && actual.configuration() instanceof StableMembership
+                && actual.configurationLogIndex() <= committedIndex
+                && actual.isVoter(source) && actual.isVoter(localNode);
+    }
+
+    /**
+     * Starts a formal election after a verified TimeoutNow trigger.
+     *
+     * <p>The caller persists the new term and self-vote before sending any
+     * Vote request or treating the candidate as elected.
+     */
+    public void beginTransferElection() {
+        if (role != ReplicaRole.FOLLOWER || !isVoter(localNode)) {
+            throw new IllegalStateException("only a voter follower can accept transfer");
+        }
+        currentTerm = Math.addExact(currentTerm, 1);
+        votedFor = localNode;
+        leaderId = null;
+        roundNumber++;
+        round = new ElectionRound(membership.get(), localNode,
+                VotePhase.ELECTION, currentTerm);
+        deadline.reset();
     }
 
     public Vote request(long lastLogIndex, long lastLogTerm) {

@@ -1,0 +1,147 @@
+package io.hyperraft.server;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.CommittedRemoval;
+import io.hyperraft.core.membership.model.StableMembership;
+import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.runtime.replica.ReplicaRuntime;
+import io.hyperraft.runtime.snapshot.SnapshotService;
+import io.hyperraft.server.rpc.ClientService;
+import io.hyperraft.storage.file.FileReplicaHostingCatalog;
+import java.util.Objects;
+
+/**
+ * Owns one Server's idempotent local Replica attachment and withdrawal.
+ *
+ * <p>Durable hosting intent precedes publication. Durable tombstoning follows
+ * stable Raft membership removal and precedes stopping a former Replica.
+ * Actual Membership remains owned by Raft; this lifecycle never changes it.
+ */
+final class ServerReplicaLifecycle {
+    private final FileReplicaHostingCatalog catalog;
+    private final HostedReplicas hosted;
+    private final SnapshotService snapshots;
+    private final ClientService clients;
+    private final ServerReplicaFactory factory;
+    private final boolean allowDynamic;
+
+    ServerReplicaLifecycle(FileReplicaHostingCatalog catalog,
+                           HostedReplicas hosted, SnapshotService snapshots,
+                           ClientService clients, ServerReplicaFactory factory,
+                           boolean allowDynamic) {
+        this.catalog = Objects.requireNonNull(catalog, "catalog");
+        this.hosted = Objects.requireNonNull(hosted, "hosted");
+        this.snapshots = Objects.requireNonNull(snapshots, "snapshots");
+        this.clients = Objects.requireNonNull(clients, "clients");
+        this.factory = Objects.requireNonNull(factory, "factory");
+        this.allowDynamic = allowDynamic;
+    }
+
+    /**
+     * Creates a local Learner before the Leader admits it to Membership.
+     *
+     * <p>Repeated requests return the already hosted Replica. A failed
+     * assembly leaves durable intent so restart or retry can complete it.
+     */
+    synchronized ReplicaRuntime ensure(GroupId groupId, GroupMembershipConfig seed) {
+        ReplicaRuntime existing = hosted.find(groupId);
+        if (existing != null) {
+            return existing;
+        }
+        if (!allowDynamic) {
+            throw new IllegalStateException(
+                    "dynamic typed Replica requires a StateMachineFactory");
+        }
+        catalog.ensure(groupId, seed, factory.typed());
+        if (catalog.typed(groupId) != factory.typed()) {
+            throw new IllegalStateException("Replica StateMachine requirement changed");
+        }
+        var hostingSeed = catalog.hosted().get(groupId);
+        var prepared = factory.prepare(groupId, hostingSeed.bootstrap());
+        boolean snapshotRegistered = false;
+        try {
+            if (prepared.machine() instanceof SnapshotStateMachine machine) {
+                snapshots.register(groupId, machine, prepared.store(), prepared.log(),
+                        hostingSeed.bootstrap().asGroupMembership(),
+                        prepared.replica()::snapshotBaseline);
+                snapshotRegistered = true;
+            }
+            hosted.host(groupId, prepared.replica());
+            clients.register(groupId, prepared.replica(), prepared.machine());
+            return prepared.replica();
+        } catch (RuntimeException failure) {
+            if (hosted.find(groupId) == prepared.replica()) {
+                hosted.unhost(groupId);
+            }
+            if (snapshotRegistered) {
+                snapshots.unregister(groupId);
+            }
+            factory.unregister(groupId);
+            throw failure;
+        }
+    }
+
+    /**
+     * Withdraws one local Replica only after it has observed committed removal.
+     *
+     * <p>An unavailable or lagging source remains hosted and must catch up
+     * before cleanup. Repeated requests finish any interrupted tombstoned
+     * cleanup without treating a remote response as membership truth.
+     */
+    synchronized void destroy(GroupId groupId) {
+        destroy(groupId, null);
+    }
+
+    /**
+     * Accepts a trusted Leader ReadIndex confirmation when the former member
+     * could not receive its own final Stable configuration entry.
+     */
+    synchronized void destroy(GroupId groupId, CommittedRemoval removal) {
+        ReplicaRuntime replica = hosted.find(groupId);
+        if (replica == null) {
+            if (catalog.removed(groupId)) {
+                clients.unregister(groupId);
+                snapshots.unregister(groupId);
+                factory.unregister(groupId);
+                catalog.purgeRemoved(groupId);
+            }
+            return;
+        }
+        GroupMembership membership = replica.queryMembership();
+        boolean locallyRemoved = membership.configuration() instanceof StableMembership
+                && !membership.configuration().participants().contains(factory.localNode())
+                && membership.configurationLogIndex() <= replica.view().commitIndex();
+        if (!locallyRemoved && !confirmedRemoval(groupId, membership, removal)) {
+            throw new IllegalStateException("local Replica removal is not confirmed");
+        }
+        if (replica.snapshotInstalling()) {
+            throw new ReplicaLifecycleFailure(
+                    ReplicaLifecycleFailure.Reason.SNAPSHOT_INSTALLING);
+        }
+        if (!clients.beginUnhost(groupId)) {
+            throw new ReplicaLifecycleFailure(
+                    ReplicaLifecycleFailure.Reason.CLIENT_WORK_PENDING);
+        }
+        catalog.tombstone(groupId);
+        hosted.unhost(groupId);
+        clients.unregister(groupId);
+        snapshots.unregister(groupId);
+        factory.unregister(groupId);
+        catalog.purgeRemoved(groupId);
+    }
+
+    private boolean confirmedRemoval(GroupId groupId, GroupMembership localMembership,
+                                     CommittedRemoval removal) {
+        if (removal == null || !removal.groupId().equals(groupId)
+                || !removal.removedNode().equals(factory.localNode())
+                || localMembership.configurationLogIndex()
+                        > removal.membership().configurationLogIndex()) {
+            return false;
+        }
+        return localMembership.configurationLogIndex()
+                != removal.membership().configurationLogIndex()
+                || localMembership.equals(removal.membership());
+    }
+}

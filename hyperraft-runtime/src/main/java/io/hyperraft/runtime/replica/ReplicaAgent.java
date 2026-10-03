@@ -42,7 +42,7 @@ final class ReplicaAgent {
         diagnostics.run();
     }
 
-    boolean step() {
+    synchronized boolean step() {
         if (!lifecycle.running()) {
             return false;
         }
@@ -67,7 +67,7 @@ final class ReplicaAgent {
             }
             boolean heartbeatProgress = protocol.heartbeat(now);
             boolean inboundProgress = inbox.drain(protocol::receive, protocol::append,
-                    protocol::change);
+                    protocol::change, protocol::transferLeadership);
             if (storage.busy()) {
                 return true;
             }
@@ -117,8 +117,21 @@ final class ReplicaAgent {
         return inbox.change(action, target);
     }
 
+    CompletableFuture<GroupMembership> replaceVoter(NodeId source, NodeId target,
+                                                     boolean retainSourceAsLearner) {
+        return inbox.replaceVoter(source, target, retainSourceAsLearner);
+    }
+
+    CompletableFuture<NodeId> transferLeadership(NodeId target) {
+        return inbox.transferLeadership(target);
+    }
+
     GroupMembership membership() {
         return protocol.membership();
+    }
+
+    synchronized boolean snapshotInstalling() {
+        return protocol.snapshotInstalling();
     }
 
     MembershipView membershipView() {

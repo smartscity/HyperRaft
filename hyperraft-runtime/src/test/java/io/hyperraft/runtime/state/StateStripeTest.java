@@ -150,6 +150,34 @@ final class StateStripeTest {
         }
     }
 
+    @Test
+    void runtimeGroupRegistrationRecoversBeforeAdmissionAndStaysBounded(@TempDir Path directory)
+            throws Exception {
+        GroupId added = new GroupId("added");
+        GroupId excess = new GroupId("excess");
+        NodeId local = new NodeId("node");
+        var initial = new FileLogStorage(directory, local, GROUP);
+        var newLog = new FileLogStorage(directory, local, added);
+        try (var pool = Executors.newSingleThreadExecutor();
+             var apply = new ApplyCoordinator(Map.of(GROUP, initial),
+                     Map.of(GROUP, entry -> { }), 1, 4, 1, 2)) {
+            apply.start(pool);
+            apply.register(added, newLog, entry -> { });
+            assertThrows(ExecutionException.class,
+                    () -> apply.query(added, () -> 1, Long.MAX_VALUE).get(2, TimeUnit.SECONDS));
+            assertNotNull(apply.recoveryApplier(added));
+            apply.restore(added, 0);
+            assertEquals(7, apply.query(added, () -> 7, Long.MAX_VALUE)
+                    .get(2, TimeUnit.SECONDS));
+            assertThrows(IllegalStateException.class,
+                    () -> apply.register(excess,
+                            new FileLogStorage(directory, local, excess), entry -> { }));
+            apply.unregister(added);
+            assertThrows(ExecutionException.class,
+                    () -> apply.query(added, () -> 1, Long.MAX_VALUE).get(2, TimeUnit.SECONDS));
+        }
+    }
+
     private ApplyCoordinator coordinator(Path directory) {
         var log = new FileLogStorage(directory, new NodeId("node"), GROUP);
         return new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> { }),

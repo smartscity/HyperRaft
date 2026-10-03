@@ -8,6 +8,9 @@ import io.aeron.driver.ThreadingMode;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.rpc.QueryRequest;
+import io.hyperraft.transport.rpc.AdminRequest;
+import io.hyperraft.transport.rpc.AdminResponse;
+import io.hyperraft.transport.rpc.AdminRpcCodec;
 import io.hyperraft.transport.rpc.QueryResponse;
 import io.hyperraft.transport.rpc.QueryRpcCodec;
 import io.hyperraft.transport.rpc.WriteRequest;
@@ -54,8 +57,19 @@ public final class AeronWriteClient implements AutoCloseable {
             Runnable maintenance,
             Runnable onFailure,
             Executor executor) {
+        start(inbound, queries, ignored -> {}, maintenance, onFailure, executor);
+    }
+
+    public synchronized void start(
+            Consumer<WriteResponse> inbound,
+            Consumer<QueryResponse> queries,
+            Consumer<AdminResponse> administration,
+            Runnable maintenance,
+            Runnable onFailure,
+            Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(queries, "queries");
+        Objects.requireNonNull(administration, "administration");
         Objects.requireNonNull(maintenance, "maintenance");
         Objects.requireNonNull(onFailure, "onFailure");
         Objects.requireNonNull(executor, "executor");
@@ -82,7 +96,8 @@ public final class AeronWriteClient implements AutoCloseable {
             responses =
                     aeron.addSubscription(
                             RpcPublications.channel(replyEndpoint), config.peerStreamId() + 2);
-            executor.execute(() -> poll(inbound, queries, maintenance, onFailure));
+            executor.execute(() -> poll(inbound, queries, administration,
+                    maintenance, onFailure));
         } catch (RuntimeException exception) {
             close();
             throw exception;
@@ -101,6 +116,10 @@ public final class AeronWriteClient implements AutoCloseable {
         return sendBytes(target, QueryRpcCodec.encodeRequest(request), deadlineNanos);
     }
 
+    public CompletionStage<Void> send(Endpoint target, AdminRequest request, long deadlineNanos) {
+        return sendBytes(target, AdminRpcCodec.encodeRequest(request), deadlineNanos);
+    }
+
     private CompletionStage<Void> sendBytes(Endpoint target, byte[] encoded, long deadlineNanos) {
         return outbound.submit(
                 target,
@@ -117,6 +136,7 @@ public final class AeronWriteClient implements AutoCloseable {
     private void poll(
             Consumer<WriteResponse> inbound,
             Consumer<QueryResponse> queries,
+            Consumer<AdminResponse> administration,
             Runnable maintenance,
             Runnable onFailure) {
         FragmentAssembler assembler =
@@ -125,7 +145,9 @@ public final class AeronWriteClient implements AutoCloseable {
                             byte[] bytes = new byte[length];
                             buffer.getBytes(offset, bytes);
                             try {
-                                if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
+                                if (length > 0 && bytes[0] == AdminRpcCodec.VERSION) {
+                                    administration.accept(AdminRpcCodec.decodeResponse(bytes));
+                                } else if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
                                     queries.accept(QueryRpcCodec.decodeResponse(bytes));
                                 } else {
                                     inbound.accept(WriteRpcCodec.decodeResponse(bytes));
