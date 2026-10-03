@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
@@ -19,9 +20,52 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Architecture gate: admitted peer work must never disappear on overload. */
 final class ReplicaInboxBackpressureTest {
+    @Test
+    void peerIngressOnlyAdmitsAndProtocolHandlerRunsOnReplicaOwner() throws Exception {
+        ClusterId clusterId = new ClusterId("owner-cluster");
+        GroupId groupId = new GroupId("owner-group");
+        NodeId local = new NodeId("local");
+        NodeId peer = new NodeId("peer");
+        Membership membership = Membership.stable(0, Set.of(
+                new Member(local, MembershipRole.VOTER),
+                new Member(peer, MembershipRole.VOTER)));
+        ReplicaTopology topology = new ReplicaTopology(clusterId, groupId, local,
+                membership, Map.of(local, new Endpoint("127.0.0.1", 20111),
+                        peer, new Endpoint("127.0.0.1", 20112)));
+        ReplicaInbox inbox = new ReplicaInbox(topology, 2);
+        inbox.start();
+        PeerMessage message = new PeerMessage(MessageType.VOTE, 1,
+                clusterId, groupId, peer, new byte[0]);
+        AtomicLong handlerThread = new AtomicLong(-1);
+        AtomicLong mutation = new AtomicLong();
+        try (var ingress = Executors.newSingleThreadExecutor();
+                var owner = Executors.newSingleThreadExecutor()) {
+            long ingressThread = ingress.submit(() -> {
+                assertEquals(PeerAdmission.ACCEPTED, inbox.receive(message));
+                return Thread.currentThread().threadId();
+            }).get(2, TimeUnit.SECONDS);
+            assertEquals(0, mutation.get());
+            long ownerThread = owner.submit(() -> {
+                assertEquals(true, inbox.drain(received -> {
+                    handlerThread.set(Thread.currentThread().threadId());
+                    mutation.incrementAndGet();
+                }, ignored -> {}));
+                return Thread.currentThread().threadId();
+            }).get(2, TimeUnit.SECONDS);
+            assertNotEquals(ingressThread, ownerThread);
+            assertEquals(ownerThread, handlerThread.get());
+            assertEquals(1, mutation.get());
+        } finally {
+            inbox.stop(new IllegalStateException("test finished"));
+        }
+    }
+
     @Test
     void fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage() {
         ClusterId clusterId = new ClusterId("inbox-test");

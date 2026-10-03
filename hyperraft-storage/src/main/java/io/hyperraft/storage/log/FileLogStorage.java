@@ -10,7 +10,10 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/** Publishes a new immutable log image only after the complete replacement is durable. */
+/**
+ * Publishes a new immutable log image only after the complete replacement is
+ * durable.
+ */
 public final class FileLogStorage implements LogStorage {
     private final AtomicStorageFile file;
     private final LogFileCodec codec = new LogFileCodec();

@@ -3,7 +3,9 @@ package io.hyperraft.transport.rpc;
 import io.hyperraft.core.identity.NodeId;
 import java.util.Objects;
 
-/** Response correlation and outcome; success fields are valid only for SUCCESS. */
+/**
+ * Response correlation and outcome; success fields are valid only for SUCCESS.
+ */
 public record WriteResponse(long requestId, WriteStatus status, NodeId leaderHint,
                             long logIndex, long term) {
     public WriteResponse {

@@ -21,7 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
-/** One bounded Aeron endpoint and poller per Client, shared across Groups. */
+/**
+ * One bounded Aeron endpoint and poller per Client, shared across Groups.
+ */
 public final class AeronWriteClient implements AutoCloseable {
     private final Endpoint replyEndpoint;
     private final AeronTransportConfig config;
@@ -87,7 +89,10 @@ public final class AeronWriteClient implements AutoCloseable {
         }
     }
 
-    /** Normal completion proves local offer only. Failure proves no offer succeeded. */
+    /**
+     * Normal completion proves local offer only. Failure proves no offer
+     * succeeded.
+     */
     public CompletionStage<Void> send(Endpoint target, WriteRequest request, long deadlineNanos) {
         return sendBytes(target, WriteRpcCodec.encodeRequest(request), deadlineNanos);
     }

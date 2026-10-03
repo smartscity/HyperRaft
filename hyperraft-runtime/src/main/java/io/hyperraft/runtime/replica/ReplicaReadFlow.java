@@ -6,7 +6,10 @@ import io.hyperraft.storage.log.LogStorage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Joins ReadIndex admission to the current-term commit barrier without doing business queries. */
+/**
+ * Joins ReadIndex admission to the current-term commit barrier without doing
+ * business queries.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaReadFlow {
     record Progress(boolean worked, boolean admitted) {}

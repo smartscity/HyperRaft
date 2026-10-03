@@ -19,7 +19,10 @@ import lombok.RequiredArgsConstructor;
 import java.time.Duration;
 import java.util.concurrent.CompletionStage;
 
-/** Request subsystem boundary; keeps exchange types and admission credits inside this package. */
+/**
+ * Request subsystem boundary; keeps exchange types and admission credits inside
+ * this package.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ClientOperations {
     private final ClientWrites writes;

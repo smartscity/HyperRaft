@@ -14,7 +14,9 @@ import lombok.NoArgsConstructor;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 
-/** Bounded wire envelope. Command payload remains opaque at this boundary. */
+/**
+ * Bounded wire envelope. Command payload remains opaque at this boundary.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WriteRpcCodec {
     public static final int MAX_COMMAND_BYTES = 32 * 1024;

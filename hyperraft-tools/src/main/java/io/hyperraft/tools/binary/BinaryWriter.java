@@ -9,7 +9,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
-/** Stateless binary framing, with explicit allocation and field-size limits. */
+/**
+ * Stateless binary framing, with explicit allocation and field-size limits.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BinaryWriter {
     public static ByteBuffer allocate(int size) {

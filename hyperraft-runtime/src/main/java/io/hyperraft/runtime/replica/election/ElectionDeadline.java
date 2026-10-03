@@ -6,7 +6,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** One election timeout; the owner chooses when protocol transitions reset it. */
+/**
+ * One election timeout; the owner chooses when protocol transitions reset it.
+ */
 @RequiredArgsConstructor
 final class ElectionDeadline {
     private final ElectionConfig config;

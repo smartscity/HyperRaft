@@ -2,7 +2,10 @@ package io.hyperraft.client.request;
 
 import java.time.Duration;
 
-/** Validates the caller's finite timeout before any admission credit or encoding work. */
+/**
+ * Validates the caller's finite timeout before any admission credit or encoding
+ * work.
+ */
 final class RequestDeadline {
     private RequestDeadline() {}
 

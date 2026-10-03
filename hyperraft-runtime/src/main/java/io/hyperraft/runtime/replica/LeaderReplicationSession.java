@@ -9,7 +9,10 @@ import io.hyperraft.runtime.config.ElectionConfig;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A leadership epoch owns at most one in-flight replication request per effective peer. */
+/**
+ * A leadership epoch owns at most one in-flight replication request per
+ * effective peer.
+ */
 final class LeaderReplicationSession {
     enum Acknowledgement {
         IGNORED, ADVANCED, REWOUND

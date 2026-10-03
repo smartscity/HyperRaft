@@ -11,7 +11,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.function.BooleanSupplier;
 
-/** Local durable append receipt; quorum commit and business apply are separate completions. */
+/**
+ * Local durable append receipt; quorum commit and business apply are separate
+ * completions.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderAppendFlow {
     private final ReplicaElection election;

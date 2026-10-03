@@ -3,7 +3,9 @@ package io.hyperraft.runtime.config;
 import java.time.Duration;
 import java.util.Objects;
 
-/** Bounded Group-local read admission and shared execution thresholds. */
+/**
+ * Bounded Group-local read admission and shared execution thresholds.
+ */
 public record ReadSettings(int maxBatchSize, Duration maxBatchDelay,
                            int maxPendingReadsPerGroup, Duration pendingTimeout,
                            Duration slowQueryThreshold) {

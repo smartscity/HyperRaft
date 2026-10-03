@@ -9,7 +9,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Owns shared transport/poller lifecycle and closes both request admission lanes. */
+/**
+ * Owns shared transport/poller lifecycle and closes both request admission
+ * lanes.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientSession implements AutoCloseable {
     private final AeronClientChannel channel;

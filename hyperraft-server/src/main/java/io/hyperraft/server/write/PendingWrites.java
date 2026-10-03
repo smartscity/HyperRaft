@@ -9,7 +9,10 @@ import java.util.concurrent.Semaphore;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-/** Owns bounded write admission and exactly-once credit release across poll and shutdown. */
+/**
+ * Owns bounded write admission and exactly-once credit release across poll and
+ * shutdown.
+ */
 final class PendingWrites {
     private final Semaphore credits;
     private final ConcurrentLinkedQueue<WriteReceipt> pending = new ConcurrentLinkedQueue<>();

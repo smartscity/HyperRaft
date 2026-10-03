@@ -17,7 +17,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
-/** Owns one batch's pending reads and its correlated, distinct-voter confirmations. */
+/**
+ * Owns one batch's pending reads and its correlated, distinct-voter
+ * confirmations.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReadIndexBatch {
     private record Read(long deadline, CompletableFuture<Long> result) {}

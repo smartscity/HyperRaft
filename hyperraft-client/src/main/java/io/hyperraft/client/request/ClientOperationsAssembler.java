@@ -12,7 +12,10 @@ import io.hyperraft.transport.rpc.WriteStatus;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Builds bounded request lanes and their flows; owns no live exchange or lifecycle state. */
+/**
+ * Builds bounded request lanes and their flows; owns no live exchange or
+ * lifecycle state.
+ */
 final class ClientOperationsAssembler {
     private ClientOperationsAssembler() {}
 

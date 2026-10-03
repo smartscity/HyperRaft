@@ -23,7 +23,9 @@ public record Replication(long term, NodeId leaderId, long prevLogIndex,
         }
     }
 
-    /** Keeps the pre-replication heartbeat call sites source compatible. */
+    /**
+     * Keeps the pre-replication heartbeat call sites source compatible.
+     */
     public Replication(long term, NodeId leaderId, long prevLogIndex,
                        long prevLogTerm, long leaderCommit, byte[] emptyEntries) {
         this(term, leaderId, prevLogIndex, prevLogTerm, leaderCommit,

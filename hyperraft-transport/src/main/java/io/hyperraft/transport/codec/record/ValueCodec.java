@@ -4,7 +4,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-/** One record field's encoding strategy, including its null representation. */
+/**
+ * One record field's encoding strategy, including its null representation.
+ */
 interface ValueCodec {
     void write(DataOutputStream output, Object value, int depth)
             throws IOException, ReflectiveOperationException;

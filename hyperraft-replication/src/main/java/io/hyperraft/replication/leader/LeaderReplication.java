@@ -10,7 +10,9 @@ import io.hyperraft.storage.log.LogStorage;
 import java.util.Map;
 import java.util.Objects;
 
-/** Group-local follower progress and current-term majority commit decisions. */
+/**
+ * Group-local follower progress and current-term majority commit decisions.
+ */
 public final class LeaderReplication {
     private final NodeId localNode;
     private final Membership membership;

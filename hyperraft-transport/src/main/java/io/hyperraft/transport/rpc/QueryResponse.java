@@ -3,7 +3,9 @@ package io.hyperraft.transport.rpc;
 import io.hyperraft.core.identity.NodeId;
 import java.util.Objects;
 
-/** A result is present only for SUCCESS. */
+/**
+ * A result is present only for SUCCESS.
+ */
 public record QueryResponse(long requestId, QueryStatus status, NodeId leaderHint,
                             byte[] resultPayload) {
     public QueryResponse {

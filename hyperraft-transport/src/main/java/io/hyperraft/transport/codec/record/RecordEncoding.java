@@ -1,6 +1,8 @@
 package io.hyperraft.transport.codec.record;
 
-/** Existing wire dialects differ in supported types and null representation. */
+/**
+ * Existing wire dialects differ in supported types and null representation.
+ */
 enum RecordEncoding {
     COMMAND {
         @Override

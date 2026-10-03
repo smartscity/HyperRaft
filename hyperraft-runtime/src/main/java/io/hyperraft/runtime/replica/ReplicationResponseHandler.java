@@ -8,7 +8,10 @@ import io.hyperraft.storage.log.LogStorage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Higher term takes precedence over both ReadIndex and replication acknowledgement correlation. */
+/**
+ * Higher term takes precedence over both ReadIndex and replication
+ * acknowledgement correlation.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicationResponseHandler {
     private final ReplicaElection election;

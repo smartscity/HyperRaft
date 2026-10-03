@@ -9,7 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.CRC32;
 
-/** Owns persisted v1/v2 compatibility and integrity; independent of file replacement. */
+/**
+ * Owns persisted v1/v2 compatibility and integrity; independent of file
+ * replacement.
+ */
 final class LogFileCodec {
     private static final int MAGIC = 0x48524c47;
     private static final int VERSION = 2;

@@ -21,7 +21,10 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Separate Aeron RPC streams; the poller only decodes the envelope and enqueues work. */
+/**
+ * Separate Aeron RPC streams; the poller only decodes the envelope and enqueues
+ * work.
+ */
 public final class AeronWriteServer implements AutoCloseable {
     private static final Logger LOG = Logger.getLogger(AeronWriteServer.class.getName());
     private final Endpoint localEndpoint;

@@ -24,6 +24,7 @@ import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.transport.peer.TransportConfig;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -32,6 +33,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiFunction;
@@ -46,6 +48,7 @@ final class ClusterHarness implements AutoCloseable {
     private final Path storageRoot;
     private final ElectionConfig election;
     private final Map<NodeId, Node> nodes = new HashMap<>();
+    private final Map<NodeId, TransportConfig> transportConfigs = new HashMap<>();
     private final ReservedEndpoints reservedEndpoints = new ReservedEndpoints();
     private final HyperRaftServer[] servers;
     private final Map<GroupId, Membership> groups;
@@ -141,6 +144,36 @@ final class ClusterHarness implements AutoCloseable {
             List<GroupId> groupIds,
             HarnessServerFactory serverFactory,
             BiPredicate<NodeId, GroupId> hostsGroup) {
+        this(temporary, size, election, groupIds, serverFactory, hostsGroup,
+                (node, aeron) -> aeron);
+    }
+
+    static ClusterHarness untypedWithTransport(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, CommittedEntryApplier> applierFactory,
+            int stateStripes,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.untyped(applierFactory, stateStripes),
+                (node, group) -> true,
+                transportFactory);
+    }
+
+    private ClusterHarness(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            HarnessServerFactory serverFactory,
+            BiPredicate<NodeId, GroupId> hostsGroup,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
         this.election = election;
         this.serverFactory = serverFactory;
         this.hostsGroup = hostsGroup;
@@ -155,10 +188,15 @@ final class ClusterHarness implements AutoCloseable {
         servers = new HyperRaftServer[size];
         Set<Member> members = new HashSet<>();
         Map<NodeId, String> providers = new HashMap<>();
+        AeronTransportConfig aeron =
+                new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
         for (int index = 0; index < size; index++) {
             NodeId id = new NodeId("node-" + (index + 1));
             nodes.put(id, new Node(id, new Endpoint("127.0.0.1", reservedEndpoints.reserve(id))));
-            providers.put(id, "aeron");
+            TransportConfig transport =
+                    Objects.requireNonNull(transportFactory.apply(id, aeron), "transport");
+            transportConfigs.put(id, transport);
+            providers.put(id, transport.provider());
             members.add(new Member(id, MembershipRole.VOTER));
         }
         Map<GroupId, Membership> configured = new HashMap<>();
@@ -203,7 +241,7 @@ final class ClusterHarness implements AutoCloseable {
                         hosted,
                         discovery,
                         election,
-                        new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false),
+                        transportConfigs.get(id),
                         new StorageConfig(storageRoot));
         servers[index] = serverFactory.create(config, id);
         bindEndpoint(index);

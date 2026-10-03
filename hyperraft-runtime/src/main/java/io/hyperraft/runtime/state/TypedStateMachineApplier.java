@@ -7,7 +7,9 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.transport.codec.CommandCodec;
 import java.util.Objects;
 
-/** Decodes only at the committed apply boundary. */
+/**
+ * Decodes only at the committed apply boundary.
+ */
 public final class TypedStateMachineApplier implements CommittedEntryApplier {
     private final StateMachine stateMachine;
     private final CommandCodec codec;

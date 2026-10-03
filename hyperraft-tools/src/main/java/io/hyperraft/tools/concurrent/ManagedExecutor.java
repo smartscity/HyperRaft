@@ -5,7 +5,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.ExecutorService;
 
-/** Owns a single pool; a worker may close its own lane without waiting for itself. */
+/**
+ * Owns a single pool; a worker may close its own lane without waiting for
+ * itself.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ManagedExecutor implements AutoCloseable {
     private final ExecutorService executor;

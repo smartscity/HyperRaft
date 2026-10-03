@@ -13,7 +13,10 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Versioned Command envelope; reflection and field encodings belong to its record codec. */
+/**
+ * Versioned Command envelope; reflection and field encodings belong to its
+ * record codec.
+ */
 public final class DefaultCommandCodec implements CommandCodec {
     private static final int VERSION = 1;
     private static final int MAX_TYPE_BYTES = 1024;

@@ -8,7 +8,10 @@ import java.nio.file.Path;
 import java.util.Base64;
 import java.util.Objects;
 
-/** Filesystem namespace for one local replica; identities never become raw path components. */
+/**
+ * Filesystem namespace for one local replica; identities never become raw path
+ * components.
+ */
 public record ReplicaStorageDirectory(Path path) {
     public static ReplicaStorageDirectory at(Path root, NodeId node, GroupId group) {
         Objects.requireNonNull(root, "root");

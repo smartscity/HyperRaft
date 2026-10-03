@@ -14,7 +14,10 @@ import io.hyperraft.transport.rpc.QueryStatus;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Owns one read's retry budget; its consistency and encoded payload remain fixed. */
+/**
+ * Owns one read's retry budget; its consistency and encoded payload remain
+ * fixed.
+ */
 final class QueryExchange<R> extends ClientExchange<R> {
     private final QueryRequest request;
     private final Query<R> query;

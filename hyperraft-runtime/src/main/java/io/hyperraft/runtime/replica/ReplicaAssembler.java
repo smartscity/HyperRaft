@@ -18,7 +18,10 @@ import io.hyperraft.transport.peer.PeerTransport;
 import java.util.Map;
 import java.util.Objects;
 
-/** Composition root for one replica, with no retained state and no runtime event handling. */
+/**
+ * Composition root for one replica, with no retained state and no runtime event
+ * handling.
+ */
 final class ReplicaAssembler {
     private ReplicaAssembler() {}
 

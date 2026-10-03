@@ -140,7 +140,9 @@ public final class ReplicaElection {
         return policy.evaluate(vote, snapshot(lastLogIndex, lastLogTerm), membership);
     }
 
-    /** Returns whether the accepted vote changed durable metadata. */
+    /**
+     * Returns whether the accepted vote changed durable metadata.
+     */
     public boolean grant(NodeId candidate) {
         if (!membership.isVoter(candidate)) {
             throw new IllegalArgumentException("candidate is not a voter");
@@ -154,7 +156,10 @@ public final class ReplicaElection {
         return changed;
     }
 
-    /** Start the response interval when the durable vote can become visible to peers. */
+    /**
+     * Start the response interval when the durable vote can become visible to
+     * peers.
+     */
     public void votePersisted() {
         if (votedFor == null) {
             throw new IllegalStateException("no vote was persisted");
@@ -162,7 +167,10 @@ public final class ReplicaElection {
         deadline.reset();
     }
 
-    /** Resume waiting for leader contact after an accepted replication becomes durable. */
+    /**
+     * Resume waiting for leader contact after an accepted replication becomes
+     * durable.
+     */
     public void replicationPersisted() {
         if (role != ReplicaRole.FOLLOWER || leaderId == null) {
             throw new IllegalStateException("no follower replication was accepted");

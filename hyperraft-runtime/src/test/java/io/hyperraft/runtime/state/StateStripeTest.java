@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,6 +22,33 @@ import org.junit.jupiter.api.io.TempDir;
 @Timeout(10)
 final class StateStripeTest {
     private static final GroupId GROUP = new GroupId("group");
+
+    @Test
+    void committedApplyAndQueryRunOnTheSameStripeOwner(@TempDir Path directory)
+            throws Exception {
+        var log = new FileLogStorage(directory, new NodeId("node"), GROUP);
+        log.append(new io.hyperraft.core.log.LogEntry(1, 1, new byte[] {7}));
+        log.commit(1);
+        AtomicLong applyThread = new AtomicLong(-1);
+        try (var pool = Executors.newSingleThreadExecutor();
+                var coordinator = new ApplyCoordinator(Map.of(GROUP, log),
+                        Map.of(GROUP, entry -> applyThread.set(Thread.currentThread().threadId())),
+                        1)) {
+            coordinator.start(pool);
+            coordinator.request(GROUP);
+            long queryThread = coordinator.query(GROUP,
+                    () -> Thread.currentThread().threadId(), Long.MAX_VALUE)
+                    .get(2, TimeUnit.SECONDS);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            while (applyThread.get() < 0 && System.nanoTime() < deadline) {
+                java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+            }
+            assertNotEquals(-1, applyThread.get());
+            assertEquals(applyThread.get(), queryThread);
+            assertNotEquals(Thread.currentThread().threadId(), queryThread);
+            assertEquals(1, coordinator.view(GROUP).appliedIndex());
+        }
+    }
 
     @Test
     void queuedQueriesAreBoundedAndCancelledWorkReturnsItsCredit(@TempDir Path directory)

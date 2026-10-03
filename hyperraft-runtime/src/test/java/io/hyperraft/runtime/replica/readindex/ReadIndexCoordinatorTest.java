@@ -154,6 +154,67 @@ final class ReadIndexCoordinatorTest {
         assertEquals(4, read.join());
     }
 
+    @Test
+    void invalidationReleasesAllBatchCapacityForTheNextTerm() {
+        List<Sent> sent = new ArrayList<>();
+        ReadIndexCoordinator index = coordinator(3, 2, sent);
+        List<CompletableFuture<Long>> pending = new ArrayList<>();
+        for (int i = 0; i < 256; i++) {
+            CompletableFuture<Long> result = new CompletableFuture<>();
+            pending.add(result);
+            index.admit(2, true, 10_000_000L, result, 1L);
+        }
+        CompletableFuture<Long> rejected = new CompletableFuture<>();
+        index.admit(2, true, 10_000_000L, rejected, 1L);
+        assertTrue(rejected.isCompletedExceptionally());
+        index.tick(2L, 2, true, true, 7);
+        index.invalidate(io.hyperraft.runtime.failure.RuntimeFailure.Reason.LEADERSHIP_CHANGED);
+        assertTrue(pending.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+        sent.clear();
+        CompletableFuture<Long> next = new CompletableFuture<>();
+        index.admit(3, true, 10_000_000L, next, 3L);
+        index.tick(1_000_000L, 3, true, true, 8);
+        Sent reply = sent.getFirst();
+        assertTrue(
+                index.onReplicationResult(
+                        reply.peer(),
+                        reply.requestId(),
+                        new ReplicationResult(3, true, 0, 0),
+                        3,
+                        8));
+        assertEquals(8, next.join());
+    }
+
+    @Test
+    void cancelledActiveBatchDoesNotBlockAQueuedRound() {
+        List<Sent> sent = new ArrayList<>();
+        ReadIndexCoordinator index = coordinator(3, 1, sent);
+        CompletableFuture<Long> cancelled = new CompletableFuture<>();
+        CompletableFuture<Long> remaining = new CompletableFuture<>();
+        index.admit(2, true, 10_000_000L, cancelled, 1L);
+        index.admit(2, true, 10_000_000L, remaining, 1L);
+        index.tick(2L, 2, true, true, 7);
+        Sent stale = sent.getFirst();
+        cancelled.cancel(false);
+        index.tick(3L, 2, true, true, 7);
+        assertFalse(
+                index.onReplicationResult(
+                        stale.peer(),
+                        stale.requestId(),
+                        new ReplicationResult(2, true, 0, 0),
+                        2,
+                        7));
+        Sent current = sent.get(2);
+        assertTrue(
+                index.onReplicationResult(
+                        current.peer(),
+                        current.requestId(),
+                        new ReplicationResult(2, true, 0, 0),
+                        2,
+                        7));
+        assertEquals(7, remaining.join());
+    }
+
     private static ReadIndexCoordinator coordinator(int voters, int batchSize, List<Sent> sent) {
         List<NodeId> nodes = List.of(A, B, C, D, E).subList(0, voters);
         Set<Member> members =

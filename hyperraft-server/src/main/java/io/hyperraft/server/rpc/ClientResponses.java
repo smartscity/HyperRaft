@@ -8,7 +8,9 @@ import io.hyperraft.transport.rpc.WriteResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Sends client responses through the configured RPC transport. */
+/**
+ * Sends client responses through the configured RPC transport.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientResponses {
     private final AeronWriteServer transport;

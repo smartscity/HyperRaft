@@ -6,7 +6,10 @@ import lombok.RequiredArgsConstructor;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Common completion invariant; subclasses own their distinct retry and outcome semantics. */
+/**
+ * Common completion invariant; subclasses own their distinct retry and outcome
+ * semantics.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 abstract class ClientExchange<R> {
     private final long requestId;

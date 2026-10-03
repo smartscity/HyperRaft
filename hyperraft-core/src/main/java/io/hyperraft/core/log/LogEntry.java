@@ -3,7 +3,9 @@ package io.hyperraft.core.log;
 import java.util.Arrays;
 import java.util.Objects;
 
-/** A Raft entry whose payload is opaque to the consensus layer. */
+/**
+ * A Raft entry whose payload is opaque to the consensus layer.
+ */
 public record LogEntry(long index, long term, LogEntryKind kind, byte[] payload) {
     public LogEntry {
         Objects.requireNonNull(kind, "kind");

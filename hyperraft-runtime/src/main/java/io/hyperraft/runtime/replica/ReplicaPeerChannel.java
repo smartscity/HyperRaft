@@ -11,7 +11,9 @@ import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
 import java.util.List;
 
-/** Adapter from typed Raft payloads to the existing peer envelope and transport. */
+/**
+ * Adapter from typed Raft payloads to the existing peer envelope and transport.
+ */
 final class ReplicaPeerChannel {
     private final ReplicaTopology topology;
     private final PeerTransport transport;

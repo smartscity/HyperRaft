@@ -8,7 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 
-/** Composite of locally hosted replicas, preserving one shared serial dispatcher. */
+/**
+ * Composite of locally hosted replicas, preserving one shared serial
+ * dispatcher.
+ */
 final class HostedReplicas {
     private final Map<GroupId, ReplicaRuntime> replicas;
     private final ReplicaDispatcher dispatcher;

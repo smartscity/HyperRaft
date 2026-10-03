@@ -8,7 +8,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/** Validated, immutable bootstrap candidates; discovery cannot imply Group leadership. */
+/**
+ * Resolves and validates the client's immutable bootstrap candidates.
+ *
+ * <p>Discovery supplies addresses for initial contact. A candidate becomes a
+ * leader routing hint only after the client receives a protocol response.
+ */
 record BootstrapTopology(Registry registry, List<NodeId> bootstrap, Set<NodeId> members) {
     static BootstrapTopology from(ClientConfiguration settings) {
         Registry registry = Objects.requireNonNull(settings.discovery(), "discovery").registry();

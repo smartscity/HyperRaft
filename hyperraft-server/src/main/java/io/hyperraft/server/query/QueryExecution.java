@@ -3,7 +3,10 @@ package io.hyperraft.server.query;
 import java.util.concurrent.Callable;
 import io.hyperraft.transport.rpc.QueryStatus;
 
-/** Owns the execution lease and cancellation handshake with the State stripe thread. */
+/**
+ * Owns the execution lease and cancellation handshake with the State stripe
+ * thread.
+ */
 final class QueryExecution {
     enum Stage {
         QUEUED, EXECUTING, ENCODING, INTERRUPT_REQUESTED

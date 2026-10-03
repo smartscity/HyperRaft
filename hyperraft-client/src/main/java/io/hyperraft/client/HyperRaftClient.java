@@ -25,7 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-/** Application facade over independently bounded write and read exchanges. */
+/**
+ * Application facade over independently bounded write and read exchanges.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class HyperRaftClient implements AutoCloseable {
     private final ClientOperations operations;
@@ -103,12 +105,16 @@ public final class HyperRaftClient implements AutoCloseable {
         return session.replyEndpoint();
     }
 
-    /** Fault injection for the lost-response integration scenario. */
+    /**
+     * Fault injection for the lost-response integration scenario.
+     */
     public void dropNextResponseForTesting() {
         operations.dropNextWriteResponse();
     }
 
-    /** Fault injection for a lost Query response. */
+    /**
+     * Fault injection for a lost Query response.
+     */
     public void dropNextQueryResponseForTesting() {
         operations.dropNextQueryResponse();
     }
@@ -118,7 +124,10 @@ public final class HyperRaftClient implements AutoCloseable {
         session.close();
     }
 
-    /** Lombok generates the builder; this hook preserves copy-on-assignment semantics. */
+    /**
+     * Lombok generates the builder; this hook preserves copy-on-assignment
+     * semantics.
+     */
     public static final class Builder {
         public Builder bootstrapNodes(List<NodeId> value) {
             bootstrapNodes = value == null ? null : new ArrayList<>(value);

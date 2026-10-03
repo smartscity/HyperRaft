@@ -7,7 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Bounded Group-local hints; admission and eviction are one atomic operation. */
+/**
+ * Bounded Group-local hints; admission and eviction are one atomic operation.
+ */
 final class LeaderHints {
     private final Set<NodeId> eligible;
     private final int capacity;

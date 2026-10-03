@@ -11,7 +11,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Routes through explicit read/write policies over the fixed bootstrap topology. */
+/**
+ * Routes through explicit read/write policies over the fixed bootstrap
+ * topology.
+ */
 public final class ClientRouter {
     private final Registry registry;
     private final List<NodeId> bootstrap;

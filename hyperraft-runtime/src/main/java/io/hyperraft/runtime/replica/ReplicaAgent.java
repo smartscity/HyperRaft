@@ -17,7 +17,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 
-/** Server-dispatched execution order and lifecycle orchestration; never allocates a worker. */
+/**
+ * Server-dispatched execution order and lifecycle orchestration; never
+ * allocates a worker.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaAgent {
     private final ReplicaLifecycle lifecycle;

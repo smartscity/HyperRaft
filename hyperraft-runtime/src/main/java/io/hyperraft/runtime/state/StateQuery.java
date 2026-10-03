@@ -10,7 +10,10 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
 
-/** Command carrying a business read and its deadline to the Group's serial stripe. */
+/**
+ * Command carrying a business read and its deadline to the Group's serial
+ * stripe.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class StateQuery<R> implements StateWork {
     private final ApplyGroup group;

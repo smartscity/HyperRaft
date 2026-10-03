@@ -11,7 +11,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** One election phase; request correlation and distinct-voter quorum share one owner. */
+/**
+ * One election phase; request correlation and distinct-voter quorum share one
+ * owner.
+ */
 final class ElectionRound {
     private final Membership membership;
     private final VotePhase phase;

@@ -12,7 +12,9 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
-/** Immutable Builder snapshot consumed once by the Client composition root. */
+/**
+ * Immutable Builder snapshot consumed once by the Client composition root.
+ */
 record ClientConfiguration(
         ClusterId clusterId,
         HyperRaftDiscovery discovery,

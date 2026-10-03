@@ -12,7 +12,10 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 
-/** Lifecycle adapter for the typed RPC subsystem assembled above the transport implementation. */
+/**
+ * Lifecycle adapter for the typed RPC subsystem assembled above the transport
+ * implementation.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class TypedClientService implements ClientService {
     private final AeronWriteServer transport;

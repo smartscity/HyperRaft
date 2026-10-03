@@ -22,7 +22,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-/** Bounded Query process list, barrier wait, and State-stripe completion. */
+/**
+ * Bounded Query process list, barrier wait, and State-stripe completion.
+ */
 public final class QueryCompletionTracker {
     private final Map<GroupId, GroupReads> groups;
     private final Map<GroupId, ReplicaRuntime> replicas;
@@ -50,7 +52,9 @@ public final class QueryCompletionTracker {
         groups = Map.copyOf(assembled);
     }
 
-    /** Called only by the Client RPC poller; business payload remains opaque. */
+    /**
+     * Called only by the Client RPC poller; business payload remains opaque.
+     */
     public synchronized void accept(QueryRequest request) {
         if (!accepting) {
             reply(request, QueryStatus.SERVER_STOPPED, null);
@@ -83,7 +87,9 @@ public final class QueryCompletionTracker {
         }
     }
 
-    /** Polls without blocking Aeron, Replica, or State execution. */
+    /**
+     * Polls without blocking Aeron, Replica, or State execution.
+     */
     public synchronized void tick() {
         if (!accepting) {
             return;

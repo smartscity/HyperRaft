@@ -1,29 +1,49 @@
 package io.hyperraft.runtime.state;
 
-import java.util.concurrent.ArrayBlockingQueue;
+import io.hyperraft.tools.concurrent.mailbox.BatchMailbox;
+import io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxFactory;
+import io.hyperraft.tools.concurrent.mailbox.MailboxSpec;
+
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
-/** Owns one bounded serial queue on the Server's shared State execution pool. */
+/**
+ * Executes a bounded batch of state work on one server-owned serial stripe.
+ *
+ * <p>Apply and query commands share ordering through a Disruptor mailbox.
+ * The mailbox owns publication bounds; this stripe owns query credits, worker
+ * lifecycle, and terminal rejection of work remaining at shutdown.
+ */
 final class StateStripe {
     private enum Lifecycle {
-        NEW, RUNNING, STOPPING, STOPPED, FAILED
+        NEW,
+        RUNNING,
+        STOPPING,
+        STOPPED,
+        FAILED
     }
 
-    private final ArrayBlockingQueue<StateWork> queue;
+    private final BatchMailbox<StateWork> queue;
     private final Semaphore queryCredits;
     private final Consumer<Throwable> onFailure;
     private volatile Lifecycle lifecycle = Lifecycle.NEW;
     private Future<?> worker;
 
-    StateStripe(int groupCount, int maxQueriesPerGroup, Consumer<Throwable> onFailure) {
+    StateStripe(
+            int stripeId, int groupCount, int maxQueriesPerGroup, Consumer<Throwable> onFailure) {
         int queries = Math.multiplyExact(groupCount, maxQueriesPerGroup);
-        queue = new ArrayBlockingQueue<>(Math.max(1, Math.addExact(groupCount, queries)));
+        queue =
+                DisruptorMailboxFactory.INSTANCE.create(
+                        new MailboxSpec(
+                                "state-stripe-" + stripeId,
+                                Math.max(1, Math.addExact(groupCount, queries)),
+                                64));
         queryCredits = new Semaphore(queries);
         this.onFailure = onFailure;
     }
@@ -37,16 +57,17 @@ final class StateStripe {
             worker = pool.submit(this::run);
         } catch (RuntimeException failure) {
             lifecycle = Lifecycle.FAILED;
+            queue.close();
             discardQueued();
             throw failure;
         }
     }
 
-    synchronized boolean offer(StateWork work) {
-        return running() && queue.offer(work);
+    boolean offer(StateWork work) {
+        return running() && queue.tryPublish(work);
     }
 
-    synchronized <R> CompletableFuture<R> query(StateQuery<R> query) {
+    <R> CompletableFuture<R> query(StateQuery<R> query) {
         if (!running()) {
             query.discard();
             return query.result();
@@ -58,9 +79,11 @@ final class StateStripe {
             query.reject();
         } else {
             query.queued();
-            if (!queue.offer(query)) {
+            if (!queue.tryPublish(query)) {
                 query.discard();
-                throw new IllegalStateException("bounded State query queue invariant violated");
+                if (running()) {
+                    throw new IllegalStateException("bounded State query queue invariant violated");
+                }
             }
         }
         return query.result();
@@ -77,9 +100,11 @@ final class StateStripe {
     private void run() {
         try {
             while (running()) {
-                StateWork work = queue.poll(10, TimeUnit.MILLISECONDS);
-                if (work != null) {
-                    work.execute();
+                if (Thread.interrupted()) {
+                    throw new InterruptedException("State stripe interrupted");
+                }
+                if (queue.drain(this::execute) == 0) {
+                    LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
                 }
             }
         } catch (InterruptedException failure) {
@@ -94,8 +119,20 @@ final class StateStripe {
                 if (lifecycle != Lifecycle.FAILED) {
                     lifecycle = Lifecycle.STOPPED;
                 }
+                queue.close();
                 discardQueued();
             }
+        }
+    }
+
+    private void execute(StateWork work) {
+        if (!running()) {
+            work.discard();
+        } else if (Thread.currentThread().isInterrupted()) {
+            work.discard();
+            fail(new InterruptedException("State stripe interrupted"));
+        } else {
+            work.execute();
         }
     }
 
@@ -108,6 +145,7 @@ final class StateStripe {
         if (lifecycle != Lifecycle.FAILED && lifecycle != Lifecycle.STOPPED) {
             lifecycle = Lifecycle.STOPPING;
         }
+        queue.close();
         if (worker == null) {
             discardQueued();
             lifecycle = Lifecycle.STOPPED;
@@ -138,9 +176,8 @@ final class StateStripe {
     }
 
     private void discardQueued() {
-        StateWork work;
-        while ((work = queue.poll()) != null) {
-            work.discard();
+        while (queue.drain(StateWork::discard) != 0) {
+            // Drain accepted work after publication has quiesced.
         }
     }
 }

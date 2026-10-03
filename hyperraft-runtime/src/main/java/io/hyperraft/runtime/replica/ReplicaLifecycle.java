@@ -1,6 +1,9 @@
 package io.hyperraft.runtime.replica;
 
-/** Lifecycle is independent of Raft role. A failed leader cannot accept new work. */
+/**
+ * Lifecycle is independent of Raft role. A failed leader cannot accept new
+ * work.
+ */
 final class ReplicaLifecycle {
     private enum Status {
         NEW, RUNNING, FAILED, STOPPED

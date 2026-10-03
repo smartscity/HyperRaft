@@ -6,7 +6,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-/** Query format's presence marker, independent of the underlying value strategy. */
+/**
+ * Query format's presence marker, independent of the underlying value strategy.
+ */
 @RequiredArgsConstructor
 final class NullableValueCodec implements ValueCodec {
     private final ValueCodec delegate;

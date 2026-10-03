@@ -204,3 +204,6 @@ Never invent evidence.
 - Prefer Lombok for assignment-only constructors, property accessors, and Builder boilerplate. Preserve validation, defaults, defensive copies, and API compatibility; do not add setters to owned protocol state.
 - Framework-owned thread pools are created through the shared `io.hyperraft.tools.concurrent.ExecutorFactory` template and retained as individually owned `ManagedExecutor` handles. Client/Server compose their lifecycles; no pool per Group.
 - Keep conventional expanded Java formatting. Never compress line breaks or statements to meet a line-count target.
+
+- Write class and method Javadoc as expanded blocks. Start with a clear responsibility or contract; use `<p>` for additional paragraphs and document thread ownership, bounds, completion, and failure semantics where relevant. Use `{@link}`/`{@code}` for references and avoid invented author tags or comments that merely restate the method name.
+- Create Disruptor mailboxes through `io.hyperraft.tools.concurrent.mailbox.BatchMailboxFactory`. Keep Disruptor imports inside its Tools adapter. Mailboxes are bounded and caller-driven; owners supply shared managed workers, stop admission, then drain or explicitly reject accepted work.

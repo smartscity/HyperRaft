@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable contiguous log image. Every mutation preserves the committed prefix. */
+/**
+ * Immutable contiguous log image. Every mutation preserves the committed
+ * prefix.
+ */
 record LogState(List<LogEntry> entries, long commitIndex) {
     LogState {
         entries = List.copyOf(entries);

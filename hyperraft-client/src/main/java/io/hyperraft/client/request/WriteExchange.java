@@ -12,7 +12,10 @@ import io.hyperraft.transport.rpc.WriteStatus;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Owns one write's finite bootstrap probe and its unresolved successful-offer state. */
+/**
+ * Owns one write's finite bootstrap probe and its unresolved successful-offer
+ * state.
+ */
 final class WriteExchange extends ClientExchange<WriteResult> {
     private enum Delivery {
         UNSENT,

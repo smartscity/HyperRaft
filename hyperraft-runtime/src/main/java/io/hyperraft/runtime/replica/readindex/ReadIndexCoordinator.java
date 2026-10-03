@@ -7,15 +7,25 @@ import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-import java.util.ArrayDeque;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.LongSupplier;
 
-/** Replica-owned ReadIndex batches; all methods run on its serial dispatcher. */
-@RequiredArgsConstructor
+/**
+ * Coordinates leader confirmation for ReadIndex requests on one replica.
+ *
+ * <p>The serial replica dispatcher owns this coordinator. Batch admission and
+ * expiry belong to {@link ReadIndexBatches}; each {@link ReadIndexBatch} owns
+ * its distinct-voter acknowledgements. Successful confirmation returns a log
+ * barrier and does not imply that the state machine has applied that barrier.
+ */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReadIndexCoordinator {
+    /**
+     * Sends one correlated heartbeat through the replica's existing transport path.
+     */
     @FunctionalInterface
     public interface PeerSender {
         void send(NodeId peer, long requestId, long term, long commitIndex);
@@ -23,15 +33,28 @@ public final class ReadIndexCoordinator {
 
     private final NodeId localNode;
     private final Membership membership;
-    private final ReadSettings settings;
     private final LongSupplier requestIds;
     private final PeerSender sender;
-    private final ArrayDeque<ReadIndexBatch> queued = new ArrayDeque<>();
-    private ReadIndexBatch open;
-    private ReadIndexBatch active;
+    private final ReadIndexBatches batches;
     private long term;
-    private volatile int pendingCount;
 
+    public ReadIndexCoordinator(
+            NodeId localNode,
+            Membership membership,
+            ReadSettings settings,
+            LongSupplier requestIds,
+            PeerSender sender) {
+        this(localNode, membership, requestIds, sender, new ReadIndexBatches(membership, settings));
+    }
+
+    /**
+     * Admit a leader-only read into the current term's bounded batch collection.
+     * @param currentTerm the replica's current term
+     * @param leader whether the replica currently holds leadership
+     * @param deadlineNanos the absolute local deadline
+     * @param result the future completed with a quorum-confirmed log barrier
+     * @param now the current monotonic time
+     */
     public void admit(
             long currentTerm,
             boolean leader,
@@ -46,63 +69,60 @@ public final class ReadIndexCoordinator {
             result.completeExceptionally(new RuntimeFailure(Reason.TIMEOUT));
             return;
         }
-        if (pendingCount > 0 && term != currentTerm) {
+        if (!batches.empty() && term != currentTerm) {
             invalidate(Reason.LEADERSHIP_CHANGED);
         }
         term = currentTerm;
-        if (open == null) {
-            open = new ReadIndexBatch(now, membership);
-        }
-        open.add(deadlineNanos, result);
-        pendingCount++;
-        if (open.size() >= settings.maxBatchSize()) {
-            seal();
-        }
+        batches.admit(deadlineNanos, result, now);
     }
 
+    /**
+     * Expire pending reads and start an eligible batch after the current-term barrier.
+     * @param now the current monotonic time
+     * @param currentTerm the replica's current term
+     * @param leader whether the replica currently holds leadership
+     * @param currentTermReady whether a current-term entry has been committed
+     * @param commitIndex the current committed log index
+     * @return whether expiry, invalidation, or round initiation did work
+     */
     public boolean tick(
             long now,
             long currentTerm,
             boolean leader,
             boolean currentTermReady,
             long commitIndex) {
-        if (pendingCount == 0) {
+        if (batches.empty()) {
             return false;
         }
         if (!leader || term != currentTerm) {
             invalidate(leader ? Reason.LEADERSHIP_CHANGED : Reason.NOT_LEADER);
             return true;
         }
-        int before = pendingCount;
-        expire(open, now);
-        expire(active, now);
-        for (ReadIndexBatch batch : queued) {
-            expire(batch, now);
-        }
-        queued.removeIf(batch -> batch.empty());
-        if (open != null && open.empty()) {
-            open = null;
-        }
-        if (active != null && active.empty()) {
-            active = null;
-        }
-        if (open != null && open.due(now, settings.maxBatchDelay().toNanos())) {
-            seal();
-        }
-        if (active == null && currentTermReady && !queued.isEmpty()) {
-            startRound(commitIndex);
+        boolean expired = batches.expire(now);
+        ReadIndexBatch next = currentTermReady ? batches.startNext() : null;
+        if (next != null) {
+            startRound(next, commitIndex);
             return true;
         }
-        return pendingCount != before;
+        return expired;
     }
 
+    /**
+     * Correlate a same-term peer response with the active confirmation round.
+     * @param peer the responding member
+     * @param requestId the heartbeat correlation ID
+     * @param result the peer's replication outcome
+     * @param currentTerm the replica's current term
+     * @param commitIndex the barrier to return once the quorum is confirmed
+     * @return whether the response belongs to the active round
+     */
     public boolean onReplicationResult(
             NodeId peer,
             long requestId,
             ReplicationResult result,
             long currentTerm,
             long commitIndex) {
-        ReadIndexBatch batch = active;
+        ReadIndexBatch batch = batches.active();
         if (batch == null
                 || term != currentTerm
                 || result.term() != term
@@ -113,40 +133,23 @@ public final class ReadIndexCoordinator {
             return false;
         }
         if (result.success() && batch.hasQuorum()) {
-            completeBatch(batch, commitIndex);
-            active = null;
+            batches.complete(commitIndex);
         }
         return true;
     }
 
+    /**
+     * Fail and detach every pending batch after leadership loss or shutdown.
+     * @param reason the terminal outcome for each pending read
+     */
     public void invalidate(Reason reason) {
-        if (pendingCount == 0) {
-            return;
-        }
-        fail(open, reason);
-        fail(active, reason);
-        for (ReadIndexBatch batch : queued) {
-            fail(batch, reason);
-        }
-        open = null;
-        active = null;
-        queued.clear();
+        batches.invalidate(reason);
     }
 
-    private void seal() {
-        if (open == null || open.empty()) {
-            return;
-        }
-        queued.addLast(open);
-        open = null;
-    }
-
-    private void startRound(long commitIndex) {
-        active = queued.removeFirst();
-        active.begin(localNode);
-        if (active.hasQuorum()) {
-            completeBatch(active, commitIndex);
-            active = null;
+    private void startRound(ReadIndexBatch batch, long commitIndex) {
+        batch.begin(localNode);
+        if (batch.hasQuorum()) {
+            batches.complete(commitIndex);
             return;
         }
         for (var member : membership.currentMembers()) {
@@ -155,24 +158,8 @@ public final class ReadIndexCoordinator {
                 continue;
             }
             long requestId = requestIds.getAsLong();
-            active.track(peer, requestId);
+            batch.track(peer, requestId);
             sender.send(peer, requestId, term, commitIndex);
-        }
-    }
-
-    private void completeBatch(ReadIndexBatch batch, long readIndex) {
-        pendingCount -= batch.complete(readIndex);
-    }
-
-    private void expire(ReadIndexBatch batch, long now) {
-        if (batch != null) {
-            pendingCount -= batch.expire(now);
-        }
-    }
-
-    private void fail(ReadIndexBatch batch, Reason reason) {
-        if (batch != null) {
-            pendingCount -= batch.fail(reason);
         }
     }
 }

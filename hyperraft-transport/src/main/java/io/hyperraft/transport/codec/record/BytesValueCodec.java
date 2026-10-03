@@ -11,7 +11,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 
-/** String, byte array, or enum representation, with the legacy Command null marker when needed. */
+/**
+ * String, byte array, or enum representation, with the legacy Command null
+ * marker when needed.
+ */
 @RequiredArgsConstructor
 final class BytesValueCodec implements ValueCodec {
     private final Function<Object, byte[]> encode;

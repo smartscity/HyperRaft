@@ -11,7 +11,10 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 
-/** One in-flight durable operation, with continuations executed only by the replica dispatcher. */
+/**
+ * One in-flight durable operation, with continuations executed only by the
+ * replica dispatcher.
+ */
 final class ReplicaStorage {
     private final ElectionMetadataStorage metadata;
     private final LogStorage log;

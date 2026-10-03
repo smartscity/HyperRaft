@@ -14,7 +14,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 
-/** A Leader-term-scoped receipt: local durability alone cannot produce client success. */
+/**
+ * A Leader-term-scoped receipt: local durability alone cannot produce client
+ * success.
+ */
 final class WriteReceipt {
     private final WriteRequest request;
     private final long term;

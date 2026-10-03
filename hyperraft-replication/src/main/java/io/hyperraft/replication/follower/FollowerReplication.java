@@ -7,7 +7,10 @@ import io.hyperraft.storage.log.LogStorage;
 import java.util.List;
 import java.util.Objects;
 
-/** Validates a follower append without performing disk I/O on the Replica dispatcher. */
+/**
+ * Validates a follower append without performing disk I/O on the Replica
+ * dispatcher.
+ */
 public final class FollowerReplication {
     public Decision inspect(LogStorage log, Replication request) {
         Objects.requireNonNull(log, "log");

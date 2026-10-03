@@ -107,6 +107,39 @@ final class ArchitectureBoundaryTest {
                 "io\\.hyperraft\\.transport\\.codec\\.(?!record\\.)");
     }
 
+    @Test
+    void disruptorTypesRemainInsideTheToolsMailboxAdapter() throws IOException {
+        Path root = repositoryRoot();
+        Pattern disruptor = Pattern.compile("(?m)^import (?:static )?com\\.lmax\\.disruptor\\.");
+        try (Stream<Path> modules = Files.list(root)) {
+            for (Path module :
+                    modules.filter(path -> path.getFileName().toString().startsWith("hyperraft-"))
+                            .toList()) {
+                Path sources = module.resolve("src/main/java");
+                if (!Files.isDirectory(sources)) {
+                    continue;
+                }
+                try (Stream<Path> files = Files.walk(sources)) {
+                    for (Path file :
+                            files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                        boolean mailboxAdapter =
+                                module.getFileName().toString().equals("hyperraft-tools")
+                                        && file.startsWith(
+                                                sources.resolve(
+                                                        "io/hyperraft/tools/concurrent/mailbox"));
+                        if (!mailboxAdapter) {
+                            assertFalse(
+                                    disruptor.matcher(Files.readString(file)).find(),
+                                    () ->
+                                            "Disruptor import outside Tools mailbox adapter: "
+                                                    + root.relativize(file));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static void assertPackageBoundary(
             Path root, String module, String packagePath, String forbiddenImports)
             throws IOException {

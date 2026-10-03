@@ -4,7 +4,10 @@ import io.hyperraft.core.log.LogEntry;
 import java.util.List;
 import java.util.Optional;
 
-/** Durable, Group-local opaque Raft log. Mutations are called by the storage executor. */
+/**
+ * Durable, Group-local opaque Raft log. Mutations are called by the storage
+ * executor.
+ */
 public interface LogStorage {
     void append(LogEntry entry);
     void append(List<LogEntry> entries);

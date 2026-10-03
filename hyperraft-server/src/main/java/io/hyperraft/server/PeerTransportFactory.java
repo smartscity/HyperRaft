@@ -6,7 +6,10 @@ import io.hyperraft.transport.peer.PeerTransportProvider;
 import io.hyperraft.transport.peer.TransportConfig;
 import java.util.ServiceLoader;
 
-/** SPI selection and typed transport construction belong to the composition root. */
+/**
+ * SPI selection and typed transport construction belong to the composition
+ * root.
+ */
 final class PeerTransportFactory {
     private PeerTransportFactory() {
     }

@@ -2,7 +2,9 @@ package io.hyperraft.client;
 
 import io.hyperraft.transport.rpc.QueryStatus;
 
-/** Explicit Query outcome; timeout and lost response are safe to retry. */
+/**
+ * Explicit Query outcome; timeout and lost response are safe to retry.
+ */
 public final class QueryFailure extends RuntimeException {
     private final QueryStatus status;
 

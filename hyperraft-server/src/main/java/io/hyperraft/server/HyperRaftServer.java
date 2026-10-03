@@ -20,7 +20,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-/** Public facade over the independently assembled Server subsystems. */
+/**
+ * Public facade over the independently assembled Server subsystems.
+ */
 public final class HyperRaftServer implements AutoCloseable {
     private final ServerConfig config;
     private final HostedReplicas replicas;
@@ -129,7 +131,9 @@ public final class HyperRaftServer implements AutoCloseable {
         return clients.processes(groupId);
     }
 
-    /** Local durable append; the returned entry is not a quorum commit receipt. */
+    /**
+     * Local durable append; the returned entry is not a quorum commit receipt.
+     */
     public CompletableFuture<LogEntry> append(GroupId groupId, byte[] payload) {
         return replica(groupId).append(payload);
     }

@@ -6,7 +6,10 @@ import io.hyperraft.storage.log.LogStorage;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bounded batch policy. One legal entry is always allowed so a peer can make progress. */
+/**
+ * Bounded batch policy. One legal entry is always allowed so a peer can make
+ * progress.
+ */
 final class ReplicationBatch {
     private static final int MAX_ENTRIES = 32;
     private static final int MAX_BYTES = 48 * 1024;

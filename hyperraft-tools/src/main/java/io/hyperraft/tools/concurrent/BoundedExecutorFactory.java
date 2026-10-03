@@ -3,7 +3,10 @@ package io.hyperraft.tools.concurrent;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Central default for all framework-owned pools: named non-daemon workers and rejection. */
+/**
+ * Central default for all framework-owned pools: named non-daemon workers and
+ * rejection.
+ */
 public final class BoundedExecutorFactory extends ExecutorFactory {
     public static final BoundedExecutorFactory INSTANCE = new BoundedExecutorFactory();
 

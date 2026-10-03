@@ -9,7 +9,10 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
-/** Stateless big-endian framing operations; callers own schemas and field limits. */
+/**
+ * Stateless big-endian framing operations; callers own schemas and field
+ * limits.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BinaryReader {
     public static ByteBuffer wrap(byte[] bytes, int maximum) {

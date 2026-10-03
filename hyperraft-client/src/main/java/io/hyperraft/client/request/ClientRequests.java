@@ -8,7 +8,10 @@ import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
-/** Owns admission credits through terminal completion, including encoding and shutdown races. */
+/**
+ * Owns admission credits through terminal completion, including encoding and
+ * shutdown races.
+ */
 final class ClientRequests<E extends ClientExchange<?>> {
     private final Semaphore credits;
     private final Map<Long, E> pending = new ConcurrentHashMap<>();

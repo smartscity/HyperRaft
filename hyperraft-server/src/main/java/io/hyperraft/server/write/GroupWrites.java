@@ -12,7 +12,9 @@ import io.hyperraft.transport.rpc.WriteStatus;
 
 import java.util.function.BiConsumer;
 
-/** One Group's write admission and receipts; no cross-Group state or scheduling. */
+/**
+ * One Group's write admission and receipts; no cross-Group state or scheduling.
+ */
 final class GroupWrites {
     private final ReplicaRuntime replica;
     private final ApplyCoordinator apply;

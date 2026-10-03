@@ -11,7 +11,10 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Leader replication orchestration; progress decisions remain in the Replication module. */
+/**
+ * Leader replication orchestration; progress decisions remain in the
+ * Replication module.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderReplicationFlow {
     private final ReplicaElection election;

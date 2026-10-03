@@ -8,7 +8,10 @@ import io.hyperraft.transport.aeron.rpc.AeronWriteClient;
 import java.net.DatagramSocket;
 import java.net.SocketException;
 
-/** Builds the MVP Client object graph; does not own live routing or request state. */
+/**
+ * Builds the MVP Client object graph; does not own live routing or request
+ * state.
+ */
 final class ClientAssembler {
     private ClientAssembler() {}
 

@@ -10,7 +10,10 @@ import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Compiles field strategies once per Java class without retaining unloaded application classes. */
+/**
+ * Compiles field strategies once per Java class without retaining unloaded
+ * application classes.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecordPayloadCodec {
     private final RecordEncoding encoding;

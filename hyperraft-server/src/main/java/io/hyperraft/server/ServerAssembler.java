@@ -29,7 +29,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Builds the Server object graph; retains no lifecycle, request, or consensus state. */
+/**
+ * Builds the Server object graph; retains no lifecycle, request, or consensus
+ * state.
+ */
 final class ServerAssembler {
     private ServerAssembler() {}
 
@@ -48,7 +51,10 @@ final class ServerAssembler {
                 ReadSettings.defaults());
     }
 
-    /** MVP-only internal Apply SPI; this does not define the business StateMachine API. */
+    /**
+     * MVP-only internal Apply SPI; this does not define the business
+     * StateMachine API.
+     */
     static HyperRaftServer create(
             ServerConfig config, Map<GroupId, CommittedEntryApplier> appliers, int stateStripes) {
         TypedWriteSettings defaults = TypedWriteSettings.defaults();

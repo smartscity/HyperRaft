@@ -7,7 +7,9 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Coalesces notifications into one queued or executing apply command per Group. */
+/**
+ * Coalesces notifications into one queued or executing apply command per Group.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class CommittedApply implements StateWork {
     private final ApplyGroup group;

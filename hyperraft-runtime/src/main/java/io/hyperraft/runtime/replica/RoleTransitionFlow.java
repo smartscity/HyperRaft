@@ -8,7 +8,10 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** The single collaboration boundary for term/role changes and leadership-scoped work. */
+/**
+ * The single collaboration boundary for term/role changes and leadership-scoped
+ * work.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class RoleTransitionFlow {
     private final ReplicaElection election;
@@ -23,7 +26,10 @@ final class RoleTransitionFlow {
         }
     }
 
-    /** Caller must persist the staged term, optionally with a vote, before any protocol reply. */
+    /**
+     * Caller must persist the staged term, optionally with a vote, before any
+     * protocol reply.
+     */
     boolean stageHigherTerm(long term) {
         if (!election.advanceTerm(term)) {
             return false;

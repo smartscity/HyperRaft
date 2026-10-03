@@ -6,7 +6,9 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.query.ReadConsistency;
 import java.util.Objects;
 
-/** Logical Query header, consistency, and opaque payload. */
+/**
+ * Logical Query header, consistency, and opaque payload.
+ */
 public record QueryRequest(long requestId, ClusterId clusterId, GroupId groupId,
                            Endpoint replyEndpoint, ReadConsistency consistency,
                            long timeoutNanos, byte[] queryPayload) {

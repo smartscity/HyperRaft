@@ -10,7 +10,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
-/** Durable replacement boundary: force temporary file, atomic rename, force directory. */
+/**
+ * Durable replacement boundary: force temporary file, atomic rename, force
+ * directory.
+ */
 @RequiredArgsConstructor
 public final class AtomicStorageFile {
     private final Path path;

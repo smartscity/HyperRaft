@@ -2,6 +2,7 @@ package io.hyperraft.runtime.replica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.consensus.election.Vote;
@@ -40,6 +41,7 @@ import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
@@ -50,6 +52,40 @@ class ReplicaElectionPersistenceTest {
     private static final NodeId A = new NodeId("a");
     private static final NodeId B = new NodeId("b");
     private static final NodeId C = new NodeId("c");
+
+    @Test
+    void peerIngressLeavesTermUntouchedUntilReplicaOwnerProcessesVote(
+            @TempDir Path directory) throws Exception {
+        try (Fixture fixture = new Fixture(directory);
+                var ingress = Executors.newSingleThreadExecutor();
+                var owner = Executors.newSingleThreadExecutor()) {
+            long ingressThread = ingress.submit(() -> {
+                fixture.requestVote();
+                return Thread.currentThread().threadId();
+            }).get(2, TimeUnit.SECONDS);
+            assertEquals(0, fixture.replica.view().currentTerm());
+            assertEquals(new ElectionMetadata(0, null), fixture.metadata.durable);
+            assertTrue(fixture.transport.sent.isEmpty());
+
+            long ownerThread = owner.submit(() -> {
+                assertTrue(fixture.replica.step());
+                return Thread.currentThread().threadId();
+            }).get(2, TimeUnit.SECONDS);
+            assertNotEquals(ingressThread, ownerThread);
+            assertEquals(1, fixture.replica.view().currentTerm());
+            assertEquals(new ElectionMetadata(0, null), fixture.metadata.durable);
+            assertTrue(fixture.transport.sent.isEmpty());
+
+            fixture.executor.completeNext();
+            assertTrue(fixture.transport.sent.isEmpty());
+            owner.submit(() -> {
+                assertTrue(fixture.replica.step());
+                assertEquals(ownerThread, Thread.currentThread().threadId());
+            }).get(2, TimeUnit.SECONDS);
+            assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
+            assertEquals(1, fixture.transport.sent.size());
+        }
+    }
 
     @Test
     void formalGrantWaitsForTermAndVotePersistence(@TempDir Path directory) {

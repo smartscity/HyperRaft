@@ -14,7 +14,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-/** Leader-local bounded write receipts, observed after the Apply Pipeline advances. */
+/**
+ * Leader-local bounded write receipts, observed after the Apply Pipeline
+ * advances.
+ */
 public final class WriteCompletionTracker {
     private final Map<GroupId, GroupWrites> groups;
     private final BiConsumer<Endpoint, WriteResponse> responses;
@@ -57,7 +60,9 @@ public final class WriteCompletionTracker {
         group.accept(request, responses);
     }
 
-    /** Called by the server RPC poller, never by a Raft or State stripe. */
+    /**
+     * Called by the server RPC poller, never by a Raft or State stripe.
+     */
     public void tick() {
         long now = System.nanoTime();
         for (var entry : groups.entrySet()) {

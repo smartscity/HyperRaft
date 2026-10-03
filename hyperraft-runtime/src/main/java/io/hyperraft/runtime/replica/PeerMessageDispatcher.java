@@ -6,7 +6,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Static typed bindings isolate envelope decoding from each protocol flow. */
+/**
+ * Static typed bindings isolate envelope decoding from each protocol flow.
+ */
 final class PeerMessageDispatcher implements Consumer<PeerMessage> {
     private final Map<MessageType, Consumer<PeerMessage>> handlers;
 

@@ -9,7 +9,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.function.Supplier;
 
-/** Server-owned resource lifecycle, including partial-start rollback and ordered shutdown. */
+/**
+ * Server-owned resource lifecycle, including partial-start rollback and ordered
+ * shutdown.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ServerLifecycle {
     private enum State {

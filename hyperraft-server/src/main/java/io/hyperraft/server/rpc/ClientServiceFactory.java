@@ -16,7 +16,10 @@ import io.hyperraft.transport.codec.QueryCodec;
 import java.util.Map;
 import java.util.Set;
 
-/** Assembles the optional client RPC subsystem without exposing routing and response internals. */
+/**
+ * Assembles the optional client RPC subsystem without exposing routing and
+ * response internals.
+ */
 public final class ClientServiceFactory {
     private ClientServiceFactory() {}
 
@@ -49,9 +52,7 @@ public final class ClientServiceFactory {
                         replicas, machines, apply, codec, reads, responses::query);
         var router =
                 new ClientRequestRouter(
-                        config.clusterId(),
-                        replicas.keySet(),
-                        typed,
+                        new ClientRequestPolicy(config.clusterId(), replicas.keySet(), typed),
                         writeTracker,
                         queryTracker,
                         responses);

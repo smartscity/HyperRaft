@@ -15,7 +15,10 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.ToLongFunction;
 
-/** Bounded admission and offer completion. Closing cannot strand an accepted send. */
+/**
+ * Bounded admission and offer completion. Closing cannot strand an accepted
+ * send.
+ */
 @RequiredArgsConstructor
 final class RpcOutbound implements AutoCloseable {
     private final int capacity;

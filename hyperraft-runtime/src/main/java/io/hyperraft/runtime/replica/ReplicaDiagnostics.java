@@ -4,7 +4,10 @@ import io.hyperraft.consensus.election.ElectionState;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.log.LogStorage;
 
-/** Publishes immutable read models; readers never reach dispatcher-owned election state. */
+/**
+ * Publishes immutable read models; readers never reach dispatcher-owned
+ * election state.
+ */
 final class ReplicaDiagnostics implements Runnable {
     private final ReplicaTopology topology;
     private final ReplicaElection election;

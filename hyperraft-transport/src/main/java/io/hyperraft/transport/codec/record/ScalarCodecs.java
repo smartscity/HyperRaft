@@ -8,7 +8,10 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Map;
 
-/** Fixed scalar strategies; schema compilation chooses once instead of branching per field. */
+/**
+ * Fixed scalar strategies; schema compilation chooses once instead of branching
+ * per field.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class ScalarCodecs {
     private static final Map<Class<?>, ValueCodec> PRIMITIVES =

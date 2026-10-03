@@ -15,7 +15,10 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 
-/** Versioned deterministic binary encoding for record Queries and supported results. */
+/**
+ * Versioned deterministic binary encoding for record Queries and supported
+ * results.
+ */
 public final class DefaultQueryCodec implements QueryCodec {
     private static final int VERSION = 1;
     private static final int MAX_TYPE_BYTES = 1024;

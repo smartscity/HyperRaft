@@ -3,7 +3,9 @@ package io.hyperraft.server.config;
 import java.time.Duration;
 import java.util.Objects;
 
-/** Bounded server write admission and shared apply execution settings. */
+/**
+ * Bounded server write admission and shared apply execution settings.
+ */
 public record TypedWriteSettings(int stateStripes, int maxEntriesPerDrain,
                                  int maxPendingWrites, Duration pendingTimeout) {
     public TypedWriteSettings {

@@ -13,7 +13,9 @@ import lombok.RequiredArgsConstructor;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Adapts opaque RPC payloads to business Queries on the owning State stripe. */
+/**
+ * Adapts opaque RPC payloads to business Queries on the owning State stripe.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class QueryInvocation {
     private static final Logger LOG = Logger.getLogger(QueryCompletionTracker.class.getName());

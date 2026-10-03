@@ -13,7 +13,10 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-/** Per-Group admission credit remains held while an interrupted business callback runs. */
+/**
+ * Per-Group admission credit remains held while an interrupted business
+ * callback runs.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class QueryProcesses {
     private final int capacity;

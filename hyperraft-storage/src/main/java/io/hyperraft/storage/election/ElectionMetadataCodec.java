@@ -1,24 +1,33 @@
 package io.hyperraft.storage.election;
 
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.tools.binary.BinaryReader;
+import io.hyperraft.tools.binary.BinaryWriter;
 
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.zip.CRC32;
 
-/** Version-one election metadata bytes and checksum; performs no I/O. */
+/**
+ * Encodes and validates the version-one election metadata file.
+ *
+ * <p>The format contains a header, term, optional vote, and CRC32 trailer.
+ * Format bounds and corruption checks belong here; durable replacement belongs
+ * to {@link FileElectionMetadataStorage}.
+ */
 final class ElectionMetadataCodec {
     private static final int MAGIC = 0x4852454d;
     private static final int VERSION = 1;
     private static final int MAX_VOTE_BYTES = 1024;
+    private static final int FIXED_BYTES = Integer.BYTES * 4 + Long.BYTES;
+    static final int MAX_FILE_BYTES = FIXED_BYTES + MAX_VOTE_BYTES;
 
     ElectionMetadata decode(byte[] contents) {
-        if (contents.length < 24 || contents.length > 24 + MAX_VOTE_BYTES) {
+        if (contents.length < FIXED_BYTES || contents.length > MAX_FILE_BYTES) {
             throw new IllegalStateException("invalid election metadata size");
         }
-        ByteBuffer bytes = ByteBuffer.wrap(contents).order(ByteOrder.BIG_ENDIAN);
+        ByteBuffer bytes = BinaryReader.wrap(contents, MAX_FILE_BYTES);
         if (bytes.getInt() != MAGIC || bytes.getInt() != VERSION) {
             throw new IllegalStateException("invalid election metadata header");
         }
@@ -30,9 +39,7 @@ final class ElectionMetadataCodec {
         byte[] vote = new byte[length];
         bytes.get(vote);
         long expected = Integer.toUnsignedLong(bytes.getInt());
-        CRC32 checksum = new CRC32();
-        checksum.update(contents, 0, contents.length - 4);
-        if (checksum.getValue() != expected) {
+        if (checksum(contents, contents.length - Integer.BYTES) != expected) {
             throw new IllegalStateException("election metadata checksum mismatch");
         }
         return new ElectionMetadata(
@@ -48,12 +55,16 @@ final class ElectionMetadataCodec {
         if (vote.length > MAX_VOTE_BYTES) {
             throw new IllegalArgumentException("votedFor is too long");
         }
-        ByteBuffer bytes = ByteBuffer.allocate(24 + vote.length).order(ByteOrder.BIG_ENDIAN);
+        ByteBuffer bytes = BinaryWriter.allocate(FIXED_BYTES + vote.length);
         bytes.putInt(MAGIC).putInt(VERSION).putLong(metadata.currentTerm());
-        bytes.putInt(vote.length).put(vote);
-        CRC32 checksum = new CRC32();
-        checksum.update(bytes.array(), 0, bytes.position());
-        bytes.putInt((int) checksum.getValue());
+        BinaryWriter.putBytes(bytes, vote);
+        bytes.putInt((int) checksum(bytes.array(), bytes.position()));
         return bytes.array();
+    }
+
+    private static long checksum(byte[] contents, int length) {
+        CRC32 checksum = new CRC32();
+        checksum.update(contents, 0, length);
+        return checksum.getValue();
     }
 }

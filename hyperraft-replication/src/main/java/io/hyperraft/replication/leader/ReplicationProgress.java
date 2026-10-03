@@ -2,7 +2,10 @@ package io.hyperraft.replication.leader;
 
 import io.hyperraft.core.identity.NodeId;
 
-/** Immutable peer position; acknowledgement is monotonic and rewind never crosses matchIndex. */
+/**
+ * Immutable peer position; acknowledgement is monotonic and rewind never
+ * crosses matchIndex.
+ */
 public record ReplicationProgress(NodeId nodeId, long nextIndex, long matchIndex) {
     ReplicationProgress acknowledge(long index, long lastIndex) {
         return index < matchIndex || index > lastIndex

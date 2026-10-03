@@ -18,7 +18,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.RejectedExecutionException;
 
-/** A read's term-scoped barrier and execution lifecycle. Only the RPC poller advances stages. */
+/**
+ * A read's term-scoped barrier and execution lifecycle. Only the RPC poller
+ * advances stages.
+ */
 final class QueryProcess {
     private final QueryRequest request;
     private final long term;

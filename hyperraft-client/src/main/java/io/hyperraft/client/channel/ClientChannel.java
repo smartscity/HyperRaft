@@ -6,7 +6,10 @@ import io.hyperraft.transport.rpc.WriteRequest;
 
 import java.util.concurrent.CompletionStage;
 
-/** Client's existing typed RPC send boundary; normal completion proves local offer only. */
+/**
+ * Client's existing typed RPC send boundary; normal completion proves local
+ * offer only.
+ */
 public interface ClientChannel {
     Endpoint replyEndpoint();
 

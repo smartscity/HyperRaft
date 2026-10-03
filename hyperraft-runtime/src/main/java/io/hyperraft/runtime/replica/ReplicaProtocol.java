@@ -8,7 +8,10 @@ import io.hyperraft.transport.peer.PeerMessage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Coordinates the four protocol flows; owns no term, vote, replication progress, or I/O state. */
+/**
+ * Coordinates the four protocol flows; owns no term, vote, replication
+ * progress, or I/O state.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaProtocol {
     private final ElectionFlow election;

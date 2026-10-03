@@ -6,7 +6,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.locks.LockSupport;
 
-/** Runs all local Group replicas serially on one Server-owned execution task. */
+/**
+ * Runs all local Group replicas serially on one Server-owned execution task.
+ */
 public final class ReplicaDispatcher implements AutoCloseable {
     private final List<ReplicaRuntime> replicas;
     private volatile boolean running;

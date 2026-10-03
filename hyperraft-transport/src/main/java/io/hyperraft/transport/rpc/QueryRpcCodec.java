@@ -15,7 +15,9 @@ import lombok.NoArgsConstructor;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 
-/** Bounded Query envelope on the existing Client Aeron streams. */
+/**
+ * Bounded Query envelope on the existing Client Aeron streams.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QueryRpcCodec {
     public static final byte VERSION = 2;

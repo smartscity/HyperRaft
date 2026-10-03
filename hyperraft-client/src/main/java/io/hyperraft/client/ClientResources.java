@@ -7,7 +7,10 @@ import io.hyperraft.tools.concurrent.ShutdownPolicy;
 
 import java.util.concurrent.ExecutorService;
 
-/** Client ownership of its shared RPC poller; construction and shutdown use the common factory. */
+/**
+ * Client ownership of its shared RPC poller; construction and shutdown use the
+ * common factory.
+ */
 final class ClientResources implements AutoCloseable {
     private final ManagedExecutor poller =
             BoundedExecutorFactory.INSTANCE.create(

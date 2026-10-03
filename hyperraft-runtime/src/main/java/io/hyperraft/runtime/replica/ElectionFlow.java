@@ -9,7 +9,10 @@ import io.hyperraft.storage.election.ElectionMetadata;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Election request/reply flow, including the durable term/vote-before-grant boundary. */
+/**
+ * Election request/reply flow, including the durable term/vote-before-grant
+ * boundary.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ElectionFlow {
     private final ReplicaElection election;

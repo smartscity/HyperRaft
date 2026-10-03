@@ -8,7 +8,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Owns the active leader's peer set and monotonic progress transitions. */
+/**
+ * Owns the active leader's peer set and monotonic progress transitions.
+ */
 final class ReplicationProgressTracker {
     private final Map<NodeId, ReplicationProgress> peers = new HashMap<>();
 

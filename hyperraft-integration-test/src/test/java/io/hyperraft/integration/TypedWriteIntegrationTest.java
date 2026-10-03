@@ -762,6 +762,61 @@ final class TypedWriteIntegrationTest {
     }
 
     @Test
+    void sharedStripeSaturationReturnsBackpressureAndOtherGroupRecovers(
+            @TempDir Path temporary) throws Exception {
+        GroupId a = new GroupId("saturated-group-a");
+        GroupId b = new GroupId("saturated-group-b");
+        Map<NodeGroup, Counter> machines = new ConcurrentHashMap<>();
+        TypedWriteSettings settings = new TypedWriteSettings(
+                1, 16, 1, Duration.ofSeconds(30));
+        try (ClusterHarness cluster = ClusterHarness.typed(
+                temporary, 1, election(), List.of(a, b), (nodeId, groupId) -> {
+                    Counter counter = new Counter();
+                    machines.put(new NodeGroup(nodeId, groupId), counter);
+                    return counter;
+                }, new DefaultCommandCodec(), settings)) {
+            cluster.startAll();
+            int leaderA = leader(cluster, a);
+            int leaderB = leader(cluster, b);
+            Counter blocked = machines.get(new NodeGroup(cluster.id(leaderA), a));
+            blocked.blockNext();
+            try (HyperRaftClient clientA = client(cluster, List.of(cluster.id(leaderA)));
+                    HyperRaftClient clientB = client(cluster, List.of(cluster.id(leaderB)))) {
+                CompletableFuture<WriteResult> first = clientA.execute(a,
+                        new Increment(1)).toCompletableFuture();
+                assertTrue(blocked.awaitEntered());
+                try {
+                    assertFailure(clientA.execute(a, new Increment(2))
+                            .toCompletableFuture(), WriteStatus.BACKPRESSURE);
+                    assertEquals(1, cluster.server(leaderA).pendingWrites(a));
+                    CompletableFuture<WriteResult> other = clientB.execute(b,
+                            new Increment(5)).toCompletableFuture();
+                    cluster.await(() -> cluster.server(leaderB).pendingWrites(b) == 1,
+                            WAIT);
+                    assertFalse(other.isDone());
+                    assertTrue(cluster.server(leaderB).pendingWrites(b) <= 1);
+                    blocked.release();
+                    first.get(20, TimeUnit.SECONDS);
+                    other.get(20, TimeUnit.SECONDS);
+                } finally {
+                    blocked.release();
+                }
+                cluster.await(() -> machines.get(new NodeGroup(cluster.id(0), b)).value() == 5,
+                        WAIT);
+                assertEquals(1, machines.get(new NodeGroup(cluster.id(leaderA), a)).value());
+                assertEquals(5, machines.get(new NodeGroup(cluster.id(leaderB), b)).value());
+                clientA.execute(a, new Increment(3)).toCompletableFuture()
+                        .get(20, TimeUnit.SECONDS);
+                clientB.execute(b, new Increment(7)).toCompletableFuture()
+                        .get(20, TimeUnit.SECONDS);
+                cluster.await(() -> machines.get(new NodeGroup(cluster.id(0), b)).value() == 12,
+                        WAIT);
+                assertEquals(4, machines.get(new NodeGroup(cluster.id(leaderA), a)).value());
+            }
+        }
+    }
+
+    @Test
     void slowStateMachineCallbackCompletesWithoutInterrupt(@TempDir Path temporary)
             throws Exception {
         Map<NodeId, Counter> counters = new ConcurrentHashMap<>();

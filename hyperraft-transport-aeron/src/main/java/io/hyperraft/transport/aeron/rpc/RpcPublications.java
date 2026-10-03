@@ -9,7 +9,9 @@ import lombok.RequiredArgsConstructor;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Bounded publication ownership. Access is serialized by the outbound lane. */
+/**
+ * Bounded publication ownership. Access is serialized by the outbound lane.
+ */
 @RequiredArgsConstructor
 final class RpcPublications implements AutoCloseable {
     private final Aeron aeron;

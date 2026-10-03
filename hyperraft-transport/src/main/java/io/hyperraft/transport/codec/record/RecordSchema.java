@@ -7,7 +7,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
 
-/** Immutable reflection plan; owns construction and the ordered field strategies. */
+/**
+ * Immutable reflection plan; owns construction and the ordered field
+ * strategies.
+ */
 record RecordSchema(Constructor<?> constructor, List<Field> fields) {
     void write(DataOutputStream output, Object value, int depth)
             throws IOException, ReflectiveOperationException {

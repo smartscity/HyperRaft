@@ -11,7 +11,9 @@ import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
 
-/** Mutable apply state belongs to one Group and is advanced only on its stripe. */
+/**
+ * Mutable apply state belongs to one Group and is advanced only on its stripe.
+ */
 final class ApplyGroup {
     private final GroupId groupId;
     private final LogStorage log;

@@ -8,7 +8,10 @@ import io.hyperraft.tools.concurrent.ShutdownPolicy;
 
 import java.util.concurrent.ExecutorService;
 
-/** Composite owner of isolated protocol/I/O and state lanes, shared by every hosted Group. */
+/**
+ * Composite owner of isolated protocol/I/O and state lanes, shared by every
+ * hosted Group.
+ */
 public final class ServerResources implements AutoCloseable {
     private final ManagedExecutor protocol;
     private final ManagedExecutor state;

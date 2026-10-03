@@ -23,7 +23,10 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
-/** Stable replica facade; protocol state and execution belong to the assembled collaborators. */
+/**
+ * Stable replica facade; protocol state and execution belong to the assembled
+ * collaborators.
+ */
 public final class ReplicaRuntime implements AutoCloseable {
     private final ReplicaAgent agent;
 
@@ -83,12 +86,16 @@ public final class ReplicaRuntime implements AutoCloseable {
         return agent.receive(message);
     }
 
-    /** Completes at local durability, before quorum commit or business apply. */
+    /**
+     * Completes at local durability, before quorum commit or business apply.
+     */
     public CompletableFuture<LogEntry> append(byte[] payload) {
         return agent.append(payload);
     }
 
-    /** Admits a Leader-only ReadIndex request; completion never implies apply. */
+    /**
+     * Admits a Leader-only ReadIndex request; completion never implies apply.
+     */
     public CompletableFuture<Long> readIndex(long deadlineNanos) {
         return agent.readIndex(deadlineNanos);
     }

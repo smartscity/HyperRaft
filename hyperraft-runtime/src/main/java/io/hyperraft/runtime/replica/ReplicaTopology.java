@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable, validated membership-to-endpoint binding for one local replica. */
+/**
+ * Immutable, validated membership-to-endpoint binding for one local replica.
+ */
 record ReplicaTopology(ClusterId clusterId, GroupId groupId, NodeId nodeId,
         Membership membership, Map<NodeId, Endpoint> endpoints) {
     ReplicaTopology {

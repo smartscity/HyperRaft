@@ -3,7 +3,10 @@ package io.hyperraft.tools.concurrent;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
-/** Shutdown policy is explicit: state callbacks must drain before their storage closes. */
+/**
+ * Shutdown policy is explicit: state callbacks must drain before their storage
+ * closes.
+ */
 public enum ShutdownPolicy {
     DRAIN {
         @Override

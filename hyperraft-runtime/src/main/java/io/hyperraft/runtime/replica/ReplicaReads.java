@@ -12,7 +12,10 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Semaphore;
 
-/** Owns read admission credits from enqueue through ReadIndex completion or invalidation. */
+/**
+ * Owns read admission credits from enqueue through ReadIndex completion or
+ * invalidation.
+ */
 final class ReplicaReads {
     private record Request(long deadline, CompletableFuture<Long> result) {}
 

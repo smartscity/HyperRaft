@@ -7,7 +7,10 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-/** Shared creation template. Bounds and ownership cannot be bypassed by a factory policy. */
+/**
+ * Shared creation template. Bounds and ownership cannot be bypassed by a
+ * factory policy.
+ */
 public abstract class ExecutorFactory {
     public final ManagedExecutor create(ExecutorSpec specification) {
         Objects.requireNonNull(specification, "specification");
