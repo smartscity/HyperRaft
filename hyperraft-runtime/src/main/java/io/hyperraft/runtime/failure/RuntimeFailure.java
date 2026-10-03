@@ -1,0 +1,19 @@
+package io.hyperraft.runtime.failure;
+
+/** Expected Runtime rejection semantics; transport adapters map reasons to their existing statuses. */
+public final class RuntimeFailure extends IllegalStateException {
+    public enum Reason {
+        NOT_LEADER, LEADERSHIP_CHANGED, BACKPRESSURE, SERVER_STOPPED, TIMEOUT, APPLY_FAILED
+    }
+
+    private final Reason reason;
+
+    public RuntimeFailure(Reason reason) {
+        super(reason.name());
+        this.reason = reason;
+    }
+
+    public Reason reason() {
+        return reason;
+    }
+}

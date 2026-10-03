@@ -1,0 +1,69 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.consensus.election.Vote;
+import io.hyperraft.consensus.election.VoteResult;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.transport.peer.MessageType;
+import io.hyperraft.transport.peer.PeerMessage;
+import io.hyperraft.transport.peer.PeerTransport;
+import java.util.List;
+
+/** Adapter from typed Raft payloads to the existing peer envelope and transport. */
+final class ReplicaPeerChannel {
+    private final ReplicaTopology topology;
+    private final PeerTransport transport;
+    private long sequence;
+
+    ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport) {
+        this.topology = topology;
+        this.transport = java.util.Objects.requireNonNull(transport, "transport");
+    }
+
+    void reset() {
+        sequence = 0;
+    }
+
+    long nextRequestId() {
+        return ++sequence;
+    }
+
+    List<NodeId> peers() {
+        return topology.peers();
+    }
+
+    NodeId localNode() {
+        return topology.nodeId();
+    }
+
+    void vote(NodeId peer, long id, Vote vote) {
+        send(peer, MessageType.VOTE, id, RaftPeerCodec.encode(vote));
+    }
+
+    void voteResult(PeerRequest<?> request, VoteResult result) {
+        send(request.source(), MessageType.VOTE_RESULT, request.id(), RaftPeerCodec.encode(result));
+    }
+
+    void replicate(NodeId peer, long id, Replication request) {
+        send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
+    }
+
+    void replicationResult(PeerRequest<?> request, ReplicationResult result) {
+        send(request.source(), MessageType.REPLICATION_RESULT, request.id(), RaftPeerCodec.encode(result));
+    }
+
+    void confirmRead(NodeId peer, long id, long term, long commitIndex) {
+        replicate(peer, id, new Replication(term, localNode(), 0, 0, commitIndex, List.of()));
+    }
+
+    private void send(NodeId peer, MessageType type, long id, byte[] payload) {
+        var endpoint = topology.endpoints().get(peer);
+        if (endpoint == null) {
+            return;
+        }
+        transport.send(endpoint, new PeerMessage(type, id, topology.clusterId(),
+                topology.groupId(), localNode(), payload));
+    }
+}

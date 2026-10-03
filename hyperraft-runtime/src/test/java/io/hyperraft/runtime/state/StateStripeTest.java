@@ -1,0 +1,130 @@
+package io.hyperraft.runtime.state;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.storage.log.FileLogStorage;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+
+@Timeout(10)
+final class StateStripeTest {
+    private static final GroupId GROUP = new GroupId("group");
+
+    @Test
+    void queuedQueriesAreBoundedAndCancelledWorkReturnsItsCredit(@TempDir Path directory)
+            throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try (var pool = Executors.newSingleThreadExecutor();
+             var apply = coordinator(directory)) {
+            apply.start(pool);
+            try {
+                var running = apply.query(GROUP, () -> {
+                    entered.countDown();
+                    release.await();
+                    return 1;
+                }, Long.MAX_VALUE);
+                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                var queued = apply.query(GROUP, () -> fail("cancelled query ran"), Long.MAX_VALUE);
+                var rejected = apply.query(GROUP, () -> 3, Long.MAX_VALUE);
+                assertInstanceOf(RejectedExecutionException.class,
+                        assertThrows(ExecutionException.class,
+                                () -> rejected.get(2, TimeUnit.SECONDS)).getCause());
+                queued.cancel(false);
+                release.countDown();
+                assertEquals(1, running.get(2, TimeUnit.SECONDS));
+                // Admission becomes available when the worker drains the cancelled command.
+                long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+                CompletableFuture<Integer> next;
+                do {
+                    next = apply.query(GROUP, () -> 4, Long.MAX_VALUE);
+                    if (!next.isCompletedExceptionally()) {
+                        break;
+                    }
+                    java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+                } while (System.nanoTime() < until);
+                assertEquals(4, next.get(2, TimeUnit.SECONDS));
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void shutdownRejectsAcceptedQueuedQueryAndNeverRunsItsCallback(@TempDir Path directory)
+            throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try (var pool = Executors.newSingleThreadExecutor();
+             var closer = Executors.newSingleThreadExecutor();
+             var apply = coordinator(directory)) {
+            apply.start(pool);
+            try {
+                var running = apply.query(GROUP, () -> {
+                    entered.countDown();
+                    release.await();
+                    return 1;
+                }, Long.MAX_VALUE);
+                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                var queued = apply.query(GROUP, () -> fail("shutdown query ran"), Long.MAX_VALUE);
+                var closing = closer.submit(apply::close);
+                // Await quiescence through admission: a full queue rejects with BACKPRESSURE,
+                // while a quiesced stripe rejects with SERVER_STOPPED.
+                long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+                Throwable rejection;
+                do {
+                    rejection = assertThrows(ExecutionException.class,
+                            () -> apply.query(GROUP, () -> 2, Long.MAX_VALUE)
+                                    .get(2, TimeUnit.SECONDS)).getCause();
+                    if (rejection instanceof RuntimeFailure) {
+                        break;
+                    }
+                    java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+                } while (System.nanoTime() < until);
+                assertEquals(RuntimeFailure.Reason.SERVER_STOPPED,
+                        assertInstanceOf(RuntimeFailure.class, rejection).reason());
+                release.countDown();
+                running.get(2, TimeUnit.SECONDS);
+                closing.get(2, TimeUnit.SECONDS);
+                RuntimeFailure failure = assertInstanceOf(RuntimeFailure.class,
+                        assertThrows(ExecutionException.class,
+                                () -> queued.get(2, TimeUnit.SECONDS)).getCause());
+                assertEquals(RuntimeFailure.Reason.SERVER_STOPPED, failure.reason());
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void rejectedWorkerStartClosesAdmission(@TempDir Path directory) {
+        try (var pool = Executors.newSingleThreadExecutor();
+             var apply = coordinator(directory)) {
+            pool.shutdown();
+            assertThrows(RejectedExecutionException.class, () -> apply.start(pool));
+            var result = apply.query(GROUP, () -> fail("rejected worker ran"), Long.MAX_VALUE);
+            RuntimeFailure failure = assertInstanceOf(RuntimeFailure.class,
+                    assertThrows(ExecutionException.class,
+                            () -> result.get(2, TimeUnit.SECONDS)).getCause());
+            assertEquals(RuntimeFailure.Reason.SERVER_STOPPED, failure.reason());
+        }
+    }
+
+    private ApplyCoordinator coordinator(Path directory) {
+        var log = new FileLogStorage(directory, new NodeId("node"), GROUP);
+        return new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> { }),
+                1, 4, 1);
+    }
+}

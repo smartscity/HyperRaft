@@ -38,8 +38,8 @@ class PeerTransportIntegrationTest {
                     TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(4));
             BlockingQueue<PeerMessage> aReceived = new ArrayBlockingQueue<>(8);
             BlockingQueue<PeerMessage> bReceived = new ArrayBlockingQueue<>(8);
-            try (AeronPeerTransport a = new AeronPeerTransport(cluster.endpoint(0), config);
-                 AeronPeerTransport b = new AeronPeerTransport(cluster.endpoint(1), config)) {
+            try (AeronPeerTransport a = new AeronPeerTransport(cluster.bindEndpoint(0), config);
+                 AeronPeerTransport b = new AeronPeerTransport(cluster.bindEndpoint(1), config)) {
                 a.start(aReceived::add, resources);
                 b.start(bReceived::add, resources);
                 Vote vote = new Vote(7, cluster.id(0), 0, 0, VotePhase.PRE_VOTE);
@@ -83,8 +83,8 @@ class PeerTransportIntegrationTest {
                     TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(4));
             BlockingQueue<PeerMessage> bReceived = new ArrayBlockingQueue<>(8);
             BlockingQueue<PeerMessage> cReceived = new ArrayBlockingQueue<>(8);
-            try (AeronPeerTransport b = new AeronPeerTransport(cluster.endpoint(1), config);
-                 AeronPeerTransport c = new AeronPeerTransport(cluster.endpoint(2), config)) {
+            try (AeronPeerTransport b = new AeronPeerTransport(cluster.bindEndpoint(1), config);
+                 AeronPeerTransport c = new AeronPeerTransport(cluster.bindEndpoint(2), config)) {
                 b.start(bReceived::add, resources);
                 c.start(cReceived::add, resources);
                 VoteResult first = requestVote(cluster, b, 1, 10, 101, bReceived);
@@ -139,7 +139,7 @@ class PeerTransportIntegrationTest {
                     cluster.aeronDirectory(), 2001, 1, 10_000, false);
             ThreadPoolExecutor resources = new ThreadPoolExecutor(1, 1, 0,
                     TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(4));
-            AeronPeerTransport peer = new AeronPeerTransport(cluster.endpoint(0), config);
+            AeronPeerTransport peer = new AeronPeerTransport(cluster.bindEndpoint(0), config);
             try {
                 peer.start(ignored -> { }, resources);
                 PeerMessage message = new PeerMessage(MessageType.VOTE, 1,

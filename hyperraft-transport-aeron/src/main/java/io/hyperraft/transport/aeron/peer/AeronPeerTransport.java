@@ -21,7 +21,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -36,8 +35,6 @@ public final class AeronPeerTransport implements PeerTransport {
     private final ConcurrentLinkedQueue<Outbound> outbound = new ConcurrentLinkedQueue<>();
     private final Map<Endpoint, Publication> publications = new ConcurrentHashMap<>();
     private final AtomicBoolean running = new AtomicBoolean();
-    private final AtomicLong backpressuredOffers = new AtomicLong();
-    private final AtomicLong outboundRejections = new AtomicLong();
     private Aeron aeron;
     private MediaDriver driver;
     private Subscription subscription;
@@ -81,7 +78,6 @@ public final class AeronPeerTransport implements PeerTransport {
         }
         byte[] encoded = PeerProtocolCodec.encode(message);
         if (!outboundCredits.tryAcquire()) {
-            outboundRejections.incrementAndGet();
             return CompletableFuture.failedFuture(new RejectedExecutionException(
                     "Aeron outbound queue is full"));
         }
@@ -141,7 +137,6 @@ public final class AeronPeerTransport implements PeerTransport {
                 outboundCredits.release();
                 item.result().complete(null);
             } else if (position == Publication.BACK_PRESSURED) {
-                backpressuredOffers.incrementAndGet();
                 outbound.add(item);
             } else if (position == Publication.CLOSED
                     || position == Publication.MAX_POSITION_EXCEEDED) {
@@ -157,14 +152,6 @@ public final class AeronPeerTransport implements PeerTransport {
     private void fail(Outbound item, RuntimeException exception) {
         outboundCredits.release();
         item.result().completeExceptionally(exception);
-    }
-
-    public long backpressuredOffers() {
-        return backpressuredOffers.get();
-    }
-
-    public long outboundRejections() {
-        return outboundRejections.get();
     }
 
     private static String channel(Endpoint endpoint) {

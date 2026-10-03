@@ -36,14 +36,10 @@ final class ReadIndexCoordinatorTest {
             index.admit(4, true, 10_000_000_000L, read, 1_000_000L);
         }
         index.tick(1_000_001L, 4, true, true, 12);
-        assertEquals(1, index.roundCount());
-        assertEquals(1, index.batchCount());
-        assertEquals(100, index.lastBatchSize());
         assertEquals(2, sent.size());
         assertTrue(index.onReplicationResult(sent.getFirst().peer(),
                 sent.getFirst().requestId(), new ReplicationResult(4, true, 0, 0), 4, 14));
         assertTrue(reads.stream().allMatch(read -> read.join() == 14));
-        assertEquals(0, index.pendingCount());
     }
 
     @Test
@@ -77,14 +73,11 @@ final class ReadIndexCoordinatorTest {
         index.admit(2, true, 2_000_000L, expired, 1_000_000L);
         index.tick(2_000_000L, 2, true, true, 1);
         assertTrue(expired.isCompletedExceptionally());
-        assertEquals(1, index.timeoutCount());
 
         CompletableFuture<Long> changed = new CompletableFuture<>();
         index.admit(2, true, 10_000_000_000L, changed, 3_000_000L);
         index.tick(4_000_000L, 3, false, false, 1);
         assertTrue(changed.isCompletedExceptionally());
-        assertEquals(0, index.pendingCount());
-        assertEquals(1, index.invalidationCount());
     }
 
     @Test
@@ -98,18 +91,15 @@ final class ReadIndexCoordinatorTest {
             index.admit(2, true, 10_000_000_000L, read, 1_000_000L);
         }
         index.tick(2_000_000L, 2, true, true, 7);
-        assertEquals(3, index.batchCount());
-        assertEquals(2, index.activeBatchSize());
-        assertEquals(2, index.queuedBatchCount());
+        assertEquals(2, sent.size());
         for (int batch = 0; batch < 3; batch++) {
             Sent confirmation = sent.get(batch * 2);
             index.onReplicationResult(confirmation.peer(), confirmation.requestId(),
                     new ReplicationResult(2, true, 0, 0), 2, 7 + batch);
             index.tick(2_000_001L + batch, 2, true, true, 7 + batch);
         }
-        assertEquals(3, index.roundCount());
+        assertEquals(6, sent.size());
         assertTrue(reads.stream().allMatch(CompletableFuture::isDone));
-        assertEquals(0, index.pendingCount());
     }
 
     @Test
@@ -119,10 +109,9 @@ final class ReadIndexCoordinatorTest {
         CompletableFuture<Long> read = new CompletableFuture<>();
         index.admit(2, true, 10_000_000_000L, read, 1_000_000L);
         index.tick(1_100_000L, 2, true, true, 4);
-        assertEquals(0, index.roundCount());
+        assertTrue(sent.isEmpty());
         index.tick(1_250_000L, 2, true, true, 4);
-        assertEquals(1, index.roundCount());
-        assertEquals(1, index.lastBatchSize());
+        assertEquals(2, sent.size());
         Sent confirmation = sent.getFirst();
         index.onReplicationResult(confirmation.peer(), confirmation.requestId(),
                 new ReplicationResult(2, true, 0, 0), 2, 4);

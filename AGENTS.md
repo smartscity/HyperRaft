@@ -4,6 +4,14 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
+## Current Scope: Observability Development Paused
+
+Development of `hyperraft-observability` is paused. Do not create or extend the module, implement its documented metrics/health/export APIs, or add integration work in other modules solely to support it. Its design documents describe a possible future implementation; they do not authorize work in the current phase.
+
+The existing production metrics instrumentation has been removed. Do not reintroduce counters, gauges, histograms, or benchmark-only probes in production components. Benchmark-local measurements of its own requests and results are outside this module pause. Do not infer permission to resume observability work from a broad refactor, a TODO, or an existing design document. Resume only on an explicit user request; update this section when that happens so later sessions see the new scope.
+
+---
+
 ## 1. Mandatory Reading
 
 Before changing production code or tests, read:

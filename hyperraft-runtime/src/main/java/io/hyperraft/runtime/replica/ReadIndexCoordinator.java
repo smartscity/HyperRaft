@@ -1,18 +1,12 @@
 package io.hyperraft.runtime.replica;
 
-import io.hyperraft.consensus.commit.Quorum;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ReadSettings;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.LongSupplier;
 
@@ -28,21 +22,14 @@ final class ReadIndexCoordinator {
     private final ReadSettings settings;
     private final LongSupplier requestIds;
     private final PeerSender sender;
-    private final ArrayDeque<Batch> queued = new ArrayDeque<>();
-    private Batch open;
-    private Batch active;
+    private final ArrayDeque<ReadIndexBatch> queued = new ArrayDeque<>();
+    private ReadIndexBatch open;
+    private ReadIndexBatch active;
     private long term;
     private volatile int pendingCount;
-    private volatile long roundCount;
-    private volatile long batchCount;
-    private volatile int lastBatchSize;
-    private volatile int activeBatchSize;
-    private volatile int queuedBatchCount;
-    private volatile long timeoutCount;
-    private volatile long invalidationCount;
 
     ReadIndexCoordinator(NodeId localNode, Membership membership, ReadSettings settings,
-                         LongSupplier requestIds, PeerSender sender) {
+            LongSupplier requestIds, PeerSender sender) {
         this.localNode = localNode;
         this.membership = membership;
         this.settings = settings;
@@ -51,43 +38,52 @@ final class ReadIndexCoordinator {
     }
 
     void admit(long currentTerm, boolean leader, long deadlineNanos,
-               CompletableFuture<Long> result, long now) {
+            CompletableFuture<Long> result, long now) {
         if (!leader) {
-            result.completeExceptionally(new IllegalStateException("NOT_LEADER"));
+            result.completeExceptionally(new RuntimeFailure(Reason.NOT_LEADER));
             return;
         }
         if (now >= deadlineNanos) {
-            timeoutCount++;
-            result.completeExceptionally(new IllegalStateException("TIMEOUT"));
+            result.completeExceptionally(new RuntimeFailure(Reason.TIMEOUT));
             return;
         }
         if (pendingCount > 0 && term != currentTerm) {
-            invalidate("LEADERSHIP_CHANGED");
+            invalidate(Reason.LEADERSHIP_CHANGED);
         }
         term = currentTerm;
-        if (open == null) open = new Batch(now);
-        open.reads.add(new PendingRead(deadlineNanos, result));
+        if (open == null) {
+            open = new ReadIndexBatch(now, membership);
+        }
+        open.add(deadlineNanos, result);
         pendingCount++;
-        if (open.reads.size() >= settings.maxBatchSize()) seal();
+        if (open.size() >= settings.maxBatchSize()) {
+            seal();
+        }
     }
 
     boolean tick(long now, long currentTerm, boolean leader,
-                 boolean currentTermReady, long commitIndex) {
-        if (pendingCount == 0) return false;
+            boolean currentTermReady, long commitIndex) {
+        if (pendingCount == 0) {
+            return false;
+        }
         if (!leader || term != currentTerm) {
-            invalidate(leader ? "LEADERSHIP_CHANGED" : "NOT_LEADER");
+            invalidate(leader ? Reason.LEADERSHIP_CHANGED : Reason.NOT_LEADER);
             return true;
         }
         int before = pendingCount;
         expire(open, now);
         expire(active, now);
-        for (Batch batch : queued) expire(batch, now);
-        queued.removeIf(batch -> batch.reads.isEmpty());
-        queuedBatchCount = queued.size();
-        if (open != null && open.reads.isEmpty()) open = null;
-        if (active != null && active.reads.isEmpty()) active = null;
-        activeBatchSize = active == null ? 0 : active.reads.size();
-        if (open != null && now - open.createdNanos >= settings.maxBatchDelay().toNanos()) {
+        for (ReadIndexBatch batch : queued) {
+            expire(batch, now);
+        }
+        queued.removeIf(batch -> batch.empty());
+        if (open != null && open.empty()) {
+            open = null;
+        }
+        if (active != null && active.empty()) {
+            active = null;
+        }
+        if (open != null && open.due(now, settings.maxBatchDelay().toNanos())) {
             seal();
         }
         if (active == null && currentTermReady && !queued.isEmpty()) {
@@ -98,115 +94,77 @@ final class ReadIndexCoordinator {
     }
 
     boolean onReplicationResult(NodeId peer, long requestId,
-                                ReplicationResult result, long currentTerm,
-                                long commitIndex) {
-        Batch batch = active;
+            ReplicationResult result, long currentTerm,
+            long commitIndex) {
+        ReadIndexBatch batch = active;
         if (batch == null || term != currentTerm || result.term() != term
-                || !membership.isVoter(peer)) return false;
-        Long expected = batch.requests.get(peer);
-        if (expected == null || expected.longValue() != requestId) return false;
-        if (result.success() && batch.granted.add(peer)
-                && Quorum.reached(membership, batch.granted)) {
+                || !membership.isVoter(peer)) {
+            return false;
+        }
+        if (!batch.acknowledge(peer, requestId, result.success())) {
+            return false;
+        }
+        if (result.success() && batch.hasQuorum()) {
             completeBatch(batch, commitIndex);
             active = null;
-            activeBatchSize = 0;
         }
         return true;
     }
 
-    void invalidate(String reason) {
-        if (pendingCount == 0) return;
-        invalidationCount++;
+    void invalidate(Reason reason) {
+        if (pendingCount == 0) {
+            return;
+        }
         fail(open, reason);
         fail(active, reason);
-        for (Batch batch : queued) fail(batch, reason);
+        for (ReadIndexBatch batch : queued) {
+            fail(batch, reason);
+        }
         open = null;
         active = null;
         queued.clear();
-        activeBatchSize = 0;
-        queuedBatchCount = 0;
     }
 
-    int pendingCount() { return pendingCount; }
-    int activeBatchSize() { return activeBatchSize; }
-    int queuedBatchCount() { return queuedBatchCount; }
-    long roundCount() { return roundCount; }
-    long batchCount() { return batchCount; }
-    int lastBatchSize() { return lastBatchSize; }
-    long timeoutCount() { return timeoutCount; }
-    long invalidationCount() { return invalidationCount; }
-
     private void seal() {
-        if (open == null || open.reads.isEmpty()) return;
+        if (open == null || open.empty()) {
+            return;
+        }
         queued.addLast(open);
-        queuedBatchCount = queued.size();
-        batchCount++;
-        lastBatchSize = open.reads.size();
         open = null;
     }
 
     private void startRound(long commitIndex) {
         active = queued.removeFirst();
-        queuedBatchCount = queued.size();
-        activeBatchSize = active.reads.size();
-        roundCount++;
-        active.granted.add(localNode);
-        if (Quorum.reached(membership, active.granted)) {
+        active.begin(localNode);
+        if (active.hasQuorum()) {
             completeBatch(active, commitIndex);
             active = null;
-            activeBatchSize = 0;
             return;
         }
         for (var member : membership.currentMembers()) {
             NodeId peer = member.nodeId();
-            if (peer.equals(localNode)) continue;
+            if (peer.equals(localNode)) {
+                continue;
+            }
             long requestId = requestIds.getAsLong();
-            active.requests.put(peer, requestId);
+            active.track(peer, requestId);
             sender.send(peer, requestId, term, commitIndex);
         }
     }
 
-    private void completeBatch(Batch batch, long readIndex) {
-        for (PendingRead read : batch.reads) {
-            pendingCount--;
-            read.result.complete(readIndex);
-        }
-        batch.reads.clear();
+    private void completeBatch(ReadIndexBatch batch, long readIndex) {
+        pendingCount -= batch.complete(readIndex);
     }
 
-    private void expire(Batch batch, long now) {
-        if (batch == null) return;
-        Iterator<PendingRead> iterator = batch.reads.iterator();
-        while (iterator.hasNext()) {
-            PendingRead read = iterator.next();
-            if (read.result.isCancelled() || now >= read.deadlineNanos) {
-                iterator.remove();
-                pendingCount--;
-                if (!read.result.isCancelled()) {
-                    timeoutCount++;
-                    read.result.completeExceptionally(new IllegalStateException("TIMEOUT"));
-                }
-            }
+    private void expire(ReadIndexBatch batch, long now) {
+        if (batch != null) {
+            pendingCount -= batch.expire(now);
         }
     }
 
-    private void fail(Batch batch, String reason) {
-        if (batch == null) return;
-        for (PendingRead read : batch.reads) {
-            pendingCount--;
-            read.result.completeExceptionally(new IllegalStateException(reason));
+    private void fail(ReadIndexBatch batch, Reason reason) {
+        if (batch != null) {
+            pendingCount -= batch.fail(reason);
         }
-        batch.reads.clear();
     }
-
-    private static final class Batch {
-        private final long createdNanos;
-        private final List<PendingRead> reads = new ArrayList<>();
-        private final Map<NodeId, Long> requests = new HashMap<>();
-        private final Set<NodeId> granted = new HashSet<>();
-
-        private Batch(long createdNanos) { this.createdNanos = createdNanos; }
-    }
-
-    private record PendingRead(long deadlineNanos, CompletableFuture<Long> result) { }
 }

@@ -137,14 +137,6 @@ public final class BenchmarkRunner {
                     (after.appliedIndex - before.appliedIndex) / Math.max(1, (long) seconds),
                     Math.max(0, after.electionRounds - before.electionRounds),
                     termChanges,
-                    (after.replicationRequests - before.replicationRequests)
-                            / Math.max(1, (long) seconds),
-                    (after.replicationEntries - before.replicationEntries)
-                            / Math.max(1, (long) seconds),
-                    Math.max(0, after.failedPeerSends - before.failedPeerSends),
-                    Math.max(0, after.peerBackpressure - before.peerBackpressure),
-                    Math.max(0, after.peerOutboundRejections
-                            - before.peerOutboundRejections),
                     measured.maxInflight.get(), measured.maxPending.get(),
                     measured.maxApplyBacklog.get(), measured.maxApplyQueueDepth.get(),
                     measured.maxThreads.get(),
@@ -360,11 +352,11 @@ public final class BenchmarkRunner {
         int backlog = 0;
         int queueDepth = 0;
         for (HyperRaftServer server : cluster.servers()) {
-            queueDepth += server.pendingApplyGroups();
             for (GroupId group : cluster.groups()) {
                 pending += server.pendingWrites(group);
                 var apply = server.applyView(group);
                 backlog += Math.max(0, apply.commitIndex() - apply.appliedIndex());
+                if (apply.pendingApply()) queueDepth++;
             }
         }
         phase.maxPending.accumulateAndGet(pending, Math::max);
@@ -480,35 +472,23 @@ public final class BenchmarkRunner {
 
     private record Snapshot(long wallNanos, long cpuNanos, long commitIndex,
                             long appliedIndex, long electionRounds,
-                            long replicationRequests, long replicationEntries,
-                            long failedPeerSends, long peerBackpressure,
-                            long peerOutboundRejections,
                             long heapUsed, long gcCount, long youngGcCount,
                             long oldGcCount, long gcMillis,
                             long allocatedBytes, String replicaFailure) {
         static Snapshot capture(BenchmarkCluster cluster) {
             long committed = 0, applied = 0, rounds = 0;
-            long requests = 0, entries = 0, failedSends = 0;
             String failure = null;
             for (GroupId group : cluster.groups()) {
                 NodeId leader = cluster.leader(group);
                 for (HyperRaftServer server : cluster.servers()) {
                     ReplicaView view = server.view(group);
                     rounds += view.electionRound();
-                    requests += server.replica(group).replicationRequests();
-                    entries += server.replica(group).replicationEntries();
-                    failedSends += server.replica(group).failedSends();
                     if (view.failure() != null) failure = view.failure();
                     if (view.nodeId().equals(leader)) {
                         committed += view.commitIndex();
                         applied += server.applyView(group).appliedIndex();
                     }
                 }
-            }
-            long backpressure = 0, outboundRejections = 0;
-            for (HyperRaftServer server : cluster.servers()) {
-                backpressure += server.peerTransportBackpressuredOffers();
-                outboundRejections += server.peerTransportOutboundRejections();
             }
             long gcCount = 0, young = 0, old = 0, gcMillis = 0;
             for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {
@@ -531,7 +511,6 @@ public final class BenchmarkRunner {
             long cpu = ManagementFactory.getOperatingSystemMXBean()
                     instanceof OperatingSystemMXBean os ? os.getProcessCpuTime() : -1;
             return new Snapshot(System.nanoTime(), cpu, committed, applied, rounds,
-                    requests, entries, failedSends, backpressure, outboundRejections,
                     ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed(),
                     gcCount, young, old, gcMillis, allocation, failure);
         }

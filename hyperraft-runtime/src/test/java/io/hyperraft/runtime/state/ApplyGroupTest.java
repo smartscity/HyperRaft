@@ -11,23 +11,22 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-final class StateExecutorTest {
+final class ApplyGroupTest {
     @Test
     void missingCommittedEntryStopsAtTheMissingIndex() {
         List<Long> applied = new ArrayList<>();
         ApplyGroup group = new ApplyGroup(new GroupId("group-a"),
                 new MissingCommittedEntryLog(), entry -> applied.add(entry.index()), 0);
-        StateExecutor executor = new StateExecutor();
 
-        executor.applyCommitted(group, () -> true);
-        executor.applyCommitted(group, () -> true);
+        group.applyCommitted(() -> true, Integer.MAX_VALUE);
+        group.applyCommitted(() -> true, Integer.MAX_VALUE);
 
         assertEquals(List.of(1L), applied);
-        assertEquals(1, group.appliedIndex);
-        assertEquals(ApplyStatus.APPLY_FAILED, group.status);
-        assertEquals(2, group.failedIndex);
-        assertTrue(group.failure.contains("MISSING_COMMITTED_ENTRY"));
-        assertEquals(3, group.log.commitIndex());
+        assertEquals(1, group.view(false).appliedIndex());
+        assertEquals(ApplyStatus.APPLY_FAILED, group.view(false).status());
+        assertEquals(2, group.view(false).failedIndex());
+        assertTrue(group.view(false).failure().contains("MISSING_COMMITTED_ENTRY"));
+        assertEquals(3, group.view(false).commitIndex());
     }
 
     private static final class MissingCommittedEntryLog implements LogStorage {

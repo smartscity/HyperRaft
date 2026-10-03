@@ -37,7 +37,7 @@ class ElectionSafetyIntegrationTest {
             AeronTransportConfig config = new AeronTransportConfig(
                     cluster.aeronDirectory(), 2001, 64, 3000, false);
             try (AeronPeerTransport peer = new AeronPeerTransport(
-                    cluster.endpoint(1), config)) {
+                    cluster.bindEndpoint(1), config)) {
                 peer.start(received::add, resources);
                 PeerMessage first = received.poll(5, TimeUnit.SECONDS);
                 assertNotNull(first);

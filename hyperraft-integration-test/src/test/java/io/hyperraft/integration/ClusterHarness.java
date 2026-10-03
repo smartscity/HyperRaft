@@ -27,6 +27,7 @@ import io.hyperraft.transport.codec.DefaultCommandCodec;
 import io.hyperraft.transport.codec.DefaultQueryCodec;
 import io.hyperraft.transport.codec.QueryCodec;
 import java.net.DatagramSocket;
+import java.net.BindException;
 import java.net.SocketException;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.LockSupport;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -49,6 +51,7 @@ final class ClusterHarness implements AutoCloseable {
     private final Path storageRoot;
     private final ElectionConfig election;
     private final Map<NodeId, Node> nodes = new HashMap<>();
+    private final Map<NodeId, DatagramSocket> reservedEndpoints = new HashMap<>();
     private final HyperRaftServer[] servers;
     private final Map<GroupId, Membership> groups;
     private final HyperRaftDiscovery discovery;
@@ -135,7 +138,7 @@ final class ClusterHarness implements AutoCloseable {
         Map<NodeId, String> providers = new HashMap<>();
         for (int index = 0; index < size; index++) {
             NodeId id = new NodeId("node-" + (index + 1));
-            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", freeUdpPort())));
+            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", reserveUdpPort(id))));
             providers.put(id, "aeron");
             members.add(new Member(id, MembershipRole.VOTER));
         }
@@ -151,12 +154,31 @@ final class ClusterHarness implements AutoCloseable {
         discovery = () -> registry;
     }
 
-    private static int freeUdpPort() {
-        try (DatagramSocket socket = new DatagramSocket(0)) {
-            return socket.getLocalPort();
-        } catch (SocketException exception) {
-            throw new IllegalStateException(exception);
+    private int reserveUdpPort(NodeId id) {
+        // Listener ports stay below the ephemeral range used by Aeron publications.
+        int first = ThreadLocalRandom.current().nextInt(20_000, 30_000);
+        for (int attempt = 0; attempt < 10_000; attempt++) {
+            int port = 20_000 + (first - 20_000 + attempt) % 10_000;
+            try {
+                DatagramSocket socket = new DatagramSocket(port);
+                reservedEndpoints.put(id, socket);
+                return port;
+            } catch (BindException inUse) {
+                // Other test processes or applications already own this listener port.
+            } catch (SocketException failure) {
+                throw new IllegalStateException(failure);
+            }
         }
+        throw new IllegalStateException("no integration listener port available");
+    }
+
+    /** Transfers a reserved listener to either a Server or a directly constructed test Peer. */
+    Endpoint bindEndpoint(int index) {
+        DatagramSocket reservation = reservedEndpoints.remove(id(index));
+        if (reservation != null) {
+            reservation.close();
+        }
+        return endpoint(index);
     }
 
     void startAll() {
@@ -200,6 +222,7 @@ final class ClusterHarness implements AutoCloseable {
                             typedSettings == null ? TypedWriteSettings.defaults() : typedSettings,
                             readSettings == null ? ReadSettings.defaults() : readSettings);
         }
+        bindEndpoint(index);
         servers[index].start();
     }
 
@@ -302,6 +325,8 @@ final class ClusterHarness implements AutoCloseable {
         for (int index = 0; index < servers.length; index++) {
             stop(index);
         }
+        reservedEndpoints.values().forEach(DatagramSocket::close);
+        reservedEndpoints.clear();
         driver.close();
     }
 }

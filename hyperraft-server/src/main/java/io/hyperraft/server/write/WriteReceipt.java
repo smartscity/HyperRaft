@@ -1,0 +1,87 @@
+package io.hyperraft.server.write;
+
+import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.replica.ReplicaView;
+import io.hyperraft.runtime.state.ApplyStatus;
+import io.hyperraft.runtime.state.ApplyView;
+import io.hyperraft.transport.rpc.WriteRequest;
+import io.hyperraft.transport.rpc.WriteResponse;
+import io.hyperraft.transport.rpc.WriteStatus;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
+
+/** A Leader-term-scoped receipt: local durability alone cannot produce client success. */
+final class WriteReceipt {
+    private final WriteRequest request;
+    private final long term;
+    private final long deadlineNanos;
+    private final CompletableFuture<LogEntry> append;
+
+    WriteReceipt(WriteRequest request, long term, long deadlineNanos,
+            Supplier<CompletableFuture<LogEntry>> append) {
+        this.request = request;
+        this.term = term;
+        this.deadlineNanos = deadlineNanos;
+        this.append = start(append);
+    }
+
+    private CompletableFuture<LogEntry> start(Supplier<CompletableFuture<LogEntry>> operation) {
+        try {
+            return operation.get();
+        } catch (RuntimeException failure) {
+            return CompletableFuture.failedFuture(failure);
+        }
+    }
+
+    WriteResponse outcome(ReplicaView replica, ApplyView state, long now) {
+        if (append.isDone()) {
+            LogEntry entry;
+            try {
+                entry = append.join();
+            } catch (CompletionException failure) {
+                return WriteResponse.failure(request.requestId(), status(failure.getCause()),
+                        replica.leaderId());
+            }
+            if (state.appliedIndex() >= entry.index() && replica.role() == ReplicaRole.LEADER
+                    && replica.currentTerm() == term) {
+                return new WriteResponse(request.requestId(), WriteStatus.SUCCESS,
+                        replica.nodeId(), entry.index(), entry.term());
+            }
+        }
+        if (state.status() == ApplyStatus.APPLY_FAILED) {
+            return WriteResponse.failure(request.requestId(), WriteStatus.APPLY_FAILED,
+                    replica.leaderId());
+        }
+        if (replica.role() != ReplicaRole.LEADER || replica.currentTerm() != term
+                || !replica.running() || now >= deadlineNanos) {
+            return WriteResponse.failure(request.requestId(), WriteStatus.UNKNOWN_OUTCOME,
+                    replica.leaderId());
+        }
+        return null;
+    }
+
+    WriteResponse stopped() {
+        return WriteResponse.failure(request.requestId(), WriteStatus.UNKNOWN_OUTCOME, null);
+    }
+
+    Endpoint replyEndpoint() {
+        return request.replyEndpoint();
+    }
+
+    private WriteStatus status(Throwable cause) {
+        if (!(cause instanceof RuntimeFailure failure)) {
+            return WriteStatus.UNKNOWN_OUTCOME;
+        }
+        return switch (failure.reason()) {
+            case NOT_LEADER -> WriteStatus.NOT_LEADER;
+            case APPLY_FAILED -> WriteStatus.APPLY_FAILED;
+            case BACKPRESSURE -> WriteStatus.BACKPRESSURE;
+            case SERVER_STOPPED -> WriteStatus.SERVER_STOPPED;
+            default -> WriteStatus.UNKNOWN_OUTCOME;
+        };
+    }
+}

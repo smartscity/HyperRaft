@@ -136,24 +136,20 @@ class MultiGroupIntegrationTest {
     }
 
     @Test
-    void unknownGroupIsRecordedWithoutCreatingOrChangingAReplica(@TempDir Path temporary) {
+    void unknownGroupDoesNotCreateReplicaOrInstallItsHighTerm(@TempDir Path temporary) {
         try (ClusterHarness cluster = cluster(temporary, TIMING)) {
             cluster.startAll();
             cluster.await(() -> converged(cluster, A) && converged(cluster, B), WAIT);
             HyperRaftServer target = cluster.server(0);
-            ReplicaView beforeA = target.view(A);
-            ReplicaView beforeB = target.view(B);
-            long rejected = target.unknownGroupMessages();
             send(cluster, 0, new PeerMessage(MessageType.VOTE, 9201,
                     ClusterHarness.CLUSTER, UNKNOWN, cluster.id(1),
                     RaftPeerCodec.encode(new Vote(1000, cluster.id(1), 0, 0,
                             VotePhase.ELECTION))));
-            cluster.await(() -> target.unknownGroupMessages() > rejected,
-                    Duration.ofSeconds(3));
+            LockSupport.parkNanos(Duration.ofMillis(100).toNanos());
             assertEquals(2, target.replicas().size());
             assertThrows(IllegalArgumentException.class, () -> target.replica(UNKNOWN));
-            assertEquals(beforeA, target.view(A));
-            assertEquals(beforeB, target.view(B));
+            assertTrue(target.view(A).currentTerm() < 1000);
+            assertTrue(target.view(B).currentTerm() < 1000);
             assertTrue(target.running());
         }
     }
@@ -168,13 +164,9 @@ class MultiGroupIntegrationTest {
             cluster.stop(0);
             assertFalse(a.running());
             assertFalse(b.running());
-            long heartbeatsA = a.heartbeatBatches();
-            long heartbeatsB = b.heartbeatBatches();
             long roundsA = a.view().electionRound();
             long roundsB = b.view().electionRound();
             LockSupport.parkNanos(Duration.ofMillis(750).toNanos());
-            assertEquals(heartbeatsA, a.heartbeatBatches());
-            assertEquals(heartbeatsB, b.heartbeatBatches());
             assertEquals(roundsA, a.view().electionRound());
             assertEquals(roundsB, b.view().electionRound());
             assertFalse(hasServerThreads("hyperraft-node-1-"));

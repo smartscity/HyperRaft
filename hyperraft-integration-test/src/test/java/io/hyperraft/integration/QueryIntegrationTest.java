@@ -62,7 +62,6 @@ final class QueryIntegrationTest {
                 assertEquals(10L, client.query(GROUP, new Get(), ReadConsistency.LOCAL)
                         .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 assertEquals(1, machines.get(cluster.id(leader)).applyCount.get());
-                assertTrue(cluster.server(leader).replica(GROUP).readIndexRoundCount() > 0);
             }
 
             int follower = (leader + 1) % cluster.size();
@@ -138,7 +137,7 @@ final class QueryIntegrationTest {
     }
 
     @Test
-    void hundredQueriesShareOneReadIndexRound(@TempDir Path temporary) throws Exception {
+    void hundredConcurrentQueriesComplete(@TempDir Path temporary) throws Exception {
         Map<NodeId, Counter> machines = new ConcurrentHashMap<>();
         ReadSettings reads = new ReadSettings(128, Duration.ofMillis(500), 256,
                 Duration.ofSeconds(5), Duration.ofMillis(100));
@@ -147,7 +146,6 @@ final class QueryIntegrationTest {
             cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
             int leader = cluster.leaderIndex(GROUP);
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                long before = cluster.server(leader).replica(GROUP).readIndexRoundCount();
                 List<CompletableFuture<Long>> queries = new ArrayList<>();
                 for (int i = 0; i < 100; i++) {
                     queries.add(client.query(GROUP, new Get()).toCompletableFuture());
@@ -155,10 +153,6 @@ final class QueryIntegrationTest {
                 for (CompletableFuture<Long> query : queries) {
                     assertEquals(0L, query.get(20, TimeUnit.SECONDS));
                 }
-                assertEquals(1,
-                        cluster.server(leader).replica(GROUP).readIndexRoundCount() - before);
-                assertEquals(100,
-                        cluster.server(leader).replica(GROUP).lastReadIndexBatchSize());
             }
         }
     }
@@ -184,8 +178,6 @@ final class QueryIntegrationTest {
                 assertFailure(slow, QueryStatus.TIMEOUT);
                 assertTrue(machine.slowInterrupted.await(20, TimeUnit.SECONDS));
                 cluster.await(() -> cluster.server(leader).queryProcesses(GROUP).isEmpty(), WAIT);
-                cluster.await(() -> cluster.server(leader).slowQueryCount(GROUP) > 0,
-                        WAIT);
                 client.execute(GROUP, new Increment(3)).toCompletableFuture()
                         .get(20, TimeUnit.SECONDS);
                 assertEquals(3L, client.query(GROUP, new Get()).toCompletableFuture()
@@ -252,7 +244,7 @@ final class QueryIntegrationTest {
     }
 
     @Test
-    void readIndexRoundsAndStateRemainGroupLocal(@TempDir Path temporary)
+    void readsAndStateRemainGroupLocal(@TempDir Path temporary)
             throws Exception {
         GroupId other = new GroupId("other-query-group");
         Map<String, Counter> machines = new ConcurrentHashMap<>();
@@ -284,18 +276,10 @@ final class QueryIntegrationTest {
                 client.execute(other, new Increment(3), Duration.ofSeconds(20))
                         .toCompletableFuture()
                         .get(20, TimeUnit.SECONDS);
-                long beforeA = cluster.server(leaderA).replica(GROUP).readIndexRoundCount();
-                long beforeB = cluster.server(leaderB).replica(other).readIndexRoundCount();
                 assertEquals(10L, client.query(GROUP, new Get()).toCompletableFuture()
                         .get(20, TimeUnit.SECONDS));
-                assertEquals(beforeA + 1,
-                        cluster.server(leaderA).replica(GROUP).readIndexRoundCount());
-                assertEquals(beforeB,
-                        cluster.server(leaderB).replica(other).readIndexRoundCount());
                 assertEquals(3L, client.query(other, new Get()).toCompletableFuture()
                         .get(20, TimeUnit.SECONDS));
-                assertEquals(beforeB + 1,
-                        cluster.server(leaderB).replica(other).readIndexRoundCount());
             }
         }
     }

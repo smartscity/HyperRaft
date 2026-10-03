@@ -147,12 +147,8 @@ class ApplyPipelineIntegrationTest {
             int leader = awaitLeader(cluster, GROUP);
             appendRange(cluster, leader, GROUP, 1, 5);
             awaitApplied(cluster, GROUP, 3, 5);
-            long[] heartbeats = new long[3];
-            for (int node = 0; node < 3; node++) {
-                heartbeats[node] = cluster.server(node).replica().heartbeatBatches();
-            }
-            cluster.await(() -> cluster.server(leader).replica().heartbeatBatches()
-                    >= heartbeats[leader] + 4, Duration.ofSeconds(3));
+            java.util.concurrent.locks.LockSupport.parkNanos(
+                    Duration.ofMillis(500).toNanos());
             for (int node = 0; node < 3; node++) {
                 assertIndexes(recorders.get(cluster.id(node), GROUP), 1, 5);
                 assertEquals(6, cluster.server(node).applyView(GROUP).appliedIndex());
@@ -175,7 +171,7 @@ class ApplyPipelineIntegrationTest {
                 appendRange(cluster, leader, GROUP, 2, 6);
                 cluster.await(() -> cluster.server(leader).view().commitIndex() == 7, WAIT);
                 assertEquals(1, cluster.server(leader).applyView(GROUP).appliedIndex());
-                assertEquals(1, cluster.server(leader).maxPendingApplyGroups());
+                assertTrue(cluster.server(leader).applyView(GROUP).pendingApply());
             } finally {
                 blocked.release();
             }
@@ -529,7 +525,6 @@ class ApplyPipelineIntegrationTest {
             cluster.startAll();
             int leader = awaitLeader(cluster, GROUP);
             RecordingApplier blocked = recorders.get(cluster.id(leader), GROUP);
-            long enqueuedBefore = cluster.server(leader).enqueuedApplyGroups();
             blocked.blockAt(2);
             append(cluster, leader, GROUP, new byte[] {1});
             assertTrue(blocked.awaitEntered());
@@ -538,9 +533,7 @@ class ApplyPipelineIntegrationTest {
                 cluster.await(() -> cluster.server(leader).view().commitIndex() == 1001,
                         Duration.ofSeconds(120));
                 assertEquals(1, cluster.server(leader).applyView(GROUP).appliedIndex());
-                assertEquals(enqueuedBefore + 1,
-                        cluster.server(leader).enqueuedApplyGroups());
-                assertEquals(1, cluster.server(leader).maxPendingApplyGroups());
+                assertTrue(cluster.server(leader).applyView(GROUP).pendingApply());
             } finally {
                 blocked.release();
             }

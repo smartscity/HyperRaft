@@ -158,7 +158,7 @@ final class TypedWriteIntegrationTest {
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
                 CompletableFuture<WriteResult> write = client.execute(GROUP,
                         new Increment(10), Duration.ofSeconds(2)).toCompletableFuture();
-                cluster.await(() -> cluster.server(leader).acceptedWriteRequests(GROUP) == 1,
+                cluster.await(() -> cluster.server(leader).view(GROUP).lastLogIndex() == 2,
                         WAIT);
                 assertFailure(write, WriteStatus.UNKNOWN_OUTCOME);
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
@@ -181,8 +181,6 @@ final class TypedWriteIntegrationTest {
                 assertEquals(2, client.execute(GROUP, new Increment(10))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
                 assertEquals(cluster.id(leader), client.cachedLeader(GROUP));
-                assertEquals(0, cluster.server(follower).acceptedWriteRequests(GROUP));
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
             }
         }
@@ -227,7 +225,6 @@ final class TypedWriteIntegrationTest {
                 assertEquals(2, client.execute(b, new Increment(7))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
                 assertEquals(cluster.id(leaderB), client.cachedLeader(b));
-                assertEquals(0, cluster.server(0).acceptedWriteRequests(b));
                 cluster.await(() -> machines.get(new NodeGroup(cluster.id(1), b))
                         .value() == 7 && machines.get(new NodeGroup(cluster.id(2), b))
                         .value() == 7, WAIT);
@@ -292,7 +289,6 @@ final class TypedWriteIntegrationTest {
                             > oldTerm && cluster.server(leader).view(GROUP).role()
                             == ReplicaRole.FOLLOWER, WAIT);
                     assertFailure(write, WriteStatus.UNKNOWN_OUTCOME);
-                    assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
                 } finally {
                     machine.release();
                 }
@@ -313,7 +309,6 @@ final class TypedWriteIntegrationTest {
                         new Increment(10), Duration.ofSeconds(3)).toCompletableFuture();
                 cluster.await(() -> counters.get(cluster.id(leader)).value() == 10, WAIT);
                 assertFailure(write, WriteStatus.UNKNOWN_OUTCOME);
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
             }
         }
@@ -332,8 +327,6 @@ final class TypedWriteIntegrationTest {
                         .get(20, TimeUnit.SECONDS);
                 cluster.await(() -> counters.size() == 3 && counters.values().stream()
                         .allMatch(counter -> counter.value() == 7), WAIT);
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
-                assertEquals(0, cluster.server(follower).acceptedWriteRequests(GROUP));
             }
         }
     }
@@ -353,7 +346,6 @@ final class TypedWriteIntegrationTest {
                                 Duration.ofSeconds(10))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS);
                 assertEquals(2, result.logIndex());
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
             }
         }
     }
@@ -375,7 +367,6 @@ final class TypedWriteIntegrationTest {
                 cluster.await(() -> cluster.server(leader).pendingWrites(GROUP) == 1, WAIT);
                 client.close();
                 assertFailure(write, WriteStatus.UNKNOWN_OUTCOME);
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
             } finally {
                 machine.release();
                 client.close();
@@ -416,7 +407,6 @@ final class TypedWriteIntegrationTest {
                 assertFailure(client.execute(GROUP, new Increment(10)).toCompletableFuture(),
                         WriteStatus.APPLY_FAILED);
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
             }
         }
     }
@@ -531,7 +521,7 @@ final class TypedWriteIntegrationTest {
             throws Exception {
         Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
         TypedWriteSettings settings = new TypedWriteSettings(2, 64,
-                Duration.ofMillis(100), 1, Duration.ofSeconds(30));
+                1, Duration.ofSeconds(30));
         try (ClusterHarness cluster = singleGroupCluster(temporary, counters,
                 settings, new DefaultCommandCodec())) {
             cluster.startAll();
@@ -598,7 +588,6 @@ final class TypedWriteIntegrationTest {
                 assertEquals(0, client.inflightCount());
                 client.execute(GROUP, new Increment(2)).toCompletableFuture()
                         .get(20, TimeUnit.SECONDS);
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
             }
         }
     }
@@ -665,7 +654,6 @@ final class TypedWriteIntegrationTest {
                         () -> client.execute(GROUP, new Unsupported())
                                 .toCompletableFuture().get(5, TimeUnit.SECONDS));
                 assertInstanceOf(IllegalArgumentException.class, failure.getCause());
-                assertEquals(0, cluster.server(leader).acceptedWriteRequests(GROUP));
                 assertEquals(1, cluster.server(leader).view(GROUP).lastLogIndex());
             }
         }
@@ -725,7 +713,7 @@ final class TypedWriteIntegrationTest {
         Map<NodeGroup, Counter> machines = new ConcurrentHashMap<>();
         DefaultCommandCodec codec = new DefaultCommandCodec();
         TypedWriteSettings settings = new TypedWriteSettings(1, 16,
-                Duration.ofMillis(100), 256, Duration.ofSeconds(30));
+                256, Duration.ofSeconds(30));
         try (ClusterHarness cluster = multiGroupCluster(temporary, List.of(a, b),
                 machines, settings, codec)) {
             cluster.startAll();
@@ -774,11 +762,11 @@ final class TypedWriteIntegrationTest {
     }
 
     @Test
-    void slowStateMachineCallbackIsDetectedWithoutInterrupt(@TempDir Path temporary)
+    void slowStateMachineCallbackCompletesWithoutInterrupt(@TempDir Path temporary)
             throws Exception {
         Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
         TypedWriteSettings settings = new TypedWriteSettings(2, 64,
-                Duration.ofMillis(1), 256, Duration.ofSeconds(30));
+                256, Duration.ofSeconds(30));
         try (ClusterHarness cluster = singleGroupCluster(temporary, counters,
                 settings, new DefaultCommandCodec())) {
             cluster.startAll();
@@ -789,9 +777,7 @@ final class TypedWriteIntegrationTest {
                         .get(20, TimeUnit.SECONDS);
                 var view = cluster.server(leader).applyView(GROUP);
                 assertEquals(GROUP, view.groupId());
-                assertTrue(view.slowApplyCount() >= 1);
-                assertEquals(2, view.slowApplyIndex());
-                assertTrue(view.slowApplyNanos() >= Duration.ofMillis(1).toNanos());
+                assertEquals(2, view.appliedIndex());
                 assertEquals(1, counters.get(cluster.id(leader)).value());
             }
         }
@@ -881,7 +867,6 @@ final class TypedWriteIntegrationTest {
                         () -> client.execute(GROUP, new BytesCommand(new byte[33 * 1024]))
                                 .toCompletableFuture().get(5, TimeUnit.SECONDS));
                 assertInstanceOf(IllegalArgumentException.class, failure.getCause());
-                assertEquals(1, cluster.server(leader).acceptedWriteRequests(GROUP));
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
             }
         }

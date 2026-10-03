@@ -98,7 +98,7 @@ public final class BenchmarkCluster implements AutoCloseable {
                         new StorageConfig(root.resolve("storage")));
                 HyperRaftServer server = HyperRaftServer.createTyped(config, machines,
                         new CounterCodec(), new TypedWriteSettings(stripes, 64,
-                        Duration.ofMillis(100), 256, Duration.ofSeconds(30)));
+                        256, Duration.ofSeconds(30)));
                 servers.add(server);
                 server.start();
             }

@@ -158,11 +158,7 @@ class LogReplicationIntegrationTest {
             cluster.await(() -> cluster.leaderIndex() >= 0
                     && cluster.leaderIndex() != newLeader, WAIT);
             int repairLeader = cluster.leaderIndex();
-            long beforeBacktracks = cluster.server(repairLeader).replica()
-                    .replicationBacktracks();
             cluster.start(target);
-            cluster.await(() -> cluster.server(repairLeader).replica().replicationBacktracks()
-                    > beforeBacktracks, WAIT);
             cluster.await(() -> expected.equals(cluster.server(target).replica()
                     .entry(4).orElse(null)), WAIT);
             cluster.start(newLeader);

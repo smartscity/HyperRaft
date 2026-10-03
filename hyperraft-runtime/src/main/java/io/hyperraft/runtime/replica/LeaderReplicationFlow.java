@@ -1,0 +1,116 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.replication.leader.ReplicationProgress;
+
+/** Leader replication orchestration; progress decisions remain in the Replication module. */
+final class LeaderReplicationFlow {
+    private final ReplicaElection election;
+    private final ReplicaStorage storage;
+    private final ReplicaPeerChannel peers;
+    private final LeaderReplicationSession session;
+    private final Runnable committed;
+
+    LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
+            ReplicaPeerChannel peers, LeaderReplicationSession session,
+            Runnable committed) {
+        this.election = election;
+        this.storage = storage;
+        this.peers = peers;
+        this.session = session;
+        this.committed = committed;
+    }
+
+    void start() {
+        session.start();
+        var log = storage.log();
+        if (log.entry(log.commitIndex()).map(entry -> entry.term() == election.currentTerm())
+                .orElse(false)) {
+            heartbeat(System.nanoTime());
+        } else {
+            LogEntry noOp = new LogEntry(log.lastIndex() + 1, election.currentTerm(),
+                    LogEntryKind.NO_OP, new byte[0]);
+            storage.submit(() -> log.append(noOp), () -> {
+                heartbeat(System.nanoTime());
+                advanceCommit();
+            }, ignored -> {
+            });
+        }
+    }
+
+    boolean tick(long now) {
+        if (!isLeader() || !session.heartbeatDue(now)) {
+            return false;
+        }
+        heartbeat(now);
+        return true;
+    }
+
+    private void heartbeat(long now) {
+        session.heartbeatSent(now);
+        sendAll();
+    }
+
+    void sendAll() {
+        if (!isLeader()) {
+            return;
+        }
+        for (NodeId peer : peers.peers()) {
+            send(peer);
+        }
+    }
+
+    private void send(NodeId peer) {
+        long now = System.nanoTime();
+        if (!session.ready(peer, now)) {
+            return;
+        }
+        var request = session.next(peer, election.currentTerm(), storage.log().commitIndex());
+        long id = peers.nextRequestId();
+        session.track(peer, id, request, now);
+        peers.replicate(peer, id, request);
+    }
+
+    void onResult(PeerRequest<ReplicationResult> reply) {
+        var acknowledgement = session.acknowledge(reply, election.currentTerm());
+        if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
+            advanceCommit();
+            if (session.behind(reply.source(), storage.log().lastIndex())) {
+                send(reply.source());
+            }
+        } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.REWOUND) {
+            send(reply.source());
+        }
+    }
+
+    void advanceCommit() {
+        if (!isLeader() || storage.busy()) {
+            return;
+        }
+        var log = storage.log();
+        long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
+        if (candidate > log.commitIndex()) {
+            storage.submit(() -> log.commit(candidate), () -> {
+                committed.run();
+                sendAll();
+            }, ignored -> {
+            });
+        }
+    }
+
+    void stop() {
+        session.stop();
+    }
+
+    ReplicationProgress progress(NodeId peer) {
+        return session.progress(peer);
+    }
+
+    private boolean isLeader() {
+        return election.role() == ReplicaRole.LEADER;
+    }
+}
