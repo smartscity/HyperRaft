@@ -12,6 +12,8 @@ import io.hyperraft.server.write.WriteCompletionTracker;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.aeron.rpc.AeronWriteServer;
 import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.transport.peer.TransportConfig;
+import io.hyperraft.transport.peer.TransportConfigDecorator;
 
 import java.util.Map;
 import java.util.Set;
@@ -35,7 +37,11 @@ public final class ClientServiceFactory {
         if (typed.isEmpty()) {
             return ClientService.NONE;
         }
-        if (!(config.transport() instanceof AeronTransportConfig aeron)) {
+        TransportConfig clientTransport = config.transport();
+        while (clientTransport instanceof TransportConfigDecorator decorated) {
+            clientTransport = decorated.delegate();
+        }
+        if (!(clientTransport instanceof AeronTransportConfig aeron)) {
             throw new IllegalArgumentException("Typed Write MVP requires Aeron transport");
         }
         var transport = new AeronWriteServer(config.node().endpoint(), aeron);

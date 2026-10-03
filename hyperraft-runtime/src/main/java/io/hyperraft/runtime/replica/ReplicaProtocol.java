@@ -7,6 +7,7 @@ import io.hyperraft.transport.peer.PeerMessage;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import java.util.concurrent.CompletionStage;
 
 /**
  * Coordinates the four protocol flows; owns no term, vote, replication
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 final class ReplicaProtocol {
     private final ElectionFlow election;
     private final LeaderReplicationFlow leader;
+    private final FollowerSnapshotFlow snapshots;
     private final LeaderAppendFlow appends;
     private final PeerMessageDispatcher messages;
 
@@ -26,6 +28,10 @@ final class ReplicaProtocol {
 
     boolean heartbeat(long now) {
         return leader.tick(now);
+    }
+
+    boolean snapshotTick() {
+        return snapshots.tick();
     }
 
     boolean elect(long now) {
@@ -40,8 +46,9 @@ final class ReplicaProtocol {
         appends.append(request);
     }
 
-    void stop() {
-        leader.stop();
+    void stop(CompletionStage<Void> pendingIo) {
+        leader.stop(pendingIo);
+        snapshots.stop(pendingIo);
     }
 
     ReplicationProgress progress(NodeId peer) {

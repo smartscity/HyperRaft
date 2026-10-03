@@ -15,9 +15,27 @@ public interface LogStorage {
     List<LogEntry> entries(long fromInclusive, long toInclusive);
     long lastIndex();
     long lastTerm();
+    default long firstRetainedIndex() {
+        return 1;
+    }
+    default long boundaryIndex() {
+        return 0;
+    }
+    default long boundaryTerm() {
+        return 0;
+    }
+    default long term(long index) {
+        return entry(index).map(LogEntry::term).orElse(0L);
+    }
     long commitIndex();
     void truncateSuffix(long lastIndexKept);
     void commit(long index);
     void replaceSuffix(long lastIndexKept, List<LogEntry> replacement,
                        long newCommitIndex);
+    default void compactPrefix(long lastIncludedIndex, long lastIncludedTerm) {
+        throw new UnsupportedOperationException("log compaction unavailable");
+    }
+    default void installSnapshot(long lastIncludedIndex, long lastIncludedTerm) {
+        throw new UnsupportedOperationException("snapshot installation unavailable");
+    }
 }

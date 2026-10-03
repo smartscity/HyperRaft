@@ -21,6 +21,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 /** Test-only owner of deterministic peer delivery rules and bounded delayed delivery. */
 final class FaultNetwork implements AutoCloseable {
@@ -44,10 +45,15 @@ final class FaultNetwork implements AutoCloseable {
     private Predicate<Envelope> drop = envelope -> false;
     private Predicate<Envelope> delay = envelope -> false;
     private Predicate<Envelope> duplicate = envelope -> false;
+    private Predicate<Envelope> backpressure = envelope -> false;
+    private Predicate<Envelope> mutate = envelope -> false;
+    private UnaryOperator<PeerMessage> mutation = UnaryOperator.identity();
     private long droppedCount;
     private long duplicatedCount;
     private final Map<MessageType, Long> duplicateDeliveries = new EnumMap<>(MessageType.class);
     private long releasedCount;
+    private long backpressuredCount;
+    private long mutatedCount;
     private boolean closed;
 
     synchronized void register(NodeId node, Endpoint endpoint) {
@@ -87,11 +93,25 @@ final class FaultNetwork implements AutoCloseable {
         duplicate = Objects.requireNonNull(rule);
     }
 
+    synchronized void backpressure(Predicate<Envelope> rule) {
+        ensureOpen();
+        backpressure = Objects.requireNonNull(rule);
+    }
+
+    synchronized void mutate(Predicate<Envelope> rule, UnaryOperator<PeerMessage> change) {
+        ensureOpen();
+        mutate = Objects.requireNonNull(rule);
+        mutation = Objects.requireNonNull(change);
+    }
+
     synchronized void clearRules() {
         ensureOpen();
         drop = envelope -> false;
         delay = envelope -> false;
         duplicate = envelope -> false;
+        backpressure = envelope -> false;
+        mutate = envelope -> false;
+        mutation = UnaryOperator.identity();
     }
 
     synchronized void reset() {
@@ -101,6 +121,8 @@ final class FaultNetwork implements AutoCloseable {
         droppedCount = 0;
         duplicatedCount = 0;
         releasedCount = 0;
+        backpressuredCount = 0;
+        mutatedCount = 0;
         duplicateDeliveries.clear();
     }
 
@@ -111,6 +133,7 @@ final class FaultNetwork implements AutoCloseable {
     CompletionStage<Void> send(
             PeerTransport delegate, Endpoint target, PeerMessage message) {
         int copies;
+        PeerMessage delivered;
         synchronized (this) {
             ensureOpen();
             NodeId targetNode = destinations.get(target);
@@ -123,6 +146,11 @@ final class FaultNetwork implements AutoCloseable {
                 droppedCount++;
                 return CompletableFuture.completedFuture(null);
             }
+            if (backpressure.test(envelope)) {
+                backpressuredCount++;
+                return CompletableFuture.failedFuture(
+                        new IllegalStateException("injected peer backpressure"));
+            }
             if (delay.test(envelope)) {
                 if (delayed.size() == MAX_DELAYED) {
                     return CompletableFuture.failedFuture(
@@ -132,15 +160,19 @@ final class FaultNetwork implements AutoCloseable {
                 return CompletableFuture.completedFuture(null);
             }
             copies = duplicate.test(envelope) ? 2 : 1;
+            delivered = mutate.test(envelope) ? mutation.apply(message) : message;
+            if (delivered != message) {
+                mutatedCount++;
+            }
             if (copies == 2) {
                 duplicatedCount++;
             }
         }
-        CompletionStage<Void> sent = delegate.send(target, message);
+        CompletionStage<Void> sent = delegate.send(target, delivered);
         if (copies == 2) {
             CompletionStage<Void> first = sent;
             sent = first.thenCompose(ignored -> {
-                CompletionStage<Void> duplicateDelivery = delegate.send(target, message);
+                CompletionStage<Void> duplicateDelivery = delegate.send(target, delivered);
                 synchronized (this) {
                     duplicateDeliveries.merge(message.type(), 1L, Long::sum);
                 }
@@ -189,10 +221,19 @@ final class FaultNetwork implements AutoCloseable {
         return releasedCount;
     }
 
+    synchronized long backpressuredCount() {
+        return backpressuredCount;
+    }
+
+    synchronized long mutatedCount() {
+        return mutatedCount;
+    }
+
     synchronized String describe() {
         return "partitions=" + partitions + ", delayed=" + delayed.size()
                 + ", dropped=" + droppedCount + ", duplicated=" + duplicatedCount
-                + ", released=" + releasedCount;
+                + ", released=" + releasedCount + ", backpressured=" + backpressuredCount
+                + ", mutated=" + mutatedCount;
     }
 
     @Override
@@ -204,6 +245,9 @@ final class FaultNetwork implements AutoCloseable {
         drop = envelope -> false;
         delay = envelope -> false;
         duplicate = envelope -> false;
+        backpressure = envelope -> false;
+        mutate = envelope -> false;
+        mutation = UnaryOperator.identity();
     }
 
     private void ensureOpen() {

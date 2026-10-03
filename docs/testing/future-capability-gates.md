@@ -1,13 +1,14 @@
 # Future capability gates
 
-These are specifications, not ignored JUnit methods. The deterministic fault cases and
-Recovery `RECOVERY-001` through `RECOVERY-009` are `ACTIVE_GATE` obligations mapped in
-the inventory. Snapshot and membership remain `FUTURE_GATE`; no future scenario below
-is claimed to pass today.
+These are specifications, not ignored JUnit methods. Recovery and Snapshot are
+`ACTIVE_GATE` obligations mapped in the inventory. Membership remains
+`FUTURE_GATE`; no future scenario below is claimed to pass today.
 
 ## Deterministic fault mode
 
-The current real-Aeron harness can stop and start nodes but cannot delay, drop, duplicate, reorder or partition individual peer messages. `ClusterHarness` builds `ServerConfig` with `AeronTransportConfig`; `ServerAssembler` constructs peer transport through `PeerTransportFactory` and requires that Aeron config for typed client service. No per-cluster test interception seam is exposed. A test-only transport adapter must own a bounded delivery queue and explicit fault schedule once the assembly contract permits injection. Its behavior must be seeded and printed on failure. Keep corresponding real-Aeron smoke acceptance after a deterministic case succeeds.
+The test-only `FaultNetwork` wraps real Aeron peer delivery with bounded delayed
+messages, duplication, drops, partitions, and send backpressure. Real Aeron Snapshot acceptance
+remains separate from fault cases.
 
 | IDs | Setup and action | Required observation |
 |---|---|---|
@@ -30,7 +31,8 @@ storage and a deterministic Counter. Node restart preserves the same Group path.
 
 ## Snapshot
 
-Do not add executable ignored tests before capture/install exists. The oracle is the snapshot's applied-state boundary and subsequent committed tail.
+These scenarios are active. The oracle is the snapshot's applied-state boundary
+and subsequent committed tail. Executable mappings are in the inventory.
 
 | IDs | Setup and action | Required observation |
 |---|---|---|

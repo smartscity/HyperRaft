@@ -8,12 +8,14 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
@@ -67,6 +69,27 @@ public final class ReplicaRuntime implements AutoCloseable {
             PeerTransport transport,
             ApplyCoordinator applyCoordinator,
             ReadSettings readSettings) {
+        this(clusterId, groupId, nodeId, membership, peerEndpoints, config,
+                metadataStorage, log, transport, applyCoordinator, readSettings, null, null);
+    }
+
+    /**
+     * Assembles optional Snapshot storage and business capability before startup.
+     */
+    public ReplicaRuntime(
+            ClusterId clusterId,
+            GroupId groupId,
+            NodeId nodeId,
+            Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints,
+            ElectionConfig config,
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            PeerTransport transport,
+            ApplyCoordinator applyCoordinator,
+            ReadSettings readSettings,
+            SnapshotStorage snapshots,
+            SnapshotStateMachine snapshotMachine) {
         agent =
                 ReplicaAssembler.assemble(
                         new ReplicaTopology(clusterId, groupId, nodeId, membership, peerEndpoints),
@@ -75,7 +98,9 @@ public final class ReplicaRuntime implements AutoCloseable {
                         log,
                         transport,
                         applyCoordinator,
-                        readSettings);
+                        readSettings,
+                        snapshots,
+                        snapshotMachine);
     }
 
     public synchronized void start(ExecutorService resources) {

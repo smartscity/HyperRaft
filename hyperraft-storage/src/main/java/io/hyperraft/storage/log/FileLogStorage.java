@@ -49,12 +49,32 @@ public final class FileLogStorage implements LogStorage {
 
     @Override
     public long lastIndex() {
-        return state.entries().size();
+        return state.lastIndex();
     }
 
     @Override
     public long lastTerm() {
         return state.lastTerm();
+    }
+
+    @Override
+    public long firstRetainedIndex() {
+        return state.firstRetainedIndex();
+    }
+
+    @Override
+    public long boundaryIndex() {
+        return state.boundaryIndex();
+    }
+
+    @Override
+    public long boundaryTerm() {
+        return state.boundaryTerm();
+    }
+
+    @Override
+    public long term(long index) {
+        return state.term(index);
     }
 
     @Override
@@ -76,6 +96,16 @@ public final class FileLogStorage implements LogStorage {
     public synchronized void replaceSuffix(
             long lastIndexKept, List<LogEntry> replacement, long newCommitIndex) {
         persist(state.replaceSuffix(lastIndexKept, replacement, newCommitIndex));
+    }
+
+    @Override
+    public synchronized void compactPrefix(long lastIncludedIndex, long lastIncludedTerm) {
+        persist(state.compactPrefix(lastIncludedIndex, lastIncludedTerm));
+    }
+
+    @Override
+    public synchronized void installSnapshot(long lastIncludedIndex, long lastIncludedTerm) {
+        persist(state.installSnapshot(lastIncludedIndex, lastIncludedTerm));
     }
 
     private void persist(LogState after) {

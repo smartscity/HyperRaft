@@ -3,6 +3,8 @@ package io.hyperraft.runtime.state;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.storage.log.LogStorage;
@@ -49,6 +51,51 @@ final class ApplyGroup {
         return applier;
     }
 
+    SnapshotCapture capture(SnapshotStateMachine machine) {
+        if (status != ApplyStatus.RUNNING || appliedIndex < 1
+                || appliedIndex > log.commitIndex()) {
+            throw new IllegalStateException("no complete applied state to capture");
+        }
+        long term = log.term(appliedIndex);
+        if (term < 0) {
+            throw new IllegalStateException("missing Snapshot boundary term");
+        }
+        SnapshotImage image = Objects.requireNonNull(machine.capture(), "Snapshot image");
+        return new SnapshotCapture(appliedIndex, term, image);
+    }
+
+    boolean beginInstall(long snapshotIndex) {
+        if (status != ApplyStatus.RUNNING) {
+            throw new IllegalStateException("Group cannot begin Snapshot install");
+        }
+        if (snapshotIndex <= appliedIndex) {
+            return false;
+        }
+        status = ApplyStatus.INSTALLING;
+        return true;
+    }
+
+    void completeInstall(SnapshotStateMachine machine, SnapshotImage image, long index) {
+        if (status != ApplyStatus.INSTALLING || index <= appliedIndex
+                || index > log.commitIndex()) {
+            throw new IllegalStateException("invalid Snapshot activation position");
+        }
+        try {
+            machine.restore(image);
+            appliedIndex = index;
+            status = ApplyStatus.RUNNING;
+        } catch (Throwable failure) {
+            fail(index, Failure.SNAPSHOT_RESTORE_FAILURE, failure);
+            throw new IllegalStateException("Snapshot restore failed", failure);
+        }
+    }
+
+    void failInstall(Throwable failure) {
+        if (status == ApplyStatus.INSTALLING) {
+            fail(appliedIndex + 1, Failure.SNAPSHOT_RESTORE_FAILURE, failure);
+        }
+    }
+
     ApplyView view(boolean pending) {
         long applied = appliedIndex;
         long committed = log.commitIndex();
@@ -64,7 +111,7 @@ final class ApplyGroup {
     }
 
     void stop() {
-        if (status == ApplyStatus.RUNNING) {
+        if (status == ApplyStatus.RUNNING || status == ApplyStatus.INSTALLING) {
             status = ApplyStatus.STOPPED;
         }
     }
@@ -128,6 +175,9 @@ final class ApplyGroup {
         if (status == ApplyStatus.APPLY_FAILED) {
             throw new RuntimeFailure(Reason.APPLY_FAILED);
         }
+        if (status == ApplyStatus.INSTALLING) {
+            throw new RuntimeFailure(Reason.BACKPRESSURE);
+        }
     }
 
     <R> R query(Callable<R> callback, long deadlineNanos) throws Exception {
@@ -148,6 +198,7 @@ final class ApplyGroup {
         APPLY_STORAGE_FAILURE,
         MISSING_COMMITTED_ENTRY,
         APPLIER_FAILURE,
-        STATE_EXECUTOR_FAILURE
+        STATE_EXECUTOR_FAILURE,
+        SNAPSHOT_RESTORE_FAILURE
     }
 }

@@ -5,10 +5,12 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
+import io.hyperraft.runtime.snapshot.SnapshotService;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.runtime.state.TypedStateMachineApplier;
@@ -20,6 +22,8 @@ import io.hyperraft.server.rpc.ClientServiceFactory;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.snapshot.FileSnapshotStorage;
+import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.storage.file.StorageIoFailure;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -165,6 +169,13 @@ final class ServerAssembler {
             ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
         Map<GroupId, LogStorage> logs = createLogs(config);
+        Map<GroupId, SnapshotStorage> stores = createSnapshotStores(config);
+        Map<GroupId, SnapshotStateMachine> capable = new LinkedHashMap<>();
+        stateMachines.forEach((group, machine) -> {
+            if (machine instanceof SnapshotStateMachine snapshotMachine) {
+                capable.put(group, snapshotMachine);
+            }
+        });
         PeerTransport transport =
                 PeerTransportFactory.create(config.node().endpoint(), config.transport());
         ApplyCoordinator apply =
@@ -174,7 +185,9 @@ final class ServerAssembler {
                         settings.stateStripes(),
                         settings.maxEntriesPerDrain(),
                         readSettings.maxPendingReadsPerGroup());
-        HostedReplicas replicas = assembleReplicas(config, logs, transport, apply, readSettings);
+        SnapshotService snapshots = new SnapshotService(apply, capable, stores, logs);
+        HostedReplicas replicas = assembleReplicas(
+                config, logs, stores, capable, transport, apply, readSettings);
         ClientService clients =
                 ClientServiceFactory.create(
                         config,
@@ -190,9 +203,19 @@ final class ServerAssembler {
                 new ServerLifecycle(
                         () -> new ServerResources(config.node().nodeId(), settings.stateStripes()),
                         apply,
+                        snapshots,
                         peers,
                         clients);
-        return new HyperRaftServer(config, replicas, apply, clients, peers, lifecycle);
+        return new HyperRaftServer(config, replicas, apply, snapshots, clients, peers, lifecycle);
+    }
+
+    private static Map<GroupId, SnapshotStorage> createSnapshotStores(ServerConfig config) {
+        Map<GroupId, SnapshotStorage> stores = new LinkedHashMap<>();
+        for (GroupId group : config.groups().keySet()) {
+            stores.put(group, new FileSnapshotStorage(
+                    config.storage().directory(), config.node().nodeId(), group));
+        }
+        return stores;
     }
 
     private static Map<GroupId, LogStorage> createLogs(ServerConfig config) {
@@ -215,6 +238,8 @@ final class ServerAssembler {
     private static HostedReplicas assembleReplicas(
             ServerConfig config,
             Map<GroupId, LogStorage> logs,
+            Map<GroupId, SnapshotStorage> stores,
+            Map<GroupId, SnapshotStateMachine> machines,
             PeerTransport transport,
             ApplyCoordinator apply,
             ReadSettings reads) {
@@ -240,7 +265,9 @@ final class ServerAssembler {
                             logs.get(id),
                             transport,
                             apply,
-                            reads));
+                            reads,
+                            stores.get(id),
+                            machines.get(id)));
         }
         return new HostedReplicas(replicas);
     }

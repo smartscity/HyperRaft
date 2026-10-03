@@ -55,6 +55,10 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return storage.complete() || readProgress;
             }
+            boolean snapshotProgress = protocol.snapshotTick();
+            if (storage.busy()) {
+                return true;
+            }
             boolean heartbeatProgress = protocol.heartbeat(now);
             boolean inboundProgress = inbox.drain(protocol::receive, protocol::append);
             if (storage.busy()) {
@@ -62,6 +66,7 @@ final class ReplicaAgent {
             }
             return protocol.elect(System.nanoTime())
                     || heartbeatProgress
+                    || snapshotProgress
                     || inboundProgress
                     || readProgress;
         } catch (Throwable cause) {
@@ -85,8 +90,8 @@ final class ReplicaAgent {
 
     private void terminate(Throwable cause) {
         reads.requests().stop(cause);
+        protocol.stop(storage.pendingCompletion());
         storage.stop(cause);
-        protocol.stop();
         inbox.stop(cause);
         diagnostics.run();
     }

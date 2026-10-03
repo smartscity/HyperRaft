@@ -23,6 +23,7 @@ import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.transport.codec.DefaultCommandCodec;
 import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.peer.TransportConfig;
 
@@ -137,6 +138,28 @@ final class ClusterHarness implements AutoCloseable {
                 (nodeId, groupId) -> true);
     }
 
+    static ClusterHarness typedWithReadsAndTransport(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            CommandCodec commandCodec,
+            QueryCodec queryCodec,
+            TypedWriteSettings writeSettings,
+            ReadSettings readSettings,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.typed(factory, commandCodec, queryCodec,
+                        writeSettings, readSettings),
+                (node, group) -> true,
+                transportFactory);
+    }
+
     private ClusterHarness(
             Path temporary,
             int size,
@@ -162,6 +185,24 @@ final class ClusterHarness implements AutoCloseable {
                 election,
                 groupIds,
                 HarnessServerFactory.untyped(applierFactory, stateStripes),
+                (node, group) -> true,
+                transportFactory);
+    }
+
+    static ClusterHarness typedWithTransport(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            BiFunction<NodeId, AeronTransportConfig, TransportConfig> transportFactory) {
+        return new ClusterHarness(
+                temporary,
+                size,
+                election,
+                groupIds,
+                HarnessServerFactory.typed(factory, new DefaultCommandCodec(),
+                        null, TypedWriteSettings.defaults(), null),
                 (node, group) -> true,
                 transportFactory);
     }

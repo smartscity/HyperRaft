@@ -7,6 +7,10 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.command.Command;
+import io.hyperraft.core.query.Query;
+import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
 import io.hyperraft.runtime.state.CommandDecodeFailure;
 import io.hyperraft.storage.election.ElectionMetadata;
@@ -16,7 +20,12 @@ import io.hyperraft.storage.file.ReplicaStorageDirectory;
 import io.hyperraft.storage.file.StorageIoFailure;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,6 +38,31 @@ import org.junit.jupiter.api.io.TempDir;
 class ReplicaRecoveryTest {
     private static final NodeId NODE = new NodeId("node-a");
     private static final GroupId GROUP = new GroupId("counter");
+
+    @Test
+    void publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail(
+            @TempDir Path root) {
+        FileLogStorage log = new FileLogStorage(root, NODE, GROUP);
+        log.append(List.of(entry(1, 1), entry(2, 2), entry(3, 3), entry(4, 40)));
+        log.commit(3);
+        metadata(root).save(new ElectionMetadata(1, null));
+        FileSnapshotStorage snapshots = new FileSnapshotStorage(root, NODE, GROUP);
+        snapshots.save(1, 1, new ValueImage(1));
+
+        SnapshotCounter state = new SnapshotCounter();
+        RecoveryResult result = ReplicaRecovery.recover(metadata(root),
+                new FileLogStorage(root, NODE, GROUP),
+                entry -> state.value += entry.payload()[0], snapshots, state);
+
+        assertEquals(6, state.value);
+        assertEquals(3, result.appliedIndex());
+        assertEquals(3, result.commitIndex());
+        assertEquals(4, result.lastIndex());
+        FileLogStorage reconciled = new FileLogStorage(root, NODE, GROUP);
+        assertEquals(1, reconciled.boundaryIndex());
+        assertEquals(1, reconciled.term(1));
+        assertEquals(40, reconciled.entry(4).orElseThrow().payload()[0]);
+    }
 
     @Test
     void durableCommittedPrefixReplaysInOrderAndTailNeverApplies(@TempDir Path root) {
@@ -210,6 +244,42 @@ class ReplicaRecoveryTest {
         @Override
         public void replaceSuffix(long index, List<LogEntry> replacement, long committed) {
             delegate.replaceSuffix(index, replacement, committed);
+        }
+    }
+
+    private record ValueImage(int value) implements SnapshotImage {
+        @Override
+        public void writeTo(java.io.OutputStream destination) throws IOException {
+            new DataOutputStream(destination).writeInt(value);
+        }
+    }
+
+    private static final class SnapshotCounter implements SnapshotStateMachine {
+        private int value;
+
+        @Override
+        public void apply(Command command) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public <R> R query(Query<R> query) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public SnapshotImage capture() {
+            return new ValueImage(value);
+        }
+
+        @Override
+        public SnapshotImage readSnapshot(InputStream source) throws IOException {
+            return new ValueImage(new DataInputStream(source).readInt());
+        }
+
+        @Override
+        public void restore(SnapshotImage image) {
+            value = ((ValueImage) image).value();
         }
     }
 }

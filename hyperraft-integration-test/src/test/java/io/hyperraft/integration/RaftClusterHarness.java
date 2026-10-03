@@ -6,10 +6,12 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.query.ReadConsistency;
+import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.ApplyView;
+import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -22,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 
 /** Real-Aeron, test-only facade for observable single-Group Raft behavior. */
 final class RaftClusterHarness implements AutoCloseable {
@@ -36,13 +39,35 @@ final class RaftClusterHarness implements AutoCloseable {
     private boolean closed;
 
     RaftClusterHarness(Path temporary, int voters) {
-        cluster = ClusterHarness.typedWithReads(temporary, voters, ELECTION,
-                List.of(GROUP), (node, group) -> {
-                    CounterStateMachine counter = new CounterStateMachine();
-                    counters.put(node, counter);
-                    return counter;
-                }, new DefaultCommandCodec(), new DefaultQueryCodec(),
-                TypedWriteSettings.defaults(), ReadSettings.defaults());
+        this(temporary, voters, 0);
+    }
+
+    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes) {
+        this(temporary, voters, snapshotPaddingBytes, null);
+    }
+
+    RaftClusterHarness(Path temporary, int voters, int snapshotPaddingBytes,
+                       FaultNetwork faults) {
+        BiFunction<NodeId, GroupId, StateMachine> factory = (node, group) -> {
+            CounterStateMachine counter = new CounterStateMachine(snapshotPaddingBytes);
+            counters.put(node, counter);
+            return counter;
+        };
+        if (faults == null) {
+            cluster = ClusterHarness.typedWithReads(temporary, voters, ELECTION,
+                    List.of(GROUP), factory, new DefaultCommandCodec(),
+                    new DefaultQueryCodec(), TypedWriteSettings.defaults(),
+                    ReadSettings.defaults());
+        } else {
+            cluster = ClusterHarness.typedWithReadsAndTransport(temporary, voters, ELECTION,
+                    List.of(GROUP), factory, new DefaultCommandCodec(),
+                    new DefaultQueryCodec(), TypedWriteSettings.defaults(),
+                    ReadSettings.defaults(),
+                    (node, aeron) -> new FaultTransportConfig(node, aeron, faults));
+            for (int index = 0; index < voters; index++) {
+                faults.register(cluster.id(index), cluster.endpoint(index));
+            }
+        }
     }
 
     void startCluster() {
@@ -137,6 +162,16 @@ final class RaftClusterHarness implements AutoCloseable {
     LogEntry appendLocally(int node, long amount) throws Exception {
         byte[] payload = new DefaultCommandCodec().encode(new CounterStateMachine.Add(amount));
         return cluster.server(node).append(GROUP, payload).get(WAIT.toSeconds(), TimeUnit.SECONDS);
+    }
+
+    void writeLocally(int node, long amount) throws Exception {
+        LogEntry entry = appendLocally(node, amount);
+        cluster.await(() -> applyView(node).appliedIndex() >= entry.index(), WAIT);
+    }
+
+    SnapshotDescriptor captureSnapshot(int node) throws Exception {
+        return cluster.server(node).captureSnapshot(GROUP)
+                .get(WAIT.toSeconds(), TimeUnit.SECONDS);
     }
 
     CompletableFuture<WriteResult> writeAsync(long amount, Duration timeout) {

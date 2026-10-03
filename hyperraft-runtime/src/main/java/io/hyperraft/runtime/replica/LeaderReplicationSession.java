@@ -60,6 +60,16 @@ final class LeaderReplicationSession {
         return replication.next(peer, term, commitIndex);
     }
 
+    boolean needsSnapshot(NodeId peer) {
+        return replication.needsSnapshot(peer);
+    }
+
+    void snapshotInstalled(NodeId peer, long index) {
+        inflight.remove(peer);
+        replication.advance(peer, index);
+        publish();
+    }
+
     void track(NodeId peer, long id, Replication request, long now) {
         inflight.put(peer, new Request(id, request.term(), request.prevLogIndex(),
                 request.prevLogIndex() + request.entries().size(), now + requestTimeout));

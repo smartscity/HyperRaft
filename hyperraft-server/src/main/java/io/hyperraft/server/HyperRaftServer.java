@@ -5,6 +5,7 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.runtime.config.ReadSettings;
+import io.hyperraft.runtime.snapshot.SnapshotService;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -16,6 +17,7 @@ import io.hyperraft.server.query.QueryProcessView;
 import io.hyperraft.server.rpc.ClientService;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 
 import java.util.List;
 import java.util.Map;
@@ -28,6 +30,7 @@ public final class HyperRaftServer implements AutoCloseable {
     private final ServerConfig config;
     private final HostedReplicas replicas;
     private final ApplyCoordinator applyCoordinator;
+    private final SnapshotService snapshots;
     private final ClientService clients;
     private final PeerService peers;
     private final ServerLifecycle lifecycle;
@@ -36,12 +39,14 @@ public final class HyperRaftServer implements AutoCloseable {
             ServerConfig config,
             HostedReplicas replicas,
             ApplyCoordinator apply,
+            SnapshotService snapshots,
             ClientService clients,
             PeerService peers,
             ServerLifecycle lifecycle) {
         this.config = config;
         this.replicas = replicas;
         this.applyCoordinator = apply;
+        this.snapshots = snapshots;
         this.clients = clients;
         this.peers = peers;
         this.lifecycle = lifecycle;
@@ -133,6 +138,16 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public ApplyView applyView(GroupId groupId) {
         return applyCoordinator.view(groupId);
+    }
+
+    /**
+     * Captures a durable local Snapshot of one complete applied Group state.
+     *
+     * <p>The returned stage completes after payload and metadata publication
+     * and safe log prefix compaction, or with an explicit failure.
+     */
+    public CompletableFuture<SnapshotDescriptor> captureSnapshot(GroupId groupId) {
+        return snapshots.capture(groupId);
     }
 
     public int pendingWrites(GroupId groupId) {

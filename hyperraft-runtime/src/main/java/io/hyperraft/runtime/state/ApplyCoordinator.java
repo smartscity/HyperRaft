@@ -1,6 +1,8 @@
 package io.hyperraft.runtime.state;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.storage.log.LogStorage;
 
 import java.util.ArrayList;
@@ -101,6 +103,30 @@ public final class ApplyCoordinator implements AutoCloseable {
 
     public void request(GroupId groupId) {
         require(groupId).request();
+    }
+
+    /**
+     * Captures one complete applied state on the Group's serial State stripe.
+     */
+    public CompletableFuture<SnapshotCapture> capture(
+            GroupId groupId, SnapshotStateMachine machine) {
+        return require(groupId).capture(Objects.requireNonNull(machine, "SnapshotStateMachine"));
+    }
+
+    /**
+     * Freezes apply and rejects local queries before installing a new Snapshot.
+     */
+    public CompletableFuture<Boolean> beginInstall(GroupId groupId, long snapshotIndex) {
+        return require(groupId).beginInstall(snapshotIndex);
+    }
+
+    /**
+     * Installs prepared business state, then schedules any committed tail apply.
+     */
+    public CompletableFuture<Void> completeInstall(
+            GroupId groupId, SnapshotStateMachine machine,
+            SnapshotImage image, long index) {
+        return require(groupId).completeInstall(machine, image, index);
     }
 
     /**

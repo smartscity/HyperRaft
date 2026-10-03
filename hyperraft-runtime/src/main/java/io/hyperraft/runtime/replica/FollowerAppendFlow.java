@@ -4,6 +4,7 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
+import java.util.function.BooleanSupplier;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ final class FollowerAppendFlow {
     private final ReplicaPeerChannel peers;
     private final RoleTransitionFlow transitions;
     private final Runnable committed;
+    private final BooleanSupplier installingSnapshot;
     private final FollowerReplication replication = new FollowerReplication();
 
     void onReplication(PeerRequest<Replication> request) {
@@ -38,6 +40,12 @@ final class FollowerAppendFlow {
     private void accept(PeerRequest<Replication> request) {
         transitions.follow(request.source());
         var log = storage.log();
+        if (installingSnapshot.getAsBoolean()) {
+            peers.replicationResult(request,
+                    new ReplicationResult(election.currentTerm(), false, 0,
+                            log.firstRetainedIndex()));
+            return;
+        }
         var decision = replication.inspect(log, request.payload());
         if (!decision.accepted()) {
             peers.replicationResult(

@@ -68,14 +68,14 @@ Each row is an obligation. A named test is an implementation candidate, **not a 
 | R | HR-RECOVERY-007 — Figure 2 persistent state and §7 replay | Repeated restart has deterministic result | ReplicaRecoveryTest#durableCommittedPrefixReplaysInOrderAndTailNeverApplies; RecoveryAcceptanceTest#threeGroupsReplayIndependentCommittedState | RECOVERY | ACTIVE_GATE |
 | R | HR-RECOVERY-008 — Figure 2 persistent state and §7 replay | Crash at persistence boundary yields valid state or explicit corruption error | ReplicaRecoveryTest#leftoverTemporaryImageIsIgnoredAtCrashBoundary; ReplicaRecoveryTest#durableCommitBeforeApplyReplaysIntoFreshState; RecoveryAcceptanceTest#corruptCommittedLogPreventsAnyProtocolStartup | RECOVERY | ACTIVE_GATE |
 | J1 | HR-RECOVERY-009 — NodeTest.testLeaderFail restart/rejoin | Restarted follower catches up | RecoveryAcceptanceTest#restartedFollowerCatchesUpAfterOfflineWrites; RecoveryAcceptanceTest#oldLeaderRestartsAsFollowerAndConverges | RECOVERY | ACTIVE_GATE |
-| R | HR-SNAPSHOT-001 — §7 snapshot boundary | Snapshot records lastIncludedIndex and lastIncludedTerm | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| R | HR-SNAPSHOT-002 — §7 snapshot boundary | Snapshot represents a complete applied state | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| J3 | HR-SNAPSHOT-003 — NodeTest.testRestoreSnasphot | Snapshot plus tail replay recovers committed state | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| J3 | HR-SNAPSHOT-004 — NodeTest.testInstallSnapshot | Lagging follower installs snapshot | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| J3 | HR-SNAPSHOT-005 — NodeTest.testInstallSnapshot | Incremental replication resumes after snapshot install | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| R | HR-SNAPSHOT-006 — §7 snapshot boundary | Corrupt snapshot is rejected | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| R | HR-SNAPSHOT-007 — §7 snapshot boundary | Compaction waits for completed snapshot | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
-| R | HR-SNAPSHOT-008 — §7 snapshot boundary | Snapshots stay Group-local | SPEC ONLY | SNAPSHOT | FUTURE_GATE |
+| R | HR-SNAPSHOT-001 — §7 snapshot boundary | Snapshot records lastIncludedIndex and lastIncludedTerm | SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail; SnapshotLogBoundaryTest#compactionRetainsBoundaryTermAndCommittedTail (internal unit) | SNAPSHOT | ACTIVE_GATE |
+| R | HR-SNAPSHOT-002 — §7 snapshot boundary | Snapshot represents a complete applied state | ApplyGroupTest#captureUsesAppliedIndexWhenCommitIsAhead (internal unit); SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail | SNAPSHOT | ACTIVE_GATE |
+| J3 | HR-SNAPSHOT-003 — NodeTest.testRestoreSnasphot | Snapshot plus tail replay recovers committed state | ReplicaRecoveryTest#publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail (internal unit); SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail | SNAPSHOT | ACTIVE_GATE |
+| J3 | HR-SNAPSHOT-004 — NodeTest.testInstallSnapshot | Lagging follower installs snapshot | SnapshotAcceptanceTest#farBehindFollowerInstallsChunkedSnapshotAndResumesReplication; SnapshotFaultAcceptanceTest#duplicateChunksAndResultsActivateOnce; SnapshotFaultAcceptanceTest#transientSendBackpressureRetriesSnapshotChunk; SnapshotFaultAcceptanceTest#corruptedTransferRetriesWithoutFailingFollower | SNAPSHOT | ACTIVE_GATE |
+| J3 | HR-SNAPSHOT-005 — NodeTest.testInstallSnapshot | Incremental replication resumes after snapshot install | SnapshotAcceptanceTest#farBehindFollowerInstallsChunkedSnapshotAndResumesReplication | SNAPSHOT | ACTIVE_GATE |
+| R | HR-SNAPSHOT-006 — §7 snapshot boundary | Corrupt snapshot is rejected | SnapshotAcceptanceTest#corruptedSnapshotPreventsProtocolStartup; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot; FileSnapshotStorageTest#unknownChecksummedManifestVersionIsRejected (internal unit) | SNAPSHOT | ACTIVE_GATE |
+| R | HR-SNAPSHOT-007 — §7 snapshot boundary | Compaction waits for completed snapshot | SnapshotServiceTest#concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage (internal unit); SnapshotAcceptanceTest#failedCaptureKeepsLogAndReplicaAvailable; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot (internal unit) | SNAPSHOT | ACTIVE_GATE |
+| R | HR-SNAPSHOT-008 — §7 snapshot boundary | Snapshots stay Group-local | SnapshotAcceptanceTest#independentGroupsCaptureAndRecoverWithoutCrossContamination; SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently | SNAPSHOT | ACTIVE_GATE |
 | J3 | HR-MEMBER-001 — NodeTest.testTripleNodesWithLearners | Learner does not vote | SPEC ONLY | MEMBER | FUTURE_GATE |
 | J3 | HR-MEMBER-002 — NodeTest.testTripleNodesWithLearners | Learner is excluded from voter quorum | SPEC ONLY | MEMBER | FUTURE_GATE |
 | J3 | HR-MEMBER-003 — NodeTest.testTripleNodesWithLearners | Added learner catches up | SPEC ONLY | MEMBER | FUTURE_GATE |
@@ -114,6 +114,6 @@ Each row is an obligation. A named test is an implementation candidate, **not a 
 | HyperRaft original goals | HR-BOUND-005 — bounded queue and overload contract | Apply scheduling is bounded | TypedWriteIntegrationTest#hotGroupYieldsStripeToOtherGroupAfterBoundedDrain | BOUND | ARCHITECTURE_GATE |
 | HyperRaft original goals | HR-BOUND-006 — bounded queue and overload contract | Overload returns explicit backpressure | PeerTransportIntegrationTest#boundedAeronOutboundRejectsOverflowAndCloseFailsPending | BOUND | ARCHITECTURE_GATE |
 
-Total: 109 gates; ACTIVE_GATE=80, FUTURE_GATE=17, ARCHITECTURE_GATE=12.
+Total: 109 gates; ACTIVE_GATE=88, FUTURE_GATE=9, ARCHITECTURE_GATE=12.
 
 `PERFORMANCE_GATE` is intentionally deferred: no benchmark, allocation benchmark, or IO performance test is created or run in this stage.

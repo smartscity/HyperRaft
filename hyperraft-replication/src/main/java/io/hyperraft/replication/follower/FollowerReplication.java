@@ -16,6 +16,9 @@ public final class FollowerReplication {
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(request, "request");
         long lastIndex = log.lastIndex();
+        if (request.prevLogIndex() < log.boundaryIndex()) {
+            return Decision.reject(log.firstRetainedIndex());
+        }
         if (request.prevLogIndex() > lastIndex) {
             return Decision.reject(lastIndex + 1);
         }
@@ -43,11 +46,11 @@ public final class FollowerReplication {
 
     private long conflictingPrefix(LogStorage log, Replication request) {
         long index = request.prevLogIndex();
-        if (index == 0 || log.entry(index).orElseThrow().term() == request.prevLogTerm()) {
+        if (index == 0 || log.term(index) == request.prevLogTerm()) {
             return 0;
         }
-        long term = log.entry(index).orElseThrow().term();
-        while (index > 1 && log.entry(index - 1).orElseThrow().term() == term) {
+        long term = log.term(index);
+        while (index > log.firstRetainedIndex() && log.term(index - 1) == term) {
             index--;
         }
         return index;

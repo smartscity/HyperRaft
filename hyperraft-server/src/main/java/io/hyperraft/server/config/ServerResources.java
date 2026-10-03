@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService;
 public final class ServerResources implements AutoCloseable {
     private final ManagedExecutor protocol;
     private final ManagedExecutor state;
+    private final ManagedExecutor snapshots;
 
     public ServerResources(NodeId nodeId, int stateStripes) {
         if (stateStripes < 1) {
@@ -35,6 +36,13 @@ public final class ServerResources implements AutoCloseable {
                                 stateStripes,
                                 stateStripes,
                                 ShutdownPolicy.DRAIN));
+        snapshots =
+                factory.create(
+                        new ExecutorSpec(
+                                "hyperraft-" + nodeId.value() + "-snapshot",
+                                2,
+                                256,
+                                ShutdownPolicy.DRAIN));
     }
 
     public ExecutorService executor() {
@@ -45,12 +53,20 @@ public final class ServerResources implements AutoCloseable {
         return state.executor();
     }
 
+    public ExecutorService snapshotExecutor() {
+        return snapshots.executor();
+    }
+
     @Override
     public void close() {
         try {
             state.close();
         } finally {
-            protocol.close();
+            try {
+                snapshots.close();
+            } finally {
+                protocol.close();
+            }
         }
     }
 }

@@ -6,13 +6,16 @@ import io.hyperraft.replication.leader.LeaderReplication;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.peer.SnapshotPeerCodec;
 import io.hyperraft.runtime.recovery.ReplicaRecovery;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.runtime.replica.readindex.ReadIndexCoordinator;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.state.ApplyStatus;
+import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerTransport;
 
@@ -33,13 +36,16 @@ final class ReplicaAssembler {
             LogStorage log,
             PeerTransport transport,
             ApplyCoordinator apply,
-            ReadSettings settings) {
+            ReadSettings settings,
+            SnapshotStorage snapshots,
+            SnapshotStateMachine snapshotMachine) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(apply, "applyCoordinator");
         var recovered =
-                ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()));
+                ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()),
+                        snapshots, snapshotMachine);
         apply.restore(topology.groupId(), recovered.appliedIndex());
         var lifecycle = new ReplicaLifecycle();
         var election = new ReplicaElection(topology.nodeId(), topology.membership(), config);
@@ -60,10 +66,15 @@ final class ReplicaAssembler {
                         new LeaderReplication(topology.nodeId(), topology.membership(), log),
                         config);
         Runnable committed = () -> apply.request(topology.groupId());
-        var leader = new LeaderReplicationFlow(election, storage, peers, session, committed);
+        var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
+        var leader = new LeaderReplicationFlow(
+                election, storage, peers, session, transfer, committed);
         var transitions = new RoleTransitionFlow(election, storage, leader, reads, diagnostics);
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics);
-        var follower = new FollowerAppendFlow(election, storage, peers, transitions, committed);
+        var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
+                peers, transitions, apply, snapshots, snapshotMachine);
+        var follower = new FollowerAppendFlow(
+                election, storage, peers, transitions, committed, install::installing);
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
         var appends =
                 new LeaderAppendFlow(
@@ -82,8 +93,13 @@ final class ReplicaAssembler {
                                 MessageType.REPLICATION_RESULT,
                                         bind(
                                                 RaftPeerCodec::replicationResult,
-                                                responses::onResult)));
-        var protocol = new ReplicaProtocol(votes, leader, appends, dispatcher);
+                                                responses::onResult),
+                                MessageType.INSTALL_SNAPSHOT,
+                                        bind(SnapshotPeerCodec::chunk, install::onChunk),
+                                MessageType.INSTALL_SNAPSHOT_RESULT,
+                                        bind(SnapshotPeerCodec::result,
+                                                responses::onSnapshotResult)));
+        var protocol = new ReplicaProtocol(votes, leader, install, appends, dispatcher);
         return new ReplicaAgent(
                 lifecycle,
                 new ReplicaInbox(topology),

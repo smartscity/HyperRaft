@@ -2,23 +2,34 @@
 
 ## Goal
 
-Capture a durable recovery checkpoint.
+Capture one fully applied Group state and compact its log only after durable
+Snapshot publication. The payload and manifest format is owned by
+[Snapshot Storage](../05-Code-Level-Design/05-Storage/03-Snapshot.md).
 
 ```mermaid
 sequenceDiagram
-    participant G as GroupRuntime
-    participant SC as SnapshotCoordinator
-    participant SM as StateMachine
-    participant SS as SnapshotStorage
+    participant API as HyperRaftServer
+    participant SS as SnapshotService / SnapshotGroup
+    participant AS as ApplyCoordinator / State stripe
+    participant SM as SnapshotStateMachine
+    participant IO as Shared Snapshot worker
+    participant FS as SnapshotStorage
     participant LS as LogStorage
-    participant S3 as S3 Adapter
 
-    G->>SC: capture(groupId)
-    SC->>SM: capture consistent state
-    SM-->>SC: snapshot data
-    SC->>SS: save(Snapshot, data)
-    opt remote archive
-        SC->>S3: upload snapshot
-    end
-    SC->>LS: establish compaction boundary
+    API->>SS: captureSnapshot(groupId)
+    SS->>SS: admit one active capture for Group
+    SS->>AS: capture(groupId, machine)
+    AS->>SM: capture at actual appliedIndex
+    SM-->>AS: immutable SnapshotImage
+    AS-->>SS: image, appliedIndex, term(appliedIndex)
+    SS->>IO: save image
+    IO->>FS: stream payload; force; validate; publish manifest/pointer
+    FS-->>IO: durable SnapshotDescriptor
+    IO->>LS: compactPrefix(lastIncludedIndex, lastIncludedTerm)
+    IO-->>SS: complete caller future
 ```
+
+Apply and capture are serial on the Group's State stripe. The storage worker
+does not mutate business state. A failed capture or save reports failure and
+leaves the required log prefix available. A crash after publication and before
+compaction is reconciled by startup recovery.

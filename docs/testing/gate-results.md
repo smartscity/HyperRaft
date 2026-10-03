@@ -1,8 +1,8 @@
 # Current Gate results
 
-Generated 2026-10-03 16:41 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: PASS: JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/current ./gradlew clean build --offline --no-daemon. Benchmark: NOT RUN.
-Current Gate totals: 92; PASS=92; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
+Generated 2026-10-03 18:36 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: PASS: ./gradlew clean build --offline --no-daemon. Benchmark: NOT RUN.
+Current Gate totals: 100; PASS=100; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.
 Coverage review may downgrade a green JUnit mapping to FAIL when its scenario does not yet prove the full Gate. This never upgrades a failing or absent JUnit result.
@@ -73,6 +73,14 @@ Coverage review may downgrade a green JUnit mapping to FAIL when its scenario do
 | HR-RECOVERY-007 | Repeated restart has deterministic result | R: Figure 2 persistent state and §7 replay | ACTIVE_GATE | ReplicaRecoveryTest#durableCommittedPrefixReplaysInOrderAndTailNeverApplies; RecoveryAcceptanceTest#threeGroupsReplayIndependentCommittedState | PASS | — | — |
 | HR-RECOVERY-008 | Crash at persistence boundary yields valid state or explicit corruption error | R: Figure 2 persistent state and §7 replay | ACTIVE_GATE | ReplicaRecoveryTest#leftoverTemporaryImageIsIgnoredAtCrashBoundary; ReplicaRecoveryTest#durableCommitBeforeApplyReplaysIntoFreshState; RecoveryAcceptanceTest#corruptCommittedLogPreventsAnyProtocolStartup | PASS | — | — |
 | HR-RECOVERY-009 | Restarted follower catches up | J1: NodeTest.testLeaderFail restart/rejoin | ACTIVE_GATE | RecoveryAcceptanceTest#restartedFollowerCatchesUpAfterOfflineWrites; RecoveryAcceptanceTest#oldLeaderRestartsAsFollowerAndConverges | PASS | — | — |
+| HR-SNAPSHOT-001 | Snapshot records lastIncludedIndex and lastIncludedTerm | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail; SnapshotLogBoundaryTest#compactionRetainsBoundaryTermAndCommittedTail | PASS | — | — |
+| HR-SNAPSHOT-002 | Snapshot represents a complete applied state | R: §7 snapshot boundary | ACTIVE_GATE | ApplyGroupTest#captureUsesAppliedIndexWhenCommitIsAhead; SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail | PASS | — | — |
+| HR-SNAPSHOT-003 | Snapshot plus tail replay recovers committed state | J3: NodeTest.testRestoreSnasphot | ACTIVE_GATE | ReplicaRecoveryTest#publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail; SnapshotAcceptanceTest#localSnapshotCompactsAndRestartReplaysOnlyCommittedTail | PASS | — | — |
+| HR-SNAPSHOT-004 | Lagging follower installs snapshot | J3: NodeTest.testInstallSnapshot | ACTIVE_GATE | SnapshotAcceptanceTest#farBehindFollowerInstallsChunkedSnapshotAndResumesReplication; SnapshotFaultAcceptanceTest#duplicateChunksAndResultsActivateOnce; SnapshotFaultAcceptanceTest#transientSendBackpressureRetriesSnapshotChunk; SnapshotFaultAcceptanceTest#corruptedTransferRetriesWithoutFailingFollower | PASS | — | — |
+| HR-SNAPSHOT-005 | Incremental replication resumes after snapshot install | J3: NodeTest.testInstallSnapshot | ACTIVE_GATE | SnapshotAcceptanceTest#farBehindFollowerInstallsChunkedSnapshotAndResumesReplication | PASS | — | — |
+| HR-SNAPSHOT-006 | Corrupt snapshot is rejected | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotAcceptanceTest#corruptedSnapshotPreventsProtocolStartup; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot; FileSnapshotStorageTest#unknownChecksummedManifestVersionIsRejected | PASS | — | — |
+| HR-SNAPSHOT-007 | Compaction waits for completed snapshot | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotServiceTest#concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage; SnapshotAcceptanceTest#failedCaptureKeepsLogAndReplicaAvailable; FileSnapshotStorageTest#corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot | PASS | — | — |
+| HR-SNAPSHOT-008 | Snapshots stay Group-local | R: §7 snapshot boundary | ACTIVE_GATE | SnapshotAcceptanceTest#independentGroupsCaptureAndRecoverWithoutCrossContamination; SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently | PASS | — | — |
 | HR-MULTI-001 | Groups have independent terms leaders logs commit apply and state | HyperRaft original goals: independent Raft Groups | ACTIVE_GATE | MultiGroupIntegrationTest#threeNodesElectOneLeaderPerGroup | PASS | — | — |
 | HR-MULTI-002 | Group failure does not stop other Group consensus | HyperRaft original goals: independent Raft Groups | ACTIVE_GATE | TypedWriteIntegrationTest#applyFailureInOneGroupDoesNotStopAnotherGroup | PASS | — | — |
 | HR-MULTI-003 | Group count does not create per-Group pools | HyperRaft original goals: independent Raft Groups | ARCHITECTURE_GATE | ResourceOwnershipAcceptanceTest#oneTenAndHundredGroupsUseBoundedServerOwnedWorkers | PASS | — | — |

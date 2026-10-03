@@ -8,7 +8,9 @@ The current restart/replay implementation uses `file.AtomicStorageFile`,
 `election.FileElectionMetadataStorage`, and `log.FileLogStorage`. Each Group's
 atomic log image stores both entries and the committed boundary with a checksum.
 Storage owns file integrity and replacement, while Runtime owns business replay.
-The segment, snapshot, and storage recovery scanner layout below is future design.
+Snapshot storage is active: `snapshot.FileSnapshotStorage` streams and validates
+Group-local payloads and atomically publishes their manifest pointer. The
+segment and storage recovery scanner layout below remains future design.
 
 ## Package Layout
 
@@ -25,7 +27,10 @@ io.hyperraft.storage
 │   └── MetadataStorage
 │
 ├── snapshot
-│   └── SnapshotStorage
+│   ├── SnapshotStorage
+│   ├── SnapshotDescriptor
+│   ├── SnapshotReader / IncomingSnapshot
+│   └── FileSnapshotStorage
 │
 ├── segment
 │   ├── Segment
@@ -75,15 +80,18 @@ S3-specific adapter implementation
 ```text
 hyperraft-storage
 ├── hyperraft-core
-├── hyperraft-tools
-└── hyperraft-observability
+└── hyperraft-tools
 ```
 
 ## Design Notes
 
 `log.LogStorage` is the Raft Log storage abstraction.
 
-`config.StorageConfig` is the fixed first-version configuration record: `Path dataDirectory` is the local persistence root, `long segmentSize` is the Log segment file size, and `boolean sync` requires durable synchronization after append when true. The recommended default is `sync = true`. Server / Runtime directly initialize HyperRaft's segmented-file `LogStorage`, `MetadataStorage`, and `SnapshotStorage` from this configuration. The first version has no Storage provider selection.
+`config.StorageConfig` is the current fixed `Path directory` local persistence
+root. Server assembles per-Group `FileLogStorage`, election metadata storage,
+and `FileSnapshotStorage` from it. The current log uses one checksummed atomic
+image with a persisted compacted index/term boundary; segmented files and
+their tuning remain future design. No Storage provider selection is active.
 
 `snapshot.SnapshotStorage` is the Snapshot storage abstraction.
 

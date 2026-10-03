@@ -45,14 +45,32 @@ final class ReplicaStorage {
     }
 
     void submit(Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, true);
+    }
+
+    /**
+     * Submits temporary I/O whose failure leaves authoritative Raft state intact.
+     *
+     * <p>The failed continuation runs on the Replica owner when an accepted task
+     * completes. It may reject the transfer and let the Replica process retries.
+     */
+    void submitRecoverable(Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, false);
+    }
+
+    private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
+                        boolean fatal) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
-            pending = new Operation(CompletableFuture.runAsync(io, executor), after, failed);
+            pending = new Operation(CompletableFuture.runAsync(io, executor),
+                    after, failed, fatal);
         } catch (RuntimeException failure) {
             failed.accept(failure);
-            throw failure;
+            if (fatal) {
+                throw failure;
+            }
         }
     }
 
@@ -66,11 +84,18 @@ final class ReplicaStorage {
             completed.future().join();
         } catch (CompletionException failure) {
             completed.failed().accept(failure.getCause());
-            throw failure;
+            if (completed.fatal()) {
+                throw failure;
+            }
+            return true;
         }
         publish.run();
         completed.after().run();
         return true;
+    }
+
+    CompletableFuture<Void> pendingCompletion() {
+        return pending == null ? CompletableFuture.completedFuture(null) : pending.future();
     }
 
     void stop(Throwable cause) {
@@ -90,5 +115,6 @@ final class ReplicaStorage {
     }
 
     private record Operation(
-            CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed) {}
+            CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
+            boolean fatal) {}
 }

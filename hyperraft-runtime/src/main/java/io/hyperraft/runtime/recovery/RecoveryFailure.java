@@ -14,7 +14,10 @@ public final class RecoveryFailure extends IllegalStateException {
         UNSAFE_COMMITTED_BOUNDARY,
         COMMAND_DECODE_FAILURE,
         STATE_REPLAY_FAILURE,
-        STORAGE_IO_FAILURE
+        STORAGE_IO_FAILURE,
+        SNAPSHOT_CORRUPTION,
+        SNAPSHOT_BOUNDARY_CONFLICT,
+        SNAPSHOT_RESTORE_FAILURE
     }
 
     private final Reason reason;

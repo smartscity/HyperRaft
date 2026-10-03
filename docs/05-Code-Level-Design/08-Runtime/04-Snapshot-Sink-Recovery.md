@@ -5,8 +5,9 @@
 ## Current restart/replay capability
 
 `io.hyperraft.runtime.recovery.ReplicaRecovery` owns the ordered startup validation and
-replay algorithm for one Group. It receives `ElectionMetadataStorage`, `LogStorage`, and
-the Group's `CommittedEntryApplier`; it never creates a StateMachine or starts a worker.
+replay algorithm for one Group. It receives `ElectionMetadataStorage`, `LogStorage`,
+the Group's `CommittedEntryApplier`, and optional `SnapshotStorage` and
+`SnapshotStateMachine`; it never creates a StateMachine or starts a worker.
 Its immutable `RecoveryResult` carries election metadata, validated log end/term and
 committed boundary, and the position actually replayed. `RecoveryFailure` carries a typed
 reason and failing index when applicable. `ReplicaAssembler` invokes recovery before
@@ -19,18 +20,31 @@ the same typed command decoding and business apply adapter used by normal apply,
 serially on the startup thread before State stripes exist. Any failure prevents peer/client
 admission. `ReplicaRuntime.start()` retains only execution and protocol startup duties.
 
-## Future capabilities outside this phase
+## Current Snapshot lifecycle
 
-Snapshot and Sink APIs below remain future designs; this phase does not implement or wire
-them into recovery.
+`SnapshotService` admits one manual capture per Group. `ApplyCoordinator` captures
+the image and its actual applied index and log term on the Group's State stripe.
+`SnapshotGroup` saves that immutable image on a shared bounded Snapshot worker,
+waits for durable publication, and only then compacts the log prefix. Save
+failure completes the caller's future exceptionally without stopping a healthy
+Replica.
+
+`LeaderSnapshotFlow` owns per-follower `SnapshotTransferSession` instances. Each
+session pins a validated reader, sends one bounded chunk at a time, correlates
+ACKs, and retries on timeout or send failure. `FollowerSnapshotFlow` owns one
+`SnapshotInstallSession`: it stages ordered chunks, validates and publishes the
+Snapshot, freezes apply and local queries on the State stripe, reconciles the
+log boundary, prepares the business image, and restores it on the stripe before
+sending terminal success. Transfer failure leaves the old StateMachine intact;
+failure after activation begins fails the Replica. A successful terminal ACK
+advances the Leader's follower progress to the snapshot boundary, then ordinary
+replication resumes.
+
+## Future Sink capability
+
+Sink APIs below remain future designs; this phase does not implement them.
 
 ```java
-public final class SnapshotCoordinator {
-    public CompletionStage<Snapshot> capture(GroupId groupId);
-    public void restore(Snapshot snapshot);
-    public void install(Snapshot snapshot);
-}
-
 public final class SinkRuntime {
     public void accept(GroupId groupId, LogEntry entry);
     public void start();

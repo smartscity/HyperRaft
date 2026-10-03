@@ -5,11 +5,13 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import java.util.concurrent.CompletionStage;
 
 /**
  * Leader replication orchestration; progress decisions remain in the
@@ -21,6 +23,7 @@ final class LeaderReplicationFlow {
     private final ReplicaStorage storage;
     private final ReplicaPeerChannel peers;
     private final LeaderReplicationSession session;
+    private final LeaderSnapshotFlow snapshots;
     private final Runnable committed;
 
     void start() {
@@ -71,6 +74,10 @@ final class LeaderReplicationFlow {
 
     private void send(NodeId peer) {
         long now = System.nanoTime();
+        if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
+            snapshots.send(peer, now);
+            return;
+        }
         if (!session.ready(peer, now)) {
             return;
         }
@@ -88,6 +95,17 @@ final class LeaderReplicationFlow {
                 send(reply.source());
             }
         } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.REWOUND) {
+            send(reply.source());
+        }
+    }
+
+    void onSnapshotResult(PeerRequest<InstallSnapshotResult> reply) {
+        long installed = snapshots.acknowledge(reply, election.currentTerm());
+        if (installed > 0) {
+            session.snapshotInstalled(reply.source(), installed);
+            advanceCommit();
+        }
+        if (isLeader()) {
             send(reply.source());
         }
     }
@@ -110,6 +128,12 @@ final class LeaderReplicationFlow {
     }
 
     void stop() {
+        snapshots.stop();
+        session.stop();
+    }
+
+    void stop(CompletionStage<Void> pendingIo) {
+        snapshots.stop(pendingIo);
         session.stop();
     }
 

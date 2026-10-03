@@ -4,7 +4,9 @@ public enum MessageType {
     VOTE(1),
     VOTE_RESULT(2),
     REPLICATION(3),
-    REPLICATION_RESULT(4);
+    REPLICATION_RESULT(4),
+    INSTALL_SNAPSHOT(5),
+    INSTALL_SNAPSHOT_RESULT(6);
 
     private final int code;
 

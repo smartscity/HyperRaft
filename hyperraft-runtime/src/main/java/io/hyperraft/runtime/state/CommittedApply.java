@@ -1,5 +1,9 @@
 package io.hyperraft.runtime.state;
 
+import io.hyperraft.core.snapshot.SnapshotImage;
+import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -54,6 +58,32 @@ final class CommittedApply implements StateWork {
 
     void restore(long replayedIndex) {
         group.restore(replayedIndex);
+    }
+
+    CompletableFuture<SnapshotCapture> capture(SnapshotStateMachine machine) {
+        SnapshotCaptureWork work = new SnapshotCaptureWork(group, machine);
+        if (!stripe.offer(work)) {
+            work.result().completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        return work.result();
+    }
+
+    CompletableFuture<Boolean> beginInstall(long snapshotIndex) {
+        SnapshotFreezeWork work = new SnapshotFreezeWork(group, snapshotIndex);
+        if (!stripe.offer(work)) {
+            work.result().completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        return work.result();
+    }
+
+    CompletableFuture<Void> completeInstall(
+            SnapshotStateMachine machine, SnapshotImage image, long index) {
+        SnapshotRestoreWork work = new SnapshotRestoreWork(group, machine, image, index);
+        if (!stripe.offer(work)) {
+            work.result().completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+        }
+        work.result().thenRun(this::request);
+        return work.result();
     }
 
     <R> CompletableFuture<R> query(Callable<R> callback, long deadlineNanos) {

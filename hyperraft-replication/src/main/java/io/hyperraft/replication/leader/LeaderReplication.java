@@ -37,7 +37,7 @@ public final class LeaderReplication {
     public Replication next(NodeId peer, long term, long commitIndex) {
         ReplicationProgress state = progress.require(peer);
         long prevIndex = state.nextIndex() - 1;
-        long prevTerm = log.entry(prevIndex).map(LogEntry::term).orElse(0L);
+        long prevTerm = log.term(prevIndex);
         return new Replication(
                 term,
                 localNode,
@@ -49,6 +49,14 @@ public final class LeaderReplication {
 
     public void advance(NodeId peer, long acknowledgedIndex) {
         progress.advance(peer, acknowledgedIndex, log.lastIndex());
+    }
+
+    /**
+     * A follower requiring entries at or before the compacted boundary needs
+     * InstallSnapshot before ordinary replication can resume.
+     */
+    public boolean needsSnapshot(NodeId peer) {
+        return progress.require(peer).nextIndex() <= log.boundaryIndex();
     }
 
     public void rewind(NodeId peer, long conflictIndex) {

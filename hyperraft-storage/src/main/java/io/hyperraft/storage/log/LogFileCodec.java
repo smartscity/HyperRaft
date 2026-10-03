@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.zip.CRC32;
 
 /**
- * Owns persisted v1/v2 compatibility and integrity; independent of file
+ * Owns persisted v1/v2/v3 compatibility and integrity; independent of file
  * replacement.
  */
 final class LogFileCodec {
     private static final int MAGIC = 0x48524c47;
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     static final int MAX_FILE_BYTES = 64 * 1024 * 1024;
     static final int MAX_ENTRY_BYTES = 32 * 1024;
 
@@ -30,16 +30,20 @@ final class LogFileCodec {
             throw new IllegalStateException("invalid log file header");
         }
         int version = bytes.getInt();
-        if (version != 1 && version != VERSION) {
+        if (version != 1 && version != 2 && version != VERSION) {
             throw new IllegalStateException("invalid log file version");
         }
         long committed = bytes.getLong();
+        long boundaryIndex = version == VERSION ? bytes.getLong() : 0;
+        long boundaryTerm = version == VERSION ? bytes.getLong() : 0;
         int count = bytes.getInt();
-        if (count < 0 || count > (raw.length - 24) / (version == 1 ? 20 : 21)) {
+        int headerBytes = version == VERSION ? 40 : 24;
+        if (raw.length < headerBytes || count < 0
+                || count > (raw.length - headerBytes) / (version == 1 ? 20 : 21)) {
             throw new IllegalStateException("invalid log entry count");
         }
         ArrayList<LogEntry> entries = new ArrayList<>(count);
-        for (int index = 1; index <= count; index++) {
+        for (long index = boundaryIndex + 1; index <= boundaryIndex + count; index++) {
             if (bytes.remaining() < (version == 1 ? 24 : 25)) {
                 throw new IllegalStateException("truncated log entry");
             }
@@ -59,15 +63,15 @@ final class LogFileCodec {
         }
         if (bytes.remaining() != 4
                 || Integer.toUnsignedLong(bytes.getInt()) != checksum.getValue()
-                || committed < 0
-                || committed > entries.size()) {
+                || committed < boundaryIndex
+                || committed > boundaryIndex + entries.size()) {
             throw new IllegalStateException("log checksum or commit index invalid");
         }
-        return new LogState(List.copyOf(entries), committed);
+        return new LogState(boundaryIndex, boundaryTerm, List.copyOf(entries), committed);
     }
 
     byte[] encode(LogState after) {
-        int size = 24;
+        int size = 40;
         for (LogEntry entry : after.entries()) {
             size = Math.addExact(size, 21 + entry.payload().length);
         }
@@ -75,7 +79,8 @@ final class LogFileCodec {
             throw new IllegalStateException("log file size limit exceeded");
         }
         ByteBuffer bytes = ByteBuffer.allocate(size).order(ByteOrder.BIG_ENDIAN);
-        bytes.putInt(MAGIC).putInt(VERSION).putLong(after.commitIndex());
+        bytes.putInt(MAGIC).putInt(VERSION).putLong(after.commitIndex())
+                .putLong(after.boundaryIndex()).putLong(after.boundaryTerm());
         bytes.putInt(after.entries().size());
         for (LogEntry entry : after.entries()) {
             byte[] payload = entry.payload();

@@ -1,6 +1,7 @@
 package io.hyperraft.server;
 
 import io.hyperraft.runtime.state.ApplyCoordinator;
+import io.hyperraft.runtime.snapshot.SnapshotService;
 import io.hyperraft.server.config.ServerResources;
 import io.hyperraft.server.rpc.ClientService;
 
@@ -26,6 +27,7 @@ final class ServerLifecycle {
 
     private final Supplier<ServerResources> resourcesFactory;
     private final ApplyCoordinator apply;
+    private final SnapshotService snapshots;
     private final PeerService peers;
     private final ClientService clients;
     private volatile State state = State.NEW;
@@ -39,6 +41,7 @@ final class ServerLifecycle {
         try {
             resources = resourcesFactory.get();
             apply.start(resources.stateExecutor());
+            snapshots.start(resources.snapshotExecutor());
             peers.start(resources.executor());
             clients.start(resources.executor());
             state = State.RUNNING;
@@ -73,6 +76,7 @@ final class ServerLifecycle {
         for (Runnable step :
                 java.util.List.<Runnable>of(
                         clients::close,
+                        snapshots::close,
                         apply::close,
                         peers::close,
                         resources::close,
