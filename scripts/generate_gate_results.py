@@ -91,7 +91,7 @@ def render(build: str, reports_root: Path) -> str:
     review = json.loads(REVIEW.read_text())
     current = [row for row in rows if row["type"] in CURRENT_TYPES]
     future = [row for row in rows if row["type"] == "FUTURE_GATE"]
-    if len(current) != 109 or len(future) != 0:
+    if len(current) != 123 or len(future) != 0:
         raise ValueError(f"unexpected inventory size: current={len(current)}, future={len(future)}")
     counts = Counter()
     table = []

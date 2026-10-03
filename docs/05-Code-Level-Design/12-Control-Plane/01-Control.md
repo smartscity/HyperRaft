@@ -1,5 +1,10 @@
 # Control Plane Types
 
+The types below are future management workflow sketches. The Placement Planner
+MVP implements only the pure package in [Placement Planner](02-Placement.md);
+it does not construct `GroupManagement`, call Client, or execute Membership
+changes.
+
 `MembershipChange` is imported from `io.hyperraft.core.membership.command`. Control Plane calls Client and does not depend on Consensus.
 
 ```java
