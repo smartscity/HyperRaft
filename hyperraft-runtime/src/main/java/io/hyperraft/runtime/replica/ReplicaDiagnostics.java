@@ -1,8 +1,12 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.consensus.election.ElectionState;
+import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.observability.catalog.MetricId;
+import io.hyperraft.observability.metric.GroupObservation;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.log.LogStorage;
+import java.util.function.LongSupplier;
 
 /**
  * Publishes immutable read models; readers never reach dispatcher-owned
@@ -13,6 +17,9 @@ final class ReplicaDiagnostics implements Runnable {
     private final ReplicaElection election;
     private final LogStorage log;
     private final ReplicaLifecycle lifecycle;
+    private final LongSupplier appliedIndex;
+    private final LongSupplier maxLag;
+    private final GroupObservation observation;
     private volatile Snapshot snapshot;
 
     private record Snapshot(ReplicaView view, ElectionState election) {}
@@ -21,19 +28,23 @@ final class ReplicaDiagnostics implements Runnable {
             ReplicaTopology topology,
             ReplicaElection election,
             LogStorage log,
-            ReplicaLifecycle lifecycle) {
+            ReplicaLifecycle lifecycle,
+            LongSupplier appliedIndex,
+            LongSupplier maxLag,
+            GroupObservation observation) {
         this.topology = topology;
         this.election = election;
         this.log = log;
         this.lifecycle = lifecycle;
+        this.appliedIndex = appliedIndex;
+        this.maxLag = maxLag;
+        this.observation = observation;
         run();
     }
 
     @Override
     public void run() {
-        snapshot =
-                new Snapshot(
-                        new ReplicaView(
+        ReplicaView view = new ReplicaView(
                                 topology.nodeId(),
                                 topology.groupId(),
                                 election.role(),
@@ -45,8 +56,26 @@ final class ReplicaDiagnostics implements Runnable {
                                 log.lastTerm(),
                                 log.commitIndex(),
                                 lifecycle.running(),
-                                lifecycle.failure()),
-                        election.snapshot(log.lastIndex(), log.lastTerm()));
+                                lifecycle.failure());
+        snapshot = new Snapshot(view, election.snapshot(log.lastIndex(), log.lastTerm()));
+        publish(view);
+    }
+
+    private void publish(ReplicaView view) {
+        try {
+            observation.set(MetricId.RAFT_TERM, view.currentTerm());
+            observation.set(MetricId.RAFT_ROLE,
+                    view.role() == ReplicaRole.LEADER ? 1 : 0);
+            observation.set(MetricId.LOG_LAST_INDEX, view.lastLogIndex());
+            observation.set(MetricId.RAFT_COMMIT_INDEX, view.commitIndex());
+            observation.set(MetricId.STATE_APPLIED_INDEX, appliedIndex.getAsLong());
+            observation.set(MetricId.SNAPSHOT_LAST_INCLUDED_INDEX, log.boundaryIndex());
+            observation.set(MetricId.REPLICATION_MAX_LAG, maxLag.getAsLong());
+            observation.set(MetricId.GROUP_HEALTH,
+                    !view.running() ? 0 : view.failure() != null || view.leaderId() == null ? 1 : 2);
+        } catch (RuntimeException ignored) {
+            // An observation failure never changes the published Replica view.
+        }
     }
 
     ReplicaView view() {

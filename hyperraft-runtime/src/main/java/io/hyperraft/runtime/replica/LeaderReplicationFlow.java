@@ -4,13 +4,13 @@ import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.observability.metric.ReplicationObservation;
+import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * Leader replication orchestration; progress decisions remain in the
  * Replication module.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderReplicationFlow {
     private final ReplicaElection election;
     private final ReplicaStorage storage;
@@ -27,7 +26,22 @@ final class LeaderReplicationFlow {
     private final LeaderReplicationSession session;
     private final LeaderSnapshotFlow snapshots;
     private final Runnable committed;
-    private final PeerSendQueue queuedPeers = new PeerSendQueue(1024);
+    private final ReplicationObservation observation;
+    private final PeerSendQueue queuedPeers;
+
+    LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
+                          ReplicaPeerChannel peers, LeaderReplicationSession session,
+                          LeaderSnapshotFlow snapshots, Runnable committed,
+                          ReplicationObservation observation, QueueSlot peerOutbound) {
+        this.election = election;
+        this.storage = storage;
+        this.peers = peers;
+        this.session = session;
+        this.snapshots = snapshots;
+        this.committed = committed;
+        this.observation = observation;
+        this.queuedPeers = new PeerSendQueue(1024, peerOutbound);
+    }
 
     void start() {
         session.start();
@@ -70,6 +84,7 @@ final class LeaderReplicationFlow {
                 var request = session.next(peer, election.currentTerm(),
                         storage.log().commitIndex(), List.of());
                 peers.replicate(peer, peers.nextRequestId(), request);
+                observation.sent(0, 0);
             }
         }
         sendAll();
@@ -110,6 +125,9 @@ final class LeaderReplicationFlow {
             }
             long now = System.nanoTime();
             if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
+                if (session.needsSnapshot(peer) && !snapshots.transferring(peer)) {
+                    observation.snapshotFallback();
+                }
                 snapshots.send(peer, now);
                 if (storage.busy()) {
                     return true;
@@ -147,6 +165,11 @@ final class LeaderReplicationFlow {
         long id = peers.nextRequestId();
         session.track(peer, id, request, now);
         peers.replicate(peer, id, request);
+        long bytes = 0;
+        for (LogEntry entry : entries) {
+            bytes += entry.payloadLength();
+        }
+        observation.sent(entries.size(), bytes);
     }
 
     void onResult(PeerRequest<ReplicationResult> reply) {
@@ -157,6 +180,7 @@ final class LeaderReplicationFlow {
                 send(reply.source());
             }
         } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.REWOUND) {
+            observation.backtracked();
             send(reply.source());
         }
     }

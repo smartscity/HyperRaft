@@ -24,12 +24,15 @@ final class SegmentCatalog {
     private final Path directory;
     private final int maxSegmentBytes;
     private final LogRecordCodec codec;
+    private final LogIoObserver observer;
     private final NavigableMap<Long, LogSegment> segments = new ConcurrentSkipListMap<>();
 
-    SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec) {
+    SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
+                   LogIoObserver observer) {
         this.directory = directory;
         this.maxSegmentBytes = maxSegmentBytes;
         this.codec = codec;
+        this.observer = observer;
     }
 
     boolean hasFiles() {
@@ -80,7 +83,7 @@ final class SegmentCatalog {
                 }
             }
             if (orphanDeleted) {
-                LogSegment.forceDirectory(directory);
+                LogSegment.forceDirectory(directory, observer);
             }
             if (metadata.lastIndex() > metadata.boundaryIndex()) {
                 if (segments.isEmpty() || segments.firstEntry().getKey() > metadata.boundaryIndex() + 1) {
@@ -124,7 +127,7 @@ final class SegmentCatalog {
     }
 
     private LogSegment scan(Path path, long base, long lastIndex) throws IOException {
-        LogSegment segment = new LogSegment(path, base);
+        LogSegment segment = new LogSegment(path, base, observer);
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ,
                 StandardOpenOption.WRITE)) {
             ByteBuffer header = ByteBuffer.allocate(LogRecordCodec.HEADER_BYTES);
@@ -155,7 +158,8 @@ final class SegmentCatalog {
             }
             if (position < length) {
                 channel.truncate(position);
-                channel.force(true);
+                LogSegment.force(channel, true, observer);
+                observer.truncated(length - position);
             }
         }
         return segment;
@@ -168,9 +172,13 @@ final class SegmentCatalog {
             if (active == null || (active.count() > 0
                     && active.logicalEnd() + LogRecordCodec.RECORD_OVERHEAD
                             + entries.get(cursor).payloadLength() > maxSegmentBytes)) {
+                boolean rotated = active != null;
                 active = LogSegment.create(path(entries.get(cursor).index()),
-                        entries.get(cursor).index(), codec);
+                        entries.get(cursor).index(), codec, observer);
                 segments.put(active.baseIndex(), active);
+                if (rotated) {
+                    observer.rotated();
+                }
             }
             ArrayList<LogEntry> batch = new ArrayList<>(32);
             int bytes = active.logicalEnd();
@@ -189,8 +197,9 @@ final class SegmentCatalog {
             }
             if (batch.isEmpty()) {
                 active = LogSegment.create(path(entries.get(cursor).index()),
-                        entries.get(cursor).index(), codec);
+                        entries.get(cursor).index(), codec, observer);
                 segments.put(active.baseIndex(), active);
+                observer.rotated();
                 continue;
             }
             active.append(batch, codec);
@@ -250,7 +259,7 @@ final class SegmentCatalog {
             return;
         }
         try {
-            LogSegment.forceDirectory(directory);
+            LogSegment.forceDirectory(directory, observer);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to force log segment directory", failure);
         }
@@ -293,7 +302,7 @@ final class SegmentCatalog {
                         Files.delete(path);
                     }
                 }
-                LogSegment.forceDirectory(directory);
+                LogSegment.forceDirectory(directory, observer);
             }
             segments.clear();
         } catch (IOException failure) {

@@ -49,6 +49,11 @@ final class DisruptorMailbox<T> implements BatchMailbox<T> {
     }
 
     @Override
+    public int pending() {
+        return specification.capacity() - credits.get();
+    }
+
+    @Override
     public boolean tryPublish(T item) {
         Objects.requireNonNull(item, "item");
         if (!enterPublisher()) {

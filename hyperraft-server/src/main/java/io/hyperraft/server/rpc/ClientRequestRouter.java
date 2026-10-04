@@ -1,5 +1,9 @@
 package io.hyperraft.server.rpc;
 
+import io.hyperraft.core.query.ReadConsistency;
+import io.hyperraft.observability.metric.ClientObservation;
+import io.hyperraft.observability.metric.ClientObservation.Operation;
+import io.hyperraft.observability.metric.ClientObservation.Result;
 import io.hyperraft.server.query.QueryCompletionTracker;
 import io.hyperraft.server.write.WriteCompletionTracker;
 import io.hyperraft.transport.rpc.QueryRequest;
@@ -24,6 +28,7 @@ final class ClientRequestRouter {
     private final WriteCompletionTracker writes;
     private final QueryCompletionTracker queries;
     private final ClientResponses responses;
+    private final ClientObservation observation;
 
     synchronized void write(WriteRequest request) {
         WriteStatus status = policy.write(request.clusterId(), request.groupId());
@@ -35,6 +40,7 @@ final class ClientRequestRouter {
     }
 
     private void rejectWrite(WriteRequest request, WriteStatus status) {
+        observation.completed(Operation.WRITE, Result.FAILURE, 0);
         responses.write(
                 request.replyEndpoint(), WriteResponse.failure(request.requestId(), status, null));
     }
@@ -42,6 +48,9 @@ final class ClientRequestRouter {
     synchronized void query(QueryRequest request) {
         QueryStatus status = policy.query(request.clusterId());
         if (status != QueryStatus.SUCCESS) {
+            observation.completed(request.consistency() == ReadConsistency.LOCAL
+                    ? Operation.QUERY_LOCAL : Operation.QUERY_LINEARIZABLE,
+                    Result.FAILURE, 0);
             responses.query(
                     request.replyEndpoint(),
                     QueryResponse.failure(request.requestId(), status, null));

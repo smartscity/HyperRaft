@@ -28,6 +28,62 @@ class SegmentedLogStorageTest {
     private static final int SEGMENT_BYTES = 64 * 1024;
 
     @Test
+    void physicalIoObserverReportsRealForcesAndCannotChangeDurability(@TempDir Path root) {
+        class RecordingObserver implements LogIoObserver {
+            long forces;
+            long bytes;
+            long rotations;
+            long truncated;
+
+            @Override
+            public void forced(long durationNanos) {
+                assertTrue(durationNanos >= 0);
+                forces++;
+            }
+
+            @Override
+            public void wrote(long written) {
+                bytes += written;
+            }
+
+            @Override
+            public void rotated() {
+                rotations++;
+            }
+
+            @Override
+            public void truncated(long removed) {
+                truncated += removed;
+            }
+        }
+        RecordingObserver observer = new RecordingObserver();
+        FileLogStorage log = new FileLogStorage(root, NODE, GROUP, SEGMENT_BYTES, observer);
+        log.append(entries(1, 150, 1));
+        assertTrue(observer.forces >= 4);
+        assertTrue(observer.bytes > 150 * 1024L);
+        assertTrue(observer.rotations > 0);
+        log.truncateSuffix(100);
+        assertTrue(observer.truncated > 0);
+
+        LogIoObserver failingObserver = new LogIoObserver() {
+            @Override
+            public void forced(long durationNanos) {
+                throw new IllegalStateException("observer failure");
+            }
+
+            @Override
+            public void wrote(long bytes) {
+                throw new IllegalStateException("observer failure");
+            }
+        };
+        FileLogStorage reopened = new FileLogStorage(root, NODE, GROUP,
+                SEGMENT_BYTES, failingObserver);
+        reopened.append(new LogEntry(101, 2, new byte[] {1}));
+        reopened.commit(101);
+        assertEquals(101, log(root).commitIndex());
+    }
+
+    @Test
     void appendAndBatchRotateWithoutRewritingHistoricalSegment(@TempDir Path root)
             throws Exception {
         FileLogStorage log = log(root);

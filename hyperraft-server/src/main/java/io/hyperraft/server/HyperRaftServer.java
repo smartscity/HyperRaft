@@ -2,6 +2,7 @@ package io.hyperraft.server;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.observability.diagnostic.NodeDiagnosticSnapshot;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.membership.model.CommittedRemoval;
@@ -28,6 +29,7 @@ import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import java.util.List;
 import java.util.Map;
 import java.time.Duration;
+import java.net.InetSocketAddress;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -120,6 +122,20 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public boolean running() {
         return lifecycle.running();
+    }
+
+    /**
+     * Returns the bound metrics listener address when Observability is active.
+     */
+    public InetSocketAddress metricsAddress() {
+        return lifecycle.metricsAddress();
+    }
+
+    /**
+     * Returns bounded diagnostics from published Replica views.
+     */
+    public NodeDiagnosticSnapshot diagnostics() {
+        return lifecycle.diagnostics();
     }
 
     public ServerConfig config() {

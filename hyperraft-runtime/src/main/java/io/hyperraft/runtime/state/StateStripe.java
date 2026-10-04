@@ -127,6 +127,20 @@ final class StateStripe {
         return lifecycle == Lifecycle.RUNNING;
     }
 
+    /**
+     * Returns reserved or published mailbox work without advancing the owner.
+     */
+    int pendingWork() {
+        return queue.pending();
+    }
+
+    /**
+     * Returns the fixed mailbox capacity for this State stripe.
+     */
+    int workCapacity() {
+        return queue.specification().capacity();
+    }
+
     private void run() {
         try {
             while (running()) {

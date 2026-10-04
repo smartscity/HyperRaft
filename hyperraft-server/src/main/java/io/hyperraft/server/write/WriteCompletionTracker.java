@@ -2,6 +2,9 @@ package io.hyperraft.server.write;
 
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.observability.metric.ClientObservation;
+import io.hyperraft.observability.metric.ClientObservation.Operation;
+import io.hyperraft.observability.metric.ClientObservation.Result;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.transport.rpc.WriteRequest;
@@ -23,7 +26,7 @@ public final class WriteCompletionTracker {
     private final ApplyCoordinator apply;
     private final int maxPendingWrites;
     private final long timeoutNanos;
-    private final BiConsumer<Endpoint, WriteResponse> responses;
+    private final WriteOutcomeSink outcomes;
     private volatile boolean accepting = true;
 
     public WriteCompletionTracker(
@@ -32,8 +35,24 @@ public final class WriteCompletionTracker {
             int maxPendingWrites,
             Duration pendingTimeout,
             BiConsumer<Endpoint, WriteResponse> responses) {
+        this(replicas, apply, maxPendingWrites, pendingTimeout, responses,
+                ClientObservation.disabled());
+    }
+
+    public WriteCompletionTracker(
+            Map<GroupId, ReplicaRuntime> replicas,
+            ApplyCoordinator apply,
+            int maxPendingWrites,
+            Duration pendingTimeout,
+            BiConsumer<Endpoint, WriteResponse> responses,
+            ClientObservation observation) {
         this.apply = Objects.requireNonNull(apply, "apply");
-        this.responses = Objects.requireNonNull(responses, "responses");
+        Objects.requireNonNull(responses, "responses");
+        Objects.requireNonNull(observation, "observation");
+        outcomes = (endpoint, response, elapsed) -> {
+            observation.completed(Operation.WRITE, result(response.status()), elapsed);
+            responses.accept(endpoint, response);
+        };
         if (maxPendingWrites < 1) {
             throw new IllegalArgumentException("maxPendingWrites");
         }
@@ -84,7 +103,7 @@ public final class WriteCompletionTracker {
             reply(request, WriteStatus.UNKNOWN_GROUP);
             return;
         }
-        group.accept(request, responses);
+        group.accept(request, outcomes);
     }
 
     /**
@@ -93,13 +112,13 @@ public final class WriteCompletionTracker {
     public synchronized void tick() {
         long now = System.nanoTime();
         for (var entry : groups.entrySet()) {
-            entry.getValue().poll(entry.getKey(), now, responses);
+            entry.getValue().poll(entry.getKey(), now, outcomes);
         }
     }
 
     public synchronized void stop() {
         accepting = false;
-        groups.values().forEach(group -> group.stop(responses));
+        groups.values().forEach(group -> group.stop(outcomes));
     }
 
     public synchronized int pending(GroupId groupId) {
@@ -108,7 +127,17 @@ public final class WriteCompletionTracker {
     }
 
     private void reply(WriteRequest request, WriteStatus status) {
-        responses.accept(request.replyEndpoint(),
-                WriteResponse.failure(request.requestId(), status, null));
+        outcomes.accept(request.replyEndpoint(),
+                WriteResponse.failure(request.requestId(), status, null), 0);
+    }
+
+    private static Result result(WriteStatus status) {
+        return switch (status) {
+            case SUCCESS -> Result.SUCCESS;
+            case NOT_LEADER -> Result.NOT_LEADER;
+            case BACKPRESSURE -> Result.BACKPRESSURE;
+            case UNKNOWN_OUTCOME -> Result.UNKNOWN_OUTCOME;
+            default -> Result.FAILURE;
+        };
     }
 }

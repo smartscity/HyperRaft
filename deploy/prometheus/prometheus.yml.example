@@ -1,0 +1,14 @@
+# Replace the example target and network policy for each deployment.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+
+rule_files:
+  - rules/hyperraft-recording-rules.yml
+  - rules/hyperraft-alerts.yml
+
+scrape_configs:
+  - job_name: hyperraft
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:9400"]

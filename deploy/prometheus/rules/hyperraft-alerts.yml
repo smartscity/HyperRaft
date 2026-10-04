@@ -1,0 +1,39 @@
+groups:
+  - name: hyperraft-sustained-conditions
+    rules:
+      - alert: HyperRaftNoLeader
+        expr: hyperraft_group_health == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Group {{ $labels.group_id }} has no observed leader"
+          description: "A sustained election gap is visible on node {{ $labels.node_id }}. Confirm the actual quorum and published Group diagnostics."
+          runbook_url: "docs/observability/06-Operations.md#runbooks"
+      - alert: HyperRaftQueuePressure
+        expr: hyperraft_runtime_queue_depth / clamp_min(hyperraft_runtime_queue_capacity, 1) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sustained HyperRaft queue pressure on {{ $labels.node_id }}"
+          description: "Queue {{ $labels.queue }} has remained above 85% of its bounded capacity."
+          runbook_url: "docs/observability/06-Operations.md#runbooks"
+      - alert: HyperRaftStorageWriteLatency
+        expr: histogram_quantile(0.99, sum by (cluster_id, node_id, le) (rate(hyperraft_storage_write_duration_seconds_bucket[5m]))) > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sustained durable append latency on {{ $labels.node_id }}"
+          description: "Whole append P99 exceeded the illustrative 250 ms threshold. Inspect storage and workload before tuning."
+          runbook_url: "docs/observability/06-Operations.md#runbooks"
+      - alert: HyperRaftAeronErrors
+        expr: sum by (cluster_id, node_id) (rate({__name__=~"hyperraft_aeron_(errors|receiver_proxy_fails|sender_proxy_fails|conductor_proxy_fails)_total"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sustained Aeron driver errors on {{ $labels.node_id }}"
+          description: "Driver errors or proxy failures continued for five minutes; a single NAK does not trigger this alert."
+          runbook_url: "docs/observability/06-Operations.md#runbooks"

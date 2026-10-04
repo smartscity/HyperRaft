@@ -13,6 +13,7 @@ import io.hyperraft.core.membership.model.MembershipRole;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
+import io.hyperraft.observability.ObservationSettings;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaView;
@@ -28,6 +29,7 @@ import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.peer.TransportConfig;
 
 import java.nio.file.Path;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -60,6 +62,33 @@ final class ClusterHarness implements AutoCloseable {
 
     ClusterHarness(Path temporary, int size, ElectionConfig election) {
         this(temporary, size, election, List.of(GROUP));
+    }
+
+    /**
+     * Enables a separate ephemeral metrics listener on every real Aeron node.
+     */
+    static ClusterHarness observed(Path temporary, int size, ElectionConfig election) {
+        return new ClusterHarness(temporary, size, election, List.of(GROUP),
+                (config, node) -> HyperRaftServer.create(new ServerConfig(
+                        config.clusterId(), config.node(), config.groups(),
+                        config.discovery(), config.election(), config.transport(),
+                        config.storage(), ObservationSettings.enabled(
+                                new InetSocketAddress("127.0.0.1", 0)))),
+                (node, group) -> true);
+    }
+
+    /**
+     * Adds a fresh Snapshot-capable business model on each observed restart.
+     */
+    static ClusterHarness observedTyped(Path temporary, int size, ElectionConfig election) {
+        return new ClusterHarness(temporary, size, election, List.of(GROUP),
+                (config, node) -> HyperRaftServer.createTyped(new ServerConfig(
+                        config.clusterId(), config.node(), config.groups(),
+                        config.discovery(), config.election(), config.transport(),
+                        config.storage(), ObservationSettings.enabled(
+                                new InetSocketAddress("127.0.0.1", 0))),
+                        Map.of(GROUP, new CounterStateMachine())),
+                (node, group) -> true);
     }
 
     ClusterHarness(Path temporary, int size, ElectionConfig election, List<GroupId> groupIds) {

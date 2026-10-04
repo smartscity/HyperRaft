@@ -1,12 +1,10 @@
 package io.hyperraft.server.write;
 
-import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.transport.rpc.WriteResponse;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -35,21 +33,22 @@ final class PendingWrites {
     }
 
     void poll(ReplicaView replica, ApplyView state, long now,
-            BiConsumer<Endpoint, WriteResponse> responses) {
+            WriteOutcomeSink responses) {
         for (WriteReceipt receipt : pending) {
             WriteResponse response = receipt.outcome(replica, state, now);
             if (response != null && pending.remove(receipt)) {
                 credits.release();
-                responses.accept(receipt.replyEndpoint(), response);
+                responses.accept(receipt.replyEndpoint(), response, receipt.elapsed(now));
             }
         }
     }
 
-    void stop(BiConsumer<Endpoint, WriteResponse> responses) {
+    void stop(WriteOutcomeSink responses) {
         WriteReceipt receipt;
         while ((receipt = pending.poll()) != null) {
             credits.release();
-            responses.accept(receipt.replyEndpoint(), receipt.stopped());
+            responses.accept(receipt.replyEndpoint(), receipt.stopped(),
+                    receipt.elapsed(System.nanoTime()));
         }
     }
 

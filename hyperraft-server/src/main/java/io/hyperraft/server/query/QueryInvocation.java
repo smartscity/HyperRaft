@@ -2,6 +2,7 @@ package io.hyperraft.server.query;
 
 import io.hyperraft.core.query.Query;
 import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.observability.metric.StateQueryObservation;
 import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.rpc.QueryRequest;
 import io.hyperraft.transport.rpc.QueryRpcCodec;
@@ -22,6 +23,7 @@ final class QueryInvocation {
     private final StateMachine machine;
     private final QueryCodec codec;
     private final long slowThresholdNanos;
+    private final StateQueryObservation observation;
 
     byte[] execute(QueryRequest request, QueryExecution execution, long deadline) {
         checkDeadline(deadline);
@@ -50,6 +52,8 @@ final class QueryInvocation {
             throw new QueryExecutionFailure(QueryStatus.QUERY_FAILED, failure);
         } finally {
             long elapsed = System.nanoTime() - started;
+            observation.executed(request.consistency(), elapsed,
+                    elapsed >= slowThresholdNanos);
             if (elapsed >= slowThresholdNanos) {
                 LOG.warning(
                         "Slow Query groupId="

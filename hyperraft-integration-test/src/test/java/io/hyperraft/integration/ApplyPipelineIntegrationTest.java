@@ -245,7 +245,9 @@ class ApplyPipelineIntegrationTest {
             appendRange(cluster, leaderB, B, 1, 3);
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED
-                    && cluster.server(0).applyView(B).appliedIndex() == 4, WAIT);
+                    && cluster.server(0).applyView(B).appliedIndex() == 4
+                    && cluster.server(0).view(A).commitIndex() == 4
+                    && cluster.server(0).view(B).commitIndex() == 4, WAIT);
             assertEquals(2, cluster.server(0).applyView(A).appliedIndex());
             assertEquals(4, cluster.server(0).view(A).commitIndex());
             assertEquals(4, cluster.server(0).view(B).commitIndex());

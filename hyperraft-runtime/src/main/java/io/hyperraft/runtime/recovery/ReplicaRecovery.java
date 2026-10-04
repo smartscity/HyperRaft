@@ -4,6 +4,8 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.observability.metric.RecoveryObservation;
+import io.hyperraft.observability.metric.RecoveryObservation.Failure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
 import io.hyperraft.runtime.state.CommandDecodeFailure;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
@@ -49,6 +51,52 @@ public final class ReplicaRecovery {
             CommittedEntryApplier applier,
             SnapshotStorage snapshots,
             SnapshotStateMachine machine) {
+        return recover(metadataStorage, log, applier, snapshots, machine,
+                RecoveryObservation.disabled());
+    }
+
+    /**
+     * Observes actual replay and terminal recovery outcome at the recovery owner.
+     */
+    public static RecoveryResult recover(
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            CommittedEntryApplier applier,
+            SnapshotStorage snapshots,
+            SnapshotStateMachine machine,
+            RecoveryObservation observation) {
+        Objects.requireNonNull(observation, "observation");
+        long started = System.nanoTime();
+        try {
+            RecoveryResult result = recoverOwned(metadataStorage, log, applier,
+                    snapshots, machine, observation);
+            observation.completed(System.nanoTime() - started);
+            return result;
+        } catch (RuntimeException failure) {
+            observation.failed(classify(failure), System.nanoTime() - started);
+            throw failure;
+        }
+    }
+
+    private static Failure classify(RuntimeException failure) {
+        if (!(failure instanceof RecoveryFailure recovery)) {
+            return Failure.INTERNAL;
+        }
+        return switch (recovery.reason()) {
+            case STORAGE_IO_FAILURE -> Failure.STORAGE_IO;
+            case COMMAND_DECODE_FAILURE, STATE_REPLAY_FAILURE,
+                    SNAPSHOT_RESTORE_FAILURE -> Failure.INTERNAL;
+            default -> Failure.CORRUPTION;
+        };
+    }
+
+    private static RecoveryResult recoverOwned(
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            CommittedEntryApplier applier,
+            SnapshotStorage snapshots,
+            SnapshotStateMachine machine,
+            RecoveryObservation observation) {
         Objects.requireNonNull(metadataStorage, "metadataStorage");
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(applier, "applier");
@@ -79,6 +127,9 @@ public final class ReplicaRecovery {
             previousTerm = entry.term();
             if (index <= committed) {
                 replay(applier, entry);
+                if (entry.kind() == LogEntryKind.DATA) {
+                    observation.replayed(entry.payloadLength());
+                }
                 applied = index;
             }
         }

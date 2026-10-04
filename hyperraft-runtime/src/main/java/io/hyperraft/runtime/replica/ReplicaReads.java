@@ -1,6 +1,9 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.observability.metric.ReadIndexObservation;
+import io.hyperraft.observability.metric.ReadIndexObservation.Outcome;
+import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -24,15 +27,38 @@ final class ReplicaReads {
     private final ReplicaLifecycle lifecycle;
     private final ArrayBlockingQueue<Request> requests;
     private final Semaphore credits;
+    private final ReadIndexObservation observation;
+    private final QueueSlot queue;
 
     ReplicaReads(
             ReadIndexCoordinator index,
             int capacity,
             ReplicaDiagnostics diagnostics,
             ReplicaLifecycle lifecycle) {
+        this(index, capacity, diagnostics, lifecycle, ReadIndexObservation.disabled());
+    }
+
+    ReplicaReads(
+            ReadIndexCoordinator index,
+            int capacity,
+            ReplicaDiagnostics diagnostics,
+            ReplicaLifecycle lifecycle,
+            ReadIndexObservation observation) {
+        this(index, capacity, diagnostics, lifecycle, observation, QueueSlot.DISABLED);
+    }
+
+    ReplicaReads(
+            ReadIndexCoordinator index,
+            int capacity,
+            ReplicaDiagnostics diagnostics,
+            ReplicaLifecycle lifecycle,
+            ReadIndexObservation observation,
+            QueueSlot queue) {
         this.index = index;
         this.diagnostics = diagnostics;
         this.lifecycle = lifecycle;
+        this.observation = observation;
+        this.queue = queue;
         requests = new ArrayBlockingQueue<>(capacity);
         credits = new Semaphore(capacity);
     }
@@ -41,16 +67,26 @@ final class ReplicaReads {
         CompletableFuture<Long> result = new CompletableFuture<>();
         if (!lifecycle.running()) {
             fail(result, Reason.SERVER_STOPPED);
+            observation.rejected(Outcome.FAILURE);
         } else if (diagnostics.view().role() != ReplicaRole.LEADER) {
             fail(result, Reason.NOT_LEADER);
+            observation.rejected(Outcome.NOT_LEADER);
         } else if (System.nanoTime() >= deadline) {
             fail(result, Reason.TIMEOUT);
+            observation.rejected(Outcome.TIMEOUT);
         } else if (!credits.tryAcquire()) {
             reject(result);
         } else {
-            result.whenComplete((ignored, failure) -> credits.release());
             if (!requests.offer(new Request(deadline, result))) {
+                credits.release();
                 reject(result);
+            } else {
+                queue.admitted();
+                observation.accepted();
+                result.whenComplete((ignored, failure) -> {
+                    credits.release();
+                    observation.completed(outcome(result, failure));
+                });
             }
         }
         return result;
@@ -70,6 +106,7 @@ final class ReplicaReads {
         if (request == null) {
             return false;
         }
+        queue.drained();
         index.admit(
                 election.currentTerm(),
                 election.role() == ReplicaRole.LEADER,
@@ -92,12 +129,35 @@ final class ReplicaReads {
         index.invalidate(Reason.SERVER_STOPPED);
         Request request;
         while ((request = requests.poll()) != null) {
+            queue.drained();
             request.result().completeExceptionally(cause);
         }
     }
 
     private void reject(CompletableFuture<Long> result) {
         fail(result, Reason.BACKPRESSURE);
+        queue.rejected();
+        observation.rejected(Outcome.BACKPRESSURE);
+    }
+
+    private static Outcome outcome(CompletableFuture<Long> result, Throwable failure) {
+        if (result.isCancelled()) {
+            return Outcome.CANCELLED;
+        }
+        if (failure == null) {
+            return Outcome.SUCCESS;
+        }
+        Throwable cause = failure instanceof java.util.concurrent.CompletionException
+                ? failure.getCause() : failure;
+        if (cause instanceof RuntimeFailure runtime) {
+            return switch (runtime.reason()) {
+                case TIMEOUT -> Outcome.TIMEOUT;
+                case BACKPRESSURE -> Outcome.BACKPRESSURE;
+                case NOT_LEADER, LEADERSHIP_CHANGED -> Outcome.NOT_LEADER;
+                default -> Outcome.FAILURE;
+            };
+        }
+        return Outcome.FAILURE;
     }
 
     private static void fail(CompletableFuture<Long> result, Reason reason) {

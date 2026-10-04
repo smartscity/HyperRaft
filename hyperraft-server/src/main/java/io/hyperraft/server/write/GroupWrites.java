@@ -1,7 +1,6 @@
 package io.hyperraft.server.write;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
-import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -10,7 +9,6 @@ import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteStatus;
 
-import java.util.function.BiConsumer;
 
 /**
  * One Group's write admission and receipts; no cross-Group state or scheduling.
@@ -28,13 +26,15 @@ final class GroupWrites {
         this.timeoutNanos = timeoutNanos;
     }
 
-    void accept(WriteRequest request, BiConsumer<Endpoint, WriteResponse> responses) {
+    void accept(WriteRequest request, WriteOutcomeSink responses) {
+        long started = System.nanoTime();
         var view = replica.view();
         if (view.role() != ReplicaRole.LEADER || !view.running()) {
             responses.accept(
                     request.replyEndpoint(),
                     WriteResponse.failure(
-                            request.requestId(), WriteStatus.NOT_LEADER, view.leaderId()));
+                            request.requestId(), WriteStatus.NOT_LEADER, view.leaderId()),
+                    System.nanoTime() - started);
             return;
         }
         if (apply.view(request.groupId()).status() == ApplyStatus.APPLY_FAILED) {
@@ -46,17 +46,18 @@ final class GroupWrites {
                         new WriteReceipt(
                                 request,
                                 view.currentTerm(),
-                                System.nanoTime() + timeoutNanos,
+                                started,
+                                started + timeoutNanos,
                                 () -> replica.append(request.commandPayload())))) {
             reject(request, WriteStatus.BACKPRESSURE, responses);
         }
     }
 
-    void poll(GroupId group, long now, BiConsumer<Endpoint, WriteResponse> responses) {
+    void poll(GroupId group, long now, WriteOutcomeSink responses) {
         pending.poll(replica.view(), apply.view(group), now, responses);
     }
 
-    void stop(BiConsumer<Endpoint, WriteResponse> responses) {
+    void stop(WriteOutcomeSink responses) {
         pending.stop(responses);
     }
 
@@ -67,8 +68,9 @@ final class GroupWrites {
     private void reject(
             WriteRequest request,
             WriteStatus status,
-            BiConsumer<Endpoint, WriteResponse> responses) {
+            WriteOutcomeSink responses) {
         responses.accept(
-                request.replyEndpoint(), WriteResponse.failure(request.requestId(), status, null));
+                request.replyEndpoint(), WriteResponse.failure(request.requestId(), status, null),
+                0);
     }
 }

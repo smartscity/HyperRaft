@@ -31,6 +31,7 @@ final class ReadIndexBatch {
     private final List<Read> reads = new ArrayList<>();
     private final Map<NodeId, Long> requests = new HashMap<>();
     private final Set<NodeId> granted = new HashSet<>();
+    private long startedNanos;
 
     void add(long deadline, CompletableFuture<Long> result) {
         reads.add(new Read(deadline, result));
@@ -48,8 +49,13 @@ final class ReadIndexBatch {
         return now - createdNanos >= maxDelay;
     }
 
-    void begin(NodeId localNode) {
+    void begin(NodeId localNode, long now) {
+        startedNanos = now;
         granted.add(localNode);
+    }
+
+    long startedNanos() {
+        return startedNanos;
     }
 
     void track(NodeId peer, long requestId) {

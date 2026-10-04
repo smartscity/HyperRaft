@@ -63,7 +63,10 @@ final class ArchitectureBoundaryTest {
         assertTrue(agent.contains("return inbox.receive(message)"));
         assertTrue(dispatcher.contains("resources.submit(this::run)"));
         assertTrue(dispatcher.contains("replica.step()"));
-        assertTrue(aeron.contains("inbound.admit(PeerProtocolCodec.decode(bytes))"));
+        int decode = aeron.indexOf("PeerProtocolCodec.decode(bytes)");
+        int admit = aeron.indexOf("inbound.admit(message)");
+        assertTrue(decode >= 0 && admit > decode,
+                "Aeron must decode before handing the message to the bounded ingress");
         assertFalse(aeron.contains("io.hyperraft.runtime."));
     }
 

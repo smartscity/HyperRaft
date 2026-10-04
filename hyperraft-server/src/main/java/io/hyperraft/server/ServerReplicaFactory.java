@@ -7,6 +7,8 @@ import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
+import io.hyperraft.observability.ServerObservability;
+import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -16,6 +18,7 @@ import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.transport.codec.CommandCodec;
@@ -39,18 +42,21 @@ final class ServerReplicaFactory {
     private final ReadSettings reads;
     private final StateMachineFactory machines;
     private final CommandCodec codec;
+    private final ServerObservability observability;
     private final IdentityHashMap<StateMachine, GroupId> machineOwners = new IdentityHashMap<>();
 
     ServerReplicaFactory(ServerConfig config, PeerTransport transport,
                          ApplyCoordinator apply, ReadSettings reads,
                          StateMachineFactory machines, CommandCodec codec,
-                         Map<GroupId, StateMachine> activeMachines) {
+                         Map<GroupId, StateMachine> activeMachines,
+                         ServerObservability observability) {
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
         this.apply = Objects.requireNonNull(apply, "apply");
         this.reads = Objects.requireNonNull(reads, "reads");
         this.machines = machines;
         this.codec = codec;
+        this.observability = Objects.requireNonNull(observability, "observability");
         Objects.requireNonNull(activeMachines, "activeMachines").forEach((group, machine) -> {
             if (machineOwners.put(machine, group) != null) {
                 throw new IllegalArgumentException("StateMachine instance shared by Groups");
@@ -76,26 +82,37 @@ final class ServerReplicaFactory {
             throw new IllegalArgumentException(
                     "dynamic typed Replica requires SnapshotStateMachine");
         }
-        LogStorage log = new FileLogStorage(config.storage().directory(),
-                config.node().nodeId(), groupId, config.storage().segmentBytes());
+        LogIoObserver ioObserver = observability.enabled()
+                ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
+        LogStorage opened = new FileLogStorage(config.storage().directory(),
+                config.node().nodeId(), groupId, config.storage().segmentBytes(), ioObserver);
+        LogStorage log = observability.enabled()
+                ? new ObservedLogStorage(opened, observability.registry()) : opened;
         SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
                 config.node().nodeId(), groupId);
         CommittedEntryApplier applier = machine == null ? entry -> {}
                 : new TypedStateMachineApplier(machine,
                         Objects.requireNonNull(codec, "CommandCodec"));
+        if (observability.enabled()) {
+            applier = new ObservedCommittedEntryApplier(applier, observability.state());
+        }
         apply.register(groupId, log, applier);
+        ReplicaObservation observation = observability.replica(
+                groupId, reads.maxPendingReadsPerGroup());
         try {
             ReplicaRuntime replica = new ReplicaRuntime(config.clusterId(), groupId,
                     config.node().nodeId(), seed, peerEndpoints(), config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
                             config.node().nodeId(), groupId),
                     log, transport, apply, reads, store,
-                    machine instanceof SnapshotStateMachine snapshot ? snapshot : null);
+                    machine instanceof SnapshotStateMachine snapshot ? snapshot : null,
+                    observation);
             if (machine != null) {
                 machineOwners.put(machine, groupId);
             }
             return new PreparedReplica(replica, log, store, machine);
         } catch (RuntimeException failure) {
+            observation.close();
             apply.unregister(groupId);
             throw failure;
         }

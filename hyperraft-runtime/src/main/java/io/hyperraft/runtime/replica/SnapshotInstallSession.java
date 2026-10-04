@@ -4,6 +4,7 @@ import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.storage.snapshot.IncomingSnapshot;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
+import io.hyperraft.observability.metric.SnapshotObservation.InstallMeasurement;
 
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -21,15 +22,18 @@ final class SnapshotInstallSession implements AutoCloseable {
 
     private final SnapshotDescriptor descriptor;
     private final long leaderTerm;
+    private final InstallMeasurement measurement;
     private Phase phase = Phase.RECEIVING;
     private IncomingSnapshot incoming;
     private PeerRequest<InstallSnapshotChunk> lastRequest;
     private CompletableFuture<?> operation;
     private SnapshotImage image;
 
-    SnapshotInstallSession(SnapshotDescriptor descriptor, long leaderTerm) {
+    SnapshotInstallSession(SnapshotDescriptor descriptor, long leaderTerm,
+                           InstallMeasurement measurement) {
         this.descriptor = descriptor;
         this.leaderTerm = leaderTerm;
+        this.measurement = measurement;
     }
 
     SnapshotDescriptor descriptor() {
@@ -38,6 +42,10 @@ final class SnapshotInstallSession implements AutoCloseable {
 
     long leaderTerm() {
         return leaderTerm;
+    }
+
+    InstallMeasurement measurement() {
+        return measurement;
     }
 
     Phase phase() {
@@ -80,6 +88,7 @@ final class SnapshotInstallSession implements AutoCloseable {
 
     @Override
     public void close() {
+        measurement.close();
         if (incoming != null) {
             incoming.close();
             incoming = null;

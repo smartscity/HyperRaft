@@ -3,7 +3,9 @@
 This document owns the binary format, durability order, and recovery rules of the
 current `FileLogStorage`. `LogStorage` remains the synchronous Storage port; Runtime
 submits blocking operations to its existing shared storage executor. No per-Group
-worker, RocksDB dependency, mmap, compression, or production metrics are added.
+worker, RocksDB dependency, mmap, or compression is added by this storage format.
+The optional physical I/O observer reports completed operations without changing
+the format or durability order; its metric mapping is owned by Observability.
 
 ## Storage audit and object ownership
 

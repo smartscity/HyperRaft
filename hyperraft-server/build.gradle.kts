@@ -1,4 +1,5 @@
 dependencies {
+    api(project(":hyperraft-observability"))
     implementation(project(":hyperraft-tools"))
     api(project(":hyperraft-core"))
     api(project(":hyperraft-runtime"))

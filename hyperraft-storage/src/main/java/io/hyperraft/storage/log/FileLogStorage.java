@@ -37,14 +37,29 @@ public final class FileLogStorage implements LogStorage {
      * Opens one replica with byte-based segment rotation and no preallocation.
      */
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes) {
+        this(root, nodeId, groupId, segmentBytes, LogIoObserver.DISABLED);
+    }
+
+    /**
+     * Opens one replica with non-authoritative physical I/O observation.
+     *
+     * <p>The observer is isolated from persistence outcomes before it reaches
+     * the segment and metadata owners.
+     */
+    public FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes,
+                          LogIoObserver observer) {
         Objects.requireNonNull(root, "root");
         if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
             throw new IllegalArgumentException("segment size outside supported bounds");
         }
         ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
-        metadataFile = directory.file("log.meta");
+        LogIoObserver safeObserver = LogIoObserver.safe(observer);
+        metadataFile = safeObserver == LogIoObserver.DISABLED
+                ? directory.file("log.meta")
+                : new AtomicStorageFile(directory.path().resolve("log.meta"),
+                        safeObserver::forced, safeObserver::wrote);
         segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
-                new LogRecordCodec());
+                new LogRecordCodec(), safeObserver);
         AtomicStorageFile legacy = directory.file("log.data");
         if (metadataFile.exists()) {
             metadata = DurableLogMetadata.load(metadataFile);

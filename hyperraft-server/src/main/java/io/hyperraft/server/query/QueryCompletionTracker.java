@@ -4,6 +4,10 @@ import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.observability.metric.ClientObservation;
+import io.hyperraft.observability.metric.ClientObservation.Operation;
+import io.hyperraft.observability.metric.ClientObservation.Result;
+import io.hyperraft.observability.metric.StateQueryObservation;
 import io.hyperraft.core.query.Query;
 import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.core.state.StateMachine;
@@ -32,6 +36,8 @@ public final class QueryCompletionTracker {
     private final QueryCodec codec;
     private final ReadSettings settings;
     private final BiConsumer<Endpoint, QueryResponse> responses;
+    private final ClientObservation observation;
+    private final StateQueryObservation stateQueries;
     private volatile boolean accepting = true;
 
     public QueryCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
@@ -39,15 +45,29 @@ public final class QueryCompletionTracker {
             ApplyCoordinator apply, QueryCodec codec,
             ReadSettings settings,
             BiConsumer<Endpoint, QueryResponse> responses) {
+        this(replicas, machines, apply, codec, settings, responses,
+                ClientObservation.disabled(), StateQueryObservation.disabled());
+    }
+
+    public QueryCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+            Map<GroupId, StateMachine> machines,
+            ApplyCoordinator apply, QueryCodec codec,
+            ReadSettings settings,
+            BiConsumer<Endpoint, QueryResponse> responses,
+            ClientObservation observation,
+            StateQueryObservation stateQueries) {
         this.replicas = new ConcurrentHashMap<>(replicas);
         this.apply = Objects.requireNonNull(apply, "apply");
         this.codec = Objects.requireNonNull(codec, "codec");
         this.settings = Objects.requireNonNull(settings, "settings");
         this.responses = Objects.requireNonNull(responses, "responses");
+        this.observation = Objects.requireNonNull(observation, "observation");
+        this.stateQueries = Objects.requireNonNull(stateQueries, "stateQueries");
         Map<GroupId, GroupReads> assembled = new ConcurrentHashMap<>();
         for (GroupId groupId : machines.keySet()) {
             GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
-                    machines.get(groupId), codec, settings.slowQueryThreshold().toNanos());
+                    machines.get(groupId), codec, settings.slowQueryThreshold().toNanos(),
+                    stateQueries);
             assembled.put(groupId, group);
         }
         groups = assembled;
@@ -63,7 +83,7 @@ public final class QueryCompletionTracker {
         }
         GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
                 Objects.requireNonNull(machine, "StateMachine"), codec,
-                settings.slowQueryThreshold().toNanos());
+                settings.slowQueryThreshold().toNanos(), stateQueries);
         replicas.put(groupId, Objects.requireNonNull(replica, "ReplicaRuntime"));
         groups.put(groupId, group);
     }
@@ -133,6 +153,8 @@ public final class QueryCompletionTracker {
     }
 
     private void respond(QueryProcess process, QueryResponse response) {
+        observation.completed(operation(process.request()), result(response.status()),
+                process.elapsed(System.nanoTime()));
         responses.accept(process.request().replyEndpoint(), response);
     }
 
@@ -154,8 +176,24 @@ public final class QueryCompletionTracker {
     }
 
     private void reply(QueryRequest request, QueryStatus status, NodeId leaderHint) {
+        observation.completed(operation(request), result(status), 0);
         responses.accept(request.replyEndpoint(),
                 QueryResponse.failure(request.requestId(), status, leaderHint));
+    }
+
+    private static Operation operation(QueryRequest request) {
+        return request.consistency() == ReadConsistency.LOCAL
+                ? Operation.QUERY_LOCAL : Operation.QUERY_LINEARIZABLE;
+    }
+
+    private static Result result(QueryStatus status) {
+        return switch (status) {
+            case SUCCESS -> Result.SUCCESS;
+            case NOT_LEADER, LEADERSHIP_CHANGED -> Result.NOT_LEADER;
+            case BACKPRESSURE -> Result.BACKPRESSURE;
+            case TIMEOUT -> Result.TIMEOUT;
+            default -> Result.FAILURE;
+        };
     }
 
     private static final class GroupReads {
@@ -163,9 +201,10 @@ public final class QueryCompletionTracker {
         private final QueryInvocation invocation;
 
         private GroupReads(int capacity, StateMachine machine, QueryCodec codec,
-                long slowThresholdNanos) {
+                long slowThresholdNanos, StateQueryObservation observation) {
             pending = new QueryProcesses(capacity);
-            invocation = new QueryInvocation(machine, codec, slowThresholdNanos);
+            invocation = new QueryInvocation(machine, codec, slowThresholdNanos,
+                    observation);
         }
     }
 }

@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.observability.metric.InboxObservation;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -39,26 +40,35 @@ final class ReplicaInbox {
     private final ArrayBlockingQueue<Append> appends = new ArrayBlockingQueue<>(4096);
     private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
     private final ArrayBlockingQueue<Transfer> transfers = new ArrayBlockingQueue<>(32);
+    private final InboxObservation observation;
     private boolean accepting;
     private boolean preferAppend;
 
     ReplicaInbox(ReplicaTopology topology) {
-        this(topology, topology.membership()::asGroupMembership, 4096);
+        this(topology, topology.membership()::asGroupMembership, 4096,
+                InboxObservation.disabled());
     }
 
     ReplicaInbox(ReplicaTopology topology, int peerCapacity) {
-        this(topology, topology.membership()::asGroupMembership, peerCapacity);
+        this(topology, topology.membership()::asGroupMembership, peerCapacity,
+                InboxObservation.disabled());
     }
 
     ReplicaInbox(ReplicaTopology topology, MembershipLog membership) {
-        this(topology, membership::current, 4096);
+        this(topology, membership::current, 4096, InboxObservation.disabled());
+    }
+
+    ReplicaInbox(ReplicaTopology topology, MembershipLog membership,
+                 InboxObservation observation) {
+        this(topology, membership::current, 4096, observation);
     }
 
     private ReplicaInbox(ReplicaTopology topology, Supplier<GroupMembership> membership,
-                         int peerCapacity) {
+                         int peerCapacity, InboxObservation observation) {
         this.topology = Objects.requireNonNull(topology, "topology");
         this.membership = Objects.requireNonNull(membership, "membership");
         this.messages = new ArrayBlockingQueue<>(peerCapacity);
+        this.observation = Objects.requireNonNull(observation, "observation");
     }
 
     synchronized void start() {
@@ -87,7 +97,12 @@ final class ReplicaInbox {
         if (!admitted) {
             return PeerAdmission.REJECTED;
         }
-        return messages.offer(message) ? PeerAdmission.ACCEPTED : PeerAdmission.BACKPRESSURED;
+        if (messages.offer(message)) {
+            observation.peers().admitted();
+            return PeerAdmission.ACCEPTED;
+        }
+        observation.peers().rejected();
+        return PeerAdmission.BACKPRESSURED;
     }
 
     synchronized CompletableFuture<LogEntry> append(byte[] payload) {
@@ -100,6 +115,9 @@ final class ReplicaInbox {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
         } else if (!appends.offer(new Append(payload.clone(), result))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            observation.appends().rejected();
+        } else {
+            observation.appends().admitted();
         }
         return result;
     }
@@ -115,6 +133,9 @@ final class ReplicaInbox {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
         } else if (!changes.offer(new Change(action, target, null, false, result))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            observation.changes().rejected();
+        } else {
+            observation.changes().admitted();
         }
         return result;
     }
@@ -132,6 +153,9 @@ final class ReplicaInbox {
         } else if (!changes.offer(new Change(MembershipAction.REPLACE_VOTER,
                 target, source, retainSourceAsLearner, result))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            observation.changes().rejected();
+        } else {
+            observation.changes().admitted();
         }
         return result;
     }
@@ -146,6 +170,9 @@ final class ReplicaInbox {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
         } else if (!transfers.offer(new Transfer(target, result))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            observation.transfers().rejected();
+        } else {
+            observation.transfers().admitted();
         }
         return result;
     }
@@ -154,11 +181,13 @@ final class ReplicaInbox {
                   Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
         Change change = changes.poll();
         if (change != null) {
+            observation.changes().drained();
             changeHandler.accept(change);
             return true;
         }
         Transfer transfer = transfers.poll();
         if (transfer != null) {
+            observation.transfers().drained();
             transferHandler.accept(transfer);
             return true;
         }
@@ -167,6 +196,7 @@ final class ReplicaInbox {
         }
         PeerMessage message = messages.poll();
         if (message != null) {
+            observation.peers().drained();
             preferAppend = true;
             peerHandler.accept(message);
             return true;
@@ -187,6 +217,7 @@ final class ReplicaInbox {
         if (append == null) {
             return false;
         }
+        observation.appends().drained();
         preferAppend = false;
         handler.accept(append);
         return true;
@@ -194,17 +225,22 @@ final class ReplicaInbox {
 
     synchronized void stop(Throwable cause) {
         accepting = false;
-        messages.clear();
+        while (messages.poll() != null) {
+            observation.peers().drained();
+        }
         Append append;
         while ((append = appends.poll()) != null) {
+            observation.appends().drained();
             append.result().completeExceptionally(cause);
         }
         Change change;
         while ((change = changes.poll()) != null) {
+            observation.changes().drained();
             change.result().completeExceptionally(cause);
         }
         Transfer transfer;
         while ((transfer = transfers.poll()) != null) {
+            observation.transfers().drained();
             transfer.result().completeExceptionally(cause);
         }
     }

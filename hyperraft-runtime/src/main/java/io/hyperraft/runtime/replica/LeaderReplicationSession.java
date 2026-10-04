@@ -126,6 +126,14 @@ final class LeaderReplicationSession {
         return snapshot.get(peer);
     }
 
+    long maxLag(long lastIndex) {
+        long lag = 0;
+        for (ReplicationProgress progress : snapshot.values()) {
+            lag = Math.max(lag, Math.max(0, lastIndex - progress.matchIndex()));
+        }
+        return lag;
+    }
+
     private void publish() {
         snapshot = replication.progress();
     }

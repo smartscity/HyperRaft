@@ -8,6 +8,10 @@ import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.observability.ServerObservability;
+import io.hyperraft.observability.metric.ReplicaObservation;
+import io.hyperraft.observability.metric.AeronCounterSource;
+import io.hyperraft.observability.metric.TransportObservationTarget;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
@@ -24,6 +28,7 @@ import io.hyperraft.server.rpc.ClientServiceFactory;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.storage.file.StorageIoFailure;
@@ -212,7 +217,10 @@ final class ServerAssembler {
             CommandCodec dynamicCodec,
             boolean allowDynamic) {
         Objects.requireNonNull(config, "config");
-        Map<GroupId, LogStorage> logs = createLogs(config, hosting.groups().keySet());
+        ServerObservability observability = new ServerObservability(
+                config.clusterId(), config.node().nodeId(), config.observability());
+        Map<GroupId, LogStorage> logs = createLogs(config, hosting.groups().keySet(),
+                observability);
         Map<GroupId, SnapshotStorage> stores =
                 createSnapshotStores(config, hosting.groups().keySet());
         Map<GroupId, StateMachine> activeMachines = new LinkedHashMap<>();
@@ -229,10 +237,21 @@ final class ServerAssembler {
         });
         PeerTransport transport =
                 PeerTransportFactory.create(config.node().endpoint(), config.transport());
+        if (transport instanceof TransportObservationTarget target) {
+            target.attachObservation(observability.transport());
+        }
+        if (transport instanceof AeronCounterSource counters) {
+            observability.attachAeronSource(counters);
+        }
+        Map<GroupId, CommittedEntryApplier> observedAppliers = new LinkedHashMap<>();
+        appliers.forEach((group, applier) -> observedAppliers.put(group,
+                observability.enabled()
+                        ? new ObservedCommittedEntryApplier(applier, observability.state())
+                        : applier));
         ApplyCoordinator apply =
                 new ApplyCoordinator(
                         logs,
-                        appliers,
+                        observedAppliers,
                         settings.stateStripes(),
                         settings.maxEntriesPerDrain(),
                         readSettings.maxPendingReadsPerGroup(),
@@ -241,13 +260,16 @@ final class ServerAssembler {
         hosting.groups().forEach((group, membership) -> bootstraps.put(group,
                 membership.asGroupMembership()));
         HostedReplicas replicas = assembleReplicas(
-                config, hosting.groups(), logs, stores, capable, transport, apply, readSettings);
+                config, hosting.groups(), logs, stores, capable, transport, apply, readSettings,
+                observability);
+        replicas.view().forEach((group, replica) -> observability.register(
+                group, new ReplicaDiagnosticContributor(replica)));
         Map<GroupId, java.util.function.BiConsumer<GroupMembership, Long>> baselines =
                 new LinkedHashMap<>();
         replicas.view().forEach((group, replica) -> baselines.put(group,
                 replica::snapshotBaseline));
         SnapshotService snapshots = new SnapshotService(apply, capable, stores, logs,
-                bootstraps, baselines);
+                bootstraps, baselines, observability.snapshots());
         ClientService clients =
                 ClientServiceFactory.create(
                         config,
@@ -258,11 +280,14 @@ final class ServerAssembler {
                         settings,
                         queryCodec,
                         readSettings,
-                        dynamicMachines != null);
+                        dynamicMachines != null,
+                        observability.clients(),
+                        observability.stateQueries());
         ServerReplicaLifecycle replicaLifecycle = new ServerReplicaLifecycle(
                 hosting.catalog(), replicas, snapshots,
                 clients, new ServerReplicaFactory(config, transport, apply, readSettings,
-                        dynamicMachines, dynamicCodec, activeMachines), allowDynamic);
+                        dynamicMachines, dynamicCodec, activeMachines, observability),
+                allowDynamic, observability);
         PeerService peers = new PeerService(config.clusterId(), replicas, transport);
         ServerLifecycle lifecycle =
                 new ServerLifecycle(
@@ -270,7 +295,8 @@ final class ServerAssembler {
                         apply,
                         snapshots,
                         peers,
-                        clients);
+                        clients,
+                        observability);
         HyperRaftServer server = new HyperRaftServer(config, replicas, apply, snapshots,
                 clients, peers, lifecycle, replicaLifecycle);
         clients.bindAdministration(new ServerAdminRouter(server)::handle);
@@ -288,15 +314,18 @@ final class ServerAssembler {
     }
 
     private static Map<GroupId, LogStorage> createLogs(
-            ServerConfig config, Set<GroupId> groups) {
+            ServerConfig config, Set<GroupId> groups,
+            ServerObservability observability) {
         Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
+        LogIoObserver ioObserver = observability.enabled()
+                ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
         for (GroupId group : groups) {
             try {
-                logs.put(
-                        group,
-                        new FileLogStorage(
-                                config.storage().directory(), config.node().nodeId(), group,
-                                config.storage().segmentBytes()));
+                LogStorage log = new FileLogStorage(
+                        config.storage().directory(), config.node().nodeId(), group,
+                        config.storage().segmentBytes(), ioObserver);
+                logs.put(group, observability.enabled()
+                        ? new ObservedLogStorage(log, observability.registry()) : log);
             } catch (StorageIoFailure failure) {
                 throw new RecoveryFailure(Reason.STORAGE_IO_FAILURE, 0, failure);
             } catch (RuntimeException failure) {
@@ -314,7 +343,8 @@ final class ServerAssembler {
             Map<GroupId, SnapshotStateMachine> machines,
             PeerTransport transport,
             ApplyCoordinator apply,
-            ReadSettings reads) {
+            ReadSettings reads,
+            ServerObservability observability) {
         Map<GroupId, ReplicaRuntime> replicas = new LinkedHashMap<>();
         for (var group : groups.entrySet()) {
             Map<NodeId, Endpoint> peers = new LinkedHashMap<>();
@@ -323,9 +353,12 @@ final class ServerAssembler {
                 peers.put(id, config.discovery().registry().nodes().get(id).endpoint());
             }
             GroupId id = group.getKey();
-            replicas.put(
-                    id,
-                    new ReplicaRuntime(
+            ReplicaObservation observation = observability.replica(
+                    id, reads.maxPendingReadsPerGroup());
+            try {
+                replicas.put(
+                        id,
+                        new ReplicaRuntime(
                             config.clusterId(),
                             id,
                             config.node().nodeId(),
@@ -339,7 +372,12 @@ final class ServerAssembler {
                             apply,
                             reads,
                             stores.get(id),
-                            machines.get(id)));
+                            machines.get(id),
+                            observation));
+            } catch (RuntimeException failure) {
+                observation.close();
+                throw failure;
+            }
         }
         return new HostedReplicas(replicas);
     }

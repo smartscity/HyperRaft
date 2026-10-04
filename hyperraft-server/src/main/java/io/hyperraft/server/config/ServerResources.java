@@ -1,6 +1,8 @@
 package io.hyperraft.server.config;
 
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.observability.metric.ExecutorQueueSource;
+import io.hyperraft.observability.metric.ExecutorQueueSource.Lane;
 import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
 import io.hyperraft.tools.concurrent.ExecutorSpec;
 import io.hyperraft.tools.concurrent.ManagedExecutor;
@@ -12,7 +14,7 @@ import java.util.concurrent.ExecutorService;
  * Composite owner of isolated protocol/I/O and state lanes, shared by every
  * hosted Group.
  */
-public final class ServerResources implements AutoCloseable {
+public final class ServerResources implements AutoCloseable, ExecutorQueueSource {
     private final ManagedExecutor protocol;
     private final ManagedExecutor state;
     private final ManagedExecutor snapshots;
@@ -63,6 +65,15 @@ public final class ServerResources implements AutoCloseable {
 
     public ExecutorService administrationExecutor() {
         return administration.executor();
+    }
+
+    @Override
+    public void sample(Consumer consumer) {
+        consumer.accept(Lane.PROTOCOL, protocol.queuedWork(), protocol.queueCapacity());
+        consumer.accept(Lane.STATE, state.queuedWork(), state.queueCapacity());
+        consumer.accept(Lane.SNAPSHOT, snapshots.queuedWork(), snapshots.queueCapacity());
+        consumer.accept(Lane.ADMIN, administration.queuedWork(),
+                administration.queueCapacity());
     }
 
     @Override

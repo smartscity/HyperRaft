@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.observability.metric.ReplicationObservation;
 import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
@@ -24,6 +25,7 @@ final class FollowerAppendFlow {
     private final Runnable committed;
     private final BooleanSupplier installingSnapshot;
     private final MembershipLog membership;
+    private final ReplicationObservation observation;
     private final FollowerReplication replication = new FollowerReplication();
 
     void onReplication(PeerRequest<Replication> request) {
@@ -31,6 +33,7 @@ final class FollowerAppendFlow {
         if (!payload.leaderId().equals(request.source())) {
             return;
         }
+        observation.received(payload.entries().size());
         if (payload.term() < election.currentTerm()) {
             peers.replicationResult(
                     request, new ReplicationResult(election.currentTerm(), false, 0, 0));

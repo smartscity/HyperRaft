@@ -6,6 +6,7 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
+import io.hyperraft.observability.ObservationSettings;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.peer.TransportConfig;
@@ -20,7 +21,8 @@ public record ServerConfig(
         HyperRaftDiscovery discovery,
         ElectionConfig election,
         TransportConfig transport,
-        StorageConfig storage
+        StorageConfig storage,
+        ObservationSettings observability
 ) {
     public ServerConfig {
         Objects.requireNonNull(clusterId, "clusterId");
@@ -34,6 +36,7 @@ public record ServerConfig(
         Objects.requireNonNull(election, "election");
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(storage, "storage");
+        Objects.requireNonNull(observability, "observability");
         Registry registry = Objects.requireNonNull(discovery.registry(), "registry");
         if (!node.equals(registry.nodes().get(node.nodeId()))) {
             throw new IllegalArgumentException("local Node conflicts with Discovery");
@@ -58,12 +61,20 @@ public record ServerConfig(
         }
     }
 
+    public ServerConfig(ClusterId clusterId, Node node,
+                        Map<GroupId, Membership> groups,
+                        HyperRaftDiscovery discovery, ElectionConfig election,
+                        TransportConfig transport, StorageConfig storage) {
+        this(clusterId, node, groups, discovery, election, transport, storage,
+                ObservationSettings.disabled());
+    }
+
     public ServerConfig(ClusterId clusterId, Node node, GroupId groupId,
                         Membership membership, HyperRaftDiscovery discovery,
                         ElectionConfig election, TransportConfig transport,
                         StorageConfig storage) {
         this(clusterId, node, Map.of(groupId, membership), discovery,
-                election, transport, storage);
+                election, transport, storage, ObservationSettings.disabled());
     }
 
     public GroupId groupId() {

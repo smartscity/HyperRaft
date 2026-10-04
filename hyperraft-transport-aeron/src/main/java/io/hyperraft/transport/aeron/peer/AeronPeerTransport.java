@@ -7,11 +7,15 @@ import io.aeron.Subscription;
 import io.aeron.driver.MediaDriver;
 import io.aeron.driver.ThreadingMode;
 import io.aeron.logbuffer.ControlledFragmentHandler.Action;
+import io.hyperraft.observability.metric.AeronCounterSource;
+import io.hyperraft.observability.metric.TransportObservation;
+import io.hyperraft.observability.metric.TransportObservationTarget;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerInbound;
 import io.hyperraft.transport.peer.PeerMessage;
+import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerProtocolCodec;
 import io.hyperraft.transport.peer.PeerTransport;
 
@@ -31,7 +35,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public final class AeronPeerTransport implements PeerTransport {
+public final class AeronPeerTransport implements PeerTransport, AeronCounterSource,
+        TransportObservationTarget {
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
     private final Endpoint localEndpoint;
     private final AeronTransportConfig config;
@@ -40,9 +45,34 @@ public final class AeronPeerTransport implements PeerTransport {
     private final Map<Endpoint, Publication> publications = new ConcurrentHashMap<>();
     private final AtomicBoolean running = new AtomicBoolean();
     private final OfferAttempt offerAttempt;
-    private Aeron aeron;
+    private volatile Aeron aeron;
+    private volatile TransportObservation observation = TransportObservation.disabled();
     private MediaDriver driver;
     private Subscription subscription;
+
+    /**
+     * Attaches an inert or enabled observer before transport startup.
+     */
+    @Override
+    public synchronized void attachObservation(TransportObservation observation) {
+        if (running.get()) {
+            throw new IllegalStateException("transport observation attached after startup");
+        }
+        this.observation = Objects.requireNonNull(observation, "observation");
+    }
+
+    /**
+     * Reads only allowlisted driver counters from the shared CnC snapshot.
+     *
+     * <p>The observation worker calls this outside the Aeron poll loop.
+     */
+    @Override
+    public void sample(SampleConsumer consumer) {
+        Aeron connected = aeron;
+        if (connected != null && !connected.isClosed()) {
+            AeronSystemCounterAdapter.sample(connected.countersReader(), consumer);
+        }
+    }
 
     public AeronPeerTransport(Endpoint localEndpoint, AeronTransportConfig config) {
         this(localEndpoint, config, Publication::offer);
@@ -91,6 +121,7 @@ public final class AeronPeerTransport implements PeerTransport {
         }
         byte[] encoded = PeerProtocolCodec.encode(message);
         if (!outboundCredits.tryAcquire()) {
+            observation.outboundBackpressured();
             return CompletableFuture.failedFuture(
                     new RejectedExecutionException("Aeron outbound queue is full"));
         }
@@ -99,6 +130,7 @@ public final class AeronPeerTransport implements PeerTransport {
                 new Outbound(
                         target,
                         new UnsafeBuffer(encoded),
+                        kind(message.type()),
                         result,
                         System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
         return result;
@@ -112,13 +144,26 @@ public final class AeronPeerTransport implements PeerTransport {
                         (buffer, offset, length, header) -> {
                             byte[] bytes = new byte[length];
                             buffer.getBytes(offset, bytes);
+                            PeerMessage message;
                             try {
-                                PeerAdmission admission =
-                                        inbound.admit(PeerProtocolCodec.decode(bytes));
+                                message = PeerProtocolCodec.decode(bytes);
+                            } catch (IllegalArgumentException exception) {
+                                observation.decodeFailed();
+                                return Action.CONTINUE;
+                            }
+                            try {
+                                PeerAdmission admission = inbound.admit(message);
                                 return switch (admission) {
-                                    case ACCEPTED, REJECTED -> Action.CONTINUE;
-                                    case STOPPED -> Action.BREAK;
+                                    case ACCEPTED, REJECTED -> {
+                                        observation.inbound(kind(message.type()), length);
+                                        yield Action.CONTINUE;
+                                    }
+                                    case STOPPED -> {
+                                        observation.inbound(kind(message.type()), length);
+                                        yield Action.BREAK;
+                                    }
                                     case BACKPRESSURED -> {
+                                        observation.inboundBackpressured();
                                         aborted[0] = true;
                                         yield Action.ABORT;
                                     }
@@ -169,10 +214,15 @@ public final class AeronPeerTransport implements PeerTransport {
                             target -> aeron.addPublication(channel(target), config.peerStreamId()));
             long position = offerAttempt.offer(publication, item.bytes());
             if (position > 0) {
+                observation.outbound(item.kind(), item.bytes().capacity());
                 outboundCredits.release();
                 item.result().complete(null);
                 return true;
             } else if (position == Publication.BACK_PRESSURED) {
+                observation.outboundBackpressured();
+                outbound.add(item);
+            } else if (position == Publication.NOT_CONNECTED) {
+                observation.outboundNotConnected();
                 outbound.add(item);
             } else if (position == Publication.CLOSED
                     || position == Publication.MAX_POSITION_EXCEEDED) {
@@ -195,6 +245,14 @@ public final class AeronPeerTransport implements PeerTransport {
 
     private static String channel(Endpoint endpoint) {
         return "aeron:udp?endpoint=" + endpoint.host() + ":" + endpoint.port();
+    }
+
+    private static TransportObservation.Kind kind(MessageType type) {
+        return switch (type) {
+            case VOTE, VOTE_RESULT, TIMEOUT_NOW -> TransportObservation.Kind.VOTE;
+            case REPLICATION, REPLICATION_RESULT -> TransportObservation.Kind.REPLICATION;
+            case INSTALL_SNAPSHOT, INSTALL_SNAPSHOT_RESULT -> TransportObservation.Kind.SNAPSHOT;
+        };
     }
 
     @Override
@@ -222,6 +280,7 @@ public final class AeronPeerTransport implements PeerTransport {
     private record Outbound(
             Endpoint target,
             UnsafeBuffer bytes,
+            TransportObservation.Kind kind,
             CompletableFuture<Void> result,
             long deadlineNanos) {}
 

@@ -3,9 +3,12 @@ package io.hyperraft.runtime.snapshot;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.observability.metric.SnapshotObservation;
+import io.hyperraft.observability.metric.SnapshotObservation.Failure;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
+import io.hyperraft.storage.snapshot.SnapshotFailure;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 
 import java.util.LinkedHashMap;
@@ -25,6 +28,7 @@ import java.util.function.BiConsumer;
 public final class SnapshotService implements AutoCloseable {
     private final ApplyCoordinator apply;
     private final Map<GroupId, SnapshotGroup> groups;
+    private final SnapshotObservation observation;
     private volatile ExecutorService io;
     private volatile boolean closed;
 
@@ -56,7 +60,22 @@ public final class SnapshotService implements AutoCloseable {
                            Map<GroupId, LogStorage> logs,
                            Map<GroupId, GroupMembership> bootstrapMemberships,
                            Map<GroupId, BiConsumer<GroupMembership, Long>> baselines) {
+        this(apply, machines, stores, logs, bootstrapMemberships, baselines,
+                SnapshotObservation.disabled());
+    }
+
+    /**
+     * Binds capture completion telemetry without changing Snapshot ownership.
+     */
+    public SnapshotService(ApplyCoordinator apply,
+                           Map<GroupId, SnapshotStateMachine> machines,
+                           Map<GroupId, SnapshotStorage> stores,
+                           Map<GroupId, LogStorage> logs,
+                           Map<GroupId, GroupMembership> bootstrapMemberships,
+                           Map<GroupId, BiConsumer<GroupMembership, Long>> baselines,
+                           SnapshotObservation observation) {
         this.apply = Objects.requireNonNull(apply, "apply");
+        this.observation = Objects.requireNonNull(observation, "observation");
         Map<GroupId, SnapshotGroup> assembled = new LinkedHashMap<>();
         for (var entry : machines.entrySet()) {
             GroupId group = entry.getKey();
@@ -125,7 +144,26 @@ public final class SnapshotService implements AutoCloseable {
         if (closed || worker == null) {
             return CompletableFuture.failedFuture(new IllegalStateException("Snapshot service stopped"));
         }
-        return group.capture(apply, worker);
+        long started = System.nanoTime();
+        CompletableFuture<SnapshotDescriptor> result = group.capture(apply, worker);
+        result.whenComplete((descriptor, error) -> {
+            long elapsed = System.nanoTime() - started;
+            if (error == null) {
+                observation.completed(descriptor.payloadLength(), elapsed);
+            } else {
+                Throwable cause = error instanceof java.util.concurrent.CompletionException
+                        ? error.getCause() : error;
+                Failure reason = cause instanceof SnapshotFailure snapshotFailure
+                        ? switch (snapshotFailure.reason()) {
+                            case IO_FAILURE -> Failure.STORAGE_IO;
+                            case CORRUPT_SNAPSHOT, UNSUPPORTED_VERSION -> Failure.CORRUPTION;
+                            default -> Failure.INTERNAL;
+                        }
+                        : Failure.INTERNAL;
+                observation.failed(reason, elapsed);
+            }
+        });
+        return result;
     }
 
     /**

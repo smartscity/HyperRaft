@@ -1,0 +1,50 @@
+groups:
+  - name: hyperraft-client-sli
+    interval: 30s
+    rules:
+      - record: hyperraft:write_availability:ratio_rate5m
+        expr: |
+          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE",result="SUCCESS"}[5m]))
+          / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE"}[5m]))
+          and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE"}[5m])) > 0
+      - record: hyperraft:linearizable_read_availability:ratio_rate5m
+        expr: |
+          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE",result="SUCCESS"}[5m]))
+          / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE"}[5m]))
+          and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE"}[5m])) > 0
+      - record: hyperraft:local_read_availability:ratio_rate5m
+        expr: |
+          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL",result="SUCCESS"}[5m]))
+          / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL"}[5m]))
+          and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL"}[5m])) > 0
+      - record: hyperraft:write_latency_seconds:p95_rate5m
+        expr: |
+          histogram_quantile(0.95, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="WRITE"}[5m])))
+      - record: hyperraft:write_latency_seconds:p99_rate5m
+        expr: |
+          histogram_quantile(0.99, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="WRITE"}[5m])))
+      - record: hyperraft:linearizable_read_latency_seconds:p95_rate5m
+        expr: |
+          histogram_quantile(0.95, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="QUERY_LINEARIZABLE"}[5m])))
+      - record: hyperraft:linearizable_read_latency_seconds:p99_rate5m
+        expr: |
+          histogram_quantile(0.99, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="QUERY_LINEARIZABLE"}[5m])))
+      - record: hyperraft:local_read_latency_seconds:p95_rate5m
+        expr: |
+          histogram_quantile(0.95, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="QUERY_LOCAL"}[5m])))
+      - record: hyperraft:local_read_latency_seconds:p99_rate5m
+        expr: |
+          histogram_quantile(0.99, sum by (cluster_id, node_id, le) (rate(hyperraft_client_request_duration_seconds_bucket{operation="QUERY_LOCAL"}[5m])))
+  - name: hyperraft-capacity
+    interval: 30s
+    rules:
+      - record: hyperraft:queue_utilization:ratio
+        expr: |
+          hyperraft_runtime_queue_depth
+          / clamp_min(hyperraft_runtime_queue_capacity, 1)
+      - record: hyperraft:replication_max_lag:entries
+        expr: |
+          max by (cluster_id, node_id, group_id) (hyperraft_replication_max_lag_entries)
+      - record: hyperraft:storage_write_latency_seconds:p99_rate5m
+        expr: |
+          histogram_quantile(0.99, sum by (cluster_id, node_id, le) (rate(hyperraft_storage_write_duration_seconds_bucket[5m])))

@@ -1,6 +1,7 @@
 package io.hyperraft.server;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.membership.model.CommittedRemoval;
@@ -26,17 +27,20 @@ final class ServerReplicaLifecycle {
     private final ClientService clients;
     private final ServerReplicaFactory factory;
     private final boolean allowDynamic;
+    private final ServerObservability observability;
 
     ServerReplicaLifecycle(FileReplicaHostingCatalog catalog,
                            HostedReplicas hosted, SnapshotService snapshots,
                            ClientService clients, ServerReplicaFactory factory,
-                           boolean allowDynamic) {
+                           boolean allowDynamic,
+                           ServerObservability observability) {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.hosted = Objects.requireNonNull(hosted, "hosted");
         this.snapshots = Objects.requireNonNull(snapshots, "snapshots");
         this.clients = Objects.requireNonNull(clients, "clients");
         this.factory = Objects.requireNonNull(factory, "factory");
         this.allowDynamic = allowDynamic;
+        this.observability = Objects.requireNonNull(observability, "observability");
     }
 
     /**
@@ -70,6 +74,8 @@ final class ServerReplicaLifecycle {
             }
             hosted.host(groupId, prepared.replica());
             clients.register(groupId, prepared.replica(), prepared.machine());
+            observability.register(groupId,
+                    new ReplicaDiagnosticContributor(prepared.replica()));
             return prepared.replica();
         } catch (RuntimeException failure) {
             if (hosted.find(groupId) == prepared.replica()) {
@@ -78,6 +84,7 @@ final class ServerReplicaLifecycle {
             if (snapshotRegistered) {
                 snapshots.unregister(groupId);
             }
+            observability.unregister(groupId);
             factory.unregister(groupId);
             throw failure;
         }
@@ -102,6 +109,7 @@ final class ServerReplicaLifecycle {
         ReplicaRuntime replica = hosted.find(groupId);
         if (replica == null) {
             if (catalog.removed(groupId)) {
+                observability.unregister(groupId);
                 clients.unregister(groupId);
                 snapshots.unregister(groupId);
                 factory.unregister(groupId);
@@ -126,6 +134,7 @@ final class ServerReplicaLifecycle {
         }
         catalog.tombstone(groupId);
         hosted.unhost(groupId);
+        observability.unregister(groupId);
         clients.unregister(groupId);
         snapshots.unregister(groupId);
         factory.unregister(groupId);

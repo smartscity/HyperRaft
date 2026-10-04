@@ -4,6 +4,7 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.observability.metric.ReadIndexObservation;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -38,6 +39,7 @@ public final class ReadIndexCoordinator {
     private final LongSupplier requestIds;
     private final PeerSender sender;
     private final ReadIndexBatches batches;
+    private final ReadIndexObservation observation;
     private long term;
     private GroupMembership pendingMembership;
 
@@ -59,8 +61,19 @@ public final class ReadIndexCoordinator {
             ReadSettings settings,
             LongSupplier requestIds,
             PeerSender sender) {
+        this(localNode, membership, settings, requestIds, sender,
+                ReadIndexObservation.disabled());
+    }
+
+    public ReadIndexCoordinator(
+            NodeId localNode,
+            Supplier<GroupMembership> membership,
+            ReadSettings settings,
+            LongSupplier requestIds,
+            PeerSender sender,
+            ReadIndexObservation observation) {
         this(localNode, membership, requestIds, sender,
-                new ReadIndexBatches(membership, settings));
+                new ReadIndexBatches(membership, settings), observation);
     }
 
     /**
@@ -121,7 +134,7 @@ public final class ReadIndexCoordinator {
         boolean expired = batches.expire(now);
         ReadIndexBatch next = currentTermReady ? batches.startNext() : null;
         if (next != null) {
-            startRound(next, commitIndex);
+            startRound(next, commitIndex, now);
             return true;
         }
         return expired;
@@ -154,6 +167,7 @@ public final class ReadIndexCoordinator {
             return false;
         }
         if (result.success() && batch.hasQuorum()) {
+            observation.quorumCompleted(System.nanoTime() - batch.startedNanos());
             batches.complete(commitIndex);
         }
         return true;
@@ -167,9 +181,11 @@ public final class ReadIndexCoordinator {
         batches.invalidate(reason);
     }
 
-    private void startRound(ReadIndexBatch batch, long commitIndex) {
-        batch.begin(localNode);
+    private void startRound(ReadIndexBatch batch, long commitIndex, long now) {
+        batch.begin(localNode, now);
+        observation.batchStarted(batch.size());
         if (batch.hasQuorum()) {
+            observation.quorumCompleted(System.nanoTime() - batch.startedNanos());
             batches.complete(commitIndex);
             return;
         }

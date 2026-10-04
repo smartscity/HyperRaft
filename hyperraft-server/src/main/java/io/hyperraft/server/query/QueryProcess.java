@@ -90,6 +90,10 @@ final class QueryProcess {
         return request;
     }
 
+    long elapsed(long now) {
+        return Math.max(0, now - startedNanos);
+    }
+
     QueryProcessView view(long now) {
         return new QueryProcessView(
                 request.groupId(),

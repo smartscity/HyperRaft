@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: HyperRaft
+    orgId: 1
+    folder: HyperRaft
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      # Resolve this path inside the Grafana container or host.
+      path: /etc/grafana/provisioning/hyperraft-dashboards

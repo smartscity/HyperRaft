@@ -34,7 +34,8 @@ public abstract class ExecutorFactory {
                                             }
                                         }),
                         rejectionPolicy());
-        return new ManagedExecutor(pool, specification.shutdown(), worker);
+        return new ManagedExecutor(pool, specification.shutdown(), worker,
+                specification.queueCapacity());
     }
 
     protected abstract ThreadFactory threadFactory(ExecutorSpec specification);

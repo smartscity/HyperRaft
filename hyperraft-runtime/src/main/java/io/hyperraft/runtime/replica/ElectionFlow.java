@@ -6,6 +6,7 @@ import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.protocol.TimeoutNow;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
+import io.hyperraft.observability.metric.RaftObservation;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ final class ElectionFlow {
     private final ReplicaPeerChannel peers;
     private final RoleTransitionFlow transitions;
     private final Runnable publish;
+    private final RaftObservation observation;
 
     void restore(ElectionMetadata metadata) {
         election.restore(metadata.currentTerm(), metadata.votedFor());
@@ -109,6 +111,7 @@ final class ElectionFlow {
 
     private void reply(PeerRequest<Vote> request, boolean granted) {
         peers.voteResult(request, new VoteResult(election.currentTerm(), granted));
+        observation.voteReplied(granted);
     }
 
     void onResult(PeerRequest<VoteResult> reply) {

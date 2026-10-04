@@ -1,0 +1,1369 @@
+{
+  "schemaVersion": 1,
+  "maxActiveGroups": 1024,
+  "maxGroupSeriesPerGroup": 8,
+  "baseLabels": [
+    "cluster_id",
+    "node_id"
+  ],
+  "boundedLabels": {
+    "result": [
+      "GRANTED",
+      "DENIED",
+      "SUCCESS",
+      "FAILURE",
+      "TIMEOUT",
+      "CANCELLED",
+      "WON",
+      "LOST",
+      "BACKPRESSURE",
+      "UNKNOWN_OUTCOME",
+      "NOT_LEADER"
+    ],
+    "reason": [
+      "HIGHER_TERM",
+      "LEADER_CONFLICT",
+      "MEMBERSHIP_REMOVED",
+      "TRANSFER",
+      "SHUTDOWN",
+      "TIMEOUT",
+      "BACKPRESSURE",
+      "STORAGE_IO",
+      "CORRUPTION",
+      "UNAVAILABLE",
+      "INTERNAL",
+      "CAPACITY",
+      "NOT_LEADER",
+      "LEADERSHIP_CHANGED",
+      "SERVER_STOPPED",
+      "APPLY_FAILED"
+    ],
+    "role": [
+      "FOLLOWER",
+      "CANDIDATE",
+      "LEADER",
+      "LEARNER"
+    ],
+    "operation": [
+      "WRITE",
+      "QUERY_LOCAL",
+      "QUERY_LINEARIZABLE",
+      "CREATE",
+      "LOAD",
+      "INSTALL",
+      "CAPTURE"
+    ],
+    "direction": [
+      "INBOUND",
+      "OUTBOUND",
+      "PREFIX",
+      "SUFFIX"
+    ],
+    "message_type": [
+      "UNKNOWN",
+      "VOTE",
+      "HEARTBEAT",
+      "REPLICATION",
+      "SNAPSHOT",
+      "CLIENT",
+      "ADMIN"
+    ],
+    "queue": [
+      "client_ingress",
+      "peer_ingress",
+      "peer_outbound",
+      "durability_work",
+      "durability_completion",
+      "state_work",
+      "state_completion",
+      "snapshot_work",
+      "snapshot_persist",
+      "read_pending",
+      "realtime_sink",
+      "async_sink",
+      "control",
+      "protocol_worker",
+      "state_worker",
+      "snapshot_worker",
+      "admin_worker"
+    ],
+    "agent": [
+      "replica",
+      "state",
+      "storage",
+      "snapshot",
+      "aeron",
+      "control"
+    ],
+    "sink_type": [
+      "REALTIME",
+      "ASYNC"
+    ]
+  },
+  "buckets": {
+    "HOT_PATH": [
+      5e-05,
+      0.0001,
+      0.00025,
+      0.0005,
+      0.001,
+      0.0025,
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5
+    ],
+    "STORAGE_IO": [
+      0.0001,
+      0.0005,
+      0.001,
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5,
+      10
+    ],
+    "SNAPSHOT": [
+      0.001,
+      0.01,
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      30,
+      60,
+      120,
+      300
+    ],
+    "RECOVERY": [
+      0.001,
+      0.01,
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      30,
+      60,
+      120,
+      300
+    ],
+    "CONTROL_OPERATION": [
+      0.001,
+      0.01,
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      30,
+      60,
+      120,
+      300
+    ],
+    "BATCH": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      4096
+    ]
+  },
+  "metrics": [
+    {
+      "id": "RAFT_ELECTIONS",
+      "name": "hyperraft_raft_elections_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Raft elections"
+    },
+    {
+      "id": "RAFT_LEADER_CHANGES",
+      "name": "hyperraft_raft_leader_changes_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Raft leader changes"
+    },
+    {
+      "id": "RAFT_STEPDOWNS",
+      "name": "hyperraft_raft_stepdowns_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Raft stepdowns"
+    },
+    {
+      "id": "RAFT_HEARTBEATS",
+      "name": "hyperraft_raft_heartbeat_messages_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Raft heartbeats"
+    },
+    {
+      "id": "RAFT_VOTES",
+      "name": "hyperraft_raft_vote_requests_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Raft votes"
+    },
+    {
+      "id": "REPLICATION_MESSAGES",
+      "name": "hyperraft_replication_messages_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Replication messages"
+    },
+    {
+      "id": "REPLICATION_ENTRIES",
+      "name": "hyperraft_replication_entries_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Replication entries"
+    },
+    {
+      "id": "REPLICATION_BYTES",
+      "name": "hyperraft_replication_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Replication bytes"
+    },
+    {
+      "id": "REPLICATION_FAILURES",
+      "name": "hyperraft_replication_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Replication failures"
+    },
+    {
+      "id": "REPLICATION_BACKTRACKS",
+      "name": "hyperraft_replication_backtracks_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Replication backtracks"
+    },
+    {
+      "id": "REPLICATION_SNAPSHOT_FALLBACK",
+      "name": "hyperraft_replication_snapshot_fallback_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Replication snapshot fallback"
+    },
+    {
+      "id": "CLIENT_REQUESTS",
+      "name": "hyperraft_client_requests_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation",
+        "result"
+      ],
+      "help": "Client requests"
+    },
+    {
+      "id": "CLIENT_BACKPRESSURE",
+      "name": "hyperraft_client_backpressure_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Client backpressure"
+    },
+    {
+      "id": "CLIENT_UNKNOWN_OUTCOME",
+      "name": "hyperraft_client_unknown_outcome_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Client unknown outcome"
+    },
+    {
+      "id": "READ_INDEX_REQUESTS",
+      "name": "hyperraft_read_index_requests_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Read index requests"
+    },
+    {
+      "id": "READ_INDEX_BATCHES",
+      "name": "hyperraft_read_index_batches_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Read index batches"
+    },
+    {
+      "id": "READ_INDEX_FAILURES",
+      "name": "hyperraft_read_index_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Read index failures"
+    },
+    {
+      "id": "STATE_APPLIED_ENTRIES",
+      "name": "hyperraft_state_applied_entries_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "State applied entries"
+    },
+    {
+      "id": "STATE_APPLY_FAILURES",
+      "name": "hyperraft_state_apply_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "State apply failures"
+    },
+    {
+      "id": "STATE_SLOW_APPLY",
+      "name": "hyperraft_state_slow_apply_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "State slow apply"
+    },
+    {
+      "id": "STATE_SLOW_QUERY",
+      "name": "hyperraft_state_slow_query_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "State slow query"
+    },
+    {
+      "id": "RUNTIME_QUEUE_REJECTIONS",
+      "name": "hyperraft_runtime_queue_rejections_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "queue"
+      ],
+      "help": "Runtime queue rejections"
+    },
+    {
+      "id": "RUNTIME_AGENT_CYCLE_THRESHOLD",
+      "name": "hyperraft_runtime_agent_cycle_threshold_exceeded_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "agent"
+      ],
+      "help": "Runtime agent cycle threshold"
+    },
+    {
+      "id": "RUNTIME_AGENT_FAILURES",
+      "name": "hyperraft_runtime_agent_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "agent"
+      ],
+      "help": "Runtime agent failures"
+    },
+    {
+      "id": "STORAGE_APPEND_ENTRIES",
+      "name": "hyperraft_storage_append_entries_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage append entries"
+    },
+    {
+      "id": "STORAGE_APPEND_BYTES",
+      "name": "hyperraft_storage_append_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage append bytes"
+    },
+    {
+      "id": "STORAGE_BYTES_WRITTEN",
+      "name": "hyperraft_storage_bytes_written_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage bytes written"
+    },
+    {
+      "id": "STORAGE_FORCE",
+      "name": "hyperraft_storage_force_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage force"
+    },
+    {
+      "id": "STORAGE_ROTATION",
+      "name": "hyperraft_storage_rotation_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage rotation"
+    },
+    {
+      "id": "STORAGE_TRUNCATE",
+      "name": "hyperraft_storage_truncate_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Storage truncate"
+    },
+    {
+      "id": "STORAGE_TRUNCATED_BYTES",
+      "name": "hyperraft_storage_truncated_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage truncated bytes"
+    },
+    {
+      "id": "STORAGE_CORRUPTION",
+      "name": "hyperraft_storage_corruption_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Storage corruption"
+    },
+    {
+      "id": "STORAGE_BACKPRESSURE",
+      "name": "hyperraft_storage_backpressure_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage backpressure"
+    },
+    {
+      "id": "SNAPSHOT_OPERATIONS",
+      "name": "hyperraft_snapshot_operations_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation",
+        "result"
+      ],
+      "help": "Snapshot operations"
+    },
+    {
+      "id": "SNAPSHOT_TRANSFER_BYTES",
+      "name": "hyperraft_snapshot_transfer_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Snapshot transfer bytes"
+    },
+    {
+      "id": "SNAPSHOT_FAILURES",
+      "name": "hyperraft_snapshot_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation",
+        "reason"
+      ],
+      "help": "Snapshot failures"
+    },
+    {
+      "id": "RECOVERY_OPERATIONS",
+      "name": "hyperraft_recovery_operations_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Recovery operations"
+    },
+    {
+      "id": "RECOVERY_REPLAYED_ENTRIES",
+      "name": "hyperraft_recovery_replayed_entries_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Recovery replayed entries"
+    },
+    {
+      "id": "RECOVERY_REPLAYED_BYTES",
+      "name": "hyperraft_recovery_replayed_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Recovery replayed bytes"
+    },
+    {
+      "id": "RECOVERY_FAILURES",
+      "name": "hyperraft_recovery_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Recovery failures"
+    },
+    {
+      "id": "MEMBERSHIP_CHANGES",
+      "name": "hyperraft_membership_changes_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Membership changes"
+    },
+    {
+      "id": "LEADERSHIP_TRANSFERS",
+      "name": "hyperraft_leadership_transfers_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Leadership transfers"
+    },
+    {
+      "id": "REBALANCE_OPERATIONS",
+      "name": "hyperraft_rebalance_operations_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Rebalance operations"
+    },
+    {
+      "id": "REBALANCE_BLOCKED",
+      "name": "hyperraft_rebalance_blocked_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Rebalance blocked"
+    },
+    {
+      "id": "SINK_EVENTS",
+      "name": "hyperraft_sink_events_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "sink_type",
+        "result"
+      ],
+      "help": "Sink events"
+    },
+    {
+      "id": "SINK_BACKPRESSURE",
+      "name": "hyperraft_sink_backpressure_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "sink_type"
+      ],
+      "help": "Sink backpressure"
+    },
+    {
+      "id": "SINK_RETRIES",
+      "name": "hyperraft_sink_retries_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "sink_type"
+      ],
+      "help": "Sink retries"
+    },
+    {
+      "id": "TRANSPORT_MESSAGES",
+      "name": "hyperraft_transport_messages_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction",
+        "message_type"
+      ],
+      "help": "Transport messages"
+    },
+    {
+      "id": "TRANSPORT_BYTES",
+      "name": "hyperraft_transport_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Transport bytes"
+    },
+    {
+      "id": "TRANSPORT_BACKPRESSURE",
+      "name": "hyperraft_transport_backpressure_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Transport backpressure"
+    },
+    {
+      "id": "TRANSPORT_NOT_CONNECTED",
+      "name": "hyperraft_transport_not_connected_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "direction"
+      ],
+      "help": "Transport not connected"
+    },
+    {
+      "id": "TRANSPORT_ADMIN_ACTION",
+      "name": "hyperraft_transport_admin_action_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "result"
+      ],
+      "help": "Transport admin action"
+    },
+    {
+      "id": "TRANSPORT_DECODE_FAILURES",
+      "name": "hyperraft_transport_decode_failures_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "message_type"
+      ],
+      "help": "Transport decode failures"
+    },
+    {
+      "id": "METRIC_SERIES_DROPPED",
+      "name": "hyperraft_metric_series_dropped_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "reason"
+      ],
+      "help": "Metric series dropped"
+    },
+    {
+      "id": "RAFT_TERM",
+      "name": "hyperraft_raft_term",
+      "kind": "GAUGE",
+      "unit": "term",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Raft term"
+    },
+    {
+      "id": "RAFT_ROLE",
+      "name": "hyperraft_raft_role",
+      "kind": "GAUGE",
+      "unit": "state",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Raft role"
+    },
+    {
+      "id": "LOG_LAST_INDEX",
+      "name": "hyperraft_log_last_index",
+      "kind": "GAUGE",
+      "unit": "index",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Log last index"
+    },
+    {
+      "id": "RAFT_COMMIT_INDEX",
+      "name": "hyperraft_raft_commit_index",
+      "kind": "GAUGE",
+      "unit": "index",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Raft commit index"
+    },
+    {
+      "id": "STATE_APPLIED_INDEX",
+      "name": "hyperraft_state_applied_index",
+      "kind": "GAUGE",
+      "unit": "index",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "State applied index"
+    },
+    {
+      "id": "SNAPSHOT_LAST_INCLUDED_INDEX",
+      "name": "hyperraft_snapshot_last_included_index",
+      "kind": "GAUGE",
+      "unit": "index",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Snapshot last included index"
+    },
+    {
+      "id": "REPLICATION_MAX_LAG",
+      "name": "hyperraft_replication_max_lag_entries",
+      "kind": "GAUGE",
+      "unit": "entries",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Replication max lag"
+    },
+    {
+      "id": "GROUP_HEALTH",
+      "name": "hyperraft_group_health",
+      "kind": "GAUGE",
+      "unit": "state",
+      "tier": "B",
+      "labels": [
+        "group_id"
+      ],
+      "help": "Group health"
+    },
+    {
+      "id": "CLIENT_INFLIGHT",
+      "name": "hyperraft_client_inflight",
+      "kind": "GAUGE",
+      "unit": "requests",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Client inflight"
+    },
+    {
+      "id": "READ_INDEX_PENDING",
+      "name": "hyperraft_read_index_pending",
+      "kind": "GAUGE",
+      "unit": "requests",
+      "tier": "A",
+      "labels": [],
+      "help": "Read index pending"
+    },
+    {
+      "id": "RUNTIME_QUEUE_DEPTH",
+      "name": "hyperraft_runtime_queue_depth",
+      "kind": "GAUGE",
+      "unit": "work",
+      "tier": "A",
+      "labels": [
+        "queue"
+      ],
+      "help": "Runtime queue depth"
+    },
+    {
+      "id": "RUNTIME_QUEUE_CAPACITY",
+      "name": "hyperraft_runtime_queue_capacity",
+      "kind": "GAUGE",
+      "unit": "work",
+      "tier": "A",
+      "labels": [
+        "queue"
+      ],
+      "help": "Runtime queue capacity"
+    },
+    {
+      "id": "RUNTIME_QUEUE_HIGH_WATERMARK",
+      "name": "hyperraft_runtime_queue_high_watermark",
+      "kind": "GAUGE",
+      "unit": "work",
+      "tier": "A",
+      "labels": [
+        "queue"
+      ],
+      "help": "Runtime queue high watermark"
+    },
+    {
+      "id": "RUNTIME_AGENT_CYCLE_MAX",
+      "name": "hyperraft_runtime_agent_cycle_max_seconds",
+      "kind": "GAUGE",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "agent"
+      ],
+      "help": "Runtime agent cycle max"
+    },
+    {
+      "id": "STORAGE_SEGMENTS",
+      "name": "hyperraft_storage_segments",
+      "kind": "GAUGE",
+      "unit": "segments",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage segments"
+    },
+    {
+      "id": "STORAGE_ACTIVE_SEGMENT_BYTES",
+      "name": "hyperraft_storage_active_segment_bytes",
+      "kind": "GAUGE",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage active segment bytes"
+    },
+    {
+      "id": "SNAPSHOT_SIZE",
+      "name": "hyperraft_snapshot_last_capture_size_bytes",
+      "kind": "GAUGE",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Most recently completed local Snapshot capture payload bytes"
+    },
+    {
+      "id": "REBALANCE_ACTIVE",
+      "name": "hyperraft_rebalance_active",
+      "kind": "GAUGE",
+      "unit": "operations",
+      "tier": "A",
+      "labels": [],
+      "help": "Rebalance active"
+    },
+    {
+      "id": "SINK_INFLIGHT",
+      "name": "hyperraft_sink_inflight",
+      "kind": "GAUGE",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "sink_type"
+      ],
+      "help": "Sink inflight"
+    },
+    {
+      "id": "CLIENT_REQUEST_DURATION",
+      "name": "hyperraft_client_request_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "operation",
+        "result"
+      ],
+      "help": "Client request duration",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "REPLICATION_BATCH_ENTRIES",
+      "name": "hyperraft_replication_batch_entries",
+      "kind": "HISTOGRAM",
+      "unit": "entries",
+      "tier": "A",
+      "labels": [],
+      "help": "Replication batch entries",
+      "bucketPolicy": "BATCH"
+    },
+    {
+      "id": "READ_INDEX_BATCH_SIZE",
+      "name": "hyperraft_read_index_batch_size",
+      "kind": "HISTOGRAM",
+      "unit": "requests",
+      "tier": "A",
+      "labels": [],
+      "help": "Read index batch size",
+      "bucketPolicy": "BATCH"
+    },
+    {
+      "id": "READ_INDEX_QUORUM_DURATION",
+      "name": "hyperraft_read_index_quorum_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Read index quorum duration",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "READ_INDEX_APPLY_WAIT",
+      "name": "hyperraft_read_index_apply_wait_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Read index apply wait",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "STATE_APPLY_BATCH_SIZE",
+      "name": "hyperraft_state_apply_batch_size",
+      "kind": "HISTOGRAM",
+      "unit": "entries",
+      "tier": "A",
+      "labels": [],
+      "help": "State apply batch size",
+      "bucketPolicy": "BATCH"
+    },
+    {
+      "id": "STATE_APPLY_DURATION",
+      "name": "hyperraft_state_apply_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "State apply duration",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "STATE_QUERY_DURATION",
+      "name": "hyperraft_state_query_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "State query duration",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "STORAGE_APPEND_BATCH_SIZE",
+      "name": "hyperraft_storage_append_batch_size",
+      "kind": "HISTOGRAM",
+      "unit": "entries",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage append batch size",
+      "bucketPolicy": "BATCH"
+    },
+    {
+      "id": "STORAGE_WRITE_DURATION",
+      "name": "hyperraft_storage_write_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage write duration",
+      "bucketPolicy": "STORAGE_IO"
+    },
+    {
+      "id": "STORAGE_FORCE_DURATION",
+      "name": "hyperraft_storage_force_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Storage force duration",
+      "bucketPolicy": "STORAGE_IO"
+    },
+    {
+      "id": "SNAPSHOT_OPERATION_DURATION",
+      "name": "hyperraft_snapshot_operation_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Snapshot operation duration",
+      "bucketPolicy": "SNAPSHOT"
+    },
+    {
+      "id": "RECOVERY_DURATION",
+      "name": "hyperraft_recovery_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Recovery duration",
+      "bucketPolicy": "RECOVERY"
+    },
+    {
+      "id": "MEMBERSHIP_JOINT_DURATION",
+      "name": "hyperraft_membership_joint_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Membership joint duration",
+      "bucketPolicy": "CONTROL_OPERATION"
+    },
+    {
+      "id": "REBALANCE_DURATION",
+      "name": "hyperraft_rebalance_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Rebalance duration",
+      "bucketPolicy": "CONTROL_OPERATION"
+    },
+    {
+      "id": "SINK_DELIVERY_DURATION",
+      "name": "hyperraft_sink_delivery_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "sink_type"
+      ],
+      "help": "Sink delivery duration",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
+      "id": "AERON_BYTES_SENT",
+      "name": "hyperraft_aeron_bytes_sent_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron bytes sent"
+    },
+    {
+      "id": "AERON_BYTES_RECEIVED",
+      "name": "hyperraft_aeron_bytes_received_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron bytes received"
+    },
+    {
+      "id": "AERON_RECEIVER_PROXY_FAILS",
+      "name": "hyperraft_aeron_receiver_proxy_fails_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron receiver proxy fails"
+    },
+    {
+      "id": "AERON_SENDER_PROXY_FAILS",
+      "name": "hyperraft_aeron_sender_proxy_fails_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron sender proxy fails"
+    },
+    {
+      "id": "AERON_CONDUCTOR_PROXY_FAILS",
+      "name": "hyperraft_aeron_conductor_proxy_fails_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron conductor proxy fails"
+    },
+    {
+      "id": "AERON_NAK_SENT",
+      "name": "hyperraft_aeron_nak_sent_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron nak sent"
+    },
+    {
+      "id": "AERON_NAK_RECEIVED",
+      "name": "hyperraft_aeron_nak_received_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron nak received"
+    },
+    {
+      "id": "AERON_HEARTBEATS_SENT",
+      "name": "hyperraft_aeron_heartbeats_sent_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron heartbeats sent"
+    },
+    {
+      "id": "AERON_HEARTBEATS_RECEIVED",
+      "name": "hyperraft_aeron_heartbeats_received_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron heartbeats received"
+    },
+    {
+      "id": "AERON_RETRANSMITS",
+      "name": "hyperraft_aeron_retransmits_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron retransmits"
+    },
+    {
+      "id": "AERON_RETRANSMITTED_BYTES",
+      "name": "hyperraft_aeron_retransmitted_bytes_total",
+      "kind": "COUNTER",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron retransmitted bytes"
+    },
+    {
+      "id": "AERON_FLOW_UNDER_RUNS",
+      "name": "hyperraft_aeron_flow_under_runs_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron flow under runs"
+    },
+    {
+      "id": "AERON_FLOW_OVER_RUNS",
+      "name": "hyperraft_aeron_flow_over_runs_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron flow over runs"
+    },
+    {
+      "id": "AERON_FLOW_CONTROL_LIMITS",
+      "name": "hyperraft_aeron_flow_control_limits_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron flow control limits"
+    },
+    {
+      "id": "AERON_INVALID_PACKETS",
+      "name": "hyperraft_aeron_invalid_packets_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron invalid packets"
+    },
+    {
+      "id": "AERON_ERRORS",
+      "name": "hyperraft_aeron_errors_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron errors"
+    },
+    {
+      "id": "AERON_SHORT_SENDS",
+      "name": "hyperraft_aeron_short_sends_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron short sends"
+    },
+    {
+      "id": "AERON_CLIENT_TIMEOUTS",
+      "name": "hyperraft_aeron_client_timeouts_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron client timeouts"
+    },
+    {
+      "id": "AERON_CONDUCTOR_CYCLE_EXCEEDED",
+      "name": "hyperraft_aeron_conductor_cycle_exceeded_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron conductor cycle exceeded"
+    },
+    {
+      "id": "AERON_SENDER_CYCLE_EXCEEDED",
+      "name": "hyperraft_aeron_sender_cycle_exceeded_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron sender cycle exceeded"
+    },
+    {
+      "id": "AERON_RECEIVER_CYCLE_EXCEEDED",
+      "name": "hyperraft_aeron_receiver_cycle_exceeded_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron receiver cycle exceeded"
+    },
+    {
+      "id": "AERON_IMAGES_REJECTED",
+      "name": "hyperraft_aeron_images_rejected_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron images rejected"
+    },
+    {
+      "id": "AERON_PUBLICATIONS_REVOKED",
+      "name": "hyperraft_aeron_publications_revoked_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron publications revoked"
+    },
+    {
+      "id": "AERON_CONDUCTOR_MAX_CYCLE",
+      "name": "hyperraft_aeron_conductor_max_cycle_seconds",
+      "kind": "GAUGE",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron conductor max cycle"
+    },
+    {
+      "id": "AERON_SENDER_MAX_CYCLE",
+      "name": "hyperraft_aeron_sender_max_cycle_seconds",
+      "kind": "GAUGE",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron sender max cycle"
+    },
+    {
+      "id": "AERON_RECEIVER_MAX_CYCLE",
+      "name": "hyperraft_aeron_receiver_max_cycle_seconds",
+      "kind": "GAUGE",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron receiver max cycle"
+    },
+    {
+      "id": "AERON_MAPPED_BYTES",
+      "name": "hyperraft_aeron_mapped_bytes",
+      "kind": "GAUGE",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [],
+      "help": "Aeron mapped bytes"
+    }
+  ]
+}

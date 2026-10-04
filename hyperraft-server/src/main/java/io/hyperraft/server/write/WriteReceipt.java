@@ -22,12 +22,19 @@ final class WriteReceipt {
     private final WriteRequest request;
     private final long term;
     private final long deadlineNanos;
+    private final long startedNanos;
     private final CompletableFuture<LogEntry> append;
 
     WriteReceipt(WriteRequest request, long term, long deadlineNanos,
             Supplier<CompletableFuture<LogEntry>> append) {
+        this(request, term, System.nanoTime(), deadlineNanos, append);
+    }
+
+    WriteReceipt(WriteRequest request, long term, long startedNanos,
+            long deadlineNanos, Supplier<CompletableFuture<LogEntry>> append) {
         this.request = request;
         this.term = term;
+        this.startedNanos = startedNanos;
         this.deadlineNanos = deadlineNanos;
         this.append = start(append);
     }
@@ -73,6 +80,10 @@ final class WriteReceipt {
 
     Endpoint replyEndpoint() {
         return request.replyEndpoint();
+    }
+
+    long elapsed(long now) {
+        return Math.max(0, now - startedNanos);
     }
 
     private WriteStatus status(Throwable cause) {

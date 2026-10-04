@@ -199,6 +199,19 @@ public final class ApplyCoordinator implements AutoCloseable {
         return stripes.size();
     }
 
+    /**
+     * Returns bounded State mailbox reservations across the shared stripes.
+     *
+     * <p>Point-in-time observations may include an unpublished producer claim.
+     */
+    public int pendingStateWork() {
+        return stripes.stream().mapToInt(StateStripe::pendingWork).sum();
+    }
+
+    public int stateWorkCapacity() {
+        return stripes.stream().mapToInt(StateStripe::workCapacity).sum();
+    }
+
     @Override
     public synchronized void close() {
         stripes.forEach(StateStripe::quiesce);

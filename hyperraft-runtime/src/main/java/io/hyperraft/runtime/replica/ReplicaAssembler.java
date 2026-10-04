@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import static io.hyperraft.runtime.replica.PeerMessageDispatcher.bind;
 
 import io.hyperraft.replication.leader.LeaderReplication;
+import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
@@ -42,14 +43,15 @@ final class ReplicaAssembler {
             ApplyCoordinator apply,
             ReadSettings settings,
             SnapshotStorage snapshots,
-            SnapshotStateMachine snapshotMachine) {
+            SnapshotStateMachine snapshotMachine,
+            ReplicaObservation observation) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(apply, "applyCoordinator");
         var recovered =
                 ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()),
-                        snapshots, snapshotMachine);
+                        snapshots, snapshotMachine, observation.recovery());
         apply.restore(topology.groupId(), recovered.appliedIndex());
         GroupMembership bootstrap = topology.membership().asGroupMembership();
         MembershipLog membership;
@@ -61,7 +63,11 @@ final class ReplicaAssembler {
         }
         var lifecycle = new ReplicaLifecycle();
         var election = new ReplicaElection(topology.nodeId(), membership::current, config);
-        var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle);
+        var session = new LeaderReplicationSession(
+                new LeaderReplication(topology.nodeId(), membership::current, log), config);
+        var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle,
+                () -> apply.view(topology.groupId()).appliedIndex(),
+                () -> session.maxLag(log.lastIndex()), observation.group());
         var storage = new ReplicaStorage(metadata, log, diagnostics, recovered.election());
         var peers = new ReplicaPeerChannel(topology, transport, membership);
         var index =
@@ -70,23 +76,26 @@ final class ReplicaAssembler {
                         membership::current,
                         settings,
                         peers::nextRequestId,
-                        peers::confirmRead);
+                        peers::confirmRead,
+                        observation.reads());
         var reads =
-                new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics, lifecycle);
-        var session =
-                new LeaderReplicationSession(
-                        new LeaderReplication(topology.nodeId(), membership::current, log),
-                        config);
+                new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics,
+                        lifecycle, observation.reads(), observation.queues().readIngress());
         Runnable committed = () -> apply.request(topology.groupId());
         var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
         var leader = new LeaderReplicationFlow(
-                election, storage, peers, session, transfer, committed);
-        var transitions = new RoleTransitionFlow(election, storage, leader, reads, diagnostics);
-        var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics);
+                election, storage, peers, session, transfer, committed,
+                observation.replication(), observation.queues().peerOutbound());
+        var transitions = new RoleTransitionFlow(election, storage, leader, reads,
+                diagnostics, observation.raft());
+        var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics,
+                observation.raft());
         var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
-                peers, transitions, apply, snapshots, snapshotMachine, membership);
+                peers, transitions, apply, snapshots, snapshotMachine, membership,
+                observation.snapshots());
         var follower = new FollowerAppendFlow(
-                election, storage, peers, transitions, committed, install::installing, membership);
+                election, storage, peers, transitions, committed, install::installing,
+                membership, observation.replication());
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
         var appends =
                 new LeaderAppendFlow(
@@ -123,10 +132,11 @@ final class ReplicaAssembler {
                 changes, membership);
         return new ReplicaAgent(
                 lifecycle,
-                new ReplicaInbox(topology, membership),
+                new ReplicaInbox(topology, membership, observation.queues().inbox()),
                 storage,
                 protocol,
                 new ReplicaReadFlow(reads, election, log),
-                diagnostics);
+                diagnostics,
+                observation.agent());
     }
 }

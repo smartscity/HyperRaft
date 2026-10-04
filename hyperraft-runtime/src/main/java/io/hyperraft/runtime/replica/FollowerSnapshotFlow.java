@@ -6,6 +6,8 @@ import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.core.protocol.InstallSnapshotResult.Status;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
+import io.hyperraft.observability.metric.SnapshotObservation;
+import io.hyperraft.observability.metric.SnapshotObservation.Failure;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -37,13 +39,14 @@ final class FollowerSnapshotFlow {
     private final SnapshotStorage snapshots;
     private final SnapshotStateMachine machine;
     private final MembershipLog membership;
+    private final SnapshotObservation observation;
     private SnapshotInstallSession session;
 
     FollowerSnapshotFlow(GroupId groupId, ReplicaElection election,
                          ReplicaStorage storage, ReplicaPeerChannel peers,
                          RoleTransitionFlow transitions, ApplyCoordinator apply,
                          SnapshotStorage snapshots, SnapshotStateMachine machine,
-                         MembershipLog membership) {
+                         MembershipLog membership, SnapshotObservation observation) {
         this.groupId = groupId;
         this.election = election;
         this.storage = storage;
@@ -53,6 +56,7 @@ final class FollowerSnapshotFlow {
         this.snapshots = snapshots;
         this.machine = machine;
         this.membership = membership;
+        this.observation = observation;
     }
 
     void onChunk(PeerRequest<InstallSnapshotChunk> request) {
@@ -96,7 +100,8 @@ final class FollowerSnapshotFlow {
                 reply(request, Status.RETRY, 0, 0);
                 return;
             }
-            session = new SnapshotInstallSession(descriptor, chunk.term());
+            session = new SnapshotInstallSession(descriptor, chunk.term(),
+                    observation.beginInstall());
         }
         if (session.phase() != SnapshotInstallSession.Phase.RECEIVING) {
             reply(request, Status.RETRY,
@@ -112,6 +117,7 @@ final class FollowerSnapshotFlow {
                         active.receiving(incoming);
                     }
                     offset.set(incoming.append(chunk.offset(), chunk.data()));
+                    active.measurement().receivedBytes(chunk.data().length);
                     if (chunk.done()) {
                         incoming.finish();
                     }
@@ -128,6 +134,7 @@ final class FollowerSnapshotFlow {
                 },
                 ignored -> {
                     if (active == session) {
+                        active.measurement().failed(Failure.STORAGE_IO);
                         active.close();
                         session = null;
                         reply(request, Status.RETRY, 0, 0);
@@ -144,10 +151,12 @@ final class FollowerSnapshotFlow {
         try {
             completed = active.operation().join();
         } catch (CompletionException failure) {
+            active.measurement().failed(Failure.INTERNAL);
             throw new IllegalStateException("Snapshot State activation failed", failure.getCause());
         }
         if (active.phase() == SnapshotInstallSession.Phase.FREEZING) {
             if (Boolean.FALSE.equals(completed)) {
+                active.measurement().alreadyApplied();
                 replyAlreadyApplied(active.lastRequest());
                 active.close();
                 session = null;
@@ -160,6 +169,7 @@ final class FollowerSnapshotFlow {
         if (active.phase() == SnapshotInstallSession.Phase.RESTORING) {
             PeerRequest<InstallSnapshotChunk> request = active.lastRequest();
             long installed = active.descriptor().snapshot().lastIncludedIndex();
+            active.measurement().completed();
             reply(request, Status.INSTALLED, active.descriptor().payloadLength(), installed);
             active.close();
             session = null;
@@ -195,6 +205,7 @@ final class FollowerSnapshotFlow {
                 },
                 ignored -> {
                     if (active == session) {
+                        active.measurement().failed(Failure.INTERNAL);
                         active.close();
                         session = null;
                     } else if (image.get() != null) {
@@ -215,6 +226,7 @@ final class FollowerSnapshotFlow {
         SnapshotInstallSession abandoned = session;
         session = null;
         if (abandoned != null) {
+            abandoned.measurement().failed(Failure.SHUTDOWN);
             pendingIo.whenComplete((ignored, failure) -> {
                 CompletionStage<?> activation = abandoned.operation();
                 if (activation == null) {

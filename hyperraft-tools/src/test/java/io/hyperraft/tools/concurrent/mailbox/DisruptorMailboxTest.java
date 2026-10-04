@@ -25,12 +25,15 @@ class DisruptorMailboxTest {
     void preservesExactCapacityBatchLimitAndSlotReuse() {
         try (BatchMailbox<Integer> mailbox = mailbox(3, 2)) {
             assertEquals(3, mailbox.specification().capacity());
+            assertEquals(0, mailbox.pending());
             assertTrue(mailbox.tryPublish(1));
             assertTrue(mailbox.tryPublish(2));
             assertTrue(mailbox.tryPublish(3));
             assertFalse(mailbox.tryPublish(4));
+            assertEquals(3, mailbox.pending());
             List<Integer> received = new ArrayList<>();
             assertEquals(2, mailbox.drain(received::add));
+            assertEquals(1, mailbox.pending());
             assertTrue(mailbox.tryPublish(4));
             assertTrue(mailbox.tryPublish(5));
             assertFalse(mailbox.tryPublish(6));
@@ -38,6 +41,7 @@ class DisruptorMailboxTest {
             assertEquals(1, mailbox.drain(received::add));
             assertEquals(List.of(1, 2, 3, 4, 5), received);
             assertEquals(0, mailbox.drain(received::add));
+            assertEquals(0, mailbox.pending());
         }
     }
 

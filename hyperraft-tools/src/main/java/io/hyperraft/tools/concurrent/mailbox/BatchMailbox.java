@@ -18,6 +18,14 @@ public interface BatchMailbox<T> extends AutoCloseable {
     MailboxSpec specification();
 
     /**
+     * Returns reserved or published items as a point-in-time diagnostic value.
+     *
+     * <p>It may include a producer that has claimed capacity but has not yet
+     * published. Admission must continue to use {@link #tryPublish(Object)}.
+     */
+    int pending();
+
+    /**
      * Publish a non-null item without waiting for consumer capacity.
      * @param item the work to publish
      * @return {@code false} if full or closed; the caller still owns rejected work

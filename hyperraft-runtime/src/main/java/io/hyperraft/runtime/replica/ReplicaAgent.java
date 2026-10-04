@@ -4,6 +4,7 @@ import io.hyperraft.consensus.election.ElectionState;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.observability.metric.AgentObservation;
 import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.failure.RuntimeFailure;
@@ -31,6 +32,7 @@ final class ReplicaAgent {
     private final ReplicaProtocol protocol;
     private final ReplicaReadFlow reads;
     private final ReplicaDiagnostics diagnostics;
+    private final AgentObservation observation;
 
     synchronized void start(ExecutorService executor) {
         if (lifecycle.running()) {
@@ -46,9 +48,10 @@ final class ReplicaAgent {
         if (!lifecycle.running()) {
             return false;
         }
+        long started = System.nanoTime();
         boolean readProgress = false;
         try {
-            long now = System.nanoTime();
+            long now = started;
             var progress = reads.step(now);
             readProgress = progress.worked();
             if (progress.admitted()) {
@@ -84,11 +87,14 @@ final class ReplicaAgent {
                     || replicationProgress
                     || readProgress;
         } catch (Throwable cause) {
+            observation.failed();
             fail(
                     cause instanceof CompletionException && cause.getCause() != null
                             ? cause.getCause()
                             : cause);
             return readProgress;
+        } finally {
+            observation.completedCycle(started);
         }
     }
 

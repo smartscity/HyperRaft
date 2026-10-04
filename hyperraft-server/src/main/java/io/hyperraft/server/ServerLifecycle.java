@@ -1,5 +1,8 @@
 package io.hyperraft.server;
 
+import io.hyperraft.observability.ServerObservability;
+import io.hyperraft.observability.diagnostic.NodeDiagnosticSnapshot;
+import io.hyperraft.observability.metric.ExecutorQueueSource.Lane;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.runtime.snapshot.SnapshotService;
 import io.hyperraft.server.config.ServerResources;
@@ -9,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
 import java.util.function.Supplier;
+import java.net.InetSocketAddress;
 
 /**
  * Server-owned resource lifecycle, including partial-start rollback and ordered
@@ -30,6 +34,7 @@ final class ServerLifecycle {
     private final SnapshotService snapshots;
     private final PeerService peers;
     private final ClientService clients;
+    private final ServerObservability observability;
     private volatile State state = State.NEW;
     private ServerResources resources;
 
@@ -40,10 +45,16 @@ final class ServerLifecycle {
         state = State.STARTING;
         try {
             resources = resourcesFactory.get();
+            observability.attachExecutorQueueSource(consumer -> {
+                resources.sample(consumer);
+                consumer.accept(Lane.STATE_MAILBOX, apply.pendingStateWork(),
+                        apply.stateWorkCapacity());
+            });
             apply.start(resources.stateExecutor());
             snapshots.start(resources.snapshotExecutor());
             peers.start(resources.executor());
             clients.start(resources.executor(), resources.administrationExecutor());
+            observability.start();
             state = State.RUNNING;
         } catch (RuntimeException failure) {
             try {
@@ -70,6 +81,7 @@ final class ServerLifecycle {
 
     private void shutdown() {
         if (resources == null) {
+            observability.close();
             return;
         }
         RuntimeException failure = null;
@@ -80,7 +92,8 @@ final class ServerLifecycle {
                         apply::close,
                         peers::close,
                         resources::close,
-                        peers::finishShutdown)) {
+                        peers::finishShutdown,
+                        observability::close)) {
             try {
                 step.run();
             } catch (RuntimeException cause) {
@@ -99,5 +112,13 @@ final class ServerLifecycle {
 
     boolean running() {
         return state == State.RUNNING && peers.running();
+    }
+
+    InetSocketAddress metricsAddress() {
+        return observability.address();
+    }
+
+    NodeDiagnosticSnapshot diagnostics() {
+        return observability.diagnostics();
     }
 }

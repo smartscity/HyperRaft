@@ -11,6 +11,7 @@ include(
     "hyperraft-discovery",
     "hyperraft-runtime",
     "hyperraft-server",
+    "hyperraft-observability",
     "hyperraft-client",
     "hyperraft-control-plane",
     "hyperraft-control-app",

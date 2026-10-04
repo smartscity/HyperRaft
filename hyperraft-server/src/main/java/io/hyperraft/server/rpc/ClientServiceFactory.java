@@ -2,6 +2,8 @@ package io.hyperraft.server.rpc;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.state.StateMachine;
+import io.hyperraft.observability.metric.ClientObservation;
+import io.hyperraft.observability.metric.StateQueryObservation;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -35,6 +37,23 @@ public final class ClientServiceFactory {
             QueryCodec codec,
             ReadSettings reads,
             boolean dynamicTyped) {
+        return create(config, typed, replicas, machines, apply, writes, codec,
+                reads, dynamicTyped, ClientObservation.disabled(),
+                StateQueryObservation.disabled());
+    }
+
+    public static ClientService create(
+            ServerConfig config,
+            Set<GroupId> typed,
+            Map<GroupId, ReplicaRuntime> replicas,
+            Map<GroupId, StateMachine> machines,
+            ApplyCoordinator apply,
+            TypedWriteSettings writes,
+            QueryCodec codec,
+            ReadSettings reads,
+            boolean dynamicTyped,
+            ClientObservation observation,
+            StateQueryObservation stateQueries) {
         TransportConfig clientTransport = config.transport();
         while (clientTransport instanceof TransportConfigDecorator decorated) {
             clientTransport = decorated.delegate();
@@ -53,16 +72,19 @@ public final class ClientServiceFactory {
                         apply,
                         writes.maxPendingWrites(),
                         writes.pendingTimeout(),
-                        responses::write);
+                        responses::write,
+                        observation);
         var queryTracker =
                 new QueryCompletionTracker(
-                        replicas, machines, apply, codec, reads, responses::query);
+                        replicas, machines, apply, codec, reads, responses::query,
+                        observation, stateQueries);
         var router =
                 new ClientRequestRouter(
                         new ClientRequestPolicy(config.clusterId(), replicas.keySet(), typed),
                         writeTracker,
                         queryTracker,
-                        responses);
+                        responses,
+                        observation);
         return new TypedClientService(transport, router, writeTracker, queryTracker,
                 new AdminRequestExecution(transport));
     }

@@ -21,34 +21,59 @@ import java.util.List;
 final class LogSegment {
     private final Path path;
     private final long baseIndex;
+    private final LogIoObserver observer;
     private volatile int[] offsets = new int[64];
     private volatile long[] terms = new long[64];
     private volatile int count;
     private int logicalEnd = LogRecordCodec.HEADER_BYTES;
 
     LogSegment(Path path, long baseIndex) {
+        this(path, baseIndex, LogIoObserver.DISABLED);
+    }
+
+    LogSegment(Path path, long baseIndex, LogIoObserver observer) {
         this.path = path;
         this.baseIndex = baseIndex;
+        this.observer = observer;
     }
 
     static LogSegment create(Path path, long baseIndex, LogRecordCodec codec) {
+        return create(path, baseIndex, codec, LogIoObserver.DISABLED);
+    }
+
+    static LogSegment create(Path path, long baseIndex, LogRecordCodec codec,
+                             LogIoObserver observer) {
         try {
             Files.createDirectories(path.getParent());
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE)) {
                 writeFully(channel, codec.header(baseIndex));
-                channel.force(true);
+                observer.wrote(LogRecordCodec.HEADER_BYTES);
+                force(channel, true, observer);
             }
-            forceDirectory(path.getParent());
-            return new LogSegment(path, baseIndex);
+            forceDirectory(path.getParent(), observer);
+            return new LogSegment(path, baseIndex, observer);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to create log segment " + path, failure);
         }
     }
 
     static void forceDirectory(Path directory) throws IOException {
+        forceDirectory(directory, LogIoObserver.DISABLED);
+    }
+
+    static void forceDirectory(Path directory, LogIoObserver observer) throws IOException {
         try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
-            channel.force(true);
+            force(channel, true, observer);
+        }
+    }
+
+    static void force(FileChannel channel, boolean metadata,
+                      LogIoObserver observer) throws IOException {
+        long started = observer == LogIoObserver.DISABLED ? 0 : System.nanoTime();
+        channel.force(metadata);
+        if (observer != LogIoObserver.DISABLED) {
+            observer.forced(System.nanoTime() - started);
         }
     }
 
@@ -117,12 +142,14 @@ final class LogSegment {
             encoded.add(record);
             next = Math.addExact(next, record.remaining());
         }
+        int writtenBytes = next - logicalEnd;
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.position(logicalEnd);
             for (ByteBuffer record : encoded) {
                 writeFully(channel, record);
             }
-            channel.force(false);
+            observer.wrote(writtenBytes);
+            force(channel, false, observer);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to append log segment " + path, failure);
         }
@@ -183,7 +210,8 @@ final class LogSegment {
                 : retained == 0 ? LogRecordCodec.HEADER_BYTES : offsets[retained];
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.truncate(length);
-            channel.force(true);
+            force(channel, true, observer);
+            observer.truncated(logicalEnd - length);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to truncate log segment " + path, failure);
         }
@@ -193,7 +221,9 @@ final class LogSegment {
 
     void delete() {
         try {
-            Files.deleteIfExists(path);
+            if (Files.deleteIfExists(path)) {
+                observer.truncated(logicalEnd);
+            }
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to delete log segment " + path, failure);
         }

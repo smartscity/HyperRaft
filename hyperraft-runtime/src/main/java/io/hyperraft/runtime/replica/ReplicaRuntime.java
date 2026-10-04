@@ -9,6 +9,7 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.replication.leader.ReplicationProgress;
@@ -33,6 +34,7 @@ import java.util.concurrent.ExecutorService;
  */
 public final class ReplicaRuntime implements AutoCloseable {
     private final ReplicaAgent agent;
+    private final ReplicaObservation observation;
 
     public ReplicaRuntime(
             ClusterId clusterId,
@@ -92,6 +94,30 @@ public final class ReplicaRuntime implements AutoCloseable {
             ReadSettings readSettings,
             SnapshotStorage snapshots,
             SnapshotStateMachine snapshotMachine) {
+        this(clusterId, groupId, nodeId, membership, peerEndpoints, config,
+                metadataStorage, log, transport, applyCoordinator, readSettings,
+                snapshots, snapshotMachine, ReplicaObservation.disabled());
+    }
+
+    /**
+     * Assembles a Replica with a lifecycle-owned bounded Group observation.
+     */
+    public ReplicaRuntime(
+            ClusterId clusterId,
+            GroupId groupId,
+            NodeId nodeId,
+            Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints,
+            ElectionConfig config,
+            ElectionMetadataStorage metadataStorage,
+            LogStorage log,
+            PeerTransport transport,
+            ApplyCoordinator applyCoordinator,
+            ReadSettings readSettings,
+            SnapshotStorage snapshots,
+            SnapshotStateMachine snapshotMachine,
+            ReplicaObservation observation) {
+        this.observation = java.util.Objects.requireNonNull(observation, "observation");
         agent =
                 ReplicaAssembler.assemble(
                         new ReplicaTopology(clusterId, groupId, nodeId, membership, peerEndpoints),
@@ -102,7 +128,8 @@ public final class ReplicaRuntime implements AutoCloseable {
                         applyCoordinator,
                         readSettings,
                         snapshots,
-                        snapshotMachine);
+                        snapshotMachine,
+                        observation);
     }
 
     public synchronized void start(ExecutorService resources) {
@@ -269,7 +296,11 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     public synchronized void stop() {
-        agent.stop();
+        try {
+            agent.stop();
+        } finally {
+            observation.close();
+        }
     }
 
     @Override
