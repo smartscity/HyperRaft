@@ -213,8 +213,10 @@ final class MembershipChangeFlow {
         LogEntry entry = new LogEntry(log.lastIndex() + 1, election.currentTerm(),
                 LogEntryKind.CONFIGURATION, payload);
         stage.accept(entry.index());
-        storage.submit(() -> log.append(entry), () -> {
+        storage.submit(() -> {
+                    log.append(entry);
                     membership.refresh();
+                }, () -> {
                     replication.sendAll();
                     replication.advanceCommit();
                 }, failure -> {

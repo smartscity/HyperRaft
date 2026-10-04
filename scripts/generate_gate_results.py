@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "docs/testing/reference-test-inventory.md"
 OUTPUT = ROOT / "docs/testing/gate-results.md"
 REVIEW = ROOT / "docs/testing/gate-coverage-review.json"
-GATE_ID = re.compile(r"HR-[A-Z]+-\d+")
+GATE_ID = re.compile(r"HR-[A-Z]+(?:-[A-Z]+)?-\d+")
 TEST_REF = re.compile(r"(?:(\w+Test))?#(\w+)")
 CURRENT_TYPES = {"ACTIVE_GATE", "ARCHITECTURE_GATE"}
 RESULTS = {"PASS", "FAIL", "MISSING_TEST", "MISCLASSIFIED"}
@@ -91,7 +91,7 @@ def render(build: str, reports_root: Path) -> str:
     review = json.loads(REVIEW.read_text())
     current = [row for row in rows if row["type"] in CURRENT_TYPES]
     future = [row for row in rows if row["type"] == "FUTURE_GATE"]
-    if len(current) != 123 or len(future) != 0:
+    if len(current) != 137 or len(future) != 0:
         raise ValueError(f"unexpected inventory size: current={len(current)}, future={len(future)}")
     counts = Counter()
     table = []

@@ -10,8 +10,7 @@ import java.util.List;
 import java.util.zip.CRC32;
 
 /**
- * Owns persisted v1/v2/v3/v4 compatibility and integrity; independent of file
- * replacement.
+ * Validates persisted v1/v2/v3/v4 images only for one-time migration.
  */
 final class LogFileCodec {
     private static final int MAGIC = 0x48524c47;
@@ -68,35 +67,6 @@ final class LogFileCodec {
             throw new IllegalStateException("log checksum or commit index invalid");
         }
         return new LogState(boundaryIndex, boundaryTerm, List.copyOf(entries), committed);
-    }
-
-    byte[] encode(LogState after) {
-        int size = 40;
-        for (LogEntry entry : after.entries()) {
-            size = Math.addExact(size, 21 + entry.payload().length);
-        }
-        if (size > MAX_FILE_BYTES) {
-            throw new IllegalStateException("log file size limit exceeded");
-        }
-        ByteBuffer bytes = ByteBuffer.allocate(size).order(ByteOrder.BIG_ENDIAN);
-        bytes.putInt(MAGIC).putInt(VERSION).putLong(after.commitIndex())
-                .putLong(after.boundaryIndex()).putLong(after.boundaryTerm());
-        bytes.putInt(after.entries().size());
-        for (LogEntry entry : after.entries()) {
-            byte[] payload = entry.payload();
-            bytes.putLong(entry.index())
-                    .putLong(entry.term())
-                    .put((byte) switch (entry.kind()) {
-                        case DATA -> 1;
-                        case NO_OP -> 2;
-                        case CONFIGURATION -> 3;
-                    });
-            bytes.putInt(payload.length).put(payload);
-        }
-        CRC32 checksum = new CRC32();
-        checksum.update(bytes.array(), 0, bytes.position());
-        bytes.putInt((int) checksum.getValue());
-        return bytes.array();
     }
 
     private static LogEntryKind kind(byte code, int version) {

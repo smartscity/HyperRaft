@@ -49,6 +49,7 @@ final class ServerConfigurationMapper {
                 discovery,
                 election,
                 transport,
-                new StorageConfig(Path.of(properties.getStorage().getDirectory())));
+                new StorageConfig(Path.of(properties.getStorage().getDirectory()),
+                        properties.getStorage().getSegmentBytes()));
     }
 }

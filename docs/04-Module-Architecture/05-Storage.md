@@ -4,13 +4,15 @@
 
 Owns durable local storage and recovery data.
 
-The current restart/replay implementation uses `file.AtomicStorageFile`,
-`election.FileElectionMetadataStorage`, and `log.FileLogStorage`. Each Group's
-atomic log image stores both entries and the committed boundary with a checksum.
-Storage owns file integrity and replacement, while Runtime owns business replay.
+The current implementation uses `file.AtomicStorageFile`,
+`election.FileElectionMetadataStorage`, and segmented `log.FileLogStorage`.
+Each Group has checksummed sequential segment records and small atomic durable
+metadata for its committed and Snapshot boundaries. Storage owns file integrity,
+segment cleanup, and index rebuilding; Runtime owns business replay. The binary
+schema and crash order have one owner in [Segmented Log Format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
 Snapshot storage is active: `snapshot.FileSnapshotStorage` streams and validates
 Group-local payloads and atomically publishes their manifest pointer. The
-segment and storage recovery scanner layout below remains future design.
+segment scanner stays internal to Storage.
 
 ## Package Layout
 
@@ -19,26 +21,26 @@ io.hyperraft.storage
 ├── config
 │   └── StorageConfig
 │
-├── log
-│   └── LogStorage
+├── election
+│   ├── ElectionMetadata / ElectionMetadataStorage
+│   └── FileElectionMetadataStorage / ElectionMetadataCodec
 │
-├── metadata
-│   ├── RaftMetadata
-│   └── MetadataStorage
+├── file
+│   ├── AtomicStorageFile
+│   ├── ReplicaStorageDirectory
+│   └── FileReplicaHostingCatalog
+│
+├── log
+│   ├── LogStorage / FileLogStorage
+│   ├── LogSegment / SegmentCatalog
+│   ├── LogRecordCodec / DurableLogMetadata
+│   └── LogFileCodec (legacy migration)
 │
 ├── snapshot
 │   ├── SnapshotStorage
 │   ├── SnapshotDescriptor
 │   ├── SnapshotReader / IncomingSnapshot
 │   └── FileSnapshotStorage
-│
-├── segment
-│   ├── Segment
-│   └── SegmentIndex
-│
-└── recovery
-    ├── RecoveryScanner
-    └── RecoveryResult
 ```
 
 `Log` and `LogEntry` remain in:
@@ -87,14 +89,13 @@ hyperraft-storage
 
 `log.LogStorage` is the Raft Log storage abstraction.
 
-`config.StorageConfig` is the current fixed `Path directory` local persistence
-root. Server assembles per-Group `FileLogStorage`, election metadata storage,
-and `FileSnapshotStorage` from it. The current log uses one checksummed atomic
-image with a persisted compacted index/term boundary; segmented files and
-their tuning remain future design. No Storage provider selection is active.
+`config.StorageConfig` supplies the local persistence root and bounded segment
+byte limit. Server assembles per-Group `FileLogStorage`, election metadata
+storage, and `FileSnapshotStorage` from it. No Storage provider selection is
+active.
 
 `snapshot.SnapshotStorage` is the Snapshot storage abstraction.
 
-`segment.*` is an internal segmented-file implementation detail and must not become a cross-module public API.
-
-`Segment` contains its own segment metadata such as `baseIndex`, `lastIndex`, and `createdAt`.
+`log.LogSegment` and `log.SegmentCatalog` are internal segmented-file details
+and must not become cross-module public APIs. Runtime retains the committed
+business replay responsibility.

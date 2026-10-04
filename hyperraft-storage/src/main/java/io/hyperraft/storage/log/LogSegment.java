@@ -1,0 +1,216 @@
+package io.hyperraft.storage.log;
+
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.storage.file.StorageIoFailure;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Owns one contiguous segment and its rebuildable primitive offset/term index.
+ *
+ * <p>Each operation closes its channel, so an idle replica owns no descriptors.
+ * The caller serializes writes; read channels never own a shared cursor.
+ */
+final class LogSegment {
+    private final Path path;
+    private final long baseIndex;
+    private volatile int[] offsets = new int[64];
+    private volatile long[] terms = new long[64];
+    private volatile int count;
+    private int logicalEnd = LogRecordCodec.HEADER_BYTES;
+
+    LogSegment(Path path, long baseIndex) {
+        this.path = path;
+        this.baseIndex = baseIndex;
+    }
+
+    static LogSegment create(Path path, long baseIndex, LogRecordCodec codec) {
+        try {
+            Files.createDirectories(path.getParent());
+            try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE)) {
+                writeFully(channel, codec.header(baseIndex));
+                channel.force(true);
+            }
+            forceDirectory(path.getParent());
+            return new LogSegment(path, baseIndex);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to create log segment " + path, failure);
+        }
+    }
+
+    static void forceDirectory(Path directory) throws IOException {
+        try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
+            channel.force(true);
+        }
+    }
+
+    long baseIndex() {
+        return baseIndex;
+    }
+
+    long lastIndex() {
+        return baseIndex + count - 1;
+    }
+
+    int logicalEnd() {
+        return logicalEnd;
+    }
+
+    int count() {
+        return count;
+    }
+
+    Path path() {
+        return path;
+    }
+
+    long term(long index) {
+        return terms[position(index)];
+    }
+
+    int offset(long index) {
+        return offsets[position(index)];
+    }
+
+    private int position(long index) {
+        long position = index - baseIndex;
+        if (position < 0 || position >= count) {
+            throw new IllegalArgumentException("index outside segment");
+        }
+        return (int) position;
+    }
+
+    void index(long index, long term, int offset, int length) {
+        if (index != baseIndex + count || offset != logicalEnd) {
+            throw LogRecordCodec.corrupt("segment index discontinuity");
+        }
+        if (count == offsets.length) {
+            int[] largerOffsets = new int[offsets.length * 2];
+            long[] largerTerms = new long[terms.length * 2];
+            System.arraycopy(offsets, 0, largerOffsets, 0, count);
+            System.arraycopy(terms, 0, largerTerms, 0, count);
+            offsets = largerOffsets;
+            terms = largerTerms;
+        }
+        offsets[count] = offset;
+        terms[count] = term;
+        count++;
+        logicalEnd = Math.addExact(offset, length);
+    }
+
+    void append(List<LogEntry> entries, LogRecordCodec codec) {
+        if (entries.isEmpty()) {
+            return;
+        }
+        ArrayList<ByteBuffer> encoded = new ArrayList<>(entries.size());
+        int next = logicalEnd;
+        for (LogEntry entry : entries) {
+            ByteBuffer record = codec.encode(entry);
+            encoded.add(record);
+            next = Math.addExact(next, record.remaining());
+        }
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+            channel.position(logicalEnd);
+            for (ByteBuffer record : encoded) {
+                writeFully(channel, record);
+            }
+            channel.force(false);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to append log segment " + path, failure);
+        }
+        for (int i = 0; i < entries.size(); i++) {
+            ByteBuffer record = encoded.get(i);
+            LogEntry entry = entries.get(i);
+            index(entry.index(), entry.term(), logicalEnd, record.limit());
+        }
+        if (logicalEnd != next) {
+            throw new IllegalStateException("segment append length mismatch");
+        }
+    }
+
+    LogEntry read(long index, LogRecordCodec codec) {
+        return readRange(index, index, codec).getFirst();
+    }
+
+    /**
+     * Reads one contiguous range with one channel and one positional file read.
+     */
+    List<LogEntry> readRange(long from, long to, LogRecordCodec codec) {
+        int start = offset(from);
+        int end = to == lastIndex() ? logicalEnd : offsets[position(to) + 1];
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ)) {
+            ByteBuffer records = ByteBuffer.allocate(end - start);
+            readFully(channel, records, start);
+            records.flip();
+            ArrayList<LogEntry> decoded = new ArrayList<>(Math.toIntExact(to - from + 1));
+            for (long index = from; index <= to; index++) {
+                int offset = records.position();
+                if (records.remaining() < LogRecordCodec.RECORD_HEADER_BYTES) {
+                    throw LogRecordCodec.corrupt("truncated indexed record");
+                }
+                LogRecordCodec.RecordHeader header = codec.parseHeader(
+                        records.slice(offset, LogRecordCodec.RECORD_HEADER_BYTES));
+                if (header.index() != index || header.term() != term(index)
+                        || header.totalBytes() > records.remaining()) {
+                    throw LogRecordCodec.corrupt("indexed record mismatch");
+                }
+                decoded.add(codec.decode(records.slice(offset, header.totalBytes()), header));
+                records.position(offset + header.totalBytes());
+            }
+            if (records.hasRemaining()) {
+                throw LogRecordCodec.corrupt("indexed record length mismatch");
+            }
+            return List.copyOf(decoded);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to read log segment " + path, failure);
+        }
+    }
+
+    void truncateAfter(long index) {
+        int retained = Math.toIntExact(index - baseIndex + 1);
+        if (retained < 0 || retained > count) {
+            throw new IllegalArgumentException("invalid segment truncate boundary");
+        }
+        int length = retained == count ? logicalEnd
+                : retained == 0 ? LogRecordCodec.HEADER_BYTES : offsets[retained];
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+            channel.truncate(length);
+            channel.force(true);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to truncate log segment " + path, failure);
+        }
+        count = retained;
+        logicalEnd = length;
+    }
+
+    void delete() {
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to delete log segment " + path, failure);
+        }
+    }
+
+    static void writeFully(FileChannel channel, ByteBuffer bytes) throws IOException {
+        while (bytes.hasRemaining()) {
+            channel.write(bytes);
+        }
+    }
+
+    static void readFully(FileChannel channel, ByteBuffer bytes, long position) throws IOException {
+        while (bytes.hasRemaining()) {
+            int count = channel.read(bytes, position + bytes.position());
+            if (count < 0) {
+                throw LogRecordCodec.corrupt("truncated record");
+            }
+        }
+    }
+}

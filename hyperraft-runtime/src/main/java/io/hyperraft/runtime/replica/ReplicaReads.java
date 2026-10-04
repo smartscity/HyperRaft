@@ -61,9 +61,7 @@ final class ReplicaReads {
                 now,
                 election.currentTerm(),
                 election.role() == ReplicaRole.LEADER,
-                log.entry(log.commitIndex())
-                        .map(entry -> entry.term() == election.currentTerm())
-                        .orElse(false),
+                log.term(log.commitIndex()) == election.currentTerm(),
                 log.commitIndex());
     }
 

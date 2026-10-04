@@ -69,6 +69,17 @@ class SnapshotLogBoundaryTest {
         assertEquals(3, log.lastIndex());
     }
 
+    @Test
+    void committedBoundaryTermCannotBeReplacedByConflictingSnapshot(@TempDir Path root) {
+        FileLogStorage log = new FileLogStorage(root, NODE, GROUP);
+        log.append(entry(1, 1));
+        log.commit(1);
+        log.compactPrefix(1, 1);
+        assertThrows(IllegalStateException.class, () -> log.installSnapshot(1, 2));
+        assertEquals(1, log.boundaryTerm());
+        assertEquals(1, log.commitIndex());
+    }
+
     private static LogEntry entry(long index, long term) {
         return new LogEntry(index, term, new byte[] {(byte) index});
     }

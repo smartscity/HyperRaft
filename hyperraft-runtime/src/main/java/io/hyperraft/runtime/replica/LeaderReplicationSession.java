@@ -7,7 +7,9 @@ import io.hyperraft.replication.leader.LeaderReplication;
 import io.hyperraft.replication.leader.ReplicationProgress;
 import io.hyperraft.runtime.config.ElectionConfig;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import io.hyperraft.core.log.LogEntry;
 
 /**
  * A leadership epoch owns at most one in-flight replication request per
@@ -66,6 +68,14 @@ final class LeaderReplicationSession {
 
     Replication next(NodeId peer, long term, long commitIndex) {
         return replication.next(peer, term, commitIndex);
+    }
+
+    Replication next(NodeId peer, long term, long commitIndex, List<LogEntry> entries) {
+        return replication.next(peer, term, commitIndex, entries);
+    }
+
+    List<LogEntry> readBatch(long nextIndex) {
+        return replication.readBatch(nextIndex);
     }
 
     boolean needsSnapshot(NodeId peer) {

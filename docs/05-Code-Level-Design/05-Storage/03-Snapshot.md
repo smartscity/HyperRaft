@@ -22,8 +22,8 @@ compact the corresponding log prefix. During installation, chunks are written
 to a temporary generation in offset order; complete validation and publication
 precede StateMachine activation and success ACK.
 
-The log image owns its own compacted index/term boundary. A published snapshot
-with an older log image is reconciled on restart: matching suffix is retained;
+Durable log metadata owns its own compacted index/term boundary. A published snapshot
+with an older log boundary is reconciled on restart: matching suffix is retained;
 conflicting uncommitted suffix is removed; conflicting committed evidence fails
 recovery. This ordering covers a crash after snapshot publication and before
 log compaction or installation reconciliation.

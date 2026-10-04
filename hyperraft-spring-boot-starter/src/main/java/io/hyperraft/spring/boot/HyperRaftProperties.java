@@ -67,5 +67,6 @@ public class HyperRaftProperties {
     @Setter
     public static class Storage {
         private String directory = "./data";
+        private int segmentBytes = 16 * 1024 * 1024;
     }
 }

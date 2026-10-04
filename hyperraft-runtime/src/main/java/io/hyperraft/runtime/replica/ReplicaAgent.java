@@ -54,8 +54,9 @@ final class ReplicaAgent {
             if (progress.admitted()) {
                 return true;
             }
+            boolean heartbeatProgress = protocol.heartbeat(now);
             if (storage.busy()) {
-                return storage.complete() || readProgress;
+                return storage.complete() || heartbeatProgress || readProgress;
             }
             boolean snapshotProgress = protocol.snapshotTick();
             if (storage.busy()) {
@@ -65,17 +66,22 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
-            boolean heartbeatProgress = protocol.heartbeat(now);
             boolean inboundProgress = inbox.drain(protocol::receive, protocol::append,
                     protocol::change, protocol::transferLeadership);
             if (storage.busy()) {
                 return true;
             }
-            return protocol.elect(System.nanoTime())
+            boolean electionProgress = protocol.elect(System.nanoTime());
+            if (storage.busy()) {
+                return true;
+            }
+            boolean replicationProgress = protocol.scheduleReplication();
+            return electionProgress
                     || heartbeatProgress
                     || snapshotProgress
                     || membershipProgress
                     || inboundProgress
+                    || replicationProgress
                     || readProgress;
         } catch (Throwable cause) {
             fail(

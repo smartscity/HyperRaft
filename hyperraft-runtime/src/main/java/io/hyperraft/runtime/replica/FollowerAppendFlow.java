@@ -6,6 +6,7 @@ import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 import lombok.AccessLevel;
@@ -49,41 +50,38 @@ final class FollowerAppendFlow {
                             log.firstRetainedIndex()));
             return;
         }
-        var decision = replication.inspect(log, request.payload());
-        if (!decision.accepted()) {
-            peers.replicationResult(
-                    request,
-                    new ReplicationResult(
-                            election.currentTerm(), false, 0, decision.conflictIndex()));
-            return;
-        }
-        var response =
-                new ReplicationResult(election.currentTerm(), true, decision.matchIndex(), 0);
-        if (decision.keepIndex() == log.lastIndex()
-                && decision.replacement().isEmpty()
-                && decision.commitIndex() == log.commitIndex()) {
-            peers.replicationResult(request, response);
-            return;
-        }
         long beforeCommit = log.commitIndex();
-        boolean configurationChanged = decision.keepIndex() < membership.current().configurationLogIndex()
-                || decision.replacement().stream()
-                        .anyMatch(entry -> entry.kind() == LogEntryKind.CONFIGURATION);
+        long configurationIndex = membership.current().configurationLogIndex();
+        AtomicReference<FollowerReplication.Decision> inspected = new AtomicReference<>();
         storage.submit(
-                () ->
-                        log.replaceSuffix(
-                                decision.keepIndex(),
-                                decision.replacement(),
-                                decision.commitIndex()),
                 () -> {
-                    if (configurationChanged) {
-                        membership.refresh();
+                    FollowerReplication.Decision decision = replication.inspect(log, request.payload());
+                    inspected.set(decision);
+                    if (decision.accepted()) {
+                        log.replaceSuffix(decision.keepIndex(), decision.replacement(),
+                                decision.commitIndex());
+                        if (decision.keepIndex() < configurationIndex
+                                || decision.replacement().stream().anyMatch(
+                                        entry -> entry.kind() == LogEntryKind.CONFIGURATION)) {
+                            membership.refresh();
+                        }
+                    }
+                },
+                () -> {
+                    FollowerReplication.Decision decision = inspected.get();
+                    if (!decision.accepted()) {
+                        peers.replicationResult(request,
+                                new ReplicationResult(election.currentTerm(), false, 0,
+                                        decision.conflictIndex()));
+                        return;
                     }
                     election.replicationPersisted();
                     if (log.commitIndex() > beforeCommit) {
                         committed.run();
                     }
-                    peers.replicationResult(request, response);
+                    peers.replicationResult(request,
+                            new ReplicationResult(election.currentTerm(), true,
+                                    decision.matchIndex(), 0));
                 },
                 ignored -> {});
     }

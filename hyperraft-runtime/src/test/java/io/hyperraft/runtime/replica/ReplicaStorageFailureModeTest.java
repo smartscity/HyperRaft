@@ -11,6 +11,7 @@ import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import java.nio.file.Path;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -20,6 +21,43 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Distinguishes retryable staging failures from authoritative storage failures. */
 class ReplicaStorageFailureModeTest {
+    @Test
+    void secondStorageOperationIsRejectedWhileTheSharedWorkerOwnsOne(@TempDir Path root)
+            throws Exception {
+        ReplicaStorage storage = new ReplicaStorage(
+                new FileElectionMetadataStorage(root, new NodeId("node"), new GroupId("group")),
+                new FileLogStorage(root, new NodeId("node"), new GroupId("group")),
+                () -> {}, new ElectionMetadata(0, null));
+        var worker = Executors.newSingleThreadExecutor();
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            storage.start(worker);
+            storage.submit(() -> {
+                entered.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(interrupted);
+                }
+            }, () -> {}, ignored -> {});
+            entered.await(5, TimeUnit.SECONDS);
+            assertThrows(IllegalStateException.class,
+                    () -> storage.submit(() -> {}, () -> {}, ignored -> {}));
+            release.countDown();
+            storage.pendingCompletion().get(5, TimeUnit.SECONDS);
+            storage.complete();
+            storage.submit(() -> {}, () -> {}, ignored -> {});
+            storage.pendingCompletion().get(5, TimeUnit.SECONDS);
+            storage.complete();
+        } finally {
+            release.countDown();
+            storage.stop(new IllegalStateException("test stopped"));
+            worker.shutdownNow();
+        }
+    }
+
     @Test
     void temporaryReceiveFailureDoesNotPoisonNextDurableOperation(@TempDir Path root)
             throws Exception {

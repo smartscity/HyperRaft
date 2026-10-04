@@ -295,7 +295,8 @@ final class ServerAssembler {
                 logs.put(
                         group,
                         new FileLogStorage(
-                                config.storage().directory(), config.node().nodeId(), group));
+                                config.storage().directory(), config.node().nodeId(), group,
+                                config.storage().segmentBytes()));
             } catch (StorageIoFailure failure) {
                 throw new RecoveryFailure(Reason.STORAGE_IO_FAILURE, 0, failure);
             } catch (RuntimeException failure) {

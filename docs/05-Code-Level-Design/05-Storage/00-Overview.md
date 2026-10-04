@@ -4,11 +4,13 @@
 io.hyperraft.storage
 ├── config
 │   └── StorageConfig
+├── election
+│   └── FileElectionMetadataStorage / ElectionMetadataCodec
+├── file
+│   └── AtomicStorageFile / ReplicaStorageDirectory
 ├── log
-├── metadata
-├── snapshot
-├── segment
-└── recovery
+│   └── FileLogStorage / LogSegment / SegmentCatalog / LogRecordCodec
+└── snapshot
 ```
 
-The first version uses HyperRaft's segmented-file storage. Server / Runtime initialize `LogStorage`, `MetadataStorage`, and `SnapshotStorage` from the fixed [StorageConfig](05-Config.md); the existing storage interfaces remain the access contracts.
+The current default uses HyperRaft's segmented-file Raft log, separate election metadata, and streamed Snapshot storage. Server / Runtime initialize the existing Storage ports from `StorageConfig`; segment internals remain inside this module. The [segmented log format and durability design](07-Segmented-Log-Format.md) owns the on-disk schema and recovery ordering.

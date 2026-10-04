@@ -9,6 +9,7 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.storage.log.LogStorage;
 
 import java.util.Map;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -50,6 +51,17 @@ public final class LeaderReplication {
     public Replication next(NodeId peer, long term, long commitIndex) {
         reconfigure();
         ReplicationProgress state = progress.require(peer);
+        return next(peer, term, commitIndex, batches.from(log, state.nextIndex()));
+    }
+
+    /**
+     * Builds a request from a bounded batch already read on the storage worker.
+     * Progress and request construction remain on the Replica owner.
+     */
+    public Replication next(NodeId peer, long term, long commitIndex,
+                            List<LogEntry> entries) {
+        reconfigure();
+        ReplicationProgress state = progress.require(peer);
         long prevIndex = state.nextIndex() - 1;
         long prevTerm = log.term(prevIndex);
         return new Replication(
@@ -58,7 +70,14 @@ public final class LeaderReplication {
                 prevIndex,
                 prevTerm,
                 commitIndex,
-                batches.from(log, state.nextIndex()));
+                entries);
+    }
+
+    /**
+     * Reads at most one bounded replication batch; call on a shared I/O worker.
+     */
+    public List<LogEntry> readBatch(long nextIndex) {
+        return batches.from(log, nextIndex);
     }
 
     public void advance(NodeId peer, long acknowledgedIndex) {
@@ -83,7 +102,7 @@ public final class LeaderReplication {
     public long committableIndex(long currentTerm, long committedIndex) {
         reconfigure();
         for (long index = log.lastIndex(); index > committedIndex; index--) {
-            if (log.entry(index).orElseThrow().term() != currentTerm) {
+            if (log.term(index) != currentTerm) {
                 continue;
             }
             if (Quorum.reached(configured, progress.replicated(index, localNode))) {

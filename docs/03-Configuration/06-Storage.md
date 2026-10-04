@@ -2,16 +2,19 @@
 
 ## Goal
 
-Define the stable local storage root while keeping Node and Group isolation automatic.
+Define the stable local storage root and log segment size while keeping Node and Group isolation automatic.
 
 ## User Configuration
 
-Ordinary configuration provides only the storage base directory:
+Ordinary configuration provides the storage base directory and an optional log segment size:
 
 ```yaml
 storage:
   directory: ./data
+  segment-bytes: 16777216
 ```
+
+`segment-bytes` defaults to 16 MiB. It must be between 64 KiB and 1 GiB, inclusive. Changing it affects future segment rotation; existing segment files retain their contents. This setting controls physical rotation and does not change Raft durability or commit semantics.
 
 ## Node Isolation
 

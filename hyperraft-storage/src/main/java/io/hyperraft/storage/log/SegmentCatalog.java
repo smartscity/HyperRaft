@@ -1,0 +1,303 @@
+package io.hyperraft.storage.log;
+
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.storage.file.StorageIoFailure;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.NavigableMap;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.stream.Stream;
+
+/**
+ * Owns deterministic segment discovery, indexed lookup, rotation, and cleanup.
+ */
+final class SegmentCatalog {
+    private static final String SUFFIX = ".log";
+    private final Path directory;
+    private final int maxSegmentBytes;
+    private final LogRecordCodec codec;
+    private final NavigableMap<Long, LogSegment> segments = new ConcurrentSkipListMap<>();
+
+    SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec) {
+        this.directory = directory;
+        this.maxSegmentBytes = maxSegmentBytes;
+        this.codec = codec;
+    }
+
+    boolean hasFiles() {
+        try {
+            if (!Files.exists(directory)) {
+                return false;
+            }
+            try (Stream<Path> files = Files.list(directory)) {
+                return files.findAny().isPresent();
+            }
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to inspect log segment directory", failure);
+        }
+    }
+
+    void recover(DurableLogMetadata metadata) {
+        try {
+            if (!Files.exists(directory)) {
+                if (metadata.lastIndex() > metadata.boundaryIndex()) {
+                    throw LogRecordCodec.corrupt("missing segment directory");
+                }
+                return;
+            }
+            boolean orphanDeleted = false;
+            try (Stream<Path> files = Files.list(directory)) {
+                List<Path> discovered = files.filter(path -> path.getFileName().toString()
+                        .endsWith(SUFFIX)).sorted().toList();
+                for (int position = 0; position < discovered.size(); position++) {
+                    Path path = discovered.get(position);
+                    long base = parseBase(path);
+                    if (base > metadata.lastIndex()) {
+                        Files.delete(path);
+                        orphanDeleted = true;
+                        continue;
+                    }
+                    long nextBase = position + 1 < discovered.size()
+                            ? parseBase(discovered.get(position + 1)) : Long.MAX_VALUE;
+                    if (metadata.lastIndex() == metadata.boundaryIndex()
+                            || nextBase <= metadata.boundaryIndex() + 1) {
+                        Files.delete(path);
+                        orphanDeleted = true;
+                        continue;
+                    }
+                    LogSegment segment = scan(path, base, metadata.lastIndex());
+                    if (segments.putIfAbsent(base, segment) != null) {
+                        throw LogRecordCodec.corrupt("duplicate segment");
+                    }
+                }
+            }
+            if (orphanDeleted) {
+                LogSegment.forceDirectory(directory);
+            }
+            if (metadata.lastIndex() > metadata.boundaryIndex()) {
+                if (segments.isEmpty() || segments.firstEntry().getKey() > metadata.boundaryIndex() + 1) {
+                    throw LogRecordCodec.corrupt("missing retained prefix");
+                }
+                long expected = segments.firstEntry().getKey();
+                long previousTerm = 0;
+                boolean checkedBoundary = false;
+                for (LogSegment segment : segments.values()) {
+                    if (segment.baseIndex() != expected || segment.count() == 0) {
+                        throw LogRecordCodec.corrupt("segment gap or overlap");
+                    }
+                    for (long index = segment.baseIndex(); index <= segment.lastIndex(); index++) {
+                        long term = segment.term(index);
+                        if (term < previousTerm) {
+                            throw LogRecordCodec.corrupt("decreasing term");
+                        }
+                        if (index == metadata.boundaryIndex()) {
+                            checkedBoundary = true;
+                            if (term != metadata.boundaryTerm()) {
+                                throw LogRecordCodec.corrupt("snapshot boundary term");
+                            }
+                        }
+                        previousTerm = term;
+                    }
+                    expected = segment.lastIndex() + 1;
+                }
+                if (expected != metadata.lastIndex() + 1
+                        || (!checkedBoundary && previousTerm > 0
+                                && segmentAt(metadata.boundaryIndex() + 1).term(
+                                        metadata.boundaryIndex() + 1) < metadata.boundaryTerm())) {
+                    throw LogRecordCodec.corrupt("missing log suffix or term regression");
+                }
+            } else if (!segments.isEmpty()) {
+                throw LogRecordCodec.corrupt("segments beyond empty boundary");
+            }
+            compactPrefix(metadata.boundaryIndex());
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to recover log segments " + directory, failure);
+        }
+    }
+
+    private LogSegment scan(Path path, long base, long lastIndex) throws IOException {
+        LogSegment segment = new LogSegment(path, base);
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ,
+                StandardOpenOption.WRITE)) {
+            ByteBuffer header = ByteBuffer.allocate(LogRecordCodec.HEADER_BYTES);
+            LogSegment.readFully(channel, header, 0);
+            codec.validateHeader(header.flip(), base);
+            long length = channel.size();
+            long position = LogRecordCodec.HEADER_BYTES;
+            while (base + segment.count() <= lastIndex) {
+                if (position == length) {
+                    break;
+                }
+                if (position + LogRecordCodec.RECORD_HEADER_BYTES > length) {
+                    throw LogRecordCodec.corrupt("missing durable record");
+                }
+                ByteBuffer recordHeader = ByteBuffer.allocate(LogRecordCodec.RECORD_HEADER_BYTES);
+                LogSegment.readFully(channel, recordHeader, position);
+                LogRecordCodec.RecordHeader parsed = codec.parseHeader(recordHeader.flip());
+                if (parsed.index() != base + segment.count()
+                        || position + parsed.totalBytes() > length) {
+                    throw LogRecordCodec.corrupt("record discontinuity or truncated payload");
+                }
+                ByteBuffer record = ByteBuffer.allocate(parsed.totalBytes());
+                LogSegment.readFully(channel, record, position);
+                codec.validate(record.flip(), parsed);
+                segment.index(parsed.index(), parsed.term(), Math.toIntExact(position),
+                        parsed.totalBytes());
+                position += parsed.totalBytes();
+            }
+            if (position < length) {
+                channel.truncate(position);
+                channel.force(true);
+            }
+        }
+        return segment;
+    }
+
+    void append(List<LogEntry> entries) {
+        int cursor = 0;
+        while (cursor < entries.size()) {
+            LogSegment active = segments.isEmpty() ? null : segments.lastEntry().getValue();
+            if (active == null || (active.count() > 0
+                    && active.logicalEnd() + LogRecordCodec.RECORD_OVERHEAD
+                            + entries.get(cursor).payloadLength() > maxSegmentBytes)) {
+                active = LogSegment.create(path(entries.get(cursor).index()),
+                        entries.get(cursor).index(), codec);
+                segments.put(active.baseIndex(), active);
+            }
+            ArrayList<LogEntry> batch = new ArrayList<>(32);
+            int bytes = active.logicalEnd();
+            while (cursor < entries.size() && batch.size() < 32) {
+                LogEntry entry = entries.get(cursor);
+                int length = LogRecordCodec.RECORD_OVERHEAD + entry.payloadLength();
+                if (!batch.isEmpty() && bytes + length > maxSegmentBytes) {
+                    break;
+                }
+                if (batch.isEmpty() && active.count() > 0 && bytes + length > maxSegmentBytes) {
+                    break;
+                }
+                batch.add(entry);
+                bytes += length;
+                cursor++;
+            }
+            if (batch.isEmpty()) {
+                active = LogSegment.create(path(entries.get(cursor).index()),
+                        entries.get(cursor).index(), codec);
+                segments.put(active.baseIndex(), active);
+                continue;
+            }
+            active.append(batch, codec);
+        }
+    }
+
+    LogEntry entry(long index) {
+        return segmentAt(index).read(index, codec);
+    }
+
+    List<LogEntry> entries(long from, long to) {
+        ArrayList<LogEntry> result = new ArrayList<>();
+        for (long index = from; index <= to;) {
+            LogSegment segment = segmentAt(index);
+            long through = Math.min(to, segment.lastIndex());
+            result.addAll(segment.readRange(index, through, codec));
+            index = through + 1;
+        }
+        return List.copyOf(result);
+    }
+
+    long term(long index) {
+        return segmentAt(index).term(index);
+    }
+
+    void truncateSuffix(long lastIndex) {
+        List<LogSegment> removed = new ArrayList<>(segments.tailMap(lastIndex + 1, true).values());
+        for (LogSegment segment : removed) {
+            segments.remove(segment.baseIndex());
+            segment.delete();
+        }
+        forceAfterDelete(removed);
+        if (!segments.isEmpty()) {
+            LogSegment active = segments.lastEntry().getValue();
+            if (active.lastIndex() > lastIndex) {
+                active.truncateAfter(lastIndex);
+            }
+        }
+    }
+
+    void compactPrefix(long boundaryIndex) {
+        List<LogSegment> removed = new ArrayList<>();
+        for (LogSegment segment : segments.values()) {
+            if (segment.lastIndex() <= boundaryIndex) {
+                removed.add(segment);
+            }
+        }
+        for (LogSegment segment : removed) {
+            segments.remove(segment.baseIndex());
+            segment.delete();
+        }
+        forceAfterDelete(removed);
+    }
+
+    private void forceAfterDelete(List<LogSegment> removed) {
+        if (removed.isEmpty()) {
+            return;
+        }
+        try {
+            LogSegment.forceDirectory(directory);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to force log segment directory", failure);
+        }
+    }
+
+    private LogSegment segmentAt(long index) {
+        var candidate = segments.floorEntry(index);
+        if (candidate == null || candidate.getValue().lastIndex() < index) {
+            throw LogRecordCodec.corrupt("missing indexed entry " + index);
+        }
+        return candidate.getValue();
+    }
+
+    private Path path(long base) {
+        return directory.resolve(String.format(Locale.ROOT, "%020d.log", base));
+    }
+
+    private long parseBase(Path path) {
+        String name = path.getFileName().toString();
+        if (!name.matches("[0-9]{20}\\.log")) {
+            throw LogRecordCodec.corrupt("invalid segment filename");
+        }
+        try {
+            long base = Long.parseLong(name.substring(0, 20));
+            if (base < 1) {
+                throw new NumberFormatException("nonpositive base");
+            }
+            return base;
+        } catch (NumberFormatException failure) {
+            throw LogRecordCodec.corrupt("invalid segment base");
+        }
+    }
+
+    void resetForMigration() {
+        try {
+            if (Files.exists(directory)) {
+                try (Stream<Path> files = Files.list(directory)) {
+                    for (Path path : files.filter(file -> file.getFileName().toString()
+                            .endsWith(SUFFIX)).toList()) {
+                        Files.delete(path);
+                    }
+                }
+                LogSegment.forceDirectory(directory);
+            }
+            segments.clear();
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to reset incomplete log migration", failure);
+        }
+    }
+}

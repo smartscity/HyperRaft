@@ -35,6 +35,10 @@ final class ReplicaProtocol {
         return leader.tick(now);
     }
 
+    boolean scheduleReplication() {
+        return leader.schedule();
+    }
+
     boolean snapshotTick() {
         return snapshots.tick();
     }

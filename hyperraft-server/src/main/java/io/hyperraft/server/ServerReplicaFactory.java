@@ -77,7 +77,7 @@ final class ServerReplicaFactory {
                     "dynamic typed Replica requires SnapshotStateMachine");
         }
         LogStorage log = new FileLogStorage(config.storage().directory(),
-                config.node().nodeId(), groupId);
+                config.node().nodeId(), groupId, config.storage().segmentBytes());
         SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
                 config.node().nodeId(), groupId);
         CommittedEntryApplier applier = machine == null ? entry -> {}

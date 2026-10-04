@@ -11,7 +11,9 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Leader replication orchestration; progress decisions remain in the
@@ -25,13 +27,12 @@ final class LeaderReplicationFlow {
     private final LeaderReplicationSession session;
     private final LeaderSnapshotFlow snapshots;
     private final Runnable committed;
+    private final PeerSendQueue queuedPeers = new PeerSendQueue(1024);
 
     void start() {
         session.start();
         var log = storage.log();
-        if (log.entry(log.commitIndex())
-                .map(entry -> entry.term() == election.currentTerm())
-                .orElse(false)) {
+        if (log.term(log.commitIndex()) == election.currentTerm()) {
             heartbeat(System.nanoTime());
         } else {
             LogEntry noOp =
@@ -51,15 +52,26 @@ final class LeaderReplicationFlow {
     }
 
     boolean tick(long now) {
-        if (!isLeader() || !session.heartbeatDue(now)) {
+        if (!isLeader()) {
             return false;
         }
-        heartbeat(now);
-        return true;
+        if (session.heartbeatDue(now)) {
+            heartbeat(now);
+            return true;
+        }
+        return false;
     }
 
     private void heartbeat(long now) {
         session.heartbeatSent(now);
+        for (NodeId peer : peers.peers()) {
+            if (session.progress(peer) != null && session.ready(peer, now)
+                    && !session.needsSnapshot(peer)) {
+                var request = session.next(peer, election.currentTerm(),
+                        storage.log().commitIndex(), List.of());
+                peers.replicate(peer, peers.nextRequestId(), request);
+            }
+        }
         sendAll();
     }
 
@@ -74,19 +86,64 @@ final class LeaderReplicationFlow {
     }
 
     private void send(NodeId peer) {
+        queuedPeers.offer(peer);
+    }
+
+    boolean schedule() {
+        return pump();
+    }
+
+    /**
+     * Schedules at most one cold batch read on the shared storage executor.
+     * The Replica owner constructs and sends the request after read completion.
+     */
+    private boolean pump() {
+        if (!isLeader() || storage.busy()) {
+            return false;
+        }
         session.reconfigure();
-        if (session.progress(peer) == null) {
-            return;
+        while (!queuedPeers.isEmpty()) {
+            NodeId peer = queuedPeers.poll();
+            var progress = session.progress(peer);
+            if (progress == null) {
+                continue;
+            }
+            long now = System.nanoTime();
+            if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
+                snapshots.send(peer, now);
+                if (storage.busy()) {
+                    return true;
+                }
+                continue;
+            }
+            if (!session.ready(peer, now)) {
+                continue;
+            }
+            long nextIndex = progress.nextIndex();
+            if (nextIndex > storage.log().lastIndex()) {
+                replicate(peer, List.of());
+                continue;
+            }
+            AtomicReference<List<LogEntry>> batch = new AtomicReference<>();
+            storage.submit(() -> batch.set(session.readBatch(nextIndex)),
+                    () -> {
+                        if (isLeader() && session.progress(peer) != null) {
+                            if (session.needsSnapshot(peer)) {
+                                snapshots.send(peer, System.nanoTime());
+                            } else {
+                                replicate(peer, batch.get());
+                            }
+                        }
+                    }, ignored -> {});
+            return true;
         }
+        return false;
+    }
+
+    private void replicate(NodeId peer, List<LogEntry> entries) {
         long now = System.nanoTime();
-        if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
-            snapshots.send(peer, now);
-            return;
-        }
-        if (!session.ready(peer, now)) {
-            return;
-        }
-        var request = session.next(peer, election.currentTerm(), storage.log().commitIndex());
+        var request = session.next(peer, election.currentTerm(), storage.log().commitIndex(),
+                entries);
         long id = peers.nextRequestId();
         session.track(peer, id, request, now);
         peers.replicate(peer, id, request);
@@ -135,11 +192,13 @@ final class LeaderReplicationFlow {
     void stop() {
         snapshots.stop();
         session.stop();
+        queuedPeers.clear();
     }
 
     void stop(CompletionStage<Void> pendingIo) {
         snapshots.stop(pendingIo);
         session.stop();
+        queuedPeers.clear();
     }
 
     ReplicationProgress progress(NodeId peer) {

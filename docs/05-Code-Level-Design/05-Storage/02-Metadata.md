@@ -1,26 +1,14 @@
 # Metadata
 
-```java
-public record RaftMetadata(
-        long currentTerm,
-        NodeId votedFor
-) {}
+Election metadata and log metadata have separate durability owners.
 
-public interface MetadataStorage {
-    RaftMetadata load(GroupId groupId);
-    void save(GroupId groupId, RaftMetadata metadata);
-    void sync();
-}
-```
+`ElectionMetadataStorage` persists `ElectionMetadata(currentTerm, votedFor)`
+with a versioned checksummed `ElectionMetadataCodec` and atomic replacement.
+Term or vote changes become visible to peers only after the replacement is
+durable. Recovery rejects corruption and an election term below the last log
+term.
 
-## Current file adapter
-
-`ElectionMetadataCodec` owns the V1 header, vote byte bound, file size, and CRC32
-trailer. `FileElectionMetadataStorage` reads using the codec-owned maximum and
-performs durable replacement. Generic big-endian allocation and length-prefixed
-writing use Tools; persistent schema and corruption outcomes stay in Storage.
-
-Current startup reads `ElectionMetadata(currentTerm, votedFor)` before protocol
-admission. The atomic replacement is forced before a new term or granted vote
-can be made visible to peers. Recovery rejects corrupt metadata and rejects a
-term lower than the persisted log's last term.
+`DurableLogMetadata` is private to `FileLogStorage`. It atomically publishes
+the retained Snapshot boundary, accepted last index, and committed index. Its
+format and update order are defined only in the [Segmented Log Format](07-Segmented-Log-Format.md).
+The committed index is explicit and never inferred from the last index.

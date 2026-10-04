@@ -1,41 +1,70 @@
 # Log Replication And Durability Flow
 
+The current Storage publication order and binary format are owned by
+[Segmented Log Format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
+
 ## Goal
 
 Validate Leader-to-Follower replication and durability boundary.
 
 ```mermaid
 sequenceDiagram
-    participant L as Leader
+    participant L as Group Leader Replica
     participant LR as LeaderReplication
-    participant D as NodeDiscovery (hyperraft-discovery)
-    participant T as Transport
-    participant F as Follower
+    participant D as HyperRaftDiscovery Registry
+    participant P as Peer connection owner
+    participant RPC as RpcClient
+    participant CC as Leader Connection
+    participant SC as Follower Connection
+    participant SRPC as Follower RpcServer
+    participant F as Group Follower Replica
     participant FR as FollowerReplication
-    participant SC as StorageCoordinator
+    participant ST as ReplicaStorage shared I/O worker
     participant LS as LogStorage
+    participant SG as Active LogSegment
+    participant MD as DurableLogMetadata
     participant PT as ReplicationProgressTracker
 
-    L->>LR: next(progress, leaderCommit)
+    L->>ST: read bounded replication batch
+    ST->>LS: entry(index) on shared I/O worker
+    LS-->>L: batch after I/O completion
+    L->>LR: next(progress, leaderCommit, batch)
     LR-->>L: Replication
-    L->>D: find(peer Member.nodeId)
+    L->>D: registry().nodes().get(peer Member.nodeId)
     D-->>L: Node(endpoint)
-    L->>T: request(Endpoint, Request<Replication>)
-    T->>F: deliver
-    F->>FR: accept(replication)
+    Note over L,CC: Peer Connection was established before replication traffic
+    L->>P: peer connection(peer Member.nodeId)
+    P-->>L: RpcClient bound to existing Connection
+    L->>RPC: request(Request<Replication>, timeout)
+    RPC->>CC: send(encoded Request byte[])
+    CC->>SC: transport delivers complete message
+    SC-->>SRPC: receive() Request byte[]
+    SRPC->>F: handle decoded Replication
+    F->>ST: inspect and persist replication
+    ST->>FR: inspect against LogStorage
 
     alt accepted
-        FR-->>F: ReplicationResult(accepted)
-        F->>SC: append(entries)
-        SC->>LS: append(entries)
-        opt StorageConfig.sync() is true
-            SC->>LS: sync()
-        end
-        F-->>L: Response<ReplicationResult>
+        FR-->>ST: accepted replacement and commit boundary
+        ST->>LS: replaceSuffix / append batch / commit
+        LS->>SG: sequential record writes
+        SG->>SG: force touched segment bytes
+        LS->>MD: atomic durable bounds publication
+        MD-->>ST: durable completion
+        ST-->>F: completion on Replica owner
+        F-->>SRPC: Response<ReplicationResult>
+        SRPC->>SC: send(encoded Response byte[])
+        SC->>CC: transport delivers complete message
+        CC-->>RPC: receive() Response byte[]
+        RPC-->>L: matched ReplicationResult
         L->>PT: advance(nodeId, matchIndex)
     else conflict
-        FR-->>F: ReplicationResult(conflict)
-        F-->>L: Response<ReplicationResult>
+        FR-->>ST: ReplicationResult(conflict)
+        ST-->>F: completion on Replica owner
+        F-->>SRPC: Response<ReplicationResult>
+        SRPC->>SC: send(encoded Response byte[])
+        SC->>CC: transport delivers complete message
+        CC-->>RPC: receive() Response byte[]
+        RPC-->>L: matched ReplicationResult
         L->>PT: rewind(nodeId, nextIndex)
     end
 ```
@@ -47,9 +76,12 @@ append != commit
 commit != apply
 ```
 
-ACK timing must match the intended durability boundary.
+An accepted replication response follows successful force of the acknowledged
+records and atomic durable metadata publication. There is no unsafe
+`sync = false` path. An append response is not proof of quorum commit or
+StateMachine apply. The arrows show completion ordering; disk I/O runs on the
+shared storage executor rather than the Replica protocol owner.
 
-`StorageConfig.sync()` controls whether append requires `LogStorage.sync()` before the response. The recommended default is `true`; when false, the response must not be described as a durable sync acknowledgement.
-
-Runtime uses `io.hyperraft.discovery.NodeDiscovery` for the peer address; Replication still owns progress and does not depend on Discovery.
+Runtime uses `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` for the peer address; Replication still owns progress and does not depend on Discovery. Peer connection establishment belongs to Runtime's join/recovery path through the peer connection owner, not the per-entry replication hot path. Aeron's internal `AeronPeerTransport` implements that side without a Runtime dependency on Aeron types.
+The peer connection owner also binds one `RpcClient` to each active `Connection`. RPC encodes and matches replication Request/Response; Transport moves complete `byte[]` messages and does not parse `Replication`.
 The peer `Member` comes from `io.hyperraft.core.membership.model`.

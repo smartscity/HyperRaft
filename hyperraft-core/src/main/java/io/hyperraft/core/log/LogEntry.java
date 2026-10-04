@@ -31,6 +31,13 @@ public record LogEntry(long index, long term, LogEntryKind kind, byte[] payload)
         return payload.clone();
     }
 
+    /**
+     * Returns the payload length without copying the immutable entry bytes.
+     */
+    public int payloadLength() {
+        return payload.length;
+    }
+
     @Override
     public boolean equals(Object other) {
         return other instanceof LogEntry entry && index == entry.index

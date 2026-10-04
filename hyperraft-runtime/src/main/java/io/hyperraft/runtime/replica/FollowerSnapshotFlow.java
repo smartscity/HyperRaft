@@ -170,11 +170,15 @@ final class FollowerSnapshotFlow {
 
     private void prepare(SnapshotInstallSession active) {
         SnapshotDescriptor descriptor = active.descriptor();
+        var baseline = descriptor.membership() == null
+                ? membership.current() : descriptor.membership();
         AtomicReference<SnapshotImage> image = new AtomicReference<>();
         storage.submit(() -> {
                     storage.log().installSnapshot(
                             descriptor.snapshot().lastIncludedIndex(),
                             descriptor.snapshot().lastIncludedTerm());
+                    membership.installedBaseline(baseline,
+                            descriptor.snapshot().lastIncludedIndex());
                     try (SnapshotReader reader = snapshots.open(descriptor);
                             InputStream input = reader.stream()) {
                         image.set(machine.readSnapshot(input));
@@ -184,9 +188,6 @@ final class FollowerSnapshotFlow {
                 },
                 () -> {
                     if (active == session) {
-                        membership.installedBaseline(descriptor.membership() == null
-                                        ? membership.current() : descriptor.membership(),
-                                descriptor.snapshot().lastIncludedIndex());
                         active.restoring(image.get(),
                                 apply.completeInstall(groupId, machine, image.get(),
                                         descriptor.snapshot().lastIncludedIndex()));

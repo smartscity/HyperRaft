@@ -3,28 +3,73 @@ package io.hyperraft.storage.log;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.storage.file.AtomicStorageFile;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Publishes a new immutable log image only after the complete replacement is
- * durable.
+ * Group-local durable segmented Raft log behind the stable {@link LogStorage} port.
+ *
+ * <p>Every mutation is serialized by this owner. Segment bytes are forced before
+ * the small atomic metadata file publishes a new last index. Callers run these
+ * synchronous methods on the shared storage executor.
  */
 public final class FileLogStorage implements LogStorage {
-    private final AtomicStorageFile file;
-    private final LogFileCodec codec = new LogFileCodec();
-    private volatile LogState state;
+    public static final int DEFAULT_SEGMENT_BYTES = StorageConfig.DEFAULT_SEGMENT_BYTES;
+    private static final int MIN_SEGMENT_BYTES = 64 * 1024;
+    private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
+
+    private final AtomicStorageFile metadataFile;
+    private final SegmentCatalog segments;
+    private volatile DurableLogMetadata metadata;
+    private volatile boolean poisoned;
 
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId) {
-        file = ReplicaStorageDirectory.at(root, nodeId, groupId).file("log.data");
-        state =
-                file.exists()
-                        ? codec.decode(file.read(LogFileCodec.MAX_FILE_BYTES))
-                        : new LogState(List.of(), 0);
+        this(root, nodeId, groupId, DEFAULT_SEGMENT_BYTES);
+    }
+
+    /**
+     * Opens one replica with byte-based segment rotation and no preallocation.
+     */
+    public FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes) {
+        Objects.requireNonNull(root, "root");
+        if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
+            throw new IllegalArgumentException("segment size outside supported bounds");
+        }
+        ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
+        metadataFile = directory.file("log.meta");
+        segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
+                new LogRecordCodec());
+        AtomicStorageFile legacy = directory.file("log.data");
+        if (metadataFile.exists()) {
+            metadata = DurableLogMetadata.load(metadataFile);
+            segments.recover(metadata);
+        } else if (legacy.exists()) {
+            migrate(legacy);
+        } else {
+            if (segments.hasFiles()) {
+                throw LogRecordCodec.corrupt("segment files without durable metadata");
+            }
+            metadata = DurableLogMetadata.empty();
+            metadata.save(metadataFile);
+        }
+    }
+
+    private void migrate(AtomicStorageFile legacy) {
+        LogState old = new LogFileCodec().decode(legacy.read(LogFileCodec.MAX_FILE_BYTES));
+        segments.resetForMigration();
+        if (!old.entries().isEmpty()) {
+            segments.append(old.entries());
+        }
+        DurableLogMetadata migrated = new DurableLogMetadata(old.boundaryIndex(),
+                old.boundaryTerm(), old.lastIndex(), old.commitIndex());
+        migrated.save(metadataFile);
+        metadata = migrated;
     }
 
     @Override
@@ -34,84 +79,219 @@ public final class FileLogStorage implements LogStorage {
 
     @Override
     public synchronized void append(List<LogEntry> entries) {
-        persist(state.append(entries));
+        checkHealthy();
+        validateReplacement(metadata.lastIndex(), entries);
+        if (entries.isEmpty()) {
+            return;
+        }
+        try {
+            segments.append(entries);
+            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                    entries.getLast().index(), metadata.commitIndex()));
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
     @Override
-    public Optional<LogEntry> entry(long index) {
-        return state.entry(index);
+    public synchronized Optional<LogEntry> entry(long index) {
+        checkHealthy();
+        return index > metadata.boundaryIndex() && index <= metadata.lastIndex()
+                ? Optional.of(segments.entry(index)) : Optional.empty();
     }
 
     @Override
-    public List<LogEntry> entries(long fromInclusive, long toInclusive) {
-        return state.range(fromInclusive, toInclusive);
+    public synchronized List<LogEntry> entries(long fromInclusive, long toInclusive) {
+        checkHealthy();
+        if (fromInclusive < firstRetainedIndex() || toInclusive < fromInclusive - 1
+                || toInclusive > metadata.lastIndex()) {
+            throw new IllegalArgumentException("invalid retained log range");
+        }
+        if (toInclusive < fromInclusive) {
+            return List.of();
+        }
+        return segments.entries(fromInclusive, toInclusive);
     }
 
     @Override
     public long lastIndex() {
-        return state.lastIndex();
+        return metadata.lastIndex();
     }
 
     @Override
     public long lastTerm() {
-        return state.lastTerm();
+        return term(metadata.lastIndex());
     }
 
     @Override
     public long firstRetainedIndex() {
-        return state.firstRetainedIndex();
+        return metadata.boundaryIndex() + 1;
     }
 
     @Override
     public long boundaryIndex() {
-        return state.boundaryIndex();
+        return metadata.boundaryIndex();
     }
 
     @Override
     public long boundaryTerm() {
-        return state.boundaryTerm();
+        return metadata.boundaryTerm();
     }
 
     @Override
     public long term(long index) {
-        return state.term(index);
+        checkHealthy();
+        DurableLogMetadata observed = metadata;
+        if (index == observed.boundaryIndex()) {
+            return observed.boundaryTerm();
+        }
+        if (index <= observed.boundaryIndex() || index > observed.lastIndex()) {
+            return 0;
+        }
+        try {
+            return segments.term(index);
+        } catch (RuntimeException missing) {
+            DurableLogMetadata latest = metadata;
+            if (latest != observed && (index <= latest.boundaryIndex()
+                    || index > latest.lastIndex())) {
+                return index == latest.boundaryIndex() ? latest.boundaryTerm() : 0;
+            }
+            throw missing;
+        }
     }
 
     @Override
     public long commitIndex() {
-        return state.commitIndex();
+        return metadata.commitIndex();
     }
 
     @Override
     public synchronized void truncateSuffix(long lastIndexKept) {
-        persist(state.truncate(lastIndexKept));
+        checkHealthy();
+        if (lastIndexKept < metadata.commitIndex() || lastIndexKept > metadata.lastIndex()) {
+            throw new IllegalArgumentException("unsafe suffix truncation");
+        }
+        if (lastIndexKept == metadata.lastIndex()) {
+            return;
+        }
+        try {
+            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                    lastIndexKept, metadata.commitIndex()));
+            segments.truncateSuffix(lastIndexKept);
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
     @Override
     public synchronized void commit(long index) {
-        persist(state.commit(index));
+        checkHealthy();
+        if (index < metadata.commitIndex() || index > metadata.lastIndex()) {
+            throw new IllegalArgumentException("invalid commit index");
+        }
+        if (index != metadata.commitIndex()) {
+            try {
+                publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                        metadata.lastIndex(), index));
+            } catch (RuntimeException failure) {
+                poisoned = true;
+                throw failure;
+            }
+        }
     }
 
     @Override
-    public synchronized void replaceSuffix(
-            long lastIndexKept, List<LogEntry> replacement, long newCommitIndex) {
-        persist(state.replaceSuffix(lastIndexKept, replacement, newCommitIndex));
+    public synchronized void replaceSuffix(long lastIndexKept, List<LogEntry> replacement,
+                                           long newCommitIndex) {
+        checkHealthy();
+        if (lastIndexKept < metadata.commitIndex() || lastIndexKept > metadata.lastIndex()
+                || newCommitIndex < metadata.commitIndex()
+                || newCommitIndex > lastIndexKept + replacement.size()) {
+            throw new IllegalArgumentException("unsafe suffix replacement");
+        }
+        validateReplacement(lastIndexKept, replacement);
+        truncateSuffix(lastIndexKept);
+        append(replacement);
+        commit(newCommitIndex);
     }
 
     @Override
     public synchronized void compactPrefix(long lastIncludedIndex, long lastIncludedTerm) {
-        persist(state.compactPrefix(lastIncludedIndex, lastIncludedTerm));
+        checkHealthy();
+        if (lastIncludedIndex < metadata.boundaryIndex()
+                || lastIncludedIndex > metadata.commitIndex()
+                || term(lastIncludedIndex) != lastIncludedTerm) {
+            throw new IllegalArgumentException("unsafe compaction boundary");
+        }
+        if (lastIncludedIndex == metadata.boundaryIndex()) {
+            return;
+        }
+        try {
+            publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                    metadata.lastIndex(), metadata.commitIndex()));
+            segments.compactPrefix(lastIncludedIndex);
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
     @Override
     public synchronized void installSnapshot(long lastIncludedIndex, long lastIncludedTerm) {
-        persist(state.installSnapshot(lastIncludedIndex, lastIncludedTerm));
+        checkHealthy();
+        if (lastIncludedIndex < metadata.boundaryIndex() || lastIncludedIndex == 0
+                || lastIncludedTerm < 0) {
+            throw new IllegalArgumentException("stale or invalid snapshot boundary");
+        }
+        if (lastIncludedIndex == metadata.boundaryIndex()
+                && lastIncludedTerm == metadata.boundaryTerm()) {
+            return;
+        }
+        boolean matches = lastIncludedIndex <= metadata.lastIndex()
+                && term(lastIncludedIndex) == lastIncludedTerm;
+        if (!matches && metadata.commitIndex() >= lastIncludedIndex) {
+            throw new IllegalStateException("snapshot conflicts with committed suffix");
+        }
+        try {
+            if (matches) {
+                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                        metadata.lastIndex(), Math.max(lastIncludedIndex, metadata.commitIndex())));
+            } else {
+                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                        lastIncludedIndex, lastIncludedIndex));
+                segments.truncateSuffix(lastIncludedIndex);
+            }
+            segments.compactPrefix(lastIncludedIndex);
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
-    private void persist(LogState after) {
-        if (!after.equals(state)) {
-            file.replace(codec.encode(after));
-            state = after;
+    private void publish(DurableLogMetadata after) {
+        after.save(metadataFile);
+        metadata = after;
+    }
+
+    private void validateReplacement(long lastIndexKept, List<LogEntry> replacement) {
+        Objects.requireNonNull(replacement, "replacement");
+        long expected = lastIndexKept + 1;
+        long previousTerm = term(lastIndexKept);
+        for (LogEntry entry : replacement) {
+            Objects.requireNonNull(entry, "entry");
+            if (entry.index() != expected++ || entry.term() < previousTerm
+                    || entry.payloadLength() > LogRecordCodec.MAX_ENTRY_BYTES) {
+                throw new IllegalArgumentException("noncontiguous, decreasing, or oversized log entry");
+            }
+            previousTerm = entry.term();
+        }
+    }
+
+    private void checkHealthy() {
+        if (poisoned) {
+            throw new IllegalStateException("log storage requires recovery after failed mutation");
         }
     }
 }
