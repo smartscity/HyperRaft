@@ -1,0 +1,292 @@
+package io.hyperraft.control.api;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import io.hyperraft.control.cluster.ControlInventory;
+import io.hyperraft.control.cluster.PlacementControl;
+import io.hyperraft.control.cluster.RebalanceControl;
+import io.hyperraft.control.group.GroupAdministration;
+import io.hyperraft.control.group.GroupControl;
+import io.hyperraft.control.group.SnapshotControl;
+import io.hyperraft.control.group.SnapshotView;
+import io.hyperraft.control.node.NodeDrainControl;
+import io.hyperraft.control.node.NodeIntentStore;
+import io.hyperraft.control.operation.OperationCoordinator;
+import io.hyperraft.control.placement.NodePlacementState;
+import io.hyperraft.control.rebalance.RebalanceAdministration;
+import io.hyperraft.control.rebalance.RebalanceExecutionPolicy;
+import io.hyperraft.control.rebalance.RebalanceExecutor;
+import io.hyperraft.control.rebalance.RebalanceObservation;
+import io.hyperraft.control.rebalance.ReplicaObservation;
+import io.hyperraft.control.security.AuthorizationPolicy;
+import io.hyperraft.control.security.ControlPrincipal;
+import io.hyperraft.control.security.ControlResource;
+import io.hyperraft.control.security.Role;
+import io.hyperraft.control.security.RoleAssignment;
+import io.hyperraft.core.cluster.Node;
+import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.discovery.Registry;
+import io.hyperraft.transport.rpc.AdminCommand;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AdminApiHandlerTest {
+    private static final ClusterId CLUSTER = new ClusterId("cluster");
+    private static final GroupId GROUP = new GroupId("group");
+    private static final String VIEWER_KEY = "v".repeat(40);
+    private static final String ADMIN_KEY = "a".repeat(40);
+    private final ObjectMapper json = new ObjectMapper();
+
+    @Test
+    void authenticationReadContractAndTypedErrors() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            var missing = fixture.call("GET", "/api/v1/cluster", null, null, null);
+            assertEquals(401, missing.statusCode());
+            assertEquals("UNAUTHENTICATED", parsed(missing).path("code").asText());
+            var cluster = fixture.call("GET", "/api/v1/cluster",
+                    VIEWER_KEY, null, null);
+            assertEquals(200, cluster.statusCode());
+            assertEquals("cluster", parsed(cluster).path("clusterId").asText());
+            JsonNode nodes = parsed(fixture.call("GET",
+                    "/api/v1/nodes?offset=1&limit=2", VIEWER_KEY, null, null));
+            assertEquals(6, nodes.path("total").asInt());
+            assertEquals(2, nodes.path("items").size());
+            var group = fixture.call("GET", "/api/v1/groups/group",
+                    VIEWER_KEY, null, null);
+            assertEquals(200, group.statusCode());
+            assertEquals(3, parsed(group).path("voters").size());
+            assertEquals(6, parsed(fixture.call("GET",
+                    "/api/v1/diagnostics/groups/group", VIEWER_KEY,
+                    null, null)).path("replicas").size());
+            var unknown = fixture.call("GET", "/api/v1/groups/absent",
+                    VIEWER_KEY, null, null);
+            assertEquals(404, unknown.statusCode());
+            assertEquals("NOT_FOUND", parsed(unknown).path("code").asText());
+            assertFalse(unknown.body().contains("Exception"));
+            assertEquals(400, fixture.call("GET",
+                    "/api/v1/nodes?limit=100000", VIEWER_KEY, null, null).statusCode());
+            JsonNode preview = parsed(fixture.call("GET",
+                    "/api/v1/placement/preview?groupId=group&offset=0&limit=1",
+                    ADMIN_KEY, null, null));
+            assertEquals(1, preview.path("total").asInt());
+            assertEquals(1, preview.path("targets").size());
+            assertEquals(0, parsed(fixture.call("GET",
+                    "/api/v1/placement/preview?groupId=group&offset=1&limit=1",
+                    ADMIN_KEY, null, null)).path("targets").size());
+        }
+    }
+
+    @Test
+    void snapshotMutationRequiresPermissionAndReusesOperationId() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            var denied = fixture.call("POST", "/api/v1/groups/group/snapshots",
+                    VIEWER_KEY, "retry", null);
+            assertEquals(403, denied.statusCode());
+            assertEquals(0, fixture.captures.get());
+            var first = fixture.call("POST", "/api/v1/groups/group/snapshots",
+                    ADMIN_KEY, "retry", null);
+            assertEquals(202, first.statusCode());
+            String id = parsed(first).path("operationId").asText();
+            assertFalse(id.isBlank());
+            var repeated = fixture.call("POST", "/api/v1/groups/group/snapshots",
+                    ADMIN_KEY, "retry", null);
+            assertEquals(id, parsed(repeated).path("operationId").asText());
+            long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+            JsonNode operation;
+            do {
+                operation = parsed(fixture.call("GET", "/api/v1/operations/" + id,
+                        ADMIN_KEY, null, null));
+                if (operation.path("status").asText().equals("SUCCEEDED")) {
+                    break;
+                }
+                Thread.sleep(10);
+            } while (System.nanoTime() < deadline);
+            assertEquals("SUCCEEDED", operation.path("status").asText());
+            assertEquals(1, fixture.captures.get());
+            JsonNode history = parsed(fixture.call("GET",
+                    "/api/v1/operations?offset=0&limit=1",
+                    ADMIN_KEY, null, null));
+            assertEquals(1, history.path("total").asInt());
+            assertEquals(1, history.path("items").size());
+            assertEquals("true", String.valueOf(parsed(fixture.call("GET",
+                    "/api/v1/groups/group/snapshots", VIEWER_KEY, null,
+                    null)).path("present").asBoolean()));
+        }
+    }
+
+    @Test
+    void dashboardAssetsAreSameOriginAndHaveBrowserPolicy() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            var page = fixture.call("GET", "/dashboard", null, null, null);
+            assertEquals(200, page.statusCode());
+            assertTrue(page.body().contains("Control Plane"));
+            assertTrue(page.headers().firstValue("Content-Security-Policy")
+                    .orElseThrow().contains("connect-src 'self'"));
+            var script = fixture.call("GET", "/dashboard/app.js", null, null, null);
+            assertEquals(200, script.statusCode());
+            assertTrue(script.body().contains("/api/v1/"));
+            assertFalse(script.body().contains("Aeron"));
+        }
+    }
+
+    private JsonNode parsed(HttpResponse<String> response) throws Exception {
+        return json.readTree(response.body());
+    }
+
+    private static final class Fixture implements AutoCloseable {
+        private final HttpServer server;
+        private final OperationCoordinator operations;
+        private final RebalanceExecutor rebalanceExecutor;
+        private final HttpClient client = HttpClient.newHttpClient();
+        private final AtomicInteger captures = new AtomicInteger();
+
+        private Fixture() throws Exception {
+            Map<NodeId, Node> nodes = new HashMap<>();
+            Map<NodeId, String> providers = new HashMap<>();
+            for (int index = 1; index <= 6; index++) {
+                NodeId id = new NodeId("n" + index);
+                nodes.put(id, new Node(id,
+                        new Endpoint("127.0.0.1", 20_000 + index)));
+                providers.put(id, "aeron");
+            }
+            Registry registry = new Registry(Map.of(CLUSTER, nodes.keySet()),
+                    nodes, providers);
+            GroupAdministration administration = new GroupAdministration() {
+                @Override
+                public RebalanceObservation observe(GroupId groupId) {
+                    GroupMembership membership = GroupMembership.bootstrap(
+                            new GroupMembershipConfig(Set.of(new NodeId("n1"),
+                                    new NodeId("n2"), new NodeId("n3")),
+                                    Set.of(new NodeId("n4"), new NodeId("n5"))));
+                    Map<NodeId, ReplicaObservation> replicas = new HashMap<>();
+                    nodes.keySet().forEach(node -> replicas.put(node,
+                            new ReplicaObservation(node, true,
+                                    membership.configuration().participants().contains(node),
+                                    5, false)));
+                    return new RebalanceObservation(groupId, membership,
+                            new NodeId("n1"), 5, false, replicas);
+                }
+
+                @Override
+                public void changeMembership(GroupId id,
+                                             AdminCommand.ChangeMembership request) {}
+
+                @Override
+                public void transferLeadership(GroupId id, NodeId target) {}
+
+                @Override
+                public SnapshotView snapshot(GroupId id) {
+                    return captures.get() == 0 ? new SnapshotView(false, 0, 0, 0)
+                            : new SnapshotView(true, 10, 1, 128);
+                }
+
+                @Override
+                public SnapshotView captureSnapshot(GroupId id) {
+                    captures.incrementAndGet();
+                    return snapshot(id);
+                }
+            };
+            NodeIntentStore intents = new NodeIntentStore() {
+                @Override
+                public NodePlacementState state(NodeId id) {
+                    return NodePlacementState.ACTIVE;
+                }
+
+                @Override
+                public void markDraining(NodeId id) {}
+
+                @Override
+                public void clearDraining(NodeId id) {}
+
+                @Override
+                public Set<NodeId> drainingNodes() {
+                    return Set.of();
+                }
+            };
+            AuthorizationPolicy authorization = new AuthorizationPolicy();
+            operations = new OperationCoordinator(authorization,
+                    ignored -> {}, 1, 2, 8);
+            ControlInventory inventory = new ControlInventory(CLUSTER, registry,
+                    Set.of(GROUP), administration, intents);
+            PlacementControl placement = new PlacementControl(inventory, authorization);
+            RebalanceAdministration unused = (RebalanceAdministration)
+                    java.lang.reflect.Proxy.newProxyInstance(
+                            RebalanceAdministration.class.getClassLoader(),
+                            new Class<?>[] { RebalanceAdministration.class },
+                            (proxy, method, args) -> {
+                                throw new AssertionError("unexpected rebalance action");
+                            });
+            rebalanceExecutor = new RebalanceExecutor(unused,
+                    new RebalanceExecutionPolicy(1, 1, Duration.ofMillis(10),
+                            Duration.ofSeconds(1), Duration.ofSeconds(1),
+                            Duration.ofSeconds(1), Duration.ofSeconds(1)));
+            RebalanceControl rebalance = new RebalanceControl(inventory, placement,
+                    rebalanceExecutor, operations, authorization, Duration.ofSeconds(1));
+            ControlApiServices services = new ControlApiServices(inventory,
+                    new GroupControl(CLUSTER, authorization, operations,
+                            administration, Duration.ofSeconds(1)),
+                    new SnapshotControl(CLUSTER, authorization, operations,
+                            administration), placement, rebalance,
+                    new NodeDrainControl(inventory, administration,
+                            rebalance, operations, authorization),
+                    operations, authorization);
+            ControlPrincipal viewer = new ControlPrincipal("viewer", Set.of(
+                    new RoleAssignment(Role.VIEWER,
+                            new ControlResource.Cluster(CLUSTER))));
+            ControlPrincipal admin = new ControlPrincipal("admin", Set.of(
+                    new RoleAssignment(Role.ADMIN,
+                            new ControlResource.Cluster(CLUSTER))));
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
+            server.createContext("/api/v1/", new AdminApiHandler(services,
+                    new ApiKeyAuthenticator(Map.of(VIEWER_KEY, viewer,
+                            ADMIN_KEY, admin))));
+            server.createContext("/dashboard", new AdminDashboardHandler());
+            server.start();
+        }
+
+        private HttpResponse<String> call(String method, String path, String key,
+                                          String idempotency, String body) throws Exception {
+            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(
+                    "http://127.0.0.1:" + server.getAddress().getPort() + path));
+            if (key != null) {
+                request.header("Authorization", "Bearer " + key);
+            }
+            if (idempotency != null) {
+                request.header("Idempotency-Key", idempotency);
+            }
+            if (body != null) {
+                request.header("Content-Type", "application/json");
+            }
+            request.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(body));
+            return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        }
+
+        @Override
+        public void close() {
+            server.stop(0);
+            operations.close();
+            rebalanceExecutor.close();
+        }
+    }
+}

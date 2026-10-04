@@ -19,15 +19,17 @@ import java.util.stream.Collectors;
  * mechanism.
  */
 public record RebalanceObservation(GroupId groupId, GroupMembership membership,
-                                   NodeId leader, long commitIndex,
+                                   NodeId leader, long commitIndex, long term,
+                                   long appliedIndex,
                                    boolean membershipChangeInProgress,
                                    Map<NodeId, ReplicaObservation> replicas) {
     public RebalanceObservation {
         Objects.requireNonNull(groupId, "groupId");
         Objects.requireNonNull(membership, "membership");
         Objects.requireNonNull(replicas, "replicas");
-        if (commitIndex < 0) {
-            throw new IllegalArgumentException("commitIndex");
+        if (commitIndex < 0 || term < 0 || appliedIndex < 0
+                || appliedIndex > commitIndex) {
+            throw new IllegalArgumentException("invalid Group indices");
         }
         Map<NodeId, ReplicaObservation> copy = new HashMap<>();
         replicas.forEach((id, observation) -> {
@@ -37,6 +39,14 @@ public record RebalanceObservation(GroupId groupId, GroupMembership membership,
             copy.put(id, observation);
         });
         replicas = Map.copyOf(copy);
+    }
+
+    public RebalanceObservation(GroupId groupId, GroupMembership membership,
+                                NodeId leader, long commitIndex,
+                                boolean membershipChangeInProgress,
+                                Map<NodeId, ReplicaObservation> replicas) {
+        this(groupId, membership, leader, commitIndex, 0, 0,
+                membershipChangeInProgress, replicas);
     }
 
     /**

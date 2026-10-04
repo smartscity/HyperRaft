@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiConsumer;
+import java.util.Optional;
 
 /**
  * One Group's at-most-one local capture, durable save, and subsequent compaction.
@@ -38,6 +39,10 @@ final class SnapshotGroup {
         this.log = log;
         this.bootstrapMembership = bootstrapMembership;
         this.baseline = baseline;
+    }
+
+    synchronized Optional<SnapshotDescriptor> latest() {
+        return store.latest();
     }
 
     synchronized CompletableFuture<SnapshotDescriptor> capture(

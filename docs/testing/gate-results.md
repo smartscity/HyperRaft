@@ -1,8 +1,8 @@
 # Current Gate results
 
-Generated 2026-10-04 01:28 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: PASS: ./gradlew clean build --offline --no-daemon. Benchmark: NOT RUN.
-Current Gate totals: 137; PASS=137; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
+Generated 2026-10-04 04:34 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: PASS. Benchmark: NOT RUN.
+Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.
 Coverage review may downgrade a green JUnit mapping to FAIL when its scenario does not yet prove the full Gate. This never upgrades a failing or absent JUnit result.
@@ -146,3 +146,19 @@ Coverage review may downgrade a green JUnit mapping to FAIL when its scenario do
 | HR-STORAGE-DUR-004 | Durable uncommitted suffix is never applied on restart | HyperRaft Storage Performance Engineering: uncommitted tail | ACTIVE_GATE | RecoveryAcceptanceTest#durableUncommittedTailStaysOutOfRecoveredBusinessState | PASS | — | — |
 | HR-STORAGE-DUR-005 | Recovery trims only an unaccepted active tail and ignores incomplete metadata replacement | HyperRaft Storage Performance Engineering: unpublished torn tail | ACTIVE_GATE | SegmentedLogStorageTest#onlyUnpublishedTailIsTrimmedOnRestart; SegmentedLogStorageTest#completeUnpublishedRecordAndTemporaryMetadataHaveNoAuthority; SegmentedLogStorageTest#suffixPublicationBeforeCleanupRecoversAndCanAppend | PASS | — | — |
 | HR-STORAGE-DUR-006 | Referenced record checksum failure and missing segment fail closed | HyperRaft Storage Performance Engineering: corruption | ACTIVE_GATE | SegmentedLogStorageTest#durableRecordCorruptionAndMissingSegmentFailClosed | PASS | — | — |
+| HR-CONTROL-AUTH-001 | Missing bearer credential cannot read Admin API | HyperRaft Control Plane MVP: unauthenticated denied | ACTIVE_GATE | AdminApiHandlerTest#authenticationReadContractAndTypedErrors | PASS | — | — |
+| HR-CONTROL-AUTH-002 | Viewer cannot trigger a mutation and no backend action runs | HyperRaft Control Plane MVP: permission enforced | ACTIVE_GATE | AdminApiHandlerTest#snapshotMutationRequiresPermissionAndReusesOperationId | PASS | — | — |
+| HR-CONTROL-API-001 | Admin API reads actual Group and Snapshot through Client/Aeron | HyperRaft Control Plane MVP: versioned resource reads | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-API-002 | Missing resources and malformed pagination return stable safe codes | HyperRaft Control Plane MVP: typed safe errors | ACTIVE_GATE | AdminApiHandlerTest#authenticationReadContractAndTypedErrors | PASS | — | — |
+| HR-CONTROL-OP-001 | Accepted work has an OperationId and reaches an observed terminal state | HyperRaft Control Plane MVP: observable mutation | ACTIVE_GATE | AdminApiHandlerTest#snapshotMutationRequiresPermissionAndReusesOperationId | PASS | — | — |
+| HR-CONTROL-OP-002 | Same key returns one ID; recovered ID is indeterminate without re-execution | HyperRaft Control Plane MVP: idempotency and restart | ACTIVE_GATE | FileOperationAdmissionStoreTest#restartReturnsIndeterminateReceiptWithoutRunningDuplicate | PASS | — | — |
+| HR-CONTROL-OP-003 | Lost Membership response requires actual committed state before success | HyperRaft Control Plane MVP: ambiguous reply | ACTIVE_GATE | GroupControlTest#lostMembershipReplyStillCompletesOnlyAfterObservingActualStableState | PASS | — | — |
+| HR-CONTROL-NODE-001 | Admin API drains every inventoried Group and verifies actual hosting removal | HyperRaft Control Plane MVP: node drain | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-GROUP-001 | Admin API returns actual Leader, term, Membership, and indices | HyperRaft Control Plane MVP: group inspection | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-MEMBER-001 | Admin API removes and re-adds a Learner through existing Membership | HyperRaft Control Plane MVP: membership orchestration | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-LEADER-001 | Admin API transfers leadership to a caught-up Voter and reobserves Leader | HyperRaft Control Plane MVP: leadership orchestration | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-SNAPSHOT-001 | Admin API captures and rereads durable Snapshot metadata | HyperRaft Control Plane MVP: snapshot orchestration | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-PLACEMENT-001 | Preview excludes DRAINING Node and makes no mutation | HyperRaft Control Plane MVP: pure preview | ACTIVE_GATE | PlacementControlTest#previewUsesActualMembershipAndExcludesDrainingNodeWithoutMutation | PASS | — | — |
+| HR-CONTROL-REBALANCE-001 | Admin API executes a fresh target and observes convergence | HyperRaft Control Plane MVP: rebalance orchestration | ACTIVE_GATE | ControlAdminAeronAcceptanceTest#adminApiOrchestratesRealClusterThroughAeron | PASS | — | — |
+| HR-CONTROL-BACKPRESSURE-001 | Full lane rejects and cancelled queued operation never executes | HyperRaft Control Plane MVP: bounded admission | ACTIVE_GATE | OperationCoordinatorTest#fullLaneRejectsAndQueuedCancellationDoesNotExecute | PASS | — | — |
+| HR-CONTROL-ARCH-001 | Compiled Control classes do not link Runtime/Server/Aeron/Spring | HyperRaft Control Plane MVP: dependency boundary | ARCHITECTURE_GATE | ControlArchitectureTest#productionControlDoesNotLinkRuntimeServerAeronOrSpring | PASS | — | — |

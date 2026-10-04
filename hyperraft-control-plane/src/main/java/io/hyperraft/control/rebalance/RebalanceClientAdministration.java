@@ -82,6 +82,7 @@ public final class RebalanceClientAdministration implements RebalanceAdministrat
             });
             return new RebalanceObservation(groupId, reference.membership(),
                     leader == null ? null : leader.nodeId(), commit,
+                    reference.term(), reference.appliedIndex(),
                     reference.membershipChangeInProgress(), replicas);
         } catch (CompletionException failure) {
             throw translate(failure.getCause());

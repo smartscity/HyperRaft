@@ -1,0 +1,115 @@
+# Control Admin API v1
+
+The optional Control process binds a caller-provided TLS identity through
+`ControlHttpsServer`. All API routes use `/api/v1`. The caller supplies a
+`ControlClient`, cluster registry, Group inventory, authentication provider,
+authorization grants, audit sink, execution bounds, and a local metadata
+directory. The process never listens on a Raft Server or owns the data plane.
+`ControlProcess` assembles and closes the Control-owned workers and listener;
+the caller retains ownership of the supplied Client.
+
+## Authentication and browser policy
+
+Every API request requires exactly one `Authorization: Bearer <credential>`
+header. `AdminAuthenticator` maps it to a `ControlPrincipal`, then the
+capability owner checks a typed permission and Cluster/Node/Group scope.
+`ApiKeyAuthenticator` is a minimal adapter for deployment-supplied keys of
+32–512 characters. It stores SHA-256 digests, never serializes keys, and
+compares digests with `MessageDigest.isEqual`. Credential provisioning and
+rotation are deployment-specific. There are no cookies and no CORS response
+headers. The same-origin Dashboard holds its key only in page memory and
+calls the API; it never speaks Aeron. The CLI also calls only HTTPS API routes
+and obtains its key from `HYPERRAFT_ADMIN_KEY`.
+
+## Resource routes
+
+| Method | Path | Permission | Result |
+| --- | --- | --- | --- |
+| GET | `/health` | `CLUSTER_READ` | Control listener readiness |
+| GET | `/cluster` | `CLUSTER_READ` | Cluster ID and bounded counts; health is `UNKNOWN` until a separate health source exists |
+| GET | `/nodes?offset=&limit=` | `NODE_READ` on Cluster | Paginated Node IDs |
+| GET | `/nodes/{nodeId}` | `NODE_READ` on Node | Endpoint, durable operational intent, observed hosted Groups and role counts |
+| POST | `/nodes/{nodeId}/drain` | `NODE_DRAIN` | Node drain OperationId |
+| GET | `/groups?offset=&limit=` | `GROUP_READ` on Cluster | Paginated Group IDs |
+| GET | `/groups/{groupId}` | `GROUP_READ` on Group | Actual Leader, term, committed/effective Membership, indices, Replica availability, Snapshot descriptor when available |
+| POST | `/groups/{groupId}/membership` | `MEMBERSHIP_CHANGE` | Membership OperationId |
+| POST | `/groups/{groupId}/leadership` | `LEADERSHIP_TRANSFER` | Leadership OperationId |
+| GET | `/groups/{groupId}/snapshots` | `GROUP_READ` | Latest durable Snapshot descriptor |
+| POST | `/groups/{groupId}/snapshots` | `SNAPSHOT_TRIGGER` | Snapshot OperationId |
+| GET | `/placement/preview?offset=&limit=&groupId=` | `PLACEMENT_PLAN` | Pure Planner targets and diagnostics; optional Group filter |
+| GET | `/groups/{groupId}/rebalance` | `GROUP_READ` | Executor diagnostic status if one exists |
+| POST | `/groups/{groupId}/rebalance` | `REBALANCE_EXECUTE` | Rebalance OperationId for a fresh Planner target |
+| GET | `/operations?offset=&limit=&nodeId=&groupId=&type=&status=` | `OPERATION_READ` on selected scope | Paginated operation views |
+| GET | `/operations/{operationId}` | `OPERATION_READ` on resource | One operation view |
+| DELETE | `/operations/{operationId}` | `OPERATION_CANCEL` on resource | Cooperative cancellation request |
+| GET | `/diagnostics/groups/{groupId}` | `DIAGNOSTICS_READ` and `GROUP_READ` on Group | Bounded safe actual Group summary and Replica availability |
+
+Paths above are relative to `/api/v1`. Unknown IDs return `404`; bounded
+lists use `offset >= 0` and `1 <= limit <= 100`. Node and Group pages return
+`items`, `offset`, `limit`, and `total`. Operation pages now include a filtered
+`total` and order by submission time, newest first. Placement preview returns
+those same page fields with overall Planner diagnostics; `groupId` selects one
+target without changing the Planner result. The Group inspection and
+Node aggregation read actual state; they can fail when the Client observation
+cannot reach every configured Node. They do not substitute Control intent for
+Raft state. Snapshot metadata is queried through the Admin RPC Snapshot
+command and never contains payload bytes.
+
+## Mutation contract
+
+Every POST mutation requires exactly one `Idempotency-Key` (1–128
+characters). The response is `202` and an Operation view with a stable
+`operationId`. The same principal, resource, type, key, and semantic input
+return the same operation. A changed input with the same key returns
+`OPERATION_CONFLICT`. Accepted work uses one bounded shared worker lane;
+per-Group resource leases prevent concurrent conflicting actions. Cancellation
+stops future steps at a safe boundary and cannot undo a committed Raft change.
+
+Membership JSON is `{ "action": "ADD_LEARNER", "target": "node-1" }`.
+Actions are `ADD_LEARNER`, `REMOVE_LEARNER`, `PROMOTE_LEARNER`, `ADD_VOTER`,
+`REMOVE_VOTER`, and `REPLACE_VOTER`. Replacement also requires `source` and
+may set `retainSourceAsLearner`. Leadership JSON is
+`{ "target": "node-1" }`. Drain, Snapshot, and Rebalance POSTs have no body.
+Dangerous Dashboard actions require browser confirmation. The `placement`
+route is read-only; Rebalance recalculates the target before executing it.
+
+Control operation status is diagnostic and never Raft truth. It can be
+`PENDING`, `RUNNING`, `CANCEL_REQUESTED`, `SUCCEEDED`, `FAILED`, `CANCELLED`,
+or `INDETERMINATE`. A lost Admin response prompts actual-state observation;
+an unproven effect is `INDETERMINATE`. Recovered receipt IDs are always
+`INDETERMINATE` until a separate new-key reconciliation attempt proves state.
+Node drain additionally requires the deployment to attest that its configured
+Group inventory is complete. Cancelling a drain clears future desired
+DRAINING intent at a safe boundary but does not undo changes already committed
+by Rebalance.
+
+## Errors and limits
+
+Errors contain `code`, a fixed safe `message`, nullable `resource`, nullable
+`operationId`, and `retryable`. Validation is `400`; missing auth `401`;
+denied permission `403`; unknown resource `404`; conflict/indeterminate
+`409`; admission pressure `429`; unavailable/stopped `503`; timeout `504`;
+unexpected internal failure `500`. No exception text, credentials, storage
+paths, or stack traces are returned. JSON bodies are limited to 16 KiB;
+query text is limited to 2 KiB. HTTP and operation worker counts and queues
+are configured and bounded. No benchmark is part of this phase.
+The JDK HTTPS adapter has no per-connection slow-client deadline of its own;
+deploy it behind an ingress that enforces request header/body timeouts and
+connection limits. Operation admission pressure returns typed `429`, while
+HTTP executor saturation may end a connection before a JSON error can be
+written.
+
+Every newly admitted mutation publishes a credential-free audit event before
+worker dispatch and a terminal event after completion. Deployments must supply
+an audit sink. `FileControlAuditSink` is a local forced journal with one
+rotated predecessor and an explicit size limit; it requires the same directory
+lock held by `FileNodeIntentStore`. Audit records are separate from operation
+receipts and never establish Raft state.
+
+## Known unavailable capability
+
+Group creation has no reviewed bootstrap contract through existing Replica
+Lifecycle and Membership. Routing and Release have no owned desired-state or
+persistence contract. Their mutation routes are absent. Control metrics
+export remains paused by `AGENTS.md`; `/health` reports only process readiness
+and must not be interpreted as Raft quorum health.

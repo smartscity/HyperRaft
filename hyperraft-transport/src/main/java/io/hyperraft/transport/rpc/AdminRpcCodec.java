@@ -29,7 +29,7 @@ import java.util.Set;
  * any Server administration handler sees decoded data.
  */
 public final class AdminRpcCodec {
-    public static final byte VERSION = 3;
+    public static final byte VERSION = 5;
     private static final int MAX_FRAME_BYTES = 64 * 1024;
     private static final int MAX_MEMBERS = 256;
 
@@ -78,6 +78,9 @@ public final class AdminRpcCodec {
             } else if (response.removal() != null) {
                 out.put((byte) 2);
                 putRemoval(out, response.removal());
+            } else if (response.snapshotView() != null) {
+                out.put((byte) 3);
+                putSnapshot(out, response.snapshotView());
             } else {
                 out.put((byte) 0);
             }
@@ -96,9 +99,10 @@ public final class AdminRpcCodec {
             NodeId hint = readNullableNode(in);
             int kind = Byte.toUnsignedInt(in.get());
             AdminResponse response = switch (kind) {
-                case 0 -> new AdminResponse(id, status, hint, null, null);
-                case 1 -> new AdminResponse(id, status, hint, readView(in), null);
-                case 2 -> new AdminResponse(id, status, hint, null, readRemoval(in));
+                case 0 -> new AdminResponse(id, status, hint, null, null, null);
+                case 1 -> new AdminResponse(id, status, hint, readView(in), null, null);
+                case 2 -> new AdminResponse(id, status, hint, null, readRemoval(in), null);
+                case 3 -> new AdminResponse(id, status, hint, null, null, readSnapshot(in));
                 default -> throw new IllegalArgumentException("Admin result type");
             };
             BinaryReader.requireEnd(in);
@@ -129,6 +133,10 @@ public final class AdminRpcCodec {
             out.put((byte) 6);
             putText(out, confirm.removedNode().value());
             out.putLong(confirm.timeoutNanos());
+        } else if (command instanceof AdminCommand.CaptureSnapshot) {
+            out.put((byte) 7);
+        } else if (command instanceof AdminCommand.ObserveSnapshot) {
+            out.put((byte) 8);
         } else {
             throw new IllegalArgumentException("unknown Admin command");
         }
@@ -145,6 +153,8 @@ public final class AdminRpcCodec {
             case 5 -> new AdminCommand.TransferLeadership(new NodeId(ProtocolText.read(in)));
             case 6 -> new AdminCommand.ConfirmRemoval(new NodeId(ProtocolText.read(in)),
                     in.getLong());
+            case 7 -> new AdminCommand.CaptureSnapshot();
+            case 8 -> new AdminCommand.ObserveSnapshot();
             default -> throw new IllegalArgumentException("unknown Admin command type");
         };
     }
@@ -182,7 +192,8 @@ public final class AdminRpcCodec {
         putMembership(out, view.membership());
         putBoolean(out, view.leader());
         putNullableNode(out, view.leaderHint());
-        out.putLong(view.term()).putLong(view.commitIndex());
+        out.putLong(view.term()).putLong(view.commitIndex())
+                .putLong(view.appliedIndex());
         putBoolean(out, view.membershipChangeInProgress());
         if (view.matchIndices().size() > MAX_MEMBERS) {
             throw new IllegalArgumentException("too many Admin progress peers");
@@ -208,6 +219,7 @@ public final class AdminRpcCodec {
         NodeId hint = readNullableNode(in);
         long term = in.getLong();
         long commit = in.getLong();
+        long applied = in.getLong();
         boolean changing = readBoolean(in);
         int count = Short.toUnsignedInt(in.getShort());
         if (count > MAX_MEMBERS) {
@@ -220,7 +232,7 @@ public final class AdminRpcCodec {
             }
         }
         return new AdminNodeView(node, true, running, membership, leader, hint,
-                term, commit, changing, progress);
+                term, commit, applied, changing, progress);
     }
 
     private static void putRemoval(ByteBuffer out, CommittedRemoval removal) {
@@ -236,6 +248,17 @@ public final class AdminRpcCodec {
         return new CommittedRemoval(new GroupId(ProtocolText.read(in)),
                 new NodeId(ProtocolText.read(in)), readMembership(in),
                 in.getLong(), new NodeId(ProtocolText.read(in)), in.getLong());
+    }
+
+    private static void putSnapshot(ByteBuffer out, AdminSnapshotView snapshot) {
+        putBoolean(out, snapshot.present());
+        out.putLong(snapshot.lastIncludedIndex()).putLong(snapshot.lastIncludedTerm())
+                .putLong(snapshot.payloadBytes());
+    }
+
+    private static AdminSnapshotView readSnapshot(ByteBuffer in) {
+        return new AdminSnapshotView(readBoolean(in), in.getLong(), in.getLong(),
+                in.getLong());
     }
 
     private static void putMembership(ByteBuffer out, GroupMembership membership) {

@@ -14,7 +14,8 @@ import java.util.Objects;
 public sealed interface AdminCommand permits AdminCommand.Observe,
         AdminCommand.EnsureReplica, AdminCommand.DestroyReplica,
         AdminCommand.ChangeMembership, AdminCommand.TransferLeadership,
-        AdminCommand.ConfirmRemoval {
+        AdminCommand.ConfirmRemoval, AdminCommand.CaptureSnapshot,
+        AdminCommand.ObserveSnapshot {
 
     /** Reads one Node's locally observed Group state. */
     record Observe() implements AdminCommand {}
@@ -73,4 +74,10 @@ public sealed interface AdminCommand permits AdminCommand.Observe,
             }
         }
     }
+
+    /** Requests the existing Server Snapshot service to capture one Group. */
+    record CaptureSnapshot() implements AdminCommand {}
+
+    /** Reads the last durably published local Snapshot descriptor. */
+    record ObserveSnapshot() implements AdminCommand {}
 }

@@ -1,0 +1,111 @@
+package io.hyperraft.control.api;
+
+import io.hyperraft.control.cluster.ControlInventory;
+import io.hyperraft.control.cluster.PlacementControl;
+import io.hyperraft.control.cluster.RebalanceControl;
+import io.hyperraft.control.group.ClientGroupAdministration;
+import io.hyperraft.control.group.GroupControl;
+import io.hyperraft.control.group.SnapshotControl;
+import io.hyperraft.control.node.FileNodeIntentStore;
+import io.hyperraft.control.node.NodeDrainControl;
+import io.hyperraft.control.operation.FileOperationAdmissionStore;
+import io.hyperraft.control.operation.OperationCoordinator;
+import io.hyperraft.control.rebalance.RebalanceClientAdministration;
+import io.hyperraft.control.rebalance.RebalanceExecutor;
+import io.hyperraft.control.security.AuthorizationPolicy;
+import java.io.IOException;
+import java.util.Objects;
+
+/**
+ * Assembles and owns one optional, single-instance Control process.
+ *
+ * <p>The configured Client remains externally owned. This process acquires
+ * the metadata directory lock before admitting work, and releases resources
+ * in reverse order. A crash leaves durable drain intent and admission receipts
+ * for conservative actual-state reconciliation on restart.
+ */
+public final class ControlProcess implements AutoCloseable {
+    private final FileNodeIntentStore intents;
+    private final OperationCoordinator operations;
+    private final RebalanceExecutor rebalance;
+    private final ControlHttpsServer http;
+    private final NodeDrainControl drains;
+    private final ControlProcessConfig config;
+    private boolean started;
+
+    public ControlProcess(ControlProcessConfig config) throws IOException {
+        this.config = Objects.requireNonNull(config, "config");
+        FileNodeIntentStore openedIntents = null;
+        OperationCoordinator openedOperations = null;
+        RebalanceExecutor openedRebalance = null;
+        try {
+            openedIntents = new FileNodeIntentStore(config.metadataDirectory(),
+                    config.clusterId(), config.registry().clusterNodes()
+                            .get(config.clusterId()));
+            AuthorizationPolicy authorization = new AuthorizationPolicy();
+            openedOperations = new OperationCoordinator(authorization,
+                    config.audit(), config.operationWorkers(),
+                    config.operationQueue(), config.operationHistory(),
+                    new FileOperationAdmissionStore(config.metadataDirectory(),
+                            config.clusterId(), config.operationHistory()));
+            ClientGroupAdministration administration = new ClientGroupAdministration(
+                    config.client(), config.adminTimeout());
+            openedRebalance = new RebalanceExecutor(
+                    new RebalanceClientAdministration(config.client(),
+                            config.adminTimeout()), config.rebalancePolicy());
+            ControlInventory inventory = new ControlInventory(config.clusterId(),
+                    config.registry(), config.groups(), administration, openedIntents,
+                    config.completeGroupInventory());
+            GroupControl groups = new GroupControl(config.clusterId(), authorization,
+                    openedOperations, administration, config.reconciliationTimeout());
+            SnapshotControl snapshots = new SnapshotControl(config.clusterId(),
+                    authorization, openedOperations, administration);
+            PlacementControl placement = new PlacementControl(inventory, authorization);
+            RebalanceControl rebalanceControl = new RebalanceControl(inventory,
+                    placement, openedRebalance, openedOperations, authorization,
+                    config.reconciliationTimeout());
+            drains = new NodeDrainControl(inventory, administration,
+                    rebalanceControl, openedOperations, authorization);
+            ControlApiServices services = new ControlApiServices(inventory, groups,
+                    snapshots, placement, rebalanceControl, drains,
+                    openedOperations, authorization);
+            http = new ControlHttpsServer(config.address(), config.tls(),
+                    new AdminApiHandler(services, config.authenticator()),
+                    config.httpWorkers(), config.httpQueue());
+            intents = openedIntents;
+            operations = openedOperations;
+            rebalance = openedRebalance;
+        } catch (IOException | RuntimeException failure) {
+            if (openedRebalance != null) {
+                openedRebalance.close();
+            }
+            if (openedOperations != null) {
+                openedOperations.close();
+            }
+            if (openedIntents != null) {
+                openedIntents.close();
+            }
+            throw failure;
+        }
+    }
+
+    /**
+     * Starts the HTTPS listener and resubmits durable Node drain intent.
+     */
+    public synchronized void start() {
+        if (started) {
+            throw new IllegalStateException("Control process already started");
+        }
+        drains.resumePending(config.recoveryPrincipal());
+        http.start();
+        started = true;
+    }
+
+    @Override
+    public synchronized void close() {
+        http.close();
+        operations.close();
+        rebalance.close();
+        intents.close();
+    }
+}

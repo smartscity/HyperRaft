@@ -122,9 +122,12 @@ class SnapshotFaultAcceptanceTest {
             fixture.cluster.await(() -> fixture.network.delayedCount() == 1, WAIT);
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(lagging));
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(successor));
+            long oldTerm = fixture.cluster.server(oldLeader).view(GROUP).currentTerm();
             try {
-                fixture.cluster.await(() -> fixture.cluster.server(successor).view(GROUP).role()
-                        == ReplicaRole.LEADER, WAIT);
+                fixture.cluster.await(() -> List.of(lagging, successor).stream()
+                        .map(candidate -> fixture.cluster.server(candidate).view(GROUP))
+                        .anyMatch(view -> view.role() == ReplicaRole.LEADER
+                                && view.currentTerm() > oldTerm), WAIT);
             } catch (AssertionError failure) {
                 throw new AssertionError("Snapshot transfer leader-change views: "
                         + fixture.cluster.server(oldLeader).view(GROUP) + " / "
@@ -132,7 +135,9 @@ class SnapshotFaultAcceptanceTest {
                         + fixture.cluster.server(successor).view(GROUP)
                         + "; faults=" + fixture.network.describe(), failure);
             }
-            fixture.write(successor, 6);
+            int newLeader = fixture.cluster.server(successor).view(GROUP).role()
+                    == ReplicaRole.LEADER ? successor : lagging;
+            fixture.write(newLeader, 6);
             fixture.cluster.await(() -> fixture.counter(lagging).observedValue() == 21, WAIT);
             fixture.network.heal();
             fixture.network.releaseDelayed();

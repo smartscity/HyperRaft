@@ -8,6 +8,7 @@ import io.hyperraft.transport.rpc.AdminCommand;
 import io.hyperraft.transport.rpc.AdminNodeView;
 import io.hyperraft.transport.rpc.AdminRequest;
 import io.hyperraft.transport.rpc.AdminResponse;
+import io.hyperraft.transport.rpc.AdminSnapshotView;
 import io.hyperraft.transport.rpc.AdminStatus;
 import java.time.Duration;
 import java.util.HashMap;
@@ -71,6 +72,18 @@ public final class ServerAdminRouter {
             return server.transferLeadership(request.groupId(), transfer.target())
                     .thenApply(ignored -> AdminResponse.success(request.requestId()));
         }
+        if (command instanceof AdminCommand.CaptureSnapshot) {
+            return server.captureSnapshot(request.groupId()).thenApply(descriptor ->
+                    new AdminResponse(request.requestId(), AdminStatus.SUCCESS,
+                            null, null, null, snapshot(descriptor)));
+        }
+        if (command instanceof AdminCommand.ObserveSnapshot) {
+            AdminSnapshotView latest = server.latestSnapshot(request.groupId())
+                    .map(ServerAdminRouter::snapshot).orElseGet(AdminSnapshotView::absent);
+            return CompletableFuture.completedFuture(new AdminResponse(
+                    request.requestId(), AdminStatus.SUCCESS,
+                    null, null, null, latest));
+        }
         if (command instanceof AdminCommand.ConfirmRemoval confirm) {
             return server.confirmRemoval(request.groupId(), confirm.removedNode(),
                             Duration.ofNanos(confirm.timeoutNanos()))
@@ -113,11 +126,19 @@ public final class ServerAdminRouter {
         return new AdminNodeView(local, true, view.running(), membership,
                 view.role() == ReplicaRole.LEADER, view.leaderId(),
                 view.currentTerm(), view.commitIndex(),
+                server.applyView(request.groupId()).appliedIndex(),
                 replica.membershipView().operation() != null, progress);
     }
 
     private static CompletionStage<AdminResponse> success(AdminRequest request) {
         return CompletableFuture.completedFuture(AdminResponse.success(request.requestId()));
+    }
+
+    private static AdminSnapshotView snapshot(
+            io.hyperraft.storage.snapshot.SnapshotDescriptor descriptor) {
+        return new AdminSnapshotView(true,
+                descriptor.snapshot().lastIncludedIndex(),
+                descriptor.snapshot().lastIncludedTerm(), descriptor.payloadLength());
     }
 
     private static AdminResponse failed(AdminRequest request, Throwable failure) {

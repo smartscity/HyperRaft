@@ -13,6 +13,7 @@ include(
     "hyperraft-server",
     "hyperraft-client",
     "hyperraft-control-plane",
+    "hyperraft-control-app",
     "hyperraft-spring-boot-starter",
     "hyperraft-integration-test"
 )

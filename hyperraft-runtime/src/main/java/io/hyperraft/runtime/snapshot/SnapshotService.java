@@ -11,6 +11,7 @@ import io.hyperraft.storage.snapshot.SnapshotStorage;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiConsumer;
@@ -125,6 +126,20 @@ public final class SnapshotService implements AutoCloseable {
             return CompletableFuture.failedFuture(new IllegalStateException("Snapshot service stopped"));
         }
         return group.capture(apply, worker);
+    }
+
+    /**
+     * Reads the locally durable descriptor without opening Snapshot payload bytes.
+     *
+     * <p>Callers must run this blocking storage read on a shared Admin or I/O
+     * worker, never on a Raft protocol owner.
+     */
+    public synchronized Optional<SnapshotDescriptor> latest(GroupId groupId) {
+        SnapshotGroup group = groups.get(groupId);
+        if (group == null) {
+            return Optional.empty();
+        }
+        return group.latest();
     }
 
     @Override

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HyperRaft Control</title>
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script defer src="/dashboard/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><small>HYPERRAFT</small><h1>Control Plane</h1></div>
+      <span id="connection">Disconnected</span>
+    </header>
+    <section class="access">
+      <label for="credential">Admin API key</label>
+      <input id="credential" type="password" autocomplete="off" placeholder="Paste a deployment key">
+      <button id="connect">Connect</button>
+      <p>The key stays in this page's memory and is sent only to this origin.</p>
+    </section>
+    <p id="message" role="status"></p>
+    <div class="grid">
+      <section><h2>Cluster</h2><pre id="cluster">Connect to load</pre></section>
+      <section><h2>Nodes</h2><pre id="nodes">Connect to load</pre></section>
+      <section><h2>Groups</h2><pre id="groups">Connect to load</pre></section>
+      <section><h2>Operations</h2><pre id="operations">Connect to load</pre></section>
+    </div>
+    <section>
+      <h2>Placement preview</h2>
+      <button id="preview">Calculate from actual Membership</button>
+      <pre id="placement">No preview yet</pre>
+    </section>
+    <section>
+      <h2>Manage</h2>
+      <div class="controls">
+        <label>Node ID <input id="nodeId" placeholder="node-1"></label>
+        <button id="drain">Drain node</button>
+        <label>Group ID <input id="groupId" placeholder="group-1"></label>
+        <button id="inspect">Inspect group</button>
+        <button id="snapshot">Capture snapshot</button>
+        <button id="rebalance">Rebalance group</button>
+      </div>
+      <pre id="detail">Select an action</pre>
+    </section>
+  </main>
+</body>
+</html>

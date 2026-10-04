@@ -231,6 +231,15 @@ public final class HyperRaftServer implements AutoCloseable {
         return snapshots.capture(groupId);
     }
 
+    /**
+     * Returns the locally durable Snapshot descriptor, if this Group has one.
+     *
+     * <p>Administration calls this only on its bounded shared worker.
+     */
+    public java.util.Optional<SnapshotDescriptor> latestSnapshot(GroupId groupId) {
+        return snapshots.latest(groupId);
+    }
+
     public int pendingWrites(GroupId groupId) {
         return clients.pendingWrites(groupId);
     }

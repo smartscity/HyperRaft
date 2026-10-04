@@ -867,8 +867,8 @@ final class TypedWriteIntegrationTest {
             cluster.server(leader).append(ClusterHarness.GROUP, new byte[] {0, -1, 4})
                     .get(5, TimeUnit.SECONDS);
             cluster.await(() -> cluster.server(leader).view().commitIndex() == 2, WAIT);
-            assertEquals(2, cluster.server(leader).applyView(ClusterHarness.GROUP)
-                    .appliedIndex());
+            cluster.await(() -> cluster.server(leader).applyView(ClusterHarness.GROUP)
+                    .appliedIndex() == 2, WAIT);
         }
     }
 

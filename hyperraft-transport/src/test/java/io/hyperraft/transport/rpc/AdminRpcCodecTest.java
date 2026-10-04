@@ -33,7 +33,7 @@ final class AdminRpcCodecTest {
 
         AdminNodeView view = new AdminNodeView(A, true, true,
                 GroupMembership.bootstrap(SEED), true, null, 2, 9,
-                false, Map.of(B, 9L));
+                8, false, Map.of(B, 9L));
         AdminResponse response = new AdminResponse(7, AdminStatus.SUCCESS,
                 null, view, null);
         assertEquals(response,
@@ -65,5 +65,21 @@ final class AdminRpcCodecTest {
                 () -> AdminRpcCodec.decodeRequest(Arrays.copyOf(encoded, encoded.length - 1)));
         assertThrows(IllegalArgumentException.class,
                 () -> AdminRpcCodec.decodeRequest(new byte[65_537]));
+    }
+
+    @Test
+    void snapshotCommandsAndSafeDescriptorRoundTrip() {
+        Endpoint reply = new Endpoint("127.0.0.1", 20558);
+        for (AdminCommand command : new AdminCommand[] {
+                new AdminCommand.CaptureSnapshot(),
+                new AdminCommand.ObserveSnapshot()}) {
+            AdminRequest request = new AdminRequest(13, CLUSTER, GROUP, reply, command);
+            assertEquals(request,
+                    AdminRpcCodec.decodeRequest(AdminRpcCodec.encodeRequest(request)));
+        }
+        AdminResponse response = new AdminResponse(13, AdminStatus.SUCCESS,
+                null, null, null, new AdminSnapshotView(true, 91, 3, 4096));
+        assertEquals(response,
+                AdminRpcCodec.decodeResponse(AdminRpcCodec.encodeResponse(response)));
     }
 }

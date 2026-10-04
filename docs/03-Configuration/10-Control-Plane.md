@@ -1,0 +1,80 @@
+# Standalone Control process configuration
+
+`hyperraft-control-app` is an optional process. It does not start a Raft
+Server. It creates one bounded `ControlClient` against an existing Aeron
+deployment, one HTTPS Admin listener, one shared Control operation lane, and
+one Rebalance lane. The app expects an existing external Aeron media driver;
+it never embeds a second driver in the Cluster process.
+
+Run `./gradlew :hyperraft-control-app:installDist --offline` and start
+`hyperraft-control-app/build/install/hyperraft-control-app/bin/hyperraft-control-app
+<config.json>`. The only command argument is a UTF-8 JSON configuration file
+of at most 128 KiB. For example:
+
+```json
+{
+  "clusterId": "cluster-a",
+  "nodes": [
+    {"id": "node-1", "host": "127.0.0.1", "port": 20101},
+    {"id": "node-2", "host": "127.0.0.1", "port": 20102},
+    {"id": "node-3", "host": "127.0.0.1", "port": 20103},
+    {"id": "node-4", "host": "127.0.0.1", "port": 20104},
+    {"id": "node-5", "host": "127.0.0.1", "port": 20105},
+    {"id": "node-6", "host": "127.0.0.1", "port": 20106}
+  ],
+  "groups": ["group-1"],
+  "completeGroupInventory": true,
+  "aeron": {
+    "directory": "/var/run/hyperraft/aeron",
+    "peerStreamId": 2001,
+    "outboundCapacity": 2048,
+    "sendTimeoutMillis": 2000,
+    "maxPending": 256
+  },
+  "reply": {"host": "127.0.0.1", "port": 20500},
+  "listen": {"host": "127.0.0.1", "port": 8443},
+  "tls": {
+    "keyStore": "/etc/hyperraft/control.p12",
+    "passwordEnvironment": "HYPERRAFT_CONTROL_TLS_PASSWORD"
+  },
+  "metadataDirectory": "/var/lib/hyperraft/control",
+  "keys": [{
+    "principalId": "ops",
+    "role": "OPERATOR",
+    "scopeKind": "CLUSTER",
+    "credentialEnvironment": "HYPERRAFT_CONTROL_OPS_KEY"
+  }]
+}
+```
+
+The topology is illustrative; a deployment must list every actual Node and
+Group before asserting complete inventory. Keys are supplied through named environment
+variables, are at least 32 characters, and are never included in JSON. Roles
+are `VIEWER`, `OPERATOR`, and `ADMIN`; scope kinds are `CLUSTER`, `NODE`, and
+`GROUP`. Node/Group grants additionally require `scopeId`. The internal
+`control-recovery` principal is scoped to the configured Cluster and has no
+external credential. TLS uses the supplied PKCS#12 keystore and its password
+environment variable. Keep the Admin listener behind a trusted deployment
+network policy.
+
+`completeGroupInventory` is false by default. Set it true only if `groups`
+is a complete authoritative list for this Cluster; Node drain refuses
+admission otherwise. The current Discovery Registry cannot verify this
+claim. The metadata directory must be local to one Control process and
+support atomic same-directory rename and directory force. A lock prevents
+concurrent writers. It contains versioned Node drain intent, operation
+admission receipts, and a forced audit journal with a 64 MiB current segment
+and one rotated predecessor. Runtime Raft Membership, Leader, term, and log
+indices never appear in the configuration.
+
+The CLI uses `HYPERRAFT_ADMIN_KEY` and the HTTPS API. The Dashboard is served
+at `/dashboard`; it asks for a key in the browser and retains it only in page
+memory. See the
+[Admin API contract](../05-Code-Level-Design/12-Control-Plane/05-Admin-API.md).
+
+From an installed distribution, run the CLI class with the packaged JARs:
+
+```bash
+java -cp 'hyperraft-control-app/build/install/hyperraft-control-app/lib/*' \
+  io.hyperraft.control.cli.HyperRaftCli https://127.0.0.1:8443 cluster
+```
