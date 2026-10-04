@@ -130,6 +130,10 @@ hyperraft-spring-boot-starter
 
 No circular Gradle-module dependency is allowed.
 
+The independent `hyperraft-mgt` frontend is not a Gradle module. Its browser
+bundle depends only on the versioned Control Admin API through a same-origin
+proxy; no Java module depends on the frontend. See [18-MGT.md](18-MGT.md).
+
 `hyperraft-discovery` owns only the `HyperRaftDiscovery`/`Registry` topology contract and continues to depend on Core/Tools only. `ClientRouter` and `ConnectionManager` are internal to `hyperraft-client`; the shared `Connection` contract belongs to `hyperraft-transport.connection`, and physical channels stay in the selected Transport implementation. No Client or Transport dependency is added to Discovery, and Runtime/Server still resolve effective peer NodeIds without importing Client.
 
 `hyperraft-storage` owns the fixed first-version `io.hyperraft.storage.config.StorageConfig` and segmented-file implementation. Server / Runtime assemble storage directly; no separate storage selection module participates in this dependency map.

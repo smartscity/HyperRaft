@@ -1,6 +1,10 @@
 .codegraph
 .idea
 node_modules/
+.pnpm-store/
+**/.umi/
+**/.umi-test/
+**/.umi-production/
 dist/
 target/
 app-ui/dist/

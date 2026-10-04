@@ -1,0 +1,139 @@
+import generated from "./hyperraft-mgt";
+import { pageParams, toPage } from "./pagination";
+
+const pendingKeys = new Map<string, string>();
+
+async function mutate(
+	identity: readonly unknown[],
+	call: (options: {
+		headers: { "Idempotency-Key": string };
+	}) => Promise<API.Operation>,
+) {
+	const scope = JSON.stringify(identity);
+	let key = pendingKeys.get(scope);
+	if (!key) {
+		if (pendingKeys.size >= 128) throw new Error("MUTATION_RETRY_CAPACITY");
+		key = crypto.randomUUID();
+		pendingKeys.set(scope, key);
+	}
+	const result = await call({ headers: { "Idempotency-Key": key } });
+	if (result.operationId) pendingKeys.delete(scope);
+	return result;
+}
+
+export const admin = {
+	cluster: () => generated.getCluster.getCluster(),
+	health: () => generated.getHealth.getHealth(),
+	async nodes(current = 1, pageSize = 20) {
+		return toPage(
+			await generated.listNodes.listNodes(pageParams(current, pageSize)),
+			current,
+			pageSize,
+		);
+	},
+	node: (nodeId: string) =>
+		generated.getNode.getNode({ nodeId: encodeURIComponent(nodeId) }),
+	drain: (nodeId: string) =>
+		mutate(
+			["NODE_DRAIN", nodeId],
+			(options) =>
+				generated.drainNode.drainNode(
+					{ nodeId: encodeURIComponent(nodeId) },
+					options,
+				) as Promise<API.Operation>,
+		),
+	async groups(current = 1, pageSize = 20) {
+		return toPage(
+			await generated.listGroups.listGroups(pageParams(current, pageSize)),
+			current,
+			pageSize,
+		);
+	},
+	group: (groupId: string) =>
+		generated.getGroup.getGroup({ groupId: encodeURIComponent(groupId) }),
+	changeMembership: (groupId: string, change: API.MembershipChange) =>
+		mutate(
+			[
+				"MEMBERSHIP_CHANGE",
+				groupId,
+				change.action,
+				change.target,
+				change.source,
+				change.retainSourceAsLearner,
+			],
+			(options) =>
+				generated.changeMembership.changeMembership(
+					{ groupId: encodeURIComponent(groupId) },
+					change,
+					options,
+				) as Promise<API.Operation>,
+		),
+	transfer: (groupId: string, target: string) =>
+		mutate(
+			["LEADERSHIP_TRANSFER", groupId, target],
+			(options) =>
+				generated.transferLeadership.transferLeadership(
+					{ groupId: encodeURIComponent(groupId) },
+					{ target },
+					options,
+				) as Promise<API.Operation>,
+		),
+	snapshot: (groupId: string) =>
+		generated.getSnapshot.getSnapshot({ groupId: encodeURIComponent(groupId) }),
+	triggerSnapshot: (groupId: string) =>
+		mutate(
+			["SNAPSHOT_CAPTURE", groupId],
+			(options) =>
+				generated.triggerSnapshot.triggerSnapshot(
+					{ groupId: encodeURIComponent(groupId) },
+					options,
+				) as Promise<API.Operation>,
+		),
+	placement: (current = 1, pageSize = 20, groupId?: string) =>
+		generated.previewPlacement.previewPlacement({
+			...pageParams(current, pageSize),
+			groupId,
+		}),
+	rebalance: (groupId: string) =>
+		generated.getRebalance.getRebalance(
+			{
+				groupId: encodeURIComponent(groupId),
+			},
+			{ skipErrorHandler: true },
+		),
+	executeRebalance: (groupId: string) =>
+		mutate(
+			["REBALANCE", groupId],
+			(options) =>
+				generated.executeRebalance.executeRebalance(
+					{ groupId: encodeURIComponent(groupId) },
+					options,
+				) as Promise<API.Operation>,
+		),
+	async operations(
+		current = 1,
+		pageSize = 20,
+		filters: {
+			nodeId?: string;
+			groupId?: string;
+			type?: string;
+			status?: string;
+		} = {},
+	) {
+		const result = await generated.listOperations.listOperations({
+			...pageParams(current, pageSize),
+			...filters,
+		});
+		return toPage(result, current, pageSize);
+	},
+	operation: (operationId: string) =>
+		generated.getOperation.getOperation({ operationId }),
+	cancel: (operationId: string) =>
+		generated.cancelOperation.cancelOperation({
+			operationId,
+		}) as Promise<API.Operation>,
+	diagnostics: (groupId: string) =>
+		generated.getGroupDiagnostics.getGroupDiagnostics({
+			groupId: encodeURIComponent(groupId),
+		}),
+};

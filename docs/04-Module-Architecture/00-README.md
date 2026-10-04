@@ -26,7 +26,9 @@ It is the starting point for module-by-module detailed design.
 ├── 13-Package-Map.md
 ├── 14-Discovery.md
 ├── 15-Spring-Boot-Starter.md
-└── 16-Membership-Ownership.md
+├── 16-Membership-Ownership.md
+├── 17-Control-App.md
+└── 18-MGT.md
 ```
 
 ## Dependency Direction

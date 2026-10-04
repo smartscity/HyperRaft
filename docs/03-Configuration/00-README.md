@@ -39,7 +39,9 @@ It must not encode runtime Raft state such as Leader, term, Membership transitio
 ├── 06-Storage.md
 ├── 07-Transport.md
 ├── 08-StateMachine.md
-└── 09-Spring-Boot-Starter.md
+├── 09-Spring-Boot-Starter.md
+├── 10-Control-Plane.md
+└── 11-MGT.md
 ```
 
 ## Stable Configuration Boundary
