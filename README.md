@@ -1,204 +1,176 @@
 # HyperRaft
 
-An embeddable Java framework for applications built on multiple independent Raft groups.
+**Raft correctness, Aeron transport, and a runtime designed for predictable latency
+across many independent groups.**
 
-HyperRaft runs alongside your application's state machine in the same process.
-Your application defines commands, queries, and business state; HyperRaft handles
-consensus, replication, committed execution, persistence, and recovery. A separate
-client library routes requests to the application cluster over Aeron.
+HyperRaft is an embeddable Java framework for replicated, stateful applications.
+It draws on SOFAJRaft's experience with practical Raft systems and uses Aeron for
+transport, with its own consensus, persistence, and execution runtime.
 
-**Development status:** `0.1.0-SNAPSHOT`. The implementation and APIs are evolving.
-The design documents also describe capabilities beyond the current implementation;
-see the [test gates](docs/testing/README.md) and
-[observability acceptance status](docs/observability/07-Acceptance-Status.md) for
-recorded evidence and remaining gaps.
+The goal is to let applications such as account services and matching systems
+keep business state close to execution while gaining replication, recovery, and
+operational control. Each group has its own ordered history and state machine;
+applications can distribute independent groups across nodes as they grow.
 
-## Capabilities
+## Why HyperRaft
 
-- **Multiple Raft groups per node:** independent leadership, membership, logs, and
-  application state for each group.
-- **Replicated state machines:** typed commands and queries, ordered committed
-  execution, and asynchronous client operations.
-- **Consistency-aware reads:** linearizable reads through ReadIndex and an explicit
-  local-read mode.
-- **Persistence and recovery:** segmented file logs, persisted Raft metadata,
-  snapshots, restart recovery, and snapshot-based catch-up.
-- **Membership and operations:** learner-based membership changes, leadership
-  transfer, rebalance, and node drain through the management path.
-- **Bounded execution:** shared managed workers, bounded mailboxes, and explicit
-  admission and backpressure policies.
-- **Optional observability:** node-local Prometheus export, diagnostics, health
-  views, alerting rules, and Grafana dashboards.
-- **Application integration:** a Java server runtime, client SDK, and Spring Boot
-  starter, with an optional standalone control plane and web console.
+A fast network is only one part of a fast replicated application. A request also
+passes through admission, scheduling, encoding, durable storage, quorum
+coordination, and state-machine execution. Queues, disk stalls, allocations, and
+thread contention at any of these stages can dominate tail latency.
 
-## Architecture
+HyperRaft focuses on that complete path: reduce unnecessary work, share execution
+resources across groups, batch work within explicit limits, and keep overload
+visible. Every optimization must preserve the distinction between a message
+accepted by transport, a log entry durably stored, a command committed by Raft,
+and a result applied to business state.
 
-```mermaid
-flowchart LR
-    Caller[Business application] --> Client[HyperRaft client SDK]
-    Client -->|Aeron| Server
-    subgraph Node[Application server process]
-        Server[HyperRaft server runtime] <--> State[Application state machines]
-        Server <--> Storage[Local logs, metadata, and snapshots]
-    end
-    Server <-->|Aeron| Peers[Peer application servers]
-    Console[Operator console] -->|HTTPS| Control[Control plane]
-    Control -->|Client SDK / Aeron| Server
-    Prometheus[Prometheus] -->|HTTP scrape| Server
-```
+## What we learn from JRaft
 
-A **node** hosts local **replicas** of one or more **groups**. Each group is an
-independent consensus and command-ordering boundary. Leader and follower roles
-belong to a group's replicas, rather than to an entire node. Applications must not
-assume a shared transaction across groups.
+[SOFAJRaft](https://github.com/sofastack/sofa-jraft) demonstrates how an embeddable
+Java Raft implementation can support multiple groups, replication pipelines,
+linearizable reads, recovery, and cluster operations. Its
+[user guide](https://www.sofastack.tech/en/projects/sofa-jraft/jraft-user-guide/)
+also makes batching, in-flight limits, and state-machine execution explicit
+performance concerns.
 
-Business requests go directly through the client SDK to application servers. The
-control plane handles administrative operations and has its own lifecycle.
-Core domain types remain independent of Aeron, Spring, and storage implementations.
-
-See the [system architecture](docs/01-System-Architecture/01-Domain-Architecture.md)
-and [module boundaries](docs/04-Module-Architecture/00-README.md) for the full design.
-
-## Getting started
-
-### Requirements
-
-- **JDK 21**, with `JAVA_HOME` pointing to the installation.
-- The included **Gradle wrapper**; a separate Gradle installation is unnecessary.
-- Access to dependency repositories for the first build. Use `--offline` only after
-  the Gradle distribution and dependencies have been cached.
-- **Node.js 22 or newer and pnpm** only when working on the web console.
-
-### Build and test
-
-```sh
-git clone https://github.com/smartscity/HyperRaft.git
-cd HyperRaft
-./gradlew clean build
-```
-
-On Windows, use `gradlew.bat` in place of `./gradlew`.
-
-The build runs Java unit tests and integration tests. Integration acceptance uses
-real Aeron transport and requires local networking and writable temporary storage.
-The web console has a separate build. Benchmarks are excluded from the default
-Gradle project set and are not part of the current development phase.
-
-To run the test tiers separately:
-
-```sh
-# Unit tests and the fast module boundary check
-./gradlew test -x :hyperraft-integration-test:test
-
-# Integration acceptance, including real Aeron and fault scenarios
-./gradlew :hyperraft-integration-test:test
-
-# A focused, three-node multi-group example
-./gradlew :hyperraft-integration-test:test \
-  --tests 'io.hyperraft.integration.MultiGroupIntegrationTest.threeNodesElectOneLeaderPerGroup'
-```
-
-The focused test creates a temporary cluster and checks that both groups elect a
-leader. It is a useful starting point for exploring server assembly and group
-isolation. The [test architecture](docs/testing/README.md) explains acceptance
-coverage, fault injection, and the distinction between active and future gates.
-
-## Integrating an application
-
-1. Define application commands and queries using the contracts in
-   `hyperraft-core`, and implement a deterministic `StateMachine`.
-2. Provide a separate state machine for each hosted group. Keep network calls and
-   other external side effects out of committed state-machine execution.
-3. Assemble `HyperRaftServer` with node identity, group membership, peer transport,
-   local storage, and the application's state machines and codecs.
-4. Use `HyperRaftClient` to execute commands and issue queries for a `GroupId`.
-   Queries default to `LINEARIZABLE`; choose `LOCAL` explicitly when stale local
-   state is acceptable.
-5. Own startup and shutdown at the application boundary so accepted work and
-   resources follow the runtime's lifecycle contracts.
-
-The repository contains executable integration examples:
-
-| Example | What to explore |
+| Strength we draw on | How it shapes HyperRaft |
 | --- | --- |
-| [Typed writes](hyperraft-integration-test/src/test/java/io/hyperraft/integration/TypedWriteIntegrationTest.java) | Commands, codecs, client writes, and committed application state |
-| [Queries](hyperraft-integration-test/src/test/java/io/hyperraft/integration/QueryIntegrationTest.java) | Linearizable and local reads |
-| [Multiple groups](hyperraft-integration-test/src/test/java/io/hyperraft/integration/MultiGroupIntegrationTest.java) | Independent elections and state on shared nodes |
-| [Spring Boot](hyperraft-spring-boot-starter/src/test/java/io/hyperraft/spring/boot/HyperRaftStarterSmokeTest.java) | Property binding, application beans, and lifecycle management |
+| Practical election and failover behavior | Use pre-vote and explicit term, vote, and quorum rules; exercise leader loss, rejoin, and minority isolation. |
+| Batching and replication pipelines | Amortize work across bounded replication and apply batches. Keep progress, ordering, and durability explicit; further pipelining requires correctness and performance validation. |
+| ReadIndex for linearizable reads | Establish a quorum-confirmed read barrier and wait for local application to reach it. Batch compatible read requests while retaining their deadlines. |
+| Snapshots, learners, membership changes, and leadership transfer | Treat recovery and operational changes as part of the framework's core responsibilities. |
+| Cluster-oriented failure tests | Test observable client results and state-machine histories through real clusters, including partitions, restarts, and catch-up. |
+| Metrics with Raft meaning | Measure replication lag, apply progress, batch sizes, and ReadIndex outcomes alongside transport activity. |
 
-Start with the [configuration guide](docs/03-Configuration/00-README.md) for design
-context and the examples above for the current API. For Spring Boot, provide a
-`StateMachine` bean for a single group or a `StateMachineFactory` for multiple
-groups; the starter assembles and manages the server lifecycle.
+JRaft is an engineering reference. HyperRaft validates its own implementation
+against Raft invariants and its own acceptance tests. The
+[pinned reference inventory](docs/testing/reference-sources.md) records the
+upstream scenarios used in that work.
 
-## Repository layout
+## What we take from Aeron
 
-| Module / directory | Responsibility |
+Aeron provides a transport model with explicit control over sending, polling, and
+flow control. Its [publication API](https://aeron.io/docs/aeron/publications-subscriptions/)
+accepts data into a local log buffer without blocking for network delivery; the
+[Media Driver](https://aeron.io/docs/aeron/media-driver/) handles the transport work.
+
+| Aeron strength | How HyperRaft uses the idea |
 | --- | --- |
-| `hyperraft-core` | Domain contracts, identities, commands, queries, membership, and state machines |
-| `hyperraft-tools` | Binary utilities, managed executors, and bounded mailbox adapters |
-| `hyperraft-consensus` | Elections, leadership, commit rules, membership, and read coordination |
-| `hyperraft-replication` | Leader and follower replication, progress, and catch-up |
-| `hyperraft-storage` | Durable logs, metadata, snapshots, and recovery storage |
-| `hyperraft-transport` | Transport contracts, codecs, peer messages, and RPC |
-| `hyperraft-transport-aeron` | Aeron transport implementation |
-| `hyperraft-discovery` | Cluster and node topology contracts and registry |
-| `hyperraft-runtime` | Group and replica orchestration, apply execution, reads, and recovery |
-| `hyperraft-server` | Embedded server assembly, request handling, and lifecycle |
-| `hyperraft-client` | Asynchronous client APIs, routing, and bounded request exchanges |
-| `hyperraft-observability` | Typed metrics, diagnostics, health, and export |
-| `hyperraft-control-plane` | Administrative APIs, authorization, and operation orchestration |
-| `hyperraft-control-app` | Standalone control-plane launcher and deployment assembly |
-| `hyperraft-spring-boot-starter` | Spring Boot configuration and lifecycle integration |
-| `hyperraft-integration-test` | Cluster acceptance tests and fault scenarios |
-| `hyperraft-mgt` | Independent React / Ant Design operator console |
-| `deploy` | Prometheus configuration, rules, and Grafana dashboards |
-| `docs` | Architecture, configuration, detailed design, flows, and acceptance records |
+| Asynchronous publication and subscription | Separate message transport from Raft state transitions and application execution. |
+| Explicit backpressure and offer results | Bound pending sends, retry within a deadline, and surface failure when work cannot proceed. |
+| Controlled polling and agent duty cycles | Make receive budgets and execution ownership explicit so transport callbacks remain small. |
+| Buffer-oriented messaging | Use binary messages with explicit buffer lifetimes; pursue fewer copies and allocations where ownership permits. |
+| Driver counters and stream diagnostics | Use transport evidence to distinguish network pressure from replication, storage, or apply delays. |
 
-The [package map](docs/04-Module-Architecture/13-Package-Map.md) owns dependency
-direction. The `hyperraft-benchmark` directory is reserved for separately scoped
-benchmark work; do not run benchmarks in the current phase.
+A positive Aeron offer means local transport acceptance. HyperRaft still owns
+quorum commitment, durable storage, recovery, and client completion. It uses Aeron
+Transport; its Raft runtime and storage are implemented independently of Aeron
+Cluster and Aeron Archive.
 
-## Operations and observability
+Aeron's [Java programming guide](https://github.com/aeron-io/aeron/wiki/Java-Programming-Guide)
+provides the polling and buffer contracts behind these choices. Reducing copies
+remains an optimization direction governed by buffer ownership and application
+semantics.
 
-The optional [control application](docs/04-Module-Architecture/17-Control-App.md)
-exposes the management API from a separate process. Its
-[deployment configuration](docs/03-Configuration/10-Control-Plane.md) covers
-topology, TLS, credentials, and local operation metadata. The
-[web console guide](hyperraft-mgt/README.md) describes frontend development and
-deployment. The console uses a same-origin proxy and deployment credentials, and
-is intended for a trusted operator network; it has no user login of its own.
+## Where HyperRaft focuses its optimization
 
-Standalone server observation is opt-in. When enabled, a bounded listener exposes
-`/metrics`, `/health`, and `/diagnostics`; programmatic diagnostics are also
-available with the listener disabled. Follow the
-[observability guide](docs/observability/00-README.md) for enablement, the
-[Prometheus example](deploy/prometheus/prometheus.yml.example) for scraping and
-rules, and the [Grafana guide](deploy/grafana/README.md) for dashboard setup.
+### Share workers across groups
 
-Metrics have bounded identities and cardinality. Some catalog entries are still
-reserved without production emitters, and no sink delivery runtime is active in
-the current phase. Consult the
-[acceptance gaps](docs/observability/07-Acceptance-Status.md) before interpreting
-an absent time series as zero activity.
+Independent Raft groups should have independent protocol state without requiring
+an independent thread pool for each group. HyperRaft uses shared managed workers
+and bounded mailboxes, and serializes each group's state-machine work through
+shared execution stripes.
 
-## Documentation and contributing
+This design aims to reduce thread proliferation, scheduling overhead, and idle
+resource cost as group counts grow. Work budgets and admission limits matter
+because busy groups still compete for shared CPU and storage.
 
-| Topic | Entry point |
+### Batch work within a latency budget
+
+Replication batches, state-work mailboxes, and ReadIndex batches amortize repeated
+coordination and processing. Batch sizes and outstanding work remain bounded so
+throughput improvements do not depend on accumulating an ever-growing backlog.
+
+The optimization target is useful throughput at a controlled tail latency. Batch
+size, scheduling frequency, and read deadlines must be evaluated together.
+
+### Reduce storage write amplification
+
+The current segmented log appends records to active segments. Advancing the
+commit index updates small metadata rather than rewriting historical payloads.
+Primitive offset and term indexes support lookup without retaining every log
+payload in memory, and recovery scans records incrementally.
+
+Blocking log I/O runs on shared storage workers. Durable completion still follows
+the required data and metadata force operations before replication progress is
+acknowledged. The [storage design](docs/05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md)
+defines those guarantees.
+
+### Make overload predictable
+
+Admission limits, bounded queues, and explicit timeout and rejection paths make
+resource exhaustion visible to callers. Accepted work needs a defined completion
+or failure path, including during shutdown.
+
+This is essential for latency: adding an unbounded queue can preserve apparent
+acceptance throughput while making actual response times unusable. A client write
+whose response is lost also needs an explicit unknown outcome; blindly retrying
+it can repeat a business effect.
+
+### Keep the hot path small
+
+Protocol state has explicit owners. Storage and state-machine execution have
+separate execution responsibilities. Binary encoding and bounded handoffs keep
+the work at each boundary understandable and open to measurement.
+
+Further reductions in allocation, copying, wakeups, and contention are performance
+work to validate against the full request path. Their value depends on message
+size, durability requirements, group count, and workload.
+
+### Keep observation affordable
+
+Typed metric handles are bound during assembly, keeping metric registration and
+label construction out of event recording. Node aggregates and a bounded group
+metric tier control time-series growth; detailed peer and stream state belongs in
+on-demand diagnostics.
+
+The aim is to explain where latency comes from without adding blocking observation
+work to consensus. The [JRaft and Aeron reference analysis](docs/observability/01-JRaft-Aeron-Reference-Analysis.md)
+explains the measurement choices and their limits.
+
+## The end goal
+
+**A production-ready foundation for latency-sensitive stateful services, combining
+Raft's consistency guarantees with efficient transport and economical execution
+across many groups.**
+
+That goal has several concrete dimensions:
+
+| Dimension | Target outcome |
 | --- | --- |
-| Domain model | [Core domain model](docs/02-Domain-Model/02-HyperRaft-Core-Domain-Model.md) |
-| Raft protocol | [Protocol design](docs/01-System-Architecture/09-Raft-Protocol.md) |
-| Configuration | [Configuration index](docs/03-Configuration/00-README.md) |
-| Module ownership | [Module architecture](docs/04-Module-Architecture/00-README.md) |
-| Runtime interactions | [Core flows](docs/06-Core-Flows/00-README.md) |
-| Testing | [Test architecture and gates](docs/testing/README.md) |
-| Metrics and runbooks | [Observability](docs/observability/00-README.md) |
+| Correctness | Durable acknowledged writes, ordered committed execution, and linearizable reads under the documented failure model. |
+| Latency | Predictable p99 and p99.9 response times at sustained load, with queueing, storage, network, and apply costs measured separately. |
+| Throughput | Efficient batching and resource use while preserving the same durability and consistency semantics. |
+| Scale | More independently placed groups per node with controlled growth in threads, memory, file descriptors, and metric series. |
+| Resilience | Recover from crashes, replace failed leaders, catch up lagging replicas, and change membership safely when the required quorum is available. |
+| Operability | Explain slow requests and unhealthy groups, and perform leadership transfer, rebalance, and node drain through controlled operations. |
+| Application experience | Let applications define deterministic business state and behavior while the framework owns replication and recovery mechanics. |
 
-Before changing production code or tests, read [AGENTS.md](AGENTS.md), the
-[Architecture & Coding Constitution](docs/engineering/HyperRaft%20Architecture%20%26%20Coding%20Constitution.md),
-and the [Design Pattern First Policy](docs/engineering/HyperRaft%20Design%20Pattern%20First%20Policy.md),
-then the owning design and current phase requirements. Changes should keep state
-with its owner, preserve module boundaries, bound resource usage, and include the
-applicable tests and architecture review. Report checks actually executed and
-keep documented future capabilities separate from implemented behavior.
+Performance comparisons must use equivalent durability and consistency settings,
+with hardware, payloads, group counts, load, and latency distributions disclosed.
+Numerical throughput and latency targets remain to be established through a
+separately scoped performance phase.
+
+## Current stage
+
+HyperRaft is under active development at `0.1.0-SNAPSHOT`. Multi-group execution,
+Aeron transport, segmented persistence, snapshots, ReadIndex, membership operations,
+and observability have implementations and acceptance coverage. Coverage and
+operational readiness still have gaps; the end goal above is a development target.
+
+The [test gates](docs/testing/README.md) and
+[observability acceptance status](docs/observability/07-Acceptance-Status.md)
+record evidence and open work. Benchmarks are deferred and are not run in the
+current phase. This README makes no measured performance claim against JRaft or
+Aeron.
