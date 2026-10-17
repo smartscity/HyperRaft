@@ -169,6 +169,12 @@ Aeron transport, segmented persistence, snapshots, ReadIndex, membership operati
 and observability have implementations and acceptance coverage. Coverage and
 operational readiness still have gaps; the end goal above is a development target.
 
+Direct typed business results and configurable Record/SBE application codecs
+are implemented. The current [architecture review](docs/engineering/v1.0-Architecture-Review.md)
+and [acceptance closeout](docs/engineering/v1.0-Acceptance-2026-10-17.md) describe
+the combined mainline baseline. Architecture Freeze and release approval remain
+separate decisions.
+
 The [test gates](docs/testing/README.md) and
 [observability acceptance status](docs/observability/07-Acceptance-Status.md)
 record evidence and open work. Benchmarks are deferred and are not run in the

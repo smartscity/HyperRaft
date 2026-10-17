@@ -14,8 +14,8 @@ Leader hint, term, commit index, and Leader replication progress.
 `RebalanceClientAdministration` observes every configured Node and delegates
 Replica Lifecycle, Membership, and Leadership commands. `PlacementPlanner`
 computes immutable targets; `RebalanceExecutor` owns one-action convergence
-and bounded shared workers. `HyperRaftServer.captureSnapshot` is the existing
-Snapshot entry point but is not yet an Admin RPC command.
+and bounded shared workers. Snapshot capture and inspection are implemented
+Admin RPC v5 commands delegating to the Server's existing Snapshot entry points.
 
 No previous document defined a Control authentication mechanism, durable
 Control metadata store, Routing desired-state protocol, Release state model,
@@ -126,8 +126,9 @@ catalog should replace the manual attestation.
 
 Routing and Release have no owned desired-state, persistence, or mutation
 contract in the repository. They remain unavailable until those designs exist.
-Production metrics/export are paused by `AGENTS.md`; the Admin health endpoint
-reports process readiness only. Group creation still lacks a documented
+Server-local metrics/export are implemented. The independent Control exporter
+is outside the approved Observability scope; the Admin health endpoint reports
+process readiness only. Group creation still lacks a documented
 bootstrap contract through the existing Lifecycle API. The current Rebalance
 observation requires every configured Node to respond; Group/Node inspection
 therefore reports unavailable when any Node is unreachable, even if a Raft

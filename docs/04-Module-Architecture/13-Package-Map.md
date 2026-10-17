@@ -46,11 +46,12 @@ or API and does not freeze the architecture.
 | `hyperraft-server` | `hyperraft-core`, `hyperraft-discovery`, `hyperraft-observability`, `hyperraft-runtime`, `hyperraft-storage`, `hyperraft-tools`, `hyperraft-transport`, `hyperraft-transport-aeron` |
 | `hyperraft-control-plane` | `hyperraft-client`, `hyperraft-core`, `hyperraft-tools`, `hyperraft-transport` |
 | `hyperraft-control-app` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-discovery`, `hyperraft-transport-aeron` |
-| `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron` |
-| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport-aeron` (test scope) |
+| `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron`; test only: `hyperraft-client`, `hyperraft-transport` (fixtures) |
+| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport` (fixtures), `hyperraft-transport-aeron` (all test scope) |
 
 The opt-in `hyperraft-benchmark` module directly uses Client, Server, and
-Transport-Aeron; it is outside the normal build and is not run in this documentation task.
+Transport-Aeron; it is outside the normal build. Benchmark execution remains
+forbidden in the current architecture and acceptance closeout.
 The independent `hyperraft-mgt` frontend is not a Gradle module. It consumes
 the versioned Control Admin API through its proxy; no Java module depends on
 that frontend.

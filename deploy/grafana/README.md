@@ -24,9 +24,13 @@ After editing `generate_dashboards.py`, regenerate and validate:
 ```sh
 python3 deploy/grafana/generate_dashboards.py
 python3 deploy/grafana/validate_dashboards.py
+python3 deploy/grafana/validate_dashboards.py --promtool /path/to/promtool
 ```
 
 The validator checks file presence, UID and panel uniqueness, templating,
 datasource references, units, legends, catalog identities, production binding
 references, selector labels, and histogram/rate use. It does not replace a
 live Grafana import test or prove that a conditional source emitted a sample.
+The optional promtool mode additionally parses every distinct panel expression
+and variable selector after substituting the supported Grafana variables. It
+does not execute Grafana's browser renderer or establish live data coverage.

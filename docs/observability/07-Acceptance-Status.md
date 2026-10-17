@@ -5,7 +5,16 @@ The [Metric Catalog](../../hyperraft-observability/src/main/resources/metric-cat
 owns metric identity and dimensions; [emission coverage](02-Metric-Model.md#emission-coverage)
 records the production owners.
 
-## Verified on 2026-10-13 (Asia/Singapore)
+## Current mainline closeout
+
+The [2026-10-17 acceptance report](../engineering/v1.0-Acceptance-2026-10-17.md)
+records combined-mainline regression, production TLS/MGT-to-Aeron operations,
+real scrape validation, dashboard expression parsing and Prometheus rule
+behavior. All-failed traffic with no SUCCESS series now produces 0%
+availability; idle traffic still has no value. The approved exceptions below
+remain unchanged. Technical acceptance does not approve Architecture Freeze.
+
+## Historical verification on 2026-10-13 (Asia/Singapore)
 
 | Check | Result | Evidence |
 | --- | --- | --- |

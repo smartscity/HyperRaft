@@ -4,9 +4,14 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
-## Current Scope: Observability Subsystem
+## Current Scope: v1.0 Architecture and Acceptance Closeout
 
-The user explicitly resumed Observability development for the current phase. Implement the requested typed, bounded metrics, diagnostics, health, export, rules, and dashboards under the owning design and engineering gates. The earlier production instrumentation was removed; introduce observation only through the reviewed subsystem boundaries, without benchmark-only probes in production components.
+The user authorized the current mainline architecture review, documentation
+alignment, and acceptance closeout, followed by a local commit. Review the
+combined typed-write, configurable Codec, and Observability implementation;
+preserve its owning boundaries and the approved Observability scope exceptions.
+Architecture Freeze requires a separate explicit decision and is not approved
+by this closeout. Pushes, tags, and releases are outside this authorization.
 
 The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
 

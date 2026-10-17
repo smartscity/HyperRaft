@@ -44,7 +44,9 @@ read-only and separate from the Rebalance execution route.
   The page warns and does not present the union as a stable configuration.
 - Replica runtime roles other than the known Leader are not exposed.
 - Cluster quorum health, Node health, storage diagnostics, and production
-  metrics are not exposed. The observability pause in `AGENTS.md` remains.
+  metrics are not exposed through the Control/MGT API. Server-local metrics,
+  diagnostics and health have their own implemented exporter; an independent
+  Control exporter remains outside the approved Observability scope.
 - Placement preview computes one complete Plan before paging its returned
   targets. The Admin API needs batched observation to meet large-Group scale.
 - Group creation, Routing, and Release remain documented Control design

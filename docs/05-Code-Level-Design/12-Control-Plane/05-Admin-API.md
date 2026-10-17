@@ -110,6 +110,7 @@ receipts and never establish Raft state.
 
 Group creation has no reviewed bootstrap contract through existing Replica
 Lifecycle and Membership. Routing and Release have no owned desired-state or
-persistence contract. Their mutation routes are absent. Control metrics
-export remains paused by `AGENTS.md`; `/health` reports only process readiness
+persistence contract. Their mutation routes are absent. An independent Control
+metrics exporter is outside the approved [Observability boundary](../../observability/07-Acceptance-Status.md);
+Server-local export is implemented. `/health` reports only process readiness
 and must not be interpreted as Raft quorum health.

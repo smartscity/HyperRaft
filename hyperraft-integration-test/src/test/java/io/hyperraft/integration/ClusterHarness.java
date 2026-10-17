@@ -267,6 +267,23 @@ final class ClusterHarness implements AutoCloseable {
                 hostsGroup, transportFactory, voters);
     }
 
+    /**
+     * Combines dynamic hosting with ephemeral node-local exporters for operations acceptance.
+     */
+    static ClusterHarness observedTypedWithLearnersAndHosting(
+            Path temporary, int nodes, int voters, ElectionConfig election,
+            List<GroupId> groupIds, BiFunction<NodeId, GroupId, StateMachine> factory,
+            BiPredicate<NodeId, GroupId> hostsGroup) {
+        HarnessServerFactory typed = HarnessServerFactory.typed(factory,
+                new DefaultCommandCodec(), null, TypedWriteSettings.defaults(), null);
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                (config, node) -> typed.create(new ServerConfig(config.clusterId(),
+                        config.node(), config.groups(), config.discovery(), config.election(),
+                        config.transport(), config.storage(), ObservationSettings.enabled(
+                                new InetSocketAddress("127.0.0.1", 0)), config.codec()), node),
+                hostsGroup, (node, aeron) -> aeron, voters);
+    }
+
     private ClusterHarness(
             Path temporary,
             int size,

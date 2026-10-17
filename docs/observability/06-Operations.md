@@ -15,6 +15,23 @@ Windows without terminal responses have no availability value rather than a
 misleading zero. These are service indicators, not a claim of a measured
 production SLO.
 
+When terminal requests exist but no success series has been emitted, the
+numerator is explicitly zero for those observed Cluster/Node labels. All-failed
+traffic therefore yields 0% availability. This does not create series for
+absent capabilities or idle/no-traffic nodes.
+
+Validate expressions and boundary behavior with the official Prometheus tool:
+
+```sh
+promtool check rules deploy/prometheus/rules/hyperraft-recording-rules.yml deploy/prometheus/rules/hyperraft-alerts.yml
+promtool check config deploy/prometheus/prometheus.yml.example
+promtool test rules deploy/prometheus/tests/rules.test.yml
+```
+
+The fixtures use the [Prometheus rule-test format](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/)
+and cover idle traffic, missing success series, mixed success/failure,
+alert hold periods and recovery. They are deterministic correctness checks.
+
 NoLeader uses a Group health value of 1 sustained for two minutes. Queue
 pressure uses aggregated depth/capacity above 85% for five minutes.
 Storage write P99 above 250 ms for ten minutes and Aeron error/proxy failure
@@ -32,7 +49,7 @@ storage evidence; this phase did not run a benchmark.
   a bound; an accepted work item must still drain or be explicitly rejected.
 - **Storage latency:** inspect Storage write P99 together with append rate and
   host disk health. `storage_write_duration_seconds` is whole append latency;
-  dedicated force timing has no emitted source yet.
+  `storage_force_duration_seconds` separately records owner-driven force timing.
 - **Aeron faults:** inspect native errors, proxy failures, NAKs,
   retransmissions, and mapped bytes together. A native driver counter is not
   a HyperRaft protocol result. Confirm driver ownership before comparing

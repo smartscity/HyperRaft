@@ -1,26 +1,35 @@
 # Raft semantic matrix
 
-The oracle is the Raft paper's safety rules and observable client/state-machine behavior. JRaft scenarios sharpen fault selection; JRaft implementation classes are not an oracle. IDs and current test mappings are in the [inventory](reference-test-inventory.md).
+The oracle is Raft safety and observable Client/StateMachine behavior.
+The [inventory](reference-test-inventory.md) owns exact Gate-to-method mappings;
+the [generated report](gate-results.md) owns execution results for the recorded
+source snapshot. This matrix describes coverage, not an independent PASS claim.
 
-| Invariant / boundary | IDs | Observable acceptance assertion | Mode and present evidence |
-|---|---|---|---|
-| Election safety and quorum | ELECT-001–003, 007–011 | For each Group and term, at most one voter is leader. A lone voter in a three-voter Group cannot lead; a majority eventually can. Vote survives restart and stale replies cannot manufacture quorum. | Real Aeron: new `RaftSemanticAcceptanceTest` lone-voter case and existing `RaftElectionIntegrationTest`. Restart vote is only partially covered by existing transport test. |
-| Leadership change | ELECT-004–006, 012; HEART-001–003 | A valid leader remains stable under heartbeats; after leader failure a surviving majority elects a higher-term leader. Minority cannot commit. | Real Aeron: new failover case and existing election suite. A true network partition still needs a deterministic adapter. |
-| Log matching and leader completeness | LOG-002–009 | Equal `(index, term)` means equal prefix; committed commands remain after failover; old uncommitted tail never reaches business state. | New business Counter failover case checks committed history on the successor; existing replication/apply suites cover catch-up and repair. Duplicate/reordered delivery needs a deterministic fault adapter. |
-| Commit boundary | COMMIT-001–006 | Local append does not imply commitment. No quorum cannot return a committed write result. `commitIndex` never decreases. An older-term entry cannot be committed solely by counting its own replicas. | Real Aeron: new no-quorum write case and existing replication suite. Focused replication units exercise the current-term rule and follower commit cap; a controlled acceptance scenario for the current-term rule remains open. |
-| Apply boundary | APPLY-001–007 | Only committed entries are applied, in index order, without gaps or repeat within a runtime lifecycle; failure stops at its position; Groups remain isolated. | Existing `ApplyPipelineIntegrationTest`; new business Counter checks the ordered command sequence at every replica. |
-| Client contract | WRITE-001–006 | Success implies commit plus leader apply. A sent but unanswered side-effect write has unknown outcome; retry is safe only when unsent or explicitly rejected. Capacity exhaustion is visible. | Existing typed-write suite and new business Counter case. |
-| Linearizable read | READ-001–010 | A read after completed write observes it. No quorum cannot return linearizable data. Read waits for apply barrier and cannot silently degrade to local. | Real Aeron: new write/read case and existing query suite. Batching and stale-ACK fault cases need dedicated acceptance. |
-| Multi-Group | LOG-010; APPLY-007; MULTI-001–005 | A Group's term, log, apply and business state do not contaminate another; one Group's failure does not stop another. | Existing multi-Group, apply, and typed-write integration suites. The 1/10/100 thread ownership gate remains unverified. |
+| Invariant / boundary | IDs | Acceptance boundary | Current evidence |
+| --- | --- | --- | --- |
+| Election safety and quorum | ELECT-001–003, 007–011 | Minority cannot elect; majority can; persisted votes and stale replies cannot manufacture quorum. | Real-Aeron election/semantic tests, persisted-vote test and ElectionSafetyIntegrationTest. |
+| Leadership change | ELECT-004–006, 012; HEART-001–003 | Failover, rejoin, minority non-commit and convergence after partition healing. | RaftElectionIntegrationTest and FaultRaftAcceptanceTest with bounded FaultNetwork around real Aeron. |
+| Log matching and completeness | LOG-002–009 | Repair conflicting suffixes; duplicate/reordered delivery cannot replace committed history or duplicate apply. | LogReplicationIntegrationTest, FaultRaftAcceptanceTest and RecoveryAcceptanceTest. |
+| Commit boundary | COMMIT-001–006 | Local durability is not commit; no quorum cannot acknowledge success; prior-term entries obey the current-term rule. | Real-Aeron no-quorum cases plus ReplicationSafetyTest. COMMIT-004 is explicitly an internal unit Gate, not a separate distributed fault proof. |
+| Apply boundary | APPLY-001–007 | Committed order, failure boundary, no duplicate normal-lifecycle apply, Group isolation. | ApplyPipelineIntegrationTest, typed-write acceptance and deterministic business histories. |
+| Client contract | WRITE-001–006 | Success follows commit and Leader apply; lost side-effect responses remain UNKNOWN_OUTCOME; overload is explicit. | TypedWriteIntegrationTest and test-owned LostResponseClient; TypedBusinessResultIntegrationTest adds direct business results. |
+| Linearizable read | READ-001–010 | Write/read ordering, current-term confirmation, apply barrier, no quorum and no silent local downgrade. | QueryIntegrationTest and SnapshotReadIndexIntegrationTest. ReadIndexCoordinatorTest covers batching and stale/duplicate/wrong-term ACKs as internal units. |
+| Multi-Group and resources | LOG-010; APPLY-007; MULTI-001–005; ARCH-004 | Independent histories and failures; bounded shared workers for 1/10/100 Groups. | MultiGroupIntegrationTest, FaultRaftAcceptanceTest, typed-write tests and ResourceOwnershipAcceptanceTest. |
 
-## Assertion rules
+## Assertion rules and remaining evidence limits
 
-- Observe client responses, state-machine history, and read-only node/group views. Do not invoke `ReplicaRuntime` or private flow methods from acceptance tests.
-- A timeout is evidence only for bounded non-success, never proof that a command was not appended. Check the business state and commit boundary separately.
-- A write acknowledged after leader apply may precede follower apply; convergence is an eventual assertion with a bounded deadline.
-- `exactly once` refers to a log position during a normal runtime lifecycle. It makes no durable deduplication promise for an unknown client retry.
-- Existing tests that construct `PeerMessage` directly remain internal protocol tests until rewritten through a fault adapter. Their scenario can still inform acceptance requirements.
-
-## Current gaps
-
-The [inventory](reference-test-inventory.md) marks missing executable gates explicitly. In particular: deterministic delay/drop/duplicate/reorder/partition, a controlled prior-term commitment acceptance scenario, read quorum ACK faults, and several architecture resource gates are not proven by the new real-Aeron cases. An operation-history linearizability checker for concurrent writes/reads has not been introduced; final counter equality is weaker evidence and must not be described as a linearizability proof. Do not mark these PASS from nearby tests.
+- Observe Client responses, business histories and published views. Internal
+  unit Gates remain labeled as such; they do not become external acceptance
+  merely because they pass.
+- A timeout proves bounded non-success, not absence of append or apply.
+  Check committed history and business state separately.
+- Leader apply may precede follower apply. Require convergence within a
+  bounded deadline rather than immediate equality.
+- Exactly-once normal-lifecycle apply at a log position does not promise
+  durable business deduplication after an unknown client retry.
+- FaultNetwork is implemented. Delay, duplication, old-term delivery and
+  partition scenarios are no longer future adapter work.
+- There is no concurrent operation-history linearizability checker or broad
+  seeded randomized/long-soak campaign in this acceptance. Counter equality
+  and finite Gates do not prove all possible Raft executions.
+- Benchmark and performance Gates remain outside this phase.

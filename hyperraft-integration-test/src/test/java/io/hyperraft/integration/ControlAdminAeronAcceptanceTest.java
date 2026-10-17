@@ -2,11 +2,11 @@ package io.hyperraft.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
 import io.hyperraft.client.admin.ControlClient;
 import io.hyperraft.control.api.AdminApiHandler;
 import io.hyperraft.control.api.ApiKeyAuthenticator;
 import io.hyperraft.control.api.ControlApiServices;
+import io.hyperraft.control.api.ControlHttpsServer;
 import io.hyperraft.control.cluster.ControlInventory;
 import io.hyperraft.control.cluster.PlacementControl;
 import io.hyperraft.control.cluster.RebalanceControl;
@@ -36,6 +36,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -47,10 +48,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Exercises the Admin HTTP adapter over real Aeron Client and Servers.
+ * Exercises the production TLS Admin listener over real Aeron Client and Servers.
  *
- * <p>The test binds loopback HTTP only to avoid a test certificate; production
- * listener construction accepts only HTTPS and a supplied TLS identity.
+ * <p>The explicit operationsAcceptance task additionally routes every operation
+ * through the built MGT proxy. Both modes verify node-local observation output;
+ * no certificate verification is disabled and no production fault hook is used.
  */
 final class ControlAdminAeronAcceptanceTest {
     private static final String KEY = "a".repeat(40);
@@ -64,7 +66,8 @@ final class ControlAdminAeronAcceptanceTest {
 
     @Test
     void adminApiOrchestratesRealClusterThroughAeron() throws Exception {
-        try (ClusterHarness cluster = ClusterHarness.typedWithLearnersAndHosting(
+        TestTlsIdentity identity = TestTlsIdentity.create(temporary);
+        try (ClusterHarness cluster = ClusterHarness.observedTypedWithLearnersAndHosting(
                 temporary, 6, 3, ELECTION, List.of(ClusterHarness.GROUP, OTHER),
                 (node, group) -> new CounterStateMachine(),
                 (node, group) -> !node.equals(new NodeId("node-6"))
@@ -121,89 +124,144 @@ final class ControlAdminAeronAcceptanceTest {
                     ControlPrincipal admin = new ControlPrincipal("admin", Set.of(
                             new RoleAssignment(Role.ADMIN, new ControlResource.Cluster(
                                     ClusterHarness.CLUSTER))));
-                    HttpServer server = HttpServer.create(
-                            new InetSocketAddress("127.0.0.1", 0), 8);
-                    server.createContext("/api/v1/", new AdminApiHandler(services,
-                            new ApiKeyAuthenticator(Map.of(KEY, admin))));
-                    server.start();
-                    try (HttpClient http = HttpClient.newHttpClient()) {
-                        URI base = URI.create("http://127.0.0.1:"
-                                + server.getAddress().getPort() + "/api/v1/");
-                        JsonNode group = call(http, base, "GET", "groups/"
-                                + ClusterHarness.GROUP.value(), null);
-                        assertEquals(ClusterHarness.GROUP.value(),
-                                group.path("groupId").asText());
-                        assertTrue(group.path("term").asLong() > 0);
-                        assertEquals(3, group.path("voters").size());
-                        assertEquals(2, call(http, base, "GET", "cluster", null)
-                                .path("groupCount").asInt());
-                        assertEquals(2, call(http, base, "GET", "placement/preview",
-                                null).path("groupCount").asInt());
-                        NodeId targetLeader = new NodeId(group.path("leader").asText()
-                                .equals("node-1") ? "node-2" : "node-1");
-                        int oldLeader = cluster.leaderIndex(ClusterHarness.GROUP);
-                        cluster.await(() -> {
-                            var leaderReplica = cluster.server(oldLeader)
-                                    .replica(ClusterHarness.GROUP);
-                            var progress = leaderReplica.progress(targetLeader);
-                            return progress != null && progress.matchIndex()
-                                    >= leaderReplica.view().commitIndex();
-                        }, Duration.ofSeconds(20));
-                        JsonNode leadership = call(http, base, "POST", "groups/"
-                                + ClusterHarness.GROUP.value() + "/leadership",
-                                "transfer-1", "{\"target\":\""
-                                        + targetLeader.value() + "\"}");
-                        awaitSucceeded(http, base,
-                                leadership.path("operationId").asText(), 20);
-                        assertEquals(targetLeader.value(), call(http, base, "GET",
-                                "groups/" + ClusterHarness.GROUP.value(), null)
-                                .path("leader").asText());
+                    try (ControlHttpsServer server = new ControlHttpsServer(
+                            new InetSocketAddress("127.0.0.1", 0), identity.context(),
+                            new AdminApiHandler(services,
+                                    new ApiKeyAuthenticator(Map.of(KEY, admin))), 2, 32)) {
+                        server.start();
+                        URI direct = URI.create("https://127.0.0.1:" + server.address().getPort());
+                        try (HttpClient http = HttpClient.newBuilder()
+                                .sslContext(identity.context()).build();
+                             MgtAcceptanceProxy proxy = proxy(direct, identity)) {
+                            assertEquals(401, http.send(HttpRequest.newBuilder(
+                                    direct.resolve("/api/v1/health")).timeout(Duration.ofSeconds(5))
+                                    .GET().build(), HttpResponse.BodyHandlers.ofString()).statusCode());
+                            URI base = (proxy == null ? direct : proxy.origin()).resolve("/api/v1/");
+                            if (proxy != null) {
+                                var page = http.send(HttpRequest.newBuilder(proxy.origin()
+                                        .resolve("/groups/" + ClusterHarness.GROUP.value()))
+                                        .timeout(Duration.ofSeconds(5)).GET().build(),
+                                        HttpResponse.BodyHandlers.ofString());
+                                assertEquals(200, page.statusCode());
+                                assertTrue(page.body().contains("HyperRaft MGT"));
+                            }
+                            JsonNode group = call(http, base, "GET", "groups/"
+                                    + ClusterHarness.GROUP.value(), null);
+                            assertEquals(ClusterHarness.GROUP.value(),
+                                    group.path("groupId").asText());
+                            assertTrue(group.path("term").asLong() > 0);
+                            assertEquals(3, group.path("voters").size());
+                            assertEquals(2, call(http, base, "GET", "cluster", null)
+                                    .path("groupCount").asInt());
+                            assertEquals(2, call(http, base, "GET", "placement/preview",
+                                    null).path("groupCount").asInt());
+                            NodeId targetLeader = new NodeId(group.path("leader").asText()
+                                    .equals("node-1") ? "node-2" : "node-1");
+                            int oldLeader = cluster.leaderIndex(ClusterHarness.GROUP);
+                            cluster.await(() -> {
+                                var leaderReplica = cluster.server(oldLeader)
+                                        .replica(ClusterHarness.GROUP);
+                                var progress = leaderReplica.progress(targetLeader);
+                                return progress != null && progress.matchIndex()
+                                        >= leaderReplica.view().commitIndex();
+                            }, Duration.ofSeconds(20));
+                            JsonNode leadership = call(http, base, "POST", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/leadership",
+                                    "transfer-1", "{\"target\":\""
+                                            + targetLeader.value() + "\"}");
+                            awaitSucceeded(http, base,
+                                    leadership.path("operationId").asText(), 20);
+                            assertEquals(targetLeader.value(), call(http, base, "GET",
+                                    "groups/" + ClusterHarness.GROUP.value(), null)
+                                    .path("leader").asText());
 
-                        JsonNode removed = call(http, base, "POST", "groups/"
-                                + ClusterHarness.GROUP.value() + "/membership",
-                                "remove-learner-1",
-                                "{\"action\":\"REMOVE_LEARNER\",\"target\":\"node-5\"}");
-                        awaitSucceeded(http, base,
-                                removed.path("operationId").asText(), 20);
-                        JsonNode added = call(http, base, "POST", "groups/"
-                                + ClusterHarness.GROUP.value() + "/membership",
-                                "add-learner-1",
-                                "{\"action\":\"ADD_LEARNER\",\"target\":\"node-5\"}");
-                        awaitSucceeded(http, base,
-                                added.path("operationId").asText(), 20);
+                            JsonNode removed = call(http, base, "POST", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/membership",
+                                    "remove-learner-1",
+                                    "{\"action\":\"REMOVE_LEARNER\",\"target\":\"node-5\"}");
+                            awaitSucceeded(http, base,
+                                    removed.path("operationId").asText(), 20);
+                            JsonNode added = call(http, base, "POST", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/membership",
+                                    "add-learner-1",
+                                    "{\"action\":\"ADD_LEARNER\",\"target\":\"node-5\"}");
+                            awaitSucceeded(http, base,
+                                    added.path("operationId").asText(), 20);
 
-                        JsonNode accepted = call(http, base, "POST", "groups/"
-                                + ClusterHarness.GROUP.value() + "/snapshots", "capture-1");
-                        awaitSucceeded(http, base,
-                                accepted.path("operationId").asText(), 20);
-                        assertTrue(call(http, base, "GET", "groups/"
-                                + ClusterHarness.GROUP.value() + "/snapshots", null)
-                                .path("present").asBoolean());
+                            JsonNode accepted = call(http, base, "POST", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/snapshots", "capture-1");
+                            awaitSucceeded(http, base,
+                                    accepted.path("operationId").asText(), 20);
+                            assertTrue(call(http, base, "GET", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/snapshots", null)
+                                    .path("present").asBoolean());
 
-                        NodeId drained = new NodeId("node-5");
-                        JsonNode drain = call(http, base, "POST", "nodes/"
-                                + drained.value() + "/drain", "drain-1");
-                        awaitSucceeded(http, base,
-                                drain.path("operationId").asText(), 100);
-                        assertTrue(intents.drainingNodes().contains(drained));
-                        assertTrue(administration.observe(ClusterHarness.GROUP)
-                                .hostedNodes().stream().noneMatch(drained::equals));
-                        assertTrue(administration.observe(OTHER)
-                                .hostedNodes().stream().noneMatch(drained::equals));
-                        assertEquals("DRAINING", call(http, base, "GET",
-                                "nodes/" + drained.value(), null)
-                                .path("operationalState").asText());
-                        JsonNode rebalanceAccepted = call(http, base, "POST", "groups/"
-                                + ClusterHarness.GROUP.value() + "/rebalance",
-                                "rebalance-1");
-                        awaitSucceeded(http, base,
-                                rebalanceAccepted.path("operationId").asText(), 20);
-                    } finally {
-                        server.stop(0);
+                            NodeId drained = new NodeId("node-5");
+                            JsonNode drain = call(http, base, "POST", "nodes/"
+                                    + drained.value() + "/drain", "drain-1");
+                            awaitSucceeded(http, base,
+                                    drain.path("operationId").asText(), 100);
+                            assertTrue(intents.drainingNodes().contains(drained));
+                            assertTrue(administration.observe(ClusterHarness.GROUP)
+                                    .hostedNodes().stream().noneMatch(drained::equals));
+                            assertTrue(administration.observe(OTHER)
+                                    .hostedNodes().stream().noneMatch(drained::equals));
+                            assertEquals("DRAINING", call(http, base, "GET",
+                                    "nodes/" + drained.value(), null)
+                                    .path("operationalState").asText());
+                            JsonNode rebalanceAccepted = call(http, base, "POST", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/rebalance",
+                                    "rebalance-1");
+                            awaitSucceeded(http, base,
+                                    rebalanceAccepted.path("operationId").asText(), 20);
+                            verifyObservations(http, cluster);
+                        }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Creates the optional process only for the separately requested stack acceptance task.
+     */
+    private MgtAcceptanceProxy proxy(URI control, TestTlsIdentity identity) throws Exception {
+        String node = System.getProperty("hyperraft.mgt.node");
+        return node == null ? null : MgtAcceptanceProxy.start(Path.of(node),
+                Path.of(System.getProperty("hyperraft.mgt.root")), control,
+                identity.certificate(), KEY, temporary.resolve("mgt.log"));
+    }
+
+    /**
+     * Verifies that successful management effects reach the actual scrape endpoints.
+     */
+    private void verifyObservations(HttpClient http, ClusterHarness cluster) throws Exception {
+        double snapshots = 0;
+        for (int node = 0; node < 6; node++) {
+            URI exporter = URI.create("http://127.0.0.1:"
+                    + cluster.server(node).metricsAddress().getPort());
+            var response = http.send(HttpRequest.newBuilder(exporter.resolve("/metrics"))
+                    .timeout(Duration.ofSeconds(5)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode());
+            String metrics = response.body();
+            assertTrue(metrics.contains("hyperraft_runtime_queue_capacity{"));
+            assertEquals(!cluster.id(node).equals(new NodeId("node-5")),
+                    metrics.contains("hyperraft_raft_term{"),
+                    "drained node withdraws Group gauges; hosted nodes retain them");
+            for (String line : metrics.split("\\n")) {
+                if (line.startsWith("hyperraft_snapshot_operations_total{")
+                        && line.contains("result=\"SUCCESS\"")) {
+                    snapshots += Double.parseDouble(line.substring(line.lastIndexOf(' ') + 1));
+                }
+            }
+            String output = System.getProperty("hyperraft.acceptance.output");
+            if (output != null) {
+                Path directory = Files.createDirectories(Path.of(output));
+                Files.writeString(directory.resolve("node-" + node + ".prom"), metrics);
+            }
+        }
+        assertTrue(snapshots > 0, "Control snapshot success must be visible at a Server exporter");
     }
 
     private JsonNode call(HttpClient http, URI base, String method,
