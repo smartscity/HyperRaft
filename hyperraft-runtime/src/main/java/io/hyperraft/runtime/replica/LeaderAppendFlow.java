@@ -31,6 +31,9 @@ final class LeaderAppendFlow {
             var log = storage.log();
             LogEntry entry =
                     new LogEntry(log.lastIndex() + 1, election.currentTerm(), request.payload());
+            if (request.application() != null) {
+                request.application().bind(entry);
+            }
             storage.submit(
                     () -> log.append(entry),
                     () -> {

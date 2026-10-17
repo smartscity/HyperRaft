@@ -19,7 +19,8 @@ public final class RecoveryObservation {
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
-            CounterHandle.DISABLED, HistogramHandle.DISABLED);
+            CounterHandle.DISABLED, CounterHandle.DISABLED,
+            HistogramHandle.DISABLED);
 
     private final CounterHandle success;
     private final CounterHandle failure;
@@ -28,12 +29,15 @@ public final class RecoveryObservation {
     private final CounterHandle storageFailure;
     private final CounterHandle corruptionFailure;
     private final CounterHandle internalFailure;
+    private final CounterHandle logCorruption;
     private final HistogramHandle duration;
 
     private RecoveryObservation(CounterHandle success, CounterHandle failure,
                                 CounterHandle replayedEntries, CounterHandle replayedBytes,
                                 CounterHandle storageFailure, CounterHandle corruptionFailure,
-                                CounterHandle internalFailure, HistogramHandle duration) {
+                                CounterHandle internalFailure,
+                                CounterHandle logCorruption,
+                                HistogramHandle duration) {
         this.success = success;
         this.failure = failure;
         this.replayedEntries = replayedEntries;
@@ -41,6 +45,7 @@ public final class RecoveryObservation {
         this.storageFailure = storageFailure;
         this.corruptionFailure = corruptionFailure;
         this.internalFailure = internalFailure;
+        this.logCorruption = logCorruption;
         this.duration = duration;
     }
 
@@ -57,6 +62,8 @@ public final class RecoveryObservation {
                 registry.counter(MetricId.RECOVERY_FAILURES, Map.of("reason", "STORAGE_IO")),
                 registry.counter(MetricId.RECOVERY_FAILURES, Map.of("reason", "CORRUPTION")),
                 registry.counter(MetricId.RECOVERY_FAILURES, Map.of("reason", "INTERNAL")),
+                registry.counter(MetricId.STORAGE_CORRUPTION,
+                        Map.of("reason", "CORRUPTION")),
                 registry.histogram(MetricId.RECOVERY_DURATION, Map.of()));
     }
 
@@ -78,5 +85,9 @@ public final class RecoveryObservation {
             case INTERNAL -> internalFailure.increment();
         }
         duration.record(Math.max(0, elapsedNanos) / 1_000_000_000.0);
+    }
+
+    public void logCorrupted() {
+        logCorruption.increment();
     }
 }

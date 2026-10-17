@@ -16,10 +16,12 @@ import io.hyperraft.observability.metric.AeronCounterSource;
 import io.hyperraft.observability.metric.RaftObservation;
 import io.hyperraft.observability.metric.ReadIndexObservation;
 import io.hyperraft.observability.metric.NodeQueueObservation;
+import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.observability.metric.ReplicaQueueObservation;
 import io.hyperraft.observability.metric.RecoveryObservation;
 import io.hyperraft.observability.metric.SnapshotObservation;
 import io.hyperraft.observability.metric.ReplicationObservation;
+import io.hyperraft.observability.metric.MembershipObservation;
 import io.hyperraft.observability.metric.StateObservation;
 import io.hyperraft.observability.metric.StateQueryObservation;
 import io.hyperraft.observability.metric.ClientObservation;
@@ -29,6 +31,7 @@ import io.hyperraft.observability.metric.ExecutorQueueObservation;
 import io.hyperraft.observability.metric.ExecutorQueueSource;
 import io.hyperraft.observability.metric.TransportObservation;
 import io.hyperraft.observability.metric.StorageIoObservation;
+import io.hyperraft.observability.metric.StorageSegmentObservation;
 import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
 import io.hyperraft.tools.concurrent.ExecutorSpec;
 import io.hyperraft.tools.concurrent.ManagedExecutor;
@@ -58,6 +61,7 @@ public final class ServerObservability implements AutoCloseable {
     private final RecoveryObservation recovery;
     private final SnapshotObservation snapshots;
     private final ReplicationObservation replication;
+    private final MembershipObservation membership;
     private final StateObservation state;
     private final StateQueryObservation stateQueries;
     private final AgentObservation agent;
@@ -65,6 +69,7 @@ public final class ServerObservability implements AutoCloseable {
     private final ClientObservation clients;
     private final TransportObservation transport;
     private final StorageIoObservation storageIo;
+    private final StorageSegmentObservation storageSegments;
     private final AeronCounterPublisher aeronPublisher;
     private AeronCounterSource aeronSource;
     private ExecutorQueueSource executorQueueSource;
@@ -92,6 +97,8 @@ public final class ServerObservability implements AutoCloseable {
                 ? SnapshotObservation.bind(registry) : SnapshotObservation.disabled();
         replication = settings.enabled()
                 ? ReplicationObservation.bind(registry) : ReplicationObservation.disabled();
+        membership = settings.enabled()
+                ? MembershipObservation.bind(registry) : MembershipObservation.disabled();
         state = settings.enabled()
                 ? StateObservation.bind(registry) : StateObservation.disabled();
         stateQueries = settings.enabled()
@@ -106,6 +113,8 @@ public final class ServerObservability implements AutoCloseable {
                 ? TransportObservation.bind(registry) : TransportObservation.disabled();
         storageIo = settings.enabled()
                 ? StorageIoObservation.bind(registry) : StorageIoObservation.disabled();
+        storageSegments = settings.enabled()
+                ? StorageSegmentObservation.bind(registry) : StorageSegmentObservation.disabled();
         aeronPublisher = settings.enabled() ? new AeronCounterPublisher(registry) : null;
     }
 
@@ -129,6 +138,8 @@ public final class ServerObservability implements AutoCloseable {
                 queues == null ? ReplicaQueueObservation.disabled()
                         : queues.replica(readIngressCapacity),
                 recovery, replication,
+                membership,
+                storageIo,
                 snapshots, agent);
     }
 
@@ -144,6 +155,13 @@ public final class ServerObservability implements AutoCloseable {
         return stateQueries;
     }
 
+    /**
+     * Supplies the shared ReadIndex semantic observation facet.
+     */
+    public ReadIndexObservation reads() {
+        return reads;
+    }
+
     public ClientObservation clients() {
         return clients;
     }
@@ -156,6 +174,24 @@ public final class ServerObservability implements AutoCloseable {
         return storageIo;
     }
 
+    public StorageSegmentObservation storageSegments() {
+        return storageSegments;
+    }
+
+    /**
+     * Supplies the cohesive Server RPC observation boundary at assembly time.
+     */
+    public ClientRpcObservation clientRpc() {
+        return new ClientRpcObservation(clients, stateQueries, reads, transport, queues);
+    }
+
+    /**
+     * Registers the peer transport's bounded outbound queue.
+     */
+    public QueueSlot transportOutbound(int capacity) {
+        return queues == null ? QueueSlot.DISABLED : queues.transportOutbound(capacity);
+    }
+
     /**
      * Registers a published-view contributor with one hosted Group.
      */
@@ -165,6 +201,7 @@ public final class ServerObservability implements AutoCloseable {
 
     public void unregister(GroupId id) {
         diagnostics.unregister(id.value());
+        storageSegments.unregister(id);
     }
 
     /**

@@ -8,21 +8,35 @@ import io.hyperraft.runtime.state.ApplyStatus;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteStatus;
+import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.observability.metric.ClientObservation;
 
 
 /**
  * One Group's write admission and receipts; no cross-Group state or scheduling.
  */
-final class GroupWrites {
+final class GroupWrites implements AutoCloseable {
     private final ReplicaRuntime replica;
     private final ApplyCoordinator apply;
     private final PendingWrites pending;
     private final long timeoutNanos;
 
     GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity, long timeoutNanos) {
+        this(replica, apply, capacity, timeoutNanos, QueueSlot.DISABLED);
+    }
+
+    GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
+                long timeoutNanos, QueueSlot observation) {
+        this(replica, apply, capacity, timeoutNanos, observation,
+                ClientObservation.disabled());
+    }
+
+    GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
+                long timeoutNanos, QueueSlot observation,
+                ClientObservation clients) {
         this.replica = replica;
         this.apply = apply;
-        this.pending = new PendingWrites(capacity);
+        this.pending = new PendingWrites(capacity, observation, clients);
         this.timeoutNanos = timeoutNanos;
     }
 
@@ -41,15 +55,27 @@ final class GroupWrites {
             reject(request, WriteStatus.APPLY_FAILED, responses);
             return;
         }
-        if (!pending.admit(
-                () ->
-                        new WriteReceipt(
-                                request,
-                                view.currentTerm(),
-                                started,
-                                started + timeoutNanos,
-                                () -> replica.append(request.commandPayload())))) {
+        try {
+            if (!pending.admit(() -> receipt(request, view.currentTerm(), started))) {
+                reject(request, WriteStatus.BACKPRESSURE, responses);
+            }
+        } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
             reject(request, WriteStatus.BACKPRESSURE, responses);
+        }
+    }
+
+    private WriteReceipt receipt(WriteRequest request, long term, long started) {
+        long deadline = Math.addExact(started, timeoutNanos);
+        var waiting = apply.reserveWrite(request.groupId(), deadline, () -> {
+            var current = replica.view();
+            return current.running() && current.role() == ReplicaRole.LEADER && current.currentTerm() == term;
+        });
+        try {
+            return new WriteReceipt(request, term, started, deadline, waiting,
+                    () -> replica.append(request.commandPayload(), waiting));
+        } catch (RuntimeException failure) {
+            waiting.close();
+            throw failure;
         }
     }
 
@@ -63,6 +89,11 @@ final class GroupWrites {
 
     int size() {
         return pending.size();
+    }
+
+    @Override
+    public void close() {
+        pending.close();
     }
 
     private void reject(

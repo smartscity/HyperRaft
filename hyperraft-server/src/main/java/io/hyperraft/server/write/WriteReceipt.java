@@ -18,25 +18,28 @@ import java.util.function.Supplier;
  * A Leader-term-scoped receipt: local durability alone cannot produce client
  * success.
  */
-final class WriteReceipt {
+final class WriteReceipt implements AutoCloseable {
+    private final io.hyperraft.runtime.state.WriteApplication application;
     private final WriteRequest request;
     private final long term;
     private final long deadlineNanos;
     private final long startedNanos;
     private final CompletableFuture<LogEntry> append;
 
-    WriteReceipt(WriteRequest request, long term, long deadlineNanos,
-            Supplier<CompletableFuture<LogEntry>> append) {
-        this(request, term, System.nanoTime(), deadlineNanos, append);
-    }
-
     WriteReceipt(WriteRequest request, long term, long startedNanos,
-            long deadlineNanos, Supplier<CompletableFuture<LogEntry>> append) {
+            long deadlineNanos, io.hyperraft.runtime.state.WriteApplication application,
+            Supplier<CompletableFuture<LogEntry>> append) {
         this.request = request;
         this.term = term;
         this.startedNanos = startedNanos;
         this.deadlineNanos = deadlineNanos;
+        this.application = application;
         this.append = start(append);
+    }
+
+    @Override
+    public void close() {
+        application.close();
     }
 
     private CompletableFuture<LogEntry> start(Supplier<CompletableFuture<LogEntry>> operation) {
@@ -57,9 +60,15 @@ final class WriteReceipt {
                         replica.leaderId());
             }
             if (state.appliedIndex() >= entry.index() && replica.role() == ReplicaRole.LEADER
-                    && replica.currentTerm() == term) {
-                return new WriteResponse(request.requestId(), WriteStatus.SUCCESS,
-                        replica.nodeId(), entry.index(), entry.term());
+                    && replica.currentTerm() == term && replica.running() && now < deadlineNanos) {
+                if (application.state() == io.hyperraft.runtime.state.WriteApplication.State.ENCODE_FAILED) {
+                    return WriteResponse.failure(request.requestId(), WriteStatus.RESULT_ENCODE_FAILED,
+                            replica.leaderId());
+                }
+                if (application.state() == io.hyperraft.runtime.state.WriteApplication.State.READY) {
+                    return new WriteResponse(request.requestId(), WriteStatus.SUCCESS,
+                            replica.nodeId(), entry.index(), entry.term(), application.bytes());
+                }
             }
         }
         if (state.status() == ApplyStatus.APPLY_FAILED) {

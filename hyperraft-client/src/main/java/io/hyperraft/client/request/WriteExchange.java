@@ -3,7 +3,9 @@ package io.hyperraft.client.request;
 import io.hyperraft.client.WriteFailure;
 import io.hyperraft.client.channel.ClientChannel;
 import io.hyperraft.client.routing.ClientRouter;
-import io.hyperraft.core.command.WriteResult;
+import io.hyperraft.core.command.Command;
+import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.client.WriteRetryPolicy;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
@@ -16,12 +18,15 @@ import java.util.Set;
  * Owns one write's finite bootstrap probe and its unresolved successful-offer
  * state.
  */
-final class WriteExchange extends ClientExchange<WriteResult> {
+final class WriteExchange<R> extends ClientExchange<R> {
     private enum Delivery {
         UNSENT,
         SENT_UNRESOLVED
     }
 
+    private final Command<R> command;
+    private final CommandCodec codec;
+    private final WriteRetryPolicy retryPolicy;
     private final WriteRequest request;
     private final ClientRouter router;
     private final ClientChannel channel;
@@ -30,13 +35,16 @@ final class WriteExchange extends ClientExchange<WriteResult> {
     private NodeId lastTarget;
 
     WriteExchange(
-            WriteRequest request,
+            WriteRequest request, Command<R> command, CommandCodec codec, WriteRetryPolicy retryPolicy,
             long deadline,
             ClientRouter router,
             ClientChannel channel,
             Runnable release) {
         super(request.requestId(), deadline, release);
         this.request = request;
+        this.command = command;
+        this.codec = codec;
+        this.retryPolicy = retryPolicy;
         this.router = router;
         this.channel = channel;
     }
@@ -44,6 +52,10 @@ final class WriteExchange extends ClientExchange<WriteResult> {
     @Override
     synchronized void start() {
         if (done()) {
+            return;
+        }
+        if (retryPolicy == WriteRetryPolicy.NONE && !attempted.isEmpty()) {
+            fail(new WriteFailure(WriteStatus.NOT_LEADER));
             return;
         }
         ClientRouter.Selection selection = router.next(request.groupId(), attempted);
@@ -81,7 +93,11 @@ final class WriteExchange extends ClientExchange<WriteResult> {
                 router.hint(
                         request.groupId(),
                         response.leaderHint() == null ? lastTarget : response.leaderHint());
-                succeed(new WriteResult(response.logIndex(), response.term()));
+                try {
+                    succeed(codec.decodeResult(command, response.body()));
+                } catch (RuntimeException failure) {
+                    fail(new WriteFailure(WriteStatus.RESULT_DECODE_FAILED));
+                }
             }
             case NOT_LEADER -> {
                 delivery = Delivery.UNSENT;

@@ -11,6 +11,7 @@ import io.hyperraft.runtime.state.ApplyView;
 import io.hyperraft.transport.rpc.QueryRequest;
 import io.hyperraft.transport.rpc.QueryResponse;
 import io.hyperraft.transport.rpc.QueryStatus;
+import io.hyperraft.observability.metric.ReadIndexObservation;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +30,7 @@ final class QueryProcess {
     private final long deadlineNanos;
     private final ApplyCoordinator apply;
     private final QueryInvocation invocation;
+    private final ReadIndexObservation readObservation;
     private final QueryExecution execution = new QueryExecution();
     private Stage stage;
     private boolean responded;
@@ -39,6 +41,17 @@ final class QueryProcess {
             ApplyCoordinator apply,
             QueryInvocation invocation,
             long timeoutNanos) {
+        this(request, replica, apply, invocation, timeoutNanos,
+                ReadIndexObservation.disabled());
+    }
+
+    QueryProcess(
+            QueryRequest request,
+            ReplicaRuntime replica,
+            ApplyCoordinator apply,
+            QueryInvocation invocation,
+            long timeoutNanos,
+            ReadIndexObservation readObservation) {
         this.request = request;
         this.term = replica.view().currentTerm();
         this.startedNanos = System.nanoTime();
@@ -47,6 +60,7 @@ final class QueryProcess {
                 startedNanos + budget < startedNanos ? Long.MAX_VALUE : startedNanos + budget;
         this.apply = apply;
         this.invocation = invocation;
+        this.readObservation = readObservation;
         stage =
                 request.consistency() == ReadConsistency.LOCAL
                         ? enqueue()
@@ -138,7 +152,7 @@ final class QueryProcess {
                 return null;
             }
             try {
-                stage = new WaitingApply(index.join());
+                stage = new WaitingApply(index.join(), readObservation.applyWaitStarted());
                 return stage.poll(replica, state);
             } catch (CompletionException failure) {
                 return failure(indexFailure(failure.getCause()), replica);
@@ -159,10 +173,12 @@ final class QueryProcess {
     @RequiredArgsConstructor
     private final class WaitingApply implements Stage {
         private final long barrier;
+        private final ReadIndexObservation.ApplyWait wait;
 
         @Override
         public QueryResponse poll(ReplicaView replica, ApplyView state) {
             if (state.appliedIndex() >= barrier) {
+                wait.completed();
                 stage = enqueue();
                 return stage.poll(replica, state);
             }

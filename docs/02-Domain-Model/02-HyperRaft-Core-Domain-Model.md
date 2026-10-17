@@ -170,7 +170,7 @@ The StateMachine:
 - updates application state
 - serves application queries through the runtime
 
-After Apply completes, Runtime derives output from the frozen Command and its Group/log position. StateMachine does not publish output. This output cannot reveal business acceptance from a void Apply.
+The current `StateMachine.apply(Command<R>)` synchronously returns a stable business R on every replica and committed replay. Runtime encodes only an eligible local waiting result after apply; StateMachine does not publish a framework response or perform network completion. Business acceptance/rejection belongs to R. The [StateMachine contract](../05-Code-Level-Design/02-Core/06-State.md) owns this API; the earlier void-apply description predates the typed-result update.
 
 ---
 

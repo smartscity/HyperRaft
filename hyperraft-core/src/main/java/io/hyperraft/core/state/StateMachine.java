@@ -9,7 +9,18 @@ import io.hyperraft.core.query.Query;
  * randomness, or start asynchronous state mutations.
  */
 public interface StateMachine {
-    void apply(Command command);
+    /**
+     * Applies one committed business command and synchronously returns its stable result.
+     *
+     * <p>Every replica and startup replay computes the result. A business rejection is a
+     * normal return value. Returned state must be immutable or a detached snapshot; Runtime
+     * may encode it only for an eligible local caller. Throwing fails the apply boundary.
+     *
+     * @param command the decoded committed command
+     * @param <R> the command's business result type
+     * @return the direct business result, without framework receipt metadata
+     */
+    <R> R apply(Command<R> command);
 
     /**
      * Read-only, side-effect-free business query. Runtime serializes this callback

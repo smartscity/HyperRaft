@@ -2,6 +2,36 @@
 
 ## Responsibility
 
+Owns infrastructure-free Raft election and commit decisions. Core owns the
+input/output values and effective membership quorum rule; Runtime owns one
+Replica's mutable term, vote, role, scheduling, and persistence.
+
+Current packages are `io.hyperraft.consensus.election` (`Vote`, `VoteResult`,
+`VotePhase`, `ElectionState`, `ElectionPolicy`), `.leadership`
+(`ReplicaRole`), and `.commit` (`Quorum`). No Consensus package performs
+network I/O, WAL/fsync, Snapshot storage, StateMachine callbacks, or thread
+scheduling. There is no current `consensus.read` package or public
+`Request<Vote>` envelope here; ReadIndex coordination belongs to Runtime and
+wire framing belongs to Transport.
+
+The only direct HyperRaft project dependency is Core. Consensus does not
+import Observability; Runtime observes decisions through typed facets. The
+[Package Map](13-Package-Map.md) owns the canonical dependency direction.
+
+
+## Retained earlier design text
+
+The material below is retained for traceability. Current implementation facts
+above take precedence; retaining a sketch does not approve or implement it,
+and this alignment does not declare Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
+# 04.03 hyperraft-consensus
+
+## Responsibility
+
 Owns Raft consensus rules and protocol decisions.
 
 ## Package Layout
@@ -76,3 +106,5 @@ hyperraft-consensus
 ├── hyperraft-core
 └── hyperraft-tools
 ```
+
+</details>

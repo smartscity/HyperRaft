@@ -68,7 +68,8 @@ class SnapshotServiceTest {
     private record WaitingImageMachine(CountDownLatch writing, CountDownLatch release)
             implements SnapshotStateMachine {
         @Override
-        public void apply(Command command) {
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
             throw new UnsupportedOperationException();
         }
 

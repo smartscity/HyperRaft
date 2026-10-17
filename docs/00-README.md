@@ -1,0 +1,28 @@
+# HyperRaft design navigation
+
+This index describes the current local implementation and identifies its
+owning documents. It does not declare an architecture freeze or a release.
+Repository instructions and the engineering constitution still govern work;
+a design sketch alone is not permission to implement a future capability.
+
+| Question | Owning documents |
+| --- | --- |
+| System goals and domain vocabulary | [System architecture](01-System-Architecture/) and [Domain model](02-Domain-Model/) |
+| External configuration | [Configuration](03-Configuration/00-README.md) |
+| Current module dependencies | [Package Map](04-Module-Architecture/13-Package-Map.md) |
+| Business command/query and StateMachine contracts | [Command/Query](05-Code-Level-Design/02-Core/04-Command-Query.md), [State](05-Code-Level-Design/02-Core/06-State.md) |
+| Current Client and Server APIs | [Client](05-Code-Level-Design/09-Client/01-Client.md), [Server](05-Code-Level-Design/10-Server/01-Server.md) |
+| Peer SPI and current wire codecs | [Peer SPI](05-Code-Level-Design/06-Transport/01-SPI.md), [RPC/codec design](05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md) |
+| Proposed business Codec alternatives and SBE evaluation | [Codec comparison and SBE design](engineering/Codec-Alternatives-and-SBE-Design.md) |
+| Ordering, completion and failures | [Core flows](06-Core-Flows/00-README.md) |
+| Observability boundaries and approved exceptions | [Observability acceptance](observability/07-Acceptance-Status.md) |
+| Latest executed technical evidence | [Local continuation](engineering/Local-Continuation-2026-10-15.md), [Gate results](testing/gate-results.md) |
+| Documentation reconciliation and remaining decisions | [Alignment report](engineering/Documentation-Alignment-2026-10-15.md) |
+
+The current Client returns typed business results directly. It does not use
+the older receipt-only API or the proposed generic ConnectionManager/RpcClient
+architecture. Sink runtime and generic client routing/Group-move diagrams
+remain future designs. Current sections take precedence over explicitly
+retained earlier text in the same document. Historical acceptance counts and
+branch reviews apply to their recorded source baselines, not automatically to
+this working tree. Benchmark remains outside the normal build.

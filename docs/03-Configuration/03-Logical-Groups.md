@@ -13,10 +13,10 @@ The configured GroupId set is authoritative for the logical layout.
 Example:
 
 ```text
-1001
-1002
-1003
-1004
+group-1001
+group-1002
+group-1003
+group-1004
 ...
 ```
 
@@ -38,7 +38,11 @@ If 80 GroupIds are configured:
 
 ## GroupIds Are Global Logical Identities
 
-Configured GroupIds describe which logical Groups exist.
+The complete deployment GroupId set describes which logical Groups exist.
+It is distinct from the node-local `ServerConfig.groups()` bootstrap map.
+The optional Control process accepts its own configured Group inventory and
+requires an explicit completeness attestation before Node drain. Numeric-looking
+Group IDs remain String values; the examples below do not define a numeric API.
 
 They do not mean:
 
@@ -75,3 +79,4 @@ This business key-to-`GroupId` mapping is separate from the Client SDK's interna
 ## Stability
 
 A `GroupId` is a stable logical identity and must not be reused for a different logical Group.
+It is a Core String value object; numeric-looking IDs remain strings. See [Core Identity](../05-Code-Level-Design/02-Core/01-Identity.md).

@@ -17,7 +17,7 @@ public final class ReplicationObservation {
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
-            HistogramHandle.DISABLED);
+            CounterHandle.DISABLED, HistogramHandle.DISABLED);
 
     private final CounterHandle outbound;
     private final CounterHandle inbound;
@@ -27,6 +27,7 @@ public final class ReplicationObservation {
     private final CounterHandle bytes;
     private final CounterHandle backtracks;
     private final CounterHandle snapshotFallback;
+    private final CounterHandle failures;
     private final HistogramHandle batchEntries;
 
     private ReplicationObservation(CounterHandle outbound, CounterHandle inbound,
@@ -34,6 +35,7 @@ public final class ReplicationObservation {
                                    CounterHandle inboundHeartbeats,
                                    CounterHandle entries, CounterHandle bytes,
                                    CounterHandle backtracks, CounterHandle snapshotFallback,
+                                   CounterHandle failures,
                                    HistogramHandle batchEntries) {
         this.outbound = outbound;
         this.inbound = inbound;
@@ -43,6 +45,7 @@ public final class ReplicationObservation {
         this.bytes = bytes;
         this.backtracks = backtracks;
         this.snapshotFallback = snapshotFallback;
+        this.failures = failures;
         this.batchEntries = batchEntries;
     }
 
@@ -60,6 +63,8 @@ public final class ReplicationObservation {
                 registry.counter(MetricId.REPLICATION_BYTES, Map.of()),
                 registry.counter(MetricId.REPLICATION_BACKTRACKS, Map.of()),
                 registry.counter(MetricId.REPLICATION_SNAPSHOT_FALLBACK, Map.of()),
+                registry.counter(MetricId.REPLICATION_FAILURES,
+                        Map.of("reason", "LOG_CONFLICT")),
                 registry.histogram(MetricId.REPLICATION_BATCH_ENTRIES, Map.of()));
     }
 
@@ -83,6 +88,7 @@ public final class ReplicationObservation {
 
     public void backtracked() {
         backtracks.increment();
+        failures.increment();
     }
 
     public void snapshotFallback() {

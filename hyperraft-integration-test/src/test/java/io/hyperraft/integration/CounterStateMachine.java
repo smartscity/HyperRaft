@@ -15,7 +15,7 @@ import java.util.List;
 
 /** A deterministic business model; no Raft implementation type appears here. */
 final class CounterStateMachine implements SnapshotStateMachine {
-    record Add(long amount) implements Command { }
+    record Add(long amount) implements Command<Long> { }
     record Value() implements Query<Long> { }
 
     private long value;
@@ -35,12 +35,14 @@ final class CounterStateMachine implements SnapshotStateMachine {
     }
 
     @Override
-    public synchronized void apply(Command command) {
+    @SuppressWarnings("unchecked")
+    public synchronized <R> R apply(Command<R> command) {
         if (!(command instanceof Add add)) {
             throw new IllegalArgumentException("unexpected Counter command: " + command);
         }
         value += add.amount();
         appliedAmounts.add(add.amount());
+        return (R) Long.valueOf(value);
     }
 
     @Override

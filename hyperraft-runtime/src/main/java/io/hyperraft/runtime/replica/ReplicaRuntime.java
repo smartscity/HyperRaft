@@ -143,6 +143,14 @@ public final class ReplicaRuntime implements AutoCloseable {
     /**
      * Completes at local durability, before quorum commit or business apply.
      */
+    /**
+     * Carries a reserved local result handle to binding before durable append.
+     */
+    public CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application) {
+        return agent.append(payload, application);
+    }
+
     public CompletableFuture<LogEntry> append(byte[] payload) {
         return agent.append(payload);
     }

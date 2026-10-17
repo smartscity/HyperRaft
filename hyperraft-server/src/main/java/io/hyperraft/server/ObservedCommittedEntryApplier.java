@@ -21,9 +21,14 @@ final class ObservedCommittedEntryApplier implements CommittedEntryApplier {
 
     @Override
     public void apply(LogEntry entry) throws Exception {
+        apply(entry, null);
+    }
+
+    @Override
+    public void apply(LogEntry entry, io.hyperraft.runtime.state.WriteApplication waiting) throws Exception {
         long started = System.nanoTime();
         try {
-            delegate.apply(entry);
+            delegate.apply(entry, waiting);
         } catch (Exception | Error failure) {
             observation.failed(System.nanoTime() - started);
             throw failure;

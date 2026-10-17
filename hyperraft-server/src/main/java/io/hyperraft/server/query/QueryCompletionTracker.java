@@ -8,6 +8,8 @@ import io.hyperraft.observability.metric.ClientObservation;
 import io.hyperraft.observability.metric.ClientObservation.Operation;
 import io.hyperraft.observability.metric.ClientObservation.Result;
 import io.hyperraft.observability.metric.StateQueryObservation;
+import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.observability.metric.ReadIndexObservation;
 import io.hyperraft.core.query.Query;
 import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.core.state.StateMachine;
@@ -25,6 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.IntFunction;
 
 /**
  * Bounded Query process list, barrier wait, and State-stripe completion.
@@ -38,6 +41,8 @@ public final class QueryCompletionTracker {
     private final BiConsumer<Endpoint, QueryResponse> responses;
     private final ClientObservation observation;
     private final StateQueryObservation stateQueries;
+    private final ReadIndexObservation readObservation;
+    private final IntFunction<QueueSlot> queueObservation;
     private volatile boolean accepting = true;
 
     public QueryCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
@@ -56,6 +61,23 @@ public final class QueryCompletionTracker {
             BiConsumer<Endpoint, QueryResponse> responses,
             ClientObservation observation,
             StateQueryObservation stateQueries) {
+        this(replicas, machines, apply, codec, settings, responses, observation,
+                stateQueries, ReadIndexObservation.disabled(),
+                capacity -> QueueSlot.DISABLED);
+    }
+
+    /**
+     * Binds each typed Group's query list to its bounded observation slot.
+     */
+    public QueryCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+            Map<GroupId, StateMachine> machines,
+            ApplyCoordinator apply, QueryCodec codec,
+            ReadSettings settings,
+            BiConsumer<Endpoint, QueryResponse> responses,
+            ClientObservation observation,
+            StateQueryObservation stateQueries,
+            ReadIndexObservation readObservation,
+            IntFunction<QueueSlot> queueObservation) {
         this.replicas = new ConcurrentHashMap<>(replicas);
         this.apply = Objects.requireNonNull(apply, "apply");
         this.codec = Objects.requireNonNull(codec, "codec");
@@ -63,11 +85,14 @@ public final class QueryCompletionTracker {
         this.responses = Objects.requireNonNull(responses, "responses");
         this.observation = Objects.requireNonNull(observation, "observation");
         this.stateQueries = Objects.requireNonNull(stateQueries, "stateQueries");
+        this.readObservation = Objects.requireNonNull(readObservation, "readObservation");
+        this.queueObservation = Objects.requireNonNull(queueObservation, "queueObservation");
         Map<GroupId, GroupReads> assembled = new ConcurrentHashMap<>();
         for (GroupId groupId : machines.keySet()) {
             GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
                     machines.get(groupId), codec, settings.slowQueryThreshold().toNanos(),
-                    stateQueries);
+                    stateQueries, queueObservation.apply(settings.maxPendingReadsPerGroup()),
+                    observation);
             assembled.put(groupId, group);
         }
         groups = assembled;
@@ -83,7 +108,8 @@ public final class QueryCompletionTracker {
         }
         GroupReads group = new GroupReads(settings.maxPendingReadsPerGroup(),
                 Objects.requireNonNull(machine, "StateMachine"), codec,
-                settings.slowQueryThreshold().toNanos(), stateQueries);
+                settings.slowQueryThreshold().toNanos(), stateQueries,
+                queueObservation.apply(settings.maxPendingReadsPerGroup()), observation);
         replicas.put(groupId, Objects.requireNonNull(replica, "ReplicaRuntime"));
         groups.put(groupId, group);
     }
@@ -99,6 +125,7 @@ public final class QueryCompletionTracker {
             }
             groups.remove(groupId);
             replicas.remove(groupId);
+            group.close();
         }
     }
 
@@ -131,7 +158,8 @@ public final class QueryCompletionTracker {
             return;
         }
         boolean admitted = group.pending.admit(() -> new QueryProcess(request, replica,
-                apply, group.invocation, settings.pendingTimeout().toNanos()));
+                apply, group.invocation, settings.pendingTimeout().toNanos(),
+                readObservation));
         if (!admitted) {
             reply(request, QueryStatus.BACKPRESSURE, leader.leaderId());
         }
@@ -162,6 +190,7 @@ public final class QueryCompletionTracker {
         accepting = false;
         for (GroupReads group : groups.values()) {
             group.pending.stop(this::respond);
+            group.close();
         }
     }
 
@@ -196,15 +225,21 @@ public final class QueryCompletionTracker {
         };
     }
 
-    private static final class GroupReads {
+    private static final class GroupReads implements AutoCloseable {
         private final QueryProcesses pending;
         private final QueryInvocation invocation;
 
         private GroupReads(int capacity, StateMachine machine, QueryCodec codec,
-                long slowThresholdNanos, StateQueryObservation observation) {
-            pending = new QueryProcesses(capacity);
+                long slowThresholdNanos, StateQueryObservation observation,
+                QueueSlot queueObservation, ClientObservation clients) {
+            pending = new QueryProcesses(capacity, queueObservation, clients);
             invocation = new QueryInvocation(machine, codec, slowThresholdNanos,
                     observation);
+        }
+
+        @Override
+        public void close() {
+            pending.close();
         }
     }
 }

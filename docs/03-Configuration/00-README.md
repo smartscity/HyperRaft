@@ -1,3 +1,29 @@
+# HyperRaft configuration
+
+## Current implemented entry points
+
+ServerConfig holds ClusterId, local Node, a nonempty bootstrap Group/Membership
+map, Discovery, Election, Transport, Storage and ObservationSettings. Durable
+effective membership controls recovered Groups; topology is not membership
+authority. A future bootstrap-free ServerConfig is not the current API.
+
+Use [Cluster/Node](02-Cluster-And-Node.md), [Transport](07-Transport.md),
+[StateMachine](08-StateMachine.md) and [Spring properties](09-Spring-Boot-Starter.md)
+for current bindings. The [Server contract](../05-Code-Level-Design/10-Server/01-Server.md)
+owns Java signatures. [Control Plane](10-Control-Plane.md) and [MGT](11-MGT.md)
+have separate deployment inputs. Desired placement remains distinct from Raft
+membership and Leader election. This alignment adds no configuration setting.
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
 # 03 Configuration
 
 ## Goal
@@ -91,7 +117,10 @@ Core remains framework-neutral:
 ```java
 HyperRaftServer.create(
         ServerConfig config,
-        StateMachineFactory stateMachineFactory);
+        StateMachineFactory stateMachineFactory,
+        Collection<PayloadCodec<?>> applicationPayloadCodecs);
 ```
 
-Spring Boot is only an assembly adapter.
+The application supplies codecs for its concrete Command/Query/query-result payloads; [Transport RPC](../05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md) owns their contract. Spring Boot is only an assembly adapter.
+
+</details>

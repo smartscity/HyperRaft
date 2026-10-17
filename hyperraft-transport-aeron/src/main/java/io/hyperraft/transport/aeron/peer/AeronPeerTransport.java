@@ -10,6 +10,8 @@ import io.aeron.logbuffer.ControlledFragmentHandler.Action;
 import io.hyperraft.observability.metric.AeronCounterSource;
 import io.hyperraft.observability.metric.TransportObservation;
 import io.hyperraft.observability.metric.TransportObservationTarget;
+import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.observability.metric.OutboundQueueObservationTarget;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.peer.PeerAdmission;
@@ -36,7 +38,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class AeronPeerTransport implements PeerTransport, AeronCounterSource,
-        TransportObservationTarget {
+        TransportObservationTarget, OutboundQueueObservationTarget {
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
     private final Endpoint localEndpoint;
     private final AeronTransportConfig config;
@@ -47,6 +49,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     private final OfferAttempt offerAttempt;
     private volatile Aeron aeron;
     private volatile TransportObservation observation = TransportObservation.disabled();
+    private QueueSlot outboundObservation = QueueSlot.DISABLED;
     private MediaDriver driver;
     private Subscription subscription;
 
@@ -59,6 +62,19 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             throw new IllegalStateException("transport observation attached after startup");
         }
         this.observation = Objects.requireNonNull(observation, "observation");
+    }
+
+    /**
+     * Binds the actual bounded outbound queue without registering on the send path.
+     */
+    @Override
+    public synchronized void attachOutboundQueue(
+            java.util.function.IntFunction<QueueSlot> observationFactory) {
+        if (running.get()) {
+            throw new IllegalStateException("transport queue observation attached after startup");
+        }
+        outboundObservation = Objects.requireNonNull(observationFactory, "observationFactory")
+                .apply(config.outboundCapacity());
     }
 
     /**
@@ -122,10 +138,12 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         byte[] encoded = PeerProtocolCodec.encode(message);
         if (!outboundCredits.tryAcquire()) {
             observation.outboundBackpressured();
+            outboundObservation.rejected();
             return CompletableFuture.failedFuture(
                     new RejectedExecutionException("Aeron outbound queue is full"));
         }
         CompletableFuture<Void> result = new CompletableFuture<>();
+        outboundObservation.admitted();
         outbound.add(
                 new Outbound(
                         target,
@@ -215,6 +233,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             long position = offerAttempt.offer(publication, item.bytes());
             if (position > 0) {
                 observation.outbound(item.kind(), item.bytes().capacity());
+                outboundObservation.drained();
                 outboundCredits.release();
                 item.result().complete(null);
                 return true;
@@ -239,6 +258,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     }
 
     private void fail(Outbound item, RuntimeException exception) {
+        outboundObservation.drained();
         outboundCredits.release();
         item.result().completeExceptionally(exception);
     }
@@ -264,6 +284,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         while ((item = outbound.poll()) != null) {
             fail(item, new IllegalStateException("transport stopped"));
         }
+        outboundObservation.close();
         if (subscription != null) {
             subscription.close();
         }

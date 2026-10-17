@@ -14,21 +14,27 @@ public final class StorageIoObservation {
     private static final StorageIoObservation DISABLED = new StorageIoObservation(
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
+            CounterHandle.DISABLED, CounterHandle.DISABLED,
             HistogramHandle.DISABLED);
 
     private final CounterHandle bytesWritten;
     private final CounterHandle forceCount;
     private final CounterHandle rotations;
     private final CounterHandle truncatedBytes;
+    private final CounterHandle corruption;
+    private final CounterHandle backpressure;
     private final HistogramHandle forceDuration;
 
     private StorageIoObservation(CounterHandle bytesWritten, CounterHandle forceCount,
                                  CounterHandle rotations, CounterHandle truncatedBytes,
+                                 CounterHandle corruption, CounterHandle backpressure,
                                  HistogramHandle forceDuration) {
         this.bytesWritten = bytesWritten;
         this.forceCount = forceCount;
         this.rotations = rotations;
         this.truncatedBytes = truncatedBytes;
+        this.corruption = corruption;
+        this.backpressure = backpressure;
         this.forceDuration = forceDuration;
     }
 
@@ -42,6 +48,9 @@ public final class StorageIoObservation {
                 registry.counter(MetricId.STORAGE_FORCE, Map.of()),
                 registry.counter(MetricId.STORAGE_ROTATION, Map.of()),
                 registry.counter(MetricId.STORAGE_TRUNCATED_BYTES, Map.of()),
+                registry.counter(MetricId.STORAGE_CORRUPTION,
+                        Map.of("reason", "CORRUPTION")),
+                registry.counter(MetricId.STORAGE_BACKPRESSURE, Map.of()),
                 registry.histogram(MetricId.STORAGE_FORCE_DURATION, Map.of()));
     }
 
@@ -60,5 +69,13 @@ public final class StorageIoObservation {
 
     public void truncated(long bytes) {
         truncatedBytes.add(bytes);
+    }
+
+    public void corrupted() {
+        corruption.increment();
+    }
+
+    public void backpressured() {
+        backpressure.increment();
     }
 }

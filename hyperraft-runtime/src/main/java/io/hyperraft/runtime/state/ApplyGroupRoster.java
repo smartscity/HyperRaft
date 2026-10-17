@@ -2,6 +2,7 @@ package io.hyperraft.runtime.state;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.observability.metric.StateObservation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,18 +24,29 @@ final class ApplyGroupRoster {
     private final List<List<ApplyGroup>> assigned;
     private final Set<GroupId> recovering = ConcurrentHashMap.newKeySet();
     private final int maxEntriesPerDrain;
+    private final StateObservation observation;
 
     ApplyGroupRoster(Map<GroupId, LogStorage> logs,
                      Map<GroupId, CommittedEntryApplier> appliers,
                      int stripeCount, int maxEntriesPerDrain) {
+        this(logs, appliers, stripeCount, maxEntriesPerDrain,
+                StateObservation.disabled());
+    }
+
+    ApplyGroupRoster(Map<GroupId, LogStorage> logs,
+                     Map<GroupId, CommittedEntryApplier> appliers,
+                     int stripeCount, int maxEntriesPerDrain,
+                     StateObservation observation) {
         this.maxEntriesPerDrain = maxEntriesPerDrain;
+        this.observation = observation;
         assigned = new ArrayList<>(stripeCount);
         for (int index = 0; index < stripeCount; index++) {
             assigned.add(new CopyOnWriteArrayList<>());
         }
         logs.forEach((id, log) -> {
             int stripe = stripeId(id);
-            assigned.get(stripe).add(new ApplyGroup(id, log, appliers.get(id), stripe));
+            assigned.get(stripe).add(new ApplyGroup(id, log, appliers.get(id), stripe,
+                    observation));
         });
     }
 
@@ -57,7 +69,7 @@ final class ApplyGroupRoster {
         if (groups.containsKey(id)) {
             throw new IllegalStateException("State Group already present");
         }
-        ApplyGroup group = new ApplyGroup(id, log, applier, stripeId(id));
+        ApplyGroup group = new ApplyGroup(id, log, applier, stripeId(id), observation);
         CommittedApply apply = new CommittedApply(group, stripe, maxEntriesPerDrain);
         stripe.registerGroup();
         assigned.get(stripeId(id)).add(group);

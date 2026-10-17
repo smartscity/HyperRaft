@@ -73,6 +73,10 @@ public final class ReplicaRecovery {
             observation.completed(System.nanoTime() - started);
             return result;
         } catch (RuntimeException failure) {
+            if (failure instanceof RecoveryFailure recovery
+                    && recovery.reason() == RecoveryFailure.Reason.LOG_CORRUPTION) {
+                observation.logCorrupted();
+            }
             observation.failed(classify(failure), System.nanoTime() - started);
             throw failure;
         }

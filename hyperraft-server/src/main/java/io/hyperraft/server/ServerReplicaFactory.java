@@ -84,10 +84,8 @@ final class ServerReplicaFactory {
         }
         LogIoObserver ioObserver = observability.enabled()
                 ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
-        LogStorage opened = new FileLogStorage(config.storage().directory(),
+        FileLogStorage opened = new FileLogStorage(config.storage().directory(),
                 config.node().nodeId(), groupId, config.storage().segmentBytes(), ioObserver);
-        LogStorage log = observability.enabled()
-                ? new ObservedLogStorage(opened, observability.registry()) : opened;
         SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
                 config.node().nodeId(), groupId);
         CommittedEntryApplier applier = machine == null ? entry -> {}
@@ -96,10 +94,15 @@ final class ServerReplicaFactory {
         if (observability.enabled()) {
             applier = new ObservedCommittedEntryApplier(applier, observability.state());
         }
-        apply.register(groupId, log, applier);
-        ReplicaObservation observation = observability.replica(
-                groupId, reads.maxPendingReadsPerGroup());
+        // State only reads this log. Reserve its bounded slot before binding
+        // observations so a rejected or duplicate registration owns nothing to release.
+        apply.register(groupId, opened, applier);
+        ReplicaObservation observation = ReplicaObservation.disabled();
         try {
+            LogStorage log = observability.enabled()
+                    ? new ObservedLogStorage(opened, observability.registry(),
+                            observability.storageSegments().group(groupId)) : opened;
+            observation = observability.replica(groupId, reads.maxPendingReadsPerGroup());
             ReplicaRuntime replica = new ReplicaRuntime(config.clusterId(), groupId,
                     config.node().nodeId(), seed, peerEndpoints(), config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
@@ -111,8 +114,9 @@ final class ServerReplicaFactory {
                 machineOwners.put(machine, groupId);
             }
             return new PreparedReplica(replica, log, store, machine);
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             observation.close();
+            observability.unregister(groupId);
             apply.unregister(groupId);
             throw failure;
         }

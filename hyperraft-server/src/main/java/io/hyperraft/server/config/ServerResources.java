@@ -69,11 +69,14 @@ public final class ServerResources implements AutoCloseable, ExecutorQueueSource
 
     @Override
     public void sample(Consumer consumer) {
-        consumer.accept(Lane.PROTOCOL, protocol.queuedWork(), protocol.queueCapacity());
-        consumer.accept(Lane.STATE, state.queuedWork(), state.queueCapacity());
-        consumer.accept(Lane.SNAPSHOT, snapshots.queuedWork(), snapshots.queueCapacity());
+        consumer.accept(Lane.PROTOCOL, protocol.queuedWork(), protocol.queueCapacity(),
+                protocol.rejectedWork());
+        consumer.accept(Lane.STATE, state.queuedWork(), state.queueCapacity(),
+                state.rejectedWork());
+        consumer.accept(Lane.SNAPSHOT, snapshots.queuedWork(), snapshots.queueCapacity(),
+                snapshots.rejectedWork());
         consumer.accept(Lane.ADMIN, administration.queuedWork(),
-                administration.queueCapacity());
+                administration.queueCapacity(), administration.rejectedWork());
     }
 
     @Override

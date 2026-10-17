@@ -27,6 +27,14 @@ final class SegmentCatalog {
     private final LogIoObserver observer;
     private final NavigableMap<Long, LogSegment> segments = new ConcurrentSkipListMap<>();
 
+    int segmentCount() {
+        return segments.size();
+    }
+
+    long activeSegmentBytes() {
+        return segments.isEmpty() ? 0 : segments.lastEntry().getValue().logicalEnd();
+    }
+
     SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
                    LogIoObserver observer) {
         this.directory = directory;

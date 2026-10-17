@@ -2,7 +2,39 @@
 
 ## Responsibility
 
-Owns transport-neutral communication contracts and SPI.
+Owns transport-neutral peer contracts, RPC request/response values, typed
+status codes, bounded wire codecs, and application payload codecs. Physical
+Aeron channels belong to Transport-Aeron; Client routing, Server handling,
+and Raft decisions belong to their respective modules.
+
+| Package | Current role |
+| --- | --- |
+| `io.hyperraft.transport.peer` | `PeerTransport`, `PeerInbound`, `PeerMessage`, `PeerTransportProvider`, `TransportConfig`, peer admission and `PeerProtocolCodec`. |
+| `io.hyperraft.transport.rpc` | Write/Query/Admin request and response values, statuses, and versioned wire codecs. |
+| `io.hyperraft.transport.codec` and `.codec.record` | `CommandCodec`, `QueryCodec`, bounded default record payload encoders and protocol text. |
+
+A provider creates one `PeerTransport` from a local Core `Endpoint` and its
+concrete `TransportConfig`. `PeerTransport.send` completes or fails accepted
+work; it does not own Group membership truth. Wire codec versions and size
+limits are owned by their codec classes. The module has no direct dependency
+on Observability, Client, Runtime, or Aeron. Direct HyperRaft dependencies
+are Core and Tools; see the [Package Map](13-Package-Map.md).
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
+# 04.06 hyperraft-transport
+
+## Responsibility
+
+Owns transport-neutral message transmission and the shared request/response RPC boundary. These are separate packages in the existing module, not separate Gradle modules.
 
 ## Package Layout
 
@@ -21,12 +53,14 @@ io.hyperraft.transport
 ├── server
 │   └── TransportServer
 │
-├── codec
-│   ├── ProtocolEncoder
-│   └── ProtocolDecoder
-│
-└── handler
-    └── RequestHandler
+└── rpc
+    ├── RpcClient
+    ├── RpcServer
+    ├── codec
+    │   ├── PayloadCodec<T>
+    │   └── ProtocolCodec
+    └── handler
+        └── RequestHandler
 ```
 
 ## Boundary
@@ -39,7 +73,7 @@ Endpoint domain model
 Aeron implementation
 gRPC implementation
 Netty implementation
-Transport-specific Frame
+Transport-specific Frame in the shared SPI
 Consensus logic
 Storage logic
 Runtime orchestration
@@ -66,7 +100,9 @@ io.hyperraft.core.endpoint
 
 Routing/Discovery supplies the target Core `Endpoint` to Transport. `MessageHeader` carries `requestId`, `clusterId`, and nullable `groupId`; it has no target Node or Endpoint.
 
-`TransportClient.connect(Endpoint)` creates a low-level connection asynchronously and returns a `Connection`. Request sending belongs to `Connection`, while caching, reuse, reconnect decisions, and release belong to the Client's `ConnectionManager` or Runtime's existing peer connection owner. `TransportClient` does not read Registry, discover Nodes, coordinate startup, or choose Group routes. A request uses an existing connection and never establishes one on its hot path. Closing a `Connection` releases its channel resources.
+`TransportClient.connect(Endpoint)` creates a provider connection asynchronously. `Connection.send(byte[])` and `Connection.receive()` move one complete encoded protocol message at a time; `TransportServer.accept()` yields an inbound logical connection. These three SPI types do not inspect `Request`, `Response`, `requestId`, `Command`, or `Query`. They own neither routing nor request matching. A transport-specific frame, Aeron fragment, HTTP body, or gRPC message is adapted to this complete-message boundary inside its provider.
+
+`RpcClient` owns pending request matching, timeout, and response decoding for one `Connection`; `RpcServer` decodes accepted requests and delegates to `RequestHandler`. One transport-neutral `ProtocolCodec` encodes the shared Core envelope and delegates concrete bodies through registered `PayloadCodec<T>` implementations. The application supplies codecs for its Command, Query, and query-result types; Transport RPC contains Core payload codecs, while Runtime/Server assembly supplies Raft codecs from modules that own those types. Transport does not import Consensus, Replication, Runtime, or business code. Routing-dependent retries remain with the Client's existing retry policy. Connection caching, reuse, reconnection, and release belong to the Client's `ConnectionManager` or Runtime's existing peer connection owner. A request uses an existing connection and never establishes one on its hot path. The [Transport contract](../05-Code-Level-Design/06-Transport/02-Endpoint-Client-Server.md) and [RPC contract](../05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md) own the signatures and lifecycle rules.
 
 ## Dependencies
 
@@ -76,3 +112,5 @@ hyperraft-transport
 ├── hyperraft-tools
 └── hyperraft-observability
 ```
+
+</details>

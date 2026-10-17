@@ -11,14 +11,17 @@ import java.util.Objects;
  */
 public record ReplicaQueueObservation(InboxObservation inbox,
                                       QueueSlot readIngress,
+                                      QueueSlot readBatch,
                                       QueueSlot peerOutbound)
         implements AutoCloseable {
     private static final ReplicaQueueObservation DISABLED = new ReplicaQueueObservation(
-            InboxObservation.disabled(), QueueSlot.DISABLED, QueueSlot.DISABLED);
+            InboxObservation.disabled(), QueueSlot.DISABLED, QueueSlot.DISABLED,
+            QueueSlot.DISABLED);
 
     public ReplicaQueueObservation {
         Objects.requireNonNull(inbox, "inbox");
         Objects.requireNonNull(readIngress, "readIngress");
+        Objects.requireNonNull(readBatch, "readBatch");
         Objects.requireNonNull(peerOutbound, "peerOutbound");
     }
 
@@ -30,6 +33,7 @@ public record ReplicaQueueObservation(InboxObservation inbox,
     public void close() {
         inbox.close();
         readIngress.close();
+        readBatch.close();
         peerOutbound.close();
     }
 }

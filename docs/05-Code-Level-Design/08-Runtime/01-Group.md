@@ -50,6 +50,8 @@ MembershipChangeFlow
 SnapshotCoordinator
 ```
 
+For `LINEARIZABLE` reads, `ReadFlow` uses the internal [ReadIndexService](06-Read-Index.md) to batch compatible quorum confirmations, then waits for StateAgent apply progress. `LOCAL` reads bypass that barrier.
+
 `LINEARIZABLE` represents linearizable reads.
 
 `LOCAL` reads the StateMachine of a Replica hosted by the current Node and may return stale state. An unhosted Group returns `GROUP_NOT_HOSTED`; this path does not create a Replica or query another Node.

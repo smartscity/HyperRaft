@@ -14,9 +14,11 @@ per-cycle histogram and no Group label on these signals. Other agent lanes
 do not yet publish their own cycle measurements.
 
 The same observation worker samples four shared `ManagedExecutor` queues and
-the aggregate State Stripe mailbox reservations once per second. This does
-not add admission-path work or change executor ownership. Replica inbox queue
-updates remain event-based; other bounded credits require separate owner hooks.
+the aggregate State Stripe mailbox reservations once per second. The sampler
+publishes a sampled high watermark and the delta of owner-side rejection
+counters. This does not change executor ownership. Replica, Server RPC,
+write/query, administration, and transport admissions publish their own queue
+depth, capacity, lifetime peak, and rejection signals at the owner boundary.
 
 The Aeron adapter lives in `hyperraft-transport-aeron`. It inspects only
 driver **system-counter type IDs and numeric keys** from `CountersReader`.

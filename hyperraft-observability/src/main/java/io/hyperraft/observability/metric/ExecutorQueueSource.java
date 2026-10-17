@@ -29,7 +29,7 @@ public interface ExecutorQueueSource {
 
     @FunctionalInterface
     interface Consumer {
-        void accept(Lane lane, int depth, int capacity);
+        void accept(Lane lane, int depth, int capacity, long rejections);
     }
 
     void sample(Consumer consumer);

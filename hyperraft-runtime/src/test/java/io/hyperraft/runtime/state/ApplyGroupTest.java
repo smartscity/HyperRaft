@@ -30,7 +30,10 @@ final class ApplyGroupTest {
 
         SnapshotCapture captured = group.capture(new SnapshotStateMachine() {
             @Override
-            public void apply(Command command) {}
+            @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
+            return null;
+        }
 
             @Override
             public <R> R query(Query<R> query) {

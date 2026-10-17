@@ -14,7 +14,6 @@ import io.aeron.Aeron;
 import io.aeron.Publication;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.command.Command;
-import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.protocol.Replication;
@@ -63,10 +62,11 @@ final class TypedWriteIntegrationTest {
             cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
             int leader = cluster.leaderIndex(GROUP);
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                WriteResult result = client.execute(GROUP, new Increment(10))
+                Long result = client.execute(GROUP, new Increment(10))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS);
-                assertEquals(2, result.logIndex());
-                assertTrue(result.term() > 0);
+                assertEquals(10L, result);
+                assertEquals(2, cluster.server(leader).applyView(GROUP).appliedIndex());
+                assertTrue(cluster.server(leader).view(GROUP).currentTerm() > 0);
                 cluster.await(() -> counters.values().stream()
                         .allMatch(counter -> counter.value() == 10), WAIT);
                 assertEquals(3, counters.size());
@@ -105,12 +105,12 @@ final class TypedWriteIntegrationTest {
             cluster.startAll();
             int leader = leader(cluster);
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                assertEquals(2, client.execute(GROUP, new Increment(10))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
-                assertEquals(3, client.execute(GROUP, new Increment(20))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
-                assertEquals(4, client.execute(GROUP, new Increment(-5))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(10L, client.execute(GROUP, new Increment(10))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
+                assertEquals(30L, client.execute(GROUP, new Increment(20))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
+                assertEquals(25L, client.execute(GROUP, new Increment(-5))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 cluster.await(() -> counters.size() == 3 && counters.values().stream()
                         .allMatch(counter -> counter.value() == 25), WAIT);
             }
@@ -127,7 +127,7 @@ final class TypedWriteIntegrationTest {
             Counter machine = counters.get(cluster.id(leader));
             machine.blockNext();
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                CompletableFuture<WriteResult> write = client.execute(GROUP,
+                CompletableFuture<Long> write = client.execute(GROUP,
                         new Increment(10)).toCompletableFuture();
                 assertTrue(machine.awaitEntered());
                 try {
@@ -138,7 +138,7 @@ final class TypedWriteIntegrationTest {
                 } finally {
                     machine.release();
                 }
-                assertEquals(2, write.get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(10L, write.get(20, TimeUnit.SECONDS));
                 cluster.await(() -> cluster.server(leader).applyView(GROUP)
                         .appliedIndex() == 2, WAIT);
             }
@@ -156,7 +156,7 @@ final class TypedWriteIntegrationTest {
                 if (node != leader) cluster.stop(node);
             }
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                CompletableFuture<WriteResult> write = client.execute(GROUP,
+                CompletableFuture<Long> write = client.execute(GROUP,
                         new Increment(10), Duration.ofSeconds(2)).toCompletableFuture();
                 cluster.await(() -> cluster.server(leader).view(GROUP).lastLogIndex() == 2,
                         WAIT);
@@ -178,8 +178,8 @@ final class TypedWriteIntegrationTest {
             int leader = leader(cluster);
             int follower = (leader + 1) % 3;
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(follower)))) {
-                assertEquals(2, client.execute(GROUP, new Increment(10))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(10L, client.execute(GROUP, new Increment(10))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 assertEquals(cluster.id(leader), client.cachedLeader(GROUP));
                 assertEquals(2, cluster.server(leader).view(GROUP).lastLogIndex());
             }
@@ -196,8 +196,8 @@ final class TypedWriteIntegrationTest {
             try (HyperRaftClient client = client(cluster,
                     List.of(cluster.id(0), cluster.id(1), cluster.id(2)))) {
                 assertEquals(null, client.cachedLeader(GROUP));
-                assertEquals(2, client.execute(GROUP, new Increment(10))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(10L, client.execute(GROUP, new Increment(10))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 assertEquals(cluster.id(leader), client.cachedLeader(GROUP));
             }
         }
@@ -222,8 +222,8 @@ final class TypedWriteIntegrationTest {
             assertFalse(cluster.server(0).replicas().containsKey(b));
             try (HyperRaftClient client = client(cluster,
                     List.of(cluster.id(0), cluster.id(1), cluster.id(2)))) {
-                assertEquals(2, client.execute(b, new Increment(7))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(7L, client.execute(b, new Increment(7))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 assertEquals(cluster.id(leaderB), client.cachedLeader(b));
                 cluster.await(() -> machines.get(new NodeGroup(cluster.id(1), b))
                         .value() == 7 && machines.get(new NodeGroup(cluster.id(2), b))
@@ -250,8 +250,8 @@ final class TypedWriteIntegrationTest {
                     && cluster.leaderIndex(GROUP) != oldLeader, WAIT);
             int nextLeader = cluster.leaderIndex(GROUP);
             try (HyperRaftClient second = client(cluster, List.of(cluster.id(nextLeader)))) {
-                assertEquals(4, second.execute(GROUP, new Increment(20))
-                        .toCompletableFuture().get(20, TimeUnit.SECONDS).logIndex());
+                assertEquals(30L, second.execute(GROUP, new Increment(20))
+                        .toCompletableFuture().get(20, TimeUnit.SECONDS));
             }
             for (int node = 0; node < 3; node++) {
                 if (node != oldLeader) {
@@ -272,7 +272,7 @@ final class TypedWriteIntegrationTest {
             Counter machine = counters.get(cluster.id(leader));
             machine.blockNext();
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                CompletableFuture<WriteResult> write = client.execute(GROUP,
+                CompletableFuture<Long> write = client.execute(GROUP,
                         new Increment(10)).toCompletableFuture();
                 assertTrue(machine.awaitEntered());
                 try {
@@ -303,9 +303,10 @@ final class TypedWriteIntegrationTest {
         try (ClusterHarness cluster = cluster(temporary, counters)) {
             cluster.startAll();
             int leader = leader(cluster);
-            try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                client.dropNextResponseForTesting();
-                CompletableFuture<WriteResult> write = client.execute(GROUP,
+            try (LostResponseClient client = new LostResponseClient(
+                    cluster, List.of(cluster.id(leader)))) {
+                client.dropNextWriteResponse();
+                CompletableFuture<Long> write = client.execute(GROUP,
                         new Increment(10), Duration.ofSeconds(3)).toCompletableFuture();
                 cluster.await(() -> counters.get(cluster.id(leader)).value() == 10, WAIT);
                 assertFailure(write, WriteStatus.UNKNOWN_OUTCOME);
@@ -342,10 +343,11 @@ final class TypedWriteIntegrationTest {
             cluster.stop(down);
             try (HyperRaftClient client = client(cluster,
                     List.of(cluster.id(down), cluster.id(leader)))) {
-                WriteResult result = client.execute(GROUP, new Increment(10),
+                Long result = client.execute(GROUP, new Increment(10),
                                 Duration.ofSeconds(10))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS);
-                assertEquals(2, result.logIndex());
+                assertEquals(10L, result);
+                assertEquals(2, cluster.server(leader).applyView(GROUP).appliedIndex());
             }
         }
     }
@@ -360,7 +362,7 @@ final class TypedWriteIntegrationTest {
             Counter machine = counters.get(cluster.id(leader));
             machine.blockNext();
             HyperRaftClient client = client(cluster, List.of(cluster.id(leader)));
-            CompletableFuture<WriteResult> write = client.execute(GROUP,
+            CompletableFuture<Long> write = client.execute(GROUP,
                     new Increment(10)).toCompletableFuture();
             assertTrue(machine.awaitEntered());
             try {
@@ -487,7 +489,7 @@ final class TypedWriteIntegrationTest {
                 for (int index = 0; index < 3; index++) {
                     clients.add(client(cluster, List.of(cluster.id(leader))));
                 }
-                List<CompletableFuture<WriteResult>> writes = new ArrayList<>();
+                List<CompletableFuture<Long>> writes = new ArrayList<>();
                 long sum = 0;
                 for (int index = 1; index <= 30; index++) {
                     sum += index;
@@ -495,18 +497,18 @@ final class TypedWriteIntegrationTest {
                             .toCompletableFuture());
                 }
                 Set<Long> indices = new HashSet<>();
-                for (CompletableFuture<WriteResult> write : writes) {
-                    indices.add(write.get(30, TimeUnit.SECONDS).logIndex());
+                for (CompletableFuture<Long> write : writes) {
+                    indices.add(write.get(30, TimeUnit.SECONDS));
                 }
                 assertEquals(30, indices.size());
                 long expected = sum;
                 cluster.await(() -> counters.size() == 3 && counters.values().stream()
                         .allMatch(counter -> counter.value() == expected), WAIT);
                 Counter leaderCounter = counters.get(cluster.id(leader));
-                List<Command> applied = leaderCounter.applied();
+                List<Command<?>> applied = leaderCounter.applied();
                 assertEquals(30, applied.size());
                 for (int index = 1; index <= 30; index++) {
-                    Command inLog = codec.decode(cluster.server(leader).replica(GROUP)
+                    Command<?> inLog = codec.decode(cluster.server(leader).replica(GROUP)
                             .entry(index + 1).orElseThrow().payload());
                     assertEquals(inLog, applied.get(index - 1));
                 }
@@ -529,7 +531,7 @@ final class TypedWriteIntegrationTest {
             Counter machine = counters.get(cluster.id(leader));
             machine.blockNext();
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                CompletableFuture<WriteResult> first = client.execute(GROUP,
+                CompletableFuture<Long> first = client.execute(GROUP,
                         new Increment(1)).toCompletableFuture();
                 assertTrue(machine.awaitEntered());
                 try {
@@ -556,7 +558,7 @@ final class TypedWriteIntegrationTest {
             machine.blockNext();
             try (HyperRaftClient client = client(cluster,
                     List.of(cluster.id(leader)), 1)) {
-                CompletableFuture<WriteResult> first = client.execute(GROUP,
+                CompletableFuture<Long> first = client.execute(GROUP,
                         new Increment(1)).toCompletableFuture();
                 assertTrue(machine.awaitEntered());
                 try {
@@ -739,7 +741,7 @@ final class TypedWriteIntegrationTest {
                         Duration.ofSeconds(120));
                 try (HyperRaftClient client = client(cluster,
                         List.of(cluster.id(leaderB)))) {
-                    CompletableFuture<WriteResult> writeB = client.execute(b,
+                    CompletableFuture<Long> writeB = client.execute(b,
                             new Increment(1)).toCompletableFuture();
                     cluster.await(() -> cluster.server(0).view(b).commitIndex() == 2,
                             WAIT);
@@ -782,14 +784,14 @@ final class TypedWriteIntegrationTest {
             blocked.blockNext();
             try (HyperRaftClient clientA = client(cluster, List.of(cluster.id(leaderA)));
                     HyperRaftClient clientB = client(cluster, List.of(cluster.id(leaderB)))) {
-                CompletableFuture<WriteResult> first = clientA.execute(a,
+                CompletableFuture<Long> first = clientA.execute(a,
                         new Increment(1)).toCompletableFuture();
                 assertTrue(blocked.awaitEntered());
                 try {
                     assertFailure(clientA.execute(a, new Increment(2))
                             .toCompletableFuture(), WriteStatus.BACKPRESSURE);
                     assertEquals(1, cluster.server(leaderA).pendingWrites(a));
-                    CompletableFuture<WriteResult> other = clientB.execute(b,
+                    CompletableFuture<Long> other = clientB.execute(b,
                             new Increment(5)).toCompletableFuture();
                     cluster.await(() -> cluster.server(leaderB).pendingWrites(b) == 1,
                             WAIT);
@@ -882,7 +884,7 @@ final class TypedWriteIntegrationTest {
             Counter machine = counters.get(cluster.id(leader));
             machine.blockNext();
             try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                CompletableFuture<WriteResult> write = client.execute(GROUP,
+                CompletableFuture<Long> write = client.execute(GROUP,
                         new Increment(10), Duration.ofSeconds(4)).toCompletableFuture();
                 assertTrue(machine.awaitEntered());
                 CompletableFuture<Void> closing = CompletableFuture.runAsync(
@@ -1012,23 +1014,23 @@ final class TypedWriteIntegrationTest {
         assertEquals(status, assertInstanceOf(WriteFailure.class, failure.getCause()).status());
     }
 
-    public record Increment(long delta) implements Command {
+    public record Increment(long delta) implements Command<Long> {
     }
 
-    public record Fail() implements Command {
+    public record Fail() implements Command<Long> {
     }
 
-    public record BytesCommand(byte[] bytes) implements Command {
+    public record BytesCommand(byte[] bytes) implements Command<Long> {
     }
 
     public enum Choice { FIRST, SECOND }
 
     public record AllFields(boolean enabled, byte tiny, short small, int number,
                             long large, float ratio, double measure, String text,
-                            byte[] bytes, Choice choice) implements Command {
+                            byte[] bytes, Choice choice) implements Command<Long> {
     }
 
-    public static final class Unsupported implements Command {
+    public static final class Unsupported implements Command<Long> {
     }
 
     private record NodeGroup(NodeId nodeId, GroupId groupId) {
@@ -1038,7 +1040,7 @@ final class TypedWriteIntegrationTest {
         private volatile long value;
         private volatile CountDownLatch entered;
         private volatile CountDownLatch release;
-        private final List<Command> applied = Collections.synchronizedList(new ArrayList<>());
+        private final List<Command<?>> applied = Collections.synchronizedList(new ArrayList<>());
         private volatile long slowNextNanos;
         private volatile Runnable onApply;
 
@@ -1070,7 +1072,8 @@ final class TypedWriteIntegrationTest {
         }
 
         @Override
-        public void apply(Command command) {
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
             CountDownLatch gate = release;
             if (gate != null) {
                 entered.countDown();
@@ -1098,13 +1101,15 @@ final class TypedWriteIntegrationTest {
             applied.add(command);
             Runnable action = onApply;
             if (action != null) action.run();
+
+            return (R) Long.valueOf(value);
         }
 
         long value() {
             return value;
         }
 
-        List<Command> applied() {
+        List<Command<?>> applied() {
             synchronized (applied) {
                 return List.copyOf(applied);
             }
@@ -1117,13 +1122,13 @@ final class TypedWriteIntegrationTest {
         private final Map<String, AtomicInteger> byThread = new ConcurrentHashMap<>();
 
         @Override
-        public byte[] encode(Command command) {
+        public byte[] encode(Command<?> command) {
             encodes.incrementAndGet();
             return bytes(((Increment) command).delta());
         }
 
         @Override
-        public Command decode(byte[] payload) {
+        public Command<?> decode(byte[] payload) {
             if (payload.length != 9 || payload[0] != 0x55) {
                 throw new IllegalArgumentException("custom codec payload");
             }

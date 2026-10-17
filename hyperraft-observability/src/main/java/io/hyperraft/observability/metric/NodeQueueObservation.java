@@ -3,28 +3,41 @@ package io.hyperraft.observability.metric;
 import io.hyperraft.observability.catalog.MetricId;
 
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Publishes fixed queue labels as bounded node totals across all Groups.
  *
  * <p>Each Replica owns a child slot per actual inbox queue. Dynamic Group
  * hosting changes the aggregate capacity without creating a Group label.
+ * Each fixed queue family serializes slot lifecycle and aggregate publication
+ * through its own monitor. These short updates only touch in-memory state and
+ * bound handles; scrape reads atomic gauges without acquiring this monitor.
  */
 public final class NodeQueueObservation {
     private final QueueFamily peers;
     private final QueueFamily appends;
     private final QueueFamily control;
     private final QueueFamily reads;
+    private final QueueFamily readBatches;
     private final QueueFamily peerOutbound;
+    private final QueueFamily pendingWrites;
+    private final QueueFamily pendingQueries;
+    private final QueueFamily pendingAdmin;
+    private final QueueFamily rpcOutbound;
+    private final QueueFamily transportOutbound;
 
     private NodeQueueObservation(ObservationRegistry registry) {
         peers = new QueueFamily(registry, "peer_ingress");
         appends = new QueueFamily(registry, "client_ingress");
         control = new QueueFamily(registry, "control");
         reads = new QueueFamily(registry, "read_pending");
+        readBatches = new QueueFamily(registry, "read_batch");
         peerOutbound = new QueueFamily(registry, "peer_outbound");
+        pendingWrites = new QueueFamily(registry, "write_pending");
+        pendingQueries = new QueueFamily(registry, "query_pending");
+        pendingAdmin = new QueueFamily(registry, "admin_pending");
+        rpcOutbound = new QueueFamily(registry, "rpc_outbound");
+        transportOutbound = new QueueFamily(registry, "transport_outbound");
     }
 
     public static NodeQueueObservation bind(ObservationRegistry registry) {
@@ -49,10 +62,52 @@ public final class NodeQueueObservation {
     }
 
     /**
+     * Registers one Replica's bounded ReadIndex batch admission.
+     */
+    public QueueSlot readBatch(int capacity) {
+        return readBatches.slot(capacity);
+    }
+
+    /**
      * Registers one Replica's deduplicated peer-send queue.
      */
     public QueueSlot peerOutbound(int capacity) {
         return peerOutbound.slot(capacity);
+    }
+
+    /**
+     * Registers one Group's bounded pending write receipts.
+     */
+    public QueueSlot pendingWrites(int capacity) {
+        return pendingWrites.slot(capacity);
+    }
+
+    /**
+     * Registers one typed Group's bounded query processes.
+     */
+    public QueueSlot pendingQueries(int capacity) {
+        return pendingQueries.slot(capacity);
+    }
+
+    /**
+     * Registers the Server's bounded administration requests.
+     */
+    public QueueSlot pendingAdmin(int capacity) {
+        return pendingAdmin.slot(capacity);
+    }
+
+    /**
+     * Registers the Server RPC response queue.
+     */
+    public QueueSlot rpcOutbound(int capacity) {
+        return rpcOutbound.slot(capacity);
+    }
+
+    /**
+     * Registers the Aeron peer transport's outbound queue.
+     */
+    public QueueSlot transportOutbound(int capacity) {
+        return transportOutbound.slot(capacity);
     }
 
     /**
@@ -62,6 +117,7 @@ public final class NodeQueueObservation {
         return new ReplicaQueueObservation(
                 inbox(4096, 4096, 128, 32),
                 readIngress(readCapacity),
+                readBatch(readCapacity),
                 peerOutbound(1024));
     }
 
@@ -70,9 +126,9 @@ public final class NodeQueueObservation {
         private final GaugeHandle capacityGauge;
         private final GaugeHandle highWatermarkGauge;
         private final CounterHandle rejections;
-        private final AtomicLong depth = new AtomicLong();
-        private final AtomicLong capacity = new AtomicLong();
-        private final AtomicLong highWatermark = new AtomicLong();
+        private long depth;
+        private long capacity;
+        private long highWatermark;
 
         private QueueFamily(ObservationRegistry registry, String name) {
             Map<String, String> label = Map.of("queue", name);
@@ -82,31 +138,39 @@ public final class NodeQueueObservation {
             rejections = registry.counter(MetricId.RUNTIME_QUEUE_REJECTIONS, label);
         }
 
-        private QueueSlot slot(int bound) {
+        private synchronized QueueSlot slot(int bound) {
             if (bound < 1) {
                 throw new IllegalArgumentException("Queue capacity must be positive");
             }
-            capacityGauge.set(capacity.addAndGet(bound));
+            capacity += bound;
+            capacityGauge.set(capacity);
             return new BoundSlot(this, bound);
         }
 
         private void admitted() {
-            long current = depth.incrementAndGet();
-            depthGauge.set(current);
-            long peak = highWatermark.accumulateAndGet(current, Math::max);
-            highWatermarkGauge.set(peak);
+            depth++;
+            highWatermark = Math.max(highWatermark, depth);
+            depthGauge.set(depth);
+            highWatermarkGauge.set(highWatermark);
         }
 
         private void removed(long count) {
-            depthGauge.set(depth.addAndGet(-count));
+            depth -= count;
+            depthGauge.set(depth);
+        }
+
+        private void withdrawn(long remaining, int bound) {
+            removed(remaining);
+            capacity -= bound;
+            capacityGauge.set(capacity);
         }
     }
 
     private static final class BoundSlot implements QueueSlot {
         private final QueueFamily family;
         private final int bound;
-        private final AtomicLong depth = new AtomicLong();
-        private final AtomicBoolean closed = new AtomicBoolean();
+        private long depth;
+        private boolean closed;
 
         private BoundSlot(QueueFamily family, int bound) {
             this.family = family;
@@ -115,8 +179,13 @@ public final class NodeQueueObservation {
 
         @Override
         public void admitted() {
-            depth.incrementAndGet();
-            family.admitted();
+            synchronized (family) {
+                if (closed) {
+                    return;
+                }
+                depth++;
+                family.admitted();
+            }
         }
 
         @Override
@@ -126,9 +195,12 @@ public final class NodeQueueObservation {
 
         @Override
         public void cleared(long count) {
-            if (count > 0) {
-                depth.addAndGet(-count);
-                family.removed(count);
+            synchronized (family) {
+                if (count > 0 && !closed) {
+                    long removed = Math.min(count, depth);
+                    depth -= removed;
+                    family.removed(removed);
+                }
             }
         }
 
@@ -139,9 +211,12 @@ public final class NodeQueueObservation {
 
         @Override
         public void close() {
-            if (closed.compareAndSet(false, true)) {
-                family.removed(depth.getAndSet(0));
-                family.capacityGauge.set(family.capacity.addAndGet(-bound));
+            synchronized (family) {
+                if (!closed) {
+                    closed = true;
+                    family.withdrawn(depth, bound);
+                    depth = 0;
+                }
             }
         }
     }

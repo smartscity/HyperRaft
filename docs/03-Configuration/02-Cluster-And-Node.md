@@ -1,3 +1,36 @@
+# Cluster and Node identity
+
+`ClusterId` and `NodeId` are validated, nonblank String identities in Core.
+A `Node` is the immutable pair of `NodeId` and Core `Endpoint(host, port)`.
+These values identify a process and address; a Node has no global Raft role.
+A Node can lead one Group, follow another, and be a learner in a third.
+
+`HyperRaftDiscovery.registry()` supplies an immutable mapping of Cluster IDs
+to Node IDs, Node IDs to `Node` Endpoints, and Node IDs to transport provider
+names. It is topology input for Server validation and Client routing.
+It never stores effective Group membership or decides a Leader. Server
+validates configured bootstrap Group voters against this Registry, while
+locally durable Raft membership controls an existing Group's actual hosting.
+The Client's `ClientRouter` selects a Node and learns Leader hints from
+responses; it does not open a generic `TransportClient` connection cache in
+the current implementation.
+
+External bindings vary by deployment adapter. The current Spring Boot
+properties are owned by [Starter configuration](09-Spring-Boot-Starter.md);
+Control Plane deployment configuration is owned by
+[Control Plane configuration](10-Control-Plane.md). No future configuration
+center is required by this baseline.
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
 # Cluster And Node
 
 ## Goal
@@ -16,14 +49,7 @@ PROD-HK-03
 PROD-SG-01
 ```
 
-Recommended Core value object:
-
-```java
-public record ClusterId(
-        String value
-) {
-}
-```
+The three Core ID value objects and their validation are defined in [Core Identity](../05-Code-Level-Design/02-Core/01-Identity.md).
 
 `ClusterId` is a stable identity, not a mutable display name.
 
@@ -44,7 +70,7 @@ Node
 Example:
 
 ```text
-NodeId   = 1
+NodeId   = node-1
 Endpoint = 127.0.0.1:8001
 ```
 
@@ -83,3 +109,5 @@ Node-1
 ├── Group-1002 Replica -> FOLLOWER
 └── Group-1003 Replica -> LEARNER
 ```
+
+</details>

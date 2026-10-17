@@ -5,6 +5,7 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
+import io.hyperraft.observability.metric.MembershipObservation;
 
 /**
  * Coordinates one Leader-initiated transfer without owning election state.
@@ -20,11 +21,19 @@ final class LeadershipTransferFlow {
     private final ReplicaPeerChannel peers;
     private final MembershipChangeFlow changes;
     private final long timeoutNanos;
+    private final MembershipObservation observation;
     private LeadershipTransferOperation active;
 
     LeadershipTransferFlow(ReplicaElection election, LeaderReplicationFlow leader,
                            ReplicaPeerChannel peers, MembershipChangeFlow changes,
                            long timeoutNanos) {
+        this(election, leader, peers, changes, timeoutNanos,
+                MembershipObservation.disabled());
+    }
+
+    LeadershipTransferFlow(ReplicaElection election, LeaderReplicationFlow leader,
+                           ReplicaPeerChannel peers, MembershipChangeFlow changes,
+                           long timeoutNanos, MembershipObservation observation) {
         this.election = election;
         this.leader = leader;
         this.peers = peers;
@@ -33,6 +42,7 @@ final class LeadershipTransferFlow {
             throw new IllegalArgumentException("transfer timeout");
         }
         this.timeoutNanos = timeoutNanos;
+        this.observation = observation;
     }
 
     void transfer(ReplicaInbox.Transfer request) {
@@ -79,6 +89,7 @@ final class LeadershipTransferFlow {
         }
         if (election.role() != ReplicaRole.LEADER) {
             if (operation.target().equals(election.leaderId())) {
+                observation.transferSucceeded();
                 operation.result().complete(operation.target());
                 active = null;
                 return true;
@@ -109,6 +120,7 @@ final class LeadershipTransferFlow {
 
     void stop(Throwable cause) {
         if (active != null) {
+            observation.transferFailed();
             active.result().completeExceptionally(cause);
             active = null;
         }
@@ -118,7 +130,8 @@ final class LeadershipTransferFlow {
         stop(new RuntimeFailure(reason));
     }
 
-    private static void reject(ReplicaInbox.Transfer request, Reason reason) {
+    private void reject(ReplicaInbox.Transfer request, Reason reason) {
+        observation.transferFailed();
         request.result().completeExceptionally(new RuntimeFailure(reason));
     }
 }

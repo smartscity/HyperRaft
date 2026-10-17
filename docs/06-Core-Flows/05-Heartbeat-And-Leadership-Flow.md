@@ -6,9 +6,9 @@ Maintain Leader authority, prevent unnecessary elections, propagate commit state
 
 ```mermaid
 sequenceDiagram
-    participant L as Leader
+    participant L as Group-local Leader Replica
     participant LR as LeaderReplication
-    participant F as Follower
+    participant F as Group-local Follower Replica
     participant FR as FollowerReplication
     participant RR as ReplicaRuntime
 
@@ -40,7 +40,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant F as Follower
+    participant F as Group-local Follower Replica
     participant RR as ReplicaRuntime
 
     alt valid heartbeat received before election timeout
@@ -55,6 +55,7 @@ sequenceDiagram
 ## Key Invariants
 
 - Heartbeat is not a separate wire protocol message; it reuses `Replication` with empty `entries`.
+- Heartbeat targets only effective Member Replicas of this Group; it never targets a Node merely because desired Placement selected it. LEARNER Replicas receive replication but do not vote.
 - The Leader sends heartbeat replication periodically while its Replica role is `LEADER`.
 - Heartbeat may carry `leaderCommit`.
 - A valid heartbeat refreshes the Follower's Leader state and resets its election timeout.

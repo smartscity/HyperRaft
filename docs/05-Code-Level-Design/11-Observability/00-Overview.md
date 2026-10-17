@@ -9,7 +9,9 @@ ServerObservability (one per Server, lifecycle owner)
   ├── MetricCatalog (immutable typed descriptors and dimensions)
   ├── PrometheusObservationRegistry (prebound node handles; bounded Group gauges)
   │     ├── Raft/ReadIndex/Replication/State/Client/Snapshot facades
-  │     ├── TransportObservation / StorageIoObservation
+  │     ├── MembershipObservation / TransportObservation / StorageIoObservation
+  │     ├── StorageSegmentObservation (per-opened-log slots; node totals)
+  │     ├── ClientRpcObservation (cohesive RPC assembly boundary)
   │     ├── NodeQueue/ExecutorQueue/AgentObservation (fixed identities)
   │     ├── ReplicaQueueObservation (one Replica's bounded queue slots)
   │     └── GroupObservation (created/destroyed with Replica)
@@ -43,15 +45,24 @@ Observation handles report events and published values. They never decide Raft t
 | Replication and ReadIndex | Runtime leader session and ReadIndex coordinator | Accepted send/result, quorum completion, timeout, or invalidation. |
 | Apply and query | State stripe / Server query owner | Actual business callback completion, with client outcome observed at the response boundary. |
 | Sink | No runtime owner exists in this repository | Catalog identities remain unregistered; no synthetic success or backlog is emitted. |
-| Queues and agents | Existing queue/worker owner | Admission, rejection, drain, cycle threshold, and published depth. |
+| Queues and agents | Existing queue/worker owner | Admission, rejection, drain, cycle threshold, and published depth. Executor and State mailbox high watermarks are sampled once per second; actual admission slots retain exact lifetime peaks. |
 | Storage, snapshot, recovery | Storage or Runtime recovery owner | Durable completion, failure, bytes actually written/read, and monotonic elapsed time. `LogIoObserver` is the Storage-owned physical I/O port; Server adapts it to prebound metrics. |
 | Transport and Aeron | HyperRaft Transport boundary / Aeron adapter | A prebound Transport observer records successful peer message offers/admission, pressure, and decode failures; the driver counter scrape remains independent. |
-| Control operation / rebalance | Control operation and rebalance owner | Operation state transition and terminal completion. |
-| Client | Client request owner | User-visible attempt, result, and elapsed time. |
+| Control operation / rebalance | Independent Control Plane process | Server-local exporter does not represent this process. Four reserved Rebalance identities remain absent under the approved phase exception. |
+| Client | Server RPC request owner | User-visible attempt, result, elapsed time, and accepted write/query completion credits. Independent Client process metrics remain outside this Server endpoint. |
 
 ## Thread and async ownership
 
 Recording updates a bound, in-memory thread-safe handle synchronously. It never performs disk/network I/O, waits for a worker, or creates work items. The HTTP exporter owns a bounded request worker through Tools' managed executor template, outside protocol agents. One additional Server-owned worker samples Aeron system counters and shared queue snapshots once per second; it never takes the Aeron agent duty cycle or scans per-stream positions for Prometheus. Diagnostics gather at most 1024 already published views on the HTTP or caller thread without blocking Replica or State stripes. Shutdown stops admission, closes exporter and sampler, and unregisters Group series; correctness work does not depend on this order.
+
+`StorageSegmentObservation` owns slot membership, per-Group inventory, and node
+totals under one short monitor. Each fixed `NodeQueueObservation` queue family
+similarly owns its slots' admission, clearing, closure, totals, and lifetime
+high watermark under one family monitor. Updating a total and publishing its
+bound gauge form one serialized operation; an older publisher cannot overwrite
+a newer total. Clearing removes only that slot's recorded depth, and closure
+removes its capacity once. These critical sections perform only in-memory
+updates; scrape reads atomic registry values without taking either monitor.
 
 ## Cardinality model
 
@@ -61,7 +72,7 @@ The initial budget must specify both a per-Group instrument count and a maximum 
 
 ## Dependency direction and hot-path cost
 
-Core and Consensus remain infrastructure-free and do not import the Observability module. Runtime, Storage, Client, Transport, Transport-Aeron, Server, and Control Plane may depend on its typed observation contracts. Observability depends on Core identities, Tools lifecycle utilities, and its own metrics libraries; it does not depend back on recording modules. Transport-Aeron maps native `CountersReader` into an Observability source interface, keeping Aeron types out of Core, Runtime, and the catalog.
+Dependency direction follows the [module boundary](../../04-Module-Architecture/11-Observability.md) and its owning [Package Map](../../04-Module-Architecture/13-Package-Map.md). Runtime, Server, and Transport-Aeron depend on Observability. Core, Consensus, Replication, Storage, Transport, Client, and Control Plane do not directly depend on it. Storage and Transport expose their own observation ports, adapted by Server; independent Client and Control Plane exporters remain outside this phase. Observability depends on Core identities, Tools lifecycle utilities, and its own metrics libraries; it does not depend back on recording modules. Transport-Aeron maps native `CountersReader` into an Observability source interface, keeping Aeron types out of Core, Runtime, and the catalog.
 
 At startup or Group creation, a binder performs bounded registry lookup/registration once. A hot event reads a stored handle field, increments or records a primitive value, and returns. Duration uses a monotonic clock. Enabled and disabled paths have no string concatenation, reflection, registration, disk/network I/O, or per-record async task. The Replica Agent maximum uses a short synchronized update only when a new node maximum is observed. Instrument failure is isolated by the handle boundary and cannot change a protocol result. Scrape cost is bounded by registered series and does not walk mutable Runtime owners.
 

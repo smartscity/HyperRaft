@@ -2,65 +2,71 @@
 
 ## Goal
 
-Validate Follower -> PreVote -> Candidate -> Leader while keeping PreVote as an election phase rather than a separate domain model.
+Validate a Group VOTER Replica moving through FOLLOWER, PreVote, formal candidacy, and LEADER. Candidacy is tracked by election state, not a fourth `ReplicaRole` value.
 
 ```mermaid
 sequenceDiagram
-    participant R as Replica
+    participant R as Local VOTER Replica
     participant M as Effective Membership
-    participant D as NodeDiscovery (hyperraft-discovery)
+    participant D as HyperRaftDiscovery Registry
     participant MS as MetadataStorage
     participant EP as ElectionPolicy
-    participant F1 as Follower A
-    participant F2 as Follower B
+    participant F1 as Group VOTER Replica A
+    participant F2 as Group VOTER Replica B
 
     R->>R: election timeout
     R->>R: preVote()
 
-    R->>M: eligible voter NodeIds
+    R->>M: verify candidate and peer VOTER eligibility
     M-->>R: peer NodeIds
 
-    R->>D: find(peer NodeId)
+    R->>D: registry().nodes().get(peer NodeId)
     D-->>R: Node(endpoint)
 
     Note over R: PreVote uses Vote with phase = PRE_VOTE<br/>currentTerm unchanged<br/>role remains FOLLOWER
 
     par PreVote A
         R->>F1: Request<Vote phase=PRE_VOTE>
-        F1->>EP: evaluate(Vote, ElectionState)
-        EP-->>F1: VoteDecision
-        F1-->>R: Response<VoteResult>
+        F1->>EP: evaluate(Vote, ElectionState, Membership)
+        EP-->>F1: boolean granted
+        F1-->>R: Response<VoteResult(term, granted)>
     and PreVote B
         R->>F2: Request<Vote phase=PRE_VOTE>
-        F2->>EP: evaluate(Vote, ElectionState)
-        EP-->>F2: VoteDecision
-        F2-->>R: Response<VoteResult>
+        F2->>EP: evaluate(Vote, ElectionState, Membership)
+        EP-->>F2: boolean granted
+        F2-->>R: Response<VoteResult(term, granted)>
     end
 
-    alt pre-vote quorum reached
+    alt any response term exceeds currentTerm
+        R->>MS: persist higher term and clear stale vote
+        R->>R: cancel candidacy; remain FOLLOWER
+    else pre-vote quorum reached from granted responses
         R->>R: term++
         R->>MS: save(currentTerm, votedFor=self)
-        R->>R: role = CANDIDATE
+        R->>R: formalElectionInProgress = true; role remains FOLLOWER
         R->>R: requestVote()
 
         par Vote A
             R->>F1: Request<Vote phase=ELECTION>
-            F1->>EP: evaluate(Vote, ElectionState)
-            EP-->>F1: VoteDecision
+            F1->>EP: evaluate(Vote, ElectionState, Membership)
+            EP-->>F1: boolean granted
             F1->>MS: persist vote if granted
-            F1-->>R: Response<VoteResult>
+            F1-->>R: Response<VoteResult(term, granted)>
         and Vote B
             R->>F2: Request<Vote phase=ELECTION>
-            F2->>EP: evaluate(Vote, ElectionState)
-            EP-->>F2: VoteDecision
+            F2->>EP: evaluate(Vote, ElectionState, Membership)
+            EP-->>F2: boolean granted
             F2->>MS: persist vote if granted
-            F2-->>R: Response<VoteResult>
+            F2-->>R: Response<VoteResult(term, granted)>
         end
 
-        alt vote quorum reached
+        alt any response term exceeds currentTerm
+            R->>MS: persist higher term and clear stale vote
+            R->>R: cancel candidacy; remain FOLLOWER
+        else vote quorum reached from granted responses in current term
             R->>R: role = LEADER
         else vote quorum not reached
-            R->>R: remain CANDIDATE until retry or higher term
+            R->>R: remain FOLLOWER with formal election pending until retry or higher term
         end
     else pre-vote quorum not reached
         R->>R: remain FOLLOWER
@@ -69,27 +75,9 @@ sequenceDiagram
 
 ## Message Model
 
-PreVote does not require separate `PreVote`, `PreVoteRequest`, `PreVoteResult`, or `PreVoteDecision` domain types.
+PreVote uses the same `Vote` and `VoteResult` protocol types as a formal election; `Vote.phase` distinguishes the phases.
 
-Election uses the shared `Vote` / `VoteResult` protocol model and distinguishes the phase explicitly.
-
-```java
-public enum VotePhase {
-    PRE_VOTE,
-    ELECTION
-}
-```
-
-```java
-public record Vote(
-        NodeId candidateId,
-        long term,
-        long lastLogIndex,
-        long lastLogTerm,
-        VotePhase phase
-) {
-}
-```
+Election uses the [Vote / VoteResult and VotePhase](../05-Code-Level-Design/03-Consensus/01-Election.md) protocol model. Formal candidacy is tracked in election state, while `ReplicaRole` remains FOLLOWER until quorum makes the Replica LEADER.
 
 The election implementation may expose intention-revealing methods such as:
 
@@ -109,14 +97,17 @@ void handleVoteResult(VoteResult result);
 - `Vote.phase = ELECTION` represents the formal election phase.
 - PreVote does not increment `currentTerm`.
 - PreVote does not persist `votedFor`.
-- PreVote does not change the Replica role to `CANDIDATE`.
+- PreVote does not create another Replica role.
 - PreVote evaluates whether the candidate would be eligible to receive a vote for the proposed next term.
 - Formal election starts only after the PreVote phase reaches quorum.
-- Entering formal election increments `currentTerm`, persists `votedFor=self`, and changes the local role to `CANDIDATE`.
+- Entering formal election increments `currentTerm`, persists `votedFor=self`, and marks `formalElectionInProgress`; the runtime role remains FOLLOWER.
 - A granted formal vote must be persisted before its successful `VoteResult` is returned.
+- `VoteResult.term` is the responder's current term. Only `granted = true` from a distinct effective VOTER for the active request/phase counts toward quorum; a formal grant must report the candidate's current election term. A PreVote reply may report a lower current term than the proposed next term.
+- If any response carries a term higher than `currentTerm`, persist the higher term, cancel candidacy, and step down to FOLLOWER before counting grants. Rejection reasons are internal diagnostics only.
 - Higher term always invalidates stale leadership or candidacy and causes the local Replica to return to `FOLLOWER`.
 - Election quorum is calculated from the effective voter membership.
 - During Joint Consensus, election quorum must satisfy the effective membership quorum rules rather than a single flat voter majority.
-- `NodeDiscovery` supplies peer Endpoints only; Membership and Consensus decide voter eligibility and quorum.
+- Registry supplies peer Endpoints and Cluster/Node topology only; Membership and Consensus decide voter eligibility and quorum.
 - PreVote failure or timeout leaves the Replica in `FOLLOWER` and must not advance the term.
-- Vote failure or timeout does not create a new Replica role; the Replica remains `CANDIDATE` until the election is retried or a higher term is observed.
+- Vote failure or timeout leaves the VOTER Replica in FOLLOWER with its formal election pending until retry or a higher term is observed.
+- Candidate, voter peers, and the resulting Leader belong to effective Group Membership. Cluster placement is a Control Plane policy, not an election input. A LEARNER cannot start an election or grant a vote.

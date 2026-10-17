@@ -15,7 +15,6 @@ io.hyperraft.core
 ├── log
 ├── state
 ├── snapshot
-├── sink
 └── protocol
 ```
 

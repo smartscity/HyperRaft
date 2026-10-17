@@ -25,13 +25,14 @@ record ClientConfiguration(
         int maxWrites,
         int maxReads,
         List<NodeId> bootstrapNodes,
-        Endpoint replyEndpoint) {
+        Endpoint replyEndpoint, WriteRetryPolicy writeRetryPolicy) {
     ClientConfiguration {
         Objects.requireNonNull(clusterId, "clusterId");
         Objects.requireNonNull(discovery, "discovery");
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(codec, "commandCodec");
         Objects.requireNonNull(queryCodec, "queryCodec");
+        Objects.requireNonNull(writeRetryPolicy, "writeRetryPolicy");
         Objects.requireNonNull(timeout, "timeout");
         if (timeout.isZero() || timeout.isNegative() || maxWrites < 1 || maxReads < 1) {
             throw new IllegalArgumentException("invalid Client limits");

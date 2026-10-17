@@ -10,6 +10,9 @@ import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.MembershipRole;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ReadSettings;
+import io.hyperraft.observability.metric.NodeQueueObservation;
+import io.hyperraft.observability.metric.PrometheusObservationRegistry;
+import io.hyperraft.observability.metric.ReadIndexObservation;
 
 import org.junit.jupiter.api.Test;
 
@@ -213,6 +216,32 @@ final class ReadIndexCoordinatorTest {
                         2,
                         7));
         assertEquals(7, remaining.join());
+    }
+
+    @Test
+    void batchQueueObservationFollowsAdmissionRejectionAndInvalidation() {
+        try (PrometheusObservationRegistry registry =
+                     new PrometheusObservationRegistry("c", "n", false)) {
+            var queue = NodeQueueObservation.bind(registry).readBatch(2);
+            var membership = Membership.stable(0,
+                    Set.of(new Member(A, MembershipRole.VOTER))).asGroupMembership();
+            var settings = new ReadSettings(2, Duration.ofNanos(250_000), 2,
+                    Duration.ofSeconds(5), Duration.ofMillis(100));
+            var index = new ReadIndexCoordinator(A, () -> membership, settings,
+                    new AtomicLong()::incrementAndGet, (peer, id, term, commit) -> {},
+                    ReadIndexObservation.disabled(), queue);
+            index.admit(2, true, 10_000_000L, new CompletableFuture<>(), 1L);
+            index.admit(2, true, 10_000_000L, new CompletableFuture<>(), 1L);
+            CompletableFuture<Long> rejected = new CompletableFuture<>();
+            index.admit(2, true, 10_000_000L, rejected, 1L);
+            assertTrue(rejected.isCompletedExceptionally());
+            index.invalidate(io.hyperraft.runtime.failure.RuntimeFailure.Reason.LEADERSHIP_CHANGED);
+            String scrape = registry.scrape();
+            assertTrue(scrape.contains("hyperraft_runtime_queue_depth{cluster_id=\"c\",node_id=\"n\",queue=\"read_batch\"} 0.0"));
+            assertTrue(scrape.contains("hyperraft_runtime_queue_high_watermark{cluster_id=\"c\",node_id=\"n\",queue=\"read_batch\"} 2.0"));
+            assertTrue(scrape.contains("hyperraft_runtime_queue_rejections_total{cluster_id=\"c\",node_id=\"n\",queue=\"read_batch\"} 1.0"));
+            queue.close();
+        }
     }
 
     private static ReadIndexCoordinator coordinator(int voters, int batchSize, List<Sent> sent) {

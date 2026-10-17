@@ -28,7 +28,7 @@ class RecordCodecCompatibilityTest {
             String text,
             byte[] data,
             Choice choice)
-            implements Command {}
+            implements Command<Long> {}
 
     record Read(long key) implements Query<Result> {}
 

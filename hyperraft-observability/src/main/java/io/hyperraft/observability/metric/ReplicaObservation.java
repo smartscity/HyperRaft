@@ -13,6 +13,8 @@ public record ReplicaObservation(GroupObservation group, RaftObservation raft,
                                  ReplicaQueueObservation queues,
                                  RecoveryObservation recovery,
                                  ReplicationObservation replication,
+                                 MembershipObservation membership,
+                                 StorageIoObservation storageIo,
                                  SnapshotObservation snapshots,
                                  AgentObservation agent)
         implements AutoCloseable {
@@ -20,6 +22,8 @@ public record ReplicaObservation(GroupObservation group, RaftObservation raft,
             GroupObservation.disabled(), RaftObservation.disabled(),
             ReadIndexObservation.disabled(), ReplicaQueueObservation.disabled(),
             RecoveryObservation.disabled(), ReplicationObservation.disabled(),
+            MembershipObservation.disabled(),
+            StorageIoObservation.disabled(),
             SnapshotObservation.disabled(), AgentObservation.disabled());
 
     public ReplicaObservation {
@@ -29,6 +33,8 @@ public record ReplicaObservation(GroupObservation group, RaftObservation raft,
         Objects.requireNonNull(queues, "queues");
         Objects.requireNonNull(recovery, "recovery");
         Objects.requireNonNull(replication, "replication");
+        Objects.requireNonNull(membership, "membership");
+        Objects.requireNonNull(storageIo, "storageIo");
         Objects.requireNonNull(snapshots, "snapshots");
         Objects.requireNonNull(agent, "agent");
     }

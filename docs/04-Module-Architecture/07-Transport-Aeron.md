@@ -2,6 +2,38 @@
 
 ## Responsibility
 
+Owns the current Aeron implementation of peer transport and Client RPC
+channels. `AeronTransportProvider` creates an `AeronPeerTransport` from
+`AeronTransportConfig`; `AeronWriteClient` and `AeronWriteServer` own Client
+RPC subscriptions/publications. `RpcOutbound`, `RpcPublications`, and the
+peer outbound credit/queue owner bound accepted offers. Aeron system counter
+adaptation stays in this module.
+
+The adapter owns MediaDriver, Aeron clients, subscriptions, publications,
+publication retries and native close order. It reports completed sends,
+failures, pressure and bounded queue states through Observability interfaces;
+those metrics do not govern protocol admission. Native Aeron types do not enter
+Core, Consensus, or Runtime public contracts. The provider uses the shared
+Core `Endpoint` value from Transport rather than another address model.
+
+Direct HyperRaft dependencies are Transport and Observability, plus the
+external Aeron/Agrona libraries. The [Package Map](13-Package-Map.md) owns
+canonical dependency direction.
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
+# 04.07 hyperraft-transport-aeron
+
+## Responsibility
+
 Default Aeron implementation of `hyperraft-transport`.
 
 ## Package Layout
@@ -21,15 +53,8 @@ io.hyperraft.transport.aeron
 ├── server
 │   └── AeronTransportServer
 │
-├── peer
-│   └── AeronPeerTransport
-│
-├── channel
-│   ├── AeronChannel
-│   └── AeronChannelManager
-│
-└── codec
-    └── AeronProtocolCodec
+└── peer
+    └── AeronPeerTransport
 ```
 
 ## Boundary
@@ -50,16 +75,9 @@ This module implements `hyperraft-transport` contracts only.
 
 `AeronTransportConfig.provider()` and `AeronTransportProvider.name()` both return `"aeron"`. `AeronTransportConfig.defaults()` is the default Transport configuration used at startup.
 
-`AeronTransportClient.connect(Endpoint)` asks `AeronChannelManager` to open a local channel and returns an active `AeronConnection`. The transport client does not cache connections or know Registry, Node discovery, startup preparation, or routing strategy. `AeronConnection` sends on its existing channel; a request never creates an Aeron channel. Local connection readiness need not mean the remote subscriber is online. Client `ConnectionManager` and Runtime's existing peer connection owner manage reuse, reconnection, and close after in-flight use.
+`AeronTransportClient.connect(Endpoint)` establishes the local request Publication and response Subscription for one logical `AeronConnection`; `AeronTransportServer.accept()` exposes an inbound logical connection associated with a request Image and its response Publication. The adapter uses Aeron's native Publication/Subscription/Image types directly. Aeron fragment assembly happens before `Connection.receive()` completes. `Connection.send(byte[])` offers a complete encoded message to the appropriate Publication. Aeron offer results and backpressure are handled within the adapter's bounded work; completion means local acceptance, not a Raft commit or remote response. Local channel readiness need not mean the remote subscriber is online. The Client's `ConnectionManager` and Runtime's existing peer connection owner manage reuse, reconnection, and close after in-flight use.
 
-`AeronProtocolCodec` encodes and decodes the shared protocol envelopes:
-
-```text
-Request<T>
-Response<T>
-```
-
-It does not define another Request / Response model.
+The shared `io.hyperraft.transport.rpc.codec.ProtocolCodec` encodes and decodes `Request<T>` / `Response<T>` before and after Aeron transmission. Aeron owns no protocol envelope or provider-specific protocol codec.
 
 ## Dependencies
 
@@ -71,3 +89,5 @@ hyperraft-transport-aeron
 ├── Aeron
 └── hyperraft-observability
 ```
+
+</details>

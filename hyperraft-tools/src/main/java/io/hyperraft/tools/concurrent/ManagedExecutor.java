@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Owns a single pool; a worker may close its own lane without waiting for
@@ -16,6 +17,7 @@ public final class ManagedExecutor implements AutoCloseable {
     private final ShutdownPolicy shutdown;
     private final ThreadLocal<Boolean> worker;
     private final int queueCapacity;
+    private final AtomicLong rejections;
 
     public ExecutorService executor() {
         return executor;
@@ -35,6 +37,13 @@ public final class ManagedExecutor implements AutoCloseable {
      */
     public int queueCapacity() {
         return queueCapacity;
+    }
+
+    /**
+     * Returns the lifetime count of rejected submissions to this owned lane.
+     */
+    public long rejectedWork() {
+        return rejections.get();
     }
 
     @Override

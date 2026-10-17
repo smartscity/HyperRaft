@@ -3,7 +3,6 @@ package io.hyperraft.client;
 import io.hyperraft.client.request.ClientOperations;
 import io.hyperraft.client.routing.ClientRouter;
 import io.hyperraft.core.command.Command;
-import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
@@ -40,6 +39,7 @@ public final class HyperRaftClient implements AutoCloseable {
                 .commandCodec(new DefaultCommandCodec())
                 .queryCodec(new DefaultQueryCodec())
                 .defaultTimeout(Duration.ofSeconds(5))
+                .writeRetryPolicy(WriteRetryPolicy.BOOTSTRAP)
                 .maxInflightRequests(256)
                 .maxPendingReadsPerClient(256);
     }
@@ -55,7 +55,8 @@ public final class HyperRaftClient implements AutoCloseable {
             int maxInflightRequests,
             int maxPendingReadsPerClient,
             List<NodeId> bootstrapNodes,
-            Endpoint replyEndpoint) {
+            Endpoint replyEndpoint,
+            WriteRetryPolicy writeRetryPolicy) {
         return ClientAssembler.assemble(
                 new ClientConfiguration(
                         clusterId,
@@ -67,15 +68,15 @@ public final class HyperRaftClient implements AutoCloseable {
                         maxInflightRequests,
                         maxPendingReadsPerClient,
                         bootstrapNodes,
-                        replyEndpoint));
+                        replyEndpoint, writeRetryPolicy));
     }
 
-    public CompletionStage<WriteResult> execute(GroupId groupId, Command command) {
+    public <R> CompletionStage<R> execute(GroupId groupId, Command<R> command) {
         return execute(groupId, command, defaultTimeout);
     }
 
-    public CompletionStage<WriteResult> execute(
-            GroupId groupId, Command command, Duration timeout) {
+    public <R> CompletionStage<R> execute(
+            GroupId groupId, Command<R> command, Duration timeout) {
         return operations.execute(groupId, command, timeout);
     }
 
@@ -103,20 +104,6 @@ public final class HyperRaftClient implements AutoCloseable {
 
     public Endpoint replyEndpoint() {
         return session.replyEndpoint();
-    }
-
-    /**
-     * Fault injection for the lost-response integration scenario.
-     */
-    public void dropNextResponseForTesting() {
-        operations.dropNextWriteResponse();
-    }
-
-    /**
-     * Fault injection for a lost Query response.
-     */
-    public void dropNextQueryResponseForTesting() {
-        operations.dropNextQueryResponse();
     }
 
     @Override

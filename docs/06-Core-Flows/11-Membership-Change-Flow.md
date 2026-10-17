@@ -35,6 +35,13 @@ sequenceDiagram
 stage. A removed Leader steps down after the final entry commits. A Learner-only
 change uses one Stable entry because its voter quorum does not change.
 
+`replaceVoter(source, target, retainSourceAsLearner)` stages an absent target
+as Learner, waits for its fixed Leader replication barrier, and changes exactly
+one Voter in one Joint then Stable transition. If the source is the local
+Leader, the request rejects with `LEADERSHIP_TRANSFER_REQUIRED`; a caller must
+transfer leadership and reobserve before retrying. Retaining source as Learner
+supports role-only swaps without re-creating its Replica.
+
 ## Recovery and failure
 
 Configuration entries take effect on durable append, including uncommitted

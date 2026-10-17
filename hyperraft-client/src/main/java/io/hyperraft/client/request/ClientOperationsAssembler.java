@@ -26,10 +26,10 @@ final class ClientOperationsAssembler {
             ClientRouter router,
             ClientChannel channel,
             int maxWrites,
-            int maxReads) {
+            int maxReads, io.hyperraft.client.WriteRetryPolicy retryPolicy) {
         var ids = new AtomicLong();
         var pendingWrites =
-                new ClientRequests<WriteExchange>(
+                new ClientRequests<WriteExchange<?>>(
                         maxWrites,
                         ids::incrementAndGet,
                         () -> new WriteFailure(WriteStatus.SERVER_STOPPED),
@@ -41,7 +41,7 @@ final class ClientOperationsAssembler {
                         () -> new QueryFailure(QueryStatus.SERVER_STOPPED),
                         () -> new QueryFailure(QueryStatus.BACKPRESSURE));
         return new ClientOperations(
-                new ClientWrites(cluster, commands, router, channel, pendingWrites),
+                new ClientWrites(cluster, commands, router, channel, pendingWrites, retryPolicy),
                 new ClientQueries(cluster, queries, router, channel, pendingReads),
                 pendingWrites,
                 pendingReads);

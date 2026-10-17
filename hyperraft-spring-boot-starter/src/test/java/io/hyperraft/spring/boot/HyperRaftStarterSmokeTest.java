@@ -124,15 +124,18 @@ class HyperRaftStarterSmokeTest {
         throw new AssertionError("timed out");
     }
 
-    public record Increment(long delta) implements Command {
+    public record Increment(long delta) implements Command<Long> {
     }
 
     static class CounterMachine implements StateMachine {
         volatile long value;
 
         @Override
-        public void apply(Command command) {
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
             value += ((Increment) command).delta();
+
+            return (R) Long.valueOf(value);
         }
 
         @Override

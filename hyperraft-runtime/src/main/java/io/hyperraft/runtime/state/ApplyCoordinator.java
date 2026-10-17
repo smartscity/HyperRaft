@@ -4,6 +4,7 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.observability.metric.StateObservation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +60,21 @@ public final class ApplyCoordinator implements AutoCloseable {
             int maxEntriesPerDrain,
             int maxQueuedQueriesPerGroup,
             int maxHostedGroups) {
+        this(logs, appliers, stripeCount, maxEntriesPerDrain,
+                maxQueuedQueriesPerGroup, maxHostedGroups, StateObservation.disabled());
+    }
+
+    /**
+     * Binds a non-authoritative batch observer to all initial and future Groups.
+     */
+    public ApplyCoordinator(
+            Map<GroupId, LogStorage> logs,
+            Map<GroupId, CommittedEntryApplier> appliers,
+            int stripeCount,
+            int maxEntriesPerDrain,
+            int maxQueuedQueriesPerGroup,
+            int maxHostedGroups,
+            StateObservation observation) {
         Objects.requireNonNull(logs, "logs");
         Objects.requireNonNull(appliers, "appliers");
         if (stripeCount < 1
@@ -69,7 +85,8 @@ public final class ApplyCoordinator implements AutoCloseable {
                 || !logs.keySet().equals(appliers.keySet())) {
             throw new IllegalArgumentException("Group logs/appliers or stripe count invalid");
         }
-        roster = new ApplyGroupRoster(logs, appliers, stripeCount, maxEntriesPerDrain);
+        roster = new ApplyGroupRoster(logs, appliers, stripeCount, maxEntriesPerDrain,
+                observation);
         List<StateStripe> assembledStripes = new ArrayList<>();
         for (int index = 0; index < stripeCount; index++) {
             List<ApplyGroup> stripeGroups = roster.assigned(index);
@@ -191,6 +208,14 @@ public final class ApplyCoordinator implements AutoCloseable {
         return apply.query(callback, deadlineNanos);
     }
 
+    /**
+     * Reserves local bounded result delivery before submitting the append.
+     */
+    public WriteApplication reserveWrite(GroupId group, long deadline,
+                                         java.util.function.BooleanSupplier eligible) {
+        return roster.require(group).reserveWrite(deadline, eligible);
+    }
+
     public ApplyView view(GroupId groupId) {
         return roster.active(groupId).view();
     }
@@ -210,6 +235,13 @@ public final class ApplyCoordinator implements AutoCloseable {
 
     public int stateWorkCapacity() {
         return stripes.stream().mapToInt(StateStripe::workCapacity).sum();
+    }
+
+    /**
+     * Returns lifetime State mailbox and query credit admission rejections.
+     */
+    public long stateWorkRejections() {
+        return stripes.stream().mapToLong(StateStripe::rejectedWork).sum();
     }
 
     @Override

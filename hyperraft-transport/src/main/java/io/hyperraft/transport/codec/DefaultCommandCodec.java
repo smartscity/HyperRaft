@@ -23,12 +23,12 @@ public final class DefaultCommandCodec implements CommandCodec {
     private final RecordPayloadCodec records = RecordPayloadCodec.command();
 
     @Override
-    public byte[] encode(Command command) {
+    public byte[] encode(Command<?> command) {
         if (command == null || !command.getClass().isRecord()) {
             throw new IllegalArgumentException("Default codec supports record Commands only");
         }
         try {
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            ByteArrayOutputStream buffer = new BoundedPayloadOutput(WriteRpcCodec.MAX_COMMAND_BYTES);
             DataOutputStream output = new DataOutputStream(buffer);
             output.writeByte(VERSION);
             BinaryWriter.putBytes(
@@ -47,7 +47,7 @@ public final class DefaultCommandCodec implements CommandCodec {
     }
 
     @Override
-    public Command decode(byte[] payload) {
+    public Command<?> decode(byte[] payload) {
         if (payload == null || payload.length > WriteRpcCodec.MAX_COMMAND_BYTES) {
             throw new IllegalArgumentException("Command payload size");
         }
@@ -69,7 +69,7 @@ public final class DefaultCommandCodec implements CommandCodec {
             if (!Command.class.isAssignableFrom(type)) {
                 throw new IllegalArgumentException("encoded type is not a Command");
             }
-            Command command = (Command) records.readRecord(input, type, 0);
+            Command<?> command = (Command<?>) records.readRecord(input, type, 0);
             if (input.available() != 0) {
                 throw new IllegalArgumentException("trailing Command bytes");
             }

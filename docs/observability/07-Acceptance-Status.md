@@ -1,42 +1,42 @@
 # Observability acceptance status
 
-This is the measured status of the current implementation, not a replacement for
-the phase's Definition of Done. The [Metric Catalog](../../hyperraft-observability/src/main/resources/metric-catalog.json)
+This records the verified implementation boundary for the Observability phase.
+The [Metric Catalog](../../hyperraft-observability/src/main/resources/metric-catalog.json)
 owns metric identity and dimensions; [emission coverage](02-Metric-Model.md#emission-coverage)
-records which catalog identities have a live owner.
+records the production owners.
 
-## Verified on 2026-10-04
+## Verified on 2026-10-13 (Asia/Singapore)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Clean offline build | PASS | `./gradlew clean build --offline --no-daemon`: 83 tasks executed, 0 failures after the queue hook and queue observation composition changes. |
-| JUnit reports | PASS | 88 suites, 397 tests, 0 failures, 0 errors, 0 skipped. |
+| Isolated clean offline build | PASS | `./gradlew clean build --offline --no-daemon`: 83 tasks, 77 executed, 6 up-to-date. |
+| JUnit reports | PASS | 91 suites, 388 tests, 0 failures, 0 errors, 0 skipped. |
 | Existing Current Gates | PASS | [Generated Gate report](../testing/gate-results.md): 153/153 PASS. |
 | Grafana JSON and catalog references | PASS | `python3 deploy/grafana/validate_dashboards.py`: 10 dashboards, 80 panels. |
-| Recording and alert rule YAML syntax | PASS | Both rule files parsed with Ruby's YAML loader. PromQL was not checked by `promtool`, which is unavailable locally. |
-| Real Aeron/exporter path | PASS | `ObservabilityAeronAcceptanceTest` covers leader write and Aeron traffic, snapshot capture, and restart recovery through the scrape endpoint. |
+| Recording and alert rule YAML syntax | PASS | Both rule files parsed with Ruby's YAML loader. `promtool` was unavailable, so PromQL was not independently parsed. |
+| Real Aeron/exporter path | PASS | `ObservabilityAeronAcceptanceTest` exercises leader write, Aeron traffic, snapshot capture, and restart recovery through the scrape endpoint. |
 | Benchmark | NOT RUN | The phase forbids benchmarks. |
 
-## Remaining acceptance gaps
+The Server-local exporter now observes bounded Replica, ReadIndex, write,
+query, administration, RPC, peer transport, shared executor, and State mailbox
+queues. Owner-driven families publish admission, drain, rejection, depth,
+capacity, and lifetime high watermark. Shared executor and State mailbox high
+watermarks are the largest **sampled** depths and may miss a short spike.
+Metric registration is fixed and label bounded; scraping does not inspect
+storage files or alter protocol state. A static catalog-to-production-source
+reference check found only the nine approved reserved identities below.
 
-The catalog currently has 21 reserved identities without a production emitter.
-Twelve need an exact owner hook or aggregate lifecycle. Four concern Rebalance,
-which runs in a separate Control Plane process without a local exporter. Five
-concern Sink, for which no runtime exists. The [emission coverage table](02-Metric-Model.md#emission-coverage)
-lists each identity. Reserved identities are absent from a scrape; they do not
-mean zero activity.
+## Approved scope exceptions
 
-Replica inbox, ReadIndex ingress, and peer-send queues, four Server executor
-queues, and the aggregate State mailboxes expose bounded depth and capacity.
-The three per-Replica queue families also report rejection and lifetime high
-watermark.
-Other server queue/admission owners and independent Client/Control Plane queues
-do not yet expose the full requested depth, capacity, high watermark, and
-rejection family. Thus the phase's literal “all bounded queues observable” Gate
-is **not yet PASS**. The missing Sink owner also prevents a literal claim that
-Sink metrics are implemented, although the phase permits an empty dashboard
-when Sink is absent.
+The user approved these exceptions before the completion Gate:
 
-There is no demonstrated protocol or durability failure in these gaps. They
-block a truthful claim of full Observability Definition of Done and require an
-explicit scope decision or additional implementation before a completion tag.
+| Boundary | Current status |
+| --- | --- |
+| Rebalance metrics | Four catalog identities remain reserved because Rebalance runs in an independent Control Plane process without the Server-local exporter. |
+| Sink metrics | Five catalog identities remain reserved because this repository has no real-time or async Sink runtime. The Sink dashboard explains unavailable data. |
+| Independent process endpoints | Client and Control Plane queue metrics are outside the Server-local export boundary for this phase. |
+
+Reserved identities are absent from a scrape; they do not represent zero
+activity. The exceptions do not authorize an unrelated Sink runtime or
+independent exporter in this phase. The clean build and mapped Gates show no
+observed regression; they do not prove Raft correctness in every execution.

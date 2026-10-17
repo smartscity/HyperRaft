@@ -43,14 +43,17 @@ final class EnvelopeCodecCompatibilityTest {
     }
 
     @Test
-    void preservesWriteV1Bytes() {
+    void pinsWriteV4BytesAndRejectsV1() {
         byte[] fixture =
-                hex("01 0000000000000001 0000000163 0000000167 0000000168 00001388 00000002aabb");
+                hex("04 0000000000000001 0000000163 0000000167 0000000168 00001388 00000002aabb");
         WriteRequest request = write(new byte[] {(byte) 0xaa, (byte) 0xbb});
         assertArrayEquals(fixture, WriteRpcCodec.encodeRequest(request));
         assertArrayEquals(
                 fixture, WriteRpcCodec.encodeRequest(WriteRpcCodec.decodeRequest(fixture)));
         rejectsMalformedFrames(fixture, WriteRpcCodec::decodeRequest, 9);
+        byte[] old = fixture.clone();
+        old[0] = 1;
+        assertThrows(IllegalArgumentException.class, () -> WriteRpcCodec.decodeRequest(old));
     }
 
     @Test

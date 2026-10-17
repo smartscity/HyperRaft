@@ -20,6 +20,7 @@ public final class TransportObservation {
     private static final TransportObservation DISABLED = new TransportObservation(
             null, null, CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
+            CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED);
 
     private final CounterHandle[] inbound;
@@ -30,6 +31,8 @@ public final class TransportObservation {
     private final CounterHandle outboundBackpressure;
     private final CounterHandle outboundNotConnected;
     private final CounterHandle decodeFailures;
+    private final CounterHandle adminSucceeded;
+    private final CounterHandle adminFailed;
 
     private TransportObservation(CounterHandle[] inbound,
                                  CounterHandle[] outbound,
@@ -38,7 +41,9 @@ public final class TransportObservation {
                                  CounterHandle inboundBackpressure,
                                  CounterHandle outboundBackpressure,
                                  CounterHandle outboundNotConnected,
-                                 CounterHandle decodeFailures) {
+                                 CounterHandle decodeFailures,
+                                 CounterHandle adminSucceeded,
+                                 CounterHandle adminFailed) {
         this.inbound = inbound;
         this.outbound = outbound;
         this.inboundBytes = inboundBytes;
@@ -47,6 +52,8 @@ public final class TransportObservation {
         this.outboundBackpressure = outboundBackpressure;
         this.outboundNotConnected = outboundNotConnected;
         this.decodeFailures = decodeFailures;
+        this.adminSucceeded = adminSucceeded;
+        this.adminFailed = adminFailed;
     }
 
     public static TransportObservation disabled() {
@@ -75,7 +82,11 @@ public final class TransportObservation {
                 registry.counter(MetricId.TRANSPORT_NOT_CONNECTED,
                         Map.of("direction", "OUTBOUND")),
                 registry.counter(MetricId.TRANSPORT_DECODE_FAILURES,
-                        Map.of("message_type", "UNKNOWN")));
+                        Map.of("message_type", "UNKNOWN")),
+                registry.counter(MetricId.TRANSPORT_ADMIN_ACTION,
+                        Map.of("result", "SUCCESS")),
+                registry.counter(MetricId.TRANSPORT_ADMIN_ACTION,
+                        Map.of("result", "FAILURE")));
     }
 
     public void inbound(Kind kind, int encodedBytes) {
@@ -106,5 +117,13 @@ public final class TransportObservation {
 
     public void decodeFailed() {
         decodeFailures.increment();
+    }
+
+    public void adminCompleted(boolean success) {
+        if (success) {
+            adminSucceeded.increment();
+        } else {
+            adminFailed.increment();
+        }
     }
 }

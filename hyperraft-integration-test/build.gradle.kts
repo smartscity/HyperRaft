@@ -1,4 +1,5 @@
 dependencies {
+    testImplementation(project(":hyperraft-tools"))
     testImplementation(project(":hyperraft-spring-boot-starter"))
     testImplementation(project(":hyperraft-client"))
     testImplementation(project(":hyperraft-control-plane"))

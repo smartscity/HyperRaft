@@ -35,11 +35,11 @@ final class WriteExchangeTest {
     void successfulOfferWithLostResponseNeverResendsTheCommand() {
         FakeChannel channel = new FakeChannel(false);
         AtomicInteger releases = new AtomicInteger();
-        WriteExchange exchange = exchange(channel, releases);
+        WriteExchange<Long> exchange = exchange(channel, releases);
         exchange.start();
         exchange.timedOut();
         exchange.transportFailed();
-        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, FIRST, 1, 1));
+        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, FIRST, 1, 1, resultBytes(1)));
 
         assertEquals(1, channel.sends);
         WriteFailure failure =
@@ -55,14 +55,14 @@ final class WriteExchangeTest {
     void explicitNotLeaderAllowsFiniteProbeAndDuplicateCompletionReleasesOnce() {
         FakeChannel channel = new FakeChannel(false);
         AtomicInteger releases = new AtomicInteger();
-        WriteExchange exchange = exchange(channel, releases);
+        WriteExchange<Long> exchange = exchange(channel, releases);
         exchange.start();
         exchange.response(WriteResponse.failure(1, WriteStatus.NOT_LEADER, SECOND));
         assertEquals(2, channel.sends);
-        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 9, 3));
-        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 9, 3));
+        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 9, 3, resultBytes(9)));
+        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 9, 3, resultBytes(9)));
         exchange.timedOut();
-        assertEquals(9, exchange.result().join().logIndex());
+        assertEquals(9, exchange.result().join());
         assertEquals(1, releases.get());
         assertEquals(2, channel.sends);
     }
@@ -71,15 +71,50 @@ final class WriteExchangeTest {
     void failedOfferCanProbeAnotherNodeBeforeAnySuccessfulOffer() {
         FakeChannel channel = new FakeChannel(true);
         AtomicInteger releases = new AtomicInteger();
-        WriteExchange exchange = exchange(channel, releases);
+        WriteExchange<Long> exchange = exchange(channel, releases);
         exchange.start();
         assertEquals(2, channel.sends);
-        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 2, 1));
-        assertEquals(2, exchange.result().join().logIndex());
+        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, SECOND, 2, 1, resultBytes(2)));
+        assertEquals(2, exchange.result().join());
         assertEquals(1, releases.get());
     }
 
-    private WriteExchange exchange(FakeChannel channel, AtomicInteger releases) {
+    @Test
+    void noRetryPolicyStopsAfterFailedOfferAndExplicitRedirect() {
+        for (boolean failedOffer : List.of(false, true)) {
+            FakeChannel channel = new FakeChannel(failedOffer);
+            AtomicInteger releases = new AtomicInteger();
+            var exchange = exchange(channel, releases, io.hyperraft.client.WriteRetryPolicy.NONE);
+            exchange.start();
+            if (!failedOffer) {
+                exchange.response(WriteResponse.failure(1, WriteStatus.NOT_LEADER, SECOND));
+            }
+            assertEquals(1, channel.sends);
+            assertEquals(1, releases.get());
+            assertTrue(exchange.result().isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void malformedResultIsTypedFailureAndDoesNotResend() {
+        FakeChannel channel = new FakeChannel(false);
+        AtomicInteger releases = new AtomicInteger();
+        var exchange = exchange(channel, releases);
+        exchange.start();
+        exchange.response(new WriteResponse(1, WriteStatus.SUCCESS, FIRST, 1, 1, new byte[] {99}));
+        WriteFailure failure = assertInstanceOf(WriteFailure.class,
+                assertThrows(CompletionException.class, () -> exchange.result().join()).getCause());
+        assertEquals(WriteStatus.RESULT_DECODE_FAILED, failure.status());
+        assertEquals(1, channel.sends);
+        assertEquals(1, releases.get());
+    }
+
+    private WriteExchange<Long> exchange(FakeChannel channel, AtomicInteger releases) {
+        return exchange(channel, releases, io.hyperraft.client.WriteRetryPolicy.BOOTSTRAP);
+    }
+
+    private WriteExchange<Long> exchange(FakeChannel channel, AtomicInteger releases,
+            io.hyperraft.client.WriteRetryPolicy policy) {
         Map<NodeId, Node> nodes =
                 Map.of(
                         FIRST, new Node(FIRST, new Endpoint("127.0.0.1", 21001)),
@@ -93,8 +128,16 @@ final class WriteExchangeTest {
                 new ClientRouter(registry, List.of(FIRST, SECOND), nodes.keySet(), 16);
         WriteRequest request =
                 new WriteRequest(1, CLUSTER, GROUP, channel.replyEndpoint(), new byte[0]);
-        return new WriteExchange(
-                request, Long.MAX_VALUE, router, channel, releases::incrementAndGet);
+        return new WriteExchange<>(
+                request, new TestCommand(), new io.hyperraft.transport.codec.DefaultCommandCodec(),
+                policy, Long.MAX_VALUE, router, channel, releases::incrementAndGet);
+    }
+
+    private record TestCommand() implements io.hyperraft.core.command.Command<Long> {
+    }
+
+    private static byte[] resultBytes(long value) {
+        return new io.hyperraft.transport.codec.DefaultCommandCodec().encodeResult(new TestCommand(), value);
     }
 
     private static final class FakeChannel implements ClientChannel {

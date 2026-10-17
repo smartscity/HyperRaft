@@ -3,7 +3,6 @@ package io.hyperraft.client.request;
 import io.hyperraft.client.channel.ClientChannel;
 import io.hyperraft.client.routing.ClientRouter;
 import io.hyperraft.core.command.Command;
-import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.query.Query;
@@ -27,7 +26,7 @@ import java.util.concurrent.CompletionStage;
 public final class ClientOperations {
     private final ClientWrites writes;
     private final ClientQueries queries;
-    private final ClientRequests<WriteExchange> pendingWrites;
+    private final ClientRequests<WriteExchange<?>> pendingWrites;
     private final ClientRequests<QueryExchange<?>> pendingReads;
 
     public static ClientOperations create(
@@ -38,11 +37,19 @@ public final class ClientOperations {
             ClientChannel channel,
             int maxWrites,
             int maxReads) {
-        return ClientOperationsAssembler.assemble(
-                cluster, commands, queries, router, channel, maxWrites, maxReads);
+        return create(cluster, commands, queries, router, channel, maxWrites, maxReads,
+                io.hyperraft.client.WriteRetryPolicy.BOOTSTRAP);
     }
 
-    public CompletionStage<WriteResult> execute(GroupId group, Command command, Duration timeout) {
+    public static ClientOperations create(
+            ClusterId cluster, CommandCodec commands, QueryCodec queries,
+            ClientRouter router, ClientChannel channel, int maxWrites, int maxReads,
+            io.hyperraft.client.WriteRetryPolicy retryPolicy) {
+        return ClientOperationsAssembler.assemble(
+                cluster, commands, queries, router, channel, maxWrites, maxReads, retryPolicy);
+    }
+
+    public <R> CompletionStage<R> execute(GroupId group, Command<R> command, Duration timeout) {
         return writes.execute(group, command, timeout);
     }
 
@@ -76,13 +83,5 @@ public final class ClientOperations {
 
     public int inflight() {
         return pendingWrites.size() + pendingReads.size();
-    }
-
-    public void dropNextWriteResponse() {
-        writes.dropNextResponse();
-    }
-
-    public void dropNextQueryResponse() {
-        queries.dropNextResponse();
     }
 }

@@ -3,6 +3,7 @@ package io.hyperraft.observability.metric;
 import io.hyperraft.observability.catalog.MetricId;
 
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Fixed node-level matrix of client-visible terminal outcomes and latency.
@@ -26,6 +27,8 @@ public final class ClientObservation {
     private final HistogramHandle[][] durations = new HistogramHandle[Operation.values().length][];
     private final CounterHandle[] backpressure = new CounterHandle[Operation.values().length];
     private final CounterHandle[] unknownOutcome = new CounterHandle[Operation.values().length];
+    private final GaugeHandle[] inflight = new GaugeHandle[Operation.values().length];
+    private final AtomicLong[] inflightCount = new AtomicLong[Operation.values().length];
 
     private ClientObservation(ObservationRegistry registry) {
         for (Operation operation : Operation.values()) {
@@ -48,6 +51,10 @@ public final class ClientObservation {
             unknownOutcome[index] = registry == null ? CounterHandle.DISABLED
                     : registry.counter(MetricId.CLIENT_UNKNOWN_OUTCOME,
                             Map.of("operation", operation.name()));
+            inflight[index] = registry == null ? GaugeHandle.DISABLED
+                    : registry.gauge(MetricId.CLIENT_INFLIGHT,
+                            Map.of("operation", operation.name()));
+            inflightCount[index] = new AtomicLong();
         }
     }
 
@@ -71,6 +78,27 @@ public final class ClientObservation {
             backpressure[op].increment();
         } else if (result == Result.UNKNOWN_OUTCOME) {
             unknownOutcome[op].increment();
+        }
+    }
+
+    /**
+     * Records one accepted request while its bounded completion credit is held.
+     */
+    public void inflightAccepted(Operation operation) {
+        if (this != DISABLED) {
+            int index = operation.ordinal();
+            inflight[index].set(inflightCount[index].incrementAndGet());
+        }
+    }
+
+    /**
+     * Releases the gauge after the owning receipt or query process is removed.
+     */
+    public void inflightReleased(Operation operation) {
+        if (this != DISABLED) {
+            int index = operation.ordinal();
+            inflight[index].set(inflightCount[index].updateAndGet(
+                    current -> Math.max(0, current - 1)));
         }
     }
 }

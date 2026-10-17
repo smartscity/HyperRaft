@@ -6,6 +6,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NodeQueueObservationTest {
     @Test
+    void clearingBeyondOneSlotsDepthCannotRemoveAnotherSlotsWork() {
+        try (PrometheusObservationRegistry registry =
+                     new PrometheusObservationRegistry("c", "n", false)) {
+            NodeQueueObservation queues = NodeQueueObservation.bind(registry);
+            QueueSlot first = queues.pendingAdmin(2);
+            QueueSlot second = queues.pendingAdmin(2);
+            first.admitted();
+            second.admitted();
+            first.cleared(10);
+            first.drained();
+            first.cleared(0);
+            first.cleared(-1);
+            first.close();
+            first.close();
+            first.admitted();
+            assertTrue(registry.scrape().contains(
+                    "hyperraft_runtime_queue_depth{cluster_id=\"c\",node_id=\"n\",queue=\"admin_pending\"} 1.0"));
+            assertTrue(registry.scrape().contains(
+                    "hyperraft_runtime_queue_capacity{cluster_id=\"c\",node_id=\"n\",queue=\"admin_pending\"} 2.0"));
+            second.close();
+            assertTrue(registry.scrape().contains(
+                    "hyperraft_runtime_queue_depth{cluster_id=\"c\",node_id=\"n\",queue=\"admin_pending\"} 0.0"));
+        }
+    }
+
+    @Test
     void aggregatesAcrossGroupsAndRemovesCapacityOnClose() {
         try (PrometheusObservationRegistry registry =
                      new PrometheusObservationRegistry("c", "n", false)) {
@@ -43,6 +69,26 @@ class NodeQueueObservationTest {
             assertTrue(active.contains("hyperraft_runtime_queue_rejections_total{cluster_id=\"c\",node_id=\"n\",queue=\"read_pending\"} 1.0"));
             reads.close();
             assertTrue(registry.scrape().contains("hyperraft_runtime_queue_capacity{cluster_id=\"c\",node_id=\"n\",queue=\"read_pending\"} 0.0"));
+        }
+    }
+
+    @Test
+    void pendingWriteSlotsAggregateAndReleaseCapacity() {
+        try (PrometheusObservationRegistry registry =
+                     new PrometheusObservationRegistry("c", "n", false)) {
+            NodeQueueObservation queues = NodeQueueObservation.bind(registry);
+            QueueSlot first = queues.pendingWrites(2);
+            QueueSlot second = queues.pendingWrites(3);
+            first.admitted();
+            second.admitted();
+            second.rejected();
+            first.close();
+            String active = registry.scrape();
+            assertTrue(active.contains("hyperraft_runtime_queue_depth{cluster_id=\"c\",node_id=\"n\",queue=\"write_pending\"} 1.0"));
+            assertTrue(active.contains("hyperraft_runtime_queue_capacity{cluster_id=\"c\",node_id=\"n\",queue=\"write_pending\"} 3.0"));
+            assertTrue(active.contains("hyperraft_runtime_queue_high_watermark{cluster_id=\"c\",node_id=\"n\",queue=\"write_pending\"} 2.0"));
+            assertTrue(active.contains("hyperraft_runtime_queue_rejections_total{cluster_id=\"c\",node_id=\"n\",queue=\"write_pending\"} 1.0"));
+            second.close();
         }
     }
 }

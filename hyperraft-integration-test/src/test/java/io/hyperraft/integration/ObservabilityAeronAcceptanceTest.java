@@ -117,9 +117,10 @@ class ObservabilityAeronAcceptanceTest {
                             2001, 2048, 2000, false))
                     .bootstrapNodes(List.of(cluster.id(leader)))
                     .build()) {
-                written = raftClient.execute(ClusterHarness.GROUP,
+                raftClient.execute(ClusterHarness.GROUP,
                         new CounterStateMachine.Add(3))
-                        .toCompletableFuture().get(10, TimeUnit.SECONDS).logIndex();
+                        .toCompletableFuture().get(10, TimeUnit.SECONDS);
+                written = server.applyView(ClusterHarness.GROUP).appliedIndex();
                 assertEquals(3L, raftClient.query(ClusterHarness.GROUP,
                         new CounterStateMachine.Value(), ReadConsistency.LINEARIZABLE)
                         .toCompletableFuture().get(10, TimeUnit.SECONDS));

@@ -4,11 +4,13 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.observability.metric.StorageIoObservation;
 
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +22,7 @@ final class ReplicaStorage {
     private final LogStorage log;
     private final Runnable publish;
     private final ElectionMetadata recoveredElection;
+    private final StorageIoObservation observation;
     private ExecutorService executor;
     private Operation pending;
 
@@ -28,10 +31,20 @@ final class ReplicaStorage {
             LogStorage log,
             Runnable publish,
             ElectionMetadata recoveredElection) {
+        this(metadata, log, publish, recoveredElection, StorageIoObservation.disabled());
+    }
+
+    ReplicaStorage(
+            ElectionMetadataStorage metadata,
+            LogStorage log,
+            Runnable publish,
+            ElectionMetadata recoveredElection,
+            StorageIoObservation observation) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
         this.publish = publish;
         this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
+        this.observation = Objects.requireNonNull(observation, "observation");
     }
 
     ElectionMetadata start(ExecutorService executor) {
@@ -67,6 +80,9 @@ final class ReplicaStorage {
             pending = new Operation(CompletableFuture.runAsync(io, executor),
                     after, failed, fatal);
         } catch (RuntimeException failure) {
+            if (failure instanceof RejectedExecutionException) {
+                observation.backpressured();
+            }
             failed.accept(failure);
             if (fatal) {
                 throw failure;

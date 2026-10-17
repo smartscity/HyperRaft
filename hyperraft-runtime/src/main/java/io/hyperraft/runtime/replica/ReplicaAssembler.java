@@ -68,7 +68,8 @@ final class ReplicaAssembler {
         var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle,
                 () -> apply.view(topology.groupId()).appliedIndex(),
                 () -> session.maxLag(log.lastIndex()), observation.group());
-        var storage = new ReplicaStorage(metadata, log, diagnostics, recovered.election());
+        var storage = new ReplicaStorage(metadata, log, diagnostics,
+                recovered.election(), observation.storageIo());
         var peers = new ReplicaPeerChannel(topology, transport, membership);
         var index =
                 new ReadIndexCoordinator(
@@ -76,8 +77,9 @@ final class ReplicaAssembler {
                         membership::current,
                         settings,
                         peers::nextRequestId,
-                        peers::confirmRead,
-                        observation.reads());
+                        (peer, requestId, term, committedIndex) -> peers.confirmRead(
+                                peer, requestId, term, committedIndex, log.term(committedIndex)),
+                        observation.reads(), observation.queues().readBatch());
         var reads =
                 new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics,
                         lifecycle, observation.reads(), observation.queues().readIngress());
@@ -104,9 +106,10 @@ final class ReplicaAssembler {
                         leader,
                         () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
-                leader, session, transitions);
+                leader, session, transitions, observation.membership());
         var transfers = new LeadershipTransferFlow(election, leader, peers, changes,
-                Math.multiplyExact(config.timeoutMax().toNanos(), 3));
+                Math.multiplyExact(config.timeoutMax().toNanos(), 3),
+                observation.membership());
         var leadership = new LeadershipProtocol(votes, transfers);
         var dispatcher =
                 new PeerMessageDispatcher(

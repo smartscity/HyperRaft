@@ -14,6 +14,7 @@ import io.hyperraft.transport.rpc.QueryRpcCodec;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteRpcCodec;
+import io.hyperraft.observability.metric.QueueSlot;
 
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
@@ -39,9 +40,17 @@ public final class AeronWriteServer implements AutoCloseable {
     private Subscription requests;
 
     public AeronWriteServer(Endpoint localEndpoint, AeronTransportConfig config) {
+        this(localEndpoint, config, QueueSlot.DISABLED);
+    }
+
+    /**
+     * Binds the Server's bounded response queue before the RPC poller starts.
+     */
+    public AeronWriteServer(Endpoint localEndpoint, AeronTransportConfig config,
+                            QueueSlot queueObservation) {
         this.localEndpoint = Objects.requireNonNull(localEndpoint, "localEndpoint");
         this.config = Objects.requireNonNull(config, "config");
-        outbound = new RpcOutbound(config.outboundCapacity());
+        outbound = new RpcOutbound(config.outboundCapacity(), queueObservation);
     }
 
     public synchronized void start(

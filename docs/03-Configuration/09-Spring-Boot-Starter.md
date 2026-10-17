@@ -1,3 +1,65 @@
+# Spring Boot Starter configuration
+
+`HyperRaftProperties` binds the current `hyperraft.*` namespace. This adapter
+requires `cluster.id`, local `node.id` and `node.endpoint`, at least one peer,
+and at least one Group. IDs are String values. The local Node must appear in
+the peer registry and in each Group it hosts.
+
+## Current property groups
+
+| Property | Meaning / default |
+| --- | --- |
+| `hyperraft.cluster.id` | Required Cluster String identity. |
+| `hyperraft.node.id`, `hyperraft.node.endpoint` | Required local Node ID and `host:port`. |
+| `hyperraft.peers` | Map from Node ID to `host:port` or `aeron:udp?endpoint=host:port`. |
+| `hyperraft.group-id` | Single-Group compatibility shorthand; uses all configured peers as voters. Cannot be combined with `groups`. |
+| `hyperraft.groups[].group-id`, `.voters[]` | Explicit bootstrap Group IDs and voter IDs. Each voter must be a configured peer. |
+| `hyperraft.election.timeout-min`, `.timeout-max`, `.heartbeat-interval` | Default 300 ms, 600 ms, 100 ms. |
+| `hyperraft.transport.provider`, `.aeron-directory`, `.embedded-driver`, `.peer-stream-id`, `.outbound-capacity`, `.send-timeout-millis` | Current Aeron settings and their `HyperRaftProperties.Transport` defaults. |
+| `hyperraft.storage.directory`, `.segment-bytes` | Default `./data` and 16 MiB. |
+
+For example, a three-voter single Group may bind:
+
+```yaml
+hyperraft:
+  cluster:
+    id: example
+  node:
+    id: node-1
+    endpoint: 127.0.0.1:19001
+  group-id: account-a
+  peers:
+    node-1: aeron:udp?endpoint=127.0.0.1:19001
+    node-2: aeron:udp?endpoint=127.0.0.1:19002
+    node-3: aeron:udp?endpoint=127.0.0.1:19003
+  storage:
+    directory: ./data
+```
+
+The mapper constructs `ServerConfig` with the configured bootstrap Group map,
+Discovery registry, Election settings, Aeron transport, and fixed Storage
+settings. Existing durable Group state is recovered during Server assembly;
+Discovery topology does not override effective Raft membership. The Starter
+does not compute desired Placement or register an independent metrics exporter.
+
+Auto-configuration accepts one `StateMachine` Bean for a single Group or one
+Core `StateMachineFactory` Bean for any number of Groups. Both together are
+rejected; neither is required for Raft-only mode. With a business Bean it
+calls an existing `HyperRaftServer.createTyped` overload using a configured
+`CommandCodec` Bean or `DefaultCommandCodec`. The Spring lifecycle starts and
+closes the Server. The Starter's current properties do not expose the
+Server-local Observability endpoint; no Micrometer binder is created here.
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
 # Spring Boot Starter
 
 ## Goal
@@ -33,6 +95,7 @@ bind logical GroupIds
 assemble Storage
 create HyperRaftServer
 inject StateMachineFactory
+collect application PayloadCodec Beans
 manage lifecycle
 bind HyperRaft metrics to MeterRegistry
 ```
@@ -60,18 +123,18 @@ hyperraft:
     endpoint: ${HYPERRAFT_ENDPOINT}
 
   groups:
-    - 1001
-    - 1002
-    - 1003
-    - 1004
+    - "group-1001"
+    - "group-1002"
+    - "group-1003"
+    - "group-1004"
 
   discovery:
     nodes:
-      - 1@127.0.0.1:8001
-      - 2@127.0.0.1:8002
-      - 3@127.0.0.1:8003
-      - 4@127.0.0.1:8004
-      - 5@127.0.0.1:8005
+      - "node-1@127.0.0.1:8001"
+      - "node-2@127.0.0.1:8002"
+      - "node-3@127.0.0.1:8003"
+      - "node-4@127.0.0.1:8004"
+      - "node-5@127.0.0.1:8005"
 
   storage:
     directory: ./data
@@ -94,7 +157,7 @@ The example is a one-Cluster local deployment. For multiple Clusters, `GroupMana
 ## Node Example
 
 ```text
-HYPERRAFT_NODE_ID=1
+HYPERRAFT_NODE_ID=node-1
 HYPERRAFT_ENDPOINT=127.0.0.1:8001
 ```
 
@@ -104,7 +167,7 @@ Given:
 
 ```text
 storage.directory = ./data
-NodeId = 1
+NodeId = node-1
 ```
 
 the runtime derives:
@@ -115,7 +178,7 @@ the runtime derives:
 
 and then local Group directories.
 
-## StateMachine Bean
+## StateMachine and PayloadCodec Beans
 
 Application supplies:
 
@@ -127,12 +190,15 @@ StateMachineFactory stateMachineFactory() {
 }
 ```
 
+Application also supplies one `PayloadCodec<T>` Bean per concrete Command, Query, and query-result type used on the wire. These codecs have stable type IDs and are shared as stateless serializers; they are not Group StateMachine instances. The [RPC codec contract](../05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md) defines their signatures. Starter gathers these Beans without adding YAML properties or a ClientConfig-style wrapper.
+
 Starter directly calls:
 
 ```java
 HyperRaftServer.create(
         serverConfig,
-        stateMachineFactory);
+        stateMachineFactory,
+        applicationPayloadCodecs);
 ```
 
 ## Metrics
@@ -176,7 +242,8 @@ resolve Node-local Storage
     ↓
 HyperRaftServer.create(
     ServerConfig,
-    StateMachineFactory)
+    StateMachineFactory,
+    Collection<PayloadCodec<?>>)
     ↓
 HyperRaftLifecycle.start()
 ```
@@ -193,7 +260,10 @@ Core usage remains:
 HyperRaftServer server =
         HyperRaftServer.create(
                 serverConfig,
-                stateMachineFactory);
+                stateMachineFactory,
+                applicationPayloadCodecs);
 
 server.start();
 ```
+
+</details>

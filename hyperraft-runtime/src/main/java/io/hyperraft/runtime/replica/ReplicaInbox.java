@@ -21,7 +21,8 @@ import java.util.function.Supplier;
  * Owns bounded peer/append admission, fair draining, and terminal completion of accepted appends.
  */
 final class ReplicaInbox {
-    record Append(byte[] payload, CompletableFuture<LogEntry> result) {}
+    record Append(byte[] payload, CompletableFuture<LogEntry> result,
+                  io.hyperraft.runtime.state.WriteApplication application) {}
 
     enum MembershipAction {
         ADD_LEARNER, REMOVE_LEARNER, PROMOTE_LEARNER, ADD_VOTER, REMOVE_VOTER,
@@ -106,6 +107,11 @@ final class ReplicaInbox {
     }
 
     synchronized CompletableFuture<LogEntry> append(byte[] payload) {
+        return append(payload, null);
+    }
+
+    synchronized CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application) {
         Objects.requireNonNull(payload, "payload");
         CompletableFuture<LogEntry> result = new CompletableFuture<>();
         if (payload.length > 32 * 1024) {
@@ -113,7 +119,7 @@ final class ReplicaInbox {
                     new IllegalArgumentException("LogEntry payload too large"));
         } else if (!accepting) {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
-        } else if (!appends.offer(new Append(payload.clone(), result))) {
+        } else if (!appends.offer(new Append(payload.clone(), result, application))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
             observation.appends().rejected();
         } else {

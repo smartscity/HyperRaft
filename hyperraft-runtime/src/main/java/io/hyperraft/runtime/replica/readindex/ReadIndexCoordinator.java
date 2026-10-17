@@ -5,6 +5,7 @@ import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.observability.metric.ReadIndexObservation;
+import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
@@ -72,8 +73,23 @@ public final class ReadIndexCoordinator {
             LongSupplier requestIds,
             PeerSender sender,
             ReadIndexObservation observation) {
+        this(localNode, membership, settings, requestIds, sender, observation,
+                QueueSlot.DISABLED);
+    }
+
+    /**
+     * Binds the queue owner to one pre-registered Group contribution.
+     */
+    public ReadIndexCoordinator(
+            NodeId localNode,
+            Supplier<GroupMembership> membership,
+            ReadSettings settings,
+            LongSupplier requestIds,
+            PeerSender sender,
+            ReadIndexObservation observation,
+            QueueSlot queueObservation) {
         this(localNode, membership, requestIds, sender,
-                new ReadIndexBatches(membership, settings), observation);
+                new ReadIndexBatches(membership, settings, queueObservation), observation);
     }
 
     /**

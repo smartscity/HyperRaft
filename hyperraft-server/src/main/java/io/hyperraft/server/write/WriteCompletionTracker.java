@@ -5,6 +5,7 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.observability.metric.ClientObservation;
 import io.hyperraft.observability.metric.ClientObservation.Operation;
 import io.hyperraft.observability.metric.ClientObservation.Result;
+import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.transport.rpc.WriteRequest;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.IntFunction;
 
 /**
  * Leader-local bounded write receipts, observed after the Apply Pipeline
@@ -27,6 +29,8 @@ public final class WriteCompletionTracker {
     private final int maxPendingWrites;
     private final long timeoutNanos;
     private final WriteOutcomeSink outcomes;
+    private final ClientObservation observation;
+    private final IntFunction<QueueSlot> queueObservation;
     private volatile boolean accepting = true;
 
     public WriteCompletionTracker(
@@ -46,9 +50,25 @@ public final class WriteCompletionTracker {
             Duration pendingTimeout,
             BiConsumer<Endpoint, WriteResponse> responses,
             ClientObservation observation) {
+        this(replicas, apply, maxPendingWrites, pendingTimeout, responses,
+                observation, capacity -> QueueSlot.DISABLED);
+    }
+
+    /**
+     * Binds each Group's receipt queue to its node-aggregated observation slot.
+     */
+    public WriteCompletionTracker(
+            Map<GroupId, ReplicaRuntime> replicas,
+            ApplyCoordinator apply,
+            int maxPendingWrites,
+            Duration pendingTimeout,
+            BiConsumer<Endpoint, WriteResponse> responses,
+            ClientObservation observation,
+            IntFunction<QueueSlot> queueObservation) {
         this.apply = Objects.requireNonNull(apply, "apply");
         Objects.requireNonNull(responses, "responses");
         Objects.requireNonNull(observation, "observation");
+        this.observation = observation;
         outcomes = (endpoint, response, elapsed) -> {
             observation.completed(Operation.WRITE, result(response.status()), elapsed);
             responses.accept(endpoint, response);
@@ -61,11 +81,14 @@ public final class WriteCompletionTracker {
             throw new IllegalArgumentException("pendingTimeout");
         }
         this.maxPendingWrites = maxPendingWrites;
+        this.queueObservation = Objects.requireNonNull(queueObservation, "queueObservation");
         Map<GroupId, GroupWrites> assembled = new ConcurrentHashMap<>();
         for (GroupId groupId : replicas.keySet()) {
             assembled.put(
                     groupId,
-                    new GroupWrites(replicas.get(groupId), apply, maxPendingWrites, timeoutNanos));
+                    new GroupWrites(replicas.get(groupId), apply, maxPendingWrites,
+                            timeoutNanos, queueObservation.apply(maxPendingWrites),
+                            observation));
         }
         groups = assembled;
     }
@@ -74,10 +97,11 @@ public final class WriteCompletionTracker {
      * Adds one recovered Replica before client admission opens for its Group.
      */
     public synchronized void register(GroupId groupId, ReplicaRuntime replica) {
-        if (!accepting || groups.putIfAbsent(groupId,
-                new GroupWrites(replica, apply, maxPendingWrites, timeoutNanos)) != null) {
+        if (!accepting || groups.containsKey(groupId)) {
             throw new IllegalStateException("write Group already present or tracker stopped");
         }
+        groups.put(groupId, new GroupWrites(replica, apply, maxPendingWrites,
+                timeoutNanos, queueObservation.apply(maxPendingWrites), observation));
     }
 
     /**
@@ -90,6 +114,7 @@ public final class WriteCompletionTracker {
                 throw new IllegalStateException("accepted Group writes still pending");
             }
             groups.remove(groupId);
+            group.close();
         }
     }
 
@@ -118,7 +143,10 @@ public final class WriteCompletionTracker {
 
     public synchronized void stop() {
         accepting = false;
-        groups.values().forEach(group -> group.stop(outcomes));
+        groups.values().forEach(group -> {
+            group.stop(outcomes);
+            group.close();
+        });
     }
 
     public synchronized int pending(GroupId groupId) {

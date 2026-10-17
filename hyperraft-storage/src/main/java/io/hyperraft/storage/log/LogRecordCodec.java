@@ -123,8 +123,8 @@ final class LogRecordCodec {
         return (int) checksum.getValue();
     }
 
-    static IllegalStateException corrupt(String detail) {
-        return new IllegalStateException("CORRUPT_LOG: " + detail);
+    static LogCorruptionFailure corrupt(String detail) {
+        return new LogCorruptionFailure(detail);
     }
 
     record RecordHeader(long index, long term, byte kind, int payloadLength) {

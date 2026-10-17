@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientQueries {
@@ -26,7 +25,6 @@ final class ClientQueries {
     private final ClientRouter router;
     private final ClientChannel channel;
     private final ClientRequests<QueryExchange<?>> requests;
-    private final AtomicBoolean dropNextResponse = new AtomicBoolean();
 
     <R> CompletableFuture<R> query(
             GroupId group, Query<R> query, ReadConsistency consistency, Duration timeout) {
@@ -62,16 +60,9 @@ final class ClientQueries {
     }
 
     void response(QueryResponse response) {
-        if (dropNextResponse.compareAndSet(true, false)) {
-            return;
-        }
         QueryExchange<?> exchange = requests.find(response.requestId());
         if (exchange != null) {
             exchange.response(response);
         }
-    }
-
-    void dropNextResponse() {
-        dropNextResponse.set(true);
     }
 }

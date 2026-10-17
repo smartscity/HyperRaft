@@ -5,6 +5,8 @@ import io.hyperraft.observability.catalog.MetricId;
 import io.hyperraft.observability.metric.CounterHandle;
 import io.hyperraft.observability.metric.HistogramHandle;
 import io.hyperraft.observability.metric.ObservationRegistry;
+import io.hyperraft.observability.metric.StorageSegmentObservation;
+import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
 
 import java.util.List;
@@ -20,7 +22,8 @@ import java.util.Optional;
  * safety checks and persistence ordering unchanged.
  */
 final class ObservedLogStorage implements LogStorage {
-    private final LogStorage delegate;
+    private final FileLogStorage delegate;
+    private final StorageSegmentObservation.Slot segments;
     private final CounterHandle appendedEntries;
     private final CounterHandle appendedBytes;
     private final CounterHandle suffixTruncations;
@@ -28,8 +31,10 @@ final class ObservedLogStorage implements LogStorage {
     private final HistogramHandle appendBatch;
     private final HistogramHandle writeDuration;
 
-    ObservedLogStorage(LogStorage delegate, ObservationRegistry registry) {
+    ObservedLogStorage(FileLogStorage delegate, ObservationRegistry registry,
+                       StorageSegmentObservation.Slot segments) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
+        this.segments = Objects.requireNonNull(segments, "segments");
         Objects.requireNonNull(registry, "registry");
         appendedEntries = registry.counter(MetricId.STORAGE_APPEND_ENTRIES, Map.of());
         appendedBytes = registry.counter(MetricId.STORAGE_APPEND_BYTES, Map.of());
@@ -39,6 +44,7 @@ final class ObservedLogStorage implements LogStorage {
                 Map.of("direction", "PREFIX"));
         appendBatch = registry.histogram(MetricId.STORAGE_APPEND_BATCH_SIZE, Map.of());
         writeDuration = registry.histogram(MetricId.STORAGE_WRITE_DURATION, Map.of());
+        refreshSegments();
     }
 
     @Override
@@ -50,6 +56,7 @@ final class ObservedLogStorage implements LogStorage {
     public void append(List<LogEntry> entries) {
         long started = System.nanoTime();
         delegate.append(entries);
+        refreshSegments();
         if (!entries.isEmpty()) {
             long bytes = 0;
             for (LogEntry entry : entries) {
@@ -111,6 +118,7 @@ final class ObservedLogStorage implements LogStorage {
     public void truncateSuffix(long lastIndexKept) {
         long previous = delegate.lastIndex();
         delegate.truncateSuffix(lastIndexKept);
+        refreshSegments();
         if (lastIndexKept < previous) {
             suffixTruncations.increment();
         }
@@ -127,6 +135,7 @@ final class ObservedLogStorage implements LogStorage {
         long previous = delegate.lastIndex();
         long started = System.nanoTime();
         delegate.replaceSuffix(lastIndexKept, replacement, newCommitIndex);
+        refreshSegments();
         if (lastIndexKept < previous) {
             suffixTruncations.increment();
         }
@@ -146,6 +155,7 @@ final class ObservedLogStorage implements LogStorage {
     public void compactPrefix(long lastIncludedIndex, long lastIncludedTerm) {
         long previous = delegate.boundaryIndex();
         delegate.compactPrefix(lastIncludedIndex, lastIncludedTerm);
+        refreshSegments();
         if (lastIncludedIndex > previous) {
             prefixTruncations.increment();
         }
@@ -154,5 +164,11 @@ final class ObservedLogStorage implements LogStorage {
     @Override
     public void installSnapshot(long lastIncludedIndex, long lastIncludedTerm) {
         delegate.installSnapshot(lastIncludedIndex, lastIncludedTerm);
+        refreshSegments();
+    }
+
+    private void refreshSegments() {
+        FileLogStorage.SegmentStatistics current = delegate.segmentStatistics();
+        segments.publish(current.count(), current.activeBytes());
     }
 }

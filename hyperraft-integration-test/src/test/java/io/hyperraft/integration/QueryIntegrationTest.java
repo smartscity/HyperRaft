@@ -276,12 +276,13 @@ final class QueryIntegrationTest {
             cluster.startAll();
             cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
             int leader = cluster.leaderIndex(GROUP);
-            try (HyperRaftClient client = client(cluster, List.of(cluster.id(leader)))) {
-                client.execute(GROUP, new Increment(4))
+            try (LostResponseClient client = new LostResponseClient(
+                    cluster, List.of(cluster.id(leader)))) {
+                client.execute(GROUP, new Increment(4), Duration.ofSeconds(5))
                         .toCompletableFuture()
                         .get(20, TimeUnit.SECONDS);
                 int applies = machines.get(cluster.id(leader)).applyCount.get();
-                client.dropNextQueryResponseForTesting();
+                client.dropNextQueryResponse();
                 assertFailure(
                         client.query(
                                         GROUP,
@@ -292,7 +293,8 @@ final class QueryIntegrationTest {
                         QueryStatus.TIMEOUT);
                 assertEquals(
                         4L,
-                        client.query(GROUP, new Get())
+                        client.query(GROUP, new Get(), ReadConsistency.LINEARIZABLE,
+                                        Duration.ofSeconds(5))
                                 .toCompletableFuture()
                                 .get(20, TimeUnit.SECONDS));
                 assertEquals(applies, machines.get(cluster.id(leader)).applyCount.get());
@@ -595,7 +597,7 @@ final class QueryIntegrationTest {
                 .build();
     }
 
-    private record Increment(long delta) implements Command {}
+    private record Increment(long delta) implements Command<Long> {}
 
     private record Get() implements Query<Long> {}
 
@@ -660,7 +662,8 @@ final class QueryIntegrationTest {
         }
 
         @Override
-        public void apply(Command command) {
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
             CountDownLatch release = applyRelease;
             if (release.getCount() > 0) {
                 applyEntered.countDown();
@@ -673,6 +676,8 @@ final class QueryIntegrationTest {
             }
             value += ((Increment) command).delta();
             applyCount.incrementAndGet();
+
+            return (R) Long.valueOf(value);
         }
 
         @Override

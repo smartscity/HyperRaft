@@ -1,160 +1,269 @@
+# Server startup flow
+
+This flow describes the current `ServerConfig` and `HyperRaftServer` assembly
+boundary. Class signatures belong to the [Server design](../05-Code-Level-Design/10-Server/01-Server.md);
+Storage, Membership, and wire formats remain in their owning documents.
+
+```mermaid
+sequenceDiagram
+    participant App as Application / Spring adapter
+    participant Asm as ServerAssembler
+    participant Cat as Hosting catalog and Storage
+    participant State as ApplyCoordinator
+    participant Replica as ReplicaRecovery / ReplicaRuntime
+    participant Life as ServerLifecycle
+    participant Snap as SnapshotService
+    participant Peer as PeerService
+    participant Client as ClientService
+    participant Obs as ServerObservability
+
+    App->>Asm: create or createTyped(ServerConfig)
+    Asm->>Cat: validate configured bootstrap Groups and local durable hosting
+    Asm->>Cat: open per-Group log and Snapshot storage
+    Asm->>State: assign hosted Groups to fixed State stripes
+    Asm->>Replica: recover durable term/log/membership and committed StateMachine state
+    Replica-->>Asm: ready local Replicas
+    Asm->>Life: compose shared resources, Peer/Client services and observation
+    App->>Life: start()
+    Life->>State: start shared State workers
+    Life->>Snap: start shared Snapshot worker
+    Life->>Peer: start peer transport and Replica agents
+    Life->>Client: start bounded Client/Admin RPC
+    Life->>Obs: start local sampler/exporter if enabled
+    Life-->>App: RUNNING
+```
+
+`ServerConfig` carries the local Node, configured bootstrap Group map,
+Discovery registry, Election settings, Transport, Storage and Observability.
+Durable effective Membership controls recovered hosting; Registry topology
+cannot reconstruct or change Raft membership. Typed assembly accepts a map of
+Group StateMachines or a Core factory. A factory is called once for each
+hosted typed Group, and identity reuse is rejected. Recovery completes before
+normal peer and Client traffic begins.
+
+`ServerLifecycle` creates the shared managed executors during `start`, binds
+the State/peer/client owners to them, then starts Observability. It marks
+`RUNNING` only after these steps succeed. If start fails, the lifecycle owner attempts all applicable cleanup steps
+and retains cleanup failures as suppressed exceptions. Its explicit shutdown
+order is Client service, Snapshot service, State apply, peer service, shared
+resources, peer finalization, then Observability; it is not a generic reversal
+of the start sequence. No worker or
+exporter is created per Group. The current Spring adapter selects Raft-only
+or typed assembly from the available Beans; it does not compute Placement.
+
+## Retained earlier design text
+
+The material below is preserved for traceability. Where it differs from the
+current implementation described above, it is historical or proposed design,
+not the current API or evidence of implementation approval. This alignment
+does not approve a future design or Architecture Freeze.
+
+<details>
+<summary>Earlier design text (preserved verbatim)</summary>
+
 # Server Startup Flow
 
-## Goal
-
-Validate complete Server bootstrap and local resource initialization.
-
----
-
-## 1. Bootstrap Inputs
+## Assembly
 
 ```mermaid
 sequenceDiagram
-    participant AD as ApplicationDefinition
+    participant APP as Application or Spring Starter
     participant S as HyperRaftServer
     participant C as ServerConfig
     participant SMF as StateMachineFactory
+    participant PC as Application PayloadCodecs
 
-    AD->>S: create(config, applicationDefinition)
+    APP->>S: 1. create(config, stateMachineFactory, applicationPayloadCodecs)
 
-    S->>C: read ClusterId / Node / StorageConfig / TransportConfig
-    S->>AD: stateMachineFactory()
-    AD-->>S: shared StateMachineFactory
+    S->>C: 2. validate Cluster/Node, Discovery, Transport, Storage
+
+    S->>SMF: 3. retain shared factory
+    S->>PC: validate codec type IDs and Java types; combine with Raft codecs and built-in Core codecs
 ```
 
-### Validate
+Configured GroupIds describe the logical deployment, not this Node's
+assignment. Desired Placement is calculated by Control Plane
+`GroupManagement`; startup uses effective Membership for existing
+Groups.
 
-- `ApplicationDefinition` is the application-side input to `HyperRaftServer.create(...)`.
-- There is no separate `Application` domain type.
-- One shared `StateMachineFactory` is used to create Group-local StateMachine instances.
+------------------------------------------------------------------------
 
----
-
-## 2. Discovery And Transport Initialization
+## Transport Initialization
 
 ```mermaid
 sequenceDiagram
     participant S as HyperRaftServer
-    participant C as ServerConfig
-    participant D as NodeDiscovery
     participant TP as TransportProvider
-    participant TS as TransportServer
 
-    S->>D: initialize discovery
-    S->>TP: select TransportProvider by TransportConfig.provider()
-    S->>C: read node.endpoint
-    S->>TP: createServer(node.endpoint, concreteTransportConfig)
-    TP-->>S: TransportServer
+    S->>TP: 4. create TransportServer(node.endpoint, transportConfig)
+
+    TP-->>S: 5. TransportServer created (not accepting traffic)
+
+    S->>S: 6. keep transport inactive
 ```
 
-### Validate
+Transport is created before business traffic is enabled. It remains
+inactive until hosted Replicas are ready.
 
-- `NodeDiscovery` is available before peer communication.
-- `TransportServer` receives the local `Node.endpoint`.
-- Only one Transport provider is selected for the Server process.
-- Runtime resolves peer `NodeId -> Node -> Endpoint` through `NodeDiscovery`, never through `HyperRaftClient`.
+------------------------------------------------------------------------
 
----
-
-## 3. Storage And Observability Initialization
+## Storage Open
 
 ```mermaid
 sequenceDiagram
     participant S as HyperRaftServer
-    participant C as ServerConfig
-    participant LS as LogStorage
-    participant MS as MetadataStorage
-    participant SS as SnapshotStorage
-    participant OBS as Observability
+    participant ST as Segmented-file Storage
 
-    S->>C: read StorageConfig
-    S->>LS: initialize segmented-file LogStorage
-    S->>MS: initialize MetadataStorage
-    S->>SS: initialize SnapshotStorage
-    S->>OBS: initialize metrics exporter
-```
+    S->>ST: 7. open storage paths
 
-### Validate
+    alt storage does not exist
 
-- `StorageConfig` directly initializes the first-version storage implementation.
-- Storage provider selection is not part of startup.
-- `LogStorage`, `MetadataStorage`, and `SnapshotStorage` are available before Replica recovery.
-- Observability is initialized before the Server enters RUNNING state.
+        S->>ST: 8. create storage structure
 
----
+        ST-->>S: 9. empty storage ready
 
-## 4. Local Replica And StateMachine Creation
+    else existing storage
 
-```mermaid
-sequenceDiagram
-    participant S as HyperRaftServer
-    participant AD as ApplicationDefinition
-    participant SMF as StateMachineFactory
-    participant RT as Runtime
-    participant RR as ReplicaRuntime
+        S->>ST: 8. load storage metadata
 
-    loop each local Group / Replica
-        S->>AD: stateMachineFactory()
-        AD-->>S: shared StateMachineFactory
+        S->>ST: 9. validate storage format
 
-        S->>SMF: create(groupId)
-        SMF-->>S: distinct StateMachine instance
+        ST-->>S: 10. existing storage ready
 
-        S->>S: verify non-null / non-reused instance
-        S->>RT: create local Replica with StateMachine
-        RT->>RR: recover local Replica
-        RR-->>RT: ready
     end
 ```
 
-### Validate
+Storage opening does not restore Groups. It only prepares durable
+storage facilities.
 
-- One distinct `StateMachine` instance is created per local Group / Replica.
-- Each StateMachine owns private `ApplicationState` / MemoryDB.
-- Mutable StateMachine instances are never shared across Groups.
-- Null or reused StateMachine instances fail startup for the affected Group.
-- Recovery occurs only after the Group-local StateMachine exists.
+------------------------------------------------------------------------
 
----
-
-## 5. Start Server
+## Local Metadata Recovery
 
 ```mermaid
 sequenceDiagram
     participant S as HyperRaftServer
-    participant RT as Runtime
+    participant ST as Storage
+
+    S->>ST: 11. scan local Replica metadata
+
+    ST-->>S: 12. hosted Replica records
+
+    S->>S: 13. identify local Groups
+```
+
+Local metadata is recovery evidence, not authority to create new Groups.
+
+------------------------------------------------------------------------
+
+## Replica Recovery
+
+Startup uses configured hosted Groups. [Local Recovery](02-Local-Recovery-Flow.md)
+covers the no-Snapshot path. If a published Snapshot exists, recovery validates
+and restores it before replaying only the committed tail.
+
+```mermaid
+sequenceDiagram
+    participant S as ServerAssembler
+    participant ST as FileLogStorage
+    participant SMF as StateMachineFactory
+    participant RC as ReplicaRecovery
+    participant AG as ApplyGroup
+    participant RT as ReplicaRuntime
+
+    loop each configured hosted Group
+        S->>ST: open and validate atomic log image
+        S->>SMF: create(groupId) once
+        SMF-->>S: fresh, isolated StateMachine
+        S->>RC: recover(metadata, log, business applier, Snapshot store, machine)
+        RC->>RC: restore valid Snapshot; reconcile log boundary
+        RC->>RC: replay committed tail only
+        RC-->>S: RecoveryResult or typed failure
+        S->>AG: install actual replayed appliedIndex
+        S->>RT: assemble with recovered election state
+    end
+```
+
+Recovery rules:
+
+-   Recovery completes before State workers and peer/client admission start.
+-   Empty Group storage starts with term, vote, log, commit, and applied index zero.
+-   Existing Groups may have a durable uncommitted suffix; replay stops at the
+    persisted committed boundary.
+-   Corrupt or conflicting Snapshot, metadata, log, or failed replay blocks activation.
+-   A restarted follower uses ordinary replication or InstallSnapshot if the
+    Leader has compacted the needed prefix.
+
+------------------------------------------------------------------------
+
+## Group Activation
+
+```mermaid
+sequenceDiagram
+    participant S as HyperRaftServer
+    participant RT as ReplicaRuntime
+    participant RPC as RpcServer
     participant TS as TransportServer
-    participant OBS as Observability
 
-    S->>RT: verify all local Replicas ready
-    S->>TS: start()
-    S->>OBS: start()
-    S->>S: state = RUNNING
+    S->>RT: 21. verify recovered Replica state
+
+    RT-->>S: 22. Replica ready
+
+    S->>RT: 23. enable heartbeat
+
+    S->>RT: 24. enable election
+
+    S->>RPC: 25. construct with TransportServer, ProtocolCodec, RequestHandler
+    S->>RPC: start()
+    RPC->>TS: start listener and accept() loop
+    TS-->>RPC: inbound logical Connections
+    RPC-->>S: 26. ready to handle requests
 ```
 
-### Validate
+Each Group independently participates in Raft:
 
-- Runtime starts only after required local resources are initialized.
-- All required local Replicas must reach the ready state before normal traffic is accepted.
-- Transport starts only after Runtime initialization and local recovery are complete.
-- Server enters `RUNNING` only after Transport and Observability are started.
+-   Leader election is limited to effective VOTER Members.
+-   Learners recover state but do not participate in elections.
+-   Membership changes are managed by Control Plane operations.
+-   `HyperRaftDiscovery.registry()` supplies Cluster/Node topology and peer Endpoints, never membership or Replica roles.
+-   `TransportConfig.provider()` selects the active transport
+    implementation.
+-   Storage uses the fixed segmented-file implementation.
+-   `RpcServer` starts the Transport listener only after hosted Replicas are ready; it decodes Request/Response while `TransportServer` moves complete byte arrays.
 
----
+------------------------------------------------------------------------
 
-## Startup Order
+## Server Ready
 
-```text
-ApplicationDefinition + ServerConfig
-    ↓
-NodeDiscovery + TransportProvider
-    ↓
-Storage + Observability
-    ↓
-StateMachineFactory
-    ↓
-Local Replica creation / recovery
-    ↓
-Transport start
-    ↓
-Server RUNNING
+```mermaid
+sequenceDiagram
+    participant S as HyperRaftServer
+
+    S->>S: 27. verify hosted Replicas ready
+
+    S->>S: 28. mark Server ready
 ```
+
+------------------------------------------------------------------------
+
+## New Group Bootstrap (Separate Lifecycle)
+
+```mermaid
+sequenceDiagram
+    participant CP as Control Plane
+    participant S as HyperRaftServer
+    participant ST as Storage
+
+    CP->>S: 29. create Group with Placement decision
+
+    S->>ST: 30. persist initial STABLE Membership
+
+    S->>S: 31. create Replica runtime
+
+    S->>S: 32. enter normal recovery flow
+```
+
+New Group creation is triggered by Control Plane and is not inferred
+from empty local storage.
+
+</details>

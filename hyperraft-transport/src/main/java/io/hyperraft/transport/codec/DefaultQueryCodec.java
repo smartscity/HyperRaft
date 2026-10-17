@@ -11,8 +11,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -23,6 +21,7 @@ public final class DefaultQueryCodec implements QueryCodec {
     private static final int VERSION = 1;
     private static final int MAX_TYPE_BYTES = 1024;
     private final RecordPayloadCodec records = RecordPayloadCodec.query();
+    private final RecordResultCodec results = new RecordResultCodec(QueryRpcCodec.MAX_PAYLOAD_BYTES);
 
     @Override
     public byte[] encodeQuery(Query<?> query) {
@@ -30,7 +29,7 @@ public final class DefaultQueryCodec implements QueryCodec {
             throw new IllegalArgumentException("Default codec supports record Queries only");
         }
         try {
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            ByteArrayOutputStream buffer = new BoundedPayloadOutput(QueryRpcCodec.MAX_PAYLOAD_BYTES);
             DataOutputStream out = new DataOutputStream(buffer);
             out.writeByte(VERSION);
             writeBytes(
@@ -66,54 +65,15 @@ public final class DefaultQueryCodec implements QueryCodec {
         if (query == null) {
             throw new IllegalArgumentException("Query is required");
         }
-        try {
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            DataOutputStream out = new DataOutputStream(buffer);
-            out.writeByte(VERSION);
-            if (result == null) {
-                writeBytes(out, new byte[0], MAX_TYPE_BYTES);
-            } else {
-                Class<?> type = result.getClass();
-                writeBytes(out, type.getName().getBytes(StandardCharsets.UTF_8), MAX_TYPE_BYTES);
-                records.writeValue(out, result, 0);
-            }
-            return bounded(buffer.toByteArray());
-        } catch (IOException | ReflectiveOperationException failure) {
-            throw new IllegalArgumentException("RESULT_ENCODE_FAILED", failure);
-        }
+        return results.encode(result);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public <R> R decodeResult(Query<R> query, byte[] payload) {
         if (query == null) {
             throw new IllegalArgumentException("Query is required");
         }
-        try {
-            DataInputStream in = input(payload);
-            version(in);
-            String name = new String(readBytes(in, MAX_TYPE_BYTES), StandardCharsets.UTF_8);
-            Object value = name.isEmpty() ? null : records.readValue(in, load(name), 0);
-            end(in);
-            Class<?> expected = declaredResultType(query.getClass());
-            if (value != null && expected != null && !expected.isInstance(value)) {
-                throw new IllegalArgumentException("RESULT_DECODE_FAILED: result type mismatch");
-            }
-            return (R) value;
-        } catch (IOException | ReflectiveOperationException | ClassCastException failure) {
-            throw new IllegalArgumentException("RESULT_DECODE_FAILED", failure);
-        }
-    }
-
-    private static Class<?> declaredResultType(Class<?> queryType) {
-        for (Type implemented : queryType.getGenericInterfaces()) {
-            if (implemented instanceof ParameterizedType parameter
-                    && parameter.getRawType() == Query.class
-                    && parameter.getActualTypeArguments()[0] instanceof Class<?> type) {
-                return type;
-            }
-        }
-        return null;
+        return results.decode(query.getClass(), Query.class, payload);
     }
 
     private static Class<?> load(String name) throws ClassNotFoundException {

@@ -258,7 +258,8 @@ class ReplicaRecoveryTest {
         private int value;
 
         @Override
-        public void apply(Command command) {
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
             throw new UnsupportedOperationException();
         }
 

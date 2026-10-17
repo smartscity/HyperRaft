@@ -8,6 +8,7 @@ import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.observability.metric.StateObservation;
 
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -17,9 +18,11 @@ import java.util.function.BooleanSupplier;
  * Mutable apply state belongs to one Group and is advanced only on its stripe.
  */
 final class ApplyGroup {
+    private final PendingApplyResults results = new PendingApplyResults();
     private final GroupId groupId;
     private final LogStorage log;
     private final CommittedEntryApplier applier;
+    private final StateObservation observation;
     private final int stripe;
     private volatile long appliedIndex;
     private volatile ApplyStatus status = ApplyStatus.RUNNING;
@@ -27,10 +30,20 @@ final class ApplyGroup {
     private volatile String failure;
 
     ApplyGroup(GroupId groupId, LogStorage log, CommittedEntryApplier applier, int stripe) {
+        this(groupId, log, applier, stripe, StateObservation.disabled());
+    }
+
+    ApplyGroup(GroupId groupId, LogStorage log, CommittedEntryApplier applier,
+               int stripe, StateObservation observation) {
         this.groupId = Objects.requireNonNull(groupId, "groupId");
         this.log = Objects.requireNonNull(log, "log");
         this.applier = Objects.requireNonNull(applier, "applier");
+        this.observation = Objects.requireNonNull(observation, "observation");
         this.stripe = stripe;
+    }
+
+    WriteApplication reserveWrite(long deadline, BooleanSupplier eligible) {
+        return results.reserve(deadline, eligible);
     }
 
     GroupId groupId() {
@@ -117,15 +130,16 @@ final class ApplyGroup {
     }
 
     void applyCommitted(BooleanSupplier accepting, int maxEntries) {
-        for (int processed = 0;
-                processed < maxEntries && accepting.getAsBoolean() && status == ApplyStatus.RUNNING;
-                processed++) {
+        int processed = 0;
+        for (; processed < maxEntries && accepting.getAsBoolean()
+                && status == ApplyStatus.RUNNING; processed++) {
             LogEntry entry = nextCommittedEntry();
             if (entry == null || !apply(entry)) {
-                return;
+                break;
             }
             appliedIndex = entry.index();
         }
+        observation.batchApplied(processed);
     }
 
     private LogEntry nextCommittedEntry() {
@@ -149,7 +163,7 @@ final class ApplyGroup {
     private boolean apply(LogEntry entry) {
         try {
             if (entry.kind() == LogEntryKind.DATA) {
-                applier.apply(entry);
+                applier.apply(entry, results.find(entry));
             }
             return true;
         } catch (Throwable cause) {

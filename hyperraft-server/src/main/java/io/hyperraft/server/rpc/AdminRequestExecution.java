@@ -5,6 +5,8 @@ import io.hyperraft.transport.aeron.rpc.AeronWriteServer;
 import io.hyperraft.transport.rpc.AdminRequest;
 import io.hyperraft.transport.rpc.AdminResponse;
 import io.hyperraft.transport.rpc.AdminStatus;
+import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.observability.metric.TransportObservation;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
@@ -25,6 +27,8 @@ import java.util.function.Function;
  */
 final class AdminRequestExecution implements AutoCloseable {
     private final AeronWriteServer transport;
+    private final QueueSlot observation;
+    private final TransportObservation transportObservation;
     private final Semaphore credits = new Semaphore(256);
     private final Map<Key, Pending> pending = new ConcurrentHashMap<>();
     private volatile Function<AdminRequest, CompletionStage<AdminResponse>> handler;
@@ -32,7 +36,19 @@ final class AdminRequestExecution implements AutoCloseable {
     private volatile boolean accepting;
 
     AdminRequestExecution(AeronWriteServer transport) {
+        this(transport, QueueSlot.DISABLED, TransportObservation.disabled());
+    }
+
+    AdminRequestExecution(AeronWriteServer transport, QueueSlot observation) {
+        this(transport, observation, TransportObservation.disabled());
+    }
+
+    AdminRequestExecution(AeronWriteServer transport, QueueSlot observation,
+                          TransportObservation transportObservation) {
         this.transport = Objects.requireNonNull(transport, "transport");
+        this.observation = Objects.requireNonNull(observation, "observation");
+        this.transportObservation = Objects.requireNonNull(
+                transportObservation, "transportObservation");
     }
 
     synchronized void bind(Function<AdminRequest, CompletionStage<AdminResponse>> handler) {
@@ -60,6 +76,7 @@ final class AdminRequestExecution implements AutoCloseable {
             return;
         }
         if (!credits.tryAcquire()) {
+            observation.rejected();
             respond(request, AdminStatus.BACKPRESSURE);
             return;
         }
@@ -68,9 +85,11 @@ final class AdminRequestExecution implements AutoCloseable {
             credits.release();
             return;
         }
+        observation.admitted();
         try {
             workers.execute(() -> dispatch(admitted));
         } catch (RejectedExecutionException failure) {
+            observation.rejected();
             admitted.finish(AdminResponse.failure(request.requestId(),
                     AdminStatus.BACKPRESSURE, null));
         }
@@ -98,6 +117,7 @@ final class AdminRequestExecution implements AutoCloseable {
     }
 
     private void respond(AdminRequest request, AdminStatus status) {
+        transportObservation.adminCompleted(status == AdminStatus.SUCCESS);
         try {
             transport.send(request.replyEndpoint(),
                     AdminResponse.failure(request.requestId(), status, null));
@@ -113,6 +133,7 @@ final class AdminRequestExecution implements AutoCloseable {
             admitted.finish(AdminResponse.failure(admitted.request.requestId(),
                     AdminStatus.SERVER_STOPPED, null));
         }
+        observation.close();
     }
 
     private record Key(Endpoint endpoint, long requestId) {}
@@ -131,6 +152,8 @@ final class AdminRequestExecution implements AutoCloseable {
             if (completed.compareAndSet(false, true)) {
                 pending.remove(key, this);
                 credits.release();
+                observation.drained();
+                transportObservation.adminCompleted(response.status() == AdminStatus.SUCCESS);
                 try {
                     transport.send(request.replyEndpoint(), response);
                 } catch (RuntimeException ignored) {

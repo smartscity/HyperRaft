@@ -48,7 +48,7 @@ final class ServerLifecycle {
             observability.attachExecutorQueueSource(consumer -> {
                 resources.sample(consumer);
                 consumer.accept(Lane.STATE_MAILBOX, apply.pendingStateWork(),
-                        apply.stateWorkCapacity());
+                        apply.stateWorkCapacity(), apply.stateWorkRejections());
             });
             apply.start(resources.stateExecutor());
             snapshots.start(resources.snapshotExecutor());

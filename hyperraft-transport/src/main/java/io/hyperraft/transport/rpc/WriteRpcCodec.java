@@ -20,8 +20,9 @@ import java.nio.ByteBuffer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WriteRpcCodec {
     public static final int MAX_COMMAND_BYTES = 32 * 1024;
+    public static final int MAX_RESULT_BYTES = 32 * 1024;
     private static final int MAX_FRAME_BYTES = MAX_COMMAND_BYTES + 4 * ProtocolText.MAX_BYTES + 64;
-    private static final byte VERSION = 1;
+    public static final byte VERSION = 4;
 
     public static byte[] encodeRequest(WriteRequest request) {
         byte[] cluster = ProtocolText.encode(request.clusterId().value());
@@ -71,13 +72,14 @@ public final class WriteRpcCodec {
                 response.leaderHint() == null
                         ? new byte[0]
                         : ProtocolText.encode(response.leaderHint().value());
-        ByteBuffer bytes = BinaryWriter.allocate(2 + Long.BYTES * 3 + Integer.BYTES + hint.length);
+        ByteBuffer bytes = BinaryWriter.allocate(2 + Long.BYTES * 3 + Integer.BYTES * 2 + hint.length + response.body().length);
         bytes.put(VERSION)
                 .put((byte) response.status().code())
                 .putLong(response.requestId())
                 .putLong(response.logIndex())
                 .putLong(response.term());
         BinaryWriter.putBytes(bytes, hint);
+        BinaryWriter.putBytes(bytes, response.body());
         return bytes.array();
     }
 
@@ -90,9 +92,10 @@ public final class WriteRpcCodec {
             long index = bytes.getLong();
             long term = bytes.getLong();
             String hint = ProtocolText.read(bytes);
+            byte[] body = BinaryReader.readBytes(bytes, MAX_RESULT_BYTES);
             BinaryReader.requireEnd(bytes);
             return new WriteResponse(
-                    requestId, status, hint.isEmpty() ? null : new NodeId(hint), index, term);
+                    requestId, status, hint.isEmpty() ? null : new NodeId(hint), index, term, body);
         } catch (BufferUnderflowException exception) {
             throw new IllegalArgumentException("truncated write response", exception);
         }

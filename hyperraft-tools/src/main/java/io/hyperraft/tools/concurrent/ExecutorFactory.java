@@ -6,6 +6,7 @@ import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Shared creation template. Bounds and ownership cannot be bypassed by a
@@ -15,7 +16,9 @@ public abstract class ExecutorFactory {
     public final ManagedExecutor create(ExecutorSpec specification) {
         Objects.requireNonNull(specification, "specification");
         ThreadLocal<Boolean> worker = new ThreadLocal<>();
+        AtomicLong rejections = new AtomicLong();
         ThreadFactory threads = threadFactory(specification);
+        RejectedExecutionHandler rejection = rejectionPolicy();
         ThreadPoolExecutor pool =
                 new ThreadPoolExecutor(
                         specification.parallelism(),
@@ -33,9 +36,12 @@ public abstract class ExecutorFactory {
                                                 worker.remove();
                                             }
                                         }),
-                        rejectionPolicy());
+                        (task, executor) -> {
+                            rejections.incrementAndGet();
+                            rejection.rejectedExecution(task, executor);
+                        });
         return new ManagedExecutor(pool, specification.shutdown(), worker,
-                specification.queueCapacity());
+                specification.queueCapacity(), rejections);
     }
 
     protected abstract ThreadFactory threadFactory(ExecutorSpec specification);

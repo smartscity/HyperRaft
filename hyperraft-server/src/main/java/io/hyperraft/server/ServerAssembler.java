@@ -12,6 +12,7 @@ import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.observability.metric.AeronCounterSource;
 import io.hyperraft.observability.metric.TransportObservationTarget;
+import io.hyperraft.observability.metric.OutboundQueueObservationTarget;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
@@ -28,6 +29,7 @@ import io.hyperraft.server.rpc.ClientServiceFactory;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.LogCorruptionFailure;
 import io.hyperraft.storage.log.LogIoObserver;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
@@ -240,6 +242,9 @@ final class ServerAssembler {
         if (transport instanceof TransportObservationTarget target) {
             target.attachObservation(observability.transport());
         }
+        if (transport instanceof OutboundQueueObservationTarget target) {
+            target.attachOutboundQueue(observability::transportOutbound);
+        }
         if (transport instanceof AeronCounterSource counters) {
             observability.attachAeronSource(counters);
         }
@@ -255,7 +260,8 @@ final class ServerAssembler {
                         settings.stateStripes(),
                         settings.maxEntriesPerDrain(),
                         readSettings.maxPendingReadsPerGroup(),
-                        Math.max(MAX_HOSTED_GROUPS, hosting.groups().size()));
+                        Math.max(MAX_HOSTED_GROUPS, hosting.groups().size()),
+                        observability.state());
         Map<GroupId, GroupMembership> bootstraps = new LinkedHashMap<>();
         hosting.groups().forEach((group, membership) -> bootstraps.put(group,
                 membership.asGroupMembership()));
@@ -281,8 +287,7 @@ final class ServerAssembler {
                         queryCodec,
                         readSettings,
                         dynamicMachines != null,
-                        observability.clients(),
-                        observability.stateQueries());
+                        observability);
         ServerReplicaLifecycle replicaLifecycle = new ServerReplicaLifecycle(
                 hosting.catalog(), replicas, snapshots,
                 clients, new ServerReplicaFactory(config, transport, apply, readSettings,
@@ -321,13 +326,17 @@ final class ServerAssembler {
                 ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
         for (GroupId group : groups) {
             try {
-                LogStorage log = new FileLogStorage(
+                FileLogStorage log = new FileLogStorage(
                         config.storage().directory(), config.node().nodeId(), group,
                         config.storage().segmentBytes(), ioObserver);
                 logs.put(group, observability.enabled()
-                        ? new ObservedLogStorage(log, observability.registry()) : log);
+                        ? new ObservedLogStorage(log, observability.registry(),
+                                observability.storageSegments().group(group)) : log);
             } catch (StorageIoFailure failure) {
                 throw new RecoveryFailure(Reason.STORAGE_IO_FAILURE, 0, failure);
+            } catch (LogCorruptionFailure failure) {
+                observability.storageIo().corrupted();
+                throw new RecoveryFailure(Reason.LOG_CORRUPTION, 0, failure);
             } catch (RuntimeException failure) {
                 throw new RecoveryFailure(Reason.LOG_CORRUPTION, 0, failure);
             }

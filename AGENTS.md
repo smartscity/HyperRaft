@@ -199,6 +199,18 @@ Never invent evidence.
 
 > **Read relevant design → Model objects and ownership → Identify pattern opportunities → Implement → Verify correctness → Architecture review → Design-pattern review → Report**
 
+## Commit Message Convention
+
+All Git commit messages drafted or created for this repository must follow
+[Commit Message Convention](docs/engineering/Commit-Message-Convention.md)
+without requiring a user reminder. This is a repository-wide rule for future
+sessions, not a session-local preference.
+
+Use an English Conventional Commit subject, concrete change bullets, aligned
+capability/review and gate statuses, final build/test results, and an explicit
+Benchmark status. Use verified evidence for the relevant code snapshot; never
+copy example counts or mark unexecuted checks as passed.
+
 ## Implementation Conventions
 
 - Prefer Lombok for assignment-only constructors, property accessors, and Builder boilerplate. Preserve validation, defaults, defensive copies, and API compatibility; do not add setters to owned protocol state.

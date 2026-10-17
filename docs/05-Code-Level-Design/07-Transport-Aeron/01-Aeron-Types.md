@@ -37,64 +37,34 @@ public final class AeronTransportProvider implements TransportProvider<AeronTran
 
 public final class AeronTransportClient
         implements TransportClient {
+    public CompletionStage<Connection> connect(Endpoint endpoint);
+}
+
+final class AeronConnection implements Connection {
+    public CompletionStage<Void> send(byte[] message);
+    public CompletionStage<byte[]> receive();
+    public void close();
 }
 
 public final class AeronTransportServer
         implements TransportServer {
+    public void start();
+    public CompletionStage<Connection> accept();
+    public void stop();
+    public Endpoint endpoint();
 }
 
 final class AeronPeerTransport {
 }
 
-final class AeronChannel {
-
-    String channelUri();
-
-    int streamId();
-}
-
-final class AeronChannelManager {
-
-    AeronChannelManager(AeronTransportConfig config);
-
-    AeronChannel clientChannel(
-            Endpoint endpoint);
-
-    AeronChannel peerChannel(
-            Node node);
-}
-
-final class AeronProtocolCodec
-        implements ProtocolEncoder, ProtocolDecoder {
-
-    public int encode(
-            Request<?> request,
-            byte[] target,
-            int offset);
-
-    public int encode(
-            Response<?> response,
-            byte[] target,
-            int offset);
-
-    public Request<?> decodeRequest(
-            byte[] source,
-            int offset,
-            int length);
-
-    public Response<?> decodeResponse(
-            byte[] source,
-            int offset,
-            int length);
-}
 ```
 
-`Endpoint` is `io.hyperraft.core.endpoint.Endpoint`; `Node` is `io.hyperraft.core.cluster.Node`. `AeronChannelManager` uses the passed `Node.endpoint()` (or a routed Core Endpoint for Client calls) plus its `AeronTransportConfig` to construct channel URIs and stream/MTU settings. It does not resolve NodeId through a registry or create another Endpoint type.
+`Endpoint` is `io.hyperraft.core.endpoint.Endpoint`; `Node` is `io.hyperraft.core.cluster.Node`. The Aeron adapter uses the passed `Node.endpoint()` (or a routed Core Endpoint for Client calls) plus its `AeronTransportConfig` to construct native Publication/Subscription channels and stream/MTU settings. It does not resolve NodeId through a registry or create another Endpoint type.
 
 `AeronTransportConfig.defaults()` supplies local startup defaults. Local configuration may override the three values before provider creation; `clientStreamId`, `peerStreamId`, and `mtuLength` are never registry fields or members of `Node`. `AeronTransportProvider` receives `AeronTransportConfig` through its generic SPI methods; `createServer` also receives the local Core `Endpoint` to bind.
 
 `AeronTransportProvider.name()` returns `"aeron"`, matching `AeronTransportConfig.provider()`. Aeron remains the default Transport through `AeronTransportConfig.defaults()`; Client and Server depend only on the Transport SPI when selecting it.
 
-`AeronProtocolCodec` implements the transport-neutral `ProtocolEncoder` / `ProtocolDecoder` contracts.
+`AeronTransportClient.connect(endpoint)` opens the response Subscription and request Publication before returning an `AeronConnection`. The Server's request Subscription accepts client Images; each accepted logical `AeronConnection` is associated with the response Publication for that Image. Native handles are released on close; no channel is allocated on a request path. `Connection.send(byte[])` offers one complete encoded protocol message, and `receive()` yields one complete message after Aeron fragment assembly. Offer/backpressure failure completes the send exceptionally when bounded admission cannot proceed; it never reports Raft success. The Client's `ConnectionManager` owns the connection cache and reconnection decisions. The existing `AeronPeerTransport` manages Runtime peer connection lifecycle without depending on the Client module.
 
-Aeron does not define its own protocol envelope.
+Aeron does not parse `Request`, `Response`, `MessageHeader`, or `requestId`. The shared [ProtocolCodec](../06-Transport/03-Message-Codec-Handler.md) is owned by RPC in `hyperraft-transport`; no provider-specific protocol codec or second protocol envelope exists.

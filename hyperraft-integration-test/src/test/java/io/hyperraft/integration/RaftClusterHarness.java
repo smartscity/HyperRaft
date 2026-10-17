@@ -1,7 +1,6 @@
 package io.hyperraft.integration;
 
 import io.hyperraft.client.HyperRaftClient;
-import io.hyperraft.core.command.WriteResult;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.server.HyperRaftServer;
@@ -174,7 +173,7 @@ final class RaftClusterHarness implements AutoCloseable {
                 .bootstrapNodes(List.of(cluster.id(bootstrap))).build();
     }
 
-    WriteResult write(long amount) throws Exception {
+    Long write(long amount) throws Exception {
         return writeAsync(amount, WAIT).get(WAIT.toSeconds(), TimeUnit.SECONDS);
     }
 
@@ -193,7 +192,7 @@ final class RaftClusterHarness implements AutoCloseable {
                 .get(WAIT.toSeconds(), TimeUnit.SECONDS);
     }
 
-    CompletableFuture<WriteResult> writeAsync(long amount, Duration timeout) {
+    CompletableFuture<Long> writeAsync(long amount, Duration timeout) {
         return client.execute(GROUP, new CounterStateMachine.Add(amount), timeout)
                 .toCompletableFuture();
     }

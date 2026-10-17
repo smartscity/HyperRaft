@@ -21,12 +21,16 @@ series. Tier C peer/session/stream positions are diagnostics only.
 Replica inbox queue gauges aggregate capacities and depths across all hosted
 Groups using fixed queue names. Dynamic Group registration adds capacity, and
 withdrawal removes it. Four shared Server executor queues and the aggregate
-State Stripe mailboxes publish point-in-time depth and capacity through the
-single node sampler using distinct fixed labels. `runtime_queue_high_watermark`
-is the lifetime peak for Replica
-inboxes, ReadIndex ingress, and deduplicated peer-send queues since this Server
-started. A missing sample means the corresponding
-component has not emitted it; it must not be interpreted as zero.
+State Stripe mailboxes publish point-in-time depth, capacity, observed high
+watermark, and cumulative rejection deltas through the single node sampler.
+Their high watermark is the largest **sampled** depth; short spikes may be
+missed. Replica inbox, ReadIndex ingress/batch, peer-send, write/query process,
+administration, Server RPC outbound, and Aeron peer outbound families record
+admission and release at their owners. Their high watermark is the lifetime
+peak of accepted work, including an in-flight Aeron peer offer. ReadIndex
+batch depth counts pending reads, not ArrayDeque batch objects. `CLIENT_INFLIGHT`
+counts accepted write receipts and query processes while their bounded
+completion credits remain held. A missing sample is not a zero value.
 
 Counters end in `_total`; durations are seconds. Duration histograms use
 explicit bucket policies from the catalog and expose Prometheus `_bucket`,
@@ -41,25 +45,25 @@ peer ID, or Aeron session/stream position is a label.
 
 Prometheus creates a series only when a component registers its handle.
 Current live sources are Raft leader, stepdown, and vote reply transitions;
-replication sends/receipts; bounded Replica inboxes, ReadIndex ingress, and
-peer-send work;
-ReadIndex requests and
-quorum batches; client RPC outcomes; durable log append/truncation and physical
-log file I/O; business apply and query; Snapshot capture and follower install;
-recovery/replay; Group gauges; allowlisted Aeron driver system counters; peer
-Transport sends, decoded inbound messages, pressure, and disconnect attempts;
-Replica Agent cycle/failure signals; and Micrometer JVM binders.
+replication sends, receipts, and correlated log conflicts; bounded Replica and
+Server queues; ReadIndex requests, quorum batches, and apply barrier wait;
+client RPC outcomes and accepted completion credits; segmented log inventory,
+append/truncation, physical I/O, corruption, and scheduling pressure; business
+apply batches and queries; membership and leadership transfer outcomes;
+Snapshot capture and follower install; recovery/replay; Group gauges;
+allowlisted Aeron driver system counters; peer Transport sends, decoded inbound
+messages, pressure, disconnect attempts, and administration outcomes; Replica
+Agent cycle/failure signals; and Micrometer JVM binders.
 
-The following catalog identities are reserved and currently have no production
-registration. They must be treated as absent data, never as a zero value:
+The following catalog identities remain reserved without a production
+registration under the approved phase exceptions. They are absent data:
 
 | Owner state | Reserved identities |
 | --- | --- |
-| Existing owners need a precise completion hook or aggregate lifecycle | `REPLICATION_FAILURES`, `STORAGE_CORRUPTION`, `STORAGE_BACKPRESSURE`, `MEMBERSHIP_CHANGES`, `LEADERSHIP_TRANSFERS`, `TRANSPORT_ADMIN_ACTION`, `CLIENT_INFLIGHT`, `STORAGE_SEGMENTS`, `STORAGE_ACTIVE_SEGMENT_BYTES`, `READ_INDEX_APPLY_WAIT`, `STATE_APPLY_BATCH_SIZE`, `MEMBERSHIP_JOINT_DURATION` |
 | Rebalance runs in the independent Control Plane process; it has no Server-local exporter | `REBALANCE_OPERATIONS`, `REBALANCE_BLOCKED`, `REBALANCE_ACTIVE`, `REBALANCE_DURATION` |
 | No real-time or async Sink runtime exists in this repository | `SINK_EVENTS`, `SINK_BACKPRESSURE`, `SINK_RETRIES`, `SINK_INFLIGHT`, `SINK_DELIVERY_DURATION` |
 
-Other agent lanes and bounded admission credits have no full depth/rejection
-series yet. The Sink dashboard explains unavailable data. A reserved catalog
-identity is not proof that its subsystem is instrumented; registration must
-follow a reviewed owner and completion boundary.
+Independent Client process queues and Control Plane admission remain outside
+the Server-local exporter in this phase. The Sink dashboard explains
+unavailable data. A reserved catalog identity is not proof that its subsystem
+is instrumented; registration follows an owner and completion boundary.

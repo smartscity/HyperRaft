@@ -9,4 +9,11 @@ import io.hyperraft.core.log.LogEntry;
 @FunctionalInterface
 public interface CommittedEntryApplier {
     void apply(LogEntry entry) throws Exception;
+
+    /**
+     * Optional local result delivery; untyped appliers have no business result.
+     */
+    default void apply(LogEntry entry, WriteApplication waiting) throws Exception {
+        apply(entry);
+    }
 }

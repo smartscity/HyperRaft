@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
@@ -34,6 +35,7 @@ final class StateStripe {
     private final int maxGroups;
     private final int maxQueriesPerGroup;
     private final Consumer<Throwable> onFailure;
+    private final AtomicLong rejectedWork = new AtomicLong();
     private int registeredGroups;
     private volatile Lifecycle lifecycle = Lifecycle.NEW;
     private Future<?> worker;
@@ -94,7 +96,11 @@ final class StateStripe {
     }
 
     boolean offer(StateWork work) {
-        return running() && queue.tryPublish(work);
+        boolean admitted = running() && queue.tryPublish(work);
+        if (!admitted) {
+            rejectedWork.incrementAndGet();
+        }
+        return admitted;
     }
 
     <R> CompletableFuture<R> query(StateQuery<R> query) {
@@ -106,10 +112,12 @@ final class StateStripe {
             return query.result();
         }
         if (!queryCredits.tryAcquire()) {
+            rejectedWork.incrementAndGet();
             query.reject();
         } else {
             query.queued();
             if (!queue.tryPublish(query)) {
+                rejectedWork.incrementAndGet();
                 query.discard();
                 if (running()) {
                     throw new IllegalStateException("bounded State query queue invariant violated");
@@ -139,6 +147,13 @@ final class StateStripe {
      */
     int workCapacity() {
         return queue.specification().capacity();
+    }
+
+    /**
+     * Returns lifetime mailbox and query credit admission rejections.
+     */
+    long rejectedWork() {
+        return rejectedWork.get();
     }
 
     private void run() {

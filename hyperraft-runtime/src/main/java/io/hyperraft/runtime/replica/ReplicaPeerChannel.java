@@ -76,8 +76,9 @@ final class ReplicaPeerChannel {
                 request.id(), SnapshotPeerCodec.encode(result));
     }
 
-    void confirmRead(NodeId peer, long id, long term, long commitIndex) {
-        replicate(peer, id, new Replication(term, localNode(), 0, 0, commitIndex, List.of()));
+    void confirmRead(NodeId peer, long id, long term, long commitIndex, long committedTerm) {
+        replicate(peer, id, new Replication(
+                term, localNode(), commitIndex, committedTerm, commitIndex, List.of()));
     }
 
     /**

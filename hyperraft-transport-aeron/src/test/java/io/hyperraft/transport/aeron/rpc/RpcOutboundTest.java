@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.aeron.Publication;
 import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.observability.metric.NodeQueueObservation;
+import io.hyperraft.observability.metric.PrometheusObservationRegistry;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,5 +88,24 @@ class RpcOutboundTest {
         assertThrows(CompletionException.class, expired::join);
         assertEquals(0, queue.size());
         queue.close();
+    }
+
+    @Test
+    void queueMetricsPreserveBackpressureAndShutdownTruth() {
+        try (PrometheusObservationRegistry registry =
+                     new PrometheusObservationRegistry("c", "n", false)) {
+            RpcOutbound queue = new RpcOutbound(1,
+                    NodeQueueObservation.bind(registry).rpcOutbound(1));
+            queue.start();
+            var accepted = queue.submit(target, new byte[] {1}, Long.MAX_VALUE);
+            queue.submit(target, new byte[] {2}, Long.MAX_VALUE);
+            queue.drain(item -> Publication.BACK_PRESSURED);
+            assertFalse(accepted.toCompletableFuture().isDone());
+            String active = registry.scrape();
+            assertTrue(active.contains("hyperraft_runtime_queue_depth{cluster_id=\"c\",node_id=\"n\",queue=\"rpc_outbound\"} 1.0"));
+            assertTrue(active.contains("hyperraft_runtime_queue_rejections_total{cluster_id=\"c\",node_id=\"n\",queue=\"rpc_outbound\"} 1.0"));
+            queue.close();
+            assertTrue(registry.scrape().contains("hyperraft_runtime_queue_capacity{cluster_id=\"c\",node_id=\"n\",queue=\"rpc_outbound\"} 0.0"));
+        }
     }
 }

@@ -120,6 +120,14 @@ final class ReplicaAgent {
         return inbox.receive(message);
     }
 
+    /**
+     * Carries a reserved local result handle to binding before durable append.
+     */
+    CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application) {
+        return inbox.append(payload, application);
+    }
+
     CompletableFuture<LogEntry> append(byte[] payload) {
         return inbox.append(payload);
     }

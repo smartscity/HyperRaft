@@ -8,7 +8,9 @@ public enum WriteStatus {
     UNKNOWN_OUTCOME(5),
     SERVER_STOPPED(6),
     UNKNOWN_GROUP(7),
-    INVALID_REQUEST(8);
+    INVALID_REQUEST(8),
+    RESULT_ENCODE_FAILED(9),
+    RESULT_DECODE_FAILED(10);
 
     private final int code;
 

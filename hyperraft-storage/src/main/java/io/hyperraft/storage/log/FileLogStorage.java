@@ -20,6 +20,10 @@ import java.util.Optional;
  * synchronous methods on the shared storage executor.
  */
 public final class FileLogStorage implements LogStorage {
+    /**
+     * Read-only inventory of locally opened durable segments.
+     */
+    public record SegmentStatistics(int count, long activeBytes) {}
     public static final int DEFAULT_SEGMENT_BYTES = StorageConfig.DEFAULT_SEGMENT_BYTES;
     private static final int MIN_SEGMENT_BYTES = 64 * 1024;
     private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
@@ -28,6 +32,15 @@ public final class FileLogStorage implements LogStorage {
     private final SegmentCatalog segments;
     private volatile DurableLogMetadata metadata;
     private volatile boolean poisoned;
+
+    /**
+     * Captures the segment owner's inventory after a completed operation.
+     *
+     * <p>The caller may publish this snapshot outside the storage monitor.
+     */
+    public synchronized SegmentStatistics segmentStatistics() {
+        return new SegmentStatistics(segments.segmentCount(), segments.activeSegmentBytes());
+    }
 
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId) {
         this(root, nodeId, groupId, DEFAULT_SEGMENT_BYTES);

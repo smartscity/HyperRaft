@@ -23,7 +23,7 @@ public final class ReadIndexObservation {
             CounterHandle.DISABLED, CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED, CounterHandle.DISABLED,
             HistogramHandle.DISABLED,
-            HistogramHandle.DISABLED);
+            HistogramHandle.DISABLED, HistogramHandle.DISABLED);
 
     private final AtomicLong pending = new AtomicLong();
     private final GaugeHandle pendingGauge;
@@ -40,6 +40,7 @@ public final class ReadIndexObservation {
     private final CounterHandle batches;
     private final HistogramHandle batchSize;
     private final HistogramHandle quorumDuration;
+    private final HistogramHandle applyWaitDuration;
 
     private ReadIndexObservation(
             GaugeHandle pendingGauge, CounterHandle success, CounterHandle timeout,
@@ -48,7 +49,8 @@ public final class ReadIndexObservation {
             CounterHandle timeoutFailure, CounterHandle backpressureFailure,
             CounterHandle notLeaderFailure, CounterHandle internalFailure,
             CounterHandle batches, HistogramHandle batchSize,
-            HistogramHandle quorumDuration) {
+            HistogramHandle quorumDuration,
+            HistogramHandle applyWaitDuration) {
         this.pendingGauge = pendingGauge;
         this.success = success;
         this.timeout = timeout;
@@ -63,6 +65,7 @@ public final class ReadIndexObservation {
         this.batches = batches;
         this.batchSize = batchSize;
         this.quorumDuration = quorumDuration;
+        this.applyWaitDuration = applyWaitDuration;
     }
 
     public static ReadIndexObservation disabled() {
@@ -84,7 +87,8 @@ public final class ReadIndexObservation {
                 registry.counter(MetricId.READ_INDEX_FAILURES, Map.of("reason", "INTERNAL")),
                 registry.counter(MetricId.READ_INDEX_BATCHES, Map.of()),
                 registry.histogram(MetricId.READ_INDEX_BATCH_SIZE, Map.of()),
-                registry.histogram(MetricId.READ_INDEX_QUORUM_DURATION, Map.of()));
+                registry.histogram(MetricId.READ_INDEX_QUORUM_DURATION, Map.of()),
+                registry.histogram(MetricId.READ_INDEX_APPLY_WAIT, Map.of()));
     }
 
     public void accepted() {
@@ -122,6 +126,23 @@ public final class ReadIndexObservation {
             return;
         }
         quorumDuration.record(Math.max(0, elapsedNanos) / 1_000_000_000.0);
+    }
+
+    /**
+     * Starts a local wait timer after a quorum-confirmed barrier is known.
+     */
+    public ApplyWait applyWaitStarted() {
+        return new ApplyWait(System.nanoTime(), applyWaitDuration);
+    }
+
+    /**
+     * Observation-only timer completed when the State owner reaches the barrier.
+     */
+    public record ApplyWait(long startedNanos, HistogramHandle duration) {
+        public void completed() {
+            duration.record(Math.max(0, System.nanoTime() - startedNanos)
+                    / 1_000_000_000.0);
+        }
     }
 
     private void record(Outcome outcome) {

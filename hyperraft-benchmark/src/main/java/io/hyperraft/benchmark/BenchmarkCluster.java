@@ -247,12 +247,18 @@ public final class BenchmarkCluster implements AutoCloseable {
         } catch (IOException ignored) { }
     }
 
-    public record IncrementCommand(long delta, byte[] padding) implements Command { }
+    public record IncrementCommand(long delta, byte[] padding) implements Command<Long> { }
 
     public static final class CounterStateMachine implements StateMachine {
         private volatile long value;
-        @Override public void apply(Command command) {
-            value += ((IncrementCommand) command).delta();
+        @Override
+        @SuppressWarnings("unchecked")
+        public <R> R apply(Command<R> command) {
+            if (!(command instanceof IncrementCommand increment)) {
+                throw new IllegalArgumentException("unsupported counter command");
+            }
+            value += increment.delta();
+            return (R) Long.valueOf(value);
         }
         @Override public <R> R query(io.hyperraft.core.query.Query<R> query) {
             throw new UnsupportedOperationException("benchmark does not issue Queries");

@@ -18,3 +18,11 @@ public enum ByteOrder {
     LITTLE_ENDIAN
 }
 ```
+
+## Current framing implementation
+
+The current MVP codecs share stateless `BinaryReader` / `BinaryWriter` operations for
+big-endian ByteBuffer allocation/wrapping, bounded length-prefixed bytes and UTF-8,
+canonical booleans, and trailing-byte validation. DataInputStream/DataOutputStream
+variants serve in-memory application payloads. Schema order, null representation,
+version tags, checksums, identity validation, and field limits stay with the owning codec.

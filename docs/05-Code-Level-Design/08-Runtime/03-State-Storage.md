@@ -7,9 +7,28 @@ public final class StateExecutor {
 }
 
 public final class StorageCoordinator {
-    public void append(LogEntry entry);
-    public void append(List<LogEntry> entries);
-    public void sync();
+    public CompletionStage<Void> append(LogEntry entry);
+    public CompletionStage<Void> append(List<LogEntry> entries);
+    public CompletionStage<Void> sync();
     public void saveMetadata(GroupId groupId, RaftMetadata metadata);
 }
 ```
+
+`StorageCoordinator` hands physical operations to StorageAgent and completes the returned stages at the configured append/sync boundary. ReplicaAgent never performs blocking disk I/O or waits synchronously on these stages. `LogStorage.append` and `LogStorage.sync` remain the synchronous storage-side access contracts; StorageAgent invokes them on its own execution path. The [durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md) defines when an ACK may be sent.
+
+## Current State stripe mailbox
+
+The MVP StateStripe consumes `StateWork` from a Tools
+[batch mailbox](../01-Tools/04-Batch-Mailbox.md) on its existing managed worker.
+Apply coalescing, query admission credits, and per-Group serial execution retain
+Runtime ownership. The stripe stops publication before terminal draining and
+never interrupts a business callback merely to close the mailbox.
+
+Snapshot capture is a `StateWork` command that reads the Group's actual
+`appliedIndex`, looks up its log term, and asks the optional
+`SnapshotStateMachine` for an immutable image on the same stripe as apply.
+Install uses separate freeze and restore commands. Freeze rejects local queries
+and further apply only if the incoming Snapshot index is still ahead of the
+applied state at that stripe ordering point. A stale image is acknowledged or
+rejected without changing business state. Restore atomically establishes the
+new business state and applied index before queued committed tail work resumes.

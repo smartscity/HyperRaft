@@ -15,6 +15,7 @@ import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.membership.MembershipView;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.log.ConfigurationCodec;
+import io.hyperraft.observability.metric.MembershipObservation;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,12 +35,23 @@ final class MembershipChangeFlow {
     private final LeaderReplicationSession session;
     private final RoleTransitionFlow transitions;
     private final ConfigurationCodec codec = new ConfigurationCodec();
+    private final MembershipObservation observation;
     private volatile MembershipChangeOperation active;
+    private MembershipObservation.JointTimer jointTimer;
 
     MembershipChangeFlow(ReplicaElection election, ReplicaStorage storage,
                          ReplicaTopology topology, MembershipLog membership,
                          LeaderReplicationFlow replication, LeaderReplicationSession session,
                          RoleTransitionFlow transitions) {
+        this(election, storage, topology, membership, replication, session,
+                transitions, MembershipObservation.disabled());
+    }
+
+    MembershipChangeFlow(ReplicaElection election, ReplicaStorage storage,
+                         ReplicaTopology topology, MembershipLog membership,
+                         LeaderReplicationFlow replication, LeaderReplicationSession session,
+                         RoleTransitionFlow transitions,
+                         MembershipObservation observation) {
         this.election = election;
         this.storage = storage;
         this.topology = topology;
@@ -47,6 +59,7 @@ final class MembershipChangeFlow {
         this.replication = replication;
         this.session = session;
         this.transitions = transitions;
+        this.observation = observation;
     }
 
     void change(ReplicaInbox.Change request) {
@@ -81,6 +94,7 @@ final class MembershipChangeFlow {
         try {
             desired = desired(stable.members(), request);
         } catch (RuntimeFailure failure) {
+            observation.changeFailed();
             request.result().completeExceptionally(failure);
             return;
         }
@@ -104,7 +118,7 @@ final class MembershipChangeFlow {
             active.catchUp(storage.log().lastIndex());
             replication.sendAll();
         } else {
-            append(new JointMembership(stable.members(), desired), active::awaitJoint);
+            appendJoint(active);
         }
     }
 
@@ -115,9 +129,11 @@ final class MembershipChangeFlow {
     boolean tick() {
         if (election.role() != ReplicaRole.LEADER) {
             if (active != null) {
+                observation.changeFailed();
                 active.result().completeExceptionally(
                         new RuntimeFailure(Reason.LEADERSHIP_CHANGED));
                 active = null;
+                jointTimer = null;
             }
             return false;
         }
@@ -128,6 +144,7 @@ final class MembershipChangeFlow {
                 instanceof JointMembership joint) {
             active = MembershipChangeOperation.reconcile(joint.next(),
                     membership.current().configurationLogIndex());
+            jointTimer = observation.jointStarted();
         }
         if (active == null) {
             return false;
@@ -176,6 +193,7 @@ final class MembershipChangeFlow {
 
     void appendJoint(MembershipChangeOperation operation) {
         var stable = (StableMembership) membership.current().configuration();
+        jointTimer = observation.jointStarted();
         append(new JointMembership(stable.members(), operation.desired()),
                 operation::awaitJoint);
     }
@@ -187,6 +205,11 @@ final class MembershipChangeFlow {
     void complete(MembershipChangeOperation operation) {
         GroupMembership result = membership.current();
         active = null;
+        observation.changeSucceeded();
+        if (jointTimer != null) {
+            jointTimer.completed();
+            jointTimer = null;
+        }
         if (!result.isVoter(topology.nodeId())) {
             transitions.follow(null);
         }
@@ -195,8 +218,10 @@ final class MembershipChangeFlow {
 
     void stop(Throwable cause) {
         if (active != null) {
+            observation.changeFailed();
             active.result().completeExceptionally(cause);
             active = null;
+            jointTimer = null;
         }
     }
 
@@ -221,8 +246,10 @@ final class MembershipChangeFlow {
                     replication.advanceCommit();
                 }, failure -> {
                     if (active != null) {
+                        observation.changeFailed();
                         active.result().completeExceptionally(failure);
                         active = null;
+                        jointTimer = null;
                     }
                 });
         return entry.index();
@@ -309,7 +336,8 @@ final class MembershipChangeFlow {
         }
     }
 
-    private static void reject(ReplicaInbox.Change request, Reason reason) {
+    private void reject(ReplicaInbox.Change request, Reason reason) {
+        observation.changeFailed();
         request.result().completeExceptionally(new RuntimeFailure(reason));
     }
 }

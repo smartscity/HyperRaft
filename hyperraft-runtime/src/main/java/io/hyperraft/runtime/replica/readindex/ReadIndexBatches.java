@@ -5,9 +5,7 @@ import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
-
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import io.hyperraft.observability.metric.QueueSlot;
 
 import java.util.ArrayDeque;
 import java.util.concurrent.CompletableFuture;
@@ -19,14 +17,25 @@ import java.util.function.Supplier;
  * <p>The replica dispatcher is the sole owner of the open, queued, and active
  * batches. Completing or invalidating a batch releases its pending-read count.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReadIndexBatches {
     private final Supplier<GroupMembership> membership;
     private final ReadSettings settings;
+    private final QueueSlot observation;
     private final ArrayDeque<ReadIndexBatch> queued = new ArrayDeque<>();
     private ReadIndexBatch open;
     private ReadIndexBatch active;
     private int pending;
+
+    ReadIndexBatches(Supplier<GroupMembership> membership, ReadSettings settings) {
+        this(membership, settings, QueueSlot.DISABLED);
+    }
+
+    ReadIndexBatches(Supplier<GroupMembership> membership, ReadSettings settings,
+                     QueueSlot observation) {
+        this.membership = membership;
+        this.settings = settings;
+        this.observation = observation;
+    }
 
     boolean empty() {
         return pending == 0;
@@ -38,6 +47,7 @@ final class ReadIndexBatches {
 
     void admit(long deadline, CompletableFuture<Long> result, long now) {
         if (pending >= settings.maxPendingReadsPerGroup()) {
+            observation.rejected();
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
             return;
         }
@@ -46,6 +56,7 @@ final class ReadIndexBatches {
         }
         open.add(deadline, result);
         pending++;
+        observation.admitted();
         if (open.size() >= settings.maxBatchSize()) {
             seal();
         }
@@ -74,6 +85,7 @@ final class ReadIndexBatches {
                 iterator.remove();
             }
         }
+        observation.cleared(before - pending);
         return before != pending;
     }
 
@@ -89,6 +101,7 @@ final class ReadIndexBatches {
         ReadIndexBatch completed = active;
         active = null;
         pending -= completed.size();
+        observation.cleared(completed.size());
         completed.complete(readIndex);
     }
 
@@ -103,6 +116,7 @@ final class ReadIndexBatches {
         queued.clear();
         open = null;
         active = null;
+        observation.cleared(pending);
         pending = 0;
         failed.forEach(batch -> batch.fail(reason));
     }

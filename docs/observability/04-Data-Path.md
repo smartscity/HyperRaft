@@ -7,6 +7,14 @@ returns. Append payload bytes exclude file framing and metadata writes;
 It is not a substitute for a dedicated force timing signal. The decorator
 is absent when metrics are disabled.
 
+The decorator also publishes segment count and active segment logical bytes
+after successful mutations. These are node totals of logs opened during this
+Server lifetime, assembled from per-Group owner snapshots; scrape does not
+read the filesystem. Storage backpressure counts rejected durable task
+submissions to the shared bounded executor. Storage corruption counts typed
+segmented-log corruption during open or recovery, not every application
+exception.
+
 The segmented log's owning `LogSegment`, `SegmentCatalog`, and `log.meta`
 `AtomicStorageFile` report physical writes, successful force calls and their
 durations, segment rotations, and bytes removed by truncation/deletion through
@@ -40,6 +48,7 @@ A recovery failure still aborts Server assembly under the existing safety rule.
 
 The current repository has no real-time or async Sink runtime. The Sink
 metrics named in the catalog are not registered, and the Sink dashboard
-contains a scope note rather than fabricated data. Control-plane placement,
-rebalance, and membership metrics also require their respective operation
-completion owners; these catalog entries remain unregistered.
+contains a scope note rather than fabricated data. Rebalance metrics require
+an exporter in the independent Control Plane process and remain unregistered
+in this Server phase. Server-hosted membership and leadership transfer
+observations have live owner hooks.
