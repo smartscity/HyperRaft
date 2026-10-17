@@ -14,17 +14,23 @@ and withdrawal.
 uses supplied appliers. `createTyped` accepts either a map of
 `GroupId -> StateMachine` or the Core `StateMachineFactory`, plus the selected
 `CommandCodec`, `QueryCodec`, `TypedWriteSettings`, and `ReadSettings` in its
-full overload. Simpler typed overloads use defaults. These are existing
-public entry points; this documentation alignment changes neither their
-signatures nor completion behavior.
+full overload. The map and StateMachineFactory two-argument typed overloads
+resolve the configured codecs and use default write/read settings. In the full
+overloads, null codec parameters request configuration-based selection; explicit
+overrides retain compatibility with RECORD and conflict with SBE.
 
 `ServerConfig` currently contains `ClusterId`, local `Node`, a nonempty
 `Map<GroupId, Membership>` of bootstrap Groups, `HyperRaftDiscovery`,
 `ElectionConfig`, `TransportConfig`, `StorageConfig`, and
-`ObservationSettings`. It also has single-Group convenience constructors and
+`ObservationSettings`, and `CodecFormat`. Existing constructors default to RECORD;
+`withCodec(CodecFormat)` returns a validated copy. It also has single-Group convenience constructors and
 accessors. The bootstrap map is part of the current public configuration
 contract. Effective Group membership is recovered from durable state when
 present; Registry supplies topology, never Raft membership truth.
+
+`ApplicationCodecs` resolves selection before hosting/storage assembly. SBE in
+untyped creation is rejected. The [Codec configuration contract](../../03-Configuration/12-Application-Codec.md)
+owns discovery, fail-fast rules and the existing-log migration boundary.
 
 ## Ownership and lifecycle
 

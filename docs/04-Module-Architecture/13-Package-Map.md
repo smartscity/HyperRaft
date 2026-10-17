@@ -55,7 +55,16 @@ The independent `hyperraft-mgt` frontend is not a Gradle module. It consumes
 the versioned Control Admin API through its proxy; no Java module depends on
 that frontend.
 
+Codec configuration adds no production project edge. Starter uses SnakeYAML 2.2
+at runtime for Spring Boot YAML input, confined to that adapter. Starter tests
+also depend on Client and Transport test fixtures; Integration tests use the
+same generated application fixtures. Fixture schemas/providers never enter the
+production Transport artifact.
+
 Core is JDK-only. Consensus, Storage, Transport, and Replication do not depend
+on SBE generated business types. Transport's optional `codec.sbe` adapter API
+depends on Agrona 2.5.0; SBE 1.39.0 is a build-time fixture generator. These
+external dependencies do not add a HyperRaft module edge. The same modules do not depend
 on Observability; Runtime and adapters bind observation at their actual
 owners. Control Plane has no Runtime-internal dependency. The directed Gradle
 graph must remain acyclic. Packages must not use a generic dumping-ground

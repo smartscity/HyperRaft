@@ -1,5 +1,6 @@
 package io.hyperraft.spring.boot;
 
+import io.hyperraft.transport.codec.CodecFormat;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,6 +21,7 @@ public class HyperRaftProperties {
     private final Election election = new Election();
     private final Transport transport = new Transport();
     private final Storage storage = new Storage();
+    private CodecFormat codec = CodecFormat.RECORD;
     private String groupId;
     private List<Group> groups = new ArrayList<>();
     private Map<String, String> peers = new LinkedHashMap<>();

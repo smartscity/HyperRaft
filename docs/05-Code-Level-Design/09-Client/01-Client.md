@@ -27,6 +27,13 @@ five-second timeout, BOOTSTRAP write retry, and 256 separate write/read credits.
 `close` quiesces request admission, closes the channel, fails pending exchanges
 and releases the shared worker through ClientSession.
 
+`Builder.codec(CodecFormat)` defaults to RECORD. Before resource assembly,
+`ApplicationCodecs` resolves the paired Command/Query strategies. SBE discovers
+application mappings through SPI; explicit legacy codec overrides conflict with
+SBE selection. [Codec configuration](../../03-Configuration/12-Application-Codec.md)
+owns the selection and deployment contract. No selection branch enters request
+processing, and Core command/query APIs are unchanged.
+
 ## Routing and retry
 
 ClientRouter uses Discovery topology and bootstrap nodes, then learns Leader

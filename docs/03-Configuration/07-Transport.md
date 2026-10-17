@@ -14,7 +14,8 @@ The current Client builder takes `AeronTransportConfig` directly. The Spring
 adapter binds its documented `hyperraft.transport.*` subset; other
 configurations use the Java config record. Wire codec versions and payload
 limits are owned by the Transport codec design. No tuning property or
-provider is added by this documentation alignment.
+provider is added by this documentation alignment. Business encoding is selected
+separately through [application Codec configuration](12-Application-Codec.md).
 
 ## Retained earlier design text
 

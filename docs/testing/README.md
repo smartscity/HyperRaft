@@ -11,3 +11,10 @@ Execution tiers: `./gradlew test -x :hyperraft-integration-test:test` runs unit 
 Current gate failures must be reported with expected behavior, actual behavior, reference, and reproduction. Keep acceptance expectations intact; confirmed production gaps are repaired under the Architecture Constitution. `gate-results.md` is generated from the inventory, a reviewed coverage file, and Gradle JUnit XML.
 
 After a full build, regenerate the matrix with `python3 scripts/generate_gate_results.py --build 'PASS: ./gradlew clean build'`. When Gradle writes module results under a separate root, pass `--reports-root /path/to/root`; the generator accepts both standard `module/build/test-results` and isolated `module/test-results` layouts. The coverage review in `gate-coverage-review.json` records Gates whose mapped tests run but do not yet prove the full requirement.
+
+The report resolves only methods referenced by Current Gates. Unmapped
+parameterized display names may repeat; ambiguous mapped methods still fail
+report generation. Missing, failed and skipped mapped tests cannot become PASS.
+Verify this evidence boundary with
+`python3 -B -m unittest discover -s scripts -p test_generate_gate_results.py -v`.
+Gate totals and the full build's test totals remain separate measures.

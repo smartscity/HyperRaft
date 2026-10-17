@@ -3,16 +3,17 @@
 ## Current implemented entry points
 
 ServerConfig holds ClusterId, local Node, a nonempty bootstrap Group/Membership
-map, Discovery, Election, Transport, Storage and ObservationSettings. Durable
+map, Discovery, Election, Transport, Storage, ObservationSettings and CodecFormat. Durable
 effective membership controls recovered Groups; topology is not membership
 authority. A future bootstrap-free ServerConfig is not the current API.
 
 Use [Cluster/Node](02-Cluster-And-Node.md), [Transport](07-Transport.md),
-[StateMachine](08-StateMachine.md) and [Spring properties](09-Spring-Boot-Starter.md)
+[StateMachine](08-StateMachine.md), [application Codec](12-Application-Codec.md)
+and [Spring properties](09-Spring-Boot-Starter.md)
 for current bindings. The [Server contract](../05-Code-Level-Design/10-Server/01-Server.md)
 owns Java signatures. [Control Plane](10-Control-Plane.md) and [MGT](11-MGT.md)
 have separate deployment inputs. Desired placement remains distinct from Raft
-membership and Leader election. This alignment adds no configuration setting.
+membership and Leader election.
 
 ## Retained earlier design text
 

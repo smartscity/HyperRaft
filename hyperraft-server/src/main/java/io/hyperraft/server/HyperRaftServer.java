@@ -78,6 +78,15 @@ public final class HyperRaftServer implements AutoCloseable {
         return ServerAssembler.createTyped(config, stateMachines);
     }
 
+    /**
+     * Creates fresh typed StateMachines using the configured business codec pair.
+     */
+    public static HyperRaftServer createTyped(
+            ServerConfig config, StateMachineFactory factory) {
+        return ServerAssembler.createTyped(config, factory, null, null,
+                TypedWriteSettings.defaults(), ReadSettings.defaults());
+    }
+
     public static HyperRaftServer createTyped(
             ServerConfig config,
             Map<GroupId, StateMachine> stateMachines,

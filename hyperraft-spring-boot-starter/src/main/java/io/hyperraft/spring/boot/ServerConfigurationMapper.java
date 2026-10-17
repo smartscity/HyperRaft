@@ -50,6 +50,7 @@ final class ServerConfigurationMapper {
                 election,
                 transport,
                 new StorageConfig(Path.of(properties.getStorage().getDirectory()),
-                        properties.getStorage().getSegmentBytes()));
+                        properties.getStorage().getSegmentBytes()))
+                .withCodec(properties.getCodec());
     }
 }

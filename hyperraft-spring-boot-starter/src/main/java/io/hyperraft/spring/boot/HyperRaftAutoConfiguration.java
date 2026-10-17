@@ -7,7 +7,9 @@ import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.transport.codec.CommandCodec;
-import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.QueryCodec;
+import io.hyperraft.runtime.config.ReadSettings;
+import io.hyperraft.server.config.TypedWriteSettings;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -29,7 +31,8 @@ public class HyperRaftAutoConfiguration {
             HyperRaftProperties properties,
             ObjectProvider<StateMachine> stateMachine,
             ObjectProvider<StateMachineFactory> stateMachineFactory,
-            ObjectProvider<CommandCodec> commandCodec) {
+            ObjectProvider<CommandCodec> commandCodec,
+            ObjectProvider<QueryCodec> queryCodec) {
         ServerConfig config = new ServerConfigurationMapper().map(properties);
         Map<GroupId, Membership> groups = config.groups();
         StateMachine machine = stateMachine.getIfAvailable();
@@ -52,12 +55,13 @@ public class HyperRaftAutoConfiguration {
                 machines.put(groupId, factory.create(groupId));
             }
         }
-        CommandCodec codec = commandCodec.getIfAvailable();
         return HyperRaftServer.createTyped(
                 config,
                 machines,
-                codec == null ? new DefaultCommandCodec() : codec,
-                io.hyperraft.server.config.TypedWriteSettings.defaults());
+                commandCodec.getIfAvailable(),
+                queryCodec.getIfAvailable(),
+                TypedWriteSettings.defaults(),
+                ReadSettings.defaults());
     }
 
     @Bean

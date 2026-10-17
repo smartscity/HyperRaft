@@ -5,6 +5,16 @@ for this repository, across sessions and agents. Apply it without waiting for
 the user to request the format again. Here, “comment” means the Git commit
 message; source-code comments continue to follow the Javadoc conventions.
 
+## Completion and commit ownership
+
+Under the repository's AGENTS.md completion rule, an authorized implementation
+or documentation task ends with a local Git commit after applicable verification
+passes, unless the user explicitly requests otherwise. Stage the task's modified
+and new files, preserve unrelated work and report the resulting commit and
+worktree state. Read-only reviews and message-draft-only requests do not authorize
+new implementation or commits. Failed or unfinished work must be reported rather
+than committed as completed. A local commit does not authorize a push, tag or release.
+
 ## Required structure
 
 1. Use an English Conventional Commit subject describing the final change.

@@ -13,7 +13,7 @@ a design sketch alone is not permission to implement a future capability.
 | Business command/query and StateMachine contracts | [Command/Query](05-Code-Level-Design/02-Core/04-Command-Query.md), [State](05-Code-Level-Design/02-Core/06-State.md) |
 | Current Client and Server APIs | [Client](05-Code-Level-Design/09-Client/01-Client.md), [Server](05-Code-Level-Design/10-Server/01-Server.md) |
 | Peer SPI and current wire codecs | [Peer SPI](05-Code-Level-Design/06-Transport/01-SPI.md), [RPC/codec design](05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md) |
-| Proposed business Codec alternatives and SBE evaluation | [Codec comparison and SBE design](engineering/Codec-Alternatives-and-SBE-Design.md) |
+| Business Codec alternatives and SBE evaluation | [Codec configuration](03-Configuration/12-Application-Codec.md), [SBE application codecs](05-Code-Level-Design/06-Transport/04-SBE-Application-Codecs.md), [Codec comparison and SBE design](engineering/Codec-Alternatives-and-SBE-Design.md) |
 | Ordering, completion and failures | [Core flows](06-Core-Flows/00-README.md) |
 | Observability boundaries and approved exceptions | [Observability acceptance](observability/07-Acceptance-Status.md) |
 | Latest executed technical evidence | [Local continuation](engineering/Local-Continuation-2026-10-15.md), [Gate results](testing/gate-results.md) |

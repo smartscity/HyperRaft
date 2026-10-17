@@ -36,7 +36,8 @@ import io.hyperraft.storage.snapshot.SnapshotStorage;
 import io.hyperraft.storage.file.StorageIoFailure;
 import io.hyperraft.storage.file.FileReplicaHostingCatalog;
 import io.hyperraft.transport.codec.CommandCodec;
-import io.hyperraft.transport.codec.DefaultCommandCodec;
+import io.hyperraft.transport.codec.ApplicationCodecs;
+import io.hyperraft.transport.codec.CodecFormat;
 import io.hyperraft.transport.codec.DefaultQueryCodec;
 import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.peer.PeerTransport;
@@ -57,6 +58,7 @@ final class ServerAssembler {
     private ServerAssembler() {}
 
     static HyperRaftServer create(ServerConfig config) {
+        requireUntypedCodec(config);
         HostingPlan hosting = hosting(config, Set.of());
         Map<GroupId, CommittedEntryApplier> noOp = new LinkedHashMap<>();
         for (GroupId groupId : hosting.groups().keySet()) {
@@ -82,6 +84,7 @@ final class ServerAssembler {
      */
     static HyperRaftServer create(
             ServerConfig config, Map<GroupId, CommittedEntryApplier> appliers, int stateStripes) {
+        requireUntypedCodec(config);
         HostingPlan hosting = hosting(config, Set.of());
         if (!appliers.keySet().equals(hosting.groups().keySet())) {
             throw new IllegalArgumentException("Apply Group configuration mismatch");
@@ -108,7 +111,7 @@ final class ServerAssembler {
     static HyperRaftServer createTyped(
             ServerConfig config, Map<GroupId, StateMachine> stateMachines) {
         return createTyped(
-                config, stateMachines, new DefaultCommandCodec(), TypedWriteSettings.defaults());
+                config, stateMachines, null, TypedWriteSettings.defaults());
     }
 
     static HyperRaftServer createTyped(
@@ -120,7 +123,7 @@ final class ServerAssembler {
                 config,
                 stateMachines,
                 codec,
-                new DefaultQueryCodec(),
+                null,
                 settings,
                 ReadSettings.defaults());
     }
@@ -134,9 +137,8 @@ final class ServerAssembler {
             ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(stateMachines, "stateMachines");
-        Objects.requireNonNull(codec, "codec");
+        var codecs = ApplicationCodecs.resolve(config.codec(), codec, queryCodec);
         Objects.requireNonNull(settings, "settings");
-        Objects.requireNonNull(queryCodec, "queryCodec");
         Objects.requireNonNull(readSettings, "readSettings");
         if (stateMachines.isEmpty()
                 || !config.groups().keySet().containsAll(stateMachines.keySet())) {
@@ -154,7 +156,7 @@ final class ServerAssembler {
             StateMachine machine = stateMachines.get(groupId);
             appliers.put(
                     groupId,
-                    machine == null ? entry -> {} : new TypedStateMachineApplier(machine, codec));
+                    machine == null ? entry -> {} : new TypedStateMachineApplier(machine, codecs.commands()));
         }
         return assemble(
                 config,
@@ -165,7 +167,7 @@ final class ServerAssembler {
                         .filter(hosting.groups()::containsKey)
                         .collect(java.util.stream.Collectors.toUnmodifiableSet()),
                 stateMachines,
-                queryCodec,
+                codecs.queries(),
                 readSettings,
                 null,
                 null,
@@ -184,6 +186,9 @@ final class ServerAssembler {
             ReadSettings readSettings) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(factory, "factory");
+        var codecs = ApplicationCodecs.resolve(config.codec(), codec, queryCodec);
+        Objects.requireNonNull(settings, "settings");
+        Objects.requireNonNull(readSettings, "readSettings");
         HostingPlan hosting = hosting(config, config.groups().keySet(), true);
         Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
         IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
@@ -200,10 +205,16 @@ final class ServerAssembler {
         hosting.groups().keySet().forEach(group -> {
             StateMachine machine = machines.get(group);
             appliers.put(group, machine == null ? entry -> {}
-                    : new TypedStateMachineApplier(machine, codec));
+                    : new TypedStateMachineApplier(machine, codecs.commands()));
         });
         return assemble(config, hosting, appliers, settings, machines.keySet(),
-                machines, queryCodec, readSettings, factory, codec, true);
+                machines, codecs.queries(), readSettings, factory, codecs.commands(), true);
+    }
+
+    private static void requireUntypedCodec(ServerConfig config) {
+        if (config.codec() != CodecFormat.RECORD) {
+            throw new IllegalArgumentException("codec=SBE requires typed StateMachines");
+        }
     }
 
     private static HyperRaftServer assemble(

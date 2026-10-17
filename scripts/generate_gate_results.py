@@ -42,7 +42,7 @@ def inventory_rows() -> list[dict[str, str]]:
     return rows
 
 
-def reports(reports_root: Path) -> dict[tuple[str, str], tuple[str, str]]:
+def reports(reports_root: Path, required_refs: set[tuple[str, str]]) -> dict[tuple[str, str], tuple[str, str]]:
     cases = {}
     report_paths = list(reports_root.glob("hyperraft-*/build/test-results/test/TEST-*.xml"))
     if not report_paths:
@@ -51,6 +51,9 @@ def reports(reports_root: Path) -> dict[tuple[str, str], tuple[str, str]]:
         suite = ET.parse(report).getroot()
         for case in suite.findall("testcase"):
             key = (case.attrib["classname"].split(".")[-1], case.attrib["name"].split("(")[0])
+            # Unmapped parameterized display names need not be unique across methods.
+            if key not in required_refs:
+                continue
             failure = case.find("failure")
             if failure is None:
                 failure = case.find("error")
@@ -87,10 +90,11 @@ def escape(value: str) -> str:
 
 def render(build: str, reports_root: Path) -> str:
     rows = inventory_rows()
-    cases = reports(reports_root)
     review = json.loads(REVIEW.read_text())
     current = [row for row in rows if row["type"] in CURRENT_TYPES]
     future = [row for row in rows if row["type"] == "FUTURE_GATE"]
+    required_refs = {ref for row in current for ref in refs(row["mapping"])}
+    cases = reports(reports_root, required_refs)
     if len(current) != 153 or len(future) != 0:
         raise ValueError(f"unexpected inventory size: current={len(current)}, future={len(future)}")
     counts = Counter()

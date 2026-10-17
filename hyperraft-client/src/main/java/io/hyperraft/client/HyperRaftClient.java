@@ -12,8 +12,8 @@ import io.hyperraft.core.query.ReadConsistency;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.codec.CommandCodec;
-import io.hyperraft.transport.codec.DefaultCommandCodec;
-import io.hyperraft.transport.codec.DefaultQueryCodec;
+import io.hyperraft.transport.codec.ApplicationCodecs;
+import io.hyperraft.transport.codec.CodecFormat;
 import io.hyperraft.transport.codec.QueryCodec;
 
 import lombok.AccessLevel;
@@ -36,8 +36,7 @@ public final class HyperRaftClient implements AutoCloseable {
 
     public static Builder builder() {
         return new Builder()
-                .commandCodec(new DefaultCommandCodec())
-                .queryCodec(new DefaultQueryCodec())
+                .codec(CodecFormat.RECORD)
                 .defaultTimeout(Duration.ofSeconds(5))
                 .writeRetryPolicy(WriteRetryPolicy.BOOTSTRAP)
                 .maxInflightRequests(256)
@@ -49,6 +48,7 @@ public final class HyperRaftClient implements AutoCloseable {
             ClusterId clusterId,
             HyperRaftDiscovery discovery,
             AeronTransportConfig transport,
+            CodecFormat codec,
             CommandCodec commandCodec,
             QueryCodec queryCodec,
             Duration defaultTimeout,
@@ -57,13 +57,14 @@ public final class HyperRaftClient implements AutoCloseable {
             List<NodeId> bootstrapNodes,
             Endpoint replyEndpoint,
             WriteRetryPolicy writeRetryPolicy) {
+        var codecs = ApplicationCodecs.resolve(codec, commandCodec, queryCodec);
         return ClientAssembler.assemble(
                 new ClientConfiguration(
                         clusterId,
                         discovery,
                         transport,
-                        commandCodec,
-                        queryCodec,
+                        codecs.commands(),
+                        codecs.queries(),
                         defaultTimeout,
                         maxInflightRequests,
                         maxPendingReadsPerClient,

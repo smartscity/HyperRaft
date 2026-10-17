@@ -17,6 +17,7 @@ the peer registry and in each Group it hosts.
 | `hyperraft.election.timeout-min`, `.timeout-max`, `.heartbeat-interval` | Default 300 ms, 600 ms, 100 ms. |
 | `hyperraft.transport.provider`, `.aeron-directory`, `.embedded-driver`, `.peer-stream-id`, `.outbound-capacity`, `.send-timeout-millis` | Current Aeron settings and their `HyperRaftProperties.Transport` defaults. |
 | `hyperraft.storage.directory`, `.segment-bytes` | Default `./data` and 16 MiB. |
+| `hyperraft.codec` | `record` (default) or `sbe`; paired business request/result encoding. See [Codec configuration](12-Application-Codec.md). |
 
 For example, a three-voter single Group may bind:
 
@@ -45,8 +46,13 @@ does not compute desired Placement or register an independent metrics exporter.
 Auto-configuration accepts one `StateMachine` Bean for a single Group or one
 Core `StateMachineFactory` Bean for any number of Groups. Both together are
 rejected; neither is required for Raft-only mode. With a business Bean it
-calls an existing `HyperRaftServer.createTyped` overload using a configured
-`CommandCodec` Bean or `DefaultCommandCodec`. The Spring lifecycle starts and
+calls `HyperRaftServer.createTyped` with the configured codec selection.
+With `record`, optional `CommandCodec` and `QueryCodec` Beans retain explicit
+override behavior. With `sbe`, business mappings are discovered through
+`SbeSchemaProvider`; explicit Codec Beans conflict and fail startup. The starter
+includes SnakeYAML for YAML file loading as well as standard properties binding.
+It does not auto-create a Client; application Client builders can consume
+`HyperRaftProperties.getCodec()` to share the selection. The Spring lifecycle starts and
 closes the Server. The Starter's current properties do not expose the
 Server-local Observability endpoint; no Micrometer binder is created here.
 

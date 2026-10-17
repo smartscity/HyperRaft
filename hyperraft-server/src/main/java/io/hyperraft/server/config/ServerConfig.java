@@ -10,6 +10,7 @@ import io.hyperraft.observability.ObservationSettings;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.peer.TransportConfig;
+import io.hyperraft.transport.codec.CodecFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -22,7 +23,8 @@ public record ServerConfig(
         ElectionConfig election,
         TransportConfig transport,
         StorageConfig storage,
-        ObservationSettings observability
+        ObservationSettings observability,
+        CodecFormat codec
 ) {
     public ServerConfig {
         Objects.requireNonNull(clusterId, "clusterId");
@@ -37,6 +39,7 @@ public record ServerConfig(
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(storage, "storage");
         Objects.requireNonNull(observability, "observability");
+        Objects.requireNonNull(codec, "codec");
         Registry registry = Objects.requireNonNull(discovery.registry(), "registry");
         if (!node.equals(registry.nodes().get(node.nodeId()))) {
             throw new IllegalArgumentException("local Node conflicts with Discovery");
@@ -59,6 +62,25 @@ public record ServerConfig(
                 }
             }
         }
+    }
+
+    public ServerConfig(ClusterId clusterId, Node node,
+                        Map<GroupId, Membership> groups,
+                        HyperRaftDiscovery discovery, ElectionConfig election,
+                        TransportConfig transport, StorageConfig storage,
+                        ObservationSettings observability) {
+        this(clusterId, node, groups, discovery, election, transport, storage,
+                observability, CodecFormat.RECORD);
+    }
+
+    /**
+     * Returns a validated configuration selecting business encoding at startup.
+     *
+     * <p>The selection does not migrate existing encoded log entries.
+     */
+    public ServerConfig withCodec(CodecFormat format) {
+        return new ServerConfig(clusterId, node, groups, discovery, election,
+                transport, storage, observability, format);
     }
 
     public ServerConfig(ClusterId clusterId, Node node,

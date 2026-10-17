@@ -11,7 +11,8 @@ and Raft decisions belong to their respective modules.
 | --- | --- |
 | `io.hyperraft.transport.peer` | `PeerTransport`, `PeerInbound`, `PeerMessage`, `PeerTransportProvider`, `TransportConfig`, peer admission and `PeerProtocolCodec`. |
 | `io.hyperraft.transport.rpc` | Write/Query/Admin request and response values, statuses, and versioned wire codecs. |
-| `io.hyperraft.transport.codec` and `.codec.record` | `CommandCodec`, `QueryCodec`, bounded default record payload encoders and protocol text. |
+| `io.hyperraft.transport.codec` and `.codec.record` | `CommandCodec`, `QueryCodec`, paired startup selection (`ApplicationCodecs`, `CodecFormat`), bounded default record payload encoders and protocol text. |
+| `io.hyperraft.transport.codec.sbe` | Optional application SBE adapters, immutable request/result bindings and bounded payload validation. |
 
 A provider creates one `PeerTransport` from a local Core `Endpoint` and its
 concrete `TransportConfig`. `PeerTransport.send` completes or fails accepted
@@ -19,6 +20,15 @@ work; it does not own Group membership truth. Wire codec versions and size
 limits are owned by their codec classes. The module has no direct dependency
 on Observability, Client, Runtime, or Aeron. Direct HyperRaft dependencies
 are Core and Tools; see the [Package Map](13-Package-Map.md).
+
+The SBE package exposes Agrona buffers only at the application codec adapter
+boundary. Business schemas and generated accessors belong to the application;
+Core, Consensus and StateMachine APIs remain infrastructure-free. Selection uses
+`ApplicationCodecs` at startup, with `SbeSchemaProvider` discovering application
+mappings independently of the transport SPI. Explicit Codec injection remains
+available. Default
+record codecs and outer Peer/RPC formats remain unchanged. The owning contract is
+[SBE application codecs](../05-Code-Level-Design/06-Transport/04-SBE-Application-Codecs.md).
 
 ## Retained earlier design text
 

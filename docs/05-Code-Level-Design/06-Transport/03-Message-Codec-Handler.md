@@ -2,6 +2,10 @@
 
 ## Current wire and application codec owners
 
+An optional [SBE application codec](04-SBE-Application-Codecs.md) supplies the
+same Command/Query interfaces using application-owned generated message adapters.
+Selection is explicit at assembly; default record codecs remain the default.
+
 PeerProtocolCodec uses peer frame v1; WriteRpcCodec uses write frame v4;
 QueryRpcCodec uses query frame v2; AdminRpcCodec uses admin frame v5. The current
 write response includes the encoded business R, bounded by MAX_RESULT_BYTES

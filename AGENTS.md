@@ -201,6 +201,16 @@ Never invent evidence.
 
 ## Commit Message Convention
 
+For this repository, completing an authorized implementation or documentation
+task includes committing its changes after the applicable verification passes.
+Do not stop at a clean build or a commit-message draft. Include new files and
+task-owned documentation; preserve unrelated worktree and staged changes.
+The user does not need to repeat the commit instruction in each session.
+An explicit request to leave changes uncommitted, a read-only review, a
+message-draft-only request, or unfinished/failed verification overrides this
+default. Report any blocker instead of claiming completion. Pushes, tags and
+releases still require their own authorization.
+
 All Git commit messages drafted or created for this repository must follow
 [Commit Message Convention](docs/engineering/Commit-Message-Convention.md)
 without requiring a user reminder. This is a repository-wide rule for future

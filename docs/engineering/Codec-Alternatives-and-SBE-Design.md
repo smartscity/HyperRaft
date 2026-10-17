@@ -1,6 +1,6 @@
 # HyperRaft 双 Codec 设计与 SBE 选型依据
 
-日期：2026-10-17。状态：设计讨论稿。范围：保留现有业务 Codec，设计可选的 SBE Codec 及后续比较方法；Aeron 和现有 RPC 流程保持不变。SBE 双实现尚未交付，Benchmark 尚未运行，也不在当前任务中运行。
+日期：2026-10-17。状态：业务 Codec 双实现及配置选择已接入，性能选型待测量。范围：保留现有默认业务 Codec，增加可选的 SBE Codec；Aeron 和现有 RPC 流程保持不变。实现契约见 [SBE 应用编码](../05-Code-Level-Design/06-Transport/04-SBE-Application-Codecs.md)，部署入口见 [Codec 配置](../03-Configuration/12-Application-Codec.md)。Benchmark 尚未运行，也不在当前任务中运行。
 
 ## 当前判断与引入动机
 
@@ -137,7 +137,7 @@ HyperRaft 当前业务 API 接收 Command／Query 对象并返回业务 R。SBE 
 
 ## 双实现的对象边界
 
-第一轮沿用现有 `CommandCodec`、`QueryCodec`，保留现有默认实现。新增适配器的名称、包位置和注册形式在实施设计中确定，不在本讨论稿中新增公共 API 或模块。
+第一轮沿用现有 `CommandCodec`、`QueryCodec`，保留现有默认实现。`io.hyperraft.transport.codec.sbe.SbeCodecs` 通过有界 Builder 组装应用映射，返回这两个既有接口；`SbeMessageCodec<T>` 连接业务类型和生成的 SBE 访问器。具体头布局、版本匹配与资源契约由 [SBE 应用编码](../05-Code-Level-Design/06-Transport/04-SBE-Application-Codecs.md) 负责，未新增 Gradle 模块。
 
 | 对象或边界 | 责任与资源归属 |
 | --- | --- |
@@ -152,7 +152,7 @@ HyperRaft 当前业务 API 接收 Command／Query 对象并返回业务 R。SBE 
 
 生成的 Flyweight 会记录 buffer、偏移和读取位置，不能让多个并发调用共享一个可变实例；变长数据的访问顺序也需要遵守约束。[SBE 安全使用指南](https://github.com/aeron-io/simple-binary-encoding/wiki/Safe-Flyweight-Usage) 对应的适配器必须满足现有 Codec 的并发、有界和非阻塞调用要求。第一轮返回的 `byte[]` 应可被异步下游独立持有；不能让后续编码覆盖仍在队列或日志流程中使用的内容。
 
-模式选择为：用 **Strategy** 表达两种 Codec，用 **Adapter** 隔离 SBE 生成代码，用既有 **Assembler** 完成注入。`ServiceLoader` 解决插件发现，当前双实现可以显式装配，暂不引入新的通用注册框架。这里没有运行中切换状态机的需求，因此不增加 State 模式、专属线程或每 Group 的 buffer 池。
+模式选择为：用 **Strategy** 表达两种 Codec，用 **Adapter** 隔离 SBE 生成代码，用启动 **Factory** 根据配置选择，并由既有 **Assembler** 注入。`ServiceLoader` 发现业务 `SbeSchemaProvider`，有界 Builder 校验并冻结注册信息；保留显式装配作为扩展入口。这里没有运行中切换状态机的需求，因此不增加 State 模式、专属线程或每 Group 的 buffer 池。
 
 ## 切换编码与历史数据
 
@@ -203,8 +203,33 @@ HyperRaft 当前业务 API 接收 Command／Query 对象并返回业务 R。SBE 
 
 当前建议由此保持清晰：支持双实现和实测，默认优先照顾业务接入，性能敏感路径优先验证 SBE。将来是否调整默认项，由可复现的性能结果、兼容证据与实际维护成本共同决定。
 
-## 进入实施前需要落定的内容
+## 已实现的接入方式与后续扩展
 
-后续实施首先选定一组代表性的业务消息及其结果，确定应用 schema 的存放和版本管理方式，再制定类型映射、未知版本拒绝、旧数据读取以及有界 buffer 的具体方案。涉及公共 API、模块依赖、线协议或存储契约的变化，应先更新相应 owning 设计。
+框架新增有界、不可变的 SBE 请求与结果绑定，业务提供 schema 及映射。当前严格匹配注册的 schema、template、version 和固定块长度，拒绝未知类型、未知版本和格式不匹配；不会猜测格式或回退默认编码。每次编码返回独立数组，实例可以并发调用，但业务映射不能共享可变 Flyweight。
+
+仓库提供可执行的账户示例：[schema](../../hyperraft-transport/src/testFixtures/sbe/account.xml)、[业务对象](../../hyperraft-transport/src/testFixtures/java/io/hyperraft/transport/codec/sbe/example/AccountMessages.java) 和 [生成代码适配](../../hyperraft-transport/src/testFixtures/java/io/hyperraft/transport/codec/sbe/example/AccountSbeCodecs.java)。这些位于 test fixtures，供接入参考和双实现验证；业务类型没有进入框架生产代码。Gradle 使用固定的 SBE 1.39.0 生成代码，生成结果不手工维护。Agrona 2.5.0 只在适配器边界暴露。
+
+默认接入方式改为配置选择，业务协议包负责提供映射。Spring Boot 使用：
+
+```yaml
+hyperraft:
+  codec: sbe # 默认 record
+```
+
+业务包实现 `SbeSchemaProvider.register(builder)` 并声明 Java SPI 服务文件，启动时自动发现。共享同一种结果时复用同一个结果适配器实例，例如 provider 内注册：
+
+```java
+var receipt = AccountSbeCodecs.receipt();
+builder.command(AccountSbeCodecs.credit(), receipt)
+        .query(AccountSbeCodecs.balance(), receipt);
+```
+
+映射和服务文件随应用包发布后，选择 record 或 SBE 无需修改业务消息和 StateMachine。纯 Java 接入通过 Client Builder 的 `codec(CodecFormat)`、ServerConfig 的 `withCodec(CodecFormat)` 传入外部读取的选择；Spring Starter 自动绑定服务端，同应用的 Client 可复用 `HyperRaftProperties.getCodec()`。两端必须部署兼容的协议包与选择值，具体示例见 [配置契约](../03-Configuration/12-Application-Codec.md)。
+
+**判断：对框架内置实现，配置选择比让每个应用手工连接两条 Codec 更合适。** 它减少组装重复，并让 A/B 实验保持同一应用包、只改变选择参数。业务仍负责新增字段或消息时的 schema／映射演进；配置不会把任意业务对象自动转换成 SBE 协议。缺失 SPI、空注册、冲突或错误配置在启动时失败，未注册的业务类型在使用时明确失败。默认继续选择 record；这属于接入方式改进，不构成 SBE 性能更优的证据。
+
+已有手工注入入口保留，适合测试及自定义实现；SBE 配置与显式 Codec 覆盖同时出现时拒绝启动，避免悄悄忽略配置。启动配置也不意味着可以对已有日志直接切换编码，历史数据迁移边界仍按上文执行。
+
+后续需要单独设计的内容包括业务 schema 演进、多版本读取、已有数据目录的编码迁移，以及自动生成 schema 的工具。涉及公共 API、模块依赖、线协议或存储契约的变化，仍应先更新相应 owning 设计。首版严格版本匹配不等于已经实现 SBE 的全部兼容演进能力。
 
 本设计的首轮范围不包含自动 schema 生成工具、运行中热切换、RPC 传输替换或通用动态字段协议。SBE 类型保持在适配与应用协议边界内，Core／Consensus／StateMachine 不增加对生成访问器或 Aeron buffer 的依赖。

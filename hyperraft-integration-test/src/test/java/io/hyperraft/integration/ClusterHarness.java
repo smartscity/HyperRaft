@@ -168,6 +168,22 @@ final class ClusterHarness implements AutoCloseable {
                 (nodeId, groupId) -> true);
     }
 
+    /**
+     * Exercises public startup configuration and fresh SPI assembly on each restart.
+     */
+    static ClusterHarness configuredCodec(
+            Path temporary,
+            int size,
+            ElectionConfig election,
+            List<GroupId> groupIds,
+            BiFunction<NodeId, GroupId, StateMachine> factory,
+            io.hyperraft.transport.codec.CodecFormat codec) {
+        return new ClusterHarness(temporary, size, election, groupIds,
+                (config, node) -> HyperRaftServer.createTyped(
+                        config.withCodec(codec), group -> factory.apply(node, group)),
+                (node, group) -> true);
+    }
+
     static ClusterHarness typedWithLearnersAndReads(
             Path temporary,
             int nodes,
