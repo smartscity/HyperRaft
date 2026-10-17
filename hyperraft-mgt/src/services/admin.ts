@@ -23,6 +23,30 @@ async function mutate(
 
 export const admin = {
 	cluster: () => generated.getCluster.getCluster(),
+	nodeSummary: (nodeId: string) =>
+		generated.getNodeSummary.getNodeSummary({
+			nodeId: encodeURIComponent(nodeId),
+		}),
+	summary: () => generated.getInventorySummary.getInventorySummary(),
+	nodeSummaries: (params: API.listNodeSummariesParams) =>
+		generated.listNodeSummaries.listNodeSummaries(params),
+	groupSummaries: (params: API.listGroupSummariesParams) =>
+		generated.listGroupSummaries.listGroupSummaries(params),
+	operationHistory: (operationId: string) =>
+		generated.getOperationHistory.getOperationHistory({ operationId }),
+	nodeTelemetry: (
+		nodeId: string,
+		section: "groups" | "metrics",
+		current = 1,
+		pageSize = 20,
+		prefix = "all",
+	) =>
+		generated.getNodeTelemetry.getNodeTelemetry({
+			nodeId: encodeURIComponent(nodeId),
+			section,
+			prefix,
+			...pageParams(current, pageSize),
+		}),
 	health: () => generated.getHealth.getHealth(),
 	async nodes(current = 1, pageSize = 20) {
 		return toPage(

@@ -35,6 +35,22 @@ declare namespace API {
     nodeId: string;
   };
 
+  type getNodeSummaryParams = {
+    nodeId: string;
+  };
+
+  type getNodeTelemetryParams = {
+    nodeId: string;
+    offset?: number;
+    limit?: number;
+    section?: "groups" | "metrics";
+    prefix?: string;
+  };
+
+  type getOperationHistoryParams = {
+    operationId: string;
+  };
+
   type getOperationParams = {
     operationId: string;
   };
@@ -64,9 +80,60 @@ declare namespace API {
     snapshotAvailability?: string;
   };
 
+  type GroupSummary = {
+    groupId?: string;
+    leader?: string;
+    term?: number;
+    commitIndex?: number;
+    appliedIndex?: number;
+    membershipKind?: string;
+    voterCount?: number;
+    learnerCount?: number;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
+    complete?: boolean;
+    membershipCommitted?: boolean;
+    stale?: boolean;
+    observedAt?: string;
+    respondingNodes?: number;
+    configuredNodes?: number;
+  };
+
+  type GroupSummaryPage = {
+    sampledAt?: string;
+    refreshing?: boolean;
+    completeGroupInventory?: boolean;
+    configuredGroups?: number;
+    observedGroups?: number;
+    freshGroups?: number;
+    countsComplete?: boolean;
+    items?: GroupSummary[];
+    total?: number;
+    offset?: number;
+    limit?: number;
+  };
+
   type Health = {
     status?: string;
     clusterId?: string;
+  };
+
+  type InventorySummary = {
+    sampledAt?: string;
+    refreshing?: boolean;
+    completeGroupInventory?: boolean;
+    configuredGroups?: number;
+    observedGroups?: number;
+    freshGroups?: number;
+    countsComplete?: boolean;
+    clusterId?: string;
+    nodeCount?: number;
+    groupCount?: number;
+    leaderCount?: number;
+    voterCount?: number;
+    learnerCount?: number;
+    unhealthyGroups?: number;
+    unknownGroups?: number;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
   };
 
   type listGroupsParams = {
@@ -74,9 +141,30 @@ declare namespace API {
     limit?: number;
   };
 
+  type listGroupSummariesParams = {
+    offset?: number;
+    limit?: number;
+    search?: string;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
+    membership?: string;
+    leader?: string;
+    sortField?: string;
+    sortOrder?: "asc" | "desc";
+  };
+
   type listNodesParams = {
     offset?: number;
     limit?: number;
+  };
+
+  type listNodeSummariesParams = {
+    offset?: number;
+    limit?: number;
+    search?: string;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
+    state?: string;
+    sortField?: string;
+    sortOrder?: "asc" | "desc";
   };
 
   type listOperationsParams = {
@@ -112,6 +200,42 @@ declare namespace API {
     leaderCount?: number;
   };
 
+  type NodeSummary = {
+    nodeId?: string;
+    endpoint?: string;
+    operationalState?: string;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
+    groupCount?: number;
+    voterCount?: number;
+    learnerCount?: number;
+    leaderCount?: number;
+  };
+
+  type NodeSummaryDetail = {
+    sampledAt?: string;
+    refreshing?: boolean;
+    completeGroupInventory?: boolean;
+    configuredGroups?: number;
+    observedGroups?: number;
+    freshGroups?: number;
+    countsComplete?: boolean;
+    node?: NodeSummary;
+  };
+
+  type NodeSummaryPage = {
+    sampledAt?: string;
+    refreshing?: boolean;
+    completeGroupInventory?: boolean;
+    configuredGroups?: number;
+    observedGroups?: number;
+    freshGroups?: number;
+    countsComplete?: boolean;
+    items?: NodeSummary[];
+    total?: number;
+    offset?: number;
+    limit?: number;
+  };
+
   type Operation = {
     operationId?: string;
     type?: string;
@@ -125,6 +249,25 @@ declare namespace API {
     groupsTotal?: number;
     groupsCompleted?: number;
     groupsBlocked?: number;
+  };
+
+  type OperationEvent = {
+    sequence?: number;
+    at?: string;
+    kind?: string;
+    status?: string;
+    groupId?: string;
+    phase?: string;
+    failureCode?: string;
+    groupsTotal?: number;
+    groupsCompleted?: number;
+    groupsBlocked?: number;
+  };
+
+  type OperationHistory = {
+    events?: OperationEvent[];
+    discardedEvents?: number;
+    recovered?: boolean;
   };
 
   type OperationPage = {
@@ -191,6 +334,36 @@ declare namespace API {
     offset?: number;
     limit?: number;
     total?: number;
+  };
+
+  type TelemetryGroup = {
+    groupId?: string;
+    role?: string;
+    leaderId?: string;
+    term?: number;
+    lastLogIndex?: number;
+    commitIndex?: number;
+    running?: boolean;
+    failed?: boolean;
+  };
+
+  type TelemetryMetric = {
+    name?: string;
+    labels?: Record<string, any>;
+    value?: string;
+  };
+
+  type TelemetryPage = {
+    nodeId?: string;
+    collectedAt?: string;
+    availability?: string;
+    health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
+    metricsTruncated?: boolean;
+    offset?: number;
+    limit?: number;
+    total?: number;
+    groups?: TelemetryGroup[];
+    metrics?: TelemetryMetric[];
   };
 
   type transferLeadershipParams = {

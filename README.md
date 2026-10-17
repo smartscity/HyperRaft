@@ -173,7 +173,10 @@ Direct typed business results and configurable Record/SBE application codecs
 are implemented. The current [architecture review](docs/engineering/v1.0-Architecture-Review.md)
 and [acceptance closeout](docs/engineering/v1.0-Acceptance-2026-10-17.md) describe
 the combined mainline baseline. Architecture Freeze and release approval remain
-separate decisions.
+separate decisions. The subsequent [Control/MGT completion](docs/engineering/Control-MGT-Acceptance-2026-10-17.md)
+adds sampled inventory summaries, server-side queries, bounded operation timelines,
+and Server diagnostic/metric views. Service publishing remains manual; Group
+bootstrap and cross-Cluster ownership migration require separate reviewed contracts.
 
 The [test gates](docs/testing/README.md) and
 [observability acceptance status](docs/observability/07-Acceptance-Status.md)

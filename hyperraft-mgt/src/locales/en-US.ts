@@ -61,7 +61,8 @@ export default {
 	"overview.learners": "Learners",
 	"overview.unhealthy": "Unhealthy groups",
 	"overview.recent": "Recent operations",
-	"overview.healthNote": "Raft health is not exposed by the current Admin API.",
+	"overview.healthNote":
+		"Sampled health is advisory. Missing or stale data is unknown; role totals require complete, committed stable membership observations.",
 	"cluster.title": "Cluster",
 	"cluster.id": "Cluster ID",
 	"nodes.title": "Nodes",
@@ -125,7 +126,7 @@ export default {
 	"diagnostics.title": "Diagnostics",
 	"diagnostics.group": "Group diagnostics",
 	"diagnostics.note":
-		"Only the safe Group summary is exposed by the current Admin API.",
+		"Inspect Group state or read configured node diagnostics and metrics.",
 	"notFound.title": "Page not found",
 	"notFound.home": "Back to overview",
 	"status.UNKNOWN": "Unknown",
@@ -163,4 +164,79 @@ export default {
 	"type.LEADERSHIP_TRANSFER": "Leadership transfer",
 	"type.SNAPSHOT_CAPTURE": "Snapshot capture",
 	"type.REBALANCE": "Rebalance",
+	"common.yes": "Yes",
+	"common.no": "No",
+	"inventory.coverage":
+		"Fresh observations: {fresh} / {total} configured Groups",
+	"inventory.note":
+		"Sampled health is advisory. Missing or stale data is unknown; role totals require complete, committed stable membership observations.",
+	"inventory.refreshing": "Refreshing observations.",
+	"inventory.partial":
+		"The configured inventory is not declared complete for the cluster.",
+	"inventory.unknown": "Unknown Groups",
+	"inventory.observed": "Observed at",
+	"inventory.freshness": "Freshness",
+	"inventory.committed": "Membership committed",
+	"diagnostics.node": "Node diagnostics",
+	"operations.recovered":
+		"Only recovery is recorded after a Control restart. Earlier events were not retained. Inspect actual Raft state before retrying.",
+	"operations.truncated":
+		"{count} intermediate events were discarded. The first event and latest events are retained. Rebalance phases are sampled.",
+	"operations.blocked": "Blocked Groups",
+	"event.SUBMITTED": "Submitted",
+	"event.RECOVERED": "Recovered after restart",
+	"event.STATE_CHANGED": "State changed",
+	"event.PROGRESS": "Group progress",
+	"event.REBALANCE_PHASE": "Observed rebalance phase",
+	"telemetry.note":
+		"Read-only samples from the configured node exporter. Counters are cumulative; NaN/Inf remain explicit. Local health does not certify quorum.",
+	"telemetry.NOT_CONFIGURED": "No exporter origin is configured for this node.",
+	"telemetry.UNAVAILABLE":
+		"The exporter is unreachable or did not respond within the probe budget.",
+	"telemetry.INVALID_RESPONSE":
+		"The exporter returned an invalid response or a different node identity.",
+	"telemetry.TOO_LARGE":
+		"The exporter response exceeds the bounded collection size.",
+	"telemetry.REFRESHING":
+		"A probe for this node is already running. The next refresh will read its result.",
+	"telemetry.truncated":
+		"Only the first 2,048 scalar samples were retained. Histogram buckets are omitted.",
+	"telemetry.metrics": "Metrics",
+	"telemetry.family": "Metric family",
+	"telemetry.lastLog": "Last log index",
+	"telemetry.running": "Running",
+	"telemetry.failed": "Failed",
+	"telemetry.name": "Metric",
+	"telemetry.value": "Value",
+	"telemetry.labels": "Labels",
+	"status.HEALTHY": "Healthy",
+	"status.DEGRADED": "Degraded",
+	"status.UNHEALTHY": "Unhealthy",
+	"status.STALE": "Stale / missing",
+	"status.FRESH": "Fresh",
+	"status.AVAILABLE": "Available",
+	"status.NOT_CONFIGURED": "Not configured",
+	"status.REFRESHING": "Refreshing",
+	"status.INVALID_RESPONSE": "Invalid response",
+	"status.TOO_LARGE": "Response too large",
+	"status.PRE_CANDIDATE": "Pre-candidate",
+	"telemetry.family.all": "All",
+	"telemetry.family.storage": "Storage",
+	"telemetry.family.queue": "Queues / executors",
+	"telemetry.family.snapshot": "Snapshots",
+	"telemetry.family.recovery": "Recovery",
+	"telemetry.family.client": "Client",
+	"telemetry.family.raft": "Raft",
+	"telemetry.family.replication": "Replication",
+	"status.OBSERVING": "Observing",
+	"status.ACTING": "Applying change",
+	"status.WAITING": "Waiting for convergence",
+	"status.COMPLETED": "Completed",
+	"status.BLOCKED": "Blocked",
+	"operations.phaseNote":
+		"Rebalance phases are sampled; short-lived intermediate phases may not be recorded.",
+	"inventory.unavailable":
+		"Read failed. Previous samples are hidden; retry or wait for the next refresh.",
+	"operations.timeline": "Operation timeline",
+	"operations.failure": "Failure code",
 };

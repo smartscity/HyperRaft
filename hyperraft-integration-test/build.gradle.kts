@@ -27,6 +27,8 @@ tasks.register<Test>("operationsAcceptance") {
     systemProperty("hyperraft.mgt.root", rootProject.file("hyperraft-mgt").absolutePath)
     systemProperty("hyperraft.acceptance.output",
         layout.buildDirectory.dir("operations-acceptance").get().asFile.absolutePath)
+    systemProperty("hyperraft.mgt.browserSeconds",
+        providers.gradleProperty("mgtBrowserSeconds").getOrElse("0"))
     val node = providers.gradleProperty("mgtNode")
     doFirst {
         require(node.isPresent) { "operationsAcceptance requires -PmgtNode=/absolute/path/to/node" }

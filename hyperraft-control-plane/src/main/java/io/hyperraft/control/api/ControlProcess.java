@@ -13,6 +13,10 @@ import io.hyperraft.control.operation.OperationCoordinator;
 import io.hyperraft.control.rebalance.RebalanceClientAdministration;
 import io.hyperraft.control.rebalance.RebalanceExecutor;
 import io.hyperraft.control.security.AuthorizationPolicy;
+import io.hyperraft.control.observation.ClientInventorySource;
+import io.hyperraft.control.observation.ControlReadModel;
+import io.hyperraft.control.observation.HttpNodeTelemetrySource;
+import io.hyperraft.control.observation.NodeTelemetryCache;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -31,6 +35,7 @@ public final class ControlProcess implements AutoCloseable {
     private final ControlHttpsServer http;
     private final NodeDrainControl drains;
     private final ControlProcessConfig config;
+    private final ControlReadModel reads;
     private boolean started;
 
     public ControlProcess(ControlProcessConfig config) throws IOException {
@@ -38,6 +43,7 @@ public final class ControlProcess implements AutoCloseable {
         FileNodeIntentStore openedIntents = null;
         OperationCoordinator openedOperations = null;
         RebalanceExecutor openedRebalance = null;
+        ControlReadModel openedReads = null;
         try {
             openedIntents = new FileNodeIntentStore(config.metadataDirectory(),
                     config.clusterId(), config.registry().clusterNodes()
@@ -69,13 +75,23 @@ public final class ControlProcess implements AutoCloseable {
             ControlApiServices services = new ControlApiServices(inventory, groups,
                     snapshots, placement, rebalanceControl, drains,
                     openedOperations, authorization);
+            openedReads = new ControlReadModel(inventory,
+                    new ClientInventorySource(config.client(), config.adminTimeout()));
+            HttpNodeTelemetrySource telemetrySource = new HttpNodeTelemetrySource(
+                    config.clusterId(), config.telemetryOrigins());
+            InventoryApi inventoryApi = new InventoryApi(openedReads, authorization,
+                    config.clusterId(), new NodeTelemetryCache(telemetrySource::read));
             http = new ControlHttpsServer(config.address(), config.tls(),
-                    new AdminApiHandler(services, config.authenticator()),
+                    new AdminApiHandler(services, config.authenticator(), inventoryApi),
                     config.httpWorkers(), config.httpQueue());
             intents = openedIntents;
             operations = openedOperations;
             rebalance = openedRebalance;
+            reads = openedReads;
         } catch (IOException | RuntimeException failure) {
+            if (openedReads != null) {
+                openedReads.close();
+            }
             if (openedRebalance != null) {
                 openedRebalance.close();
             }
@@ -104,6 +120,7 @@ public final class ControlProcess implements AutoCloseable {
     @Override
     public synchronized void close() {
         http.close();
+        reads.close();
         operations.close();
         rebalance.close();
         intents.close();

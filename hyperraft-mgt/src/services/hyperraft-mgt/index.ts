@@ -20,6 +20,12 @@ import * as listOperations from "./listOperations";
 import * as getOperation from "./getOperation";
 import * as cancelOperation from "./cancelOperation";
 import * as getGroupDiagnostics from "./getGroupDiagnostics";
+import * as getInventorySummary from "./getInventorySummary";
+import * as listNodeSummaries from "./listNodeSummaries";
+import * as listGroupSummaries from "./listGroupSummaries";
+import * as getOperationHistory from "./getOperationHistory";
+import * as getNodeTelemetry from "./getNodeTelemetry";
+import * as getNodeSummary from "./getNodeSummary";
 export default {
   getHealth,
   getCluster,
@@ -39,4 +45,10 @@ export default {
   getOperation,
   cancelOperation,
   getGroupDiagnostics,
+  getInventorySummary,
+  listNodeSummaries,
+  listGroupSummaries,
+  getOperationHistory,
+  getNodeTelemetry,
+  getNodeSummary,
 };

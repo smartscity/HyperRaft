@@ -4,6 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.hyperraft.client.admin.ControlClient;
 import io.hyperraft.control.api.AdminApiHandler;
+import io.hyperraft.control.api.InventoryApi;
+import io.hyperraft.control.observation.ControlReadModel;
+import io.hyperraft.control.observation.ClientInventorySource;
+import io.hyperraft.control.observation.HttpNodeTelemetrySource;
+import io.hyperraft.control.observation.NodeTelemetryCache;
+import java.util.HashMap;
 import io.hyperraft.control.api.ApiKeyAuthenticator;
 import io.hyperraft.control.api.ControlApiServices;
 import io.hyperraft.control.api.ControlHttpsServer;
@@ -124,10 +130,20 @@ final class ControlAdminAeronAcceptanceTest {
                     ControlPrincipal admin = new ControlPrincipal("admin", Set.of(
                             new RoleAssignment(Role.ADMIN, new ControlResource.Cluster(
                                     ClusterHarness.CLUSTER))));
-                    try (ControlHttpsServer server = new ControlHttpsServer(
+                    Map<NodeId, URI> exporterOrigins = new HashMap<>();
+                    for (int node = 0; node < 6; node++) {
+                        exporterOrigins.put(cluster.id(node), URI.create("http://127.0.0.1:"
+                                + cluster.server(node).metricsAddress().getPort()));
+                    }
+                    NodeTelemetryCache telemetry = new NodeTelemetryCache(
+                            new HttpNodeTelemetrySource(ClusterHarness.CLUSTER, exporterOrigins)::read);
+                    try (ControlReadModel reads = new ControlReadModel(inventory,
+                            new ClientInventorySource(client, Duration.ofSeconds(5)));
+                         ControlHttpsServer server = new ControlHttpsServer(
                             new InetSocketAddress("127.0.0.1", 0), identity.context(),
                             new AdminApiHandler(services,
-                                    new ApiKeyAuthenticator(Map.of(KEY, admin))), 2, 32)) {
+                                    new ApiKeyAuthenticator(Map.of(KEY, admin)),
+                                    new InventoryApi(reads, authorization, ClusterHarness.CLUSTER, telemetry)), 2, 32)) {
                         server.start();
                         URI direct = URI.create("https://127.0.0.1:" + server.address().getPort());
                         try (HttpClient http = HttpClient.newBuilder()
@@ -155,6 +171,21 @@ final class ControlAdminAeronAcceptanceTest {
                                     .path("groupCount").asInt());
                             assertEquals(2, call(http, base, "GET", "placement/preview",
                                     null).path("groupCount").asInt());
+                            JsonNode summary = awaitInventory(http, base, true);
+                            assertEquals(2, summary.path("leaderCount").asInt());
+                            assertEquals(6, summary.path("voterCount").asInt());
+                            JsonNode page = call(http, base, "GET",
+                                    "inventory/groups?sortField=groupId&sortOrder=desc&offset=1&limit=1", null);
+                            assertEquals(2, page.path("total").asInt());
+                            assertEquals(1, page.path("items").size());
+                            JsonNode nodeSummary = call(http, base, "GET", "inventory/nodes/node-1", null);
+                            assertEquals("HEALTHY", nodeSummary.path("node").path("health").asText());
+                            assertTrue(nodeSummary.path("countsComplete").asBoolean());
+                            JsonNode storage = call(http, base, "GET",
+                                    "inventory/nodes/node-1/telemetry?section=metrics&prefix=storage&limit=100", null);
+                            assertEquals("AVAILABLE", storage.path("availability").asText(), storage.toString());
+                            assertTrue(storage.path("total").asInt() > 0);
+                            assertTrue(storage.path("metrics").toString().contains("hyperraft_storage_segments"));
                             NodeId targetLeader = new NodeId(group.path("leader").asText()
                                     .equals("node-1") ? "node-2" : "node-1");
                             int oldLeader = cluster.leaderIndex(ClusterHarness.GROUP);
@@ -214,11 +245,61 @@ final class ControlAdminAeronAcceptanceTest {
                                     "rebalance-1");
                             awaitSucceeded(http, base,
                                     rebalanceAccepted.path("operationId").asText(), 20);
+                            JsonNode events = call(http, base, "GET", "operations/"
+                                    + drain.path("operationId").asText() + "/events", null);
+                            assertTrue(events.path("events").toString().contains("REBALANCE_PHASE"));
+                            assertEquals("SUCCEEDED", events.path("events")
+                                    .get(events.path("events").size() - 1).path("status").asText());
                             verifyObservations(http, cluster);
+                            cluster.stop(5);
+                            JsonNode partial = awaitInventory(http, base, false);
+                            assertTrue(partial.path("voterCount").isNull());
+                            assertEquals("UNKNOWN", partial.path("health").asText());
+                            cluster.start(5);
+                            awaitInventory(http, base, true);
+                            browserReview(proxy, leadership.path("operationId").asText(),
+                                    drain.path("operationId").asText());
                         }
                     }
                 }
             }
+        }
+    }
+
+    private JsonNode awaitInventory(HttpClient http, URI base, boolean complete) throws Exception {
+        long deadline = System.nanoTime() + Duration.ofSeconds(40).toNanos();
+        JsonNode summary;
+        do {
+            summary = call(http, base, "GET", "inventory/summary", null);
+            if (summary.path("countsComplete").asBoolean() == complete) {
+                return summary;
+            }
+            Thread.sleep(100);
+        } while (System.nanoTime() < deadline);
+        assertEquals(complete, summary.path("countsComplete").asBoolean(), summary.toString());
+        return summary;
+    }
+
+    /**
+     * Keeps this isolated fixture alive for an explicitly requested browser review.
+     *
+     * <p>The opt-in hold is bounded and ends when the reviewer creates the release
+     * marker. It exposes only local URLs and test operation IDs, never credentials.
+     */
+    private void browserReview(MgtAcceptanceProxy proxy, String leadership, String drain) throws Exception {
+        int seconds = Integer.getInteger("hyperraft.mgt.browserSeconds", 0);
+        if (proxy == null || seconds <= 0) {
+            return;
+        }
+        Path directory = Files.createDirectories(Path.of(System.getProperty("hyperraft.acceptance.output")));
+        Path release = directory.resolve("browser-release");
+        Files.deleteIfExists(release);
+        Files.writeString(directory.resolve("browser-ready.json"), json.writeValueAsString(Map.of(
+                "origin", proxy.origin().toString(), "leadershipOperation", leadership,
+                "drainOperation", drain)));
+        long deadline = System.nanoTime() + Duration.ofSeconds(Math.min(seconds, 900)).toNanos();
+        while (!Files.exists(release) && System.nanoTime() < deadline) {
+            Thread.sleep(200);
         }
     }
 

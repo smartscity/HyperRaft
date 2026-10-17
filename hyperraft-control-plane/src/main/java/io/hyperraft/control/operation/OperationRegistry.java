@@ -156,6 +156,14 @@ final class OperationRegistry {
         return operation.view();
     }
 
+    synchronized OperationHistory history(OperationId id) {
+        ControlOperation operation = operations.get(id);
+        if (operation == null) {
+            throw new ControlFailure(ControlFailure.Code.NOT_FOUND);
+        }
+        return operation.history();
+    }
+
     synchronized void reserve(ControlOperation operation, ControlResource resource) {
         Registered registration = registration(operation);
         if (closed || registration == null || operation.view().status().terminal()) {

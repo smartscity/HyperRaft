@@ -6,6 +6,9 @@ import io.hyperraft.control.rebalance.RebalanceExecutionPolicy;
 import io.hyperraft.control.security.ControlPrincipal;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import java.net.URI;
+import java.util.Map;
 import io.hyperraft.discovery.Registry;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
@@ -35,7 +38,7 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
                                    RebalanceExecutionPolicy rebalancePolicy,
                                    int operationWorkers, int operationQueue,
                                    int operationHistory, int httpWorkers,
-                                   int httpQueue) {
+                                   int httpQueue, Map<NodeId, URI> telemetryOrigins) {
     public ControlProcessConfig {
         Objects.requireNonNull(clusterId, "clusterId");
         Objects.requireNonNull(registry, "registry");
@@ -51,6 +54,10 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
         Objects.requireNonNull(reconciliationTimeout, "reconciliationTimeout");
         Objects.requireNonNull(rebalancePolicy, "rebalancePolicy");
         groups = Set.copyOf(groups);
+        telemetryOrigins = telemetryOrigins == null ? Map.of() : Map.copyOf(telemetryOrigins);
+        if (!client.nodes().containsAll(telemetryOrigins.keySet())) {
+            throw new IllegalArgumentException("unknown telemetry Node");
+        }
         if (groups.isEmpty() || groups.size() > 10_000
                 || !client.nodes().equals(registry.clusterNodes().get(clusterId))
                 || adminTimeout.isNegative() || adminTimeout.isZero()
@@ -60,5 +67,22 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
                 || operationHistory > 4096 || httpWorkers < 1 || httpQueue < 1) {
             throw new IllegalArgumentException("invalid Control process bounds");
         }
+    }
+
+    /**
+     * Retains the original assembly signature with telemetry disabled by default.
+     */
+    public ControlProcessConfig(ClusterId clusterId, Registry registry, Set<GroupId> groups,
+                                boolean completeGroupInventory, ControlClient client,
+                                Path metadataDirectory, InetSocketAddress address, SSLContext tls,
+                                AdminAuthenticator authenticator, ControlAuditSink audit,
+                                ControlPrincipal recoveryPrincipal, Duration adminTimeout,
+                                Duration reconciliationTimeout, RebalanceExecutionPolicy rebalancePolicy,
+                                int operationWorkers, int operationQueue, int operationHistory,
+                                int httpWorkers, int httpQueue) {
+        this(clusterId, registry, groups, completeGroupInventory, client, metadataDirectory,
+                address, tls, authenticator, audit, recoveryPrincipal, adminTimeout,
+                reconciliationTimeout, rebalancePolicy, operationWorkers, operationQueue,
+                operationHistory, httpWorkers, httpQueue, Map.of());
     }
 }

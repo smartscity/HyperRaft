@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert, Space } from "antd";
 import { useState } from "react";
 import ApiState from "@/components/ApiState";
+import NodeTelemetryPanel from "@/components/NodeTelemetryPanel";
 import ResourceId from "@/components/ResourceId";
 import StatusTag from "@/components/StatusTag";
 import { admin } from "@/services/admin";
@@ -17,6 +18,7 @@ import { admin } from "@/services/admin";
 export default function Diagnostics() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
+	const [nodeId, setNodeId] = useState<string>();
 	const [groupId, setGroupId] = useState<string>();
 	const query = useQuery({
 		queryKey: ["diagnostics", groupId],
@@ -27,7 +29,23 @@ export default function Diagnostics() {
 		<PageContainer title={t("diagnostics.title")}>
 			<Space direction="vertical" size="large" style={{ width: "100%" }}>
 				<Alert type="info" showIcon message={t("diagnostics.note")} />
-				<ProCard>
+				<ProCard title={t("diagnostics.node")}>
+					<ProForm<{ nodeId: string }>
+						layout="inline"
+						onFinish={async (values) => {
+							setNodeId(values.nodeId);
+							return true;
+						}}
+					>
+						<ProFormText
+							name="nodeId"
+							label={t("common.nodeId")}
+							rules={[{ required: true, max: 256 }]}
+						/>
+					</ProForm>
+				</ProCard>
+				{nodeId && <NodeTelemetryPanel key={nodeId} nodeId={nodeId} />}
+				<ProCard title={t("diagnostics.group")}>
 					<ProForm<{ groupId: string }>
 						layout="inline"
 						onFinish={async (values) => {

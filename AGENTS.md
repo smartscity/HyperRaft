@@ -4,14 +4,15 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
-## Current Scope: v1.0 Architecture and Acceptance Closeout
+## Current Scope: Control and MGT Completion
 
-The user authorized the current mainline architecture review, documentation
-alignment, and acceptance closeout, followed by a local commit. Review the
-combined typed-write, configurable Codec, and Observability implementation;
-preserve its owning boundaries and the approved Observability scope exceptions.
-Architecture Freeze requires a separate explicit decision and is not approved
-by this closeout. Pushes, tags, and releases are outside this authorization.
+The user authorized completing Control/MGT summaries, server-side list queries,
+bounded operation history, diagnostics, and real-cluster/browser acceptance,
+followed by a local commit. Preserve the Apple-like theme and Raft ownership.
+Service deployment/release is explicitly excluded and remains manual. Safe
+Group bootstrap and cross-Cluster routing/migration require their own concrete
+design decisions before implementation. Architecture Freeze requires separate
+explicit confirmation. Pushes, tags, and releases are not authorized.
 
 The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
 

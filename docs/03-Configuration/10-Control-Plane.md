@@ -3,7 +3,7 @@
 `hyperraft-control-app` is an optional process. It does not start a Raft
 Server. It creates one bounded `ControlClient` against an existing Aeron
 deployment, one HTTPS Admin listener, one shared Control operation lane, and
-one Rebalance lane. The app expects an existing external Aeron media driver;
+one Rebalance lane and one managed inventory observation worker. The app expects an existing external Aeron media driver;
 it never embeds a second driver in the Cluster process.
 
 Run `./gradlew :hyperraft-control-app:installDist --offline` and start
@@ -24,6 +24,11 @@ of at most 128 KiB. For example:
   ],
   "groups": ["group-1"],
   "completeGroupInventory": true,
+  "telemetryOrigins": {
+    "node-1": "http://127.0.0.1:9101",
+    "node-2": "http://127.0.0.1:9102",
+    "node-3": "http://127.0.0.1:9103"
+  },
   "aeron": {
     "directory": "/var/run/hyperraft/aeron",
     "peerStreamId": 2001,
@@ -66,6 +71,18 @@ concurrent writers. It contains versioned Node drain intent, operation
 admission receipts, and a forced audit journal with a 64 MiB current segment
 and one rotated predecessor. Runtime Raft Membership, Leader, term, and log
 indices never appear in the configuration.
+
+`telemetryOrigins` is optional and defaults to an empty map. Keys must name
+configured Nodes; values are fixed HTTP(S) origins without a path, query,
+fragment or embedded credentials. They point at each existing Server exporter,
+not its Aeron endpoint. The Control backend alone probes these URLs; they are
+not browser-supplied. Unlisted Nodes report NOT_CONFIGURED. HTTP exporters
+belong on the trusted operator network; HTTPS uses the JVM trust store and
+normal hostname validation, with redirects disabled. The Console proxies no
+arbitrary upstream paths. Configuring exporters does not grant new mutation
+permissions or enable a Control-owned metrics exporter. See the
+[read model](../05-Code-Level-Design/12-Control-Plane/06-Management-Read-Model.md)
+for collection and cache bounds.
 
 The CLI uses `HYPERRAFT_ADMIN_KEY` and the HTTPS API. The Dashboard is served
 at `/dashboard`; it asks for a key in the browser and retains it only in page

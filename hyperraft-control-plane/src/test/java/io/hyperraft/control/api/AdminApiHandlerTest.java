@@ -4,6 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.hyperraft.control.cluster.ControlInventory;
+import io.hyperraft.control.observation.ControlReadModel;
+import io.hyperraft.control.observation.ObservedGroup;
+import io.hyperraft.control.observation.NodeTelemetry;
+import io.hyperraft.control.observation.NodeTelemetryCache;
+import java.time.Instant;
+import java.util.List;
 import io.hyperraft.control.cluster.PlacementControl;
 import io.hyperraft.control.cluster.RebalanceControl;
 import io.hyperraft.control.group.GroupAdministration;
@@ -123,6 +129,12 @@ class AdminApiHandlerTest {
             } while (System.nanoTime() < deadline);
             assertEquals("SUCCEEDED", operation.path("status").asText());
             assertEquals(1, fixture.captures.get());
+            JsonNode events = parsed(fixture.call("GET", "/api/v1/operations/" + id + "/events",
+                    ADMIN_KEY, null, null));
+            assertEquals("SUBMITTED", events.path("events").get(0).path("kind").asText());
+            assertEquals("SUCCEEDED", events.path("events").get(events.path("events").size() - 1).path("status").asText());
+            assertEquals(403, fixture.call("GET", "/api/v1/operations/" + id + "/events",
+                    "r".repeat(40), null, null).statusCode());
             JsonNode history = parsed(fixture.call("GET",
                     "/api/v1/operations?offset=0&limit=1",
                     ADMIN_KEY, null, null));
@@ -149,6 +161,45 @@ class AdminApiHandlerTest {
         }
     }
 
+    @Test
+    void inventoryReadsPreserveLegacyListsAndAuthorizeBeforeTelemetry() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            assertEquals(401, fixture.call("GET", "/api/v1/inventory/summary", null, null, null).statusCode());
+            assertEquals(403, fixture.call("GET", "/api/v1/inventory/nodes/n1/telemetry",
+                    "r".repeat(40), null, null).statusCode());
+            assertEquals(0, fixture.probes.get());
+            JsonNode summary = parsed(fixture.call("GET", "/api/v1/inventory/summary", VIEWER_KEY, null, null));
+            assertEquals(6, summary.path("nodeCount").asInt());
+            assertTrue(summary.path("voterCount").isNull());
+            assertFalse(summary.path("countsComplete").asBoolean());
+            JsonNode nodes = parsed(fixture.call("GET",
+                    "/api/v1/inventory/nodes?search=n&sortField=nodeId&sortOrder=desc&offset=1&limit=2",
+                    VIEWER_KEY, null, null));
+            assertEquals(6, nodes.path("total").asInt());
+            assertEquals("n5", nodes.path("items").get(0).path("nodeId").asText());
+            JsonNode detail = parsed(fixture.call("GET", "/api/v1/inventory/nodes/n1",
+                    VIEWER_KEY, null, null));
+            assertEquals("n1", detail.path("node").path("nodeId").asText());
+            assertTrue(detail.path("node").path("voterCount").isNull());
+            assertEquals(403, fixture.call("GET", "/api/v1/inventory/nodes/n1",
+                    "r".repeat(40), null, null).statusCode());
+            JsonNode legacy = parsed(fixture.call("GET", "/api/v1/nodes", VIEWER_KEY, null, null));
+            assertTrue(legacy.path("items").get(0).isTextual());
+            assertEquals(400, fixture.call("GET", "/api/v1/inventory/groups?sortField=bogus",
+                    VIEWER_KEY, null, null).statusCode());
+            assertEquals(404, fixture.call("GET", "/api/v1/inventory/nodes/absent/telemetry",
+                    VIEWER_KEY, null, null).statusCode());
+            JsonNode telemetry = parsed(fixture.call("GET",
+                    "/api/v1/inventory/nodes/n1/telemetry?section=metrics&prefix=queue&limit=1",
+                    VIEWER_KEY, null, null));
+            assertEquals("AVAILABLE", telemetry.path("availability").asText());
+            assertEquals(1, telemetry.path("total").asInt());
+            assertEquals("hyperraft_runtime_queue_capacity", telemetry.path("metrics").get(0).path("name").asText());
+            assertEquals(400, fixture.call("GET", "/api/v1/inventory/nodes/n1/telemetry?url=http://localhost",
+                    VIEWER_KEY, null, null).statusCode());
+        }
+    }
+
     private JsonNode parsed(HttpResponse<String> response) throws Exception {
         return json.readTree(response.body());
     }
@@ -159,6 +210,8 @@ class AdminApiHandlerTest {
         private final RebalanceExecutor rebalanceExecutor;
         private final HttpClient client = HttpClient.newHttpClient();
         private final AtomicInteger captures = new AtomicInteger();
+        private final AtomicInteger probes = new AtomicInteger();
+        private final ControlReadModel reads;
 
         private Fixture() throws Exception {
             Map<NodeId, Node> nodes = new HashMap<>();
@@ -256,10 +309,22 @@ class AdminApiHandlerTest {
             ControlPrincipal admin = new ControlPrincipal("admin", Set.of(
                     new RoleAssignment(Role.ADMIN,
                             new ControlResource.Cluster(CLUSTER))));
+            reads = new ControlReadModel(inventory, group -> ObservedGroup.from(group,
+                    Instant.now(), nodes.keySet(), Map.of()));
+            NodeTelemetryCache telemetry = new NodeTelemetryCache(node -> {
+                probes.incrementAndGet();
+                return new NodeTelemetry(node.value(), Instant.now().toString(),
+                        NodeTelemetry.Availability.AVAILABLE,
+                        io.hyperraft.control.observation.ObservationHealth.HEALTHY, List.of(),
+                        List.of(new NodeTelemetry.Metric("hyperraft_runtime_queue_capacity", Map.of(), "256")), false);
+            });
+            ControlPrincipal restricted = new ControlPrincipal("restricted", Set.of(
+                    new RoleAssignment(Role.VIEWER, new ControlResource.Group(CLUSTER, new GroupId("other")))));
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
             server.createContext("/api/v1/", new AdminApiHandler(services,
                     new ApiKeyAuthenticator(Map.of(VIEWER_KEY, viewer,
-                            ADMIN_KEY, admin))));
+                            ADMIN_KEY, admin, "r".repeat(40), restricted)),
+                    new InventoryApi(reads, authorization, CLUSTER, telemetry)));
             server.createContext("/dashboard", new AdminDashboardHandler());
             server.start();
         }
@@ -285,7 +350,9 @@ class AdminApiHandlerTest {
         @Override
         public void close() {
             server.stop(0);
+            reads.close();
             operations.close();
+            client.close();
             rebalanceExecutor.close();
         }
     }

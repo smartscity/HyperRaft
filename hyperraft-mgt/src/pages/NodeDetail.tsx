@@ -4,11 +4,13 @@ import {
 	ProDescriptions,
 	ProTable,
 } from "@ant-design/pro-components";
-import { history, useIntl, useParams } from "@umijs/max";
+import { useIntl, useParams } from "@umijs/max";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Space, Tabs } from "antd";
-import ApiState, { ApiGap } from "@/components/ApiState";
+import { Button, Tabs } from "antd";
+import ApiState from "@/components/ApiState";
 import { useConfirmMutation } from "@/components/Mutation";
+import InventoryCoverage from "@/components/InventoryCoverage";
+import NodeTelemetryPanel from "@/components/NodeTelemetryPanel";
 import ResourceId from "@/components/ResourceId";
 import StatusTag from "@/components/StatusTag";
 import { admin } from "@/services/admin";
@@ -24,6 +26,12 @@ export default function NodeDetail() {
 		enabled: !!nodeId,
 		refetchInterval: 10_000,
 	});
+	const summary = useQuery({
+		queryKey: ["node-summary", nodeId],
+		queryFn: () => admin.nodeSummary(nodeId),
+		enabled: !!nodeId,
+		refetchInterval: 5_000,
+	});
 	return (
 		<PageContainer
 			title={t("nodes.detail")}
@@ -32,7 +40,7 @@ export default function NodeDetail() {
 				<Button
 					key="drain"
 					danger
-					disabled={query.data?.operationalState === "DRAINING"}
+					disabled={summary.data?.node?.operationalState === "DRAINING"}
 					onClick={() =>
 						confirm(
 							intl.formatMessage({ id: "nodes.drainConfirm" }, { nodeId }),
@@ -45,21 +53,21 @@ export default function NodeDetail() {
 				</Button>,
 			]}
 		>
-			<ApiState
-				loading={query.isLoading}
-				error={query.error}
-				retry={() => query.refetch()}
-			>
-				<Tabs
-					items={[
-						{
-							key: "overview",
-							label: t("menu.overview"),
-							children: (
-								<ProCard>
+			<Tabs
+				items={[
+					{
+						key: "overview",
+						label: t("menu.overview"),
+						children: (
+							<ProCard>
+								<ApiState
+									loading={summary.isLoading}
+									error={summary.error}
+									retry={() => summary.refetch()}
+								>
 									<ProDescriptions
 										column={2}
-										dataSource={query.data}
+										dataSource={summary.data?.node}
 										columns={[
 											{
 												title: t("common.nodeId"),
@@ -90,109 +98,128 @@ export default function NodeDetail() {
 											},
 											{
 												title: t("nodes.hosted"),
-												dataIndex: "hostedGroups",
-												render: (_, row) => row.hostedGroups?.length ?? 0,
+												dataIndex: "groupCount",
 											},
 										]}
 									/>
-								</ProCard>
-							),
-						},
-						{
-							key: "groups",
-							label: t("nodes.hosted"),
-							children: (
-								<ProCard>
-									<Space direction="vertical" size="middle">
-										{(query.data?.hostedGroups?.length || 0) > 100 && (
-											<Alert
-												type="info"
-												message={intl.formatMessage(
-													{ id: "nodes.hostedLimit" },
-													{ total: query.data?.hostedGroups?.length || 0 },
-												)}
-											/>
+									<InventoryCoverage data={summary.data} />
+								</ApiState>
+							</ProCard>
+						),
+					},
+					{
+						key: "groups",
+						label: t("nodes.hosted"),
+						children: (
+							<ProCard>
+								<ApiState
+									loading={query.isLoading}
+									error={query.error}
+									retry={() => query.refetch()}
+								>
+									<ProTable<{ groupId: string }>
+										rowKey="groupId"
+										search={false}
+										options={false}
+										pagination={{
+											defaultPageSize: 20,
+											pageSizeOptions: [20, 50, 100],
+											showSizeChanger: true,
+										}}
+										dataSource={(query.data?.hostedGroups || []).map(
+											(groupId) => ({ groupId }),
 										)}
-										<Space wrap>
-											{query.data?.hostedGroups?.slice(0, 100).map((id) => (
-												<Button
-													key={id}
-													type="link"
-													onClick={() =>
-														history.push(`/groups/${encodeURIComponent(id)}`)
-													}
-												>
-													{id}
-												</Button>
-											))}
-										</Space>
-									</Space>
-								</ProCard>
-							),
-						},
-						{
-							key: "operations",
-							label: t("menu.operations"),
-							children: (
-								<ProTable<API.Operation>
-									scroll={{ x: 650 }}
-									rowKey="operationId"
-									search={false}
-									options={{ reload: true }}
-									pagination={{
-										defaultPageSize: 20,
-										pageSizeOptions: [20, 50, 100],
-										showSizeChanger: true,
-									}}
-									request={async (params) => {
-										const page = await admin.operations(
-											params.current,
-											params.pageSize,
-											{ nodeId },
-										);
-										return {
-											data: page.items,
-											total: page.total,
-											success: true,
-										};
-									}}
-									columns={[
-										{
-											title: t("common.operation"),
-											dataIndex: "operationId",
-											render: (_, row) => (
-												<a href={`/operations/${row.operationId}`}>
-													{row.operationId}
-												</a>
-											),
-										},
-										{
-											title: t("common.status"),
-											dataIndex: "status",
-											render: (_, row) => <StatusTag value={row.status} />,
-										},
-										{
-											title: t("common.submitted"),
-											dataIndex: "submittedAt",
-											valueType: "dateTime",
-										},
-									]}
-								/>
-							),
-						},
-						{
-							key: "storage",
-							label: t("menu.storage"),
-							children: <ApiGap />,
-						},
-						{
-							key: "diagnostics",
-							label: t("menu.diagnostics"),
-							children: <ApiGap />,
-						},
-					]}
-				/>
-			</ApiState>
+										columns={[
+											{
+												title: t("common.groupId"),
+												dataIndex: "groupId",
+												render: (_, row) => (
+													<a
+														href={`/groups/${encodeURIComponent(row.groupId)}`}
+													>
+														{row.groupId}
+													</a>
+												),
+											},
+										]}
+									/>
+								</ApiState>
+							</ProCard>
+						),
+					},
+					{
+						key: "operations",
+						label: t("menu.operations"),
+						children: (
+							<ProTable<API.Operation>
+								scroll={{ x: 650 }}
+								rowKey="operationId"
+								search={false}
+								options={{ reload: true }}
+								pagination={{
+									defaultPageSize: 20,
+									pageSizeOptions: [20, 50, 100],
+									showSizeChanger: true,
+								}}
+								request={async (params) => {
+									const page = await admin.operations(
+										params.current,
+										params.pageSize,
+										{ nodeId },
+									);
+									return {
+										data: page.items,
+										total: page.total,
+										success: true,
+									};
+								}}
+								columns={[
+									{
+										title: t("common.operation"),
+										dataIndex: "operationId",
+										render: (_, row) => (
+											<a href={`/operations/${row.operationId}`}>
+												{row.operationId}
+											</a>
+										),
+									},
+									{
+										title: t("common.status"),
+										dataIndex: "status",
+										render: (_, row) => <StatusTag value={row.status} />,
+									},
+									{
+										title: t("common.submitted"),
+										dataIndex: "submittedAt",
+										valueType: "dateTime",
+									},
+								]}
+							/>
+						),
+					},
+					{
+						key: "storage",
+						label: t("menu.storage"),
+						children: (
+							<NodeTelemetryPanel
+								key={`storage-${nodeId}`}
+								nodeId={nodeId}
+								storage
+							/>
+						),
+					},
+					{
+						key: "diagnostics",
+						label: t("menu.diagnostics"),
+						children: (
+							<NodeTelemetryPanel
+								key={`diagnostics-${nodeId}`}
+								nodeId={nodeId}
+							/>
+						),
+					},
+				]}
+			/>
 		</PageContainer>
 	);
 }

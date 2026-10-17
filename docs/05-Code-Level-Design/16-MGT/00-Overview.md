@@ -31,26 +31,39 @@ read-only and separate from the Rebalance execution route.
 | Frontend authorization | Rejected | User explicitly excludes login/RBAC and the backend already enforces access. |
 | Generic CRUD abstraction | Rejected | Pages have distinct Control semantics and ProComponents already supplies forms/tables. |
 
-## Admin API gaps
+## Implemented sampled management views
 
-- Node and Group lists contain IDs only. Count columns, state filters, and
-  count/term/index server sorting require an owned backend summary contract.
-- Node detail returns its complete hosted-Group ID list without paging. The
-  Console renders at most 100 links and states the full count until the Admin
-  API supports a paged Node/Group relationship.
-- Operation history now returns a filtered total and newest-first order, but
-  there is no requested arbitrary sort field or phase/event timeline history.
-- Group `JOINT` observation has no separate previous/next membership sets.
+The existing Apple-inspired light theme, system fonts, rounded cards and blue
+accent remain shared across Overview, inventory lists, details and diagnostics.
+Overview and Cluster use `/inventory/summary`; Node/Group lists use server-side
+filtering, sorting and pagination. Node detail uses the same sampled summary
+contract and displays coverage. Hosted Group links are rendered as a paginated
+table over the bounded legacy response. Group rows label stale observations,
+commit status and observed time. Missing aggregate counts remain dashes.
+
+Operation detail renders the backend timeline, including sampled rebalance
+phases, failures, progress, recovery and truncation. It refreshes related
+resource caches after a terminal result. Node storage/diagnostics and the
+Diagnostics page share `NodeTelemetryPanel`, consuming paged Server-local
+metrics and roles through authorized Control reads. Metric values preserve
+original numeric strings; no rates, p99, zero-filled failures or quorum claims
+are invented. English and Chinese locale keys cover these views.
+
+## Remaining boundaries
+
+- Group JOINT observation has no separate previous/next membership sets.
   The page warns and does not present the union as a stable configuration.
-- Replica runtime roles other than the known Leader are not exposed.
-- Cluster quorum health, Node health, storage diagnostics, and production
-  metrics are not exposed through the Control/MGT API. Server-local metrics,
-  diagnostics and health have their own implemented exporter; an independent
-  Control exporter remains outside the approved Observability scope.
-- Placement preview computes one complete Plan before paging its returned
-  targets. The Admin API needs batched observation to meet large-Group scale.
-- Group creation, Routing, and Release remain documented Control design
-  blockers and have no MGT menu items.
+- Node diagnostics expose local runtime roles; the legacy Group replica view
+  still exposes availability and the known Leader, not every runtime role.
+- Health is advisory sampled availability, not proof of quorum or writeability.
+  The independent Control exporter remains outside Observability scope.
+- Hosted-Group relationships still use a bounded full legacy response; UI
+  pagination does not turn it into server-side relationship paging.
+- Placement preview computes one complete Plan before paging. Large-inventory
+  refresh and planning performance have not been accepted or benchmarked.
+- Group bootstrap and cross-Cluster Routing require their own reviewed safety
+  contracts. They have no mutation endpoints/menu items. Service deployment
+  and Release are explicitly excluded; publishing remains manual.
 
 The existing Control Admin API v1 document owns route and error semantics.
 `config/admin-api.json` projects only implemented routes and is regenerated

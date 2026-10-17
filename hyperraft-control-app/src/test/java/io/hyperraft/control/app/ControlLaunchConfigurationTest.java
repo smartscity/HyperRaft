@@ -38,6 +38,12 @@ class ControlLaunchConfigurationTest {
         assertEquals("CONTROL_KEY", loaded.keys().getFirst().credentialEnvironment());
         assertEquals("CONTROL_TLS_PASSWORD", loaded.tls().passwordEnvironment());
         assertEquals(1, loaded.groups().size());
+        assertEquals(java.util.Map.of(), loaded.telemetryOrigins());
+        String original = Files.readString(config);
+        Files.writeString(config, original.replace("\"groups\":", "\"telemetryOrigins\": {\"n1\": \"http://127.0.0.1:9101\"}, \"groups\":"));
+        assertEquals("http://127.0.0.1:9101", ControlLaunchConfiguration.load(config).telemetryOrigins().get("n1"));
+        Files.writeString(config, original.replace("\"groups\":", "\"telemetryOrigins\": {\"other\": \"http://127.0.0.1:9101\"}, \"groups\":"));
+        assertThrows(java.io.IOException.class, () -> ControlLaunchConfiguration.load(config));
     }
 
     @Test

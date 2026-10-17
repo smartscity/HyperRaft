@@ -39,12 +39,19 @@ public final class AdminApiHandler implements HttpHandler {
     private static final String ROOT = "/api/v1";
     private final ControlApiServices services;
     private final AdminAuthenticator authenticator;
+    private final InventoryApi inventoryReads;
     private final ObjectMapper json = new ObjectMapper();
 
     public AdminApiHandler(ControlApiServices services,
                            AdminAuthenticator authenticator) {
+        this(services, authenticator, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services,
+                           AdminAuthenticator authenticator, InventoryApi inventoryReads) {
         this.services = Objects.requireNonNull(services, "services");
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator");
+        this.inventoryReads = inventoryReads;
     }
 
     @Override
@@ -99,6 +106,12 @@ public final class AdminApiHandler implements HttpHandler {
         }
         Map<String, String> query = query(exchange);
         return switch (segments.getFirst()) {
+            case "inventory" -> {
+                if (inventoryReads == null) {
+                    throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+                }
+                yield ok(inventoryReads.read(method, segments, query, principal));
+            }
             case "health" -> health(method, segments, principal);
             case "cluster" -> cluster(method, segments, principal);
             case "nodes" -> nodes(exchange, method, segments, query, principal);
@@ -317,6 +330,10 @@ public final class AdminApiHandler implements HttpHandler {
                     "limit", integer(query, "limit", 50),
                     "total", services.operations().count(principal, scope,
                             type, status)));
+        }
+        if (path.size() == 3 && path.get(2).equals("events") && method.equals("GET")) {
+            OperationId id = new OperationId(UUID.fromString(path.get(1)));
+            return ok(AdminApiViews.history(services.operations().history(principal, id)));
         }
         if (path.size() != 2) {
             throw new ControlFailure(ControlFailure.Code.NOT_FOUND);

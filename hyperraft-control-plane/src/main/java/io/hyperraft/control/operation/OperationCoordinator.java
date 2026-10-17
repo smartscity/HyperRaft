@@ -104,6 +104,14 @@ public final class OperationCoordinator implements AutoCloseable {
         return view;
     }
 
+    /**
+     * Returns bounded diagnostic history after the same scoped read check as detail.
+     */
+    public OperationHistory history(ControlPrincipal principal, OperationId id) {
+        get(principal, id);
+        return registry.history(id);
+    }
+
     public List<OperationView> list(ControlPrincipal principal,
                                     ControlResource scope, int offset, int limit) {
         return list(principal, scope, null, null, offset, limit);

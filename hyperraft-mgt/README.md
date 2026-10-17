@@ -50,7 +50,12 @@ certificate, six real-Aeron nodes and two Groups. Leadership, Membership,
 Snapshot, drain and Rebalance are confirmed through actual state; Server-local
 scrapes verify Snapshot emission and drained Group-gauge removal. Java tests
 do not require Node unless this separate task is selected. No certificate
-verification is disabled. This task does not automate browser rendering.
+verification is disabled. It additionally verifies sampled summary queries,
+telemetry, operation events and partial inventory during a real node outage.
+This task does not automate browser rendering. For a bounded manual browser
+review, pass `-PmgtBrowserSeconds=900`; the test writes `browser-ready.json`
+under `hyperraft-integration-test/build/operations-acceptance`. Creating the
+`browser-release` marker there ends the hold; it also expires after 900 seconds.
 
 `pnpm serve` binds `127.0.0.1:8181` unless `MGT_LISTEN_HOST` and
 `MGT_LISTEN_PORT` specify another address. The Node proxy is for operator
@@ -58,6 +63,10 @@ networks behind a TLS ingress; it does not implement user authentication.
 
 The checked `config/admin-api.json` mirrors the current Java Admin API. The
 `src/services/hyperraft-mgt` directory is generated with `pnpm openapi`.
-Node/Group summary sorting and filters are unavailable because the API only
-lists IDs. See the [design notes](../docs/05-Code-Level-Design/16-MGT/00-Overview.md)
+Node/Group summaries support backend filtering, sorting and pagination.
+Overview uses sampled role counts with explicit unknown/stale coverage, operation
+details show bounded event histories, and node diagnostics/storage show existing
+Server exporter data through Control. Configure optional `telemetryOrigins` in
+the [Control launch configuration](../docs/03-Configuration/10-Control-Plane.md);
+missing origins display NOT_CONFIGURED. Service publishing remains manual. See the [design notes](../docs/05-Code-Level-Design/16-MGT/00-Overview.md)
 for all backend gaps and scope limits.

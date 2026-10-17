@@ -629,6 +629,320 @@
           }
         }
       }
+    },
+    "/api/v1/inventory/summary": {
+      "get": {
+        "operationId": "getInventorySummary",
+        "summary": "getInventorySummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "InventorySummary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventorySummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes": {
+      "get": {
+        "operationId": "listNodeSummaries",
+        "summary": "listNodeSummaries",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "health",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HEALTHY",
+                "DEGRADED",
+                "UNHEALTHY",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NodeSummaryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/groups": {
+      "get": {
+        "operationId": "listGroupSummaries",
+        "summary": "listGroupSummaries",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "health",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HEALTHY",
+                "DEGRADED",
+                "UNHEALTHY",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "membership",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leader",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GroupSummaryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/events": {
+      "get": {
+        "operationId": "getOperationHistory",
+        "summary": "getOperationHistory",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OperationHistory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes/{nodeId}/telemetry": {
+      "get": {
+        "operationId": "getNodeTelemetry",
+        "summary": "getNodeTelemetry",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "groups",
+                "metrics"
+              ]
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TelemetryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes/{nodeId}": {
+      "get": {
+        "operationId": "getNodeSummary",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sampled Node summary and configured-inventory coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummaryDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1073,6 +1387,432 @@
           },
           "total": {
             "type": "integer"
+          }
+        }
+      },
+      "InventorySummary": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "nodeCount": {
+            "type": "integer"
+          },
+          "groupCount": {
+            "type": "integer"
+          },
+          "leaderCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "unhealthyGroups": {
+            "type": "integer",
+            "nullable": true
+          },
+          "unknownGroups": {
+            "type": "integer"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "NodeSummary": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "operationalState": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "groupCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "leaderCount": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "GroupSummary": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "leader": {
+            "type": "string",
+            "nullable": true
+          },
+          "term": {
+            "type": "integer",
+            "nullable": true
+          },
+          "commitIndex": {
+            "type": "integer",
+            "nullable": true
+          },
+          "appliedIndex": {
+            "type": "integer",
+            "nullable": true
+          },
+          "membershipKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "membershipCommitted": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "respondingNodes": {
+            "type": "integer"
+          },
+          "configuredNodes": {
+            "type": "integer"
+          }
+        }
+      },
+      "NodeSummaryPage": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "GroupSummaryPage": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "OperationEvent": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "phase": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupsTotal": {
+            "type": "integer"
+          },
+          "groupsCompleted": {
+            "type": "integer"
+          },
+          "groupsBlocked": {
+            "type": "integer"
+          }
+        }
+      },
+      "OperationHistory": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationEvent"
+            }
+          },
+          "discardedEvents": {
+            "type": "integer"
+          },
+          "recovered": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetryGroup": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "term": {
+            "type": "integer"
+          },
+          "lastLogIndex": {
+            "type": "integer"
+          },
+          "commitIndex": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "failed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetryMetric": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "TelemetryPage": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "collectedAt": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "metricsTruncated": {
+            "type": "boolean"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryGroup"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryMetric"
+            }
+          }
+        }
+      },
+      "NodeSummaryDetail": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeSummary"
           }
         }
       }

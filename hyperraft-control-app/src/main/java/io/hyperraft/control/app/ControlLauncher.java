@@ -124,6 +124,10 @@ public final class ControlLauncher {
                             Duration.ofSeconds(20), Duration.ofSeconds(10),
                             Duration.ofSeconds(30)))
                     .operationWorkers(2).operationQueue(32).operationHistory(512)
+                    .telemetryOrigins(input.telemetryOrigins().entrySet().stream()
+                            .collect(java.util.stream.Collectors.toMap(
+                                    entry -> new NodeId(entry.getKey()),
+                                    entry -> java.net.URI.create(entry.getValue()))))
                     .httpWorkers(8).httpQueue(64).build();
             return new Started(new ControlProcess(config), client, audit);
         } catch (Exception failure) {

@@ -107,6 +107,25 @@ final class AdminApiViews {
         return out;
     }
 
+    static Map<String, Object> history(io.hyperraft.control.operation.OperationHistory history) {
+        return Map.of("discardedEvents", history.discardedEvents(),
+                "recovered", history.recovered(),
+                "events", history.events().stream().map(event -> {
+                    Map<String, Object> out = new LinkedHashMap<>();
+                    out.put("sequence", event.sequence());
+                    out.put("at", event.at().toString());
+                    out.put("kind", event.kind().name());
+                    out.put("status", event.status().name());
+                    out.put("groupId", event.groupId() == null ? null : event.groupId().value());
+                    out.put("phase", event.phase() == null ? null : event.phase().name());
+                    out.put("failureCode", event.failureCode() == null ? null : event.failureCode().name());
+                    out.put("groupsTotal", event.groupsTotal());
+                    out.put("groupsCompleted", event.groupsCompleted());
+                    out.put("groupsBlocked", event.groupsBlocked());
+                    return out;
+                }).toList());
+    }
+
     static Map<String, Object> resource(ControlResource resource) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("clusterId", resource.clusterId().value());
