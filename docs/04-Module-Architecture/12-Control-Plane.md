@@ -131,6 +131,30 @@ Cluster and actual Group state. Cross-Cluster Group movement requires a
 separate reviewed protocol and Client routing design.
 
 
+## Proposed lifecycle ownership — NEEDS_REVIEW
+
+The [2026-10-18 lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+is design-only. The following boundaries are proposals, not current module
+capabilities or permission to change dependencies:
+
+| Proposed owner | Responsibility |
+| --- | --- |
+| Core `catalog` / `identity` values and ports | Shared authority, generation, immutable catalog records and typed transitions; no etcd/HTTP/ControlOperation types |
+| Control `bootstrap` and `migration` | Separate operation state machines coordinating catalog decisions and Client Admin; never business state, election or storage bytes |
+| Server `bootstrap` / generation admission | Node lifecycle preparation, admission fencing and assembly; actual local durable records belong to Storage |
+| Runtime `handoff` | Protocol-serialized seal and State-stripe barrier collaboration; no catalog I/O or external service dependency |
+| Storage generation / migration image owners | Durable startup/retirement fences and isolated genesis/image publication, separate from deletable replica payload |
+| Client `routing` | Bounded authority/generation route cache, generation-scoped Leader hints and existing outcome-aware retries |
+| Proposed `hyperraft-catalog-etcd` adapter | Shared external catalog technology implementation; injected at composition roots, not imported by domain owners |
+
+The adapter is justified because Control, Server startup and Client routing
+need the same catalog semantics without depending on each other or expanding
+Discovery's topology-only Registry. The [Package Map](13-Package-Map.md)
+owns its proposed dependency edges. No new Gradle module is created by this
+documentation change. Discovery retains its existing contract; Raft retains
+Membership/election authority. Control remains single-instance with no automatic
+failover. The external catalog does not grant cross-Cluster quorum semantics.
+
 ## Retained earlier design text
 
 The material below is retained for traceability. Current implementation facts

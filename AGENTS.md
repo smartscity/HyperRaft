@@ -4,15 +4,18 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
-## Current Scope: Control and MGT Completion
+## Current Scope: Group Lifecycle Design
 
-The user authorized completing Control/MGT summaries, server-side list queries,
-bounded operation history, diagnostics, and real-cluster/browser acceptance,
-followed by a local commit. Preserve the Apple-like theme and Raft ownership.
-Service deployment/release is explicitly excluded and remains manual. Safe
-Group bootstrap and cross-Cluster routing/migration require their own concrete
-design decisions before implementation. Architecture Freeze requires separate
-explicit confirmation. Pushes, tags, and releases are not authorized.
+Control/MGT completion is committed at `677a4b3`. The user now authorized
+designing safe new-Group bootstrap and cross-Cluster migration/routing, followed
+by a local documentation commit. The review entry is
+`docs/05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md`.
+Its recommendations are NEEDS_REVIEW, not approved implementation contracts.
+Control multi-instance high availability is deferred; keep the single-instance
+boundary. This deferral is not project Architecture Freeze approval.
+Preserve the Apple-like theme and Raft ownership. Service deployment/release
+remains manual and excluded. Architecture Freeze requires separate explicit
+confirmation. Pushes, tags, and releases are not authorized.
 
 The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
 

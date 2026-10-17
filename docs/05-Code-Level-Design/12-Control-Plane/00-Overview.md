@@ -24,5 +24,8 @@ io.hyperraft.control
 └── diagnostics
 ```
 
-[Deferred lifecycle proposals](07-Deferred-Lifecycle-Contracts.md) identify the
-bootstrap reservation and cross-Cluster fencing decisions that remain unapproved.
+[Lifecycle design review](07-Deferred-Lifecycle-Contracts.md) contains the
+2026-10-18 proposals for an authoritative Group catalog, safe bootstrap and
+cross-Cluster migration/routing. They are NEEDS_REVIEW and unimplemented.
+Control multi-instance high availability is deferred; this is not Architecture
+Freeze approval. Current API and runtime behavior remain unchanged.
