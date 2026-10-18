@@ -26,6 +26,9 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | R-03 | 全日志追赶与压缩后快照两路径；乱序/冲突/重复 ACK，match、commit、apply 不混淆 |
 | R-04 | 快照安装前后崩溃、校验失败、源持续写入、保留窗口耗尽；不会空 genesis 或提前晋升 |
 | R-05 | 人工切主固定目标、只发一次请求；目标实际当选才成功；丢回复后只查询，不改目标/重发；正常 Raft 选举继续 |
+| R-06 | 角色/追赶样本缺阶段、混合 term/配置版本或旧 Server 能力不足时显示 UNKNOWN；CAUGHT_UP 只对应固定 barrier，match/commit/applied 与磁盘同步保证分开 |
+| R-07 | 目标已是 Leader 时发送 0 次；Learner 或冲突配置不发送；NOT_LEADER 不重新提名；已发送后的 timeout/取消/迟到完成不误报“确定未执行” |
+| R-08 | Control 重启、收据落盘与发送之间 crash、响应丢失、迟到请求和旧 completion：不重发、不重置预算；有可核验终结/隔离证据才解除冲突排他，未知状态不关闭正常业务服务 |
 | P-01 | 预览前后副本/资格/故障域效果与确定性规划一致；未测资源成本为 UNKNOWN，Leader 均衡不被误报 |
 | P-02 | 预览后拓扑/成员/策略变化拒绝旧方案；分页固定 revision；执行不重新规划 |
 | P-03 | 同 key 同计划找回同操作；不同 digest 冲突；过期/权限变化/篡改/PlanStore 满额均拒绝 |
@@ -87,6 +90,7 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | Q-07 | <1秒各阶段预算与真实目标部署证据 | Runtime/Client/验收方，实施后限定正确性验收 | 阻塞时延承诺，不阻塞零丢失安全设计 |
 | Q-08 | 推荐拓扑、两 AZ 丢失后的可用性要求、跨 Region 可选范围 | 架构/部署方，未来多 AZ 审阅 | 多 AZ 实施后置，当前 3V+2L 无变化 |
 | Q-09 | 目录后置时单 Control 的 PlanStore/排他持久化、无旁路执行和 API 契约 | Control，S2 审阅 | 预览绑定不能直接照搬 R2 catalog revision 或绕过依赖 |
+| Q-10 | S1 角色一致采样/能力协商，以及单次切主发送账目、服务端终结证据和重启恢复排他 | Runtime/Transport/Control，见 [S1-API / S1-RECOVERY](15-Learner-And-Single-Transfer-Review.md) | 阻塞对应 S1 实施；现有瞬态 transfer 与 HTTP 收据不等于端到端可恢复单次操作 |
 
 当前包不是“可立即施工”的已批准规格。未决项按能力隔离，不用未来多 AZ 阻塞无关展示改进，也不为赶进度跳过首批的 API/持久化决策。
 后续按[能力审阅顺序](14-Capability-Review-Queue.md)：S1 角色与一次切主 → S2 预览绑定 → S3 安全创建；多 AZ/跨群 DR 后置。每批先审再授权实现，审批流和 Control 多实例 HA 不自动进入范围。

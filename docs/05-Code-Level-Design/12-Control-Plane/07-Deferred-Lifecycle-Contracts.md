@@ -71,8 +71,8 @@ Control 只编排。Storage/Transport 不依赖 Client；StateMachine.apply 保�
 
 ## 审阅卡与停点
 
-当前为 S5 已有生命周期设计的 **R3 拓扑/保护修订审阅**，不是整个 S5 已批准。
-本次只审多 AZ 总体模型和能力分批；未来详细协议保持 NEEDS_REVIEW，不提前编造可施工规格。
-待审：推荐同 Region 多 AZ、可选跨 Region 同步、远端异步的明确保护边界，以及每 Group 独立切换。
-下一步先审 S1 角色/追赶展示与一次切主，再审 S2 预览绑定；S3 创建需要目录契约落定。
+当前为 S5 已有生命周期设计内的 **S1 / R3-S1.1 角色与一次切主行为审阅**，见[审阅卡](15-Learner-And-Single-Transfer-Review.md)，不是整个 S5 或 S1 已批准。
+最新用户决定：“先看 Learner 状态和单次切主，再看 Rebalance 的预览与执行绑定；多 AZ 和容灾实现后置”。本次保留图与拓扑草案，未将“图先这样”解释为多 AZ 协议批准。
+S1 核对了 Runtime 已有单次触发与 Control 仍有 NOT_LEADER 重试的差异；明确统一角色、固定 barrier 追赶展示、结果未知与取消边界。角色 API/能力协商、单次发送与终结证据的持久恢复契约仍需补齐。
+下一项为 S2 预览绑定；S3 创建需要目录契约落定。多 AZ/DR 后续单独审阅和授权，未决项不随本卡默认为已批准。
 [验收文档](13-Lifecycle-Acceptance.md)列出实施前阻塞与未运行用例。用户要求“先确认清楚”尚未完成，不开启开发或 Architecture Freeze，本地文档提交不代表设计批准。

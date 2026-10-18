@@ -28,7 +28,9 @@ Joint 阶段只要在任一侧是 Voter，就按现行有效成员规则有选�
 资格 owner 仍是[有效 Membership](../05-Code-Level-Design/02-Core/03-Membership.md)。
 
 推荐 UI 默认只展示 role，详情用“可参与投票：是/否”解释能力，不并列展示两个都叫 role 的字段。
-同步状态独立为 SNAPSHOT_INSTALLING、LOG_CATCHING_UP、CAUGHT_UP；CAUGHT_UP 必须附观察到的目标位置和时间。
+同步状态独立为 SNAPSHOT_INSTALLING、LOG_CATCHING_UP、CAUGHT_UP；缺少足够证据时为 UNKNOWN，不能用 0 lag 代替未知。
+CAUGHT_UP 只表示在所标注的 Leader term、成员配置版本与采样时间下，已确认匹配到固定目标 barrier；不表示永久追平不断增长的日志。
+appliedIndex 单独展示；日志追平不等于状态机已应用，也不等于业务已可服务。快照/日志进度的来源与持久化条件由 [catch-up flow](../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)拥有。
 落后的 Voter Follower 仍是 Voter；已追平的 Learner 仍是 Learner。晋升是成员变更，不是进度条到 100% 的副作用。
 
 不直接把 MembershipRole 与 ReplicaRole 合并成一个持久枚举：离线成员仍计入配置，选举会反复改变运行状态，二者生命周期不同。
