@@ -1,6 +1,6 @@
 # S1 Replica 状态接口
 
-Revision **R3-S1.2 · IN_REVIEW · 未实现**。用户已明确认可保留 `CANDIDATE`，控制台显示“选举中”；本页补齐只读 API 和采样契约。角色合法组合的唯一 owner 仍是[领域 05](../../02-Domain-Model/05-Replica-Roles-And-DR.md)。
+Revision **R3-S1.3 · IN_REVIEW · 未实现**。统一角色展示、Learner 不投票/竞选、保留 `CANDIDATE` 并显示“选举中”的方向已明确。本页的具体只读 API、采样契约与 MGT 展示方案仍待审；本次用户明确只完善设计稿。角色合法组合的唯一 owner 仍是[领域 05](../../02-Domain-Model/05-Replica-Roles-And-DR.md)。
 
 ## HTTP 边界
 
@@ -25,19 +25,42 @@ Revision **R3-S1.2 · IN_REVIEW · 未实现**。用户已明确认可保留 `CA
 
 | 字段 | 可取值 / 含义 |
 | --- | --- |
-| nodeId / incarnation / sampleRevision / sourceAgeMillis | 本地 Replica 身份、启动身份、单调采样序号及来源按本机单调时钟计算的样本年龄；不支持或不可达则 null |
+| nodeId / incarnation / sampleRevision / observedAt / sourceAgeMillis | 本地 Replica 身份、启动身份、单调采样序号、角色样本的 UTC 时间及来源按本机单调时钟计算的样本年龄；不支持或不可达则 null |
 | role | `LEARNER / FOLLOWER / CANDIDATE / LEADER / UNKNOWN` |
 | lifecycle | `PREPARED / RUNNING / STOPPING / REMOVED / FAILED / UNKNOWN`；不冒充选举角色 |
 | availability / reason | `AVAILABLE / UNAVAILABLE / UNSUPPORTED / STALE / INCONSISTENT`，加类型化原因 |
 | term / configurationLogIndex / configurationDigest | 该行角色所依据的本地有效版本；缺失为 null |
 | eligibility | `voter / campaignEligible`，三值布尔 true/false/null；表示资格，不代表当前任期还可改投他人 |
 | election | `phase=NONE/PRE_VOTE/PERSISTING/VOTING/UNKNOWN, round, votedFor, elapsedMillis`；未知值为 null |
-| catchUp | `phase=SNAPSHOT_INSTALLING/LOG_CATCHING_UP/CAUGHT_UP/UNKNOWN, sourceNodeId, sourceTerm, barrierIndex, matchIndex, commitIndex, appliedIndex, observedAt, durability` |
+| catchUp | `phase=SNAPSHOT_INSTALLING/LOG_CATCHING_UP/CAUGHT_UP/UNKNOWN, reason, sourceNodeId, sourceTerm, barrierIndex, matchIndex, commitIndex, appliedIndex, observedAt, samples, durability`；reason 解释缺少阶段、目标或有效样本，不能借此改写已知角色 |
 | readiness | `READY / NOT_READY / UNKNOWN` 和原因；指作为 Leader 的业务服务准备度，非 Leader 为 NOT_READY/NOT_LEADER，正常 Follower 不因此标红为故障；不承诺下一次请求必然成功 |
 
 `CANDIDATE` 本地化为“选举中”，英文为 “Candidate”。`PERSISTING` 尚未完成自投票持久化，不向外宣称已正式投票；作为 FOLLOWER 的“准备选举”阶段显示。只有当前有效 Voter、正式 round 与已持久化 term/self-vote 一致时才派生 CANDIDATE。PreVote 不改成 CANDIDATE。
 `votedFor` 有值说明本任期已投票，不能把 eligibility.voter=true 解释为可在同任期再投别人。投票结果仍由 Election owner 决定。
 已准备但未进入成员表、已移除的 Replica 使用 lifecycle 表达，role=UNKNOWN；不可达行的最后已知角色只能作为显式历史附注，不能作为当前 role。
+
+catchUp.matchIndex 是源 Leader 对这一目标副本的确认进度；commitIndex/appliedIndex 是**目标副本自身**已知的提交/应用位置，不复制顶层 Group/Leader 的值填空。数字的解释和示例由 [catch-up flow](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)拥有。
+barrierIndex 只引用本次操作固定的目标；没有活动目标时为 null，不用 Leader 最新 lastIndex 代替。此时可以展示有据可查的复制阶段和进度，但不报告 CAUGHT_UP。Leader 自身无需追赶的场景以原因 `NOT_APPLICABLE` 显示“—”，不显示成故障。
+catchUp.samples 最多三项，按 `component=SOURCE_PROGRESS/TARGET_REPLICATION/TARGET_APPLY` 标识复制确认、目标复制/安装、目标应用的采样来源；每项包含 `nodeId, incarnation, sampleRevision, observedAt, ageMillis`。缺来源不伪造项；ageMillis 采用下文来源年龄加本地经过时间的规则，不能比较跨机器单调时钟。
+catchUp.observedAt 是 Control 成功完成兼容性核对的 UTC 时间，不表示各分量原子采集或刚生成；新鲜度按 samples 中最老分量的年龄判断，展示来源时间。无法形成有效合并时该时间为 null，整体阶段为 UNKNOWN；仍有依据的独立数字连同各自样本展示，不把旧实例的值算作当前实例进度。
+
+## MGT 展示约定（本次补设计，未写页面代码）
+
+Group 详情的副本表默认只保留一个“角色”列；“同步状态”独立一列。沿用现有 Apple 风格、中文/英文切换；颜色辅助表达，文字和提示完整可读，不用多个 role 标签让用户自行组合。
+
+| 默认列 | 展示规则 / 示例 |
+| --- | --- |
+| 节点 / Node | `node-4`；Group 由当前详情页确定，Node 详情仍按 Group 分行 |
+| 角色 / Role | `Learner`、`Follower`、`选举中 / Candidate`、`Leader`、`未知 / Unknown`；Learner 提示“不能投票、不能竞选，追平后也须经过成员变更才能晋升” |
+| 同步状态 / Sync status | `正在安装快照 / Installing snapshot`、`正在补日志 / Catching up logs`、`已到本次目标 / Reached target`、`未知 / Unknown`；角色不会随进度条自动改变 |
+| 进度 / Progress | `已确认复制到 980 / 本次目标 1000`，下一行 `已应用到 970`；英文为 `Matched through 980 / Target 1000 · Applied through 970`；commit 在展开详情显示 |
+| 采样 / Sample | 角色样本时间和年龄；进度时间不同时另标进度时间。过期显示“样本已过期”，不可达时只将最后值作为历史附注 |
+
+点击详情可查看投票资格、目标副本 commit、各进度的技术字段、来源 Leader/term、有效配置、实例身份、采样时间与持久性说明。默认表格不再并列 `membershipRole` 和 `runtimeRole`，诊断原始字段保留在详情中。
+
+未知必须说明**哪个信息未知以及为什么**，例如“角色未知：节点不可达”“同步阶段未知：当前版本未提供安装阶段”“样本不一致：Leader 已变化”。已知 Learner 的样本缺同步阶段时显示 `Learner · 同步阶段未知`，不能把角色也猜成 Follower 或抹成未知。
+数字缺失显示“未知 / Unknown”，不显示 0；没有活动目标显示“本次目标：未设置 / No active target”，不计算完成百分比。有效数字存在但缺少阶段时可展示数字，并明确“阶段未知”；混合版本数字不能组合出“已到本次目标”。
+正常 Follower 或短暂 Candidate 不标成业务故障；业务就绪按已有 readiness 语义单独解释。页面刷新、打开详情及查询恢复结果均不会触发选举、晋升或 Rebalance。
 
 ## 采样和线程所有权
 
@@ -61,5 +84,5 @@ MGT 不能依赖五秒采样看到每个短暂 Candidate；操作时间线记录
 
 ## 审阅和验收
 
-本页补齐原 S1-API 的字段、owner、采样边界和升级行为，状态为待审，不表示代码已有该接口。
+本页在 S1.2 接口提案上补充 MGT 列、文案、字段来源和采样解释；已确认的角色方向不重开，具体方案仍待审，不表示代码已有该接口。
 验收包括 Candidate 持久化前后、PreVote、Joint、Learner 追平不晋升、混合采样、旧 Server、不可达、分页过期、超大 index、并发刷新和 Apple 风格中英文显示；见[验收清单](13-Lifecycle-Acceptance.md)，全部 NOT_RUN。

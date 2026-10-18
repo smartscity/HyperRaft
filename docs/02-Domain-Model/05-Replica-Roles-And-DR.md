@@ -1,6 +1,6 @@
 # Replica 角色与跨 Cluster 容灾领域模型
 
-Revision R3 / S1.2 — **IN_REVIEW，提案未实现**。LC-09 角色方向已获用户认可；用户进一步明确“CANDIDATE 保留，控制台显示‘选举中’”。仅此角色显示决定已确认，接口/恢复方案待审，未获实现授权。[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
+Revision R3 / S1.3 — **IN_REVIEW，提案未实现**。LC-09 统一角色方向已获用户认可；Learner 不能投票、不能竞选，用户进一步明确“CANDIDATE 保留，控制台显示‘选举中’”。这些既定方向不重开；具体接口、采样与恢复方案待审，未获实现授权。[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
 
 ## 三种身份不能混用
 

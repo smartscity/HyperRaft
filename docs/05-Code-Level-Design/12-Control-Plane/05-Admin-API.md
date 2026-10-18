@@ -155,7 +155,7 @@ Raw diagnostic roles also remain current; the derived role view is proposed
 in the [domain contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md).
 No OpenAPI or endpoint implementation changes occur in this revision.
 
-## R3-S1.2 state and transfer proposal — IN_REVIEW, not implemented
+## R3-S1.3 state and transfer proposal — IN_REVIEW, not implemented
 
 [Replica state API](16-Replica-State-API.md) defines the new role/progress view,
 including CANDIDATE displayed as “选举中”, and the capabilities route.
