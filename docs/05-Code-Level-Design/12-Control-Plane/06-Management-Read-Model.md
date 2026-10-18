@@ -86,6 +86,16 @@ remain unchanged: restart exposes a RECOVERED event and INDETERMINATE outcome,
 with explicit incomplete-history metadata. It never invents old phase events,
 claims a recovered operation succeeded, or replays an admitted mutation.
 
+### Proposed S1 extension — IN_REVIEW, not implemented
+
+[Replica state API](16-Replica-State-API.md) owns the new per-Replica sampling,
+role, progress and pagination contract. It reuses this disposable cache and
+must not turn its observations into mutation authority.
+[Transfer operations](17-Leadership-Transfer-Operations.md) proposes a separate
+durable transfer journal for send intent, retirement evidence and unresolved
+exclusion. The bounded timeline remains diagnostic; losing or truncating it
+does not delete those safety records. Current receipts and code remain unchanged.
+
 ## Pattern opportunities
 
 | Problem | Pattern | Decision |

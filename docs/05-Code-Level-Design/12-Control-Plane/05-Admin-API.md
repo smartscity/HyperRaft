@@ -154,3 +154,19 @@ disaster promotion and resume are proposals in the [review entry](07-Deferred-Li
 Raw diagnostic roles also remain current; the derived role view is proposed
 in the [domain contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md).
 No OpenAPI or endpoint implementation changes occur in this revision.
+
+## R3-S1.2 state and transfer proposal — IN_REVIEW, not implemented
+
+[Replica state API](16-Replica-State-API.md) defines the new role/progress view,
+including CANDIDATE displayed as “选举中”, and the capabilities route.
+[Transfer operations](17-Leadership-Transfer-Operations.md) defines separate
+prepare/execute routes, operation-bound recovery, persisted send intent and
+retirement evidence. Its terminal historical outcome and current retry
+admission are deliberately separate. Recovered transfers must not use a new
+key to resend the original mutation.
+
+The proposed S1 activation rejects the existing one-step leadership POST with
+TRANSFER_API_UPGRADE_REQUIRED; this is an explicit future mutation compatibility
+change. The current route table above still describes current code. The new
+read schema, recovery payloads and wire upgrade remain subject to design review;
+no OpenAPI, wire codec or persistent file has been modified by this document.

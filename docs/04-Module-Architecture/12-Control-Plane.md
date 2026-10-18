@@ -8,6 +8,14 @@ management process with versioned Admin API, authorization, operation
 tracking, and thin CLI/Dashboard clients. Control operation state is not
 Raft state. Automatic scheduling remains outside the current phase.
 
+The unimplemented [S1.2 transfer proposal](../05-Code-Level-Design/12-Control-Plane/17-Leadership-Transfer-Operations.md)
+adds cohesive operation/journal owners inside the existing Control module.
+They own persisted send intent and unresolved administrative exclusion; Runtime
+owns ticket consumption/retirement, and existing Election/ReadIndex owners
+own votes and quorum proof. No new module, external catalog dependency or
+per-Group executor is proposed. The generic OperationCoordinator must not
+accumulate transfer state or release an unresolved transfer guard in `finally`.
+
 ## Package Layout
 
 ```text

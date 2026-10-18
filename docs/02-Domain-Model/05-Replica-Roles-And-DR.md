@@ -1,6 +1,6 @@
 # Replica 角色与跨 Cluster 容灾领域模型
 
-Revision R3 — **IN_REVIEW，提案未实现**。LC-09 角色方向已获用户认可；API/协议细节未获实现授权。当前事实与拟议模型分开；[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
+Revision R3 / S1.2 — **IN_REVIEW，提案未实现**。LC-09 角色方向已获用户认可；用户进一步明确“CANDIDATE 保留，控制台显示‘选举中’”。仅此角色显示决定已确认，接口/恢复方案待审，未获实现授权。[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
 
 ## 三种身份不能混用
 
@@ -36,6 +36,7 @@ appliedIndex 单独展示；日志追平不等于状态机已应用，也不等�
 不直接把 MembershipRole 与 ReplicaRole 合并成一个持久枚举：离线成员仍计入配置，选举会反复改变运行状态，二者生命周期不同。
 可集中在资格验证/投影 owner 中禁止非法组合，而不是让每个调用者自行拼接判断。
 原始诊断字段如保留，须命名为 membershipEligibility / electionPhase 等明确语义；新增统一视图与能力协商在 API owner 设计，当前代码不变。
+该接口的字段、采样与兼容规则现由 [S1 状态接口](../05-Code-Level-Design/12-Control-Plane/16-Replica-State-API.md)拥有。CANDIDATE 中文显示“选举中”；投票资格不等于同一任期还能改投，已自投票的 Candidate 不能给另一候选者重复投票。
 
 ## 独立 Cluster 容灾：业务主备与本地选主
 

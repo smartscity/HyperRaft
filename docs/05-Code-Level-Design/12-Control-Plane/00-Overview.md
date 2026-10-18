@@ -32,3 +32,8 @@ Control multi-instance high availability is deferred; this is not Architecture
 Freeze approval. Current API and runtime behavior remain unchanged.
 Multi-AZ/DR implementation is deferred. The [capability review queue](14-Capability-Review-Queue.md)
 separates the next control-feature reviews from future topology implementation.
+
+The current [S1.2 review](15-Learner-And-Single-Transfer-Review.md) links the
+[Replica state API](16-Replica-State-API.md) and
+[single-transfer recovery contract](17-Leadership-Transfer-Operations.md).
+They specify proposed behavior and compatibility changes, not implemented endpoints.

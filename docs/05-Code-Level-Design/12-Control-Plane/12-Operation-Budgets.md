@@ -9,8 +9,8 @@ Revision R3 — **IN_REVIEW，未实现**。统一拥有人工切主、Rebalance
 目标必须是有效 Voter；成员变更进行中、目标不可用或观察不完整时，不发送命令。Learner 必须先经独立成员变更晋升，人工切主不暗中晋升。
 当前 Leader 的 Runtime 固定本次 barrier，目标追赶到该位置后只发送一次选举触发；目标通过正常选举获得 quorum 才能成为 Leader。实际 Leader 与业务服务就绪分开报告，成功不保证随后永远由该目标领导。
 
-发出命令后超时或响应丢失不能认定失败；现行 Operation API 用 INDETERMINATE 表示 UNKNOWN_OUTCOME，不另加同义顶层状态。在预算内只能查询，禁止自动重新提交。
-结果未明时禁止同 Group 的冲突切主；但看到某个 Leader 或等过一个本地 timeout 本身不证明旧命令已经结束。排他解除所需的服务端终结/隔离证据与重启恢复接口尚待 S1 详细契约补齐，见[审阅卡](15-Learner-And-Single-Transfer-Review.md)。不能把这个提案说成当前已有的持久排他能力。
+发出命令后超时或响应丢失不能认定失败；现行 Operation API 用 INDETERMINATE 表示 UNKNOWN_OUTCOME，不另加同义顶层状态。禁止重发 Start/选举触发；在剩余预算内允许一次撤销旧凭据收尾和只读查询，撤销不能发起选举。
+尚无旧意图失效证明时禁止同 Group 冲突切主。源/目标退休收据或更高任期 Leader/quorum 证明可解除排他，历史结果仍可未知；看到一个 Leader 或等过一个本地 timeout 均不足。详细合同已补于 [Control 17](17-Leadership-Transfer-Operations.md)和 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)，均为未实现提案。
 未发送时可安全取消；发送后取消/关闭只停止后续控制推进，不撤回已进入 Raft 的触发，不承诺“取消成功所以不会再变主”。未能证实终结时保留 INDETERMINATE。
 Control 重启后不重发未知命令，也不把预算清零；通过原 operationId 查记录、只读核对。现行恢复记录要求另一个 new-key reconciliation 的行为不作为 S1 的恢复契约。
 没有 mutation 被接受且本次结束即可释放操作占用；结果未明则释放执行资源但保留可见的恢复记录，不能隐藏在永久内存锁中。
@@ -29,7 +29,9 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 | 预算 | 建议默认与硬边界 | 耗尽结果 |
 | --- | --- | --- |
 | plan 有效期 | 5 分钟；最大 30 分钟 | PLAN_EXPIRED，重新预览 |
-| 人工切主总期限 | 30 秒，覆盖预检、唯一发送和后续观察；不把此值解释为停写时长 | 未发送则明确结束；已发送且未能查明则 INDETERMINATE |
+| 人工切主准备票据 | 仅在原推进期限内有效，最多 20 秒；仅预留、不发选举 | 过期拒绝 execute，关闭 slot；不自动重新准备 |
+| 人工切主总期限 | 从准备意图受理起 30 秒；前 20 秒准备/推进/观察，最后最多 10 秒仅撤销收尾，execute 不续期 | 历史未明为 INDETERMINATE；是否可再切由失效证明决定 |
+| 显式切主恢复尝试 | 30 秒、最多 20 轮观察；CHECK/RETIRE/REVALIDATE_TERM 各自登记，不自动递归 | NEEDS_RECOVERY；释放执行资源，保留未决凭据 |
 | 单次建组/Rebalance/建备执行尝试 | 30 分钟；可显式配置，最大 24 小时 | DEADLINE_EXCEEDED，停止新增推进 |
 | 单次切换执行尝试 | 30 秒；PRECHECK 与关键阶段使用各自更短的剩余预算 | 未关写则延后；已关写按安全恢复矩阵 |
 | 无有效进展窗口 | 60 秒；切换关键路径受 <1 秒的独立目标约束 | STALLED；重复不同错误、Leader 来回变化不算进展 |
@@ -44,10 +46,11 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 | Client route cache/刷新 | 最多 10,000 Group、全局 32 次刷新并发；同 Group 合并为一次 | 超额明确失败/等待于原请求预算内 |
 | 单请求路由重试 | 首次 + 最多 2 次重试，仅明确未接受 | 到期/次数满返回确定错误；UNKNOWN_OUTCOME 不重发 |
 
-人工切主最多 20 轮只读观察，包含预检，失败观察也计数；总期限和次数任一耗尽即结束本次主动查询。退避必须同时满足采样上限，多个浏览器复用同一结果，不各自启动后台轮询。观察详情缺失只能缩小结论，不能触发第二次 mutation。
+人工切主最多 20 轮只读观察，包含预检，失败观察也计数；每轮最多向源、目标、当前 Leader 三个定点发 Admin 查询，不对全部库存反复扇出。推进阶段最多用 14 轮，保留最多 6 轮给收尾；总期限和次数任一耗尽即结束。ReadIndex 内部 quorum 消息遵循已有协议资源上限，不产生 Control mutation 重试。
+退避必须同时满足采样上限，多个浏览器复用同一结果，不各自启动后台轮询。自动 RETIRE 每端最多一次；REVALIDATE_TERM 只允许用户显式选择、每张恢复凭据只触发一次正常选举，不能藏在刷新/超时里。
 上述数值是待审默认值，没有 <1 秒切主或停写保证。单次同实例选举与未来跨 Cluster 关写/交接的预算分别评价。
 
-撤回 R2 的 mutation 自动重试方案。显式恢复只有在查明实际结果、带 operation/stepId、参数摘要和 expected phase 的幂等契约下才可推进；没有该契约不能重发未知命令。
+撤回 R2 的 mutation 自动重试方案。显式恢复必须先查明所推进阶段的实际状态，或取得旧动作失效证据，并带 operation/stepId、参数摘要和 expected phase；不能重发未知命令。S1 的撤销/任期隔离允许历史结果继续未知，它不属于重放原切主。
 上层批次、Control、Admin、Transport 不得各自产生乘法重试；共享同一 deadline，实际每次语义发送都计数。网络分片/协议重传不产生新的业务操作。
 控制面轮询状态不应触发业务写重试。备用日志批次的传输重试依 cursor 去重，不等于对用户业务命令再次执行。
 
@@ -60,6 +63,7 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 预算属于 ExecutionAttempt，关联持久 operation。已执行次数、耗时预算和重试原因持久记录，Control 重启不能清零。
 跨重启的时限记录需校验可信时间和已消耗预算；无法可靠恢复剩余时间时视为耗尽，不能延长。
 明确 Resume 可以创建新的有界 attempt（保留同一 operation/计划与既有安全阶段），必须记录发起者、旧结果和新预算；不自动递归 Resume。
+以上多阶段 Resume 不适用于重放人工切主：原 transfer ticket 永不重新执行；CHECK/RETIRE/显式任期恢复沿 Control 17 的契约，新目标必须新 operation/ticket。
 计划过期后，已经发生的安全状态仍需恢复；此时只允许完成既有必要恢复，不能借 Resume 改目标或增加迁移范围。
 
 ## 释放资源与保留排他不是同一件事

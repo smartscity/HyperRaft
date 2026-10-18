@@ -29,6 +29,16 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | R-06 | 角色/追赶样本缺阶段、混合 term/配置版本或旧 Server 能力不足时显示 UNKNOWN；CAUGHT_UP 只对应固定 barrier，match/commit/applied 与磁盘同步保证分开 |
 | R-07 | 目标已是 Leader 时发送 0 次；Learner 或冲突配置不发送；NOT_LEADER 不重新提名；已发送后的 timeout/取消/迟到完成不误报“确定未执行” |
 | R-08 | Control 重启、收据落盘与发送之间 crash、响应丢失、迟到请求和旧 completion：不重发、不重置预算；有可核验终结/隔离证据才解除冲突排他，未知状态不关闭正常业务服务 |
+| R-09 | term/self-vote 正在持久化不提前显示正式 Candidate；完成后显示“选举中”；PreVote、已自投票不能改投、采样错 incarnation/配置正确表达 |
+| R-10 | 准备不触发选举；重复 execute 不产生第二次 Start；准备/执行过期、迟到 HTTP、被归档 operationId 不重新创建可执行旧操作 |
+| R-11 | Start 尚未收到时源先退休，随后释放延迟 Start 不产生触发；源异步追赶完成与撤销竞争，退休收据之后无新 TimeoutNow |
+| R-12 | TimeoutNow 在网络中延迟，目标先退休，迟到触发被拒绝；目标已消费后退休不声称“从未选举”；两种结果走正确解锁分支 |
+| R-13 | 源/目标在触发前后重启，旧 incarnation 的 Start/TimeoutNow/异步完成不能推进新尝试；重启不伪造未执行证明 |
+| R-14 | 旧目标永久失联，取得更高任期当前 Leader 的新鲜 ReadIndex 证明后解除旧意图；较大 term 的孤立 Candidate、旧 nonce、旧配置和缓存 hint 均不能解锁 |
+| R-15 | 原任期 Leader 仍健康但旧目标不可达：CHECK/超时不自动选举；显式 REVALIDATE_TERM 只触发一次正常选举、无强制赢家，任意合法新 Leader 确认后可再次切主 |
+| R-16 | 恢复动作自身丢回复/crash/迟到，所有未决凭据一并核对，不生成恢复重试风暴；无 quorum 或 Joint 时明确阻塞，不缩票、不删锁 |
+| R-17 | 历史 INDETERMINATE 与 resolution=TERM_FENCED/retryAdmission=ALLOWED 同时成立；新目标仍需新 id/ticket 与实时预检；后来的自然选举不伪造成旧操作成功 |
+| R-18 | Admin v5/v6、Peer v1/v2、旧 UI/Control/Server 升级矩阵；缺能力、旧裸 transfer、旧 TimeoutNow、Rebalance/Drain/嵌入式旁路均不能绕过凭据和排他 |
 | P-01 | 预览前后副本/资格/故障域效果与确定性规划一致；未测资源成本为 UNKNOWN，Leader 均衡不被误报 |
 | P-02 | 预览后拓扑/成员/策略变化拒绝旧方案；分页固定 revision；执行不重新规划 |
 | P-03 | 同 key 同计划找回同操作；不同 digest 冲突；过期/权限变化/篡改/PlanStore 满额均拒绝 |
@@ -61,6 +71,8 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | O-03 | Joint/冻结/激活中超时，释放瞬时执行资源但保留正确排他与恢复记录；正常 Group 服务不被诊断错误关闭 |
 | O-04 | 磁盘/内存/pin/计划容量耗尽、关闭、旧 completion、清理失败，安全记录不丢、Future 有明确结果 |
 | O-05 | 逐 Group 批次并发 1；失败/未知即停止新增 Group，保留部分完成；恢复不重发已完成切换、不自动回滚 |
+| O-06 | journal 每个原子发布边界 crash/磁盘满/损坏/旧备份回滚：发送前必须有 SEND_INTENT，解除排他与证明原子保存；未知记录不被容量淘汰，故障不关闭业务服务 |
+| O-07 | 20 秒推进+最多 10 秒收尾总计不超过 30 秒；最多 20 轮观察、每轮最多三个定点，多个浏览器合并；到期无悬挂 Future/worker/无界队列 |
 | AZ-01 | Cluster 与 Region/AZ/Host 独立映射；同实例跨 AZ 仍只有一个合法 Leader，独立主备才有两个本地 Leader |
 | AZ-02 | 同 Region 三 AZ 的 3 Voter 1+1+1，任一单 AZ 故障后成功历史完整且余票可提交；Learner 不算票 |
 | AZ-03 | 仅两 AZ 的普通 3 Voter 2+1 不得通过“任一 AZ 零丢失且可用”的保护审查 |
@@ -73,6 +85,8 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | AZ-10 | 目录与业务分别按故障范围部署；目录 quorum 存活不代替业务数据，Control 需可在存活侧启动 |
 | AZ-11 | 零丢失模式拒绝所需副本 sync=false/能力未知；崩溃与重启验证日志、快照及证据真实持久，不能只靠 ACK 计数 |
 | U-01 | Apple 风格浏览器/CLI 同一 API：固定预览、角色解释、主备/lag、未知 RPO、恢复与取消边界、权限；无双人审批伪称 |
+| U-02 | S1 状态分页 viewId 失效、未知进度和大于 JS 安全整数的 index 正确显示；“选举中”、业务就绪、历史未知和再次准入分别表达 |
+| U-03 | 正常超时只核对/撤销，显式重新选举必须有独立权限和清楚的写入影响说明；旧 UI 不偷偷调用新 mutation，拒绝缺 key/越权/伪造证据 |
 
 实际验收须使用独立进程、真实网络/持久化、故障注入与请求历史；in-process/mock 仅辅助，不能代替。
 计时 M-08 是未来有界切换正确性/时延验收，不是本轮执行授权，也不等同正式性能 Benchmark。
@@ -86,11 +100,12 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | Q-03 | 源 Cluster 灾难隔离证据如何获得与验证 | 部署/安全/Runtime，在灾难提升实现前 | 阻塞不可达源的安全提升，不阻塞已有 freeze 证明的计划交接 |
 | Q-04 | 确定性命令、快照一致性、无外部重复副作用 | 应用/Runtime，建备实施前 | 阻塞对应业务开启 DR |
 | Q-05 | 带实例/epoch/cursor 的帧、日志/快照/系统元数据版本及恢复规则 | Core/Transport/Storage，下一次详细契约评审 | 阻塞代码；不允许借“实现细节”隐藏协议变化 |
-| Q-06 | 规范 digest 编码、计划/角色 API 和升级矩阵 | Control/Client/协议 owner，下一次详细契约评审 | 阻塞新 API 实现；现有无绑定执行不可作为安全兼容通道 |
+| Q-06 | Rebalance 规范 digest 编码、计划 API 和升级矩阵 | Control/Client/协议 owner，S2 详细契约评审 | 阻塞 S2 新 API 实现；S1 角色/切主摘要与升级矩阵现见 16/17/Transport S1 提案 |
 | Q-07 | <1秒各阶段预算与真实目标部署证据 | Runtime/Client/验收方，实施后限定正确性验收 | 阻塞时延承诺，不阻塞零丢失安全设计 |
 | Q-08 | 推荐拓扑、两 AZ 丢失后的可用性要求、跨 Region 可选范围 | 架构/部署方，未来多 AZ 审阅 | 多 AZ 实施后置，当前 3V+2L 无变化 |
 | Q-09 | 目录后置时单 Control 的 PlanStore/排他持久化、无旁路执行和 API 契约 | Control，S2 审阅 | 预览绑定不能直接照搬 R2 catalog revision 或绕过依赖 |
-| Q-10 | S1 角色一致采样/能力协商，以及单次切主发送账目、服务端终结证据和重启恢复排他 | Runtime/Transport/Control，见 [S1-API / S1-RECOVERY](15-Learner-And-Single-Transfer-Review.md) | 阻塞对应 S1 实施；现有瞬态 transfer 与 HTTP 收据不等于端到端可恢复单次操作 |
+| Q-10 | S1 角色一致采样/能力协商、单次凭据/发送账目、退休/更高任期证明和 journal/升级契约 | Runtime/Transport/Control，见 [S1.2](15-Learner-And-Single-Transfer-Review.md) | 方案已补齐、待审；不是现有能力或实现许可 |
+| Q-11 | 是否接受旧目标不可达时的显式 REVALIDATE_TERM：一次正常选举恢复控制权限，并承担短暂写可用性影响 | 用户审阅 S1.2；Runtime/Control 按批准范围实施 | 未确认不实施；若不接受，保留恢复目标/自然选举路径，不承诺固定秒数解锁 |
 
 当前包不是“可立即施工”的已批准规格。未决项按能力隔离，不用未来多 AZ 阻塞无关展示改进，也不为赶进度跳过首批的 API/持久化决策。
 后续按[能力审阅顺序](14-Capability-Review-Queue.md)：S1 角色与一次切主 → S2 预览绑定 → S3 安全创建；多 AZ/跨群 DR 后置。每批先审再授权实现，审批流和 Control 多实例 HA 不自动进入范围。

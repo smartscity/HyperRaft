@@ -37,3 +37,15 @@ target as actual Leader. A failed send, timeout, different elected Leader, or
 shutdown fails the transient request without changing Membership. Callers
 reconcile an ambiguous result by reading current leadership. This mechanism
 does not choose or pin a permanent Leader for Placement.
+
+## R3-S1.2 recovery proposal — not implemented
+
+The user confirmed displaying CANDIDATE as “选举中”. The read projection is
+specified in [Control state API](../12-Control-Plane/16-Replica-State-API.md).
+[Runtime transfer recovery](../08-Runtime/07-Leadership-Transfer-Recovery.md)
+proposes incarnation-bound tickets, source/target retirement, quorum-confirmed
+higher-term fencing, and an explicitly requested normal election when an
+unreachable old target prevents same-term retirement. None changes who may vote
+or the quorum rule; the latter recovery action and its availability impact
+remain under review. Current TimeoutNow and transient transfer APIs do not yet
+provide these guarantees.
