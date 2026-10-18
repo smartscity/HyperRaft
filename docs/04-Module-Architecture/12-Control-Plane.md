@@ -131,9 +131,9 @@ Cluster and actual Group state. Cross-Cluster Group movement requires a
 separate reviewed protocol and Client routing design.
 
 
-## Proposed lifecycle and DR ownership — R2 IN_REVIEW
+## Proposed lifecycle and DR ownership — R3 IN_REVIEW, deferred
 
-The [R2 lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+The [lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
 is documentation only. It withdraws the external etcd adapter and source-retirement migration proposal.
 
 | Proposed owner | Responsibility |
@@ -145,6 +145,17 @@ is documentation only. It withdraws the external etcd adapter and source-retirem
 | Storage | Versioned instance/gate/cursor recovery, snapshots, staged baseline, bounded log/payload pins; no catalog network client |
 | Transport adapters | Authenticated bounded catalog/control/DR traffic; separate cross-instance stream from local Raft messages |
 | Client routing | Instance/epoch route cache, refresh coalescing and outcome-aware bounded retries |
+
+R3 [topology/protection values](../02-Domain-Model/06-Topology-And-Protection.md)
+belong to infrastructure-free Core; Control owns immutable inventory/policy
+inputs and placement assessment. Discovery supplies topology snapshots, not
+effective membership. Consensus retains quorum/election authority; any future
+additional synchronous commit predicate requires its own reviewed contract,
+not a Control-side delayed HTTP reply. Runtime owns the distinct cross-instance
+visibility/serving boundary, Storage its recoverable evidence, and MGT only
+projections. No new module, per-Group thread or RegionManager is introduced.
+Topology changes, policy installation and their wire/persistent formats are
+deferred with multi-AZ implementation; current optional labels remain inputs.
 
 The catalog runs as a system Raft Group using existing Runtime/Storage; it is
 not Control multi-instance HA. Its metadata Cluster and fault domains must be

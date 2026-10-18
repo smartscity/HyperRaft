@@ -1,6 +1,14 @@
 # 治理操作的预算、重试与恢复
 
-Revision R2 — **IN_REVIEW，未实现**。统一拥有 Rebalance、bootstrap、建备、切换的执行预算；不改变 Raft 日常复制/选举算法，也不把正常心跳视作有限重试任务。
+Revision R3 — **IN_REVIEW，未实现**。统一拥有 Rebalance、bootstrap、建备、切换的执行预算；不改变 Raft 日常复制/选举算法，也不把正常心跳视作有限重试任务。
+
+## 人工切主：一次意图，一次尝试
+
+固定目标，只发起一次有总期限的切主。只有观察到目标实际赢得选举才报告成功；明确拒绝报告原因，不自动改目标/重新提名。
+发出命令后超时或响应丢失不能认定失败，报告 UNKNOWN_OUTCOME 并在预算内只读查询；此时禁止发起同 Group 的第二次冲突切主，直到查明结果。
+没有 mutation 被接受且本次结束即可释放操作占用；结果未明则释放执行资源但保留可见的恢复记录，不能隐藏在永久内存锁中。
+Raft 的正常选举/日志重传、持续主备流与已提交状态的必要恢复继续；不把用户的“不重试切主”理解为禁止底层协议继续工作。
+逐 Group 批次建议并发 1；前一项失败或未知就停批，保留已完成项，不自动回滚或跳到下一 Group。
 
 ## 当前差距
 
@@ -16,10 +24,10 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 | 单次建组/Rebalance/建备执行尝试 | 30 分钟；可显式配置，最大 24 小时 | DEADLINE_EXCEEDED，停止新增推进 |
 | 单次切换执行尝试 | 30 秒；PRECHECK 与关键阶段使用各自更短的剩余预算 | 未关写则延后；已关写按安全恢复矩阵 |
 | 无有效进展窗口 | 60 秒；切换关键路径受 <1 秒的独立目标约束 | STALLED；重复不同错误、Leader 来回变化不算进展 |
-| 同一语义 mutation 的发送 | 首次 + 最多 4 次重试 | RETRY_EXHAUSTED，查询实际结果/人工恢复 |
+| 同一语义控制 mutation 的发送 | 一次，不自动重发；多阶段任务每个不同 step 各发送一次 | 明确失败或 UNKNOWN_OUTCOME；只查询实际结果/显式恢复 |
 | 单个阶段的恢复/查询尝试 | 最多 20 次；没有成功观察也消耗预算 | RECOVERY_REQUIRED；不无限查询 |
 | 普通 RPC | 最多 3 秒，取 RPC 配置、阶段剩余和总剩余的最小值 | 查询状态，不能推定 mutation 未执行 |
-| transient 退避 | full jitter，base 100 ms，指数增长，cap 2 秒 | 受总次数/时间预算约束；关键切换不能睡穿预算 |
+| 只读观察退避 | full jitter，base 100 ms，指数增长，cap 2 秒 | 受查询次数/总时间约束；不触发 mutation 重发 |
 | 进度采样 | 每 Group 最多 5 次/秒，UI 合并订阅 | 返回缓存及时间，不放大后台操作 |
 | Control 数据治理并发 | 最多 4 个 Group、每目标 Node 最多 1；Rebalance 超额直接拒绝 | BACKPRESSURE，无无限候补队列 |
 | 跨 Cluster 切换并发 | 默认 1、最多 16 个有期限待处理意图 | 到期未执行即明确结束；不关业务门排队 |
@@ -27,8 +35,8 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 | Client route cache/刷新 | 最多 10,000 Group、全局 32 次刷新并发；同 Group 合并为一次 | 超额明确失败/等待于原请求预算内 |
 | 单请求路由重试 | 首次 + 最多 2 次重试，仅明确未接受 | 到期/次数满返回确定错误；UNKNOWN_OUTCOME 不重发 |
 
-控制流 mutation 的自动重试只适用于带 operation/stepId、参数摘要、expected phase 的幂等命令，并且先查询真实结果。
-没有幂等契约的现有 mutation 不因本表自动变成可重发。上层批次、Control、Admin、Transport 不得各自产生乘法重试；同一 attemptsLeft/deadline 下发，实际每次发送都计数。
+撤回 R2 的 mutation 自动重试方案。显式恢复只有在查明实际结果、带 operation/stepId、参数摘要和 expected phase 的幂等契约下才可推进；没有该契约不能重发未知命令。
+上层批次、Control、Admin、Transport 不得各自产生乘法重试；共享同一 deadline，实际每次语义发送都计数。网络分片/协议重传不产生新的业务操作。
 控制面轮询状态不应触发业务写重试。备用日志批次的传输重试依 cursor 去重，不等于对用户业务命令再次执行。
 
 ## 什么叫有效进展

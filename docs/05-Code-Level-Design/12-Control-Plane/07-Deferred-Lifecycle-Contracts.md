@@ -1,10 +1,14 @@
 # Group lifecycle 与容灾设计审阅
 
-Revision: **R2, 2026-10-18 — IN_REVIEW，设计草案，未实现**。代码基线：`677a4b3`；替代 `689de88` 中 R1 的生命周期提案。
+Revision: **R3, 2026-10-18 — IN_REVIEW，设计草案，未实现**。代码基线：`677a4b3`；R2 文档基线：`c5931d4`。R1/R2 受影响部分为 CHANGES_REQUESTED，由 R3 替代；未受影响的原理和部分认可保留。
 
 ## 本轮授权与审阅记录
 
 用户要求：“集群内做在线 Rebalance，跨 Cluster 做主备复制，不引入外部 etcd”，并要求补齐预览/执行绑定、角色、追赶、重试和切换恢复，先审设计。依此将相关领域、契约和流程合并为本轮修订包；不逐项假定批准，不进入实现。
+
+R3 追加反馈：灾难 RPO=0 是原则；随后要求“可按需配置”、推荐同区域保护、必要时更慢地逐 Group 切换；多 AZ 能力以后实现，先确认其他能力。
+本版明确 Region 包含 AZ，推荐同 Region 跨 AZ 同步，可选跨 Region 同步或附加异步备份。保护范围按 Group 显式选择，不能将异步备份称为 Region 故障零丢失；具体推荐与部署还待审。
+LC-09、LC-11 获明确认可；单次人工切主建议落实为一次尝试、未知只查询。新术语/拓扑方案不是已批准实现。
 
 | 决策 | 已明确的范围 | 本修订状态 |
 | --- | --- | --- |
@@ -16,10 +20,11 @@ Revision: **R2, 2026-10-18 — IN_REVIEW，设计草案，未实现**。代码�
 | LC-06 | B 有自己的 Raft Leader，作为 A 的业务备份 | 容灾方向已明确；不把 B Leader 当成 A 的 Raft Follower，不跨集群投票 |
 | LC-07 | 全新设计统一生命周期 | 撤回人为添加的 Legacy Group 产品分支；现有代码缺能力须升级，不能伪称兼容 |
 | LC-08 | 预览展示预期效果，执行绑定同一份计划 | 本轮补齐；双人审批/付费版本后置，不影响基础执行安全 |
-| LC-09 | 对外角色明确，Learner 不投票 | 提议统一角色视图、内部保留成员资格与选举状态的单一事实来源，待审 |
-| LC-10 | 有界重试，失败可恢复，不拖死 Group | 本轮补齐总预算、停滞、退避、恢复与排他边界，待审 |
-| LC-11 | 计划切换零丢失；正常条件下停写 < 1 秒 | 安全契约与条件性时延目标分开；没有测量结果，不承诺故障条件下的硬实时切换 |
-| LC-12 | 真正的灾难恢复，不只计划迁移 | 异步备份 + 有隔离证据的人工提升纳入设计；源不可达时的零丢失不可凭推测保证 |
+| LC-09 | 对外角色明确，Learner 不投票 | 用户已认可方向；保持单一事实来源，具体 API 与实现仍待审 |
+| LC-10 | 人工推荐目标只尝试一次，失败说明原因 | R3 撤回控制 mutation 自动最多五次；未知结果只查询，协议复制/必要恢复不停止；细节待审 |
+| LC-11 | 计划切换零丢失；正常条件下停写 < 1 秒 | 用户已认可条件性目标；跨 Region 可采用更宽预算，不能降低数据安全，没有实测承诺 |
+| LC-12 | 灾难零丢失，保护范围可按需配置 | R2 异步默认方案撤回；范围内严格保护、不隐式降级，异步备份不授权有损提升 |
+| LC-13 | 补齐多 AZ 整体设计，能力以后实现；按 Group 逐个切 | R3 增加 Region/AZ/Host、同实例与独立主备区别、可选拓扑及实施分批；待审 |
 
 Control 多实例 HA 继续暂缓；内置目录的 Raft 复制不等于 Control 自动接管。
 服务发布仍手动，容灾切换可供发布前后调用，但不执行服务发布。
@@ -31,15 +36,17 @@ Control 多实例 HA 继续暂缓；内置目录的 Raft 复制不等于 Control
 | 顺序 | 设计事实 owner |
 | --- | --- |
 | 1 | [领域与角色](../../02-Domain-Model/05-Replica-Roles-And-DR.md)：术语、合法组合、主备含义 |
+| 1a | [拓扑与保护](../../02-Domain-Model/06-Topology-And-Protection.md)、[多 AZ 架构](../../01-System-Architecture/10-Multi-AZ-And-DR.md)：Region/AZ、提交保护范围与拓扑比较 |
 | 2 | [调研与取舍](11-Raft-Reference-Comparison.md)：JRaft/Aeron/TiKV 事实与本项目推断 |
 | 3 | [Rebalance](03-Rebalance.md)：现状与 R2 预览/执行契约 |
 | 4 | [Catch-up](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)：先准备接收者、再快照或日志 |
 | 5 | [目录](08-Group-Catalog.md)与[新 Group 创建](09-Group-Bootstrap.md) |
 | 6 | [主备复制、切换与灾难恢复](10-Cross-Cluster-Migration.md)：复制协议、零丢失条件、恢复矩阵 |
 | 7 | [执行预算](12-Operation-Budgets.md)、[验收与待决项](13-Lifecycle-Acceptance.md) |
+| 8 | [能力审阅顺序](14-Capability-Review-Queue.md)：先审单 Cluster 控制能力，多 AZ/DR 后置 |
 
 标题/文件名保留 10-Cross-Cluster-Migration.md 以稳定既有链接；其内容已替换为持续容灾复制。
-现有实现段与 R2 提案明确区分。当前代码仍无跨 Cluster DR、内置目录或固定预览执行契约。
+现有实现段与 R3 提案明确区分。当前代码仍无跨 Cluster DR、内置目录、固定预览执行契约或完整多 AZ 保护策略。
 
 ## 职责与架构复审
 
@@ -53,6 +60,7 @@ Control 多实例 HA 继续暂缓；内置目录的 Raft 复制不等于 Control
 | ReplicationStream / ImportCursor | 连续已提交业务流、去重与业务应用边界 | 有界领域集合、Value Object；不复制源 Membership/投票状态 |
 | ReplicationTransport / Storage image | 有界流、磁盘准备区、持久化完成 | Adapter；Control 不搬字节、不读 Server 文件 |
 | OperationBudget / RetryPolicy | 总时限、次数、退避、容量 | Policy/Strategy；不改变 Raft 自身选举和复制的安全规则 |
+| TopologyLocation / ProtectionPolicy / ProtectionAssessment | 物理故障域、Group 保护契约及确定性验证结果 | Value Object、Policy/Specification；不新建 RegionManager，不让 Control 改 quorum |
 | ReplicaFactory / ServerAssembler | 新实例与系统目录 Group 的装配 | 复用 Factory；不新增通用 Context/全能 Coordinator |
 
 Core 继续基础设施无关；Consensus 只维护组内共识；跨集群输入经 Runtime 转为 B 自己的已提交日志。
@@ -63,9 +71,8 @@ Control 只编排。Storage/Transport 不依赖 Client；StateMachine.apply 保�
 
 ## 审阅卡与停点
 
-当前为 S5 已有生命周期设计的 **R2 修订审阅**，R1 为 CHANGES_REQUESTED 并被本版替代。
-本次只请求审阅领域和协议方案，不请求开工或 Architecture Freeze。
-
-重点待审：统一角色视图；内置目录 Group 的部署成本/存活条件；异步 DR 的 RPO 边界及旧主隔离；
-计划交接的 freeze → 追平 → 授权 → activate 顺序；< 1 秒条件和失败时宁可延长停写的行为。
-[验收文档](13-Lifecycle-Acceptance.md)列出实施前阻塞与未运行用例。不能将本次本地文档提交视为用户批准。
+当前为 S5 已有生命周期设计的 **R3 拓扑/保护修订审阅**，不是整个 S5 已批准。
+本次只审多 AZ 总体模型和能力分批；未来详细协议保持 NEEDS_REVIEW，不提前编造可施工规格。
+待审：推荐同 Region 多 AZ、可选跨 Region 同步、远端异步的明确保护边界，以及每 Group 独立切换。
+下一步先审 S1 角色/追赶展示与一次切主，再审 S2 预览绑定；S3 创建需要目录契约落定。
+[验收文档](13-Lifecycle-Acceptance.md)列出实施前阻塞与未运行用例。用户要求“先确认清楚”尚未完成，不开启开发或 Architecture Freeze，本地文档提交不代表设计批准。

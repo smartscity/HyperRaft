@@ -25,8 +25,10 @@ io.hyperraft.control
 ```
 
 [Lifecycle design review](07-Deferred-Lifecycle-Contracts.md) contains the
-R2 proposals for an inbuilt Raft catalog, safe bootstrap, fixed-plan online
-Rebalance and independent-Cluster standby replication/disaster recovery.
+R3 proposals for an inbuilt Raft catalog, safe bootstrap, fixed-plan online
+Rebalance, per-Group AZ/Region protection and independent-Cluster DR.
 They are IN_REVIEW and unimplemented; external etcd is excluded.
 Control multi-instance high availability is deferred; this is not Architecture
 Freeze approval. Current API and runtime behavior remain unchanged.
+Multi-AZ/DR implementation is deferred. The [capability review queue](14-Capability-Review-Queue.md)
+separates the next control-feature reviews from future topology implementation.

@@ -110,6 +110,10 @@ gains Rebalance state or conditional branches.
 
 ## R2: 在线 Rebalance 与预览绑定 — IN_REVIEW，未实现
 
+R3 保留本节固定计划方向；人工切主/控制 mutation 的一次尝试规则由[预算文档](12-Operation-Budgets.md)更新。
+未来多 AZ 保护需校验每个中间配置，见[多 AZ 架构](../../01-System-Architecture/10-Multi-AZ-And-DR.md)，本阶段不改 3V+2L。
+本节依赖 catalog revision 的提案仍待审；如先开发单 Control 的预览绑定，须先审独立 PlanStore/排他与恢复契约，见[审阅顺序 S2](14-Capability-Review-Queue.md)，不能默默跳过目录依赖。
+
 范围：同一 Cluster 内改变某 Group 的副本位置/投票资格；准备和追赶阶段保持原 quorum 服务。
 必要切主仍请求目标 Voter 发起合法选举，不任命 Leader。不是跨 Cluster DR；后者见[独立协议](10-Cross-Cluster-Migration.md)。
 

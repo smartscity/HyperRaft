@@ -7,9 +7,10 @@
 ## Current Scope: Group Lifecycle Design
 
 Control/MGT completion is committed at `677a4b3`. Current authorization is
-R2 documentation revision and a local documentation commit: online Rebalance
-inside a Cluster, independent-Cluster standby replication/disaster recovery,
-and no external etcd. Review entry:
+R3 documentation revision and a local documentation commit: configurable
+per-Group Region/AZ protection, online Rebalance, independent-Cluster DR,
+and no external etcd. Multi-AZ/DR implementation is deferred; review the other
+control capabilities separately before implementation. Review entry:
 `docs/05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md`.
 The design is IN_REVIEW, not implementation approval. Do not write production
 code/tests or run Benchmark. Approval workflow and Control multi-instance HA

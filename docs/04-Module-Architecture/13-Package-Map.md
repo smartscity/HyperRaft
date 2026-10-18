@@ -72,15 +72,17 @@ graph must remain acyclic. Packages must not use a generic dumping-ground
 `common`, `misc`, `helper`, `utils`, `manager`, `impl`, or `dto` root without an
 explicit ownership reason.
 
-## Proposed native catalog and DR package placement — R2 IN_REVIEW
+## Proposed native catalog, topology and DR package placement — R3 IN_REVIEW
 
-For the [R2 lifecycle proposal](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+For the [lifecycle proposal](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
 only; current dependency tables remain unchanged. The external catalog-etcd
 module proposal is withdrawn. No new Gradle module is required by this design.
 
 | Proposed package owner | Dependencies and boundary |
 | --- | --- |
 | Core identity/catalog/replication values | JDK-only types and invariants; no Client/HTTP/storage SDK |
+| Core topology/protection values | Immutable physical location and protection policy/assessment invariants; no deployment SDK or runtime mutation |
+| Control placement/topology assessment | Versioned inventory inputs and whole-plan protection assessment; no direct quorum, term or commit mutation |
 | Server system catalog StateMachine/assembly | Existing Core, Runtime, Storage and Transport dependencies; catalog seed is explicit and does not ask its own catalog for permission |
 | Control plan/bootstrap/switchover | Existing Client/Core/Tools boundary; uses typed commands, never a Server/Runtime implementation |
 | Runtime write-authority/import/export | Existing Core/Consensus/Storage/Transport; local protocol/state owners; no Control or Client dependency |
@@ -93,6 +95,9 @@ module proposal is withdrawn. No new Gradle module is required by this design.
 No per-Group pool or extra execution framework is implied. Exact wire and
 persistent versions remain a reviewed prerequisite before implementation.
 These are proposed ownership additions, not current classes or implemented interfaces.
+Multi-AZ policy implementation is deferred. Existing Consensus owners retain
+quorum/election state; a future synchronous predicate or cross-instance
+visibility boundary must be reviewed in its owning contract before coding.
 
 ## Retained earlier design text
 

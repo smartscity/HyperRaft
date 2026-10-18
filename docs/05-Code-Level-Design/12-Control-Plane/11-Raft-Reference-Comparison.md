@@ -3,6 +3,14 @@
 调研日期：2026-10-18。**只读资料/源码核对，不是性能验证**。master 链接会变化；实现前需固定所采用的版本。
 本页只拥有外部参考与选择理由，HyperRaft 契约分别由领域、Rebalance、目录和主备协议文档拥有。
 
+## R3：地域与 AZ 的补充核对
+
+TiDB [容灾总览](https://docs.pingcap.com/tidb/stable/dr-solution-introduction/)和[部署示例](https://docs.pingcap.com/tidb/stable/dr-multi-replica/)中的 2+2+1 是同一逻辑集群跨三个地理地域、五个数据投票副本，保护单地域故障；不是两地三中心的异步远端。
+文档中的 TiKV Region（数据分片）与地理 region 不可互换。第三地域的数据 Voter 不能用不保存业务日志的目录 witness 替换。
+TiDB [DR Auto-Sync](https://docs.pingcap.com/tidb/stable/two-data-centers-in-one-city-deployment/)可以在故障后转异步；其非同步状态不保证灾难 RPO=0，不能照搬为始终严格保护。
+OceanBase [主备保护模式](https://www.oceanbase.com/docs/common-ocp-1000000006644219)区分等待强同步备库、失联停写的最大保护，与允许故障降级的最大可用；[V4.4.2 BP1 支持说明](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000005932839)有版本限制。
+本项目的取舍与未来拓扑由[多 AZ 架构](../../01-System-Architecture/10-Multi-AZ-And-DR.md)拥有。外部文档不是本项目的性能或协议验证证据。
+
 ## 角色建模
 
 | 系统 | 已核对事实 | 对 HyperRaft 的启示（设计推断） |

@@ -1,6 +1,6 @@
 # Replica 角色与跨 Cluster 容灾领域模型
 
-Revision R2 — **IN_REVIEW，提案未实现**。当前事实与拟议模型分开；[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
+Revision R3 — **IN_REVIEW，提案未实现**。LC-09 角色方向已获用户认可；API/协议细节未获实现授权。当前事实与拟议模型分开；[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
 
 ## 三种身份不能混用
 
@@ -48,13 +48,14 @@ Joint 阶段只要在任一侧是 Voter，就按现行有效成员规则有选�
 | 跨集群关系 | 输出已提交的有序业务流 | B Leader 接收流并提交到 B 本地多数派 |
 | 选举 | 仅 A 的 Voter 参与 | 仅 B 的 Voter 参与；B 不投 A 的票 |
 
-“B 是 A 的 follower”仅可作非技术比喻；文档/API 使用 STANDBY，避免与 Raft FOLLOWER 混淆。
+用户认可 B Leader 必须持续跟随 A Leader 的业务复制流；文档/API 使用 STANDBY 表示这层跟随关系，避免与 Raft FOLLOWER 混淆。来源 Leader 变化后继续同一授权业务历史，不停在旧 Leader 上。
 每个业务 Group 至多一个授权写主，不强制整个 Cluster 的全部业务 Group 都主或都备。
 多个 Group 一起切换是受控批次，不承诺跨 Group 的原子切换或事务一致性。
 
 Cluster 是逻辑成员/管理边界，不是 AZ 的同义词。一个 Cluster 的 Node 可部署多个 AZ；
 跨 AZ 的同组成员仍使用一个 quorum。两地三中心的放置需要按 Voter 票数和城市故障域单独计算。
 当前 Placement 的 3 Voter + 2 Learner 不等于五票；不引入隐含 witness。
+Region/AZ/Host 和逐 Group 的保护范围由[拓扑领域](06-Topology-And-Protection.md)拥有；多 AZ 实现后置，不能把“跨 AZ”当作“跨 Cluster”的替代叫法。
 
 `ownerEpoch` 只在业务写权限交接/撤销时单调增加。它不是 Raft term，也不是 catalog revision。
 正常 A→B→A 切换保留两侧各自日志历史，不在每次切换时重建 Raft 或归零 index。
