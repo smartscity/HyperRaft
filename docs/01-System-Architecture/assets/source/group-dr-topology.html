@@ -1,0 +1,166 @@
+<div id="hr-city-replicas">
+  <style>
+    #hr-city-replicas { color: var(--foreground); }
+    #hr-city-replicas .replica-controls { margin: 12px 0; }
+    #hr-city-replicas .replica-map { display: block; width: 100%; }
+    #hr-city-replicas .replica-map text { fill: var(--foreground); }
+    #hr-city-replicas .replica-map .secondary { fill: var(--muted-foreground); }
+    #hr-city-replicas .replica-map .strong { font-weight: 500; }
+    #hr-city-replicas .replica-detail { margin-top: 8px; }
+  </style>
+  <h3>G1: site replication and local replicas</h3>
+  <div class="text-small text-muted">Design under review · Three independent clusters · 3 voters per cluster; learners omitted</div>
+  <div class="viz-controls replica-controls" role="group" aria-label="Highlight a replication layer">
+    <button class="btn" type="button" data-flow="local" aria-pressed="true">Local Raft replication</button>
+    <button class="btn" type="button" data-flow="dr" aria-pressed="false">Cross-cluster replication</button>
+  </div>
+  <svg class="replica-map" role="img" aria-label="Independent clusters A and B in Hong Kong and C in Singapore each have three local Raft replicas. G1 is ACTIVE in A and STANDBY in B and C. The local leaders of B and C receive the business stream from A."></svg>
+  <div class="replica-detail" aria-live="polite"></div>
+  <script>
+    (() => {
+      const root = document.getElementById('hr-city-replicas');
+      const svg = root.querySelector('.replica-map');
+      const detail = root.querySelector('.replica-detail');
+      const buttons = Array.from(root.querySelectorAll('[data-flow]'));
+      const sites = [
+        { az: 'hk-a', dc: 'Hong Kong 1', cluster: 'A', serving: 'ACTIVE' },
+        { az: 'hk-b', dc: 'Hong Kong 2', cluster: 'B', serving: 'STANDBY' },
+        { az: 'sg-a', dc: 'Singapore 1', cluster: 'C', serving: 'STANDBY' }
+      ];
+      const ns = 'http://www.w3.org/2000/svg';
+      let flow = window.openai?.widgetState?.modelContent?.replicationLayer === 'dr' ? 'dr' : 'local';
+      let lastWidth = 0;
+      function add(tag, attrs, text) {
+        const el = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([name, value]) => el.setAttribute(name, String(value)));
+        if (text !== undefined) el.textContent = text;
+        svg.appendChild(el);
+        return el;
+      }
+      function label(x, y, text, cls = '', center = false) {
+        return add('text', { x, y, class: cls, 'text-anchor': center ? 'middle' : 'start' }, text);
+      }
+      function box(x, y, w, h, logical = false, fill = 'none') {
+        return add('rect', { x, y, width: w, height: h, rx: 5, fill, stroke: logical ? 'var(--muted-foreground)' : 'var(--border)', 'stroke-width': 1, ...(logical ? { 'stroke-dasharray': '5 4' } : {}) });
+      }
+      function arrow(d, kind) {
+        const color = flow === kind ? (kind === 'local' ? 'var(--viz-series-1)' : 'var(--viz-series-2)') : 'var(--border)';
+        add('path', { d, fill: 'none', stroke: color, 'stroke-width': flow === kind ? 2 : 1, 'marker-end': `url(#city-arrow-${kind})` });
+      }
+      function defs() {
+        const holder = add('defs', {});
+        ['local', 'dr'].forEach(kind => {
+          const marker = document.createElementNS(ns, 'marker');
+          Object.entries({ id: `city-arrow-${kind}`, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: 'auto' }).forEach(([k, v]) => marker.setAttribute(k, String(v)));
+          const p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', 'M0 0 L8 4 L0 8 Z');
+          p.setAttribute('fill', flow === kind ? (kind === 'local' ? 'var(--viz-series-1)' : 'var(--viz-series-2)') : 'var(--border)');
+          marker.appendChild(p);
+          holder.appendChild(marker);
+        });
+      }
+      function wide(width) {
+        const gap = 14;
+        const cell = (width - 32 - gap * 2) / 3;
+        const xs = [0, 1, 2].map(i => 16 + i * (cell + gap));
+        box(4, 4, cell * 2 + gap + 18, 626);
+        box(xs[2] - 6, 4, cell + 12, 626);
+        label(16, 29, 'Region: Hong Kong', 'strong');
+        label(xs[2], 29, 'Region: Singapore', 'strong');
+        sites.forEach((site, i) => {
+          const x = xs[i];
+          box(x, 45, cell, 572);
+          label(x + 10, 69, `AZ: ${site.az}`, 'strong');
+          box(x + 6, 82, cell - 12, 521);
+          label(x + 16, 106, `DC: ${site.dc}`);
+          box(x + 12, 119, cell - 24, 469, true);
+          label(x + cell / 2, 143, `Cluster ${site.cluster}`, 'strong', true);
+          label(x + cell / 2, 166, `G1: ${site.serving}`, 'strong', true);
+          label(x + cell / 2, 188, `Local instance G1@${site.cluster}`, 'secondary text-small', true);
+          [0, 1, 2].forEach(n => {
+            const y = 272 + n * 96;
+            box(x + 20, y, cell - 40, 83);
+            label(x + 30, y + 20, `Host ${site.cluster}${n + 1}`, 'secondary text-small');
+            box(x + 31, y + 27, cell - 62, 49, false, n === 0 ? 'color-mix(in srgb, var(--viz-series-1) 10%, var(--background))' : 'var(--background)');
+            label(x + cell / 2, y + 47, `Node ${site.cluster}${n + 1}`, 'strong', true);
+            label(x + cell / 2, y + 67, n === 0 ? 'G1 · Leader' : 'G1 · Follower', '', true);
+          });
+          const portX = x + 31;
+          const railX = x + 23;
+          arrow(`M${portX} 323 H${railX} V419 H${portX}`, 'local');
+          arrow(`M${portX} 323 H${railX} V515 H${portX}`, 'local');
+          label(x + cell / 2, 568, 'Local quorum: 2/3', 'secondary text-small', true);
+        });
+        const fromX = xs[0] + cell - 31;
+        const targetB = xs[1] + cell - 43;
+        const targetC = xs[2] + cell - 43;
+        arrow(`M${fromX} 309 H${fromX + 7} V240 H${targetB} V299`, 'dr');
+        arrow(`M${fromX} 309 H${fromX + 7} V218 H${targetC} V299`, 'dr');
+        add('rect', { x: width / 2 - 124, y: 245, width: 248, height: 23, fill: 'var(--background)' });
+        label(width / 2, 261, 'Cross-cluster: A Leader → B / C Leader', flow === 'dr' ? 'strong text-small' : 'secondary text-small', true);
+      }
+      function narrow(width) {
+        const left = 37;
+        const w = width - left - 5;
+        box(left, 4, w, 771);
+        label(left + 10, 29, 'Region: Hong Kong', 'strong');
+        box(left, 793, w, 403);
+        label(left + 10, 818, 'Region: Singapore', 'strong');
+        const targets = [];
+        sites.forEach((site, i) => {
+          const y = i < 2 ? 44 + i * 364 : 834;
+          box(left + 5, y, w - 10, 353);
+          label(left + 15, y + 22, `AZ: ${site.az} · DC: ${site.dc}`, 'text-small');
+          box(left + 11, y + 34, w - 22, 311, true);
+          label(left + 23, y + 57, `Cluster ${site.cluster} · G1 ${site.serving}`, 'strong');
+          label(left + 23, y + 78, `Instance G1@${site.cluster} · quorum 2/3`, 'secondary text-small');
+          [0, 1, 2].forEach(n => {
+            const hy = y + 91 + n * 80;
+            box(left + 20, hy, w - 40, 74);
+            label(left + 29, hy + 18, `Host ${site.cluster}${n + 1}`, 'secondary text-small');
+            box(left + 32, hy + 24, w - 64, 43, false, n === 0 ? 'color-mix(in srgb, var(--viz-series-1) 10%, var(--background))' : 'var(--background)');
+            label(left + w / 2, hy + 42, `Node ${site.cluster}${n + 1}`, 'strong text-small', true);
+            label(left + w / 2, hy + 60, n === 0 ? 'G1 · Leader' : 'G1 · Follower', 'text-small', true);
+          });
+          const portX = left + 32;
+          const leadY = y + 137;
+          arrow(`M${portX} ${leadY} H${left + 24} V${leadY + 80} H${portX}`, 'local');
+          arrow(`M${portX} ${leadY} H${left + 24} V${leadY + 160} H${portX}`, 'local');
+          targets.push(leadY - 10);
+        });
+        arrow(`M${left + 32} ${targets[0]} H13 V${targets[1]} H${left + 32}`, 'dr');
+        arrow(`M${left + 32} ${targets[0]} H13 V${targets[2]} H${left + 32}`, 'dr');
+      }
+      function draw() {
+        const width = Math.floor(root.getBoundingClientRect().width);
+        if (!width) return;
+        lastWidth = width;
+        const compact = width < 660;
+        svg.replaceChildren();
+        svg.setAttribute('viewBox', `0 0 ${width} ${compact ? 1204 : 640}`);
+        svg.setAttribute('height', String(compact ? 1204 : 640));
+        add('title', {}, 'Independent-cluster DR across two Hong Kong sites and one Singapore site');
+        add('desc', {}, 'Each site shows three separate hosts. Each host runs one node and one voting replica of its local G1 instance. A, B, and C elect independent local leaders; only G1 in A accepts external business writes. The leaders of B and C receive the business stream and are not Raft followers of A. Cross-cluster durable acknowledgment policy, arbitration, and fencing are outside this diagram.');
+        defs();
+        if (compact) narrow(width); else wide(width);
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.flow === flow)));
+        detail.textContent = flow === 'local'
+          ? 'Local: each leader replicates to its own followers. A, B, and C have independent elections and quorums.'
+          : 'Cross-cluster: A Leader → B / C Leader. Each receiver replicates to its own local followers.';
+      }
+      buttons.forEach(button => button.addEventListener('click', () => {
+        flow = button.dataset.flow;
+        draw();
+        window.openai?.setWidgetState?.({ modelContent: { replicationLayer: flow, topology: 'hong-kong-hk-a-hk-b-singapore-sg-a', businessGroup: 'G1' }, privateContent: null })?.catch(() => {});
+      }));
+      window.addEventListener('openai:set_globals', event => {
+        const value = event.detail?.globals?.widgetState?.modelContent?.replicationLayer;
+        if (value === 'local' || value === 'dr') { flow = value; draw(); }
+      });
+      new ResizeObserver(() => {
+        if (lastWidth !== Math.floor(root.getBoundingClientRect().width)) draw();
+      }).observe(root);
+      draw();
+    })();
+  </script>
+</div>

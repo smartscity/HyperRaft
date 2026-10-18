@@ -28,6 +28,35 @@ TiDB 官方方案是 **一个逻辑集群，三个物理地域，五个数据投
 
 ![同步保护范围与可选远端备份](assets/multi-az-protection.svg)
 
+### Deployment example: Hong Kong and Singapore
+
+This illustration expands the independent-cluster model: Hong Kong has AZs
+`hk-a` and `hk-b`, and Singapore has AZ `sg-a`. Each site shows three separate
+Hosts, each running a Node with one voting replica of its local G1 instance.
+The AZ names are illustrative labels, not cloud-provider identifiers.
+
+![G1 local replicas and independent-cluster replication in Hong Kong and Singapore](assets/group-dr-topology.svg)
+
+[Open the interactive HTML](assets/group-dr-topology.html) to highlight local
+Raft replication or cross-cluster business replication.
+[Source and embedding instructions](assets/README.md) explain how to keep the
+interactive version alongside this static Markdown preview. If a repository
+viewer shows HTML source, download the HTML and open it in a browser.
+
+`G1@A`, `G1@B`, and `G1@C` represent three independent local Raft histories for
+the same business Group. B and C each have a local Leader while their G1
+instances are STANDBY; only G1 in A is ACTIVE. The business role is per Group,
+not a cluster-wide role. One Cluster per DC is an example, not a placement rule.
+The diagram shows 3 Voters per instance and omits Learners; it does not revise
+the current 3V+2L placement policy.
+
+The arrows describe replication relationships, not success acknowledgments.
+A local 2/3 quorum alone does not establish cross-site RPO=0. Synchronous
+protection, remote asynchronous backup, arbitration, and fencing retain the
+contracts below and in the owning design documents. This is an **IN_REVIEW
+design illustration**, not implemented DR, an approved deployment, or an
+Architecture Freeze.
+
 ## 可配置部署方案（候选方案，不是已存在配置枚举）
 
 | 方案 | 拓扑和确认 | 承诺与限制 |
