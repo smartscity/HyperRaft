@@ -1,87 +1,71 @@
-# Group lifecycle design review
+# Group lifecycle 与容灾设计审阅
 
-Status: **NEEDS_REVIEW — design only, 2026-10-18**. Baseline: `677a4b3`.
+Revision: **R2, 2026-10-18 — IN_REVIEW，设计草案，未实现**。代码基线：`677a4b3`；替代 `689de88` 中 R1 的生命周期提案。
 
-用户授权设计两项能力：创建新 Group、跨 Cluster 迁移与路由切换。
-本组文档给出推荐方案，尚未获得设计批准或实现授权。
-Control 多实例高可用暂缓，继续保留单实例部署边界；这里的“冻结第三项”
-不是项目 Architecture Freeze。服务发布继续手动，Benchmark 不运行。
+## 本轮授权与审阅记录
 
-## 推荐决策
+用户要求：“集群内做在线 Rebalance，跨 Cluster 做主备复制，不引入外部 etcd”，并要求补齐预览/执行绑定、角色、追赶、重试和切换恢复，先审设计。依此将相关领域、契约和流程合并为本轮修订包；不逐项假定批准，不进入实现。
 
-| ID | 推荐方案 | 代价与边界 |
+| 决策 | 已明确的范围 | 本修订状态 |
 | --- | --- | --- |
-| LC-01 | 一个部署域使用一个外部 etcd 权威 Group 目录；事务预留 ID、记录生命周期和当前归属 | 新增外部基础设施依赖；不自建元数据 Raft，也不实现 Control 主备 |
-| LC-02 | GroupId 保持现有 String 语义，调用者明确提供；全域原子预留、永不复用 | 不引入全局递增号、时间戳号或把 UUID 当唯一性证明；未完成创建也占用该 ID |
-| LC-03 | 创建采用“预留 → 全部准备 → 授权启动 → Raft 验证 → 发布路由” | 复用现有三 Voter、两 Learner 规划；首版五个目标 Node 均需准备成功 |
-| LC-04 | 跨 Cluster 采用有停写窗口的状态迁移，源端永久封存后才启动目标代际 | 不承诺无停机；源端任一未完成隔离的授权宿主不可达时不能切换 |
-| LC-05 | 每次迁移分配新的 ownership generation；请求、持久化和路由均携带代际 | 是明确的新协议/持久化能力；旧客户端不能访问受管 Group，不能默认为 generation 0 |
-| LC-06 | 目标建立新的 Raft 实例代际，导入业务快照；不复制源端投票和成员状态 | 跨代际 index/term 不可直接比较；历史位置必须连同 generation 展示 |
-| LC-07 | 首版只对本设计创建的受管 Group 开放迁移 | 既有 Legacy Group 的在线接管不包含在本轮；不能仅登记一条目录记录便获得迁移资格 |
+| LC-01 | 不引入外部 etcd | 方向已确认；内置目录 Group 的部署与故障边界仍待审 |
+| LC-02 | String GroupId、权威预留、不复用 | 原则已确认；身份细分契约待审 |
+| LC-03 | 预留 → 全部准备 → 授权启动 → Raft 验证 → 发布路由 | 顺序已确认；与新目录的具体契约待审 |
+| LC-04 | 集群内在线 Rebalance；跨独立 Cluster 持续主备复制 | 方向已确认；R1 停写后搬快照、永久废弃源端的方案撤回 |
+| LC-05 | 写权限与路由必须隔离旧授权 | 原则保留；以 ownerEpoch 区分写主，不再混用 Raft 实例代际 |
+| LC-06 | B 有自己的 Raft Leader，作为 A 的业务备份 | 容灾方向已明确；不把 B Leader 当成 A 的 Raft Follower，不跨集群投票 |
+| LC-07 | 全新设计统一生命周期 | 撤回人为添加的 Legacy Group 产品分支；现有代码缺能力须升级，不能伪称兼容 |
+| LC-08 | 预览展示预期效果，执行绑定同一份计划 | 本轮补齐；双人审批/付费版本后置，不影响基础执行安全 |
+| LC-09 | 对外角色明确，Learner 不投票 | 提议统一角色视图、内部保留成员资格与选举状态的单一事实来源，待审 |
+| LC-10 | 有界重试，失败可恢复，不拖死 Group | 本轮补齐总预算、停滞、退避、恢复与排他边界，待审 |
+| LC-11 | 计划切换零丢失；正常条件下停写 < 1 秒 | 安全契约与条件性时延目标分开；没有测量结果，不承诺故障条件下的硬实时切换 |
+| LC-12 | 真正的灾难恢复，不只计划迁移 | 异步备份 + 有隔离证据的人工提升纳入设计；源不可达时的零丢失不可凭推测保证 |
 
-## 单一事实来源
+Control 多实例 HA 继续暂缓；内置目录的 Raft 复制不等于 Control 自动接管。
+服务发布仍手动，容灾切换可供发布前后调用，但不执行服务发布。
+本轮不写代码、不改 OpenAPI/线格式、不跑测试/build/Benchmark。
+设计批准、实现授权、Architecture Freeze、push/tag/release 均需各自授权。
 
-| 设计事实 | 所属文档 |
+## 单一事实来源与建议阅读顺序
+
+| 顺序 | 设计事实 owner |
 | --- | --- |
-| 权威目录、ID、版本、CAS、恢复、公共边界和资源上限 | [08-Group-Catalog.md](08-Group-Catalog.md) |
-| 初次创建、不可变 manifest、Node 启动栅栏、创建成功条件 | [09-Group-Bootstrap.md](09-Group-Bootstrap.md) |
-| 跨 Cluster 隔离、快照转移、切换、Client 路由及恢复 | [10-Cross-Cluster-Migration.md](10-Cross-Cluster-Migration.md) |
-| 模块归属和新增依赖提案 | [Control 模块架构](../../04-Module-Architecture/12-Control-Plane.md)、[Package Map](../../04-Module-Architecture/13-Package-Map.md) |
-| 当前已经实现的能力 | [Management MVP](04-Management-MVP.md)、[Admin API](05-Admin-API.md) |
+| 1 | [领域与角色](../../02-Domain-Model/05-Replica-Roles-And-DR.md)：术语、合法组合、主备含义 |
+| 2 | [调研与取舍](11-Raft-Reference-Comparison.md)：JRaft/Aeron/TiKV 事实与本项目推断 |
+| 3 | [Rebalance](03-Rebalance.md)：现状与 R2 预览/执行契约 |
+| 4 | [Catch-up](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)：先准备接收者、再快照或日志 |
+| 5 | [目录](08-Group-Catalog.md)与[新 Group 创建](09-Group-Bootstrap.md) |
+| 6 | [主备复制、切换与灾难恢复](10-Cross-Cluster-Migration.md)：复制协议、零丢失条件、恢复矩阵 |
+| 7 | [执行预算](12-Operation-Budgets.md)、[验收与待决项](13-Lifecycle-Acceptance.md) |
 
-本组提案不覆盖现行权威文档。若批准实现，先按下面的影响清单更新各 owning
-文档，再进入编码；不能拿本提案中的类型名当作已存在的 Java API。
+标题/文件名保留 10-Cross-Cluster-Migration.md 以稳定既有链接；其内容已替换为持续容灾复制。
+现有实现段与 R2 提案明确区分。当前代码仍无跨 Cluster DR、内置目录或固定预览执行契约。
 
-## 与当前设计的差异
+## 职责与架构复审
 
-| 当前约束 | 提案中的明确变更 | 实现前必须对齐的 owner |
+| 对象（提议名，非已存在 API） | 状态与不变量 owner | 模式与取舍 |
 | --- | --- | --- |
-| Control 目录是有界本地诊断/幂等回执，非全局事实 | 外部目录拥有 ID 与归属决策，本地操作记录仍只是诊断 | Control、配置 |
-| 完整排序 Group 集合计算初始目标 Cluster | 创建时在固定目录 revision 的完整集合上计算一次，并永久记录选择；不能重算活跃 Group 归属 | [Group Placement](../../03-Configuration/04-Group-Placement.md) |
-| Header 只有 requestId/clusterId/groupId | 受管协议增加独立的 authority/generation 围栏字段；具体新帧布局在实现阶段先更新协议 owner | [Core Protocol](../02-Core/09-Protocol.md)、Transport |
-| Node hosting v1、Snapshot v1、现有恢复记录 | 新增受管代际、启动/封存栅栏和迁移 genesis 格式，旧格式不做原地语义复用 | Storage、Runtime recovery |
-| Client 绑定单 Cluster | 受管路由在目录允许的多个 Cluster 间选择，保留现有有限重试与 UNKNOWN_OUTCOME | Client |
-| 一个活跃 Group 的所有成员在同一 Cluster | 保持：目标准备区不能投票；目标启动前源端共识实例已停止并被永久围栏隔离 | Server、Runtime |
+| PreparedRebalancePlan / PlanStore | 不可变目标、前置版本、审阅内容与执行摘要 | Value Object、Command；运行观察不能改写批准目标 |
+| ReplicaParticipationView | 从 Membership 和选举快照派生统一角色 | 只读投影；拒绝另存一个可变总角色制造第二事实 |
+| GroupCatalogStateMachine | ID、实例登记、ownerEpoch、排他意图与幂等决策 | 状态机 + 类型化命令；复用自身 Raft，不引入外部协调系统 |
+| BootstrapOperation / SwitchoverOperation | 各自持久阶段、证据和允许恢复动作 | State；拒绝通用工作流引擎掩盖两种不同取消语义 |
+| BusinessServingAuthority | 当前实例的业务写门、freeze/activate 与 epoch | Runtime 的独立状态 owner；不把字段塞进 ReplicaRuntime |
+| ReplicationStream / ImportCursor | 连续已提交业务流、去重与业务应用边界 | 有界领域集合、Value Object；不复制源 Membership/投票状态 |
+| ReplicationTransport / Storage image | 有界流、磁盘准备区、持久化完成 | Adapter；Control 不搬字节、不读 Server 文件 |
+| OperationBudget / RetryPolicy | 总时限、次数、退避、容量 | Policy/Strategy；不改变 Raft 自身选举和复制的安全规则 |
+| ReplicaFactory / ServerAssembler | 新实例与系统目录 Group 的装配 | 复用 Factory；不新增通用 Context/全能 Coordinator |
 
-## 对象与模式评审
+Core 继续基础设施无关；Consensus 只维护组内共识；跨集群输入经 Runtime 转为 B 自己的已提交日志。
+Control 只编排。Storage/Transport 不依赖 Client；StateMachine.apply 保持干净的业务命令接口。
+[模块归属](../../04-Module-Architecture/12-Control-Plane.md)与[依赖方向](../../04-Module-Architecture/13-Package-Map.md)同步记录提案。
 
-| 问题 | Pattern Candidates | 决定与理由 |
-| --- | --- | --- |
-| 创建、迁移和 Node 代际状态有多阶段及非法转换 | State、Command | 采用：BootstrapOperation、MigrationOperation、ReplicaGenerationGate 分别拥有自己的转换；不向 ControlOperation/ReplicaRuntime 堆阶段字段 |
-| etcd、快照字节流、现有 Admin RPC | Adapter | 采用：基础设施通过端口适配，不进入 Core/Consensus；不让 Control 直接读 Server 文件 |
-| 标识、manifest、路由和快照来源必须一致 | Value Object、Specification/Policy | 采用：不可变值以及唯一的验证规则，避免散落的 primitive 比较 |
-| 复杂启动与导入装配 | Factory、Builder | 复用既有装配方式，新增 Bootstrap/Import 的具体装配入口；不创建全能 Context |
-| 目录 CAS 和阶段执行共同维护幂等 | Domain collection、Facade | 目录集中维护不变量；HTTP 只做权限、映射和 Operation 返回 |
-| 布局算法 | Strategy | 复用已有 PlacementPlanner；不新增“强制迁移”策略绕过安全条件 |
-| 多种流程都可抽象为工作流引擎 | Template Method、Abstract Factory | 本轮拒绝通用引擎：两套流程的取消和不可逆点不同，类型明确的命令已足够 |
-| 权限检查、审计、层级生命周期 | Chain of Responsibility、Decorator、Composite、Observer | 复用现有授权、审计和资源关闭边界；无独立变化需求，不增设链、事件总线或层级框架 |
+本次没有生产类、字段、条件分支或线程变化。架构/模式复审是文档层检查，不是协议正确性证明。
 
-设计复审结果：Core 保持基础设施无关；Discovery Registry 继续只拥有拓扑；
-Control 不拥有业务状态或 Raft Membership；业务 apply 不接收路由、回调或网络上下文。
-新增状态由独立对象拥有。本次未修改 Java 类，没有增加 mutable fields、分支或线程。
-目录不是跨系统原子事务：正确性依赖持久栅栏与单向状态转换，失败时允许停服。
+## 审阅卡与停点
 
-## 实施顺序与完成条件
+当前为 S5 已有生命周期设计的 **R2 修订审阅**，R1 为 CHANGES_REQUESTED 并被本版替代。
+本次只请求审阅领域和协议方案，不请求开工或 Architecture Freeze。
 
-| 阶段 | 范围 | 完成门禁 |
-| --- | --- | --- |
-| D0 | 用户审阅 LC-01～LC-07，确认依赖、停写及兼容边界 | 设计批准记录；当前为 NEEDS_REVIEW |
-| D1 | 对齐 owning 文档、定义版本化 codec/persistence/错误契约，目录适配与代际围栏 | 所有协议读写端明确升级矩阵；目录冲突和持久化故障测试 |
-| D2 | 新 Group 创建端到端 | B-01～B-08；五 Node 实际创建、选举、写读、重启与失败恢复 |
-| D3 | 迁移封存、受限快照传输、导入和路由 | M-01～M-12；两个 Cluster 共十 Node 的真实故障验收 |
-| D4 | Apple 风格 MGT/CLI 操作、诊断和运维手册 | 浏览器创建及迁移，状态/错误/不可取消边界与后端一致 |
-
-D1 不得只交付骨架后宣称 D2/D3 完成。实现时必须保留现有回归门禁，
-并新增本文引用的 correctness acceptance；不以 Benchmark 作为这些能力的验收。
-
-## 本次设计交付证据
-
-- 当前代码/现有 owning 文档核对：已完成；两项能力仍未实现。
-- 架构和模式评审：已完成提案层面的职责、安全顺序、恢复与兼容性检查。
-- 文档检查：50 个本地链接有效、Markdown fence 配对、26 个验收场景编号连续且唯一；
-  diff 空白检查通过。检查只验证文档结构，不验证协议实现。
-- 新协议、持久化、真实集群、浏览器测试及 build：NOT RUN（仅文档设计）。
-- Benchmark：NOT RUN。设计批准、实现授权、Architecture Freeze：均未发生。
-
-主要待审风险是外部目录部署成本、封存后的停服时长、全宿主隔离要求、
-应用快照可移植性，以及新代际的升级边界。未承诺灾难性数据丢失后的自动恢复。
+重点待审：统一角色视图；内置目录 Group 的部署成本/存活条件；异步 DR 的 RPO 边界及旧主隔离；
+计划交接的 freeze → 追平 → 授权 → activate 顺序；< 1 秒条件和失败时宁可延长停写的行为。
+[验收文档](13-Lifecycle-Acceptance.md)列出实施前阻塞与未运行用例。不能将本次本地文档提交视为用户批准。

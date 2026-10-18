@@ -48,3 +48,15 @@ One shared bounded Control Client endpoint routes commands; Server Admin work
 and Rebalance Group workers each have separate fixed bounds. Neither creates
 a thread per Group. The internal Admin endpoint requires a trusted deployment
 boundary because its removal confirmation is not a cryptographic certificate.
+
+
+## R2 preview/execution boundary — proposed, IN_REVIEW
+
+Before the existing one-action convergence loop, create a fixed preview,
+show its before/after effect, then accept execution only for its exact plan
+identity/digest and valid preconditions. The operation claims that plan;
+reobservation can change the next safe action, never the desired target.
+Restart resumes the accepted intent with a bounded execution attempt.
+The [Rebalance owner](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
+defines the contract, and [operation budgets](../05-Code-Level-Design/12-Control-Plane/12-Operation-Budgets.md)
+define retry/deadline/recovery limits. These additions are not implemented.

@@ -34,10 +34,20 @@ Only Nodes selected by the effective Membership create a local Replica, Group st
 
 ## Safety boundary
 
-A Group belongs to exactly one effective Cluster at a time. Every effective Member, Replica, quorum participant, heartbeat target, and elected Leader for that Group must be inside that Cluster. Each Group elects its own Leader; a Cluster has no global Leader. `MembershipRole.VOTER` may run as a `ReplicaRole.FOLLOWER` or `ReplicaRole.LEADER`; `MembershipRole.LEARNER` runs as `ReplicaRole.LEARNER` and never votes.
+A Group belongs to exactly one effective Cluster at a time. Every effective Member, Replica, quorum participant, heartbeat target, and elected Leader for that Group must be inside that Cluster. Each Group elects its own Leader; a Cluster has no global Leader. Voter eligibility and the current FOLLOWER/LEADER runtime role are separate facts; a Learner follows replication but never votes or campaigns. The [role contract](../02-Domain-Model/05-Replica-Roles-And-DR.md) explains the current model and proposed unified view.
 
 `GroupMembership` remains actual Raft state; `GroupPlacementTarget` is desired state. The implemented `RebalancePlanner` compares one target with observed effective Membership and hosted replicas, and `RebalanceExecutor` requests one safe action at a time through the existing administration owners. Neither changes actual state merely by recalculating Placement. The Placement Planner itself does not call Membership Change, transfer leadership, create/destroy Replicas, or persist desired targets. Desired cross-Cluster movement remains future Control Plane work. Changing the sorted placement inputs alone cannot migrate a Group. No cross-Cluster Raft Group is supported; the migration protocol itself remains future work. Placement versioning, assignment persistence, reconciliation revisions, history, and atomic publication require a separate future decision if they become necessary.
 
+
+## R2 disaster-recovery proposal — IN_REVIEW
+
+The [lifecycle revision](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+preserves the Cluster boundary for each local Raft instance. Independent A/B
+instances may represent the same business Group, with only one authorized
+business writer and a separate committed-business replication stream.
+Neither B's voters nor B's Leader joins A's Membership. Cluster is not an AZ:
+Nodes in one logical Cluster may occupy different physical failure domains.
+No cross-Cluster consensus or DR capability is implemented by this revision.
 
 ## Retained earlier design text
 
@@ -46,7 +56,7 @@ above take precedence; retaining a sketch does not approve or implement it,
 and this alignment does not declare Architecture Freeze.
 
 <details>
-<summary>Earlier design text (preserved verbatim)</summary>
+<summary>Earlier design text (historical; its ReplicaRole.LEARNER sketch is superseded above)</summary>
 
 # Group Placement
 

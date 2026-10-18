@@ -131,29 +131,30 @@ Cluster and actual Group state. Cross-Cluster Group movement requires a
 separate reviewed protocol and Client routing design.
 
 
-## Proposed lifecycle ownership — NEEDS_REVIEW
+## Proposed lifecycle and DR ownership — R2 IN_REVIEW
 
-The [2026-10-18 lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
-is design-only. The following boundaries are proposals, not current module
-capabilities or permission to change dependencies:
+The [R2 lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+is documentation only. It withdraws the external etcd adapter and source-retirement migration proposal.
 
 | Proposed owner | Responsibility |
 | --- | --- |
-| Core `catalog` / `identity` values and ports | Shared authority, generation, immutable catalog records and typed transitions; no etcd/HTTP/ControlOperation types |
-| Control `bootstrap` and `migration` | Separate operation state machines coordinating catalog decisions and Client Admin; never business state, election or storage bytes |
-| Server `bootstrap` / generation admission | Node lifecycle preparation, admission fencing and assembly; actual local durable records belong to Storage |
-| Runtime `handoff` | Protocol-serialized seal and State-stripe barrier collaboration; no catalog I/O or external service dependency |
-| Storage generation / migration image owners | Durable startup/retirement fences and isolated genesis/image publication, separate from deletable replica payload |
-| Client `routing` | Bounded authority/generation route cache, generation-scoped Leader hints and existing outcome-aware retries |
-| Proposed `hyperraft-catalog-etcd` adapter | Shared external catalog technology implementation; injected at composition roots, not imported by domain owners |
+| Core identity/catalog/replication values | Authority, business Group, local instance, ownerEpoch, immutable plans/cursors and typed invariants; no infrastructure |
+| Control plan/bootstrap/switchover | Fixed-plan admission, bounded operation intent and evidence/recovery orchestration through Client Admin |
+| Server system catalog and bootstrap assembly | Built-in catalog StateMachine and explicit static seed bootstrap; local identity/capability checks; no recursive catalog startup |
+| Runtime write authority and import/export owners | Freeze/Activate, committed stream boundaries and ordered import/cursor application; separate cohesive owners, not new fields in a general Runtime |
+| Storage | Versioned instance/gate/cursor recovery, snapshots, staged baseline, bounded log/payload pins; no catalog network client |
+| Transport adapters | Authenticated bounded catalog/control/DR traffic; separate cross-instance stream from local Raft messages |
+| Client routing | Instance/epoch route cache, refresh coalescing and outcome-aware bounded retries |
 
-The adapter is justified because Control, Server startup and Client routing
-need the same catalog semantics without depending on each other or expanding
-Discovery's topology-only Registry. The [Package Map](13-Package-Map.md)
-owns its proposed dependency edges. No new Gradle module is created by this
-documentation change. Discovery retains its existing contract; Raft retains
-Membership/election authority. Control remains single-instance with no automatic
-failover. The external catalog does not grant cross-Cluster quorum semantics.
+The catalog runs as a system Raft Group using existing Runtime/Storage; it is
+not Control multi-instance HA. Its metadata Cluster and fault domains must be
+explicitly deployed and reviewed. A/B business groups never share voters.
+Server does not import Client to query the catalog; a restricted Transport
+adapter at Server composition supplies typed validation results outside the
+protocol hot path. Control never imports Runtime/Server to move bytes.
+The [Package Map](13-Package-Map.md) owns proposed dependency placement.
+Discovery stays topology-only; business apply receives ordinary business commands.
+No module, dependency, thread or API is added in this documentation task.
 
 ## Retained earlier design text
 

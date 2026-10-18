@@ -10,6 +10,11 @@ the effective log-backed `GroupMembership`.
 The [Rebalance convergence flow](../../06-Core-Flows/18-Rebalance-Convergence-Flow.md)
 shows the action ordering without redefining those owners.
 
+## Implemented baseline
+
+The sections through Pattern review describe the current MVP. The R2 proposal
+below is unimplemented and does not retroactively change those implementation facts.
+
 ## Object model and ownership
 
 | Object | Responsibility and state owner |
@@ -101,3 +106,50 @@ it does not mirror the Raft state machine. `RebalanceExecutionPolicy` owns
 bounds and stage timeouts. A separate Factory is unnecessary because one
 bounded Executor has simple construction. No existing Core or Runtime class
 gains Rebalance state or conditional branches.
+
+
+## R2: 在线 Rebalance 与预览绑定 — IN_REVIEW，未实现
+
+范围：同一 Cluster 内改变某 Group 的副本位置/投票资格；准备和追赶阶段保持原 quorum 服务。
+必要切主仍请求目标 Voter 发起合法选举，不任命 Leader。不是跨 Cluster DR；后者见[独立协议](10-Cross-Cluster-Migration.md)。
+
+### 固定计划，不在执行时重新规划
+
+当前 GET placement/preview 和 POST groups/{id}/rebalance 没有计划绑定，POST 会重新计算 target。
+新增 `PreparedRebalancePlan`（提议名）保存 planId、schemaVersion、规范摘要、创建/到期时间、author/scope、Group/Cluster/实例、
+expected catalog revision、有效 Membership 版本/配置摘要、拓扑/策略摘要、确切目标、资源预算、硬前置条件和预期效果。
+同一规划快照的分页必须固定 planId；不能把不同 revision 的页面拼成一份方案。
+
+效果至少列出：每 Group 的新增/移除副本、Learner→Voter/反向变化、可能需要切主的条件；每 Node 前后 total/voter/learner 数；
+故障域分布/退化原因、搬迁数量与资源上限。快照字节/时长仅有数据依据才估计，并说明采样/误差，未知显示 UNKNOWN。
+当前策略不均衡 Leader/CPU/字节负载；预览必须写明优化指标，不宣称副本数均衡就等于业务负载均衡。
+
+预览只保存有界候选计划，不占用 Group 执行锁；PlanStore 拥有版本、到期与容量。过期未执行候选可清理，执行接受的计划和审计摘要必须保留。
+候选计划建议最多 1,000 份、每份 1 MiB，超额拒绝/清理已过期未执行项，不淘汰运行计划。
+
+执行请求必须携带 planId、digest、expected revision 与 Idempotency-Key，复核权限和硬条件，原子 claim 该计划/Group 后返回 operationId。
+不同摘要同 key 冲突；同计划同 key 重试找回同一操作。PLAN_STALE/PLAN_EXPIRED 要求用户重新查看方案；不接受“用最新方案继续”的隐含选项。
+执行计划是一份不可变目标与动作约束，具体安全下一步仍由当前实际 Membership 决定；不是死板地重放预览步骤序号。
+
+执行后自身导致的 Membership 版本变化作为同操作证据推进，不把自己的正常变化误判为过期。
+无关健康采样/正常 leader 变化不是自动换目标的理由；目标不可用时在预算内等待或终结，必须换目标时生成新计划。
+外部成员/拓扑变化与本计划冲突时停止新增动作并恢复已接受状态，不能继续假定旧前提。
+
+### API 与审批边界
+
+拟议增加 POST /api/v1/rebalance-plans 与 GET /api/v1/rebalance-plans/{planId}，执行仍使用 Group Rebalance 路径，但必须带上述绑定字段。
+现有无 body 执行契约需明确能力版本升级；不能为“兼容”保留另一条能绕过固定计划的执行路径。当前 OpenAPI/客户端代码本轮不变。
+新 API 名称/编码在实施前契约审阅中固定，本段不声称已上线。
+
+首版由有执行权限的操作者确认后执行；双人审批工作流后置。计划保留作者/摘要，未来审批绑定该不可变版本与审批者身份；内容变化使原审批失效。
+不把 UI 按钮确认伪称双人审批，也不在 Raft quorum 中加入人类审批状态。
+
+### 在线顺序、失败与恢复
+
+延续现行 ensure → add Learner → snapshot/log catch-up → 成员 owner 再核 barrier → Joint/Stable → 必要切主 → 稳定移除/清理。
+创建接收者不等于授予投票权；快照/日志具体顺序见[追赶流程](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)。
+目标未追上或旧 quorum 不健康就不推进换 Voter。切主失败可保留原合法 Leader，不通过扩大/缩小多数派制造成功。
+
+总 deadline、停滞、退避/次数、操作恢复和锁释放以[执行预算](12-Operation-Budgets.md)为唯一 owner。
+R2 将 accepted plan 与恢复意图持久保存；实际 Membership/复制进度仍从 Raft 重新观察，不把 journal 的 step 当真值。
+UI 对比 actual vs planned effect，部分完成和 cleanupPending 明确展示；未实现的预测不报零耗时/零成本。

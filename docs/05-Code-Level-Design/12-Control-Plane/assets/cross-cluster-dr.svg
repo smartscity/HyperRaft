@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">HyperRaft R2: independent local consensus and standby replication</title>
+<desc id="desc">A and B each have a local Raft leader and quorum. Only A has external write authority. Committed business data flows to B. A native metadata Raft group grants a new owner epoch after freeze and catch-up proof. No cross-cluster votes.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9" fill="none" stroke="#475569" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="650" fill="#f5f7fa"/>
+<g font-family="Arial, sans-serif" fill="#172338">
+<text x="40" y="44" font-size="25" font-weight="bold">Independent Raft groups, one business write owner</text>
+<text x="40" y="73" font-size="15" fill="#64748b">R2 DESIGN IN REVIEW · Not implemented · No external etcd</text>
+<rect x="340" y="104" width="440" height="110" rx="16" fill="#eaf0ff" stroke="#8aa4df"/>
+<text x="560" y="136" text-anchor="middle" font-size="20" font-weight="bold">Native metadata Raft group</text>
+<text x="560" y="163" text-anchor="middle" font-size="15">Group identity · owner epoch · operation evidence</text>
+<text x="560" y="190" text-anchor="middle" font-size="14">Static seeds; independent quorum availability required</text>
+<rect x="40" y="278" width="400" height="210" rx="18" fill="white" stroke="#5ea594" stroke-width="2"/>
+<rect x="680" y="278" width="400" height="210" rx="18" fill="white" stroke="#8298bb" stroke-width="2"/>
+<text x="240" y="314" text-anchor="middle" font-size="22" font-weight="bold">Cluster A · ACTIVE</text>
+<text x="240" y="345" text-anchor="middle" font-size="16">Local Leader + local Voters / Learners</text>
+<text x="240" y="374" text-anchor="middle" font-size="16">Own Raft log, term and membership</text>
+<text x="240" y="411" text-anchor="middle" font-size="17" fill="#267b62">External business writes: OPEN</text>
+<text x="240" y="449" text-anchor="middle" font-size="14">Leader election uses only A voters</text>
+<text x="880" y="314" text-anchor="middle" font-size="22" font-weight="bold">Cluster B · STANDBY</text>
+<text x="880" y="345" text-anchor="middle" font-size="16">Local Leader + local Voters / Learners</text>
+<text x="880" y="374" text-anchor="middle" font-size="16">Own Raft log, term and membership</text>
+<text x="880" y="411" text-anchor="middle" font-size="17" fill="#6b7890">External business writes: CLOSED</text>
+<text x="880" y="449" text-anchor="middle" font-size="14">Import commits through B quorum</text>
+<g stroke="#475569" fill="none" stroke-width="2" marker-end="url(#arrow)"><path d="M390 214 L240 270"/><path d="M730 214 L880 270"/><path d="M449 370 L671 370"/></g>
+<text x="100" y="245" font-size="13">Current write grant</text>
+<text x="880" y="245" font-size="13">Standby registration</text>
+<text x="560" y="339" text-anchor="middle" font-size="14">Committed business</text>
+<text x="560" y="358" text-anchor="middle" font-size="14">stream (async)</text>
+<text x="560" y="397" text-anchor="middle" font-size="14" fill="#9b4a41">NO cross-cluster votes</text>
+<rect x="40" y="518" width="1040" height="95" rx="14" fill="#e8edf3"/>
+<text x="60" y="549" font-size="17" font-weight="bold">Planned handoff: freeze A → B durable + applied through H → grant → activate B → route</text>
+<text x="60" y="578" font-size="15">Zero loss requires the full evidence chain. Under 1 second is conditional and NOT VERIFIED.</text>
+<text x="60" y="600" font-size="14">Disaster promotion additionally needs old-writer isolation and an explicit RPO decision.</text>
+</g></svg>

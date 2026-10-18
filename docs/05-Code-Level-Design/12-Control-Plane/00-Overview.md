@@ -25,7 +25,8 @@ io.hyperraft.control
 ```
 
 [Lifecycle design review](07-Deferred-Lifecycle-Contracts.md) contains the
-2026-10-18 proposals for an authoritative Group catalog, safe bootstrap and
-cross-Cluster migration/routing. They are NEEDS_REVIEW and unimplemented.
+R2 proposals for an inbuilt Raft catalog, safe bootstrap, fixed-plan online
+Rebalance and independent-Cluster standby replication/disaster recovery.
+They are IN_REVIEW and unimplemented; external etcd is excluded.
 Control multi-instance high availability is deferred; this is not Architecture
 Freeze approval. Current API and runtime behavior remain unchanged.

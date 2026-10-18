@@ -72,25 +72,27 @@ graph must remain acyclic. Packages must not use a generic dumping-ground
 `common`, `misc`, `helper`, `utils`, `manager`, `impl`, or `dto` root without an
 explicit ownership reason.
 
-## Proposed catalog adapter edges — NEEDS_REVIEW
+## Proposed native catalog and DR package placement — R2 IN_REVIEW
 
-For the [lifecycle proposal](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
-only; the current dependency tables above are unchanged:
+For the [R2 lifecycle proposal](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+only; current dependency tables remain unchanged. The external catalog-etcd
+module proposal is withdrawn. No new Gradle module is required by this design.
 
-| Proposed change | Dependency / ownership rationale |
+| Proposed package owner | Dependencies and boundary |
 | --- | --- |
-| New optional `hyperraft-catalog-etcd`, package `io.hyperraft.catalog.etcd` | Depends on Core and Tools; JDK HTTP and JSON implementation stay in this adapter. No dependency on Client, Server, Runtime, Discovery or Control Plane |
-| Control App composition | May depend on the adapter and inject typed catalog ports into Control and Client |
-| Spring Boot Starter / application composition | May depend on the optional adapter and inject read-only ports into Server and Client; an explicit managed-mode assembly choice |
-| Integration tests | May depend on the adapter and a real isolated etcd fixture for correctness acceptance |
-| Core catalog values and ports | Remain JDK-only; contain no HTTP, etcd revisions as SDK types, futures tied to an executor, or Control operation implementation |
+| Core identity/catalog/replication values | JDK-only types and invariants; no Client/HTTP/storage SDK |
+| Server system catalog StateMachine/assembly | Existing Core, Runtime, Storage and Transport dependencies; catalog seed is explicit and does not ask its own catalog for permission |
+| Control plan/bootstrap/switchover | Existing Client/Core/Tools boundary; uses typed commands, never a Server/Runtime implementation |
+| Runtime write-authority/import/export | Existing Core/Consensus/Storage/Transport; local protocol/state owners; no Control or Client dependency |
+| Transport catalog and stream adapters | Existing Core/Tools, byte codecs and bounded request correlation; no Runtime/Server/Client imports |
+| Client catalog/routing adapter | Existing Core/Transport; accesses authority Group, keeps bounded route cache |
+| Server catalog verification adapter | Existing Core/Transport; separate validation worker, no Server→Client edge |
+| Storage instance/gate/cursor/pin owners | Existing Core/Tools; durable formats separate from network authorization |
+| Integration tests | Existing test composition plus isolated native metadata Group and two business Clusters; no etcd fixture |
 
-Client, Server and Control Plane reference only the Core port, adding no project
-edge among themselves. Runtime receives typed local admission/seal commands,
-not a network catalog client. Storage owns its local records, not an etcd client.
-Discovery Registry remains topology-only. Exact external library versions,
-codec framing and persistent formats must be pinned and reviewed in D1 before
-implementation. This proposal adds no dependency to the current build.
+No per-Group pool or extra execution framework is implied. Exact wire and
+persistent versions remain a reviewed prerequisite before implementation.
+These are proposed ownership additions, not current classes or implemented interfaces.
 
 ## Retained earlier design text
 

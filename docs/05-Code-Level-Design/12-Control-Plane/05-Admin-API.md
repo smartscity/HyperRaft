@@ -142,3 +142,15 @@ remain manual. An independent Control
 metrics exporter is outside the approved [Observability boundary](../../observability/07-Acceptance-Status.md);
 Server-local export is implemented. `/health` reports only process readiness
 and must not be interpreted as Raft quorum health.
+
+
+## R2 lifecycle API proposal — IN_REVIEW, not implemented
+
+The current POST Rebalance route above recomputes a fresh target. The
+[R2 Rebalance contract](03-Rebalance.md) requires an immutable preview plan
+and matching execution digest/revision; this is an explicit future API
+compatibility change, not current behavior. Bootstrap, standby, switchover,
+disaster promotion and resume are proposals in the [review entry](07-Deferred-Lifecycle-Contracts.md).
+Raw diagnostic roles also remain current; the derived role view is proposed
+in the [domain contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md).
+No OpenAPI or endpoint implementation changes occur in this revision.

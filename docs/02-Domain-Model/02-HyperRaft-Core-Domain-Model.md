@@ -113,7 +113,7 @@ Group-1003 Replica -> LEARNER
 
 Leadership and follower/learner roles are always associated with a specific Group Replica.
 
-Membership qualification uses `MembershipRole.VOTER` or `MembershipRole.LEARNER`; the current Replica running role uses `ReplicaRole.LEADER`, `ReplicaRole.FOLLOWER`, or `ReplicaRole.LEARNER`. A VOTER may be LEADER or FOLLOWER; a LEARNER Member is a LEARNER Replica and cannot vote.
+Membership eligibility uses VOTER/LEARNER. The current low-level ReplicaRole contains FOLLOWER/LEADER only; a Learner follows replication without voting or campaigning. The examples above use human-facing descriptions, not enum declarations. The [R2 role and DR proposal](05-Replica-Roles-And-DR.md) defines a unified derived role view and separates business Group identity from independent local Raft instances; it is IN_REVIEW, not the current runtime model.
 
 ---
 
