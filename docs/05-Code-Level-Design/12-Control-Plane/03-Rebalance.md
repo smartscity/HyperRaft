@@ -108,9 +108,9 @@ bounded Executor has simple construction. No existing Core or Runtime class
 gains Rebalance state or conditional branches.
 
 
-## R3-S2.1：预览效果与执行绑定 — IN_REVIEW，未实现
+## R3-S2.1：预览效果与执行绑定 — 行为 APPROVED，未实现
 
-2026-10-20。用户已认可 S1.4 恢复行为，要求下一项审 Rebalance；[本轮审阅卡](18-Rebalance-Preview-Execution-Review.md)提供例子与待确认点。本节替代 R2 的预览绑定草案，拥有 S2 的行为规则；接口编码与持久化/并发协议需在后续 S2 契约审阅落定，不表示可立即施工。
+2026-10-20。用户在 [S2.1 审阅卡](18-Rebalance-Preview-Execution-Review.md)之后明确“这套规则认可”；本节行为规则 APPROVED，替代 R2 草案。当前 [S2.2](21-Rebalance-Durability-Recovery-Review.md)补齐接口编码、持久化与服务端并发契约，具体契约仍 IN_REVIEW，不表示可立即施工。
 
 范围是同一 Cluster 内既有 Group 的在线副本调整，保持现行 3V+2L 目标。目标仍由 [Placement](02-Placement.md)计算，Membership/复制/选举仍由各自 Raft owner 决定；多 AZ 保护、跨 Cluster DR、目录、自动均衡调度和双人审批后置。人工主动切主保持独立入口。
 
@@ -145,7 +145,7 @@ UI 沿用 Apple 风格，默认显示“变化摘要 → Group 前后对照 → 
 digest 覆盖会影响用户授权内容的全部字段，服务端依据已保存计划核对，不信任浏览器上传的 target/digest 自证。执行时不再次调用 Placement 生成替代目标。运行实际值独立覆盖显示，不修改已保存预览或 digest。
 分页只读同一 planId/revision；筛选页面不缩小执行范围。要执行预览的一部分，须对所选 Group 重新生成一份计划、重新展示预计效果，不能将整批的效果套在单 Group 执行上。
 
-提议首次执行携带 `planId + planRevision + digest + Idempotency-Key`；planRevision 是计划自身版本，不是全 Cluster catalog revision。单 Control 本地 PlanStore 保存候选和已接受计划，配合共享 Group admission；**S2 不依赖未实现的目录，也不引入 etcd**。这是对 R2 目录依赖的显式调整，仍待本轮认可。
+首次执行绑定 `planId + planRevision + digest + Idempotency-Key` 的行为已认可；planRevision 是计划自身版本，不是全 Cluster catalog revision。单 Control 本地 PlanStore 保存候选和已接受计划，配合共享 Group admission；**S2 不依赖未实现的目录，也不引入 etcd**。此 R2 依赖调整已在 S2.1 获认可；具体 schema/格式见 S2.2 提案。
 复核权限、能力、硬前提后，原子登记 plan→operation、执行意图和当前 Group 排他，持久成功后才允许发 mutation。一个计划只接受一个执行 operation；同 key 或换 key 的重复提交都不能再执行一遍，返回原操作或权限/输入冲突。已有操作的查询不因预览到期而丢失。发起独立的新 operation 必须新建计划；后文的显式 Resume 只续办原 operation 的未完成部分，不是再次执行整份计划。
 未执行计划的有效期建议 5 分钟，最大 30 分钟；容量沿用 1,000 份、每份 1 MiB 的有界候选建议。超额拒绝或清理过期候选，不能淘汰已接受的未决计划。过大计划提示缩小范围，不暗中拆成未审阅的独立任务。
 
@@ -210,4 +210,4 @@ digest 覆盖会影响用户授权内容的全部字段，服务端依据已保�
 提议提供计划创建、固定分页读取和按计划执行三个 API；单 Group 旧执行路径如保留，仅可转接同一完整单 Group 计划，不能切片执行整批预览。无绑定参数的旧 mutation 入口在新能力启用时明确拒绝，GET 的旧临时 placement 结果仍可用于诊断但不能充当执行授权。
 双人审批后置：首版由有权限者查看并执行；作者、执行者、摘要及事件可审计。未来审批绑定同一不可变版本，内容变化需重新审批，不进入 Raft quorum。
 
-**施工前仍须完成 S2 后续契约审阅**：HTTP schema/规范 digest 编码与升级矩阵；PlanStore/journal 的初始化、格式、容量与 crash 原子性；跨 Control/Runtime 的步骤关联、expected-version 校验、旁路限制和未知请求失效证明。当前 API 未必能提供全部证据，不能把“重新观察一下”当成协议已经补齐。S2.1 先审上述行为规则，不新增生产代码、OpenAPI 或持久格式。
+**S2.2 契约已形成待审提案，未实现**：[19](19-Rebalance-Plan-API.md)拥有 HTTP schema/规范摘要；[20](20-Rebalance-Plan-Persistence.md)拥有 PlanStore/原子受理、发送与重启；[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有 expected-version、步骤凭据/退休证明；[Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)和 [Storage 06](../05-Storage/06-Replica-Hosting-Catalog.md)拥有升级/hosting v2。不能把这些待审格式当成已存在能力，当前也未修改生产代码、OpenAPI 或持久文件。

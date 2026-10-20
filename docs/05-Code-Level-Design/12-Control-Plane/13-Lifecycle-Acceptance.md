@@ -10,6 +10,7 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | 清楚的 Learner/Voter/Leader，调研 JRaft/Aeron | 领域 05、参考 11、Leadership 当前事实 | R |
 | 集群内在线 Rebalance、先看效果再执行 | Rebalance 03、追赶 flow 13 | P、R |
 | S2.1 预览效果、执行绑定、状态变了怎么处理 | Rebalance 03、审阅卡 18、预算 12 | P、U |
+| S2.2 API、持久化、重启/未知结果与并发校验 | Control 19/20、Runtime 08、Transport 06、Storage hosting v2、审阅卡 21 | P、U |
 | 两个独立 Cluster 持续主备、供容灾与手动发布切换 | 主备 10 | M、D |
 | 不引入外部 etcd | 目录 08、模块架构 | C |
 | 新 Group 安全创建 | Bootstrap 09 | B |
@@ -57,6 +58,21 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | P-12 | 必要切主许可 0/1、候选集合、实际 Voter/追赶检查和单次目标绑定生效；Resume/重启不重置次数；待移除节点变 Leader 时不越过许可；先切主再移除/降级 Leader；未知时绝不自动 REVALIDATE_TERM |
 | P-13 | PlanStore plan→operation/排他与发送记录各落盘边界 crash、满额、损坏/丢失、重启；不创建空状态绕过旧执行，不淘汰未决已接受计划，不重放未知 mutation |
 | P-14 | Rebalance 的 CLI/旧无 body HTTP 不能绕过计划绑定；Drain、独立成员管理、嵌入式直调等路径不能绕过共享 Group 排他/远端条件检查；暂未适配时明确缺能力 |
+| P-15 | 规范摘要对 JSON 属性顺序稳定、对有序数组/预算/范围变化敏感；重复 key、非法 UTF-8、大整数、长度/深度/未知字段及 16 KiB/1 MiB 边界明确拒绝 |
+| P-16 | create/execute/recovery 响应丢失与并发双击只对应一个持久对象；同计划换 key/用户不重复执行；新 key 的并发恢复与过期 operationRevision 拒绝；GET 不触发远端动作 |
+| P-17 | blob、根 image、manifest 的写入/force/rename/目录 force 各边界 crash；原子 plan→operation/guard/key 和 SEND_INTENT 无缺口；孤儿 blob 不可执行，丢失已引用文件关闭治理 |
+| P-18 | 重启先恢复全部跨能力 guard 再开放 admission；不自动 Prepare/Start/Retire/Resume/选举；可信无 SEND_INTENT 时可结束无须等待失联目标，发送事实不得回退；可能已发送不得据 phase 清锁；时钟不可恢复不续期 |
+| P-19 | 远端完成而本地结果未落盘：有 ticket 关联证据则跳过已完成步；失去关联但已隔离且稳定则允许 CLOSE/重新预览，保留历史 UNKNOWN，不冒认相同集合为自身结果 |
+| P-20 | Start 与 Retire 并发、owner 检查与 append/hosting 发布间竞态、旧 completion 迟到：最多一次委托；ACCEPTED_PENDING 不误报未执行，Future 取消不撤销已发出的磁盘写 |
+| P-21 | 成员 config index/digest 与 hosting epoch/revision 的 ABA、自然选主和目标重启；在 owner 受理点拒绝过期值；故障待移除 Voter 不因无法在线提供 incarnation 而阻止合法成员移除 |
+| P-22 | 源 Leader 丢失、较高 term 的孤立 Candidate、真实新 Leader quorum/稳定配置分别处理；Node 本地 create/destroy 未知不能用其他节点任期解锁；新 incarnation 还需完成存储恢复与旧 owner 隔离 |
+| P-23 | Runtime 结果丢失、日志已压缩、hosting lastMutation 被覆盖时不伪造历史；CONFIGURATION/业务 Snapshot 不新增操作字段；实际稳定与旧命令无未来效力分别提供证据 |
+| P-24 | S1 子动作父占用先落盘、子结果先于父完成；各跨文件边界 crash 重建占用并集，无自锁/双发/子凭据遗失；Rebalance 不自动调用任期恢复 |
+| P-25 | 候选/记录/blob/Node ticket 窗口满额有界拒绝；未决不淘汰；完成证据有预留空间；GC 不把已消费计划改回候选，归档后旧 execute 返回未知而不重建 |
+| P-26 | hosting v1→v2 显式迁移保留 tombstone，状态/revision/lastMutation 原子发布；tombstone 后 crash 只恢复既有清理；缺文件、旧备份、身份冲突与旧二进制回滚拒绝 |
+| P-27 | Admin v5/v6/v7、Peer S1 v2、Control/MGT/CLI/嵌入式旧新矩阵；新旧格式未知/截断/尾随字段、64 KiB frame 超限、NON_SYNC/UNKNOWN 持久性均不得静默降级治理 |
+| P-28 | CHECK/RETIRE 在 30 秒/20 轮先耗尽者结束，源/目标持续失联不挂 worker/Future；guard 留有原因和可执行恢复入口；无 quorum/存储损坏不靠超时强制解锁 |
+| P-29 | 并发外部 Group 改变数量预测依赖：Control 已知版本在 dispatch 前拒绝，远端尚未观察到的变化在下一检查时停新动作；已接受步骤安全收尾，不声称跨 Group 原子效果 |
 | C-01 | 系统目录种子清单一致启动、全量重启、无外部 etcd；缺文件不重复 genesis，manifest 冲突拒绝 |
 | C-02 | 并发同 ID、条件更新/幂等响应丢失、epoch 单调；只能一个授权结果 |
 | C-03 | 目录丢多数派、旧快照恢复、身份不符，禁止新授权；稳定业务的行为符合既定 gate |
@@ -102,6 +118,7 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | U-03 | 正常超时只核对/撤销，显式重新选举必须有独立权限和清楚的写入影响说明；旧 UI 不偷偷调用新 mutation，拒绝缺 key/越权/伪造证据 |
 | U-04 | 默认单列角色、独立同步状态，Learner 追平不变 Follower；match/目标/applied 文案与详情 commit 对应，未知值不补零，原因和样本时间可见；人工切主不生成 Rebalance 计划，刷新/查询不触发选举或恢复循环 |
 | U-05 | S2 预览 Node/Group 前后数量、临时峰值、选主许可、未知估计/安全阻塞分开；5→6→5 副本示例不等于票数变化；执行范围可见，计划失效有旧/新值，部分完成与 cleanupPending 不显示全部成功 |
+| U-06 | S2.2 分别显示历史结果、当前限制、缺少的证明、CHECK/RETIRE/RESUME/CLOSE 条件与预算；重启找回原任务，历史未知但已安全解除时允许新预览；不会显示“超时即可强制解锁” |
 
 实际验收须使用独立进程、真实网络/持久化、故障注入与请求历史；in-process/mock 仅辅助，不能代替。
 计时 M-08 是未来有界切换正确性/时延验收，不是本轮执行授权，也不等同正式性能 Benchmark。
@@ -115,15 +132,15 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | Q-03 | 源 Cluster 灾难隔离证据如何获得与验证 | 部署/安全/Runtime，在灾难提升实现前 | 阻塞不可达源的安全提升，不阻塞已有 freeze 证明的计划交接 |
 | Q-04 | 确定性命令、快照一致性、无外部重复副作用 | 应用/Runtime，建备实施前 | 阻塞对应业务开启 DR |
 | Q-05 | 带实例/epoch/cursor 的帧、日志/快照/系统元数据版本及恢复规则 | Core/Transport/Storage，下一次详细契约评审 | 阻塞代码；不允许借“实现细节”隐藏协议变化 |
-| Q-06 | Rebalance 规范 digest 编码、计划 API 和升级矩阵 | Control/Client/协议 owner，S2.1 行为审阅后的详细契约 | 本轮先补行为规则，具体编码/路由/升级仍阻塞 S2 新 API 实现；不因预览稿完整而批准线格式 |
+| Q-06 | Rebalance 规范 digest 编码、计划 API 和升级矩阵 | Control 19、Transport 06，S2.2 | **具体提案已补齐、IN_REVIEW**；批准前阻塞新 API/协议实施，不等于仍无设计 |
 | Q-07 | <1秒各阶段预算与真实目标部署证据 | Runtime/Client/验收方，实施后限定正确性验收 | 阻塞时延承诺，不阻塞零丢失安全设计 |
 | Q-08 | 推荐拓扑、两 AZ 丢失后的可用性要求、跨 Region 可选范围 | 架构/部署方，未来多 AZ 审阅 | 多 AZ 实施后置，当前 3V+2L 无变化 |
-| Q-09 | 单 Control PlanStore/执行意图的 crash 原子性、容量、步骤关联、服务端条件校验与无旁路排他 | Control/Runtime/Client，S2 后续契约审阅 | S2.1 明确提议移除 catalog 依赖并分配 owner；具体存储/远端协议未完成，仍阻塞实施，不能仅用本地锁防远端竞态 |
+| Q-09 | 单 Control PlanStore/执行意图的 crash 原子性、容量、步骤关联、服务端条件校验与无旁路排他 | Control 20、Runtime 08、Storage hosting v2，S2.2 | **具体提案已补齐、IN_REVIEW**；未知历史在未来效力隔离且效果稳定后可结束，节点不可达/损坏仍有维护边界；批准与故障验证前不宣称能力可用 |
 | Q-10 | S1 角色一致采样/能力协商、单次凭据/发送账目、退休/更高任期证明和 journal/升级契约 | Runtime/Transport/Control，见 [S1.4](15-Learner-And-Single-Transfer-Review.md) | 具体方案已补齐、待审；既定角色和单次尝试方向不重开，不代表现有能力或实现许可 |
 | Q-11 | 显式 REVALIDATE_TERM 作为最后人工恢复出口，执行前提示写入影响，绝不自动触发 | **已解决：用户批准 R3-S1.4 恢复行为，2026-10-20** | 不再重复询问采用与否；具体协议与实现授权独立，Rebalance 不自动调用 |
 
 当前包不是“可立即施工”的已批准规格。未决项按能力隔离，不用未来多 AZ 阻塞无关展示改进，也不为赶进度跳过首批的 API/持久化决策。
-后续按[能力审阅顺序](14-Capability-Review-Queue.md)：S1.4 恢复行为已部分批准 → 当前 S2.1 预览效果/状态变化 → S2 后续具体契约 → S3 安全创建；多 AZ/跨群 DR 后置。每批先审再授权实现，审批流和 Control 多实例 HA 不自动进入范围。
+后续按[能力审阅顺序](14-Capability-Review-Queue.md)：S1.4 恢复行为与 S2.1 行为已获对应范围批准 → 当前 S2.2 详细契约 → S1/S2 一致性复审/实施范围交接；S3 安全创建和多 AZ/跨群 DR 另行审阅。每批先审再授权实现，审批流和 Control 多实例 HA 不自动进入范围。
 
 ## 本轮文档复审与证据
 
@@ -131,5 +148,6 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 - 职责：内置目录拥有授权；本地 Raft 拥有组内安全；独立流拥有跨群复制；Control 不拥有业务状态。
 - 模式：State、Value Object、Command、Policy/Strategy、Adapter、既有 Factory；拒绝单一可变大角色枚举和通用工作流引擎。
 - R3：拓扑与逻辑 Cluster 分开；保护策略为明确 owner，评估用 Policy/Specification；不向 Runtime 增字段或引入 RegionManager。数据安全与选举可用性分别审查。
+- S2.2：Control 持久意图与 Runtime/Server 步骤 gate 分别拥有状态；State/Command、Value Object、Policy/Adapter；复用现有串行 owner，拒绝通用流程引擎；历史追踪不扩展 Raft 成员日志/业务 Snapshot，hosting v2 格式变更显式列出。
 - 代码、测试、build、Benchmark：NOT_RUN/未修改，仅文档；Architecture Freeze 未执行。
 - 文档链接、围栏、差异与图示检查结果由本次提交说明记录；不复用 R1 的计数或历史 Gates PASS。

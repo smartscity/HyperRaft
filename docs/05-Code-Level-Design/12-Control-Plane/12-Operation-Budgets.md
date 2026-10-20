@@ -33,6 +33,8 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 | 人工切主总期限 | 从准备意图受理起 30 秒；前 20 秒准备/推进/观察，最后最多 10 秒仅撤销收尾，execute 不续期 | 历史未明为 INDETERMINATE；是否可再切由失效证明决定 |
 | 显式切主恢复尝试 | 30 秒、最多 20 轮观察；CHECK/RETIRE/REVALIDATE_TERM 各自登记，不自动递归 | NEEDS_RECOVERY；释放执行资源，保留未决凭据 |
 | S2 Rebalance 必要普通切主 | 计划明确每 Group 允许 0 或最多 1 次；选定后不自动换目标重试，Resume/重启不清零 | 超出许可停止新增推进；结果未知走 S1 核对/撤销，不自动触发人工任期恢复 |
+| S2 非选举步骤准备 slot | 最多 30 秒，取本次剩余预算的更小值；不追加配置或改变 hosting | 关闭预留，拒绝旧 Start；不把跨节点 TTL 当失效证明 |
+| S2 CHECK / RETIRE | 每次 30 秒、最多 20 轮观察，每轮最多 3 个定点；每原 owner 最多一次 Retire | 结束恢复尝试，释放执行资源，保留缺证据的 Group guard；不自动 Resume |
 | 单次建组/Rebalance/建备执行尝试 | 30 分钟；可显式配置，最大 24 小时 | DEADLINE_EXCEEDED，停止新增推进 |
 | 单次切换执行尝试 | 30 秒；PRECHECK 与关键阶段使用各自更短的剩余预算 | 未关写则延后；已关写按安全恢复矩阵 |
 | 无有效进展窗口 | 60 秒；切换关键路径受 <1 秒的独立目标约束 | STALLED；重复不同错误、Leader 来回变化不算进展 |
@@ -51,6 +53,7 @@ Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策�
 退避必须同时满足采样上限，多个浏览器复用同一结果，不各自启动后台轮询。自动 RETIRE 每端最多一次；REVALIDATE_TERM 只允许用户显式选择、每张恢复凭据只触发一次正常选举，不能藏在刷新/超时里。
 S2 一个多 Group 计划的 ExecutionAttempt 共用总期限，默认逐 Group 并发 1，前一 Group 失败/未知则停止新 Group。全局 admission 上限仍适用，不能每开始一个 Group 就续期；这不是跨 Group 原子事务。具体行为由 [Rebalance 03](03-Rebalance.md)拥有。
 上述数值是待审默认值，没有 <1 秒切主或停写保证。单次同实例选举与未来跨 Cluster 关写/交接的预算分别评价。
+S2.2 的 HTTP/存储/远端 slot 容量分别由 [API 19](19-Rebalance-Plan-API.md)、[持久化 20](20-Rebalance-Plan-Persistence.md)、[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有；这些是设计上限，不是容量实测。历史未知可在旧请求失效且效果收敛后安全结束；本地 timeout 仍不能清除排他。
 尤其是 REVALIDATE_TERM：30 秒限制控制尝试的等待和执行资源，不保证业务在 30 秒内恢复。正式选举开始后不能回滚已持久化的 term/vote；若多数派随后失联，写入恢复取决于真实 Raft 故障收敛，详见 [Control 恢复的写入影响](17-Leadership-Transfer-Operations.md)。
 
 撤回 R2 的 mutation 自动重试方案。显式恢复必须先查明所推进阶段的实际状态，或取得旧动作失效证据，并带 operation/stepId、参数摘要和 expected phase；不能重发未知命令。S1 的撤销/任期隔离允许历史结果继续未知，它不属于重放原切主。

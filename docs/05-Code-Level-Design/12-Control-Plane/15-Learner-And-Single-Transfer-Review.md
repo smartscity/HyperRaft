@@ -7,7 +7,7 @@ S1 分别包含两项能力：**副本状态展示**、**人工主动切主**。
 已明确的方向包括统一角色展示、LEARNER 不能投票/竞选、CANDIDATE 保留且显示“选举中”，以及人工指定切主目标只尝试一次。它们不因代码尚未实现而重新变成未决问题。
 S1.3 已落实设计状态/实现差距分列和 MGT 展示。S1.4 提交时按要求先讲清“显式重新选举恢复控制”；后续明确认可如下，未推定实现获授权。
 
-**后续决定 · 2026-10-20**：用户明确认可该恢复方案，要求保留为最后的人工手段、不能自动触发、执行前提示写入影响。S1-REVALIDATE / R3-S1.4 记为部分范围 **APPROVED**；用户明确要求接下来审 Rebalance，当前入口为 [S2.1 审阅卡](18-Rebalance-Preview-Execution-Review.md)。S1 其他接口/格式细节保持原状态，未授权写代码或 Freeze。
+**后续决定 · 2026-10-20**：用户明确认可该恢复方案，要求保留为最后的人工手段、不能自动触发、执行前提示写入影响。S1-REVALIDATE / R3-S1.4 记为部分范围 **APPROVED**；后续 [S2.1 行为](18-Rebalance-Preview-Execution-Review.md)也获认可，当前入口为 [S2.2 契约](21-Rebalance-Durability-Recovery-Review.md)。S1 其他接口/格式细节保持原状态，未授权写代码或 Freeze。
 
 本轮 owner：[状态接口 16](16-Replica-State-API.md)、[Control 操作/恢复 17](17-Leadership-Transfer-Operations.md)、[Runtime 凭据/失效证明](../08-Runtime/07-Leadership-Transfer-Recovery.md)、[线协议/升级](../06-Transport/05-S1-Admin-And-Transfer-Wire.md)。本卡保留简明审阅摘要，不重复拥有 schema 或算法。
 
@@ -122,5 +122,5 @@ S1.2 中难懂的 Control 条目，具体是以下含义；它们已经写入设
 | S1-RECOVERY | 一次性凭据、发送前落盘、源/目标撤销、更高任期证明、重启不重发、历史未知与再次准入分离 | 方案已补齐、待审；不再把 HTTP 收据或等待时长当成安全证据 |
 | S1-REVALIDATE | 已无法取得撤销证明、仍为原任期但有当前 Leader/多数派时，人工触发正常选举以恢复治理准入 | **APPROVED · R3-S1.4 · 2026-10-20**；仅最后人工手段，禁止自动触发，执行前必须提示写入影响；未实施 |
 
-S1.4 的恢复说明已获上述范围的明确认可，保留历史解释，不推定整个 S1 的 API/协议契约已通过。当前按用户指示进入 S2.1 预览效果与执行绑定审阅；不依赖目录/多 AZ/DR 开工，也不启动实现。
+S1.4 的恢复说明已获上述范围的明确认可，保留历史解释，不推定整个 S1 的 API/协议契约已通过。当前审阅进展以能力队列和 S2.2 审阅卡为准；不依赖目录/多 AZ/DR 开工，也不启动实现。
 验收范围为 [R、O、U 中的 S1 场景](13-Lifecycle-Acceptance.md)，全部 NOT_RUN。设计确认、实施授权与 Architecture Freeze 分开。

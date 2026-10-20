@@ -45,8 +45,12 @@ and why declining it can leave governance blocked while business traffic continu
 Its recovery behavior is approved only as a last manual resort, never automatic,
 with write-impact disclosure before execution; implementation is not authorized.
 
-The current [S2.1 review](18-Rebalance-Preview-Execution-Review.md) covers previewed
+The approved [S2.1 behavior](18-Rebalance-Preview-Execution-Review.md) covers previewed
 effects, immutable plan execution, dependency drift, transient failures, and partial
-completion. [Rebalance](03-Rebalance.md) owns those proposed contracts. Single-Control
-plan storage replaces the earlier catalog dependency in this proposal; precise API,
-durability and remote precondition contracts remain subject to follow-up review.
+completion. [Rebalance](03-Rebalance.md) owns those rules. Single-Control plan
+storage replaces the earlier catalog dependency; no implementation is authorized.
+The current [S2.2 review](21-Rebalance-Durability-Recovery-Review.md) links the
+[plan API](19-Rebalance-Plan-API.md), [durable intent](20-Rebalance-Plan-Persistence.md),
+and server-side version/ticket contracts. It defines restart and uncertain-result
+recovery without blind replay; concrete API, wire and hosting-format changes
+remain IN_REVIEW and unimplemented.

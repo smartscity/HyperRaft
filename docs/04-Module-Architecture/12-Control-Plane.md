@@ -23,8 +23,17 @@ effects; a bounded store owns admission identity; a policy compares dependencies
 the execution intent owns command evidence and unresolved exclusion. They delegate
 to the existing Planner/Executor and Client Admin owners, not a new workflow engine.
 S2 uses one Control metadata owner without catalog or external etcd dependencies;
-multi-instance HA remains deferred. Crash atomicity and remote condition checks
-remain required pre-implementation contracts, not capabilities supplied by a cache.
+multi-instance HA remains deferred. S2.1 behavior is approved, implementation is not.
+The [S2.2 durable intent proposal](../05-Code-Level-Design/12-Control-Plane/20-Rebalance-Plan-Persistence.md)
+defines atomic publication and restart; GroupGovernanceAdmission rebuilds the
+union of unresolved S1/S2 intent and delegates durable state to its capability owner.
+[Governed step owners](../05-Code-Level-Design/08-Runtime/08-Governed-Rebalance-Steps.md)
+live in Runtime (membership) and Server (hosting), with immutable ticket/evidence
+values in Core, encoding in Transport, and hosting revision publication in Storage.
+They consume one command under existing serial owners and delegate Raft behavior;
+no generic workflow engine, new module, per-Group pool or Control algorithm enters
+Consensus. S2 does not add operation tracking to Raft configuration logs/Snapshots.
+All concrete S2.2 formats and protocols remain IN_REVIEW, not cache guarantees.
 
 ## Package Layout
 

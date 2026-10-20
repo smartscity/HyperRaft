@@ -95,3 +95,22 @@ From an installed distribution, run the CLI class with the packaged JARs:
 java -cp 'hyperraft-control-app/build/install/hyperraft-control-app/lib/*' \
   io.hyperraft.control.cli.HyperRaftCli https://127.0.0.1:8443 cluster
 ```
+
+## R3-S2.2 governed deployment proposal — IN_REVIEW, not implemented
+
+S2 requires explicit feature enablement and a deployment-bound
+`expectedStoreId` for the existing local metadata directory. The same identity
+is enrolled as the sole governance authority on participating Servers; it is
+not a credential or an HA election mechanism. Enabling the feature requires
+the [wire upgrade checks](../05-Code-Level-Design/06-Transport/06-S2-Governed-Admin-Wire.md)
+and explicit store initialization. A used store missing its manifest/image
+must fail governance readiness rather than bootstrap an empty replacement.
+Disabled or unsupported S2 does not silently fall back to unbound Rebalance.
+
+Budgets and storage bounds are defined by their
+[owners](../05-Code-Level-Design/12-Control-Plane/20-Rebalance-Plan-Persistence.md),
+not inferred from deployment size. Configuring identity or a deadline does not
+set Raft term, membership, or an operation phase. No automatic Control failover,
+external etcd, service deployment or automatic recovery election is introduced.
+The configuration parser, Server builders and CLI remain unchanged in this
+documentation-only revision; the existing JSON example describes current code.

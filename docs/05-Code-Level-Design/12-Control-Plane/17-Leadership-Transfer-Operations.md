@@ -2,7 +2,7 @@
 
 Revision **R3-S1.4 · 2026-10-20 · 恢复行为 APPROVED；具体接口/协议 IN_REVIEW · 未实现**。人工指定目标只尝试一次的方向已明确；本页 API、持久收据和撤销协议的具体细节仍待审。ticket、撤销证明与任期隔离由 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)拥有。不把历史未知强行改成失败，也不要求查清全部历史才能解除旧意图；批准范围如下。
 
-**部分批准记录 · 2026-10-20**：用户明确“这个恢复方案认可，保留为最后的人工手段，不能自动触发，执行前明确提示写入影响”。S1-REVALIDATE / R3-S1.4 的恢复行为与取舍记为 **APPROVED**；保留正常投票、写入影响和无固定恢复上界的说明。此批准不等于本页所有 API/持久格式/线协议细节获批，也不授权实现或 Architecture Freeze。当前审阅转入 [S2.1 Rebalance](18-Rebalance-Preview-Execution-Review.md)。
+**部分批准记录 · 2026-10-20**：用户明确“这个恢复方案认可，保留为最后的人工手段，不能自动触发，执行前明确提示写入影响”。S1-REVALIDATE / R3-S1.4 的恢复行为与取舍记为 **APPROVED**；保留正常投票、写入影响和无固定恢复上界的说明。此批准不等于本页所有 API/持久格式/线协议细节获批，也不授权实现或 Architecture Freeze。后续 S2.1 行为亦获认可，当前审阅为 [S2.2 Rebalance 契约](21-Rebalance-Durability-Recovery-Review.md)。
 
 ## 操作人员视角：一次切主与超时之后
 
@@ -164,7 +164,8 @@ S1 子记录缺失不能独自作为未发送证明：只对通过新两段式�
 ## 7. 单 Control 边界、升级与旁路
 
 本地元数据丢失/损坏时不能从空目录直接重开治理；按 [wire 升级/恢复契约](../06-Transport/05-S1-Admin-And-Transfer-Wire.md)处理。只迁移可核验的 journal，禁止从旧备份回滚操作状态。Control HA 后置。
-所有受管治理入口共享 Group admission；已有 Rebalance/Drain 中需要切主的步骤应调用同一 ticket adapter，保持其现有目标规划不变。未适配时明确 CAPABILITY_NOT_AVAILABLE，不能为了兼容走旧无凭据 transfer。Rebalance 预览/执行绑定正在 [S2.1](18-Rebalance-Preview-Execution-Review.md)审阅；它不自动调用人工恢复。
+所有受管治理入口共享 Group admission；已有 Rebalance/Drain 中需要切主的步骤应调用同一 ticket adapter，保持其现有目标规划不变。未适配时明确 CAPABILITY_NOT_AVAILABLE，不能为了兼容走旧无凭据 transfer。Rebalance 的 S2.1 行为已认可，当前 [S2.2](21-Rebalance-Durability-Recovery-Review.md)细化接口/持久化；它不自动调用人工恢复。
+S2 父操作委托普通切主时，先持久化父占用与 childId，再由本 journal 受理/发送；子结果先落盘，父记录后推进。启动合并两份未决占用，任一未解除即阻止冲突操作；详见 [S2 持久化](20-Rebalance-Plan-Persistence.md)。这是同一父意图的子动作，不让父、子互相争抢两把 Group 锁。
 Runtime 的 slot、ticket、expectedTerm 检查是第二道约束；服务端不会接受一个裸 `canRetry=true` 来清锁。安装恢复证明必须来自受信 Admin 调用的完整关联收据，不能由 MGT/CLI 输入。
 
 ## 8. 审阅结论与边界

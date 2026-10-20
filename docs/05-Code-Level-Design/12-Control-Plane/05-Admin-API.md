@@ -170,3 +170,15 @@ TRANSFER_API_UPGRADE_REQUIRED; this is an explicit future mutation compatibility
 change. The current route table above still describes current code. The new
 read schema, recovery payloads and wire upgrade remain subject to design review;
 no OpenAPI, wire codec or persistent file has been modified by this document.
+
+## R3-S2.2 plan API proposal — IN_REVIEW, not implemented
+
+S2.1 behavior is approved; the detailed [plan API](19-Rebalance-Plan-API.md)
+owns new plan creation/read/execute and operation-bound recovery routes,
+canonical digests, idempotency, scoped permissions and error semantics.
+[Plan persistence](20-Rebalance-Plan-Persistence.md) owns atomic admission and
+restart reconstruction. S2 operations do not use new-key replay of old receipts.
+Activation rejects the old unbound Rebalance POST instead of silently replanning;
+governed cancellation requires an operation revision and idempotency key.
+These are proposed compatibility changes only. The route tables above still
+describe current code; no OpenAPI or endpoint implementation has been changed.

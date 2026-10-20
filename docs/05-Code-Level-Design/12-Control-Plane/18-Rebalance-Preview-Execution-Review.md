@@ -1,10 +1,11 @@
 # S2.1 审阅卡：Rebalance 预览效果与执行绑定
 
-Revision **R3-S2.1 · 2026-10-20 · IN_REVIEW · 未实现**。
+Revision **R3-S2.1 · 2026-10-20 · 行为规则 APPROVED · 未实现**。
 本页是操作人员的审阅入口；[Rebalance 03](03-Rebalance.md)拥有行为契约，[Placement 02](02-Placement.md)拥有目标算法，[预算 12](12-Operation-Budgets.md)拥有期限/次数。本页不重新定义协议或 schema。
 
 前项决定已记录：用户认可 S1.4 显式恢复，保留为最后人工手段、禁止自动触发、执行前提示写入影响。该决定不需要重审；Rebalance 也不能自动调用这个恢复动作。接口/格式施工审阅和实现授权保持独立。
-本轮只审两个问题：**执行前能看到哪些效果；状态变化后还能不能按这份计划执行**。不写代码、不做 Benchmark，Architecture Freeze 单独确认；双人审批、多 AZ/DR 与 Control HA 后置。
+**批准记录 · 2026-10-20**：用户明确“这套规则认可”，并要求继续补齐 API、计划持久化和服务端版本校验。下表四项行为均 APPROVED；当前转入 [S2.2 详细契约](21-Rebalance-Durability-Recovery-Review.md)，不重复审本卡行为，不推定接口/格式或实现已获批准。
+本卡回答两个问题：**执行前能看到哪些效果；状态变化后还能不能按这份计划执行**。不写代码、不做 Benchmark，Architecture Freeze 单独确认；双人审批、多 AZ/DR 与 Control HA 后置。
 
 ## 当前代码与新增设计分开
 
@@ -58,10 +59,10 @@ Node 分布页显示本次 `node-3: total -1 / voter -1`、`node-6: total +1 / v
 
 | ID | 建议规则 | 状态 |
 | --- | --- | --- |
-| S2-PREVIEW | 显示明确范围、角色/位置变化、数量均衡效果、服务影响、临时资源和未知依据 | IN_REVIEW |
-| S2-BIND | 执行同一不可变 planId/revision/digest；单 Control 持久 PlanStore，不依赖目录/etcd；重复提交不再次执行 | IN_REVIEW |
-| S2-DRIFT | 普通运行变化重检；暂时不可用有界处理；外部硬前提/效果基线改变要求重新预览；自身进展有证据才继续 | IN_REVIEW |
-| S2-IMPACT | 每 Group 预览明确允许 0 或最多 1 次必要普通切主；整批默认逐 Group，失败/未知停批；不自动调用人工恢复 | IN_REVIEW |
+| S2-PREVIEW | 显示明确范围、角色/位置变化、数量均衡效果、服务影响、临时资源和未知依据 | APPROVED |
+| S2-BIND | 执行同一不可变 planId/revision/digest；单 Control 持久 PlanStore，不依赖目录/etcd；重复提交不再次执行 | APPROVED |
+| S2-DRIFT | 普通运行变化重检；暂时不可用有界处理；外部硬前提/效果基线改变要求重新预览；自身进展有证据才继续 | APPROVED |
+| S2-IMPACT | 每 Group 预览明确允许 0 或最多 1 次必要普通切主；整批默认逐 Group，失败/未知停批；不自动调用人工恢复 | APPROVED |
 
-本轮先确认这些行为取舍；之后在 S2 内细化规范摘要/API 升级、PlanStore 原子性/容量、步骤证据、服务端版本校验与旁路排他，见[验收与待决项](13-Lifecycle-Acceptance.md)。不会把产品规则认可当成线格式批准或施工授权。
+以上行为已确认；详细契约由 [19 API](19-Rebalance-Plan-API.md)、[20 持久化](20-Rebalance-Plan-Persistence.md)及其服务端/wire owner 补齐，当前待审入口是 S2.2。不会把产品规则认可当成线格式批准或施工授权。
 架构方向：复用 Placement/Executor/Client Admin；Control 的不可变计划、独立执行意图、预检策略分别拥有状态与不变量；Membership/复制/选举仍属 Raft。无新模块、线程或通用流程引擎；全部验收 NOT_RUN。
