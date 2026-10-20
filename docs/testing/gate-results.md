@@ -1,7 +1,7 @@
 # Current Gate results
 
-Generated 2026-10-17 13:41 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: PASS; Java 21 clean build --offline --no-daemon -PincludeBenchmark=false; Control/MGT completion, 2026-10-17. Benchmark: NOT RUN.
+Generated 2026-10-20 16:27 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: PASS: Java 21 ./gradlew clean build; subsequent Control coverage/auth changes passed :hyperraft-control-plane:test and :hyperraft-integration-test:operationsAcceptance; current JUnit reports 490 tests, 161 integration, zero failed/skipped. Benchmark: NOT RUN.
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.

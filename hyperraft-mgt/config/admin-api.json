@@ -943,6 +943,77 @@
           }
         }
       }
+    },
+    "/api/v1/groups/{groupId}/state": {
+      "get": {
+        "operationId": "getGroupReplicaState",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "viewId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versioned owner samples; never election authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupReplicaState"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VIEW_EXPIRED; restart pagination"
+          }
+        }
+      }
+    },
+    "/api/v1/capabilities": {
+      "get": {
+        "operationId": "getCapabilities",
+        "responses": {
+          "200": {
+            "description": "Control and sampled Node feature coverage; not a mutation admission certificate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlCapabilities"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1813,6 +1884,364 @@
           },
           "node": {
             "$ref": "#/components/schemas/NodeSummary"
+          }
+        }
+      },
+      "ReplicaSampleSource": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "incarnation": {
+            "type": "string"
+          },
+          "sampleRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "ageMillis": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ReplicaCatchUp": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "SNAPSHOT_INSTALLING",
+              "LOG_CATCHING_UP",
+              "CAUGHT_UP",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sourceNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceTerm": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "barrierIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "matchIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "commitIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "appliedIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplicaSampleSource"
+            }
+          },
+          "durability": {
+            "type": "string"
+          }
+        }
+      },
+      "ReplicaState": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "incarnation": {
+            "type": "string",
+            "nullable": true
+          },
+          "sampleRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceAgeMillis": {
+            "type": "integer",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "LEARNER",
+              "FOLLOWER",
+              "CANDIDATE",
+              "LEADER",
+              "UNKNOWN"
+            ]
+          },
+          "lifecycle": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "configurationLogIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "configurationDigest": {
+            "type": "string",
+            "nullable": true
+          },
+          "eligibility": {
+            "type": "object",
+            "properties": {
+              "voter": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "campaignEligible": {
+                "type": "boolean",
+                "nullable": true
+              }
+            }
+          },
+          "election": {
+            "type": "object",
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "round": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "votedFor": {
+                "type": "string",
+                "nullable": true
+              },
+              "elapsedMillis": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "catchUp": {
+            "$ref": "#/components/schemas/ReplicaCatchUp"
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GroupReplicaState": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "viewId": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "ageMillis": {
+            "type": "integer",
+            "nullable": true
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "nullable": true
+              },
+              "received": {
+                "type": "integer",
+                "nullable": true
+              },
+              "unsupported": {
+                "type": "integer",
+                "nullable": true
+              },
+              "unavailable": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "membership": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "configurationLogIndex": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "configurationDigest": {
+                "type": "string",
+                "nullable": true
+              },
+              "committed": {
+                "type": "boolean",
+                "nullable": true
+              }
+            }
+          },
+          "leader": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "nullable": true
+              },
+              "term": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          },
+          "transferAdmission": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "blockingOperationId": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "replicas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplicaState"
+            }
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "ControlCapabilities": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "control": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "SUPPORTED",
+                "UNSUPPORTED",
+                "UNKNOWN"
+              ]
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nodeId": {
+                  "type": "string"
+                },
+                "availability": {
+                  "type": "string"
+                },
+                "features": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": [
+                      "SUPPORTED",
+                      "UNSUPPORTED",
+                      "UNKNOWN"
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       }

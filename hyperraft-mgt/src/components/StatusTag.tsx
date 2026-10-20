@@ -28,7 +28,7 @@ const colors: Record<string, string> = {
 	LEARNER: "cyan",
 	LEADER: "blue",
 	FOLLOWER: "default",
-	CANDIDATE: "warning",
+	CANDIDATE: "processing",
 };
 
 export default function StatusTag({ value }: { value?: string | null }) {

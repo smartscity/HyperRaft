@@ -82,7 +82,8 @@ public final class ControlProcess implements AutoCloseable {
             InventoryApi inventoryApi = new InventoryApi(openedReads, authorization,
                     config.clusterId(), new NodeTelemetryCache(telemetrySource::read));
             http = new ControlHttpsServer(config.address(), config.tls(),
-                    new AdminApiHandler(services, config.authenticator(), inventoryApi),
+                    new AdminApiHandler(services, config.authenticator(), inventoryApi,
+                            new ReplicaStateApi(openedReads, authorization, config.clusterId())),
                     config.httpWorkers(), config.httpQueue());
             intents = openedIntents;
             operations = openedOperations;

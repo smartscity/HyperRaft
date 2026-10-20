@@ -73,4 +73,70 @@ public final class ClientInventorySource implements InventorySource {
         }
         return ObservedGroup.from(groupId, Instant.now(), client.nodes(), replies);
     }
+
+    @Override
+    public ReplicaStateObservation observeReplicaState(GroupId groupId) throws InterruptedException {
+        Map<NodeId, io.hyperraft.transport.rpc.AdminReplicaState> replies = new HashMap<>();
+        Map<NodeId, Long> replyTimes = new HashMap<>();
+        Map<NodeId, io.hyperraft.transport.rpc.AdminCapabilities> capabilities = new HashMap<>();
+        java.util.Set<NodeId> unsupported = new java.util.HashSet<>();
+        java.util.Set<NodeId> unhosted = new java.util.HashSet<>();
+        List<NodeId> nodes = client.nodes().stream()
+                .sorted(java.util.Comparator.comparing(NodeId::value)).toList();
+        long expires = System.nanoTime() + timeout.toNanos();
+        for (int offset = 0; offset < nodes.size() && expires - System.nanoTime() > 0;
+             offset += WINDOW / 2) {
+            long requestedAt = System.nanoTime();
+            Map<NodeId, CompletableFuture<AdminResponse>> pending = new LinkedHashMap<>();
+            Map<NodeId, CompletableFuture<AdminResponse>> features = new LinkedHashMap<>();
+            for (NodeId node : nodes.subList(offset, Math.min(offset + WINDOW / 2, nodes.size()))) {
+                long remaining = expires - System.nanoTime();
+                if (remaining > 0) {
+                    pending.put(node, client.request(node, groupId,
+                            new AdminCommand.ObserveReplicaState(null), Duration.ofNanos(remaining)));
+                    features.put(node, client.request(node, groupId,
+                            new AdminCommand.Capabilities(), Duration.ofNanos(remaining)));
+                }
+            }
+            for (var call : pending.entrySet()) {
+                try {
+                    var response = call.getValue().get(
+                            Math.max(1, expires - System.nanoTime()), TimeUnit.NANOSECONDS);
+                    if (response.status() == AdminStatus.UNKNOWN_GROUP) {
+                        unhosted.add(call.getKey());
+                    } else if (response.status() == AdminStatus.SUCCESS
+                            && response.payload() instanceof io.hyperraft.transport.rpc.AdminReplicaState state
+                            && state.groupId().equals(groupId.value())
+                            && state.nodeId().equals(call.getKey().value())) {
+                        // Full RPC elapsed time is a conservative upper bound on transit age.
+                        replies.put(call.getKey(), state.aged(TimeUnit.NANOSECONDS.toMillis(
+                                Math.max(0, System.nanoTime() - requestedAt))));
+                        replyTimes.put(call.getKey(), System.nanoTime());
+                    }
+                } catch (ExecutionException | TimeoutException unavailable) {
+                    // No response is UNKNOWN availability, not proof of an old version.
+                }
+            }
+            for (var call : features.entrySet()) {
+                try {
+                    var response = call.getValue().get(
+                            Math.max(1, expires - System.nanoTime()), TimeUnit.NANOSECONDS);
+                    if (response.payload() instanceof io.hyperraft.transport.rpc.AdminCapabilities feature
+                            && feature.nodeId().equals(call.getKey().value())) {
+                        capabilities.put(call.getKey(), feature);
+                        if (feature.features().get("replica-state-v1")
+                                == io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED) {
+                            unsupported.add(call.getKey());
+                        }
+                    }
+                } catch (ExecutionException | TimeoutException unavailable) {
+                    // Feature coverage remains unknown when no authenticated response arrives.
+                }
+            }
+        }
+        long finishedAt = System.nanoTime();
+        replies.replaceAll((node, state) -> state.aged(TimeUnit.NANOSECONDS.toMillis(
+                Math.max(0, finishedAt - replyTimes.get(node)))));
+        return new ReplicaStateObservation(groupId, replies, unsupported, unhosted, capabilities);
+    }
 }

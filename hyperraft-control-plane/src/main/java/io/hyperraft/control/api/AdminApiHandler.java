@@ -40,6 +40,7 @@ public final class AdminApiHandler implements HttpHandler {
     private final ControlApiServices services;
     private final AdminAuthenticator authenticator;
     private final InventoryApi inventoryReads;
+    private final ReplicaStateApi replicaStateReads;
     private final ObjectMapper json = new ObjectMapper();
 
     public AdminApiHandler(ControlApiServices services,
@@ -49,9 +50,15 @@ public final class AdminApiHandler implements HttpHandler {
 
     public AdminApiHandler(ControlApiServices services,
                            AdminAuthenticator authenticator, InventoryApi inventoryReads) {
+        this(services, authenticator, inventoryReads, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services, AdminAuthenticator authenticator,
+                           InventoryApi inventoryReads, ReplicaStateApi replicaStateReads) {
         this.services = Objects.requireNonNull(services, "services");
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator");
         this.inventoryReads = inventoryReads;
+        this.replicaStateReads = replicaStateReads;
     }
 
     @Override
@@ -106,6 +113,14 @@ public final class AdminApiHandler implements HttpHandler {
         }
         Map<String, String> query = query(exchange);
         return switch (segments.getFirst()) {
+            case "capabilities" -> {
+                require(method, "GET");
+                requireSize(segments, 1);
+                if (replicaStateReads == null || !query.isEmpty()) {
+                    throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+                }
+                yield ok(replicaStateReads.capabilities(principal));
+            }
             case "inventory" -> {
                 if (inventoryReads == null) {
                     throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
@@ -193,6 +208,12 @@ public final class AdminApiHandler implements HttpHandler {
     private RouteResult groups(HttpExchange exchange, String method,
                                List<String> path, Map<String, String> query,
                                ControlPrincipal principal) throws IOException {
+        if (path.size() == 3 && path.get(2).equals("state") && method.equals("GET")) {
+            if (replicaStateReads == null) {
+                throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+            }
+            return ok(replicaStateReads.read(new GroupId(path.get(1)), query, principal));
+        }
         if (path.size() == 1 && method.equals("GET")) {
             services.authorization().require(principal, Permission.GROUP_READ, cluster());
             return ok(page(services.inventory().groups().stream()
@@ -459,7 +480,7 @@ public final class AdminApiHandler implements HttpHandler {
         return switch (code) {
             case INVALID_REQUEST -> 400;
             case NOT_FOUND -> 404;
-            case NOT_LEADER, OPERATION_CONFLICT -> 409;
+            case NOT_LEADER, OPERATION_CONFLICT, VIEW_EXPIRED -> 409;
             case BACKPRESSURE -> 429;
             case TARGET_UNAVAILABLE, STOPPED -> 503;
             case TIMEOUT -> 504;

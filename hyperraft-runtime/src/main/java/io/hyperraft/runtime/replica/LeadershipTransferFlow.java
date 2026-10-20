@@ -126,6 +126,11 @@ final class LeadershipTransferFlow {
         }
     }
 
+    java.util.Map<String, Long> barriers() {
+        return active == null ? java.util.Map.of()
+                : java.util.Map.of(active.target().value(), active.barrier());
+    }
+
     private void fail(Reason reason) {
         stop(new RuntimeFailure(reason));
     }

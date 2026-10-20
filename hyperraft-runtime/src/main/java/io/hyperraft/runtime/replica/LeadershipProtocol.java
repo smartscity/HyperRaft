@@ -39,4 +39,8 @@ final class LeadershipProtocol {
     void stop(Throwable cause) {
         transfers.stop(cause);
     }
+
+    java.util.Map<String, Long> transferBarriers() {
+        return transfers.barriers();
+    }
 }

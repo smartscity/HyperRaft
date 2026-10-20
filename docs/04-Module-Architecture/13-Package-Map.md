@@ -182,7 +182,8 @@ hyperraft-storage
 hyperraft-transport
 ├── hyperraft-core
 ├── hyperraft-tools
-└── hyperraft-observability
+├── hyperraft-observability
+└── Jackson (bounded Admin observation JSON adapter)
 
 hyperraft-transport-aeron
 ├── hyperraft-transport

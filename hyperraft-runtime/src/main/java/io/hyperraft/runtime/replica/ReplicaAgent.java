@@ -32,6 +32,7 @@ final class ReplicaAgent {
     private final ReplicaProtocol protocol;
     private final ReplicaReadFlow reads;
     private final ReplicaDiagnostics diagnostics;
+    private final ReplicaStateSampler stateSampler;
     private final AgentObservation observation;
 
     synchronized void start(ExecutorService executor) {
@@ -42,6 +43,7 @@ final class ReplicaAgent {
         lifecycle.start();
         inbox.start();
         diagnostics.run();
+        stateSampler.publish(true);
     }
 
     synchronized boolean step() {
@@ -94,6 +96,7 @@ final class ReplicaAgent {
                             : cause);
             return readProgress;
         } finally {
+            stateSampler.publish(false);
             observation.completedCycle(started);
         }
     }
@@ -114,6 +117,7 @@ final class ReplicaAgent {
         storage.stop(cause);
         inbox.stop(cause);
         diagnostics.run();
+        stateSampler.publish(true);
     }
 
     PeerAdmission receive(PeerMessage message) {
@@ -172,6 +176,10 @@ final class ReplicaAgent {
 
     ReplicaView view() {
         return diagnostics.view();
+    }
+
+    io.hyperraft.transport.rpc.AdminReplicaState stateSample() {
+        return stateSampler.sample();
     }
 
     ElectionState electionState() {

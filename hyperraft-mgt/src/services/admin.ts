@@ -22,6 +22,42 @@ async function mutate(
 }
 
 export const admin = {
+	async replicaState(groupId: string) {
+		const params = {
+			groupId: encodeURIComponent(groupId),
+			offset: 0,
+			limit: 100,
+		};
+		const first =
+			await generated.getGroupReplicaState.getGroupReplicaState(params);
+		if (
+			first.schemaVersion !== 1 ||
+			first.total == null ||
+			first.total > 256 ||
+			!first.viewId
+		) {
+			throw new Error("INVALID_REPLICA_STATE");
+		}
+		const replicas = [...(first.replicas || [])];
+		for (let offset = 100; offset < first.total; offset += 100) {
+			const page = await generated.getGroupReplicaState.getGroupReplicaState({
+				...params,
+				offset,
+				viewId: first.viewId,
+			});
+			if (page.viewId !== first.viewId || page.total !== first.total) {
+				throw new Error("VIEW_EXPIRED");
+			}
+			replicas.push(...(page.replicas || []));
+		}
+		if (
+			replicas.length !== first.total ||
+			new Set(replicas.map((row) => row.nodeId)).size !== replicas.length
+		) {
+			throw new Error("INVALID_REPLICA_STATE");
+		}
+		return { ...first, replicas };
+	},
 	cluster: () => generated.getCluster.getCluster(),
 	nodeSummary: (nodeId: string) =>
 		generated.getNodeSummary.getNodeSummary({

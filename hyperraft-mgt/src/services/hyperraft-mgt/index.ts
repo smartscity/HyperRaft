@@ -26,6 +26,8 @@ import * as listGroupSummaries from "./listGroupSummaries";
 import * as getOperationHistory from "./getOperationHistory";
 import * as getNodeTelemetry from "./getNodeTelemetry";
 import * as getNodeSummary from "./getNodeSummary";
+import * as getGroupReplicaState from "./getGroupReplicaState";
+import * as getCapabilities from "./getCapabilities";
 export default {
   getHealth,
   getCluster,
@@ -51,4 +53,6 @@ export default {
   getOperationHistory,
   getNodeTelemetry,
   getNodeSummary,
+  getGroupReplicaState,
+  getCapabilities,
 };

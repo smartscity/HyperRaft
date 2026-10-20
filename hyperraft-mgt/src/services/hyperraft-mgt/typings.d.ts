@@ -15,6 +15,17 @@ declare namespace API {
     health?: string;
   };
 
+  type ControlCapabilities = {
+    schemaVersion?: number;
+    clusterId?: string;
+    control?: Record<string, any>;
+    nodes?: {
+      nodeId?: string;
+      availability?: string;
+      features?: Record<string, any>;
+    }[];
+  };
+
   type drainNodeParams = {
     nodeId: string;
   };
@@ -29,6 +40,13 @@ declare namespace API {
 
   type getGroupParams = {
     groupId: string;
+  };
+
+  type getGroupReplicaStateParams = {
+    groupId: string;
+    offset?: number;
+    limit?: number;
+    viewId?: string;
   };
 
   type getNodeParams = {
@@ -65,7 +83,7 @@ declare namespace API {
 
   type Group = {
     groupId?: string;
-    leader?: string;
+    leader?: string | null;
     membershipKind?: string;
     voters?: string[];
     learners?: string[];
@@ -76,24 +94,60 @@ declare namespace API {
     hostedNodes?: string[];
     replicas?: Replica[];
     membershipChangeInProgress?: boolean;
-    snapshot?: Snapshot;
+    snapshot?: Snapshot | null;
     snapshotAvailability?: string;
+  };
+
+  type GroupReplicaState = {
+    schemaVersion?: 1;
+    clusterId?: string;
+    groupId?: string;
+    viewId?: string;
+    observedAt?: string;
+    ageMillis?: number | null;
+    stale?: boolean;
+    coverage?: {
+      expected?: number | null;
+      received?: number | null;
+      unsupported?: number | null;
+      unavailable?: number | null;
+    };
+    membership?: {
+      kind?: string;
+      configurationLogIndex?: string | null;
+      configurationDigest?: string | null;
+      committed?: boolean | null;
+    };
+    leader?: {
+      nodeId?: string | null;
+      term?: string | null;
+      evidence?: string;
+    };
+    transferAdmission?: {
+      status?: string;
+      reason?: string;
+      blockingOperationId?: string | null;
+    };
+    replicas?: ReplicaState[];
+    offset?: number;
+    limit?: number;
+    total?: number;
   };
 
   type GroupSummary = {
     groupId?: string;
-    leader?: string;
-    term?: number;
-    commitIndex?: number;
-    appliedIndex?: number;
-    membershipKind?: string;
-    voterCount?: number;
-    learnerCount?: number;
+    leader?: string | null;
+    term?: number | null;
+    commitIndex?: number | null;
+    appliedIndex?: number | null;
+    membershipKind?: string | null;
+    voterCount?: number | null;
+    learnerCount?: number | null;
     health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
     complete?: boolean;
     membershipCommitted?: boolean;
     stale?: boolean;
-    observedAt?: string;
+    observedAt?: string | null;
     respondingNodes?: number;
     configuredNodes?: number;
   };
@@ -128,10 +182,10 @@ declare namespace API {
     clusterId?: string;
     nodeCount?: number;
     groupCount?: number;
-    leaderCount?: number;
-    voterCount?: number;
-    learnerCount?: number;
-    unhealthyGroups?: number;
+    leaderCount?: number | null;
+    voterCount?: number | null;
+    learnerCount?: number | null;
+    unhealthyGroups?: number | null;
     unknownGroups?: number;
     health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
   };
@@ -205,10 +259,10 @@ declare namespace API {
     endpoint?: string;
     operationalState?: string;
     health?: "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN";
-    groupCount?: number;
-    voterCount?: number;
-    learnerCount?: number;
-    leaderCount?: number;
+    groupCount?: number | null;
+    voterCount?: number | null;
+    learnerCount?: number | null;
+    leaderCount?: number | null;
   };
 
   type NodeSummaryDetail = {
@@ -244,8 +298,8 @@ declare namespace API {
     submittedAt?: string;
     updatedAt?: string;
     status?: string;
-    result?: string;
-    failureCode?: string;
+    result?: string | null;
+    failureCode?: string | null;
     groupsTotal?: number;
     groupsCompleted?: number;
     groupsBlocked?: number;
@@ -256,9 +310,9 @@ declare namespace API {
     at?: string;
     kind?: string;
     status?: string;
-    groupId?: string;
-    phase?: string;
-    failureCode?: string;
+    groupId?: string | null;
+    phase?: string | null;
+    failureCode?: string | null;
     groupsTotal?: number;
     groupsCompleted?: number;
     groupsBlocked?: number;
@@ -311,8 +365,12 @@ declare namespace API {
   type Rebalance = {
     target?: PlacementTarget;
     phase?: string;
-    lastError?: string;
-    actual?: { leader?: string; hostedNodes?: string[]; commitIndex?: number };
+    lastError?: string | null;
+    actual?: {
+      leader?: string;
+      hostedNodes?: string[];
+      commitIndex?: number;
+    } | null;
   };
 
   type Replica = {
@@ -320,6 +378,53 @@ declare namespace API {
     available?: boolean;
     hosted?: boolean;
     matchIndex?: number;
+  };
+
+  type ReplicaCatchUp = {
+    phase?: "SNAPSHOT_INSTALLING" | "LOG_CATCHING_UP" | "CAUGHT_UP" | "UNKNOWN";
+    reason?: string;
+    sourceNodeId?: string | null;
+    sourceTerm?: string | null;
+    barrierIndex?: string | null;
+    matchIndex?: string | null;
+    commitIndex?: string | null;
+    appliedIndex?: string | null;
+    observedAt?: string | null;
+    samples?: ReplicaSampleSource[];
+    durability?: string;
+  };
+
+  type ReplicaSampleSource = {
+    component?: string;
+    nodeId?: string;
+    incarnation?: string;
+    sampleRevision?: string | null;
+    observedAt?: string | null;
+    ageMillis?: number | null;
+  };
+
+  type ReplicaState = {
+    nodeId?: string;
+    incarnation?: string | null;
+    sampleRevision?: string | null;
+    observedAt?: string | null;
+    sourceAgeMillis?: number | null;
+    role?: "LEARNER" | "FOLLOWER" | "CANDIDATE" | "LEADER" | "UNKNOWN";
+    lifecycle?: string;
+    availability?: string;
+    reason?: string;
+    term?: string | null;
+    configurationLogIndex?: string | null;
+    configurationDigest?: string | null;
+    eligibility?: { voter?: boolean | null; campaignEligible?: boolean | null };
+    election?: {
+      phase?: string;
+      round?: string | null;
+      votedFor?: string | null;
+      elapsedMillis?: number | null;
+    };
+    catchUp?: ReplicaCatchUp;
+    readiness?: { status?: string; reason?: string };
   };
 
   type Snapshot = {
@@ -339,7 +444,7 @@ declare namespace API {
   type TelemetryGroup = {
     groupId?: string;
     role?: string;
-    leaderId?: string;
+    leaderId?: string | null;
     term?: number;
     lastLogIndex?: number;
     commitIndex?: number;

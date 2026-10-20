@@ -11,4 +11,11 @@ import io.hyperraft.core.identity.GroupId;
 @FunctionalInterface
 public interface InventorySource {
     ObservedGroup observe(GroupId groupId) throws InterruptedException;
+
+    /**
+     * Reads optional S1 state using the same bounded observation worker.
+     */
+    default ReplicaStateObservation observeReplicaState(GroupId groupId) throws InterruptedException {
+        return ReplicaStateObservation.unavailable(groupId);
+    }
 }

@@ -13,6 +13,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("hyperraft.test.classpath", sourceSets.test.get().runtimeClasspath.asPath)
 }
 
 // Explicit cross-stack correctness check; normal Java builds require no Node runtime.

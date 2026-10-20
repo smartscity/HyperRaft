@@ -9,22 +9,16 @@ import {
 	ProFormText,
 	ProTable,
 } from "@ant-design/pro-components";
-import { useIntl, useParams } from "@umijs/max";
 import { useQuery } from "@tanstack/react-query";
+import { useIntl, useParams } from "@umijs/max";
 import { Alert, Button, Space, Tabs } from "antd";
 import ApiState, { ApiGap } from "@/components/ApiState";
 import { useConfirmMutation, useMutationNavigate } from "@/components/Mutation";
+import ReplicaStateTable from "@/components/ReplicaStateTable";
 import ResourceId from "@/components/ResourceId";
 import StatusTag from "@/components/StatusTag";
 import { admin } from "@/services/admin";
 
-type Member = {
-	nodeId: string;
-	membershipRole: string;
-	runtimeRole: string;
-	available?: boolean;
-	matchIndex?: number;
-};
 type MembershipValues = API.MembershipChange;
 const actions: API.MembershipChange["action"][] = [
 	"ADD_LEARNER",
@@ -34,29 +28,6 @@ const actions: API.MembershipChange["action"][] = [
 	"REMOVE_VOTER",
 	"REPLACE_VOTER",
 ];
-
-function members(group: API.Group): Member[] {
-	const nodes = new Set([
-		...(group.voters || []),
-		...(group.learners || []),
-		...(group.replicas || []).map((replica) => replica.nodeId || ""),
-	]);
-	nodes.delete("");
-	return [...nodes].sort().map((nodeId) => {
-		const replica = group.replicas?.find((item) => item.nodeId === nodeId);
-		return {
-			nodeId,
-			membershipRole: group.voters?.includes(nodeId)
-				? "VOTER"
-				: group.learners?.includes(nodeId)
-					? "LEARNER"
-					: "UNKNOWN",
-			runtimeRole: group.leader === nodeId ? "LEADER" : "UNKNOWN",
-			available: replica?.available,
-			matchIndex: replica?.matchIndex,
-		};
-	});
-}
 
 function PlacementTab({
 	groupId,
@@ -357,61 +328,7 @@ export default function GroupDetail() {
 								{
 									key: "members",
 									label: t("groups.members"),
-									children: (
-										<ProTable<Member>
-											scroll={{ x: 750 }}
-											rowKey="nodeId"
-											search={false}
-											options={false}
-											pagination={false}
-											dataSource={members(group)}
-											columns={[
-												{
-													title: t("common.node"),
-													dataIndex: "nodeId",
-													render: (_, row) => <ResourceId value={row.nodeId} />,
-												},
-												{
-													title: t("groups.membershipRole"),
-													dataIndex: "membershipRole",
-													render: (_, row) => (
-														<StatusTag value={row.membershipRole} />
-													),
-												},
-												{
-													title: t("groups.runtimeRole"),
-													dataIndex: "runtimeRole",
-													render: (_, row) => (
-														<StatusTag value={row.runtimeRole} />
-													),
-												},
-												{
-													title: t("groups.matchIndex"),
-													dataIndex: "matchIndex",
-													render: (_, row) => (
-														<span className="mgt-mono">
-															{row.matchIndex ?? "—"}
-														</span>
-													),
-												},
-												{
-													title: t("groups.available"),
-													dataIndex: "available",
-													render: (_, row) => (
-														<StatusTag
-															value={
-																row.available === undefined
-																	? "UNKNOWN"
-																	: row.available
-																		? "ACTIVE"
-																		: "UNAVAILABLE"
-															}
-														/>
-													),
-												},
-											]}
-										/>
-									),
+									children: <ReplicaStateTable groupId={groupId} />,
 								},
 								{
 									key: "snapshot",
@@ -420,7 +337,7 @@ export default function GroupDetail() {
 										<ProCard>
 											<ProDescriptions
 												column={2}
-												dataSource={group.snapshot}
+												dataSource={group.snapshot ?? undefined}
 												columns={[
 													{
 														title: t("common.status"),

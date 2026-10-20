@@ -63,6 +63,15 @@ networks behind a TLS ingress; it does not implement user authentication.
 
 The checked `config/admin-api.json` mirrors the current Java Admin API. The
 `src/services/hyperraft-mgt` directory is generated with `pnpm openapi`.
+The generation script invokes the OpenAPI generator bundled with the existing
+Max plugin and preserves schema `nullable` values, including nested fields.
+Use that script instead of `max openapi`, whose plugin wrapper omits this hook.
+
+The Group Members tab reads the versioned S1 state API. It displays one role
+and separate catch-up evidence, keeps 64-bit indices as decimal strings, and
+binds paginated rows to one `viewId`. Missing evidence stays unknown. State
+observation support does not imply that ticketed transfer/recovery is available;
+the capabilities endpoint reports those features independently.
 Node/Group summaries support backend filtering, sorting and pagination.
 Overview uses sampled role counts with explicit unknown/stale coverage, operation
 details show bounded event histories, and node diagnostics/storage show existing

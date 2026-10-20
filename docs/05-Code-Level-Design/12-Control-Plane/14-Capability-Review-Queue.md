@@ -1,5 +1,7 @@
 # 后续能力审阅顺序与实施边界
 
+**有效更新 · 2026-10-20**：用户已认可当前 S1/S2 详细设计及顺序实施、验收、本地提交；见[实施交接](22-S1-S2-Implementation.md)。下文是批准前的审阅记录，不再阻止已批准 S1/S2 施工。S3、多 AZ/DR、审批流、Control HA 和 Architecture Freeze 的原边界不变。
+
 Revision R3 — **IN_REVIEW；不是开工授权**。[总审阅记录](07-Deferred-Lifecycle-Contracts.md)。
 当前为 **S2.2 / R3-S2.2 IN_REVIEW**，见[接口与持久恢复审阅卡](21-Rebalance-Durability-Recovery-Review.md)。用户已认可 S2.1 预览/执行行为，要求继续补齐 API、持久化和服务端版本校验。S1.4 最后人工恢复的批准保持；具体接口/格式与实现授权分开。多 AZ/DR 后置，各能力可分别审阅。
 

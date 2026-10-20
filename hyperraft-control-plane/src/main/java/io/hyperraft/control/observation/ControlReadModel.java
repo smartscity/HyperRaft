@@ -29,6 +29,7 @@ public final class ControlReadModel implements AutoCloseable {
     private final Clock clock;
     private final ManagedExecutor worker;
     private final Map<GroupId, ObservedGroup> samples = new HashMap<>();
+    private final ReplicaStateCache replicaStates = new ReplicaStateCache();
     private RefreshState state = RefreshState.IDLE;
 
     private enum RefreshState {
@@ -76,6 +77,30 @@ public final class ControlReadModel implements AutoCloseable {
         return inventory.nodes().contains(nodeId);
     }
 
+    /**
+     * Returns a versioned Replica view, scheduling only the shared read refresh.
+     */
+    public synchronized GroupReplicaState replicaState(GroupId groupId) {
+        if (!inventory.contains(groupId)) {
+            throw new ControlFailure(ControlFailure.Code.NOT_FOUND);
+        }
+        snapshot();
+        return replicaStates.read(groupId, inventory.nodes());
+    }
+
+    /**
+     * Returns per-Node feature coverage; unread or stale Nodes remain UNKNOWN.
+     */
+    public synchronized java.util.List<Map<String, Object>> capabilities() {
+        snapshot();
+        var features = replicaStates.capabilities();
+        return inventory.nodes().stream().sorted(java.util.Comparator.comparing(NodeId::value))
+                .map(node -> Map.<String, Object>of("nodeId", node.value(),
+                        "availability", features.containsKey(node) ? "OBSERVED" : "UNKNOWN",
+                        "features", features.containsKey(node)
+                                ? features.get(node).features() : Map.of())).toList();
+    }
+
     private boolean needsRefresh(GroupId groupId) {
         ObservedGroup sample = samples.get(groupId);
         if (sample == null) {
@@ -105,9 +130,21 @@ public final class ControlReadModel implements AutoCloseable {
                 } catch (RuntimeException unavailable) {
                     value = ObservedGroup.from(group, clock.instant(), inventory.nodes(), Map.of());
                 }
+                ReplicaStateObservation replicaState;
+                try {
+                    replicaState = source.observeReplicaState(group);
+                    if (!group.equals(replicaState.groupId())
+                            || replicaState.replies().values().stream().anyMatch(sample ->
+                            !inventory.clusterId().value().equals(sample.clusterId()))) {
+                        throw new IllegalArgumentException("Replica sample identity mismatch");
+                    }
+                } catch (RuntimeException unavailable) {
+                    replicaState = ReplicaStateObservation.unavailable(group);
+                }
                 synchronized (this) {
                     if (state != RefreshState.CLOSED) {
                         samples.put(group, value);
+                        replicaStates.publish(replicaState, inventory.nodes());
                     }
                 }
             }
@@ -130,6 +167,7 @@ public final class ControlReadModel implements AutoCloseable {
         worker.close();
         synchronized (this) {
             samples.clear();
+            replicaStates.clear();
         }
     }
 }

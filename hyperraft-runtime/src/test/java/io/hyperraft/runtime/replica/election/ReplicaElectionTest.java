@@ -23,6 +23,26 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 class ReplicaElectionTest {
+    @Test
+    void candidateProjectionWaitsForDurableSelfVoteAndDoesNotSurviveRoundChange() {
+        ReplicaElection election = election(3);
+        election.restore(4, C);
+        election.beginPreVote();
+        assertFalse(election.candidateVotePersisted());
+        election.track(B, 100);
+        assertTrue(election.record(B, 100, new VoteResult(4, true)));
+        assertTrue(election.beginFormalElection());
+        assertFalse(election.candidateVotePersisted());
+        election.votePersisted();
+        assertTrue(election.candidateVotePersisted());
+        assertTrue(election.roundElapsedMillis() >= 0);
+        election.advanceTerm(8);
+        assertFalse(election.candidateVotePersisted());
+        assertNull(election.roundElapsedMillis());
+        election.restore(9, A);
+        assertFalse(election.candidateVotePersisted());
+    }
+
     private static final NodeId A = new NodeId("a");
     private static final NodeId B = new NodeId("b");
     private static final NodeId C = new NodeId("c");

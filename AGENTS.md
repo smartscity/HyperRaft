@@ -4,17 +4,17 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
-## Current Scope: Group Lifecycle Design
+## Current Scope: S1/S2 Control Implementation
 
-Control/MGT completion is committed at `677a4b3`. Current authorization is
-R3 documentation revision and a local documentation commit: configurable
-per-Group Region/AZ protection, online Rebalance, independent-Cluster DR,
-and no external etcd. Multi-AZ/DR implementation is deferred; review the other
-control capabilities separately before implementation. Review entry:
-`docs/05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md`.
-The design is IN_REVIEW, not implementation approval. Do not write production
-code/tests or run Benchmark. Approval workflow and Control multi-instance HA
-are deferred. Preserve the Apple-like theme and Raft ownership. Service
+On 2026-10-20 the user approved the current S1/S2 detailed design and authorized
+consistency review, sequential implementation, actual validation and local
+commits. Implement S1 replica-state display, S1 one-attempt manual leadership
+transfer/recovery, then S2 bound Rebalance plans and durable governed execution.
+Handoff and progress:
+`docs/05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md`.
+This approval supersedes historical IN_REVIEW/no-code markers only for S1/S2.
+New Group creation, multi-AZ/DR implementation, approval workflow and Control
+multi-instance HA remain deferred. Preserve the Apple-like theme and Raft ownership. Service
 release remains manual; DR traffic handoff does not authorize deployment.
 Architecture Freeze requires separate explicit confirmation. Pushes, tags,
 and releases are not authorized.

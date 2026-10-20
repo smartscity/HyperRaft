@@ -220,6 +220,13 @@ public final class ApplyCoordinator implements AutoCloseable {
         return roster.active(groupId).view();
     }
 
+    /**
+     * Returns the last immutable progress published by this Group's State owner.
+     */
+    public io.hyperraft.transport.rpc.AdminReplicaState.Apply progress(GroupId groupId) {
+        return roster.require(groupId).progress();
+    }
+
     public int stripeCount() {
         return stripes.size();
     }

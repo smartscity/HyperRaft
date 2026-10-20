@@ -176,6 +176,16 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     /**
+     * Reads the last owner-published participation sample with its source age.
+     *
+     * <p>This method does not access mutable election state, trigger an election
+     * or wait for the Replica/State workers.
+     */
+    public io.hyperraft.transport.rpc.AdminReplicaState stateSample() {
+        return agent.stateSample();
+    }
+
+    /**
      * Advances the effective membership owner's baseline before Snapshot compaction.
      *
      * <p>Only the Server's Snapshot composition path calls this after a durable

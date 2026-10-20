@@ -140,6 +140,7 @@ final class ReplicaAssembler {
                 protocol,
                 new ReplicaReadFlow(reads, election, log),
                 diagnostics,
+                new ReplicaStateSampler(topology, election, protocol, lifecycle, log, apply, diagnostics),
                 observation.agent());
     }
 }

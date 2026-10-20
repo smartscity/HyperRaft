@@ -100,4 +100,8 @@ final class ReplicaProtocol {
     ReplicationProgress progress(NodeId peer) {
         return leader.progress(peer);
     }
+
+    java.util.Map<String, Long> transferBarriers() {
+        return leadership.transferBarriers();
+    }
 }

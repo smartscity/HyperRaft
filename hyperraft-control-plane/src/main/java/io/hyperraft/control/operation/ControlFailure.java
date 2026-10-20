@@ -12,6 +12,7 @@ public final class ControlFailure extends RuntimeException {
     public enum Code {
         INVALID_REQUEST,
         NOT_FOUND,
+        VIEW_EXPIRED,
         NOT_LEADER,
         OPERATION_CONFLICT,
         BACKPRESSURE,

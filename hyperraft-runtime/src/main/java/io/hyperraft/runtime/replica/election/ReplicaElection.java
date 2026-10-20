@@ -218,6 +218,25 @@ public final class ReplicaElection {
             throw new IllegalStateException("no vote was persisted");
         }
         deadline.reset();
+        if (round != null && round.phase() == VotePhase.ELECTION
+                && round.term() == currentTerm && localNode.equals(votedFor)) {
+            round.selfVotePersisted();
+        }
+    }
+
+    /**
+     * Reports the current round's durable self-vote boundary for read-only projection.
+     */
+    public boolean candidateVotePersisted() {
+        return round != null && round.phase() == VotePhase.ELECTION
+                && round.term() == currentTerm && round.durable();
+    }
+
+    /**
+     * Returns the local elapsed time of the active round, without a cross-node clock.
+     */
+    public Long roundElapsedMillis() {
+        return round == null ? null : round.elapsedMillis();
     }
 
     /**

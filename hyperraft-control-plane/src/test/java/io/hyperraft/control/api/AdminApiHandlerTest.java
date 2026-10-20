@@ -162,6 +162,32 @@ class AdminApiHandlerTest {
     }
 
     @Test
+    void replicaStateReadsAuthorizeAndPreserveUnknownEvidence() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            String path = "/api/v1/groups/group/state";
+            assertEquals(401, fixture.call("GET", path, null, null, null).statusCode());
+            assertEquals(403, fixture.call("GET", path, "r".repeat(40), null, null).statusCode());
+            assertEquals(0, fixture.observations.get());
+            var state = parsed(fixture.call("GET", path, VIEWER_KEY, null, null));
+            assertEquals(1, state.path("schemaVersion").asInt());
+            assertEquals(6, state.path("total").asInt());
+            assertEquals("UNKNOWN", state.path("replicas").get(0).path("role").asText());
+            assertTrue(state.path("replicas").get(0).path("term").isNull());
+            assertEquals(409, fixture.call("GET", path + "?viewId=expired",
+                    VIEWER_KEY, null, null).statusCode());
+            assertEquals(400, fixture.call("GET", path + "?limit=101",
+                    VIEWER_KEY, null, null).statusCode());
+            assertEquals(404, fixture.call("GET", "/api/v1/groups/absent/state",
+                    VIEWER_KEY, null, null).statusCode());
+            var capabilities = parsed(fixture.call("GET", "/api/v1/capabilities",
+                    VIEWER_KEY, null, null));
+            assertEquals("SUPPORTED", capabilities.path("control").path("replica-state-v1").asText());
+            assertEquals("UNSUPPORTED", capabilities.path("control").path("transfer-ticket-v1").asText());
+            assertEquals(6, capabilities.path("nodes").size());
+        }
+    }
+
+    @Test
     void inventoryReadsPreserveLegacyListsAndAuthorizeBeforeTelemetry() throws Exception {
         try (Fixture fixture = new Fixture()) {
             assertEquals(401, fixture.call("GET", "/api/v1/inventory/summary", null, null, null).statusCode());
@@ -211,6 +237,7 @@ class AdminApiHandlerTest {
         private final HttpClient client = HttpClient.newHttpClient();
         private final AtomicInteger captures = new AtomicInteger();
         private final AtomicInteger probes = new AtomicInteger();
+        private final AtomicInteger observations = new AtomicInteger();
         private final ControlReadModel reads;
 
         private Fixture() throws Exception {
@@ -309,8 +336,10 @@ class AdminApiHandlerTest {
             ControlPrincipal admin = new ControlPrincipal("admin", Set.of(
                     new RoleAssignment(Role.ADMIN,
                             new ControlResource.Cluster(CLUSTER))));
-            reads = new ControlReadModel(inventory, group -> ObservedGroup.from(group,
-                    Instant.now(), nodes.keySet(), Map.of()));
+            reads = new ControlReadModel(inventory, group -> {
+                observations.incrementAndGet();
+                return ObservedGroup.from(group, Instant.now(), nodes.keySet(), Map.of());
+            });
             NodeTelemetryCache telemetry = new NodeTelemetryCache(node -> {
                 probes.incrementAndGet();
                 return new NodeTelemetry(node.value(), Instant.now().toString(),
@@ -324,7 +353,8 @@ class AdminApiHandlerTest {
             server.createContext("/api/v1/", new AdminApiHandler(services,
                     new ApiKeyAuthenticator(Map.of(VIEWER_KEY, viewer,
                             ADMIN_KEY, admin, "r".repeat(40), restricted)),
-                    new InventoryApi(reads, authorization, CLUSTER, telemetry)));
+                    new InventoryApi(reads, authorization, CLUSTER, telemetry),
+                    new ReplicaStateApi(reads, authorization, CLUSTER)));
             server.createContext("/dashboard", new AdminDashboardHandler());
             server.start();
         }

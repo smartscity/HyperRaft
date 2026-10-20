@@ -1,14 +1,15 @@
 # S1 Replica 状态接口
 
-Revision **R3-S1.3 · IN_REVIEW · 未实现**。统一角色展示、Learner 不投票/竞选、保留 `CANDIDATE` 并显示“选举中”的方向已明确。本页的具体只读 API、采样契约与 MGT 展示方案仍待审；本次用户明确只完善设计稿。角色合法组合的唯一 owner 仍是[领域 05](../../02-Domain-Model/05-Replica-Roles-And-DR.md)。
+Revision **R3-S1.4 · APPROVED · 状态读链路已实现并完成本批验证**。2026-10-20 用户批准 S1/S2 施工，见[实施交接](22-S1-S2-Implementation.md)。角色合法组合的唯一 owner 仍是[领域 05](../../02-Domain-Model/05-Replica-Roles-And-DR.md)。本批只交付角色与追赶状态，切主 admission 暂为 UNKNOWN，相关 mutation 能力仍为 UNSUPPORTED；不能将状态 API 的可用误认为单次切主/恢复已交付。
 
 ## HTTP 边界
 
 新增 `GET /api/v1/groups/{groupId}/state`，要求 `GROUP_READ`。默认返回 MGT 只读缓存及采样时间；不触发选举或协议撤销。`offset` 默认 0、`limit` 默认 50、最大 100，按 nodeId 排序，最多表示现行 Admin 上限 256 个成员；越界返回 400。
 分页携带 `viewId`，缓存替换后旧 viewId 返回 `VIEW_EXPIRED`，不跨两次采样拼页。未知 Group 返回 404；已知 Group 全部不可达返回 200 和明确 UNKNOWN/coverage，不能把不可达改成“没有副本”。
+冷启动尚无任何成员证据时，coverage.expected/unavailable 为 null；可列出不超过 256 个配置候选节点但不声称它们都是成员，候选更多时不展开行并明确显示“成员未知”，不能显示“没有副本”。曾观察过的成员在全部失联后仍保留 UNKNOWN 行。已取得的冲突成员集合超过 256 时显式返回 BACKPRESSURE，不截断成员证据。
 当前 `/groups/{id}`、`/inventory/groups`、Node telemetry 的已有字段保持原义；不往旧 `runtimeRole` 字段塞新枚举。新 UI 使用新视图，旧 UI 继续显示原字段，不能宣称旧 UI 已符合统一角色设计。
 
-顶层字段（名字是拟议 HTTP 合同，不是当前代码）：
+顶层字段：
 
 | 字段 | 类型 / 含义 |
 | --- | --- |
@@ -37,14 +38,14 @@ Revision **R3-S1.3 · IN_REVIEW · 未实现**。统一角色展示、Learner �
 
 `CANDIDATE` 本地化为“选举中”，英文为 “Candidate”。`PERSISTING` 尚未完成自投票持久化，不向外宣称已正式投票；作为 FOLLOWER 的“准备选举”阶段显示。只有当前有效 Voter、正式 round 与已持久化 term/self-vote 一致时才派生 CANDIDATE。PreVote 不改成 CANDIDATE。
 `votedFor` 有值说明本任期已投票，不能把 eligibility.voter=true 解释为可在同任期再投别人。投票结果仍由 Election owner 决定。
-已准备但未进入成员表、已移除的 Replica 使用 lifecycle 表达，role=UNKNOWN；不可达行的最后已知角色只能作为显式历史附注，不能作为当前 role。
+已准备但未进入成员表、已移除的 Replica 使用 lifecycle 表达，role=UNKNOWN；移除依据为本启动曾参与或 bootstrap 成员在有效配置中消失。重启后无该历史且配置非初始时生命周期为 UNKNOWN，不猜成 PREPARED。不可达行的最后已知角色只能作为显式历史附注，不能作为当前 role。
 
 catchUp.matchIndex 是源 Leader 对这一目标副本的确认进度；commitIndex/appliedIndex 是**目标副本自身**已知的提交/应用位置，不复制顶层 Group/Leader 的值填空。数字的解释和示例由 [catch-up flow](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)拥有。
 barrierIndex 只引用本次操作固定的目标；没有活动目标时为 null，不用 Leader 最新 lastIndex 代替。此时可以展示有据可查的复制阶段和进度，但不报告 CAUGHT_UP。Leader 自身无需追赶的场景以原因 `NOT_APPLICABLE` 显示“—”，不显示成故障。
 catchUp.samples 最多三项，按 `component=SOURCE_PROGRESS/TARGET_REPLICATION/TARGET_APPLY` 标识复制确认、目标复制/安装、目标应用的采样来源；每项包含 `nodeId, incarnation, sampleRevision, observedAt, ageMillis`。缺来源不伪造项；ageMillis 采用下文来源年龄加本地经过时间的规则，不能比较跨机器单调时钟。
 catchUp.observedAt 是 Control 成功完成兼容性核对的 UTC 时间，不表示各分量原子采集或刚生成；新鲜度按 samples 中最老分量的年龄判断，展示来源时间。无法形成有效合并时该时间为 null，整体阶段为 UNKNOWN；仍有依据的独立数字连同各自样本展示，不把旧实例的值算作当前实例进度。
 
-## MGT 展示约定（本次补设计，未写页面代码）
+## MGT 展示约定
 
 Group 详情的副本表默认只保留一个“角色”列；“同步状态”独立一列。沿用现有 Apple 风格、中文/英文切换；颜色辅助表达，文字和提示完整可读，不用多个 role 标签让用户自行组合。
 
@@ -68,7 +69,8 @@ Group 详情的副本表默认只保留一个“角色”列；“同步状态�
 2. 正式投票的可见边界来自 ElectionFlow 的持久化成功事件。当前源码会在异步保存前 publish 内存 phase；新投影不得直接照抄这个 phase。持久完成或失效后再发布对应状态，旧 round 的 completion 不更新新状态。
 3. State owner 提供带 incarnation/revision 的已应用进度，Replica owner 只合并已发布的不可变值，不同步调用/阻塞 State stripe。若 incarnation 不同或 applied>本次可核对 commit，相关进度为 UNKNOWN，而非修改协议状态来配合显示。
 4. Catch-up 的 match/barrier 来自 Leader 复制会话，snapshot 安装阶段来自目标安装会话。Control 可以展示各自带来源的分量，但只有 Group/源 term/配置/incarnation 兼容时才能合成为 CAUGHT_UP。不存在跨节点瞬时原子快照的承诺。
-5. `CAUGHT_UP` 只对应显示的固定 barrier；applied 单列。durability 为 `SYNC_CONFIRMED / NON_SYNC / UNKNOWN`，sync=false 的 ACK 不声称断电持久。缺阶段不能靠 matchIndex 小猜成“正在装快照”。
+5. 当前普通复制 ACK 尚不携带目标 Replica incarnation；仅有 Leader 的 match 不能证明新目标实例已追平。本批在 match>=barrier 外，还要求当前目标自身 commit>=barrier，作为独立的已持有该边界的证据。缺少该证据时返回 UNKNOWN/TARGET_PROGRESS_UNCONFIRMED，保留独立数字；这不是把 applied 加入追平门槛，也不改变 Runtime 晋升/切主规则。旧、新目标绝不只按 NodeId 混为一个实例。
+6. `CAUGHT_UP` 只对应显示的固定 barrier；applied 单列。durability 为 `SYNC_CONFIRMED / NON_SYNC / UNKNOWN`，sync=false 的 ACK 不声称断电持久。缺阶段不能靠 matchIndex 小猜成“正在装快照”。
 
 缓存、五秒合并刷新、三十秒陈旧、10,000 Group 容量沿用[只读模型](06-Management-Read-Model.md)；不为该接口创建 per-Group worker。缺一个副本只降低该行/相关聚合的可信度，不把其余已知本地样本都改成 Learner。
 来源不能提供可靠的样本年龄时标 UNKNOWN；旧 volatile publication 不能因 HTTP 刚返回就变成新鲜样本。单调时间只在各自进程内计算差值，UTC 仅供人阅读，不比较不同机器的 nanoTime。Follower 已提交状态的继续 apply 或显式弱一致本地读取不受上述 Leader readiness 字段授权/禁止。
@@ -84,5 +86,5 @@ MGT 不能依赖五秒采样看到每个短暂 Candidate；操作时间线记录
 
 ## 审阅和验收
 
-本页在 S1.2 接口提案上补充 MGT 列、文案、字段来源和采样解释；已确认的角色方向不重开，具体方案仍待审，不表示代码已有该接口。
-验收包括 Candidate 持久化前后、PreVote、Joint、Learner 追平不晋升、混合采样、旧 Server、不可达、分页过期、超大 index、并发刷新和 Apple 风格中英文显示；见[验收清单](13-Lifecycle-Acceptance.md)，全部 NOT_RUN。
+本页拥有状态 API 与 MGT 展示语义；实现及各项真实验证证据集中于[实施记录](22-S1-S2-Implementation.md)，不把未执行项标成通过。
+验收包括 Candidate 持久化前后、PreVote、Joint、Learner 追平不晋升、混合采样、旧 Server、不可达、分页过期、超大 index、并发刷新和 Apple 风格中英文显示；见[验收清单](13-Lifecycle-Acceptance.md)；结果见实施记录。

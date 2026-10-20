@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.hyperraft.client.admin.ControlClient;
 import io.hyperraft.control.api.AdminApiHandler;
 import io.hyperraft.control.api.InventoryApi;
+import io.hyperraft.control.api.ReplicaStateApi;
 import io.hyperraft.control.observation.ControlReadModel;
 import io.hyperraft.control.observation.ClientInventorySource;
 import io.hyperraft.control.observation.HttpNodeTelemetrySource;
@@ -108,6 +109,7 @@ final class ControlAdminAeronAcceptanceTest {
                                      Duration.ofSeconds(30)))) {
                     ClientGroupAdministration administration =
                             new ClientGroupAdministration(client, Duration.ofSeconds(5));
+                    awaitAdminReady(client);
                     AuthorizationPolicy authorization = new AuthorizationPolicy();
                     ControlInventory inventory = new ControlInventory(
                             ClusterHarness.CLUSTER, cluster.discovery().registry(),
@@ -143,7 +145,8 @@ final class ControlAdminAeronAcceptanceTest {
                             new InetSocketAddress("127.0.0.1", 0), identity.context(),
                             new AdminApiHandler(services,
                                     new ApiKeyAuthenticator(Map.of(KEY, admin)),
-                                    new InventoryApi(reads, authorization, ClusterHarness.CLUSTER, telemetry)), 2, 32)) {
+                                    new InventoryApi(reads, authorization, ClusterHarness.CLUSTER, telemetry),
+                                    new ReplicaStateApi(reads, authorization, ClusterHarness.CLUSTER)), 2, 32)) {
                         server.start();
                         URI direct = URI.create("https://127.0.0.1:" + server.address().getPort());
                         try (HttpClient http = HttpClient.newBuilder()
@@ -172,6 +175,17 @@ final class ControlAdminAeronAcceptanceTest {
                             assertEquals(2, call(http, base, "GET", "placement/preview",
                                     null).path("groupCount").asInt());
                             JsonNode summary = awaitInventory(http, base, true);
+                            JsonNode replicaState = call(http, base, "GET", "groups/"
+                                    + ClusterHarness.GROUP.value() + "/state", null);
+                            assertEquals(1, replicaState.path("schemaVersion").asInt());
+                            assertEquals(5, replicaState.path("total").asInt(), replicaState.toString());
+                            assertTrue(replicaState.path("replicas").toString().contains("\"LEARNER\""));
+                            assertTrue(replicaState.path("replicas").toString().contains("\"LEADER\""));
+                            for (JsonNode row : replicaState.path("replicas")) {
+                                assertTrue(row.path("term").isTextual());
+                                assertTrue(row.path("sampleRevision").isTextual());
+                                assertTrue(row.path("sourceAgeMillis").asLong() < 30_000);
+                            }
                             assertEquals(2, summary.path("leaderCount").asInt());
                             assertEquals(6, summary.path("voterCount").asInt());
                             JsonNode page = call(http, base, "GET",
@@ -278,6 +292,33 @@ final class ControlAdminAeronAcceptanceTest {
         } while (System.nanoTime() < deadline);
         assertEquals(complete, summary.path("countsComplete").asBoolean(), summary.toString());
         return summary;
+    }
+
+    /**
+     * Establishes real Admin readiness before exercising first-use HTTP semantics.
+     */
+    private static void awaitAdminReady(ControlClient client) throws Exception {
+        long deadline = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+        Set<NodeId> ready = new java.util.HashSet<>();
+        while (ready.size() < client.nodes().size() && System.nanoTime() < deadline) {
+            for (NodeId node : client.nodes()) {
+                if (ready.contains(node)) {
+                    continue;
+                }
+                try {
+                    var response = client.request(node, ClusterHarness.GROUP,
+                            new io.hyperraft.transport.rpc.AdminCommand.Observe(),
+                            Duration.ofSeconds(1)).get(2, java.util.concurrent.TimeUnit.SECONDS);
+                    if (response.status() == io.hyperraft.transport.rpc.AdminStatus.SUCCESS) {
+                        ready.add(node);
+                    }
+                } catch (java.util.concurrent.ExecutionException
+                         | java.util.concurrent.TimeoutException unavailable) {
+                    // Only startup reads are retried, inside the shared fixture deadline.
+                }
+            }
+        }
+        assertEquals(client.nodes(), ready, "Admin endpoints did not become ready");
     }
 
     /**

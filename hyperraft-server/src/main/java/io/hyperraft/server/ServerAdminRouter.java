@@ -48,6 +48,16 @@ public final class ServerAdminRouter {
 
     private CompletionStage<AdminResponse> dispatch(AdminRequest request) {
         AdminCommand command = request.command();
+        if (command instanceof AdminCommand.Capabilities) {
+            return CompletableFuture.completedFuture(AdminResponse.observed(request.requestId(),
+                    new io.hyperraft.transport.rpc.AdminCapabilities(1,
+                            server.config().node().nodeId().value(), Map.of(
+                                    "replica-state-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "transfer-ticket-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED,
+                                    "transfer-retirement-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED,
+                                    "leadership-confirmation-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED,
+                                    "leadership-revalidation-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED))));
+        }
         if (command instanceof AdminCommand.Observe) {
             return CompletableFuture.completedFuture(new AdminResponse(request.requestId(),
                     AdminStatus.SUCCESS, null, observe(request), null));
@@ -63,6 +73,12 @@ public final class ServerAdminRouter {
         if (!server.replicas().containsKey(request.groupId())) {
             return CompletableFuture.completedFuture(AdminResponse.failure(
                     request.requestId(), AdminStatus.UNKNOWN_GROUP, null));
+        }
+        if (command instanceof AdminCommand.ObserveReplicaState) {
+            var sample = server.replicas().get(request.groupId()).stateSample();
+            return CompletableFuture.completedFuture(sample == null
+                    ? AdminResponse.failure(request.requestId(), AdminStatus.TARGET_UNAVAILABLE, null)
+                    : AdminResponse.observed(request.requestId(), sample));
         }
         if (command instanceof AdminCommand.ChangeMembership change) {
             return change(request, change).thenApply(ignored ->
