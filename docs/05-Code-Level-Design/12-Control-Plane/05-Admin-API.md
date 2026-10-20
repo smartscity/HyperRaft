@@ -147,7 +147,7 @@ and must not be interpreted as Raft quorum health.
 ## R2 lifecycle API proposal — IN_REVIEW, not implemented
 
 The current POST Rebalance route above recomputes a fresh target. The
-[R2 Rebalance contract](03-Rebalance.md) requires an immutable preview plan
+[S2.1 Rebalance contract](03-Rebalance.md) requires an immutable preview plan
 and matching execution digest/revision; this is an explicit future API
 compatibility change, not current behavior. Bootstrap, standby, switchover,
 disaster promotion and resume are proposals in the [review entry](07-Deferred-Lifecycle-Contracts.md).

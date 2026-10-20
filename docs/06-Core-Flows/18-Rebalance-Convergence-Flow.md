@@ -50,13 +50,19 @@ a thread per Group. The internal Admin endpoint requires a trusted deployment
 boundary because its removal confirmation is not a cryptographic certificate.
 
 
-## R2 preview/execution boundary — proposed, IN_REVIEW
+## R3-S2.1 preview/execution boundary — proposed, IN_REVIEW
 
 Before the existing one-action convergence loop, create a fixed preview,
 show its before/after effect, then accept execution only for its exact plan
 identity/digest and valid preconditions. The operation claims that plan;
 reobservation can change the next safe action, never the desired target.
-Restart resumes the accepted intent with a bounded execution attempt.
+Normal observations and attributable progress can change the next safe action.
+Conflicting external dependencies stop new mutations; they do not replace the
+target or roll back completed changes. Any required transfer must finish before
+the membership action that removes or demotes the current Leader.
+After restart, inspect the accepted intent and unresolved commands first;
+only explicit recovery can open a new bounded attempt, never blind replay.
+Preview expiry gates first admission; admitted work uses its own attempt deadline.
 The [Rebalance owner](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
 defines the contract, and [operation budgets](../05-Code-Level-Design/12-Control-Plane/12-Operation-Budgets.md)
 define retry/deadline/recovery limits. These additions are not implemented.

@@ -16,6 +16,16 @@ own votes and quorum proof. No new module, external catalog dependency or
 per-Group executor is proposed. The generic OperationCoordinator must not
 accumulate transfer state or release an unresolved transfer guard in `finally`.
 
+The unimplemented [S2.1 Rebalance proposal](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
+keeps PreparedRebalancePlan, RebalancePlanStore, RebalancePreconditions and
+RebalanceExecutionIntent in Control. Immutable plans bind reviewed scope and
+effects; a bounded store owns admission identity; a policy compares dependencies;
+the execution intent owns command evidence and unresolved exclusion. They delegate
+to the existing Planner/Executor and Client Admin owners, not a new workflow engine.
+S2 uses one Control metadata owner without catalog or external etcd dependencies;
+multi-instance HA remains deferred. Crash atomicity and remote condition checks
+remain required pre-implementation contracts, not capabilities supplied by a cache.
+
 ## Package Layout
 
 ```text
@@ -146,7 +156,7 @@ is documentation only. It withdraws the external etcd adapter and source-retirem
 
 | Proposed owner | Responsibility |
 | --- | --- |
-| Core identity/catalog/replication values | Authority, business Group, local instance, ownerEpoch, immutable plans/cursors and typed invariants; no infrastructure |
+| Core identity/catalog/replication values | Authority, business Group, local instance, ownerEpoch, immutable catalog values/cursors and typed invariants; no infrastructure; Control execution plans stay in Control |
 | Control plan/bootstrap/switchover | Fixed-plan admission, bounded operation intent and evidence/recovery orchestration through Client Admin |
 | Server system catalog and bootstrap assembly | Built-in catalog StateMachine and explicit static seed bootstrap; local identity/capability checks; no recursive catalog startup |
 | Runtime write authority and import/export owners | Freeze/Activate, committed stream boundaries and ordered import/cursor application; separate cohesive owners, not new fields in a general Runtime |

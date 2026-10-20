@@ -2,6 +2,8 @@
 
 Revision **R3-S1.4 · 2026-10-20 · IN_REVIEW · 未实现**。本页拥有 Runtime 的切主尝试和失效证明；Control 的 HTTP、持久收据和显示由 [Control 17](../12-Control-Plane/17-Leadership-Transfer-Operations.md)拥有。本次仅补任期恢复的可用性边界，不修改 S1.2 的票据/线协议提案。只覆盖同一个 Cluster 内、同一个既有 Raft Group；不引入目录、外部 etcd、跨群身份或容灾写权限。
 
+2026-10-20：S1-REVALIDATE 的恢复行为获用户认可，条件为最后的人工手段、禁止自动触发、执行前明确提示写入影响；见 [Control 批准记录](../12-Control-Plane/17-Leadership-Transfer-Operations.md)。本页具体协议契约仍 IN_REVIEW，未授权实现。
+
 ## 1. 为什么不能用超时解锁
 
 当前 `LeadershipTransferOperation` 只有瞬态 target/barrier/deadline，`TimeoutNow` 只有 term/barrier。Control 超时不排除 Start 仍在队列里，或 TimeoutNow 仍在网络中。单纯查到 NOT_FOUND、当前有 Leader、等待了 30 秒，均不能证明旧意图失效。
@@ -88,7 +90,7 @@ Control 可经受信 Admin 路径提交其实际取得的完整退休收据，�
 4. 不指定或保证获胜者，不缩 quorum、不改成员、不直接写 role=LEADER。任何正常获选者均可提供 term>旧 sourceTerm 的确认，旧请求被隔离后再允许用户提交新的切主目标。
 5. 响应丢失不重发；恢复触发也有 expectedTerm 与单次凭据，不会因迟到响应启动第二轮。后续检查要覆盖原切主及本次恢复两份可能在途的凭据。
 
-这是新增的、待审的显式恢复语义，不是当前现成 API。停止原 Leader 工作到新 Leader 满足服务就绪之间可能无法完成新写入；不保证原 Leader 留任，没有 <1 秒保证，禁止自动执行或藏在“刷新”按钮中。
+这个显式恢复行为已按上述人工约束认可，尚无实现 API。停止原 Leader 工作到新 Leader 满足服务就绪之间可能无法完成新写入；不保证原 Leader 留任，没有 <1 秒保证，禁止自动执行或藏在“刷新”按钮中。
 无可确认 Leader/quorum、Joint 未收敛、能力或持久性不满足时拒绝该动作；让正常 Raft 恢复网络/节点后再检查。控制面不能保证网络分区期间一定在固定秒数内恢复切主权限。
 预检只能确认当时的多数派；执行中再次分区可能使选举长期无法收敛。Control 的 30 秒预算不约束 Raft 故障恢复时间；到期不回滚持久 term/vote、不恢复旧任期写权限，也不关闭正常选举。已提交历史按正常 Raft 保留，在途客户端结果可能未知。
 未采用本动作且旧目标一直不可达、合法 Leader 长期维持原任期时，可以持续提供业务服务，却一直缺少解除旧意图所需的证明。这是治理排他可能无限期保留，不是执行线程或整个 Group 一直阻塞；具体场景和操作选择见 [Control 17 §5](../12-Control-Plane/17-Leadership-Transfer-Operations.md)。

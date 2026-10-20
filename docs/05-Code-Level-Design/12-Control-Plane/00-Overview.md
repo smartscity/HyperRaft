@@ -33,7 +33,7 @@ Freeze approval. Current API and runtime behavior remain unchanged.
 Multi-AZ/DR implementation is deferred. The [capability review queue](14-Capability-Review-Queue.md)
 separates the next control-feature reviews from future topology implementation.
 
-The current [S1.4 review](15-Learner-And-Single-Transfer-Review.md) links the
+The [S1.4 review](15-Learner-And-Single-Transfer-Review.md) links the
 [Replica state API](16-Replica-State-API.md) and
 [single-transfer recovery contract](17-Leadership-Transfer-Operations.md).
 They specify proposed behavior and compatibility changes, not implemented endpoints.
@@ -42,3 +42,11 @@ contracts and implementation gaps. Manual leadership transfer and Rebalance
 remain separate capabilities; MGT column and progress wording is design-only.
 S1.4 explains when explicit term recovery is needed, how it can interrupt writes,
 and why declining it can leave governance blocked while business traffic continues.
+Its recovery behavior is approved only as a last manual resort, never automatic,
+with write-impact disclosure before execution; implementation is not authorized.
+
+The current [S2.1 review](18-Rebalance-Preview-Execution-Review.md) covers previewed
+effects, immutable plan execution, dependency drift, transient failures, and partial
+completion. [Rebalance](03-Rebalance.md) owns those proposed contracts. Single-Control
+plan storage replaces the earlier catalog dependency in this proposal; precise API,
+durability and remote precondition contracts remain subject to follow-up review.
