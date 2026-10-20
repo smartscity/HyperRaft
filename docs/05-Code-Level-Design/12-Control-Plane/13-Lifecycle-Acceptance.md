@@ -40,6 +40,8 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | R-17 | 历史 INDETERMINATE 与 resolution=TERM_FENCED/retryAdmission=ALLOWED 同时成立；新目标仍需新 id/ticket 与实时预检；后来的自然选举不伪造成旧操作成功 |
 | R-18 | Admin v5/v6、Peer v1/v2、旧 UI/Control/Server 升级矩阵；缺能力、旧裸 transfer、旧 TimeoutNow、Rebalance/Drain/嵌入式旁路均不能绕过凭据和排他 |
 | R-19 | 进度来源明确：match 为 Leader 对目标的确认，commit/applied 属于目标；异步 ACK 落后不强造跨源数值顺序；无固定目标不报告 CAUGHT_UP，不以新日志末尾替换本次 barrier |
+| R-20 | A/C 维持原任期有效多数派、B 持续不可达且旧触发未能撤销：业务可以持续写入，旧治理限制持续保留且原因可见；查询/超时不自动选举，无悬挂执行资源；有效撤销或更高任期确认到达后才解除 |
+| R-21 | 显式恢复预检通过后再次丢多数派：恢复请求按预算结束，Raft 不回滚 term/vote 或强制恢复旧 Leader，不能把 30 秒当停写上限；故障恢复后核对全部未决凭据，已提交历史保留，在途未知写不自动重放 |
 | P-01 | 预览前后副本/资格/故障域效果与确定性规划一致；未测资源成本为 UNKNOWN，Leader 均衡不被误报 |
 | P-02 | 预览后拓扑/成员/策略变化拒绝旧方案；分页固定 revision；执行不重新规划 |
 | P-03 | 同 key 同计划找回同操作；不同 digest 冲突；过期/权限变化/篡改/PlanStore 满额均拒绝 |
@@ -106,8 +108,8 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | Q-07 | <1秒各阶段预算与真实目标部署证据 | Runtime/Client/验收方，实施后限定正确性验收 | 阻塞时延承诺，不阻塞零丢失安全设计 |
 | Q-08 | 推荐拓扑、两 AZ 丢失后的可用性要求、跨 Region 可选范围 | 架构/部署方，未来多 AZ 审阅 | 多 AZ 实施后置，当前 3V+2L 无变化 |
 | Q-09 | 目录后置时单 Control 的 PlanStore/排他持久化、无旁路执行和 API 契约 | Control，S2 审阅 | 预览绑定不能直接照搬 R2 catalog revision 或绕过依赖 |
-| Q-10 | S1 角色一致采样/能力协商、单次凭据/发送账目、退休/更高任期证明和 journal/升级契约 | Runtime/Transport/Control，见 [S1.3](15-Learner-And-Single-Transfer-Review.md) | 具体方案已补齐、待审；既定角色和单次尝试方向不重开，不代表现有能力或实现许可 |
-| Q-11 | 是否接受旧目标不可达时的显式 REVALIDATE_TERM：一次正常选举恢复控制权限，并承担短暂写可用性影响 | 用户审阅 S1.3；Runtime/Control 按批准范围实施 | 未确认不实施；若不接受，保留恢复目标/自然选举路径，不承诺固定秒数解锁 |
+| Q-10 | S1 角色一致采样/能力协商、单次凭据/发送账目、退休/更高任期证明和 journal/升级契约 | Runtime/Transport/Control，见 [S1.4](15-Learner-And-Single-Transfer-Review.md) | 具体方案已补齐、待审；既定角色和单次尝试方向不重开，不代表现有能力或实现许可 |
+| Q-11 | 是否保留显式 REVALIDATE_TERM 作为人工恢复出口；接受可能中断该 Group 写入、故障下无固定恢复上界 | 用户审阅 S1.4；Runtime/Control 按批准范围实施 | 未确认不实施；不采用时，业务健康但旧目标持续失联/任期不变，可能长期不能再次切主 |
 
 当前包不是“可立即施工”的已批准规格。未决项按能力隔离，不用未来多 AZ 阻塞无关展示改进，也不为赶进度跳过首批的 API/持久化决策。
 后续按[能力审阅顺序](14-Capability-Review-Queue.md)：S1 分别审阅副本状态展示、人工主动切主 → S2 Rebalance 预览/执行绑定 → S3 安全创建；多 AZ/跨群 DR 后置。每批先审再授权实现，审批流和 Control 多实例 HA 不自动进入范围。
