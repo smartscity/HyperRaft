@@ -1,6 +1,9 @@
 package io.hyperraft.server;
 
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.governance.AdminStepIntent;
+import io.hyperraft.core.governance.AdminStepInput;
+import io.hyperraft.core.governance.AdminStepTicket;
 import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
@@ -50,6 +53,7 @@ final class ServerReplicaLifecycle {
      * assembly leaves durable intent so restart or retry can complete it.
      */
     synchronized ReplicaRuntime ensure(GroupId groupId, GroupMembershipConfig seed) {
+        requireLegacy();
         ReplicaRuntime existing = hosted.find(groupId);
         if (existing != null) {
             return existing;
@@ -59,11 +63,24 @@ final class ServerReplicaLifecycle {
                     "dynamic typed Replica requires a StateMachineFactory");
         }
         catalog.ensure(groupId, seed, factory.typed());
+        return attach(groupId);
+    }
+
+    /**
+     * Publishes the exact consumed ticket before constructing its receiver.
+     */
+    synchronized void ensureGoverned(AdminStepIntent intent, AdminStepTicket ticket) {
+        validateGoverned(intent);
+        catalog.ensureGoverned(intent, ticket, factory.typed());
+        attach(intent.groupId());
+    }
+
+    private ReplicaRuntime attach(GroupId groupId) {
         if (catalog.typed(groupId) != factory.typed()) {
             throw new IllegalStateException("Replica StateMachine requirement changed");
         }
         var hostingSeed = catalog.hosted().get(groupId);
-        var prepared = factory.prepare(groupId, hostingSeed.bootstrap());
+        var prepared = factory.prepare(groupId, hostingSeed.bootstrap(), hostingSeed.admissionAfterConfigurationIndex());
         boolean snapshotRegistered = false;
         try {
             if (prepared.machine() instanceof SnapshotStateMachine machine) {
@@ -106,15 +123,44 @@ final class ServerReplicaLifecycle {
      * could not receive its own final Stable configuration entry.
      */
     synchronized void destroy(GroupId groupId, CommittedRemoval removal) {
+        requireLegacy();
+        validateRemoval(groupId, removal);
+        if (hosted.find(groupId) != null) {
+            beginUnhost(groupId);
+            catalog.tombstone(groupId);
+        }
+        if (catalog.removed(groupId)) {
+            detach(groupId);
+        }
+    }
+
+    /**
+     * Rechecks removal and drains the old lifetime before its catalog-backed cleanup.
+     */
+    synchronized void destroyGoverned(AdminStepIntent intent, AdminStepTicket ticket) {
+        validateGoverned(intent);
+        beginUnhost(intent.groupId());
+        catalog.tombstoneGoverned(intent, ticket);
+        detach(intent.groupId());
+    }
+
+    synchronized void validateGoverned(AdminStepIntent intent) {
+        if (intent.actionInput() instanceof AdminStepInput.Ensure) {
+            if (!allowDynamic || hosted.find(intent.groupId()) != null) {
+                throw new io.hyperraft.core.governance.AdminStepFailure(
+                        io.hyperraft.core.governance.AdminStepFailure.Reason.PRECONDITION_CHANGED);
+            }
+        } else if (intent.actionInput() instanceof AdminStepInput.Destroy destroy) {
+            validateRemoval(intent.groupId(), destroy.removal());
+        } else {
+            throw new IllegalArgumentException("hosting action required");
+        }
+        catalog.validatePreparation(intent, factory.typed());
+    }
+
+    private void validateRemoval(GroupId groupId, CommittedRemoval removal) {
         ReplicaRuntime replica = hosted.find(groupId);
         if (replica == null) {
-            if (catalog.removed(groupId)) {
-                observability.unregister(groupId);
-                clients.unregister(groupId);
-                snapshots.unregister(groupId);
-                factory.unregister(groupId);
-                catalog.purgeRemoved(groupId);
-            }
             return;
         }
         GroupMembership membership = replica.queryMembership();
@@ -128,17 +174,29 @@ final class ServerReplicaLifecycle {
             throw new ReplicaLifecycleFailure(
                     ReplicaLifecycleFailure.Reason.SNAPSHOT_INSTALLING);
         }
+    }
+
+    private void beginUnhost(GroupId groupId) {
         if (!clients.beginUnhost(groupId)) {
             throw new ReplicaLifecycleFailure(
                     ReplicaLifecycleFailure.Reason.CLIENT_WORK_PENDING);
         }
-        catalog.tombstone(groupId);
+    }
+
+    private void detach(GroupId groupId) {
         hosted.unhost(groupId);
         observability.unregister(groupId);
         clients.unregister(groupId);
         snapshots.unregister(groupId);
         factory.unregister(groupId);
         catalog.purgeRemoved(groupId);
+    }
+
+    private void requireLegacy() {
+        if (catalog.governed()) {
+            throw new io.hyperraft.core.governance.AdminStepFailure(
+                    io.hyperraft.core.governance.AdminStepFailure.Reason.UPGRADE_REQUIRED);
+        }
     }
 
     private boolean confirmedRemoval(GroupId groupId, GroupMembership localMembership,

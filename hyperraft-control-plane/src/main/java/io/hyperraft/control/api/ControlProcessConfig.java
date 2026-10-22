@@ -38,7 +38,8 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
                                    RebalanceExecutionPolicy rebalancePolicy,
                                    int operationWorkers, int operationQueue,
                                    int operationHistory, int httpWorkers,
-                                   int httpQueue, Map<NodeId, URI> telemetryOrigins) {
+                                   int httpQueue, Map<NodeId, URI> telemetryOrigins,
+                                   GovernanceConfig governance) {
     public ControlProcessConfig {
         Objects.requireNonNull(clusterId, "clusterId");
         Objects.requireNonNull(registry, "registry");
@@ -83,6 +84,20 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
         this(clusterId, registry, groups, completeGroupInventory, client, metadataDirectory,
                 address, tls, authenticator, audit, recoveryPrincipal, adminTimeout,
                 reconciliationTimeout, rebalancePolicy, operationWorkers, operationQueue,
-                operationHistory, httpWorkers, httpQueue, Map.of());
+                operationHistory, httpWorkers, httpQueue, Map.of(), null);
+    }
+
+    public ControlProcessConfig(ClusterId clusterId, Registry registry, Set<GroupId> groups,
+                                boolean completeGroupInventory, ControlClient client,
+                                Path metadataDirectory, InetSocketAddress address, SSLContext tls,
+                                AdminAuthenticator authenticator, ControlAuditSink audit,
+                                ControlPrincipal recoveryPrincipal, Duration adminTimeout,
+                                Duration reconciliationTimeout, RebalanceExecutionPolicy rebalancePolicy,
+                                int operationWorkers, int operationQueue, int operationHistory,
+                                int httpWorkers, int httpQueue, Map<NodeId, URI> telemetryOrigins) {
+        this(clusterId, registry, groups, completeGroupInventory, client, metadataDirectory,
+                address, tls, authenticator, audit, recoveryPrincipal, adminTimeout,
+                reconciliationTimeout, rebalancePolicy, operationWorkers, operationQueue,
+                operationHistory, httpWorkers, httpQueue, telemetryOrigins, null);
     }
 }

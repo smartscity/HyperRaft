@@ -24,10 +24,20 @@ public final class ControlFailure extends RuntimeException {
     }
 
     private final Code code;
+    private final OperationId blockingOperation;
 
     public ControlFailure(Code code) {
+        this(code, null);
+    }
+
+    public ControlFailure(Code code, OperationId blockingOperation) {
         super(Objects.requireNonNull(code, "code").name());
         this.code = code;
+        this.blockingOperation = blockingOperation;
+    }
+
+    public OperationId blockingOperation() {
+        return blockingOperation;
     }
 
     public Code code() {

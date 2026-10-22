@@ -1,11 +1,12 @@
 # S2 计划持久化、重启与结果未知恢复
 
-Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
+Revision **R3-S2.2 · APPROVED for S1/S2 implementation · 2026-10-21**。
+批准与当前实现/验证状态统一见 [S1/S2 实施记录](22-S1-S2-Implementation.md)。设计批准不代表本页能力已实现或验收通过。
 本页拥有单 Control 的计划、执行意图和 Group 占用的持久生命周期；API 见 [19](19-Rebalance-Plan-API.md)，服务端 ticket/证明见 [Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)。没有外部 etcd、目录依赖、Control HA 或自动恢复选举。
 
-## 1. 当前差距与对象
+## 1. 设计基线差距与对象
 
-静态核对 `8d3f348`：`FileOperationAdmissionStore` v1 只保存 admission 身份、key/fingerprint 和时间；不记录每步目标、发送、完成或解除证据。`OperationCoordinator` 的 finally 释放占用。它们不能单独提供本提案的重启保证；本轮未运行代码。
+实施前静态基线 `8d3f348`：`FileOperationAdmissionStore` v1 只保存 admission 身份、key/fingerprint 和时间；不记录每步目标、发送、完成或解除证据。`OperationCoordinator` 的 finally 释放占用。它们不能单独提供本合同的重启保证；S2 的实现和实跑证据由实施记录维护。
 
 | 对象 / 模式 | 唯一职责 |
 | --- | --- |
@@ -112,3 +113,14 @@ CHECK/RETIRE 各有独立 30 秒、最多 20 轮观察；每轮最多定点查�
 
 回收先在根 image 删除可回收引用并强制发布，再删无引用 blob；不能反过来。回收 operation 时必须在同一 image 中删除对应计划的可执行索引或保留 CONSUMED 墓碑，绝不能把已绑定计划改回未受理候选；因此旧 execute 在回收后仍不能新建任务。未决记录撑满时拒绝新治理，而不是忘记旧请求。record 超限在发送前拒绝，必须为当前步骤完成/退休证据预留最大空间，已接受安全收尾不能因诊断事件挤满而丢失。
 关闭时停 admission，取消未发送工作，持久保留可能已发送的步骤，释放工作资源；旧异步 completion 校验 store/operation/attempt/revision，不能推进新 attempt。存储丢失、回滚或身份冲突没有自动初始化路径；维护须停旧 Control、保全证据，逐 owner 隔离旧凭据并核实实际状态，才允许新权威目录，具体部署 runbook 属实施验收。
+
+### 恢复 key 的保留与容量
+
+恢复 attempt receipt 是幂等依据，不是可任意裁剪的诊断事件。保留同一父操作最近 7 天的已结束 receipt，最多 1,024 条；只有过保留期的已结束尝试可移除，未结束尝试不可移除。达到容量前拒绝新的推进/恢复 admission，显式报告存储容量；额外预留一条已安全收尾后的 CLOSE receipt，避免历史查询记录挤掉安全关闭出口。已发送步骤的完成证明空间仍独立预留。旧 receipt 过期后旧 expectedOperationRevision 依然不能触发动作；key 不承诺跨保留期查询。响应同时区分“当前 operation 状态”和“该 key 对应的恢复 receipt”，重复旧 key 不伪称受理了当前的新尝试。
+
+`RebalanceProgress.historicalOutcome` 单调保留 UNKNOWN：特别是已隔离但结果未知的 S1 child 被 Resume 折叠后，下一步、Group 完成及 CLOSE 不能把历史改写为 KNOWN。摘要链不能替代这个可解释的历史事实。
+
+
+启动还核对两份 journal：每个未释放的 S1 child 必须匹配未释放 S2 parent 记录中的确切 childId；丢失父记录、错误恢复目录或仅降级开启 S1 时启动失败，不进入无来源的占用恢复。只读预检在短暂选举/传播导致证据不可用时，使用同一阶段的最多 20 次观测和共享期限继续读取；硬版本冲突直接要求重新预览，不重复 mutation。关闭先停止准入，再等完整委托调用结束（包含子操作准备与执行之间的间隙），最后才释放元数据目录锁。
+
+意图还保留最近一次 `RebalanceConflict`（可空）：kind/resource/field 及有界的 expected/actual 字符串。拒绝旧配置版本、hosting 版本或 inventory/policy 变化时发布；未选 Group 的诊断先去除身份和成员细节。它属于可解释的诊断，不进入 Raft 日志或票据，不参与 `safeToClose` 与 guard 释放判断，也不替代业务状态的真实采样。

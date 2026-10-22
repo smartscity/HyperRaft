@@ -1,6 +1,6 @@
 # S1 人工主动切主、未知结果与恢复接口
 
-Revision **R3-S1.4 · 2026-10-20 · 恢复行为 APPROVED；具体接口/协议 IN_REVIEW · 未实现**。人工指定目标只尝试一次的方向已明确；本页 API、持久收据和撤销协议的具体细节仍待审。ticket、撤销证明与任期隔离由 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)拥有。不把历史未知强行改成失败，也不要求查清全部历史才能解除旧意图；批准范围如下。
+Revision **R3-S1.4 · APPROVED · 已接入实现，验证见 22**。本页 API、持久收据和撤销协议已获 S1/S2 施工批准，范围及当前验证见[实施记录](22-S1-S2-Implementation.md)；下文“待审/未实现”等讨论记录保留历史语境，不覆盖该批准。ticket、撤销证明与任期隔离由 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)拥有。不把历史未知强行改成失败，也不要求查清全部历史才能解除旧意图。
 
 **部分批准记录 · 2026-10-20**：用户明确“这个恢复方案认可，保留为最后的人工手段，不能自动触发，执行前明确提示写入影响”。S1-REVALIDATE / R3-S1.4 的恢复行为与取舍记为 **APPROVED**；保留正常投票、写入影响和无固定恢复上界的说明。此批准不等于本页所有 API/持久格式/线协议细节获批，也不授权实现或 Architecture Freeze。后续 S2.1 行为亦获认可，当前审阅为 [S2.2 Rebalance 契约](21-Rebalance-Durability-Recovery-Review.md)。
 
@@ -25,9 +25,10 @@ Revision **R3-S1.4 · 2026-10-20 · 恢复行为 APPROVED；具体接口/协议 
 | POST `/api/v1/groups/{g}/leadership-transfers` | `{target}` + Idempotency-Key；LEADERSHIP_TRANSFER | 202；创建并准备一个意图，返回 operationId 与 PREPARING/PREPARED；此接口本身永不触发选举 |
 | POST `/api/v1/operations/{id}/execute-transfer` | 空 body + Idempotency-Key；同资源 LEADERSHIP_TRANSFER | 202；仅 PREPARED 且未过期的意图可启动；持久登记后唯一发送 Start |
 | GET `/api/v1/operations/{id}/leadership` | OPERATION_READ | 持久结果/最近证据的投影；不因 GET 重发或重新选举 |
-| POST `/api/v1/operations/{id}/leadership-recovery` | `{mode: CHECK/RETIRE/REVALIDATE_TERM}` + Idempotency-Key | 202；一个有界 recoveryAttempt；CHECK 要求 OPERATION_READ，RETIRE 要求 LEADERSHIP_TRANSFER；REVALIDATE_TERM 另要求新权限 LEADERSHIP_RECOVERY |
+| POST `/api/v1/operations/{id}/leadership-recovery` | `{mode: CHECK/RETIRE/REVALIDATE_TERM, expectedRevision?}` + Idempotency-Key | 202；一个有界 recoveryAttempt；CHECK 要求 OPERATION_READ，RETIRE 要求 LEADERSHIP_TRANSFER；REVALIDATE_TERM 另要求新权限 LEADERSHIP_RECOVERY，并必须提交 detail 的 operationRevision |
 
 所有输入都是 Control 已登记的目标/operationId；HTTP 不允许调用者填 sourceTerm、quorum 证明、ticket 或“强制解锁”标志。
+`operationRevision/expectedRevision` 为十进制字符串。REVALIDATE_TERM 必须在当前操作版本上受理；受理时原子推进版本，迟到页面或重复旧请求不能因旧恢复记录被有界裁剪而再触发选举。最近同 key 返回原记录；更早版本返回 409 PRECONDITION_CHANGED，要求重新核对及人工确认。CHECK/RETIRE 不触发选举，保留最近 key 去重；较老诊断收据不承诺永久找回。
 同一 execute 的重复 key 或另一个 key 都只能返回原发送账目，不能重新启动同一 operation；输入不同冲突。已被归档的 operationId 返回 410，未知 id 返回 404，均不创建新操作。
 准备 key 在收据保留期间幂等；过期收据不再承诺永久找回。即使过期 key 再次创建准备意图，它也没有执行权限，旧 execute 仍绑定旧 id；客户端不得在原动作 deadline 后自动执行迟到准备结果。重新点击才创建新的意图。
 若准备时已通过新鲜 quorum 确认目标就是 Leader，直接 SUCCEEDED/ALREADY_LEADER，不分配可执行 ticket，发送次数为 0。
@@ -91,7 +92,7 @@ PREPARING/PREPARED 对应 PENDING；execute 被持久受理后才 RUNNING。准�
 | --- | --- | --- |
 | 已超过本次等待期限，旧请求是否还会触发尚不清楚 | `结果未知 · 暂不能再次切主`；显示具体缺失来源和最后核对时间 | “核对状态”只做有界 CHECK；“结束旧请求”做有界 RETIRE，均不再次推荐目标 |
 | 已有安全证据证明旧请求失效 | `上次结果未知 · 旧请求已失效 · 可发起新切主` | 用户重新选择目标；新提交仍检查当前 Leader、目标资格及冲突 |
-| 旧目标不可达，当前仍是原任期，但当前 Leader 与多数派可确认 | `待恢复：无法确认旧目标是否仍会处理请求` | 恢复旧目标后核对；或选择下节待审的“重新选举以恢复控制” |
+| 旧目标不可达，当前仍是原任期，但当前 Leader 与多数派可确认 | `待恢复：无法确认旧目标是否仍会处理请求` | 恢复旧目标后核对；或显式选择下节的“重新选举以恢复控制” |
 | 多数派不足或当前 Leader 无法确认 | `暂不能再次切主：无法确认有效 Leader/多数派` | 恢复节点/网络，再核对；不提供“忽略风险解锁”或后台无限重试 |
 
 每次显式核对/恢复也有自己的结束时间；失败后回到可查看的恢复面板，不自动再开下一轮。页面刷新只读已记录状态，不能让多个浏览器各自启动恢复循环。已退役或更高任期隔离的旧请求无法再产生新的有效切主，不表示不可达节点立刻知道撤销，也不表示以后不会再有 Raft 自然选举。
@@ -99,7 +100,7 @@ PREPARING/PREPARED 对应 PENDING；execute 被持久受理后才 RUNNING。准�
 ## 5. 目标永久失联时的显式恢复
 
 这里的“恢复控制”仅指解除这个 Group 的旧切主限制，让后续冲突治理可以重新预检；不表示 Control 服务重启、业务数据修复或跨 Cluster 容灾。
-已按用户认可保留为人工选择的最后恢复手段，优先只读核对和撤销旧请求。它是本项目的恢复行为设计，不是所有 Raft 实现必须暴露的标准管理功能；实现尚未开始。
+已按用户认可保留为人工选择的最后恢复手段，优先只读核对和撤销旧请求。它是本项目的恢复行为，不是所有 Raft 实现必须暴露的标准管理功能；已接入 S1，实际验证见 [22](22-S1-S2-Implementation.md)。
 
 ### 5.1 什么情况下才需要考虑
 
@@ -120,6 +121,7 @@ PREPARING/PREPARED 对应 PENDING；execute 被持久受理后才 RUNNING。准�
 隔离的含义是旧请求不能再产生新的合法 Leader：即使仍停留在 42 的 B 迟到消费旧触发，它也只能尝试任期 43，不能赢得第二个任期 43 的多数派，亦不能把同一票据再用来竞选 44。这个结论依赖当前票据的精确任期检查与单次消费；B 因正常选举超时产生的新竞选另按 Raft 处理。
 本动作本身超时仍是未知，只能 CHECK/RETIRE 已登记的凭据。不能因为第一次恢复不成功自动开始第二次选举；显式新恢复也必须先处理全部未决凭据，或在相同 expectedTerm 下去重为已登记的那一次。
 一次恢复凭据最多触发一次；后续 Raft 因自身选举超时发生的正常选举不被关闭，也不算 Control 再次推荐旧目标。不能为了兑现“单次”而停掉共识协议的必要恢复。
+若恢复仅准备而从未触发，先通过显式 RETIRE/CHECK 取得并持久化 `SOURCE_CLOSED_NO_TRIGGER`，才允许新的人工作业替换这张失效凭据；见 Runtime 07。这个分支解决准备过期，并不重试一次已可能发生的恢复选举。未决票据仍不得覆盖或裁剪。
 
 ### 5.3 对正常写入的影响
 
@@ -149,17 +151,20 @@ PREPARING/PREPARED 对应 PENDING；execute 被持久受理后才 RUNNING。准�
 
 `LeadershipTransferJournal` 由 Control 操作子系统拥有；使用现有 metadata 目录排他锁和 `AtomicControlFile` 强制发布模板。它不是 Raft 日志或全域仲裁，不支持两个 Control 同时写，也不引入 etcd。
 新文件 `leadership-transfers.bin`，格式 v1：32-bit magic `0x48525452`、32-bit 版本、32-bit payload 长度、UTF-8 JSON payload、对前述字节的 32-bit CRC32C；整数头用 big endian。payload 含 clusterId、storeId、递增 imageRevision 和 records；64-bit JSON 值为十进制字符串。未知版本、CRC/身份错误、截断、重复 id、非法状态或上限溢出均拒绝加载，不以空文件代替。
-首次启用是显式初始化：先强制发布空 journal，再发布绑定 clusterId/storeId 的存储 manifest，完成前不开放治理。部署绑定 expectedStoreId；后续 journal 或 manifest 缺失/不匹配都视为损坏，不自动重建。初始化中断可在治理尚未启用的前提下完成原初始化，不能拿该路径覆盖已使用的目录。
+首次启用是显式初始化：先强制发布空 journal，再发布绑定 clusterId/storeId 的存储 manifest，完成前不开放治理。manifest 文件为 `leadership-transfer-store.bin`，采用相同 v1 头/JSON/CRC32C 结构，magic 为 `0x4852544d`，最多 4 KiB。部署绑定 expectedStoreId；后续 journal 或 manifest 缺失/不匹配都视为损坏，不自动重建。初始化中断仅允许从身份匹配、revision=0 且 records/archived 均为空的原初始化继续，不能拿该路径覆盖已使用的目录。
 
 每条 record 至少保存：operationId、principal/权限资源、准备/执行 key 的 SHA-256 摘要、目标和输入摘要、完整 ticket、phase/sendState、结果与证据、准入是否已释放、已消耗预算、恢复凭据及恢复发送状态。凭据不能包含 credentials。
+同一新鲜 quorum 证明可隔离原 ticket 与恢复 ticket，只在父记录存储一次；重建每张票据的证明仍逐一核对 Cluster/Group/term。确认时间随证据保存，页面后续读取不能把它刷新成新确认。Prepare 在允许 Start 前按两个 ticket、两组退休收据、最大合法未来 Leader ID、最大计数位数预留最终证明空间；不能先把 8 KiB 用满再无法落盘解除证据。
+根 image 另保存已通过实际 capability 检查的 Node 集合（最多 10,000 项，编码总量最多 4 MiB）。只有维持部署协议最低版本时才复用它；不支持报告会失效对应缓存，不将不可达视作支持或不支持。部署参数和首次显式初始化见[Control 配置](../../03-Configuration/10-Control-Plane.md)。
 先写 PREPARED，再强制写 SEND_INTENT，完成后才允许网络发送。发送后记账失败属于未知，立即停止新 admission，不能重发。SEND_INTENT 落盘但网络尚未发送就 crash，恢复也按可能已发送处理。
 没有 SEND_INTENT 时可确定不会由本次工作流发 Start：发送 owner 必须以 journal 成功完成为前提，shutdown/旧 completion 不能绕过。HTTP admission 收据存在而新 journal 不存在时，只能是准备未完成，不能推断旧版操作未执行。
 恢复证明、最终 resolution 和解除排他在同一原子 image 中发布。I/O 不明确时适配器进入 failed 状态，相关治理关闭，业务服务不因此停止；重新打开先验证持久 image，不靠内存状态补出成功。
 
 上限：最多 1,024 条记录、每条 8 KiB、文件 16 MiB；最多每 Group 一个未决父操作和一个活跃 recoveryAttempt，父记录保留所有仍可能有效的凭据（最多原切主及一个任期恢复凭据）。新记录无空间返回 BACKPRESSURE；未知/未解除记录不得淘汰。已安全结束的旧记录可归档淘汰；其 execute/recovery 不能凭旧 id 重建操作。
+归档 id 另保留最多 1,024 条：仍在该窗口内返回 410，超出有界归档窗口后按未知 id 返回 404；两种响应都不重新受理旧执行。持久 receipts 使用包含它的原始/恢复 ticket 关联，保留 kind、recoveryAttemptId、nonce；重建完整证明必须再次通过 Core 的精确 ticket/证据规则，避免在 8 KiB 记录内重复存放同一张 ticket。
 诊断时间线仍采用既有 128 事件上限；它不是安全收据。journal 只保留最近一次已结束恢复详情及累计尝试次数，未决凭据不被历史裁剪删除。
 S1 子记录缺失不能独自作为未发送证明：只对通过新两段式入口创建、仍有可信初始化和原子 image 的操作，才可按“未登记 SEND_INTENT”结束；旧版收据、存储损坏和外部删除都进入维护恢复。
-有界恢复工作与持久排他分别管理；现有 `OperationCoordinator.finally release` 不能在未来实现中自动释放仍未解决的 transfer guard。新 guard 由专属操作 owner 维护，不能把持久状态塞回通用 Coordinator。
+有界恢复工作与持久排他分别管理；`OperationCoordinator` 的通用任务清理不能自动释放仍未解决的 transfer guard。guard 由专属操作 owner 维护，不能把持久状态塞回通用 Coordinator。
 
 ## 7. 单 Control 边界、升级与旁路
 
@@ -170,6 +175,6 @@ Runtime 的 slot、ticket、expectedTerm 检查是第二道约束；服务端不
 
 ## 8. 审阅结论与边界
 
-本稿保留 S1.2 的 S1-API/S1-RECOVERY 提案和 S1.3 的角色/展示澄清；S1.4 显式恢复行为已按上述范围批准，不再重复询问是否保留。具体 API、持久化与线协议细节仍需施工前契约审阅；未把恢复行为认可扩大为整批实现授权。
-人工恢复的写入代价和前置条件不因批准而消失；没有固定秒数解锁或恢复写入承诺。实际触发频率尚未测量，不宣称属于低概率事件。后续审阅进入 Rebalance 预览/执行绑定。
-全部实现、真实网络/进程/磁盘/浏览器验收均 NOT_RUN，Benchmark NOT_RUN，Architecture Freeze 未执行。
+本稿保留 S1.2 的 S1-API/S1-RECOVERY 和 S1.3 的角色/展示澄清。S1.4 显式恢复行为先获认可，之后 API、持久化、线协议和 S1/S2 实施也已获明确批准，批准记录见 [22](22-S1-S2-Implementation.md)。设计批准、实现验收和 Architecture Freeze 仍是三个独立结论。
+人工恢复的写入代价和前置条件不因批准而消失；没有固定秒数解锁或恢复写入承诺。实际触发频率尚未测量，不宣称属于低概率事件。
+原设计审阅轮的实现、真实网络/进程/磁盘/浏览器验收均为 NOT_RUN；当前实现与实际验收已另记于 [22](22-S1-S2-Implementation.md)。Benchmark NOT_RUN，Architecture Freeze 未执行。

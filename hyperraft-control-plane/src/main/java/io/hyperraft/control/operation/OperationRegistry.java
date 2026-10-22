@@ -29,17 +29,23 @@ final class OperationRegistry {
     private final OperationAdmissionStore store;
     private final Map<OperationId, ControlOperation> operations = new LinkedHashMap<>();
     private final Map<IdempotencyScope, Registered> idempotency = new HashMap<>();
-    private final Map<ControlResource, OperationId> leases = new HashMap<>();
+    private final GovernanceReservations leases;
     private int active;
     private boolean closed;
 
     OperationRegistry(int maxActive, int maxHistory, OperationAdmissionStore store) {
+        this(maxActive, maxHistory, store, new GovernanceReservations());
+    }
+
+    OperationRegistry(int maxActive, int maxHistory, OperationAdmissionStore store,
+                      GovernanceReservations leases) {
         if (maxActive < 1 || maxHistory < maxActive) {
             throw new IllegalArgumentException("invalid operation bounds");
         }
         this.maxActive = maxActive;
         this.maxHistory = maxHistory;
         this.store = Objects.requireNonNull(store, "store");
+        this.leases = Objects.requireNonNull(leases, "leases");
         List<StoredAdmission> recovered = store.load();
         if (recovered.size() > maxHistory) {
             throw new IllegalStateException("too many recovered Control operations");
@@ -95,20 +101,20 @@ final class OperationRegistry {
             if (!resource.clusterId().equals(conflict.clusterId())) {
                 throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
             }
-            if (leases.containsKey(conflict)) {
+            if (leases.holder(conflict) != null) {
                 throw new ControlFailure(ControlFailure.Code.OPERATION_CONFLICT);
             }
         }
         evictTerminalIfFull();
         ControlOperation operation = new ControlOperation(OperationId.create(), type,
                 resource, principal.principalId());
+        leases.holdTransient(reserved, operation.view().id());
         operations.put(operation.view().id(), operation);
         StoredAdmission receipt = new StoredAdmission(operation.view().id(), type,
                 resource, principal.principalId(), key, fingerprintHash,
                 operation.view().submittedAt());
         idempotency.put(identity, new Registered(operation, fingerprintHash,
                 reserved, receipt));
-        reserved.forEach(conflict -> leases.put(conflict, operation.view().id()));
         active++;
         persist();
         return new Admission(operation, true);
@@ -124,7 +130,7 @@ final class OperationRegistry {
         }
         boolean released = false;
         for (ControlResource conflict : registration.conflicts) {
-            released |= leases.remove(conflict, operation.view().id());
+            released |= leases.releaseTransient(conflict, operation.view().id());
         }
         registration.conflicts.clear();
         if (released) {
@@ -172,20 +178,20 @@ final class OperationRegistry {
         if (!operation.view().resource().clusterId().equals(resource.clusterId())) {
             throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
         }
-        OperationId holder = leases.get(resource);
+        OperationId holder = leases.holder(resource);
         if (holder != null) {
             throw new ControlFailure(holder.equals(operation.view().id())
                     ? ControlFailure.Code.INVALID_REQUEST
                     : ControlFailure.Code.OPERATION_CONFLICT);
         }
-        leases.put(resource, operation.view().id());
+        leases.holdTransient(Set.of(resource), operation.view().id());
         registration.conflicts.add(resource);
     }
 
     synchronized void release(ControlOperation operation, ControlResource resource) {
         Registered registration = registration(operation);
         if (registration != null && registration.conflicts.remove(resource)) {
-            leases.remove(resource, operation.view().id());
+            leases.releaseTransient(resource, operation.view().id());
         }
     }
 
@@ -227,7 +233,8 @@ final class OperationRegistry {
                 operation.fail(ControlFailure.Code.INDETERMINATE);
             }
         });
-        leases.clear();
+        idempotency.values().forEach(registered -> registered.conflicts.forEach(resource ->
+                leases.releaseTransient(resource, registered.operation.view().id())));
         active = 0;
     }
 
@@ -242,7 +249,7 @@ final class OperationRegistry {
             if (candidate.view().status().terminal()
                     && candidate.view().status() != OperationStatus.INDETERMINATE
                     && registration(candidate).conflicts.stream()
-                            .noneMatch(conflict -> leases.containsKey(conflict))) {
+                            .noneMatch(conflict -> leases.holder(conflict) != null)) {
                 entries.remove();
                 idempotency.values().removeIf(registered ->
                         registered.operation == candidate);

@@ -117,6 +117,39 @@ public final class ReplicaRuntime implements AutoCloseable {
             SnapshotStorage snapshots,
             SnapshotStateMachine snapshotMachine,
             ReplicaObservation observation) {
+        this(clusterId, groupId, nodeId, membership, peerEndpoints, config, metadataStorage,
+                log, transport, applyCoordinator, readSettings, snapshots, snapshotMachine, observation, null);
+    }
+
+    /**
+     * Binds managed membership admission to one configured Control authority.
+     *
+     * <p>A null authority preserves unmanaged embedding. A configured authority
+     * disables bare membership mutations; normal Raft reconciliation is unchanged.
+     */
+    public ReplicaRuntime(
+            ClusterId clusterId, GroupId groupId, NodeId nodeId, Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints, ElectionConfig config,
+            ElectionMetadataStorage metadataStorage, LogStorage log, PeerTransport transport,
+            ApplyCoordinator applyCoordinator, ReadSettings readSettings,
+            SnapshotStorage snapshots, SnapshotStateMachine snapshotMachine,
+            ReplicaObservation observation, java.util.UUID governanceAuthority) {
+        this(clusterId, groupId, nodeId, membership, peerEndpoints, config, metadataStorage, log,
+                transport, applyCoordinator, readSettings, snapshots, snapshotMachine, observation,
+                governanceAuthority, -1);
+    }
+
+    /**
+     * Restores a catalog-owned joining fence before opening any election admission.
+     */
+    public ReplicaRuntime(
+            ClusterId clusterId, GroupId groupId, NodeId nodeId, Membership membership,
+            Map<NodeId, Endpoint> peerEndpoints, ElectionConfig config,
+            ElectionMetadataStorage metadataStorage, LogStorage log, PeerTransport transport,
+            ApplyCoordinator applyCoordinator, ReadSettings readSettings,
+            SnapshotStorage snapshots, SnapshotStateMachine snapshotMachine,
+            ReplicaObservation observation, java.util.UUID governanceAuthority,
+            long admissionAfterConfigurationIndex) {
         this.observation = java.util.Objects.requireNonNull(observation, "observation");
         agent =
                 ReplicaAssembler.assemble(
@@ -129,7 +162,8 @@ public final class ReplicaRuntime implements AutoCloseable {
                         readSettings,
                         snapshots,
                         snapshotMachine,
-                        observation);
+                        observation,
+                        governanceAuthority, admissionAfterConfigurationIndex);
     }
 
     public synchronized void start(ExecutorService resources) {
@@ -183,6 +217,13 @@ public final class ReplicaRuntime implements AutoCloseable {
      */
     public io.hyperraft.transport.rpc.AdminReplicaState stateSample() {
         return agent.stateSample();
+    }
+
+    /**
+     * Returns the bounded controlled membership ingress, never a mutable membership table.
+     */
+    public ReplicaGovernance governance() {
+        return agent.governance();
     }
 
     /**
@@ -267,15 +308,20 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     /**
-     * Requests Leadership Transfer to one caught-up retained Voter.
+     * Rejects the obsolete unbound transfer entry point.
      *
-     * <p>The Group owner checks its actual stable membership, waits for the
-     * target's replication barrier, sends a bounded election trigger, and
-     * completes only after observing that target as actual Leader. A timeout
-     * has ambiguous outcome; callers must reobserve leadership.
+     * <p>Use {@link #transfers()} to prepare and execute a single-use ticket.
+     * A missing ticket is never synthesized from a cached Leader.
      */
     public CompletableFuture<NodeId> transferLeadership(NodeId target) {
         return agent.transferLeadership(target);
+    }
+
+    /**
+     * Returns this Replica lifetime's bounded single-attempt transfer entry point.
+     */
+    public ReplicaTransfers transfers() {
+        return agent.transfers();
     }
 
     /**
@@ -316,6 +362,20 @@ public final class ReplicaRuntime implements AutoCloseable {
     public synchronized void stop() {
         try {
             agent.stop();
+        } finally {
+            observation.close();
+        }
+    }
+
+    /**
+     * Stops new protocol work and returns completion of accepted I/O and install cleanup.
+     *
+     * <p>The Node lifecycle owner awaits this off the dispatcher before deleting
+     * files or replacing this lifetime. Future cancellation is not a drain proof.
+     */
+    public synchronized java.util.concurrent.CompletionStage<Void> stopAndDrain() {
+        try {
+            return agent.stopAndDrain();
         } finally {
             observation.close();
         }

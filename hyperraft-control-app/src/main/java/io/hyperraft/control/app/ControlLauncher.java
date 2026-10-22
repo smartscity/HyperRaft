@@ -124,6 +124,7 @@ public final class ControlLauncher {
                             Duration.ofSeconds(20), Duration.ofSeconds(10),
                             Duration.ofSeconds(30)))
                     .operationWorkers(2).operationQueue(32).operationHistory(512)
+                    .governance(input.governance())
                     .telemetryOrigins(input.telemetryOrigins().entrySet().stream()
                             .collect(java.util.stream.Collectors.toMap(
                                     entry -> new NodeId(entry.getKey()),

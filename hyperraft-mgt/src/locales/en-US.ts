@@ -1,4 +1,49 @@
 export default {
+	"leadership.title": "Leadership transfer and recovery",
+	"leadership.phase.PREPARING": "Preparing",
+	"leadership.phase.PREPARED": "Prepared",
+	"leadership.phase.CATCHING_UP": "Catching up",
+	"leadership.phase.ELECTION_REQUESTED": "Election requested",
+	"leadership.phase.OBSERVING": "Observing",
+	"leadership.phase.RETIRING": "Closing previous request",
+	"leadership.phase.FINISHED": "Attempt finished",
+	"leadership.result.ALREADY_LEADER": "Target was already the confirmed Leader",
+	"leadership.result.TARGET_CONFIRMED": "Target confirmed as Leader",
+	"leadership.result.REJECTED": "Request rejected",
+	"leadership.result.CANCELLED_BEFORE_TRIGGER": "Cancelled before election",
+	"leadership.result.UNKNOWN_OUTCOME": "Original outcome remains unknown",
+	"leadership.resolution.UNRESOLVED": "Safety evidence still needed",
+	"leadership.resolution.GOAL_OBSERVED":
+		"Target confirmed; previous request closed",
+	"leadership.resolution.RETIRED": "Previous request closed",
+	"leadership.resolution.TERM_FENCED":
+		"Higher term invalidated previous request",
+	"leadership.allowed":
+		"Previous request is closed. A new transfer may be prepared.",
+	"leadership.blocked":
+		"Conflicting control actions are currently blocked for this Group.",
+	"leadership.admissionNotice":
+		"The original outcome and permission for another action are separate. Every new transfer rechecks the current Leader, quorum and target. This control restriction does not close business writes.",
+	"leadership.source": "Original Leader",
+	"leadership.sourceTerm": "Original term",
+	"leadership.phase": "Attempt phase",
+	"leadership.reason": "Outcome reason",
+	"leadership.resolution": "Request resolution",
+	"leadership.observed": "Last confirmed Leader",
+	"leadership.observedTerm": "Confirmed term",
+	"leadership.observedAt": "Confirmation time",
+	"leadership.sampleNotice":
+		"These are retained observations, not a current availability guarantee. Page refresh reads state only; recovery actions never run automatically.",
+	"leadership.lastRecovery": "Last recovery attempt",
+	"leadership.refresh": "Refresh recorded state",
+	"leadership.executePrepared": "Execute prepared transfer",
+	"leadership.action.CHECK": "Check safety evidence",
+	"leadership.action.RETIRE": "Close previous request",
+	"leadership.action.REVALIDATE_TERM": "Re-elect to restore control",
+	"leadership.recoveryNotice":
+		"Run one bounded check or retirement attempt. This does not trigger an election or retry the original target. Missing evidence may continue to block new control actions.",
+	"leadership.writeImpact":
+		"This last-resort action starts one normal election for this Group. New writes may pause or time out, and the current Leader may change. If quorum is lost, write recovery has no fixed time limit. It does not change membership or retry the original target. The request is bound to the operation version shown here; changed state requires another review.",
 	"replica.membershipUnknown":
 		"Group membership has not been observed. Any listed nodes are configured candidates; an empty list does not mean there are no replicas.",
 	"replica.campaign": "Campaign eligibility",
@@ -154,7 +199,7 @@ export default {
 	"groups.action": "Action",
 	"groups.transfer": "Transfer leadership",
 	"groups.transferNotice":
-		"The target must be a voter. The server decides whether transfer is safe.",
+		"One attempt to elect an existing voter. Writes may briefly pause. A lost response is shown as unknown; the console will not retry the election.",
 	"groups.jointNotice":
 		"Joint consensus in progress. Previous/next sets are not exposed by this API.",
 	"groups.membershipIndex": "Configuration log index",
@@ -301,4 +346,76 @@ export default {
 		"Read failed. Previous samples are hidden; retry or wait for the next refresh.",
 	"operations.timeline": "Operation timeline",
 	"operations.failure": "Failure code",
+	"rebalance.saved.create": "Create preview",
+	"rebalance.saved.previewNotice":
+		"A preview saves the exact targets and their dependencies. It does not change replicas.",
+	"rebalance.saved.scope": "Selected Groups",
+	"rebalance.saved.groupPlaceholder": "Select or enter Group IDs (up to 128)",
+	"rebalance.saved.exclude": "Exclude destination Nodes",
+	"rebalance.saved.allowTransfer":
+		"Allow at most one leadership transfer per Group",
+	"rebalance.saved.previewFailed":
+		"Preview request failed. Retry with the same inputs to retrieve its saved result.",
+	"rebalance.saved.unavailable":
+		"Saved Rebalance plans are unavailable on this Control instance.",
+	"rebalance.saved.id": "Saved plan",
+	"rebalance.saved.expires": "Execute before",
+	"rebalance.saved.cost": "Data volume / duration",
+	"rebalance.saved.unknownCost": "Unknown — no measured estimate is available",
+	"rebalance.saved.digest": "Plan fingerprint",
+	"rebalance.saved.budget": "Execution limit",
+	"rebalance.saved.observations": "observations per stage",
+	"rebalance.saved.fixed": "This saved preview is immutable",
+	"rebalance.saved.impact":
+		"Review replica changes and temporary capacity. Execution rechecks dependencies; conflicting changes require a new preview. Writes may briefly pause if the Leader must move.",
+	"rebalance.saved.groupEffects": "Group placement before and after",
+	"rebalance.saved.nodeEffects": "Node load before and after",
+	"rebalance.saved.prepare": "Prepare replicas on",
+	"rebalance.saved.cleanup": "Clean up replicas on",
+	"rebalance.saved.peak": "Peak hosted replicas",
+	"rebalance.saved.transfer": "Transfer limit / eligible targets",
+	"rebalance.saved.execute": "Execute saved plan",
+	"rebalance.saved.confirm":
+		"Execute these exact targets? State changes may stop execution for review. An uncertain response is looked up by this plan; it never starts a second operation automatically.",
+	"rebalance.saved.legacyPaused":
+		"Direct membership changes and Node drain are paused. Review a saved Rebalance plan instead.",
+	"rebalance.recovery.title": "Execution and recovery",
+	"rebalance.recovery.HELD": "This Group is reserved by this operation",
+	"rebalance.recovery.RELEASED": "The operation reservation has been released",
+	"rebalance.recovery.admissionNotice":
+		"Restart and timeout do not retry changes. Read-only checks, retirement, resume and closure require explicit actions below. Closure needs proof that old commands can no longer take effect.",
+	"rebalance.recovery.revision": "Operation version",
+	"rebalance.recovery.history": "Historical result",
+	"rebalance.recovery.KNOWN": "Known",
+	"rebalance.recovery.UNKNOWN": "Unknown (retained in history)",
+	"rebalance.recovery.step": "Current step",
+	"rebalance.recovery.owner": "Command owner",
+	"rebalance.recovery.send": "Send / evidence state",
+	"rebalance.recovery.barrier": "Fixed catch-up target",
+	"rebalance.recovery.attempt": "Current bounded attempt",
+	"rebalance.recovery.child": "View single-transfer operation",
+	"rebalance.recovery.CHECK": "Check result",
+	"rebalance.recovery.CHECK.notice":
+		"Read existing evidence once within a bounded time. No change is resent.",
+	"rebalance.recovery.RETIRE": "Retire old command",
+	"rebalance.recovery.RETIRE.notice":
+		"Fence the old ticket and inspect its result. An already accepted membership transition may still finish. This does not roll back completed work.",
+	"rebalance.recovery.RESUME": "Resume saved plan",
+	"rebalance.recovery.RESUME.notice":
+		"Recheck evidence and continue the same targets within a new bounded attempt. Consumed transfer attempts are not repeated; incompatible changes stop execution.",
+	"rebalance.recovery.CLOSE": "Close operation",
+	"rebalance.recovery.CLOSE.notice":
+		"Release the reservation only after old commands are proved safe. Actual replica changes and unknown historical results are retained. Create a new preview before further changes.",
+	"rebalance.recovery.effects": "Expected and observed effects",
+	"rebalance.recovery.notObserved": "Not yet observed",
+	"status.CURRENT": "In progress",
+	"status.NOT_STARTED": "Not started",
+	"status.INCOMPLETE": "Incomplete",
+	"rebalance.conflict.title": "Last plan admission or dependency conflict",
+	"rebalance.conflict.expected": "Expected when planned",
+	"rebalance.conflict.actual": "Observed at rejection",
+	"rebalance.conflict.blocker": "View blocking operation",
+	"rebalance.conflict.notice":
+		"No new target was substituted. Check the recorded operation after an unknown response; resolve the conflict and explicitly create a new preview when dependencies changed.",
+	"rebalance.conflict.newPreview": "Create another preview",
 };

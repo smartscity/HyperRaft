@@ -31,7 +31,7 @@ final class ReplicaStateSampler {
     private final LogStorage log;
     private final ApplyCoordinator apply;
     private final ReplicaDiagnostics diagnostics;
-    private final UUID incarnation = UUID.randomUUID();
+    private final UUID incarnation;
     private final UUID applyIncarnation;
     private volatile Publication publication;
     private long revision;
@@ -39,7 +39,8 @@ final class ReplicaStateSampler {
 
     ReplicaStateSampler(ReplicaTopology topology, ReplicaElection election,
                         ReplicaProtocol protocol, ReplicaLifecycle lifecycle,
-                        LogStorage log, ApplyCoordinator apply, ReplicaDiagnostics diagnostics) {
+                        LogStorage log, ApplyCoordinator apply, ReplicaDiagnostics diagnostics,
+                        io.hyperraft.core.leadership.ReplicaIncarnation incarnation) {
         this.topology = topology;
         this.election = election;
         this.protocol = protocol;
@@ -47,6 +48,7 @@ final class ReplicaStateSampler {
         this.log = log;
         this.apply = apply;
         this.diagnostics = diagnostics;
+        this.incarnation = incarnation.value();
         this.applyIncarnation = apply.progress(topology.groupId()).incarnation();
         this.participated = topology.membership().contains(topology.nodeId());
     }
@@ -74,17 +76,21 @@ final class ReplicaStateSampler {
     private AdminReplicaState capture() {
         var membership = protocol.membership();
         var node = topology.nodeId();
-        boolean voter = membership.isVoter(node);
-        boolean learner = membership.configuration().learners().contains(node);
+        boolean joining = election.joining();
+        boolean voter = !joining && membership.isVoter(node);
+        boolean learner = !joining && membership.configuration().learners().contains(node);
         participated |= voter || learner;
-        AdminReplicaState.Role role = participation(voter, learner);
         AdminReplicaState.Lifecycle life = lifecycle.failure() != null
                 ? AdminReplicaState.Lifecycle.FAILED
+                : joining ? lifecycle.running() ? AdminReplicaState.Lifecycle.PREPARED
+                : AdminReplicaState.Lifecycle.STOPPING
                 : !voter && !learner ? participated ? AdminReplicaState.Lifecycle.REMOVED
                 : membership.configurationLogIndex() == 0 ? AdminReplicaState.Lifecycle.PREPARED
                 : AdminReplicaState.Lifecycle.UNKNOWN
                 : lifecycle.running() ? AdminReplicaState.Lifecycle.RUNNING
                 : AdminReplicaState.Lifecycle.STOPPING;
+        AdminReplicaState.Role role = joining
+                ? AdminReplicaState.Role.UNKNOWN : participation(voter, learner);
         long commit = log.commitIndex();
         var applied = apply.progress(topology.groupId());
         if (!applyIncarnation.equals(applied.incarnation()) || applied.appliedIndex() > commit) {
@@ -96,7 +102,7 @@ final class ReplicaStateSampler {
                 membership.configurationLogIndex() <= commit,
                 membership.configuration().voters().stream().map(NodeId::value).sorted().toList(),
                 membership.configuration().learners().stream().map(NodeId::value).sorted().toList());
-        String readiness = readiness(role, applied);
+        String readiness = joining ? "JOIN_ADMISSION_PENDING" : readiness(role, applied);
         return new AdminReplicaState(1, topology.clusterId().value(), topology.groupId().value(),
                 node.value(), incarnation, ++revision, Instant.now().toString(), 0,
                 role, life, election.currentTerm(), id(election.leaderId()), sampledMembership,

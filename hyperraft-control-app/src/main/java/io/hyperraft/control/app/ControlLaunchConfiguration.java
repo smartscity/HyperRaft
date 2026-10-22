@@ -23,7 +23,8 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
                                          EndpointSpec listen, TlsSpec tls,
                                          String metadataDirectory,
                                          List<KeyGrantSpec> keys,
-                                         Map<String, String> telemetryOrigins) {
+                                         Map<String, String> telemetryOrigins,
+                                         io.hyperraft.control.api.GovernanceConfig governance) {
     private static final int MAX_CONFIG_BYTES = 128 * 1024;
 
     public ControlLaunchConfiguration {
@@ -55,7 +56,16 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
                                       EndpointSpec reply, EndpointSpec listen, TlsSpec tls,
                                       String metadataDirectory, List<KeyGrantSpec> keys) {
         this(clusterId, nodes, groups, completeGroupInventory, aeron, reply, listen,
-                tls, metadataDirectory, keys, Map.of());
+                tls, metadataDirectory, keys, Map.of(), null);
+    }
+
+    public ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes, List<String> groups,
+                                      boolean completeGroupInventory, AeronSpec aeron,
+                                      EndpointSpec reply, EndpointSpec listen, TlsSpec tls,
+                                      String metadataDirectory, List<KeyGrantSpec> keys,
+                                      Map<String, String> telemetryOrigins) {
+        this(clusterId, nodes, groups, completeGroupInventory, aeron, reply, listen,
+                tls, metadataDirectory, keys, telemetryOrigins, null);
     }
 
     public static ControlLaunchConfiguration load(Path path) throws IOException {

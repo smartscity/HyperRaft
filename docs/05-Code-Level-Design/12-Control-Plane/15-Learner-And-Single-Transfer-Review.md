@@ -1,6 +1,8 @@
 # S1 审阅卡：副本状态展示与人工主动切主
 
-Revision **R3-S1.4 · 2026-10-20 · S1-REVALIDATE APPROVED；其他接口/格式 IN_REVIEW**。本页保留 S1 状态接口与恢复契约的审阅记录，不是施工许可或 Architecture Freeze。恢复行为的认可范围见下文；保留 S1.3 的角色/展示澄清和已定方向。
+**后续状态**：S1/S2 详细设计与实施已获批准；S1 状态、单次切主及恢复已接入，当前验证见 [22](22-S1-S2-Implementation.md)。下文的代码差距和 IN_REVIEW 是历史审阅状态，不是当前待办。
+
+历史 Revision **R3-S1.4 · 2026-10-20 · S1-REVALIDATE APPROVED；其他接口/格式 IN_REVIEW**。本页保留 S1 状态接口与恢复契约的审阅记录，不是施工许可或 Architecture Freeze。恢复行为的认可范围见下文；保留 S1.3 的角色/展示澄清和已定方向。
 S1.4 说明沿用 S1.3 的静态源码核对基线 `48cb9a0`；该次只核对设计与 Raft 原文，没有重做代码验收或运行生产代码、测试、build、Benchmark。
 
 S1 分别包含两项能力：**副本状态展示**、**人工主动切主**。Rebalance 的预览与执行绑定由独立的 S2 审阅；多 AZ、跨 Cluster 容灾实现后置。S1 是审阅批次编号，不表示把这些能力合成一个功能。
@@ -11,7 +13,7 @@ S1.3 已落实设计状态/实现差距分列和 MGT 展示。S1.4 提交时按�
 
 本轮 owner：[状态接口 16](16-Replica-State-API.md)、[Control 操作/恢复 17](17-Leadership-Transfer-Operations.md)、[Runtime 凭据/失效证明](../08-Runtime/07-Leadership-Transfer-Recovery.md)、[线协议/升级](../06-Transport/05-S1-Admin-And-Transfer-Wire.md)。本卡保留简明审阅摘要，不重复拥有 schema 或算法。
 
-## 已定方向、待审细节与实现差距
+## 审阅时的已定方向、待审细节与实现差距
 
 S1.2 原表的“S1 尚缺什么”实际混写了**代码尚未实现的部分**与**新增待审契约**，不代表此前没有设计。现拆开标注：
 
@@ -23,7 +25,7 @@ S1.2 原表的“S1 尚缺什么”实际混写了**代码尚未实现的部分*
 | Runtime 切主 | 固定目标、通过正常选举获选的方向已明确；可关联操作的恢复证据属于待审扩展 | 已固定 target/barrier，追赶后发一次 TimeoutNow，观察目标实际成为 Leader 才完成；没有本提案的一次性凭据及撤销/隔离接口 |
 | Control 人工切主 | 一次人工意图只尝试一次、不自动改目标的方向已明确；总期限、结果查询和安全恢复的具体契约已写入 S1.2，仍待审 | 当前 NOT_LEADER 后最多三轮，观察间隔固定 25 ms；已有幂等收据，但尚未实现新方案的发送记录、重启保护和恢复证据 |
 
-源码依据：[ReplicaElection](../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/election/ReplicaElection.java)、[LeadershipTransferFlow](../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeadershipTransferFlow.java)、[GroupControl](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/group/GroupControl.java)、[AdminNodeView](../../../hyperraft-transport/src/main/java/io/hyperraft/transport/rpc/AdminNodeView.java)、[GroupDetail](../../../hyperraft-mgt/src/pages/GroupDetail.tsx)。
+源码入口：[ReplicaElection](../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/election/ReplicaElection.java)、[ReplicaTransferFlow](../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaTransferFlow.java)、[GroupControl](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/group/GroupControl.java)、[AdminNodeView](../../../hyperraft-transport/src/main/java/io/hyperraft/transport/rpc/AdminNodeView.java)、[GroupDetail](../../../hyperraft-mgt/src/pages/GroupDetail.tsx)。这些链接指向当前实现；本节原审阅时的 `LeadershipTransferFlow` 已由带票据的 `ReplicaTransferFlow` 替代。
 这是静态检查证据，不是运行或故障验收。
 
 ## 副本状态展示：界面一个角色，追赶另列

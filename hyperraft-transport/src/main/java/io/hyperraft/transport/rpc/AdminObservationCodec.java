@@ -27,7 +27,7 @@ final class AdminObservationCodec {
 
     private AdminObservationCodec() {}
 
-    static void write(ByteBuffer out, AdminPayload value) {
+    static void write(ByteBuffer out, Object value) {
         try {
             byte[] bytes = JSON.writeValueAsBytes(value);
             if (bytes.length > MAX_BYTES) {
@@ -40,7 +40,7 @@ final class AdminObservationCodec {
         }
     }
 
-    static <T extends AdminPayload> T read(ByteBuffer in, Class<T> type) {
+    static <T> T read(ByteBuffer in, Class<T> type) {
         if (in.getInt() != 1) {
             throw new IllegalArgumentException("unsupported observation schema");
         }
@@ -68,6 +68,7 @@ final class AdminObservationCodec {
         module.addDeserializer(Long.class, longs);
         module.addDeserializer(Long.TYPE, longs);
         json.registerModule(module);
+        AdminGovernanceJson.configure(json);
         return json;
     }
 

@@ -9,12 +9,16 @@ import java.util.Objects;
  */
 public record AdminResponse(long requestId, AdminStatus status, NodeId leaderHint,
                             AdminNodeView nodeView, CommittedRemoval removal,
-                            AdminSnapshotView snapshotView, AdminPayload payload) {
+                            AdminSnapshotView snapshotView, AdminPayload payload,
+                            AdminReason reason) {
     public AdminResponse {
         if (requestId < 1) {
             throw new IllegalArgumentException("requestId");
         }
         Objects.requireNonNull(status, "status");
+        if (reason != null && status == AdminStatus.SUCCESS) {
+            throw new IllegalArgumentException("success cannot carry a rejection reason");
+        }
         if (status != AdminStatus.SUCCESS && (nodeView != null || removal != null
                 || snapshotView != null || payload != null)) {
             throw new IllegalArgumentException("failure cannot carry success data");
@@ -23,6 +27,12 @@ public record AdminResponse(long requestId, AdminStatus status, NodeId leaderHin
                 + (snapshotView != null ? 1 : 0) + (payload != null ? 1 : 0) > 1) {
             throw new IllegalArgumentException("ambiguous Admin result");
         }
+    }
+
+    public AdminResponse(long requestId, AdminStatus status, NodeId leaderHint,
+                         AdminNodeView nodeView, CommittedRemoval removal,
+                         AdminSnapshotView snapshotView, AdminPayload payload) {
+        this(requestId, status, leaderHint, nodeView, removal, snapshotView, payload, null);
     }
 
     public AdminResponse(long requestId, AdminStatus status, NodeId leaderHint,
@@ -50,5 +60,10 @@ public record AdminResponse(long requestId, AdminStatus status, NodeId leaderHin
             throw new IllegalArgumentException("SUCCESS");
         }
         return new AdminResponse(requestId, status, hint, null, null, null);
+    }
+
+    public static AdminResponse rejected(long requestId, AdminStatus status, AdminReason reason) {
+        return new AdminResponse(requestId, status, null, null, null, null, null,
+                Objects.requireNonNull(reason));
     }
 }

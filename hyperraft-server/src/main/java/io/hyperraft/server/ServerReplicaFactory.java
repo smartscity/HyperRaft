@@ -73,6 +73,10 @@ final class ServerReplicaFactory {
     }
 
     synchronized PreparedReplica prepare(GroupId groupId, Membership seed) {
+        return prepare(groupId, seed, -1);
+    }
+
+    synchronized PreparedReplica prepare(GroupId groupId, Membership seed, long admissionFloor) {
         StateMachine machine = machines == null ? null
                 : Objects.requireNonNull(machines.create(groupId), "StateMachine");
         if (machine != null && machineOwners.containsKey(machine)) {
@@ -109,7 +113,7 @@ final class ServerReplicaFactory {
                             config.node().nodeId(), groupId),
                     log, transport, apply, reads, store,
                     machine instanceof SnapshotStateMachine snapshot ? snapshot : null,
-                    observation);
+                    observation, config.governance() == null ? null : config.governance().authorityId(), admissionFloor);
             if (machine != null) {
                 machineOwners.put(machine, groupId);
             }

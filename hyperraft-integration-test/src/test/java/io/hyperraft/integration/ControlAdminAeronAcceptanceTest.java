@@ -74,8 +74,10 @@ final class ControlAdminAeronAcceptanceTest {
     @Test
     void adminApiOrchestratesRealClusterThroughAeron() throws Exception {
         TestTlsIdentity identity = TestTlsIdentity.create(temporary);
-        try (ClusterHarness cluster = ClusterHarness.observedTypedWithLearnersAndHosting(
-                temporary, 6, 3, ELECTION, List.of(ClusterHarness.GROUP, OTHER),
+        var authority = java.util.UUID.randomUUID();
+        var reservations = new io.hyperraft.control.operation.GovernanceReservations();
+        try (ClusterHarness cluster = ClusterHarness.observedGoverned(
+                temporary, 6, 3, ELECTION, List.of(ClusterHarness.GROUP, OTHER), authority,
                 (node, group) -> new CounterStateMachine(),
                 (node, group) -> !node.equals(new NodeId("node-6"))
                         || group.equals(OTHER))) {
@@ -99,7 +101,16 @@ final class ControlAdminAeronAcceptanceTest {
                              new AuthorizationPolicy(), ignored -> {}, 1, 2, 8,
                              new FileOperationAdmissionStore(
                                      temporary.resolve("control-metadata"),
-                                     ClusterHarness.CLUSTER, 8));
+                                     ClusterHarness.CLUSTER, 8), reservations);
+                     var leadershipControl = new io.hyperraft.control.leadership.LeadershipControl(
+                             ClusterHarness.CLUSTER,
+                             new io.hyperraft.control.leadership.LeadershipTransferJournal(
+                                     temporary.resolve("control-metadata"), ClusterHarness.CLUSTER,
+                                     authority, true),
+                             reservations, operations,
+                             new io.hyperraft.control.leadership.ClientLeadershipAdministration(
+                                     ClusterHarness.CLUSTER, client),
+                             new AuthorizationPolicy(), ignored -> {}, 7);
                      RebalanceExecutor executor = new RebalanceExecutor(
                              new RebalanceClientAdministration(client,
                                      Duration.ofSeconds(5)),
@@ -139,14 +150,20 @@ final class ControlAdminAeronAcceptanceTest {
                     }
                     NodeTelemetryCache telemetry = new NodeTelemetryCache(
                             new HttpNodeTelemetrySource(ClusterHarness.CLUSTER, exporterOrigins)::read);
-                    try (ControlReadModel reads = new ControlReadModel(inventory,
+                    try (var plans = new io.hyperraft.control.rebalance.plan.RebalancePlanControl(inventory,
+                            new io.hyperraft.control.rebalance.plan.RebalancePlanStore(temporary.resolve("control-metadata"),
+                                    ClusterHarness.CLUSTER, authority, true, reservations, System.currentTimeMillis()),
+                            new io.hyperraft.control.rebalance.plan.ClientGovernedAdministration(client),
+                            leadershipControl, operations, authorization, ignored -> {});
+                         ControlReadModel reads = new ControlReadModel(inventory,
                             new ClientInventorySource(client, Duration.ofSeconds(5)));
                          ControlHttpsServer server = new ControlHttpsServer(
                             new InetSocketAddress("127.0.0.1", 0), identity.context(),
                             new AdminApiHandler(services,
                                     new ApiKeyAuthenticator(Map.of(KEY, admin)),
                                     new InventoryApi(reads, authorization, ClusterHarness.CLUSTER, telemetry),
-                                    new ReplicaStateApi(reads, authorization, ClusterHarness.CLUSTER)), 2, 32)) {
+                                    new ReplicaStateApi(reads, authorization, ClusterHarness.CLUSTER, true, true),
+                                    leadershipControl, plans), 2, 32)) {
                         server.start();
                         URI direct = URI.create("https://127.0.0.1:" + server.address().getPort());
                         try (HttpClient http = HttpClient.newBuilder()
@@ -211,27 +228,30 @@ final class ControlAdminAeronAcceptanceTest {
                                         >= leaderReplica.view().commitIndex();
                             }, Duration.ofSeconds(20));
                             JsonNode leadership = call(http, base, "POST", "groups/"
-                                    + ClusterHarness.GROUP.value() + "/leadership",
+                                    + ClusterHarness.GROUP.value() + "/leadership-transfers",
                                     "transfer-1", "{\"target\":\""
                                             + targetLeader.value() + "\"}");
+                            String transferId = leadership.path("operationId").asText();
+                            long prepareDeadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+                            do {
+                                leadership = call(http, base, "GET",
+                                        "operations/" + transferId + "/leadership", null);
+                                if (leadership.path("phase").asText().equals("PREPARED")) {
+                                    break;
+                                }
+                                Thread.sleep(25);
+                            } while (System.nanoTime() < prepareDeadline);
+                            assertEquals("PREPARED", leadership.path("phase").asText(), leadership.toString());
+                            call(http, base, "POST", "operations/" + transferId + "/execute-transfer",
+                                    "execute-transfer-1", "{}");
                             awaitSucceeded(http, base,
                                     leadership.path("operationId").asText(), 20);
                             assertEquals(targetLeader.value(), call(http, base, "GET",
                                     "groups/" + ClusterHarness.GROUP.value(), null)
                                     .path("leader").asText());
 
-                            JsonNode removed = call(http, base, "POST", "groups/"
-                                    + ClusterHarness.GROUP.value() + "/membership",
-                                    "remove-learner-1",
+                            assertUpgradeRequired(http, base, "groups/" + ClusterHarness.GROUP.value() + "/membership",
                                     "{\"action\":\"REMOVE_LEARNER\",\"target\":\"node-5\"}");
-                            awaitSucceeded(http, base,
-                                    removed.path("operationId").asText(), 20);
-                            JsonNode added = call(http, base, "POST", "groups/"
-                                    + ClusterHarness.GROUP.value() + "/membership",
-                                    "add-learner-1",
-                                    "{\"action\":\"ADD_LEARNER\",\"target\":\"node-5\"}");
-                            awaitSucceeded(http, base,
-                                    added.path("operationId").asText(), 20);
 
                             JsonNode accepted = call(http, base, "POST", "groups/"
                                     + ClusterHarness.GROUP.value() + "/snapshots", "capture-1");
@@ -242,28 +262,27 @@ final class ControlAdminAeronAcceptanceTest {
                                     .path("present").asBoolean());
 
                             NodeId drained = new NodeId("node-5");
-                            JsonNode drain = call(http, base, "POST", "nodes/"
-                                    + drained.value() + "/drain", "drain-1");
-                            awaitSucceeded(http, base,
-                                    drain.path("operationId").asText(), 100);
-                            assertTrue(intents.drainingNodes().contains(drained));
+                            assertUpgradeRequired(http, base, "nodes/" + drained.value() + "/drain", "{}");
+                            assertUpgradeRequired(http, base, "groups/" + ClusterHarness.GROUP.value() + "/rebalance", "{}");
+                            JsonNode saved = call(http, base, "POST", "rebalance/plans", "saved-preview",
+                                    json.writeValueAsString(Map.of("groupIds", List.of(ClusterHarness.GROUP.value(), OTHER.value()),
+                                            "constraints", Map.of("excludedNodes", List.of(drained.value())),
+                                            "executionBudget", Map.of("totalMillis", "90000", "stallMillis", "20000"))));
+                            assertEquals("EXECUTABLE", saved.path("eligibility").asText(), saved.toString());
+                            JsonNode drain = call(http, base, "POST", "rebalance/plans/" + saved.path("planId").asText() + "/execute",
+                                    "saved-execute", json.writeValueAsString(Map.of("digest", saved.path("digest").asText(),
+                                            "planRevision", saved.path("planRevision").asText())));
+                            awaitSucceeded(http, base, drain.path("operationId").asText(), 100);
                             assertTrue(administration.observe(ClusterHarness.GROUP)
                                     .hostedNodes().stream().noneMatch(drained::equals));
                             assertTrue(administration.observe(OTHER)
                                     .hostedNodes().stream().noneMatch(drained::equals));
-                            assertEquals("DRAINING", call(http, base, "GET",
-                                    "nodes/" + drained.value(), null)
-                                    .path("operationalState").asText());
-                            JsonNode rebalanceAccepted = call(http, base, "POST", "groups/"
-                                    + ClusterHarness.GROUP.value() + "/rebalance",
-                                    "rebalance-1");
-                            awaitSucceeded(http, base,
-                                    rebalanceAccepted.path("operationId").asText(), 20);
-                            JsonNode events = call(http, base, "GET", "operations/"
-                                    + drain.path("operationId").asText() + "/events", null);
-                            assertTrue(events.path("events").toString().contains("REBALANCE_PHASE"));
-                            assertEquals("SUCCEEDED", events.path("events")
-                                    .get(events.path("events").size() - 1).path("status").asText());
+                            assertTrue(intents.drainingNodes().isEmpty(), "saved plan does not secretly enter Node maintenance");
+                            JsonNode effects = call(http, base, "GET", "operations/" + drain.path("operationId").asText()
+                                    + "/rebalance/groups", null);
+                            assertEquals("2", effects.path("total").asText());
+                            assertTrue(java.util.stream.StreamSupport.stream(effects.path("items").spliterator(), false)
+                                    .allMatch(row -> row.path("state").asText().equals("COMPLETED")));
                             verifyObservations(http, cluster);
                             cluster.stop(5);
                             JsonNode partial = awaitInventory(http, base, false);
@@ -384,6 +403,15 @@ final class ControlAdminAeronAcceptanceTest {
             }
         }
         assertTrue(snapshots > 0, "Control snapshot success must be visible at a Server exporter");
+    }
+
+    private void assertUpgradeRequired(HttpClient http, URI base, String path, String body) throws Exception {
+        var response = http.send(HttpRequest.newBuilder(base.resolve(path))
+                .header("Authorization", "Bearer " + KEY).header("Idempotency-Key", "legacy-" + path)
+                .timeout(Duration.ofSeconds(10)).POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(409, response.statusCode(), response.body());
+        assertTrue(response.body().contains("UPGRADE_REQUIRED"), response.body());
     }
 
     private JsonNode call(HttpClient http, URI base, String method,

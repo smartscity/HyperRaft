@@ -1,7 +1,8 @@
 # S2 计划 API 与规范摘要
 
-Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
-用户已认可 [S2.1 行为](18-Rebalance-Preview-Execution-Review.md)；本页拥有 HTTP schema、摘要和兼容行为。[20](20-Rebalance-Plan-Persistence.md)拥有 Control 持久化/恢复，[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有远端步骤受理与证明。这里只设计，不修改 OpenAPI 或代码。
+Revision **R3-S2.2 · APPROVED for S1/S2 implementation · 2026-10-21**。
+批准与当前实现/验证状态统一见 [S1/S2 实施记录](22-S1-S2-Implementation.md)。设计批准不代表本页能力已实现或验收通过。
+用户已认可 [S2.1 行为](18-Rebalance-Preview-Execution-Review.md)；本页拥有 HTTP schema、摘要和兼容行为。[20](20-Rebalance-Plan-Persistence.md)拥有 Control 持久化/恢复，[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有远端步骤受理与证明。本页保留 owning schema；实施同步更新 OpenAPI 和代码。
 
 ## 1. API 与身份
 
@@ -88,14 +89,27 @@ expectedOperationRevision 不匹配返回 409 和最新 revision；同 key 的�
 | 400 INVALID_PLAN_INPUT | 类型、长度、未知字段、摘要编码不合法 |
 | 403 FORBIDDEN | 缺计划范围权限；不泄漏其他范围内容 |
 | 404 PLAN_NOT_FOUND / OPERATION_NOT_FOUND | 未知或已超过保留期；绝不按 ID 重建执行，也不能据此解除远端排他 |
-| 409 PLAN_STALE / PRECONDITION_CHANGED | 旧/新依赖差异，重新预览或按证据恢复；不静默重算 |
-| 409 GROUP_BUSY / RECOVERY_REQUIRED / OPERATION_REVISION_CONFLICT | 返回可见 blockingOperationId（权限允许时）和具体恢复条件；不无限排队 |
-| 409 IDEMPOTENCY_CONFLICT / PLAN_DIGEST_MISMATCH | key 输入或已保存计划不一致 |
+| 409 REPLAN_REQUIRED | 旧/新依赖差异，重新预览或按证据恢复；不静默重算 |
+| 409 GROUP_BUSY / NEEDS_RECONCILIATION / REVISION_CONFLICT / OPERATION_CONFLICT | 返回可见 blockingOperationId（权限允许时）和具体恢复条件；不无限排队 |
+| 409 KEY_CONFLICT / PLAN_MISMATCH | key 输入或已保存计划不一致 |
 | 410 PLAN_EXPIRED | 尚未受理的候选已过首次执行期限 |
 | 429 BACKPRESSURE / PLAN_STORE_FULL | 尚未受理；缩小范围或等待现有工作释放容量 |
-| 503 CAPABILITY_NOT_AVAILABLE / CONTROL_STORE_UNAVAILABLE | 必需版本/证据能力不满足，或存储不能可靠写入；禁止降级发送 |
+| 503 CAPABILITY_NOT_AVAILABLE / EVIDENCE_UNAVAILABLE / GOVERNANCE_STORE_UNAVAILABLE | 必需版本/证据能力不满足，或存储不能可靠写入；禁止降级发送 |
 
 已发送请求的 timeout 不返回“可以放心重试原动作”；尽量返回持久 operationId 和 INDETERMINATE。HTTP 连接丢失时按 planId/key 查原 admission。审计发送失败先停止推进，执行真相以持久 journal 为准，审计不是受理或完成证明。
 
-S2 启用后，旧无绑定参数 `POST /groups/{id}/rebalance` 返回 409 `REBALANCE_API_UPGRADE_REQUIRED`，不适配成“现场重新预览然后执行”。旧 GET placement/preview 仍可诊断，不能用来执行。MGT/CLI 一同升级；未适配的 Drain/独立成员管理入口暂停相关 mutation，不绕过受控步骤。wire/混合版本门禁见 [Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)。
+S2 启用后，旧无绑定参数 `POST /groups/{id}/rebalance` 返回 409 `UPGRADE_REQUIRED`，不适配成“现场重新预览然后执行”。旧 GET placement/preview 仍可诊断，不能用来执行。MGT/CLI 一同升级；未适配的 Drain/独立成员管理入口暂停相关 mutation，不绕过受控步骤。wire/混合版本门禁见 [Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)。
 候选过期和终结记录保留由 [20](20-Rebalance-Plan-Persistence.md)定义。旧 plan 被清理后同一 ID 不能再次执行；服务器永不从 execute body 恢复一份计划。
+
+
+## 已实现响应与界面细节
+
+- 当前 operation 详情位于可选 `rebalance` 字段；`journalUpdatedAt` 是持久记录更新时间，不充当远端采样时间。逐组分页的 `actual.observedAt` 来自对应已归属步骤或 Group 完成时的实际采样（包括无须迁移的完成），缺少时 actual=null；不能把计划 before 冒充最新实际值。
+- 逐组状态区分 COMPLETED、CURRENT、INCOMPLETE 与 NOT_STARTED；有过步骤但未完成就关闭的 Group 记为 INCOMPLETE，计数单列。关闭意味着已安全解除治理限制，不表示达成原计划或撤销所有效果。
+- operation 分页可传 `operationRevision` 固定一次视图；变化返回 `409 VIEW_CHANGED` 和 actualRevision。取消/恢复版本冲突返回 `REVISION_CONFLICT` 和 actualRevision，客户端刷新后由用户重新决定。
+- `requestedRecoveryAttempt` 返回该 key 的原始 receipt；当前 operation 仍表示最新状态，二者不能混为“重复执行成功”。
+- 对已解除限制的 operation，以当前 revision 和新 key 请求恢复仅返回 200 当前记录，不创建新 attempt；已有 key 仍返回原 receipt。旧 revision 仍须拒绝，不能把终结记录重新激活。
+- MGT 从显式点击创建保存的预览；读取/刷新页面不生成新计划。执行携带固定 revision/digest；执行响应未知时只查询该 plan 的绑定，再读取原 operation，不自动发第二次执行。恢复按钮均为显式确认，不能由轮询触发。
+- 已经安全隔离、但历史成员/hosting 结果未知的步骤只提供检查、退休与关闭，不提供无法合法继续的 RESUME。S1 子操作的历史未知可保留到后续继续/关闭，已消耗的切主次数不重置。
+- 依赖冲突返回 `conflict={kind,resource,field,expected,actual}`，每次只报告首个已观测冲突，值均为有界字符串；配置 index 不转浮点数，成员/托管集合用摘要比较。未选 Group 的信息隐藏为 inventory 依赖指纹。它是拒绝时的样本，不承诺诊断后状态保持不变。
+- 执行期间的最近冲突随 operation 持久保存，MGT 单独展示；清除治理限制仍须原证明契约，诊断字段不授予恢复权限。可读取的占用操作通过 `blockingOperationId` 提供链接，跨范围不可读的占用不泄漏身份。

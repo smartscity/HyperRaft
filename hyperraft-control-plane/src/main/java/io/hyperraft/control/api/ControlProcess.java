@@ -10,6 +10,10 @@ import io.hyperraft.control.node.FileNodeIntentStore;
 import io.hyperraft.control.node.NodeDrainControl;
 import io.hyperraft.control.operation.FileOperationAdmissionStore;
 import io.hyperraft.control.operation.OperationCoordinator;
+import io.hyperraft.control.operation.GovernanceReservations;
+import io.hyperraft.control.leadership.LeadershipControl;
+import io.hyperraft.control.leadership.LeadershipTransferJournal;
+import io.hyperraft.control.leadership.ClientLeadershipAdministration;
 import io.hyperraft.control.rebalance.RebalanceClientAdministration;
 import io.hyperraft.control.rebalance.RebalanceExecutor;
 import io.hyperraft.control.security.AuthorizationPolicy;
@@ -36,6 +40,8 @@ public final class ControlProcess implements AutoCloseable {
     private final NodeDrainControl drains;
     private final ControlProcessConfig config;
     private final ControlReadModel reads;
+    private final LeadershipControl leadership;
+    private final io.hyperraft.control.rebalance.plan.RebalancePlanControl plans;
     private boolean started;
 
     public ControlProcess(ControlProcessConfig config) throws IOException {
@@ -44,16 +50,28 @@ public final class ControlProcess implements AutoCloseable {
         OperationCoordinator openedOperations = null;
         RebalanceExecutor openedRebalance = null;
         ControlReadModel openedReads = null;
+        LeadershipControl openedLeadership = null;
+        io.hyperraft.control.rebalance.plan.RebalancePlanControl openedPlans = null;
         try {
             openedIntents = new FileNodeIntentStore(config.metadataDirectory(),
                     config.clusterId(), config.registry().clusterNodes()
                             .get(config.clusterId()));
             AuthorizationPolicy authorization = new AuthorizationPolicy();
+            var reservations = new GovernanceReservations();
             openedOperations = new OperationCoordinator(authorization,
                     config.audit(), config.operationWorkers(),
                     config.operationQueue(), config.operationHistory(),
                     new FileOperationAdmissionStore(config.metadataDirectory(),
-                            config.clusterId(), config.operationHistory()));
+                            config.clusterId(), config.operationHistory()), reservations);
+            if (config.governance() != null) {
+                var governance = config.governance();
+                openedLeadership = new LeadershipControl(config.clusterId(),
+                        new LeadershipTransferJournal(config.metadataDirectory(), config.clusterId(),
+                                governance.storeId(), governance.initialize()),
+                        reservations, openedOperations,
+                        new ClientLeadershipAdministration(config.clusterId(), config.client()),
+                        authorization, config.audit(), governance.maintainedAdminVersionFloor());
+            }
             ClientGroupAdministration administration = new ClientGroupAdministration(
                     config.client(), config.adminTimeout());
             openedRebalance = new RebalanceExecutor(
@@ -62,6 +80,18 @@ public final class ControlProcess implements AutoCloseable {
             ControlInventory inventory = new ControlInventory(config.clusterId(),
                     config.registry(), config.groups(), administration, openedIntents,
                     config.completeGroupInventory());
+            if (config.governance() != null && config.governance().maintainedAdminVersionFloor() >= 7) {
+                var governance = config.governance();
+                var store = new io.hyperraft.control.rebalance.plan.RebalancePlanStore(config.metadataDirectory(),
+                        config.clusterId(), governance.storeId(), governance.initialize(), reservations,
+                        System.currentTimeMillis());
+                openedPlans = new io.hyperraft.control.rebalance.plan.RebalancePlanControl(inventory, store,
+                        new io.hyperraft.control.rebalance.plan.ClientGovernedAdministration(config.client()),
+                        openedLeadership, openedOperations, authorization, config.audit());
+            }
+            if (openedLeadership != null && openedPlans == null) {
+                openedLeadership.validateRebalanceParents((parent, child) -> false);
+            }
             GroupControl groups = new GroupControl(config.clusterId(), authorization,
                     openedOperations, administration, config.reconciliationTimeout());
             SnapshotControl snapshots = new SnapshotControl(config.clusterId(),
@@ -83,13 +113,22 @@ public final class ControlProcess implements AutoCloseable {
                     config.clusterId(), new NodeTelemetryCache(telemetrySource::read));
             http = new ControlHttpsServer(config.address(), config.tls(),
                     new AdminApiHandler(services, config.authenticator(), inventoryApi,
-                            new ReplicaStateApi(openedReads, authorization, config.clusterId())),
+                            new ReplicaStateApi(openedReads, authorization, config.clusterId(),
+                                    openedLeadership != null, openedPlans != null), openedLeadership, openedPlans),
                     config.httpWorkers(), config.httpQueue());
             intents = openedIntents;
             operations = openedOperations;
             rebalance = openedRebalance;
             reads = openedReads;
+            leadership = openedLeadership;
+            plans = openedPlans;
         } catch (IOException | RuntimeException failure) {
+            if (openedPlans != null) {
+                openedPlans.close();
+            }
+            if (openedLeadership != null) {
+                openedLeadership.close();
+            }
             if (openedReads != null) {
                 openedReads.close();
             }
@@ -113,7 +152,9 @@ public final class ControlProcess implements AutoCloseable {
         if (started) {
             throw new IllegalStateException("Control process already started");
         }
-        drains.resumePending(config.recoveryPrincipal());
+        if (plans == null) {
+            drains.resumePending(config.recoveryPrincipal());
+        }
         http.start();
         started = true;
     }
@@ -122,6 +163,12 @@ public final class ControlProcess implements AutoCloseable {
     public synchronized void close() {
         http.close();
         reads.close();
+        if (plans != null) {
+            plans.close();
+        }
+        if (leadership != null) {
+            leadership.close();
+        }
         operations.close();
         rebalance.close();
         intents.close();

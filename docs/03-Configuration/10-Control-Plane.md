@@ -89,6 +89,37 @@ at `/dashboard`; it asks for a key in the browser and retains it only in page
 memory. See the
 [Admin API contract](../05-Code-Level-Design/12-Control-Plane/05-Admin-API.md).
 
+Ticketed leadership governance is enabled by an additional `governance` object:
+
+```json
+{
+  "governance": {
+    "storeId": "04b2a970-b51b-4cd7-86da-af205489f7c9",
+    "initialize": false,
+    "maintainedAdminVersionFloor": 6
+  }
+}
+```
+
+Choose and retain a deployment-specific UUID; the example is illustrative.
+Set `initialize: true` only for the explicit first enrollment of the metadata
+directory, then use `false` on subsequent starts. Missing or corrupt files in
+a used store never create an empty replacement. Omitting `governance` leaves
+the new transfer capability disabled; the old one-step transfer still rejects
+with `TRANSFER_API_UPGRADE_REQUIRED`.
+
+The version floor is an operator-maintained deployment invariant, not a
+negotiated Raft setting. Every current Voter must first positively report the
+S1 capabilities. Persisted positive checks may subsequently cover an offline
+Voter only while deployments and replacements continue to meet this floor.
+Source and selected target capabilities are checked again. Downgrading a Voter
+below that floor is unsupported; declaring a floor does not replace initial
+checks. No external etcd or additional worker pool is created.
+
+`OPERATOR` can transfer, check and retire requests. The final manual
+`REVALIDATE_TERM` action additionally requires `LEADERSHIP_RECOVERY`, currently
+granted to `ADMIN`. It may interrupt writes and never runs automatically.
+
 From an installed distribution, run the CLI class with the packaged JARs:
 
 ```bash
@@ -96,7 +127,17 @@ java -cp 'hyperraft-control-app/build/install/hyperraft-control-app/lib/*' \
   io.hyperraft.control.cli.HyperRaftCli https://127.0.0.1:8443 cluster
 ```
 
-## R3-S2.2 governed deployment proposal — IN_REVIEW, not implemented
+The transfer CLI exposes the same operation-bound sequence:
+`leadership-prepare <group> <target> <key>`, followed by read-only
+`leadership-state <operationId>` and, while PREPARED,
+`leadership-execute <operationId> <key>`. Each invocation sends once.
+`leadership-recover <operationId> CHECK|RETIRE <key>` is explicit and bounded.
+For the last-resort normal election, use
+`leadership-recover <operationId> REVALIDATE_TERM <key> <operationRevision> --accept-write-interruption`.
+Read the write-impact warning in the [owning recovery contract](../05-Code-Level-Design/12-Control-Plane/17-Leadership-Transfer-Operations.md#53-对正常写入的影响).
+The old CLI `leadership` command is no longer an execution entry point.
+
+## R3-S2.2 governed deployment
 
 S2 requires explicit feature enablement and a deployment-bound
 `expectedStoreId` for the existing local metadata directory. The same identity
@@ -112,5 +153,56 @@ Budgets and storage bounds are defined by their
 not inferred from deployment size. Configuring identity or a deadline does not
 set Raft term, membership, or an operation phase. No automatic Control failover,
 external etcd, service deployment or automatic recovery election is introduced.
-The configuration parser, Server builders and CLI remain unchanged in this
-documentation-only revision; the existing JSON example describes current code.
+S1 and S2 include Server enrollment, hosting v2, governed Admin owners, durable
+Control APIs/execution/recovery, CLI and MGT. Current progress and validation are
+recorded in [the implementation log](../05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md).
+
+Embedded Servers opt in with `ServerConfig.withGovernance(new GovernanceSettings(authorityId, initialize))`.
+Spring deployments bind the same inputs:
+
+```yaml
+hyperraft:
+  governance:
+    authority-id: 00000000-0000-0000-0000-000000000001
+    initialize: false
+```
+
+Replace the example UUID with the Control store identity. `initialize=true` is
+an explicit first-enrollment/v1-migration permission; subsequent startup normally
+uses false. It cannot reset a used or missing catalog. Removing the configuration
+after v2 enrollment fails startup; it does not restore bare mutation admission.
+The local Node storage lease remains held through accepted I/O shutdown.
+
+
+S2 activation uses the same explicit `governance.storeId` authority with
+`maintainedAdminVersionFloor: 7`. Floor 6 enables S1 only. Raising the declared
+floor requires every participating Server and replacement binary to support v7
+and hosting v2; the runtime capability checks still run. First activation also
+requires explicit `initialize: true` to publish the S2 manifest and empty root;
+subsequent starts use `initialize: false` with the same directory and store ID.
+An existing used root cannot be recreated from an empty directory.
+
+In S2 mode, direct membership mutation, legacy immediate Rebalance and Node
+Drain return `UPGRADE_REQUIRED`; pending legacy Drain is not resumed at startup.
+Use the saved-plan API for the reviewed Group moves. Snapshot reads/capture and
+independent S1 leadership transfer remain separate capabilities. Shutdown joins
+S2 workers and inline S1 children before closing S1 and releasing the metadata
+lock. Startup restores both journals and their exclusions without sending Start.
+
+
+S2 CLI commands (the first argument is always the HTTPS Control origin):
+
+```text
+rebalance-preview <request.json> <key>
+rebalance-plan <planId>
+rebalance-plan-groups <planId> <offset> <limit>
+rebalance-plan-nodes <planId> <offset> <limit>
+rebalance-execute <planId> <planRevision> <digest> <key>
+rebalance-recover <operationId> <CHECK|RETIRE|RESUME|CLOSE> <operationRevision> <key>
+rebalance-cancel <operationId> <operationRevision> <key>
+```
+
+The preview file uses the closed HTTP request schema and the same 16 KiB bound.
+Transport failure ends that CLI invocation; inspect the original plan/operation
+before deciding on another explicit request. Recovery never authorizes an
+implicit election or a replacement plan.

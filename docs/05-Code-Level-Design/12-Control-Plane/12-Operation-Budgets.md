@@ -1,6 +1,6 @@
 # 治理操作的预算、重试与恢复
 
-Revision R3 — **IN_REVIEW，未实现**。统一拥有人工切主、Rebalance、bootstrap、建备、切换的执行预算；不改变 Raft 日常复制/选举算法，也不把正常心跳视作有限重试任务。
+Revision R3 — **S1/S2 已批准实施，其余生命周期能力仍 IN_REVIEW**。实际实现和验证边界见 [实施记录](22-S1-S2-Implementation.md)。统一拥有人工切主、Rebalance、bootstrap、建备、切换的执行预算；不改变 Raft 日常复制/选举算法，也不把正常心跳视作有限重试任务。
 
 ## 人工切主：一次意图，一次尝试
 
@@ -10,19 +10,18 @@ Revision R3 — **IN_REVIEW，未实现**。统一拥有人工切主、Rebalance
 当前 Leader 的 Runtime 固定本次 barrier，目标追赶到该位置后只发送一次选举触发；目标通过正常选举获得 quorum 才能成为 Leader。实际 Leader 与业务服务就绪分开报告，成功不保证随后永远由该目标领导。
 
 发出命令后超时或响应丢失不能认定失败；现行 Operation API 用 INDETERMINATE 表示 UNKNOWN_OUTCOME，不另加同义顶层状态。禁止重发 Start/选举触发；在剩余预算内允许一次撤销旧凭据收尾和只读查询，撤销不能发起选举。
-尚无旧意图失效证明时禁止同 Group 冲突切主。源/目标退休收据或更高任期 Leader/quorum 证明可解除排他，历史结果仍可未知；看到一个 Leader 或等过一个本地 timeout 均不足。详细合同已补于 [Control 17](17-Leadership-Transfer-Operations.md)和 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)，均为未实现提案。
+尚无旧意图失效证明时禁止同 Group 冲突切主。源/目标退休收据或更高任期 Leader/quorum 证明可解除排他，历史结果仍可未知；看到一个 Leader 或等过一个本地 timeout 均不足。详细合同由 [Control 17](17-Leadership-Transfer-Operations.md)和 [Runtime 07](../08-Runtime/07-Leadership-Transfer-Recovery.md)拥有。
 未发送时可安全取消；发送后取消/关闭只停止后续控制推进，不撤回已进入 Raft 的触发，不承诺“取消成功所以不会再变主”。未能证实终结时保留 INDETERMINATE。
 Control 重启后不重发未知命令，也不把预算清零；通过原 operationId 查记录、只读核对。现行恢复记录要求另一个 new-key reconciliation 的行为不作为 S1 的恢复契约。
 没有 mutation 被接受且本次结束即可释放操作占用；结果未明则释放执行资源但保留可见的恢复记录，不能隐藏在永久内存锁中。
 Raft 的正常选举/日志重传、持续主备流与已提交状态的必要恢复继续；不把用户的“不重试切主”理解为禁止底层协议继续工作。
 逐 Group 批次建议并发 1；前一项失败或未知就停批，保留已完成项，不自动回滚或跳到下一 Group。
 
-## 当前差距
+## 实施前基线与当前边界
 
-当前 LeadershipTransferFlow 已固定目标/barrier，并且一次 Runtime 操作只发一次 TimeoutNow；GroupControl.reconcileLeadership 仍会在 NOT_LEADER 后重试，最多三轮，观察循环采用固定 25 ms 间隔。两层行为不同，不能据 Runtime 的一次触发宣称端到端一次尝试已实现。
-现有 Rebalance 有同 Group 合并、全局/每 Node 并发限制、阶段停滞超时和固定轮询。
-RebalanceStallGuard 在 action 改变时重新计时，无法保证整个尝试有总时限；目前没有下表全部预算。
-Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。新增字段与策略不是当前能力。
+实施前的 LeadershipTransferFlow 固定目标/barrier，但 GroupControl.reconcileLeadership 会在 NOT_LEADER 后重试。S1 已去除这条隐式重发，改用持久意图、单次 ticket 和独立的有限观察/恢复预算。
+旧 RebalanceStallGuard 只在 action 改变时重新计时，不能单独保证总期限；S2 使用同一 ExecutionAttempt 的总截止时间、固定追赶目标和每阶段观察上限。尚未完成的 API、整仓回归和验收不能据局部测试宣称通过；细目只在实施记录维护。
+Client 的 UNKNOWN_OUTCOME 禁止盲目重发原则保留。bootstrap、建备与跨 Cluster 切换预算仍是后续设计，不属于本轮实现授权。
 
 ## 建议默认值（设计值，非容量/性能实测）
 

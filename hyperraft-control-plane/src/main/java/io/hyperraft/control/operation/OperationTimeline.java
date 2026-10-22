@@ -13,18 +13,18 @@ import java.util.List;
  * and the discarded count make truncation explicit. History is not persisted;
  * recovered admission receipts start a visibly incomplete timeline.
  */
-final class OperationTimeline {
+public final class OperationTimeline {
     static final int CAPACITY = 128;
     private final List<OperationEvent> events = new ArrayList<>();
     private final boolean recovered;
     private long sequence;
     private long discarded;
 
-    OperationTimeline(boolean recovered) {
+    public OperationTimeline(boolean recovered) {
         this.recovered = recovered;
     }
 
-    void append(OperationEvent.Kind kind, OperationView view,
+    public synchronized void append(OperationEvent.Kind kind, OperationView view,
                 GroupId groupId, RebalanceStatus.Phase phase) {
         Instant at = view.updatedAt();
         if (!events.isEmpty() && at.isBefore(events.getLast().at())) {
@@ -40,7 +40,7 @@ final class OperationTimeline {
         events.add(event);
     }
 
-    boolean samePhase(GroupId groupId, RebalanceStatus.Phase phase) {
+    synchronized boolean samePhase(GroupId groupId, RebalanceStatus.Phase phase) {
         if (events.isEmpty()) {
             return false;
         }
@@ -49,7 +49,7 @@ final class OperationTimeline {
                 && groupId.equals(last.groupId()) && phase == last.phase();
     }
 
-    OperationHistory snapshot() {
+    public synchronized OperationHistory snapshot() {
         return new OperationHistory(List.copyOf(events), discarded, recovered);
     }
 }

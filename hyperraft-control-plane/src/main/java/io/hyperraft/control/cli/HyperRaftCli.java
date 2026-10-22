@@ -76,7 +76,7 @@ public final class HyperRaftCli {
                 return 0;
             }
             return switch (status) {
-                case 400, 404 -> 2;
+                case 400, 404, 410 -> 2;
                 case 401, 403 -> 3;
                 case 409 -> 4;
                 case 429, 503, 504 -> 5;
@@ -97,6 +97,10 @@ public final class HyperRaftCli {
 
     private static Command command(String[] args) throws Exception {
         String name = args[1];
+        if (name.startsWith("rebalance-")) {
+            var parsed = RebalanceCliCommand.parse(args);
+            return new Command(parsed.method(), parsed.path(), parsed.key(), parsed.body());
+        }
         return switch (name) {
             case "cluster" -> get(args, 2, "cluster");
             case "nodes" -> get(args, 2, "nodes");
@@ -116,9 +120,33 @@ public final class HyperRaftCli {
                     "groups/" + part(args[2]) + "/snapshots", args[3], null);
             case "rebalance" -> mutation(args, 4, "POST",
                     "groups/" + part(args[2]) + "/rebalance", args[3], null);
-            case "leadership" -> mutation(args, 5, "POST",
-                    "groups/" + part(args[2]) + "/leadership", args[4],
+            case "leadership-prepare" -> mutation(args, 5, "POST",
+                    "groups/" + part(args[2]) + "/leadership-transfers", args[4],
                     JSON.writeValueAsString(Map.of("target", part(args[3]))));
+            case "leadership-execute" -> mutation(args, 4, "POST",
+                    "operations/" + part(args[2]) + "/execute-transfer", args[3], "{}");
+            case "leadership-state" -> get(args, 3,
+                    "operations/" + part(args[2]) + "/leadership");
+            case "leadership-recover" -> {
+                if (args.length < 5) {
+                    throw new IllegalArgumentException("recovery arguments");
+                }
+                var mode = io.hyperraft.control.leadership.TransferRecovery.Mode.valueOf(args[3]);
+                Map<String, Object> body = new java.util.LinkedHashMap<>();
+                body.put("mode", mode.name());
+                int expected = 5;
+                if (mode == io.hyperraft.control.leadership.TransferRecovery.Mode.REVALIDATE_TERM) {
+                    expected = 7;
+                    if (args.length != expected || !args[5].matches("[0-9]+")
+                            || !args[6].equals("--accept-write-interruption")) {
+                        throw new IllegalArgumentException("explicit write-impact acceptance and revision required");
+                    }
+                    body.put("expectedRevision", args[5]);
+                }
+                yield mutation(args, expected, "POST",
+                        "operations/" + part(args[2]) + "/leadership-recovery", args[4],
+                        JSON.writeValueAsString(body));
+            }
             case "membership" -> {
                 if (args.length != 6 && args.length != 8) {
                     throw new IllegalArgumentException("membership arguments");

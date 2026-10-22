@@ -16,7 +16,7 @@ public sealed interface AdminCommand permits AdminCommand.Observe,
         AdminCommand.ChangeMembership, AdminCommand.TransferLeadership,
         AdminCommand.ConfirmRemoval, AdminCommand.CaptureSnapshot,
         AdminCommand.ObserveSnapshot, AdminCommand.Capabilities,
-        AdminCommand.ObserveReplicaState {
+        AdminCommand.ObserveReplicaState, AdminTransferCommand, AdminGovernanceCommand {
 
     /**
      * Reads implemented protocol features without mutating any Group.

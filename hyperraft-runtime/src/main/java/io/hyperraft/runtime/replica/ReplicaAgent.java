@@ -34,11 +34,10 @@ final class ReplicaAgent {
     private final ReplicaDiagnostics diagnostics;
     private final ReplicaStateSampler stateSampler;
     private final AgentObservation observation;
+    private java.util.concurrent.CompletionStage<Void> termination;
 
     synchronized void start(ExecutorService executor) {
-        if (lifecycle.running()) {
-            throw new IllegalStateException("replica already running");
-        }
+        lifecycle.requireNew();
         protocol.start(storage.start(executor));
         lifecycle.start();
         inbox.start();
@@ -63,11 +62,19 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return storage.complete() || heartbeatProgress || readProgress;
             }
+            boolean transferProgress = protocol.transferTick(now);
+            if (storage.busy()) {
+                return true;
+            }
             boolean snapshotProgress = protocol.snapshotTick();
             if (storage.busy()) {
                 return true;
             }
             boolean membershipProgress = protocol.membershipTick();
+            if (storage.busy()) {
+                return true;
+            }
+            boolean governanceProgress = protocol.governanceTick(System.nanoTime());
             if (storage.busy()) {
                 return true;
             }
@@ -86,6 +93,8 @@ final class ReplicaAgent {
                     || snapshotProgress
                     || membershipProgress
                     || inboundProgress
+                    || transferProgress
+                    || governanceProgress
                     || replicationProgress
                     || readProgress;
         } catch (Throwable cause) {
@@ -112,12 +121,20 @@ final class ReplicaAgent {
     }
 
     private void terminate(Throwable cause) {
+        if (termination != null) {
+            return;
+        }
         reads.requests().stop(cause);
-        protocol.stop(storage.pendingCompletion(), cause);
+        termination = protocol.stop(storage.pendingCompletion(), cause);
         storage.stop(cause);
         inbox.stop(cause);
         diagnostics.run();
         stateSampler.publish(true);
+    }
+
+    synchronized java.util.concurrent.CompletionStage<Void> stopAndDrain() {
+        stop();
+        return termination;
     }
 
     PeerAdmission receive(PeerMessage message) {
@@ -148,6 +165,14 @@ final class ReplicaAgent {
 
     CompletableFuture<NodeId> transferLeadership(NodeId target) {
         return inbox.transferLeadership(target);
+    }
+
+    ReplicaTransfers transfers() {
+        return protocol.transfers();
+    }
+
+    ReplicaGovernance governance() {
+        return protocol.governance();
     }
 
     GroupMembership membership() {

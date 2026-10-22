@@ -47,7 +47,7 @@ or API and does not freeze the architecture.
 | `hyperraft-control-plane` | `hyperraft-client`, `hyperraft-core`, `hyperraft-tools`, `hyperraft-transport` |
 | `hyperraft-control-app` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-discovery`, `hyperraft-transport-aeron` |
 | `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron`; test only: `hyperraft-client`, `hyperraft-transport` (fixtures) |
-| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport` (fixtures), `hyperraft-transport-aeron` (all test scope) |
+| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-app`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport` (fixtures), `hyperraft-transport-aeron` (all test scope; Control App supplies the real launcher for process-crash acceptance) |
 
 The opt-in `hyperraft-benchmark` module directly uses Client, Server, and
 Transport-Aeron; it is outside the normal build. Benchmark execution remains

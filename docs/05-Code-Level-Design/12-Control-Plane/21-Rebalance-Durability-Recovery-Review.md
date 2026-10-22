@@ -1,7 +1,8 @@
 # S2.2 审阅卡：接口、持久化、重启与并发
 
-Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
-用户已明确“这套规则认可”，[S2.1](18-Rebalance-Preview-Execution-Review.md) 的预览/执行行为记为 APPROVED；本轮只审落实这些规则所需的 API、持久化、服务端版本校验和恢复契约。不是代码、Benchmark 或 Architecture Freeze 授权。
+Revision **R3-S2.2 · APPROVED for S1/S2 implementation · 2026-10-21**。
+批准与当前实现/验证状态统一见 [S1/S2 实施记录](22-S1-S2-Implementation.md)。设计批准不代表本页能力已实现或验收通过。
+用户已明确“这套规则认可”，[S2.1](18-Rebalance-Preview-Execution-Review.md) 的预览/执行行为记为 APPROVED；本审阅卡记录 API、持久化、服务端版本校验和恢复契约；用户随后批准 S1/S2 实施。Benchmark 和 Architecture Freeze 仍未授权。
 
 ## 操作人员会看到什么
 
@@ -43,4 +44,4 @@ Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
 | S2-GUARD | 服务端版本检查、一次消费、退休与安全继续证据 | [Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md) |
 | S2-COMPAT | Admin v7、相关节点能力门禁、hosting v2 与拒绝旧旁路 | [Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)、[Storage 06](../05-Storage/06-Replica-Hosting-Catalog.md) |
 
-上述均 IN_REVIEW；格式和接口是具体提案，未修改生产 schema/代码。确认后再做 S1/S2 一致性复审及实施范围交接，不因设计文档完整而自动开工，也不提前进入多 AZ/DR。全部验收 NOT_RUN；当前源码核对基线 `8d3f348`，没有执行 build/test/Benchmark。
+上述契约已获 S1/S2 实施批准；多 AZ/DR 仍后置。`8d3f348` 是原审阅源码基线，原审阅轮没有运行 build/test/Benchmark。当前施工及实际验证以实施记录为准，不能用旧 NOT_RUN 或设计批准推断当前结果。

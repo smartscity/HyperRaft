@@ -108,7 +108,7 @@ bounded Executor has simple construction. No existing Core or Runtime class
 gains Rebalance state or conditional branches.
 
 
-## R3-S2.1：预览效果与执行绑定 — 行为 APPROVED，未实现
+## R3-S2.1：预览效果与执行绑定 — 行为 APPROVED，实施及验证见 22
 
 2026-10-20。用户在 [S2.1 审阅卡](18-Rebalance-Preview-Execution-Review.md)之后明确“这套规则认可”；本节行为规则 APPROVED，替代 R2 草案。当前 [S2.2](21-Rebalance-Durability-Recovery-Review.md)补齐接口编码、持久化与服务端并发契约，具体契约仍 IN_REVIEW，不表示可立即施工。
 
@@ -210,4 +210,4 @@ digest 覆盖会影响用户授权内容的全部字段，服务端依据已保�
 提议提供计划创建、固定分页读取和按计划执行三个 API；单 Group 旧执行路径如保留，仅可转接同一完整单 Group 计划，不能切片执行整批预览。无绑定参数的旧 mutation 入口在新能力启用时明确拒绝，GET 的旧临时 placement 结果仍可用于诊断但不能充当执行授权。
 双人审批后置：首版由有权限者查看并执行；作者、执行者、摘要及事件可审计。未来审批绑定同一不可变版本，内容变化需重新审批，不进入 Raft quorum。
 
-**S2.2 契约已形成待审提案，未实现**：[19](19-Rebalance-Plan-API.md)拥有 HTTP schema/规范摘要；[20](20-Rebalance-Plan-Persistence.md)拥有 PlanStore/原子受理、发送与重启；[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有 expected-version、步骤凭据/退休证明；[Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)和 [Storage 06](../05-Storage/06-Replica-Hosting-Catalog.md)拥有升级/hosting v2。不能把这些待审格式当成已存在能力，当前也未修改生产代码、OpenAPI 或持久文件。
+**S2.2 契约已批准并接入实现**：[19](19-Rebalance-Plan-API.md)拥有 HTTP schema/规范摘要；[20](20-Rebalance-Plan-Persistence.md)拥有 PlanStore/原子受理、发送与重启；[Runtime 08](../08-Runtime/08-Governed-Rebalance-Steps.md)拥有 expected-version、步骤凭据/退休证明；[Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)和 [Storage 06](../05-Storage/06-Replica-Hosting-Catalog.md)拥有升级/hosting v2。实际实现、OpenAPI、格式及当前验收证据见 [22](22-S1-S2-Implementation.md)，不据此批准多 AZ/DR 或 Architecture Freeze。

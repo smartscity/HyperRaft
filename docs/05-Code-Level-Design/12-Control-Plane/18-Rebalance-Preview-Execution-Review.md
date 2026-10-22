@@ -1,13 +1,15 @@
 # S2.1 审阅卡：Rebalance 预览效果与执行绑定
 
-Revision **R3-S2.1 · 2026-10-20 · 行为规则 APPROVED · 未实现**。
+**后续状态**：S1/S2 详细设计与实施已获批准，已接入 API/持久化/执行/MGT；当前验证见 [22](22-S1-S2-Implementation.md)。下文保留当时审阅语境，不再代表当前实现缺口或无代码授权。
+
+Revision **R3-S2.1 · 2026-10-20 · 历史行为审阅卡 · APPROVED**。
 本页是操作人员的审阅入口；[Rebalance 03](03-Rebalance.md)拥有行为契约，[Placement 02](02-Placement.md)拥有目标算法，[预算 12](12-Operation-Budgets.md)拥有期限/次数。本页不重新定义协议或 schema。
 
 前项决定已记录：用户认可 S1.4 显式恢复，保留为最后人工手段、禁止自动触发、执行前提示写入影响。该决定不需要重审；Rebalance 也不能自动调用这个恢复动作。接口/格式施工审阅和实现授权保持独立。
 **批准记录 · 2026-10-20**：用户明确“这套规则认可”，并要求继续补齐 API、计划持久化和服务端版本校验。下表四项行为均 APPROVED；当前转入 [S2.2 详细契约](21-Rebalance-Durability-Recovery-Review.md)，不重复审本卡行为，不推定接口/格式或实现已获批准。
 本卡回答两个问题：**执行前能看到哪些效果；状态变化后还能不能按这份计划执行**。不写代码、不做 Benchmark，Architecture Freeze 单独确认；双人审批、多 AZ/DR 与 Control HA 后置。
 
-## 当前代码与新增设计分开
+## 审阅时的代码与新增设计分开
 
 静态源码核对基线 `9a1a708`，未运行代码：Placement 已计算目标与分布/搬迁诊断，Executor 已收敛固定目标；但 HTTP 执行会重新计算 Placement，没有绑定用户曾看过的那份预览。
 依据：[AdminApiHandler](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/api/AdminApiHandler.java)、[RebalanceControl](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/cluster/RebalanceControl.java)、[RebalancePlanner](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/rebalance/RebalancePlanner.java)、[PlacementDiagnostics](../../../hyperraft-control-plane/src/main/java/io/hyperraft/control/placement/PlacementDiagnostics.java)。

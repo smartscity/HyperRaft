@@ -1,13 +1,12 @@
 import generated from "./hyperraft-mgt";
 import { pageParams, toPage } from "./pagination";
+import { prepareAndExecute } from "./leadership";
 
 const pendingKeys = new Map<string, string>();
 
-async function mutate(
+async function mutate<T extends API.Operation>(
 	identity: readonly unknown[],
-	call: (options: {
-		headers: { "Idempotency-Key": string };
-	}) => Promise<API.Operation>,
+	call: (options: { headers: { "Idempotency-Key": string } }) => Promise<T>,
 ) {
 	const scope = JSON.stringify(identity);
 	let key = pendingKeys.get(scope);
@@ -22,6 +21,8 @@ async function mutate(
 }
 
 export const admin = {
+	capabilities: (groupId?: string) =>
+		generated.getCapabilities.getCapabilities({ groupId }),
 	async replicaState(groupId: string) {
 		const params = {
 			groupId: encodeURIComponent(groupId),
@@ -129,14 +130,45 @@ export const admin = {
 				) as Promise<API.Operation>,
 		),
 	transfer: (groupId: string, target: string) =>
+		prepareAndExecute({
+			prepare: () =>
+				mutate(
+					["LEADERSHIP_TRANSFER", groupId, target],
+					(options) =>
+						generated.prepareLeadershipTransfer.prepareLeadershipTransfer(
+							{ groupId: encodeURIComponent(groupId) },
+							{ target },
+							options,
+						) as Promise<API.LeadershipOperation>,
+				),
+			read: (operationId) => admin.leadership(operationId),
+			execute: (operationId) => admin.executeTransfer(operationId),
+		}),
+	leadership: (operationId: string) =>
+		generated.getLeadershipTransfer.getLeadershipTransfer({ operationId }),
+	executeTransfer: (operationId: string) =>
 		mutate(
-			["LEADERSHIP_TRANSFER", groupId, target],
+			["EXECUTE_TRANSFER", operationId],
 			(options) =>
-				generated.transferLeadership.transferLeadership(
-					{ groupId: encodeURIComponent(groupId) },
-					{ target },
+				generated.executeLeadershipTransfer.executeLeadershipTransfer(
+					{ operationId },
+					{},
 					options,
-				) as Promise<API.Operation>,
+				) as Promise<API.LeadershipOperation>,
+		),
+	recoverLeadership: (
+		operationId: string,
+		mode: API.TransferRecoveryRequest["mode"],
+		expectedRevision?: string,
+	) =>
+		mutate(
+			["RECOVER_LEADERSHIP", operationId, mode, expectedRevision],
+			(options) =>
+				generated.recoverLeadershipTransfer.recoverLeadershipTransfer(
+					{ operationId },
+					{ mode, expectedRevision },
+					options,
+				) as Promise<API.LeadershipOperation>,
 		),
 	snapshot: (groupId: string) =>
 		generated.getSnapshot.getSnapshot({ groupId: encodeURIComponent(groupId) }),
@@ -189,9 +221,12 @@ export const admin = {
 	operation: (operationId: string) =>
 		generated.getOperation.getOperation({ operationId }),
 	cancel: (operationId: string) =>
-		generated.cancelOperation.cancelOperation({
-			operationId,
-		}) as Promise<API.Operation>,
+		generated.cancelOperation.cancelOperation(
+			{
+				operationId,
+			},
+			{},
+		) as Promise<API.Operation>,
 	diagnostics: (groupId: string) =>
 		generated.getGroupDiagnostics.getGroupDiagnostics({
 			groupId: encodeURIComponent(groupId),

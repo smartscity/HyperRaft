@@ -155,7 +155,7 @@ Raw diagnostic roles also remain current; the derived role view is proposed
 in the [domain contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md).
 No OpenAPI or endpoint implementation changes occur in this revision.
 
-## R3-S1.3 state and transfer proposal — IN_REVIEW, not implemented
+## R3-S1 state and transfer — approved implementation
 
 [Replica state API](16-Replica-State-API.md) defines the new role/progress view,
 including CANDIDATE displayed as “选举中”, and the capabilities route.
@@ -165,11 +165,12 @@ retirement evidence. Its terminal historical outcome and current retry
 admission are deliberately separate. Recovered transfers must not use a new
 key to resend the original mutation.
 
-The proposed S1 activation rejects the existing one-step leadership POST with
-TRANSFER_API_UPGRADE_REQUIRED; this is an explicit future mutation compatibility
-change. The current route table above still describes current code. The new
-read schema, recovery payloads and wire upgrade remain subject to design review;
-no OpenAPI, wire codec or persistent file has been modified by this document.
+S1 rejects the existing one-step leadership POST with
+TRANSFER_API_UPGRADE_REQUIRED; the historical route table above is superseded
+for this mutation by Control 17. HTTP/CLI/MGT use persisted preparation and one
+operation-bound execute. Recovery GET is read-only; manual term revalidation
+requires its separate permission and a matching operation revision.
+Current acceptance is recorded in [22](22-S1-S2-Implementation.md).
 
 ## R3-S2.2 plan API proposal — IN_REVIEW, not implemented
 

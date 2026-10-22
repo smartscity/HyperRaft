@@ -25,9 +25,11 @@ final class ReplicaProtocol {
     private final PeerMessageDispatcher messages;
     private final MembershipChangeFlow changes;
     private final MembershipLog membership;
+    private final GovernedMembershipStep governed;
 
     void start(ElectionMetadata metadata) {
         leadership.restore(metadata);
+        governed.open();
         leader.stop();
     }
 
@@ -48,11 +50,27 @@ final class ReplicaProtocol {
     }
 
     boolean membershipTick() {
-        return changes != null && changes.tick();
+        return changes.tick();
+    }
+
+    boolean governanceTick(long now) {
+        return governed.tick(now);
     }
 
     boolean elect(long now) {
         return leadership.tick(now);
+    }
+
+    boolean transferTick(long now) {
+        return leadership.transferTick(now);
+    }
+
+    ReplicaTransfers transfers() {
+        return leadership.requests();
+    }
+
+    ReplicaGovernance governance() {
+        return governed.requests();
     }
 
     void receive(PeerMessage message) {
@@ -64,11 +82,22 @@ final class ReplicaProtocol {
     }
 
     void change(ReplicaInbox.Change request) {
+        if (governed.requests().enabled()) {
+            request.result().completeExceptionally(new io.hyperraft.core.governance.AdminStepFailure(
+                    io.hyperraft.core.governance.AdminStepFailure.Reason.UPGRADE_REQUIRED));
+            return;
+        }
+        if (leadership.governanceBlocked()) {
+            request.result().completeExceptionally(new io.hyperraft.runtime.failure.RuntimeFailure(
+                    io.hyperraft.runtime.failure.RuntimeFailure.Reason.LEADERSHIP_TRANSFER_IN_PROGRESS));
+            return;
+        }
         changes.change(request);
     }
 
     void transferLeadership(ReplicaInbox.Transfer request) {
-        leadership.transfer(request);
+        request.result().completeExceptionally(new io.hyperraft.runtime.replica.transfer.TransferFailure(
+                io.hyperraft.runtime.replica.transfer.TransferFailure.Reason.TRANSFER_API_UPGRADE_REQUIRED));
     }
 
     GroupMembership membership() {
@@ -83,17 +112,17 @@ final class ReplicaProtocol {
         membership.snapshotBaseline(configuration, index);
     }
 
-    void stop(CompletionStage<Void> pendingIo, Throwable cause) {
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo, Throwable cause) {
         leadership.stop(cause);
+        governed.stop(cause);
         if (changes != null) {
             changes.stop(cause);
         }
-        leader.stop(pendingIo);
-        snapshots.stop(pendingIo);
+        return leader.stop(pendingIo).thenCombine(snapshots.stop(pendingIo), (left, right) -> null);
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
-        stop(pendingIo, new io.hyperraft.runtime.failure.RuntimeFailure(
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
+        return stop(pendingIo, new io.hyperraft.runtime.failure.RuntimeFailure(
                 io.hyperraft.runtime.failure.RuntimeFailure.Reason.SERVER_STOPPED));
     }
 

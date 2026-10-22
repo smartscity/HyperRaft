@@ -6,7 +6,7 @@ import {
 } from "@ant-design/pro-components";
 import { useIntl, useParams } from "@umijs/max";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Tabs } from "antd";
+import { Alert, Button, Tabs } from "antd";
 import ApiState from "@/components/ApiState";
 import { useConfirmMutation } from "@/components/Mutation";
 import InventoryCoverage from "@/components/InventoryCoverage";
@@ -32,6 +32,11 @@ export default function NodeDetail() {
 		enabled: !!nodeId,
 		refetchInterval: 5_000,
 	});
+	const capabilities = useQuery({
+		queryKey: ["control-capabilities"],
+		queryFn: () => admin.capabilities(),
+		retry: false,
+	});
 	return (
 		<PageContainer
 			title={t("nodes.detail")}
@@ -40,7 +45,10 @@ export default function NodeDetail() {
 				<Button
 					key="drain"
 					danger
-					disabled={summary.data?.node?.operationalState === "DRAINING"}
+					disabled={
+						summary.data?.node?.operationalState === "DRAINING" ||
+						capabilities.data?.control?.["rebalance-plan-v1"] === "SUPPORTED"
+					}
 					onClick={() =>
 						confirm(
 							intl.formatMessage({ id: "nodes.drainConfirm" }, { nodeId }),
@@ -53,6 +61,17 @@ export default function NodeDetail() {
 				</Button>,
 			]}
 		>
+			{capabilities.data?.control?.["rebalance-plan-v1"] === "SUPPORTED" && (
+				<Alert
+					style={{ marginBottom: 20 }}
+					type="info"
+					showIcon
+					message={t("rebalance.saved.legacyPaused")}
+					action={
+						<Button href="/rebalance">{t("rebalance.saved.create")}</Button>
+					}
+				/>
+			)}
 			<Tabs
 				items={[
 					{

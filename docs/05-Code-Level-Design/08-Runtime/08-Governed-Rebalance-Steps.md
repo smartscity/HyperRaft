@@ -1,6 +1,7 @@
 # S2 受控步骤、版本检查与失效证明
 
-Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
+Revision **R3-S2.2 · APPROVED for S1/S2 implementation · 2026-10-21**。
+批准与当前实现/验证状态统一见 [S1/S2 实施记录](../12-Control-Plane/22-S1-S2-Implementation.md)。设计批准不代表本页能力已实现或验收通过。
 本页拥有成员/hosting 步骤的服务端语义；[Control 19/20](../12-Control-Plane/20-Rebalance-Plan-Persistence.md)拥有计划与持久意图，[Transport 06](../06-Transport/06-S2-Governed-Admin-Wire.md)拥有编码与升级，[Storage hosting](../05-Storage/06-Replica-Hosting-Catalog.md)拥有本地版本与结果持久格式。普通切主完整复用 [S1 ticket](07-Leadership-Transfer-Recovery.md)，不嵌套另一个选举协议。
 
 ## 1. 目标、边界和 owner
@@ -24,12 +25,13 @@ Revision **R3-S2.2 · 2026-10-20 · IN_REVIEW · 未实现**。
 | 动作 | Prepare 和 Start 都检查的实际值 |
 | --- | --- |
 | 成员变更 | Cluster/Group；issuer 为当前 Leader；Replica incarnation、currentTerm；有效配置为已提交 Stable、无 pending config/成员操作/transfer；configurationLogIndex + 配置摘要；目标身份、合法资格和必要 catch-up |
-| EnsureReplica | 目标 Node incarnation；catalogEpoch + catalogRevision；该 Group 本地 hosting 状态；无同 Group lifecycle/安装/清理冲突；接收者按非 Voter seed 准备，不凭 seed 授权投票 |
+| EnsureReplica | 目标 Node incarnation；catalogEpoch + catalogRevision；该 Group 本地 hosting 状态；无同 Group lifecycle/安装/清理冲突；接收者按可信 genesis 重放，受独立 admission floor 隔离，不凭历史 seed 授权投票 |
 | DestroyReplica | 同一 Node/incarnation/hostingVersion；当前仍为允许清理的那个副本；新鲜稳定移除确认、无 Snapshot install/已接受业务工作冲突；不得清理仍属有效成员的副本 |
 | 普通切主 | 完全按 S1 的 term/config/incarnation/barrier/ticket 检查，使用计划许可内固定目标 |
 
 配置摘要采用 S1 的 membership-v1 编码；需要同时检查 effective 与 committed，不用只读缓存或“成员数组看起来一样”。先改走再改回，提交 index 不同，仍拒绝旧 ticket。hostingVersion 为 Node catalog 的持久 epoch/revision；同 Node 其他 Group 的 hosting 修改也会使该版本变化，宁可重检而不掩盖变化。正常 heartbeat、match、commit/applied 前进不是版本相等锁。
 新增/晋升的接收者须确认 incarnation 和准备/追赶条件；被移除的故障成员只核对其配置身份，不要求为了移除它先让它上线。实际物理清理仍需要原 Node 的生命周期证明，可单独留下 cleanupPending。
+实施中的检查归属：Control 在 Prepare/Start 前分别向目标 Node 取得本次 nonce 的真实 hosting/Replica incarnation，核对已准备 receiver；Leader 的串行 owner 严格核对自己的 incarnation、term/config 与治理互斥，成员 owner 再执行固定 barrier/Joint。目标 incarnation 是这份受信 Admin 输入的绑定值，普通复制 ACK 并未新增 incarnation 字段，不能声称 Leader 在一个本地临界区原子锁住远端进程的生命周期。目标随后正常重启仍必须恢复同一排他存储；后续观察发现身份变化则停止计划推进并核对。部署复用 Node ID 双活或回滚存储不属于正常重启，本批不增加 Peer 协议来模拟分布式生命周期锁。
 term/incarnation 只锁单个已准备步骤；下一步可按原计划新鲜观察后重新准备。已有 ticket 不可换 term/issuer/target；版本不符直接 PRECONDITION_CHANGED，不跟随 Leader hint 重发 Start。
 
 ## 3. 一次准备、一次消费
@@ -72,7 +74,21 @@ Runtime 每次 Replica 重建使用 S1 ReplicaIncarnation；本地 Ensure/Destro
 关闭证明不一定查清历史结果。成员完成结果在源 Runtime 重启后可能丢失：S2 **不为操作追踪修改 CONFIGURATION 日志或 Snapshot 格式**。此时不能由配置相同猜成自身成功；隔离旧请求且确认实际状态已稳定后，Control 可 CLOSE 保留历史未知，再重新预览。代价是少数故障恢复需要一次新的预览，而不是复制一份 Raft 历史到控制面。
 hosting v2 的 lastMutation 可以跨重启提供最近一步关联，但被后续合法变更覆盖后也不伪造旧历史。原始证据和当前状态不一致按冲突处理。
 
+原 issuer 的本地 UNKNOWN slot 在更高任期、已提交 Stable、无本地成员/I/O 待办后，可以记录 **本地**收尾且保留 UNKNOWN，不必让恢复后的 Follower 永远挡住新 ticket。该 observation 没有自行制造 quorum；Control 释放未知 Group 操作仍另取当前 Leader 的新鲜稳定多数派证明。原本已接受且仍在执行的工作不能走这个路径。
+
+Node 销毁先持久 tombstone，再停止 Replica 新工作并等待实际 I/O、快照安装/传输清理完成，之后才删除目录。`stopAndDrain` 的完成不是 Future.cancel；Server 受管模式关闭也等待共享协议/I/O lane 真正退出后释放 Node 存储排他锁。I/O 卡死时宁可保留锁等待进程隔离，不把超时当作旧写者已经消失。
+
 ## 6. 不会自动触发的动作与验证
 
+### 6.1 新副本的历史起点与加入隔离
+
+空副本不能把“当前成员集合加一个 Learner”当作 index 0 的配置。历史日志可能包含多次 Voter 替换，从错误起点重放会破坏 Joint 转换校验。S2 Ensure 使用源端持久 hosting 记录中**可验证的原始 genesis 配置**，同时固定源端已提交配置索引 `admissionAfterConfigurationIndex=K`。两者随 HOSTED 记录持久化；当前成员集合仍只由 Raft 日志或已校验快照决定。
+
+新建 Replica 的加入隔离由 `ReplicaAdmission` 持有。直到本地已持久且已提交的配置索引大于 K，并包含自己之前，禁止投票、竞选、接受切主；即使历史 genesis 曾把这个 Node 列为 Voter，也不能提前取得投票资格。隔离期间对外显示 lifecycle=PREPARED、role=UNKNOWN、readinessReason=JOIN_ADMISSION_PENDING；历史配置不代表本次接入资格。越过加入边界后才按有效成员配置投影 LEARNER/FOLLOWER，追赶状态始终另列。加入隔离从持久 floor 与本地已提交配置重新计算，不用超时解锁，不复制一份可变成员状态。
+
+Leader 保留完整日志时，直接通过正常 Append 追赶，按 genesis 校验每次历史配置转换；日志已压缩时使用正常 Snapshot 安装，再追其后的日志。安装的快照同样受加入 floor 约束。不得强制制造快照来掩盖日志重放缺陷，也不得放宽 MembershipLog 的转换校验。Control 在 AddLearner 提交之后再等待固定 barrier，后续晋升仍经正常 Raft 成员变更。
+
+兼容边界：v1 hosting 导入记录没有可信 genesis 来源，不能仅凭成员集合或当前配置把它标成可信；原副本仍按已有恢复契约恢复，但不能作为新 Ensure 的 genesis 证据。新初始化受管记录和继承可信 genesis 的 S2 Ensure 可以提供该证据。无法获得可信起点时明确停止预览/执行，不自动重建、更改历史或触发新 Group 创建。
+
 CHECK/Retire 不改变 Raft term；不能为处理成员/hosting 结果未知自动发起重新选举。原切主的人工任期恢复保持 S1 的最后人工手段和写入提示，不扩大成通用“强制恢复”。
-暂时无 quorum、Node 永久丢失或存储身份不可信时，可安全停止控制尝试，但不能保证定时解除 Group 限制。受控维护需隔离旧进程和旧存储，恢复各 owner 后提供真实证据，不能在 UI 清锁。验收覆盖发送/持久化/回调间竞态、重启、旧 ticket 重放和只读证明；[验收 owner](../12-Control-Plane/13-Lifecycle-Acceptance.md)统一列用例，全部 NOT_RUN。
+暂时无 quorum、Node 永久丢失或存储身份不可信时，可安全停止控制尝试，但不能保证定时解除 Group 限制。受控维护需隔离旧进程和旧存储，恢复各 owner 后提供真实证据，不能在 UI 清锁。[验收 owner](../12-Control-Plane/13-Lifecycle-Acceptance.md)统一列发送/持久化/回调间竞态、重启、旧 ticket 重放和只读证明场景；当前执行的用例、结果及覆盖限制见[实施记录](../12-Control-Plane/22-S1-S2-Implementation.md)，不以设计场景列表代替实际通过证据。

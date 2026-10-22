@@ -66,6 +66,10 @@ public record AdminReplicaState(
                 && !membership.voters().contains(nodeId)) {
             throw new IllegalArgumentException("inconsistent participation");
         }
+        if (lifecycle == Lifecycle.PREPARED && (role != Role.LEARNER && role != Role.UNKNOWN
+                || election.phase() != ElectionPhase.NONE)) {
+            throw new IllegalArgumentException("prepared receiver cannot participate in election");
+        }
         if (role == Role.CANDIDATE && (election.phase() != ElectionPhase.VOTING
                 || !nodeId.equals(election.votedFor()))) {
             throw new IllegalArgumentException("candidate lacks durable self vote");
@@ -168,7 +172,8 @@ public record AdminReplicaState(
     private static void text(String value) {
         if (value == null || value.isBlank()
                 || value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 1024
-                || value.codePoints().anyMatch(Character::isISOControl)) {
+                || value.codePoints().anyMatch(codePoint -> Character.isISOControl(codePoint)
+                || codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE)) {
             throw new IllegalArgumentException("invalid sample identity");
         }
     }

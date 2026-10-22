@@ -219,10 +219,11 @@ final class LeaderReplicationFlow {
         queuedPeers.clear();
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
-        snapshots.stop(pendingIo);
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
+        var drained = snapshots.stop(pendingIo);
         session.stop();
         queuedPeers.clear();
+        return drained;
     }
 
     ReplicationProgress progress(NodeId peer) {

@@ -20,12 +20,26 @@ public final class ReplicaStateApi {
     private final ControlReadModel reads;
     private final AuthorizationPolicy authorization;
     private final ClusterId clusterId;
+    private final boolean leadershipEnabled;
+    private final boolean rebalanceEnabled;
 
     public ReplicaStateApi(ControlReadModel reads, AuthorizationPolicy authorization,
                            ClusterId clusterId) {
+        this(reads, authorization, clusterId, false);
+    }
+
+    public ReplicaStateApi(ControlReadModel reads, AuthorizationPolicy authorization,
+                           ClusterId clusterId, boolean leadershipEnabled) {
+        this(reads, authorization, clusterId, leadershipEnabled, false);
+    }
+
+    public ReplicaStateApi(ControlReadModel reads, AuthorizationPolicy authorization,
+                           ClusterId clusterId, boolean leadershipEnabled, boolean rebalanceEnabled) {
         this.reads = Objects.requireNonNull(reads);
         this.authorization = Objects.requireNonNull(authorization);
         this.clusterId = Objects.requireNonNull(clusterId);
+        this.leadershipEnabled = leadershipEnabled;
+        this.rebalanceEnabled = rebalanceEnabled;
     }
 
     Map<String, Object> read(GroupId group, Map<String, String> query, ControlPrincipal principal) {
@@ -35,14 +49,25 @@ public final class ReplicaStateApi {
     }
 
     Map<String, Object> capabilities(ControlPrincipal principal) {
-        authorization.require(principal, Permission.CLUSTER_READ,
-                new ControlResource.Cluster(clusterId));
+        return capabilities(principal, null);
+    }
+
+    Map<String, Object> capabilities(ControlPrincipal principal, GroupId group) {
+        if (group == null) {
+            authorization.require(principal, Permission.CLUSTER_READ,
+                    new ControlResource.Cluster(clusterId));
+        } else {
+            authorization.require(principal, Permission.GROUP_READ,
+                    new ControlResource.Group(clusterId, group));
+        }
+        String support = leadershipEnabled ? "SUPPORTED" : "UNSUPPORTED";
         return Map.of("schemaVersion", 1, "clusterId", clusterId.value(),
                 "control", Map.of("replica-state-v1", "SUPPORTED",
-                        "transfer-ticket-v1", "UNSUPPORTED",
-                        "transfer-retirement-v1", "UNSUPPORTED",
-                        "leadership-confirmation-v1", "UNSUPPORTED",
-                        "leadership-revalidation-v1", "UNSUPPORTED"),
-                "nodes", reads.capabilities());
+                        "transfer-ticket-v1", support,
+                        "transfer-retirement-v1", support,
+                        "leadership-confirmation-v1", support,
+                        "leadership-revalidation-v1", support,
+                        "rebalance-plan-v1", rebalanceEnabled ? "SUPPORTED" : "UNSUPPORTED"),
+                "nodes", group == null ? reads.capabilities() : java.util.List.of());
     }
 }

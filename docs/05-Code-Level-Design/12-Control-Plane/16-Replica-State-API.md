@@ -88,3 +88,10 @@ MGT 不能依赖五秒采样看到每个短暂 Candidate；操作时间线记录
 
 本页拥有状态 API 与 MGT 展示语义；实现及各项真实验证证据集中于[实施记录](22-S1-S2-Implementation.md)，不把未执行项标成通过。
 验收包括 Candidate 持久化前后、PreVote、Joint、Learner 追平不晋升、混合采样、旧 Server、不可达、分页过期、超大 index、并发刷新和 Apple 风格中英文显示；见[验收清单](13-Lifecycle-Acceptance.md)；结果见实施记录。
+
+
+## S1/S2 接入补充
+
+`GET /capabilities?groupId={g}` 以该 Group 的 GROUP_READ 授权，返回 Control 能力开关和空 Node 列表，不要求 Cluster 权限，也不泄露全局节点清单。无 groupId 的既有接口继续要求 CLUSTER_READ。切主与 Rebalance 开关按 Control 的显式治理配置决定；不是状态读取可用就默认允许修改。
+
+S2 新接收者在持久 admission floor 尚未满足时，显示 `PREPARED / UNKNOWN / JOIN_ADMISSION_PENDING`。即使重放中的历史配置把该 Node 列为 Voter，也不显示 FOLLOWER、CANDIDATE 或 LEADER；资格、投票隔离的 owner 见 Runtime 08。不能将其未取得的成员资格提前显示成 LEARNER。

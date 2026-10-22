@@ -1,7 +1,7 @@
 # R3 生命周期、多 AZ 与容灾验收、待决项
 
-Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.md)。本页是验收计划，不是已执行结果。
-全部用例 **NOT_RUN**；build、真实集群、浏览器、Benchmark 均未运行。
+Revision R3 — **S1/S2 已批准实现与验收；其他 R3 范围 IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.md)。本页是验收计划，不是已执行结果；当前执行证据见 [22](22-S1-S2-Implementation.md)。
+此清单定义场景，不把每个复合场景默认记为通过。S1/S2 已执行的测试、真实网络/进程和浏览器证据及其覆盖限制，以 [22](22-S1-S2-Implementation.md) 为准；创建、多 AZ、容灾场景仍为 **NOT_RUN**。Benchmark NOT_RUN。
 
 ## 要求到设计的映射
 
@@ -19,7 +19,7 @@ Revision R3 — **IN_REVIEW**。[设计入口](07-Deferred-Lifecycle-Contracts.m
 | 按 Group 配置 AZ/Region 保护；多 AZ 后置，逐 Group 切换 | 领域 06、系统架构 10、配置 13、分批 14 | AZ、O |
 | 审批流后置、先审设计、不写代码、不做 Benchmark、Freeze 单独确认 | 审阅入口 07 | 本轮范围检查 |
 
-## 验收用例（全部 NOT_RUN）
+## 验收场景清单（执行证据见 22）
 
 | ID | 应证明的行为与证据 |
 | --- | --- |

@@ -24,7 +24,8 @@ public record ServerConfig(
         TransportConfig transport,
         StorageConfig storage,
         ObservationSettings observability,
-        CodecFormat codec
+        CodecFormat codec,
+        GovernanceSettings governance
 ) {
     public ServerConfig {
         Objects.requireNonNull(clusterId, "clusterId");
@@ -64,6 +65,13 @@ public record ServerConfig(
         }
     }
 
+    public ServerConfig(ClusterId clusterId, Node node, Map<GroupId, Membership> groups,
+                        HyperRaftDiscovery discovery, ElectionConfig election,
+                        TransportConfig transport, StorageConfig storage,
+                        ObservationSettings observability, CodecFormat codec) {
+        this(clusterId, node, groups, discovery, election, transport, storage, observability, codec, null);
+    }
+
     public ServerConfig(ClusterId clusterId, Node node,
                         Map<GroupId, Membership> groups,
                         HyperRaftDiscovery discovery, ElectionConfig election,
@@ -80,7 +88,15 @@ public record ServerConfig(
      */
     public ServerConfig withCodec(CodecFormat format) {
         return new ServerConfig(clusterId, node, groups, discovery, election,
-                transport, storage, observability, format);
+                transport, storage, observability, format, governance);
+    }
+
+    /**
+     * Binds one explicitly enrolled Control authority to every local lifecycle owner.
+     */
+    public ServerConfig withGovernance(GovernanceSettings settings) {
+        return new ServerConfig(clusterId, node, groups, discovery, election,
+                transport, storage, observability, codec, Objects.requireNonNull(settings));
     }
 
     public ServerConfig(ClusterId clusterId, Node node,
