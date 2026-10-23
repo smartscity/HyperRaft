@@ -62,6 +62,8 @@ Each module document should eventually define:
 
 The canonical Java package map is defined in [13-Package-Map.md](13-Package-Map.md). Code-Level Design must follow that map unless this module architecture is explicitly revised first.
 
-This dependency rule is not an Architecture Freeze approval. The current
-[architecture review](../engineering/v1.0-Architecture-Review.md) records the
-reviewed mainline boundary; freezing it remains a separate decision.
+Architecture Freeze was explicitly approved on 2026-10-23 for code baseline
+`f346f0e`. The [freeze record](../engineering/v1.0-Architecture-Freeze-Review.md)
+owns the approved scope, compatibility commitments and change-control rules.
+Future designs in this directory do not become implemented or frozen merely
+by being documented here.

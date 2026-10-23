@@ -3,6 +3,8 @@
 2026-10-20：用户回复“认可”，批准上一轮明确提出的范围：认可当前 S1/S2 详细设计，完成一致性复审后，依次开发、验收并本地提交。
 基线为 `facdb7a`。本记录更新批准状态，不把设计认可当成实现或测试通过。
 
+**后续决定 · 2026-10-23**：用户已单独认可并执行 Architecture Freeze，代码基线为 `f346f0e`，冻结范围、兼容性承诺和已接受限制由[冻结记录](../../engineering/v1.0-Architecture-Freeze-Review.md)拥有。下方历史实施记录中的“Freeze 未执行/未授权”保留当时语境，不代表当前状态；多 AZ/DR 继续后置。
+
 ## 有效范围
 
 | 批次 | 批准的 owning 契约 | 实施 / 验收状态 |
@@ -14,7 +16,7 @@
 下文分批记录保留当时的实施状态；历史“尚未接入/未完成”不代表当前待办，当前进度以上表和最终验证为准。
 
 上述范围的历史 `IN_REVIEW`/“尚未授权实现”说明由本次批准替代；原始设计、讨论和历史测试状态保留，不能据此批准其他 R3 能力。
-新 Group 创建、多 AZ/容灾、审批流、Control HA 不在施工范围。无外部 etcd。Benchmark NOT_RUN；Architecture Freeze、push/tag/release 均未授权。
+新 Group 创建、多 AZ/容灾、审批流、Control HA 不在施工范围。无外部 etcd。Benchmark NOT_RUN；Architecture Freeze 已经后续单独批准，push/tag/release 仍未授权。
 
 ## 最终交付与实际验证 · 2026-10-23
 
@@ -32,7 +34,7 @@ S1 主动切主与 S2 Rebalance 是独立功能，复用同一个治理排他域
 
 关键业务验收通过同一个外部 `HyperRaftClient` 在治理前、Control 重启后的未决期间、迁移后确认写入 5、7、11；所有保留副本最终为 23，历史严格为 `[5, 7, 11]`。六个 Server 实例位于同一 JUnit JVM、各自网络配置和磁盘独立；Control 为单独生产 JVM。不能据此宣称多主机或多机房故障域已经验收，也不承诺秒级切换 SLA。
 
-这是有兼容性边界的治理升级：S2 需要 Admin floor 7 和显式 hosting v2，旧裸 mutation 拒绝，启用 v2 后不支持旧二进制回滚。单 Control、本地持久化可靠性及缺少隔离证明时拒绝治理的限制继续保留。Benchmark **NOT_RUN**；Architecture Freeze **未执行**，不得由本批交付推定批准。
+这是有兼容性边界的治理升级：S2 需要 Admin floor 7 和显式 hosting v2，旧裸 mutation 拒绝，启用 v2 后不支持旧二进制回滚。单 Control、本地持久化可靠性及缺少隔离证明时拒绝治理的限制继续保留。Benchmark **NOT_RUN**；本批交付本身未推定 Freeze，后续独立批准及执行见上方冻结记录。
 
 ## 开工一致性复审
 
