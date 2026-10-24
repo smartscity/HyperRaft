@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.smartscity</groupId>
   <artifactId>hyperraft-parent</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>pom</packaging>
   <name>HyperRaft Parent</name>
   <description>Shared build and publication configuration for the HyperRaft replicated application framework.</description>
@@ -54,7 +54,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>21</maven.compiler.release>
-    <project.build.outputTimestamp>2026-10-24T00:00:00Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-10-24T12:45:59Z</project.build.outputTimestamp>
     <lombok.version>1.18.48</lombok.version>
     <junit.version>5.14.4</junit.version>
     <!-- Even `-Prelease deploy` is local-only until upload is explicitly enabled. -->

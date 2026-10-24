@@ -178,8 +178,11 @@ python3 -B scripts/release/preflight.py metadata
 ```
 
 Replace `X.Y.Z` with the intended version. Do not infer a first release number
-from the architecture's `v1.0` label. The current development version remains
-`0.1.0-SNAPSHOT`, so the release profile intentionally rejects it.
+from the architecture's `v1.0` label. The maintainer selected `0.1.0` for the
+initial publication candidate, with exact tag `v0.1.0`. The root POM owns the version; every child parent version
+must match, and Gradle reads the root POM. Preflight rejects mismatched tags,
+independent module versions and SNAPSHOT releases before accessing credentials.
+Preparing this version does not mean it is publicly available on Central.
 
 With a release version and an isolated signing keyring, read the passphrase
 securely (Bash syntax below), then generate and inspect the entire signed bundle:
