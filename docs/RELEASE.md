@@ -597,7 +597,7 @@ secret access. The formal tag and artifacts remain at `3a72355`. The recovery
 pins the original source/run/artifact/deployment/bundle hash, checks that only
 verification tooling changed, and downloads/verifies/consumes the same staged
 bytes. It has no build, signing, upload or Publish step. Independent consumer
-acceptance is still pending until its qualification artifact reports PASS.
+acceptance passed in the final verification run recorded below.
 
 The first read-only verification downloaded all staged files and verified their
 signatures, then failed in Maven consumption. Inspection found the reused sample
@@ -605,3 +605,32 @@ still required a SNAPSHOT JAR filename. Staging configuration now substitutes on
 that identity assertion with the exact requested release JAR suffix; the three
 replica scenario is unchanged. Verification emits a bounded, credential-redacted
 failure excerpt; raw authenticated logs are still destroyed, never archived.
+
+
+### 0.1.0 ready for Publish confirmation
+
+[Verification run 40113795561](https://github.com/smartscity/HyperRaft/actions/runs/40113795561)
+completed successfully on 2026-10-24 at 16:58 UTC, using verification tooling
+`d0f5093ba5fb53cf1280f0bfeb98afd25e1cc7f1` (`v0.1.0-verify.2`). This tooling identity
+is separate from the release source `3a72355442eb4840d26264b0d7e8bcce4a067756`
+(`v0.1.0`, artifact version `0.1.0`). The release tag was not moved again.
+
+- Deployment: `31ff129d-13a2-4970-a4a1-4765896ed93f`, still `VALIDATED`.
+- Original formal build: 606 tests, 185 integration tests, zero failures/errors/skips;
+  153 gates PASS, zero missing tests. Release scripts: 46 tests PASS; actionlint PASS.
+- Remote acceptance: 342 file hashes and 57 signatures verified against the original
+  uploaded bundle; all 15 coordinates present.
+- Independent Maven and Gradle consumers: empty caches; each started three embedded
+  Aeron replicas, wrote/read 42, checked all replicas applied, and shut down cleanly.
+- [Qualification artifact](https://github.com/smartscity/HyperRaft/actions/runs/40113795561/artifacts/12567428564):
+  SHA-256 `7715dec63ce35829704499c3a9da07116ce2ec95ddfd71338590ee0436af344a`.
+- Original bundle SHA-256:
+  `71e6695e2cfcee5aad2f89add48fcfd0d0f9636b0b72fb8cebd813594088d2f1`.
+- Public coordinates remained absent at the final check. Publish and GitHub Release
+  announcement were NOT REQUESTED. Benchmark NOT RUN. Credentials remain solely in
+  the existing Environment Secrets.
+
+Stop here for the maintainer's explicit Publish confirmation. Publish the existing
+validated deployment; do not rebuild, reupload, rerun the original staging job or
+move the formal tag. Recovery changed only verification tooling and documentation,
+not the signed release artifacts.
