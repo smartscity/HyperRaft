@@ -1,0 +1,96 @@
+{
+  "runs": [
+    {
+      "commit": "c71bf117c6673b760a6d944894bdaf5335dacb91",
+      "configuration": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iterations": 1,
+        "measureSeconds": 20,
+        "mode": "CLOSED",
+        "name": "quick",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 10
+      },
+      "dirty": true,
+      "environmentKey": "08c2e84ae7d3721bd661effca69d29e6def3d53f94a82e4d7c97c9e64b69fe8d",
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 3925703.731405906,
+          "median": 3925703.731405906,
+          "min": 3925703.731405906
+        },
+        "gcCount": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "gcPauseMaxMillis": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "gcPauseMillis": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "maxApplyBacklog": {
+          "max": 12,
+          "median": 12,
+          "min": 12
+        },
+        "maxNanos": {
+          "max": 2173658655,
+          "median": 2173658655,
+          "min": 2173658655
+        },
+        "p50Nanos": {
+          "max": 1593835520,
+          "median": 1593835520,
+          "min": 1593835520
+        },
+        "p90Nanos": {
+          "max": 2038431744,
+          "median": 2038431744,
+          "min": 2038431744
+        },
+        "p95Nanos": {
+          "max": 2139095040,
+          "median": 2139095040,
+          "min": 2139095040
+        },
+        "p999Nanos": {
+          "max": 2164260864,
+          "median": 2164260864,
+          "min": 2164260864
+        },
+        "p99Nanos": {
+          "max": 2147483648,
+          "median": 2147483648,
+          "min": 2147483648
+        },
+        "processCpuPercent": {
+          "max": 6.114417994061015,
+          "median": 6.114417994061015,
+          "min": 6.114417994061015
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 4.9880729115705185,
+          "median": 4.9880729115705185,
+          "min": 4.9880729115705185
+        }
+      },
+      "status": "VALID",
+      "time": "2026-10-24T07:16:28.522035+00:00"
+    }
+  ],
+  "schemaVersion": 1
+}

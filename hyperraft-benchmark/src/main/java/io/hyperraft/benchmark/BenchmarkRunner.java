@@ -17,12 +17,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -31,7 +28,9 @@ import java.util.concurrent.locks.LockSupport;
 import javax.management.NotificationEmitter;
 import javax.management.NotificationListener;
 
-/** Drives the public asynchronous Client API; no direct Replica writes. */
+/**
+ * Drives the public asynchronous Client API and verifies all replica counters.
+ */
 public final class BenchmarkRunner {
     private final Duration settleTimeout;
 
@@ -82,6 +81,10 @@ public final class BenchmarkRunner {
             Snapshot after = Snapshot.capture(cluster);
             Map<GroupId, String> afterLeaders = cluster.leadership();
             addExpected(expected, measured.successes);
+            long scheduled = scenario.mode() == BenchmarkScenario.Mode.OPEN
+                    ? scheduledRequests(scenario.measure(), scenario.targetTps())
+                    : measured.submitted.sum();
+            long missed = Math.max(0, scheduled - measured.submitted.sum());
             String invalid = null;
             if (measured.backpressured.sum() > 0) invalid = "backpressure under overload";
             if (measured.unknownOutcomes.sum() > 0) {
@@ -97,6 +100,16 @@ public final class BenchmarkRunner {
                 }
             } catch (RuntimeException mismatch) {
                 invalid = "counter mismatch: " + mismatch.getMessage();
+            }
+            if (missed > 0) {
+                invalid = "open-loop schedule not fully offered";
+            }
+            if (measured.submitted.sum() != measured.success.sum()
+                    + measured.failed.sum() + measured.backpressured.sum()) {
+                invalid = "request accounting mismatch";
+            }
+            if (measured.success.sum() == 0) {
+                invalid = "no successful requests";
             }
             if (after.replicaFailure != null) invalid = after.replicaFailure;
             if (measured.success.sum() != measured.latency.count()) {
@@ -155,7 +168,8 @@ public final class BenchmarkRunner {
                             : Math.max(0, after.allocatedBytes - before.allocatedBytes)
                                     / seconds,
                     Map.copyOf(distribution), Map.copyOf(groupSuccesses),
-                    measured.windowMetrics(scenario.measure()));
+                    measured.windowMetrics(scenario.measure()),
+                    scheduled, missed, measured.latency.snapshot());
         } catch (Exception failure) {
             throw new IllegalStateException("benchmark iteration failed", failure);
         }
@@ -172,12 +186,12 @@ public final class BenchmarkRunner {
                         Duration duration, boolean sample) throws Exception {
         Phase phase = new Phase(cluster.groups());
         if (duration.isZero()) return phase;
-        ExecutorService submitters = new ThreadPoolExecutor(scenario.clients(),
-                scenario.clients(), 0, TimeUnit.MILLISECONDS,
-                new ArrayBlockingQueue<>(Math.max(64, scenario.inflight() * 2)),
-                new ThreadPoolExecutor.CallerRunsPolicy());
-        ExecutorService pacer = scenario.mode() == BenchmarkScenario.Mode.OPEN
-                ? Executors.newSingleThreadExecutor() : null;
+        var submitterHandle = BenchmarkExecutors.create("benchmark-submit", scenario.clients(),
+                Math.max(64, scenario.inflight() * 2));
+        var pacerHandle = scenario.mode() == BenchmarkScenario.Mode.OPEN
+                ? BenchmarkExecutors.create("benchmark-pacer", 1, 1) : null;
+        ExecutorService submitters = submitterHandle.executor();
+        ExecutorService pacer = pacerHandle == null ? null : pacerHandle.executor();
         long start = System.nanoTime();
         long deadline = start + duration.toNanos();
         phase.startNanos = start;
@@ -231,9 +245,17 @@ public final class BenchmarkRunner {
             phase.elapsedNanos = System.nanoTime() - start;
             return phase;
         } finally {
-            if (pacer != null) pacer.shutdownNow();
-            submitters.shutdownNow();
+            if (pacerHandle != null) {
+                pacerHandle.close();
+            }
+            submitterHandle.close();
         }
+    }
+
+    static long scheduledRequests(Duration duration, long targetTps) {
+        long product = Math.multiplyExact(duration.toNanos(), targetTps);
+        return Math.floorDiv(product, 1_000_000_000L)
+                + (product % 1_000_000_000L == 0 ? 0 : 1);
     }
 
     private void produceOpenLoop(Phase phase, HyperRaftClient client,
@@ -503,9 +525,8 @@ public final class BenchmarkRunner {
             long allocation = -1;
             if (ManagementFactory.getThreadMXBean() instanceof ThreadMXBean threads
                     && threads.isThreadAllocatedMemorySupported()) {
-                allocation = 0;
-                for (long bytes : threads.getThreadAllocatedBytes(threads.getAllThreadIds())) {
-                    allocation += Math.max(0, bytes);
+                if (threads.isThreadAllocatedMemoryEnabled()) {
+                    allocation = threads.getTotalThreadAllocatedBytes();
                 }
             }
             long cpu = ManagementFactory.getOperatingSystemMXBean()

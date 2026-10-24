@@ -1,0 +1,142 @@
+# Continuous Benchmark platform
+
+## Scope and authorization
+
+The 2026-10-24 request authorizes Benchmark platform implementation and actual
+Smoke validation. It supersedes the earlier Benchmark pause for this task only;
+the v1.0 architecture freeze and correctness contracts still apply. No push,
+release, deployment to external machines, or formal performance claim follows.
+
+Phase 1 delivers Actions scheduling around the existing `hyperraft-benchmark`,
+isolated iteration directories, explicit matrices, sharding/resumption, raw
+results, environment compatibility checks, history and Markdown/HTML reports.
+The execution topology remains **same JVM, shared CPU, loopback UDP**. Nightly
+and release are scheduling profiles, not evidence of hardware isolation.
+
+## Audit of the starting implementation (c71bf11)
+
+| Existing owner | Reused capability | Gap / correction |
+| --- | --- | --- |
+| BenchmarkMain | quick, baseline, probes; adaptive capacity and soak | Monolithic sequential matrix; no selectable persisted jobs |
+| BenchmarkScenario | bounded load configuration | No independent invocation from a CI manifest |
+| BenchmarkRunner | async public Client writes; closed/open loop; replica verification | Open-loop tail schedules could be omitted; legacy unmanaged pools; allocation delta omitted terminated threads |
+| BenchmarkCluster | 3/5 real servers, independent replica directories, embedded Aeron UDP | Shared JVM/CPU/driver; no remote lifecycle, read, failure or recovery workloads |
+| LatencyHistogram | bounded 8192 bins, six percentiles | Raw bins not saved; sub-128 ns decoding lost precision |
+| BenchmarkReporter | raw iteration JSON, environment, medians, soak windows | macOS-only CPU probe; measured disk not necessarily report disk; old whole-image storage description; no comparison/HTML |
+| Gradle tasks/tests | explicit module opt-in, correctness and saturation cases | No Actions; historical README pass is not current evidence |
+
+Existing matrix: payload 32..16384 B, concurrency 1..64, inflight 1..512,
+1/10/100 Groups, hot/cold writes, 3/5 replicas, apply-stripe fairness,
+adaptive open-loop capacity and 30-minute soak. Reads, mixed workloads,
+configurable batch size, intentional failover, Snapshot/recovery and 1000
+Groups are **NOT_IMPLEMENTED** benchmark capabilities. Their production
+features or integration tests do not count as performance experiments.
+
+## Ownership and patterns
+
+| Owner | State, lifecycle and invariant | Pattern decision |
+| --- | --- | --- |
+| BenchmarkCase | immutable Properties-to-Scenario adapter; one iteration identity | Adapter/Value Object; preserves existing Runner |
+| BenchmarkExecution | create unique data root, run, close, persist invalid outcome | Reused orchestration/Cluster factory; no new load engine |
+| BenchmarkEnvironment | actual JVM/OS/storage/contract evidence | Adapter; no state in Raft objects |
+| BenchmarkExecutors | named bounded submitter/pacer handles | ExecutorFactory template; caller-runs preserves bounded admission |
+| Python plan | deterministic case/repetition IDs and shard assignment | Value Object; fixed input rates for cross-version comparison |
+| Python run | serial child processes, deadline, attempt evidence, resume eligibility | Pipeline; no workload or protocol implementation |
+| Build stamp | source-code and installed JAR/script checksums; fail closed on stale binaries | Build artifact adapter; no production API changes |
+| Python report | complete samples, raw checksums, compatibility, per-metric median/range | Policy; failures never become improvements |
+
+State/Abstract Factory/Builder/Command/Chain/Decorator/Composite/Observer were
+evaluated: no new protocol state transitions, related implementation families,
+queue work hierarchy, recursive lifecycle or observer bus is needed in this
+phase. Simple explicit plans and a subprocess pipeline suffice. Existing
+Core/Runtime/Server/Client owners, public API, wire and storage formats remain
+unchanged. No per-Group workers or metrics fields are introduced in Core.
+
+## Measurement contract
+
+- Writes succeed only after majority durable replication and successful apply.
+  Current segmented WAL/atomic durable metadata semantics are owned by
+  [Storage](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
+- `submitted = succeeded + failed + backpressured`; `failed` includes
+  UNKNOWN_OUTCOME and other failures. All must reconcile before comparison.
+- Open-loop success latency starts at intended send time. Scheduled but unsent
+  work is separately reported and invalidates a steady-state sample. No failed
+  request enters success latency or successful TPS. Histograms are bounded,
+  approximate and saved as sparse bins for independent recomputation.
+- Elapsed time includes drain; warmup and priming are excluded. CPU/GC refer to
+  the entire shared JVM. Unavailable allocation/force/queue latency stays
+  UNKNOWN. Commit-to-apply backlog is an entry count, not latency.
+- Compare only matching scenario configuration, harness measurement version,
+  JDK/JVM, OS, CPU/memory, physical environment/storage IDs, filesystem, Aeron,
+  topology, isolation and durability/consistency. Unknown required metadata,
+  dirty sources, missing iterations, mixed machines, failures and partial
+  artifacts cannot yield a performance verdict. Hosted smoke is advisory.
+- Fixed rates are inputs to CI matrices; the legacy adaptive baseline remains
+  available, but different discovered rates must not be directly compared.
+- Repetitions use median and min/max independently per metric; never select
+  the P99 of the median-TPS run. This is descriptive evidence, not a confidence
+  interval or a capacity/SLA claim.
+
+## Staged remaining implementation
+
+1. **Distributed HyperRaft adapter**: extract shared Counter business logic and
+   byte workload from BenchmarkCluster; a benchmark-only deployment manifest
+   defines 3/5 Server JVMs and >=1 Client JVM, endpoint/CPU affinity, data and
+   Aeron directories, pinned artifacts/config SHA and telemetry paths. Remote
+   launcher owns SSH host-key verification, readiness, exact run-scoped PIDs,
+   stop/kill, cleanup and collection; never mutate unrelated processes. Separate
+   client machines/CPU sets and storage devices are mandatory for isolation.
+   Runner consumes a narrow endpoint/verification port; cluster lifecycle stays
+   in adapters. Do not duplicate Raft code. Acceptance: actual independent
+   processes on three machines, external clients, business counters/digests,
+   UDP endpoints, versions, resource evidence and cleanup.
+2. **Workload extensions**: typed read queries (LINEARIZABLE), deterministic
+   read/write mix and data scale; batching only through an actually supported
+   setting; fault schedule controls leader kill/rejoin and Snapshot/recovery.
+   Fault outcomes have separate validity policy and recovery timing; they must
+   not disable the steady-state leadership guard. Scale 1→10→100→250→500→1000
+   with startup timeout, open FD/thread/heap/free-space evidence and explicit
+   resource budgets. No automatic 1000-Group allocation in phase 1.
+3. **JRaft adapter design**: a separate benchmark adapter depends on a pinned
+   [SOFAJRaft](https://github.com/sofastack/sofa-jraft) release; same deterministic
+   Counter command, encoded size, data volume, replicas/Groups, open schedule,
+   warmup and completion-after-apply rule. Prove sync log persistence and
+   linearizable reads, disabling neither side's correctness options. Native
+   transports may differ and must be labelled; adapter cannot claim Aeron parity.
+   Compare only after restart/failover and business digest checks pass under
+   matched hardware/network/storage. JRaft dependency/launcher and measurements
+   are NOT_IMPLEMENTED / NOT_RUN in phase 1.
+
+## Acceptance
+
+Exercise compatible/incompatible comparisons, partial/malformed results,
+duplicate shards, attempt selection, failed-count exclusion, resume provenance,
+open-loop accounting, raw histogram reconstruction, real UDP Smoke and cleanup.
+Run benchmark framework tests and normal clean build/integration gates. Review
+the final diff for ownership and pattern regressions. Actual evidence belongs
+in `hyperraft-benchmark/evidence/`, with source fingerprints and limitations.
+
+## Phase-1 architecture and design-pattern review
+
+- Core/Consensus/Runtime/Server/Client production sources are unchanged in this
+  isolated patch. API, wire, storage formats and success semantics are preserved.
+- BenchmarkRunner gains no mutable fields or protocol responsibility. Its new
+  accounting checks guard measurement validity; executor creation delegates to
+  the shared Tools template. BenchmarkReporter gains one immutable data-root
+  reference and delegates environment capture to its owning adapter.
+- BenchmarkCase owns input translation; BenchmarkExecution owns iteration
+  resource lifetime. The Python pipeline owns process deadlines, manifest and
+  artifact lifecycle. It never sends business requests or models Raft state.
+- Factory/Adapter/Value Object/Policy/Pipeline are used at their actual change
+  boundaries. The two new Main commands dispatch configuration/environment
+  operations; they are not transitions of a growing protocol state machine.
+  A new State hierarchy or generic event bus would not protect an invariant.
+- Histograms and completion evidence stay in the benchmark module. No per-Group
+  thread, unbounded work queue, cross-layer diagnostic state or speculative
+  production adapter was added. Partial runs, unavailable metrics and unsupported
+  scenarios retain explicit incomplete/unknown status.
+- The new report contract deliberately rejects old evidence missing compatible
+  metadata and raw bins. CI derives per-metric statistics from raw iterations;
+  the legacy representative-iteration summary remains documented separately.
+- Architecture review is based on the task diff. Passing tests support only
+  their tested cases and do not prove all protocol/failure combinations.

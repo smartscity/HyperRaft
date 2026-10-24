@@ -1,0 +1,205 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-client:clean
+> Task :hyperraft-consensus:clean
+> Task :hyperraft-control-app:clean UP-TO-DATE
+> Task :hyperraft-control-plane:clean UP-TO-DATE
+> Task :hyperraft-core:clean
+> Task :hyperraft-discovery:clean
+> Task :hyperraft-integration-test:clean UP-TO-DATE
+> Task :hyperraft-observability:clean
+> Task :hyperraft-replication:clean
+> Task :hyperraft-runtime:clean
+> Task :hyperraft-server:clean
+> Task :hyperraft-spring-boot-starter:clean UP-TO-DATE
+> Task :hyperraft-storage:clean
+> Task :hyperraft-tools:clean
+> Task :hyperraft-transport:clean
+> Task :hyperraft-transport-aeron:clean
+> Task :hyperraft-core:compileJava
+> Task :hyperraft-discovery:compileJava
+> Task :hyperraft-tools:compileJava
+> Task :hyperraft-observability:compileJava
+> Task :hyperraft-transport:compileJava
+> Task :hyperraft-transport-aeron:compileJava
+> Task :hyperraft-client:compileJava
+> Task :hyperraft-client:processResources NO-SOURCE
+> Task :hyperraft-client:classes
+> Task :hyperraft-client:jar
+> Task :hyperraft-client:assemble
+> Task :hyperraft-client:compileTestJava
+> Task :hyperraft-client:processTestResources NO-SOURCE
+> Task :hyperraft-client:testClasses
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes
+> Task :hyperraft-core:jar
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes
+> Task :hyperraft-discovery:jar
+> Task :hyperraft-observability:processResources
+> Task :hyperraft-observability:classes
+> Task :hyperraft-observability:jar
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes
+> Task :hyperraft-tools:jar
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes
+> Task :hyperraft-transport:jar
+> Task :hyperraft-transport-aeron:processResources
+> Task :hyperraft-transport-aeron:classes
+> Task :hyperraft-transport-aeron:jar
+> Task :hyperraft-client:test
+> Task :hyperraft-client:check
+> Task :hyperraft-client:build
+> Task :hyperraft-consensus:compileJava
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes
+> Task :hyperraft-consensus:jar
+> Task :hyperraft-consensus:assemble
+> Task :hyperraft-consensus:compileTestJava NO-SOURCE
+> Task :hyperraft-consensus:processTestResources NO-SOURCE
+> Task :hyperraft-consensus:testClasses UP-TO-DATE
+> Task :hyperraft-consensus:test NO-SOURCE
+> Task :hyperraft-consensus:check UP-TO-DATE
+> Task :hyperraft-consensus:build
+> Task :hyperraft-control-plane:compileJava
+> Task :hyperraft-control-app:compileJava
+> Task :hyperraft-control-app:processResources NO-SOURCE
+> Task :hyperraft-control-app:classes
+> Task :hyperraft-control-app:jar
+> Task :hyperraft-control-plane:processResources
+> Task :hyperraft-control-plane:classes
+> Task :hyperraft-control-plane:jar
+> Task :hyperraft-control-app:startScripts
+> Task :hyperraft-control-app:distTar
+> Task :hyperraft-control-app:distZip
+> Task :hyperraft-control-app:assemble
+> Task :hyperraft-control-app:compileTestJava
+> Task :hyperraft-control-app:processTestResources NO-SOURCE
+> Task :hyperraft-control-app:testClasses
+> Task :hyperraft-control-app:test
+> Task :hyperraft-control-app:check
+> Task :hyperraft-control-app:build
+> Task :hyperraft-control-plane:assemble
+> Task :hyperraft-control-plane:compileTestJava
+> Task :hyperraft-control-plane:processTestResources NO-SOURCE
+> Task :hyperraft-control-plane:testClasses
+> Task :hyperraft-control-plane:test
+> Task :hyperraft-control-plane:check
+> Task :hyperraft-control-plane:build
+> Task :hyperraft-core:assemble
+> Task :hyperraft-core:compileTestJava
+> Task :hyperraft-core:processTestResources NO-SOURCE
+> Task :hyperraft-core:testClasses
+> Task :hyperraft-core:test
+> Task :hyperraft-core:check
+> Task :hyperraft-core:build
+> Task :hyperraft-discovery:assemble
+> Task :hyperraft-discovery:compileTestJava NO-SOURCE
+> Task :hyperraft-discovery:processTestResources NO-SOURCE
+> Task :hyperraft-discovery:testClasses UP-TO-DATE
+> Task :hyperraft-discovery:test NO-SOURCE
+> Task :hyperraft-discovery:check UP-TO-DATE
+> Task :hyperraft-discovery:build
+> Task :hyperraft-integration-test:compileJava NO-SOURCE
+> Task :hyperraft-integration-test:processResources NO-SOURCE
+> Task :hyperraft-integration-test:classes UP-TO-DATE
+> Task :hyperraft-integration-test:jar
+> Task :hyperraft-integration-test:assemble
+> Task :hyperraft-storage:compileJava
+> Task :hyperraft-replication:compileJava
+> Task :hyperraft-runtime:compileJava
+> Task :hyperraft-server:compileJava
+> Task :hyperraft-spring-boot-starter:compileJava
+> Task :hyperraft-transport:generateSbeFixtures
+> Task :hyperraft-transport:compileTestFixturesJava
+> Task :hyperraft-integration-test:compileTestJava
+> Task :hyperraft-integration-test:processTestResources
+> Task :hyperraft-integration-test:testClasses
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes
+> Task :hyperraft-replication:jar
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes
+> Task :hyperraft-runtime:jar
+> Task :hyperraft-server:processResources NO-SOURCE
+> Task :hyperraft-server:classes
+> Task :hyperraft-server:jar
+> Task :hyperraft-spring-boot-starter:processResources
+> Task :hyperraft-spring-boot-starter:classes
+> Task :hyperraft-spring-boot-starter:jar
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes
+> Task :hyperraft-storage:jar
+> Task :hyperraft-transport:processTestFixturesResources
+> Task :hyperraft-transport:testFixturesClasses
+> Task :hyperraft-transport:testFixturesJar
+> Task :hyperraft-integration-test:test
+> Task :hyperraft-integration-test:check
+> Task :hyperraft-integration-test:build
+> Task :hyperraft-observability:assemble
+> Task :hyperraft-observability:compileTestJava
+> Task :hyperraft-observability:processTestResources NO-SOURCE
+> Task :hyperraft-observability:testClasses
+> Task :hyperraft-observability:test
+> Task :hyperraft-observability:check
+> Task :hyperraft-observability:build
+> Task :hyperraft-replication:assemble
+> Task :hyperraft-replication:compileTestJava
+> Task :hyperraft-replication:processTestResources NO-SOURCE
+> Task :hyperraft-replication:testClasses
+> Task :hyperraft-replication:test
+> Task :hyperraft-replication:check
+> Task :hyperraft-replication:build
+> Task :hyperraft-runtime:assemble
+> Task :hyperraft-runtime:compileTestJava
+> Task :hyperraft-runtime:processTestResources NO-SOURCE
+> Task :hyperraft-runtime:testClasses
+> Task :hyperraft-runtime:test
+> Task :hyperraft-runtime:check
+> Task :hyperraft-runtime:build
+> Task :hyperraft-server:assemble
+> Task :hyperraft-server:compileTestJava
+> Task :hyperraft-server:processTestResources NO-SOURCE
+> Task :hyperraft-server:testClasses
+> Task :hyperraft-server:test
+> Task :hyperraft-server:check
+> Task :hyperraft-server:build
+> Task :hyperraft-spring-boot-starter:assemble
+> Task :hyperraft-spring-boot-starter:compileTestJava
+> Task :hyperraft-spring-boot-starter:processTestResources NO-SOURCE
+> Task :hyperraft-spring-boot-starter:testClasses
+> Task :hyperraft-spring-boot-starter:test
+> Task :hyperraft-spring-boot-starter:check
+> Task :hyperraft-spring-boot-starter:build
+> Task :hyperraft-storage:assemble
+> Task :hyperraft-storage:compileTestJava
+> Task :hyperraft-storage:processTestResources NO-SOURCE
+> Task :hyperraft-storage:testClasses
+> Task :hyperraft-storage:test
+> Task :hyperraft-storage:check
+> Task :hyperraft-storage:build
+> Task :hyperraft-tools:assemble
+> Task :hyperraft-tools:compileTestJava
+> Task :hyperraft-tools:processTestResources NO-SOURCE
+> Task :hyperraft-tools:testClasses
+> Task :hyperraft-tools:test
+> Task :hyperraft-tools:check
+> Task :hyperraft-tools:build
+> Task :hyperraft-transport:assemble
+> Task :hyperraft-transport:compileTestJava
+> Task :hyperraft-transport:processTestResources NO-SOURCE
+> Task :hyperraft-transport:testClasses
+> Task :hyperraft-transport:test
+> Task :hyperraft-transport:check
+> Task :hyperraft-transport:build
+> Task :hyperraft-transport-aeron:assemble
+> Task :hyperraft-transport-aeron:compileTestJava
+> Task :hyperraft-transport-aeron:processTestResources NO-SOURCE
+> Task :hyperraft-transport-aeron:testClasses
+> Task :hyperraft-transport-aeron:test
+> Task :hyperraft-transport-aeron:check
+> Task :hyperraft-transport-aeron:build
+
+BUILD SUCCESSFUL in 18m 8s
+87 actionable tasks: 83 executed, 4 up-to-date

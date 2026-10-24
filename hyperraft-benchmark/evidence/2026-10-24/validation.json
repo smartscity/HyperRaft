@@ -1,0 +1,54 @@
+{
+  "baseCommit": "c71bf117c6673b760a6d944894bdaf5335dacb91",
+  "javaBuild": {
+    "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew clean build --offline --no-daemon --console=plain",
+    "status": "PASS",
+    "elapsed": "18m 8s"
+  },
+  "counts": {
+    "normal": {
+      "tests": 551,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 178,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "benchmarkFramework": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "gates": {
+    "ACTIVE_GATE PASS": 131,
+    "ARCHITECTURE_GATE PASS": 22
+  },
+  "pythonPlatformTests": 22,
+  "gateGeneratorTests": 5,
+  "actionlint": "1.7.12 PASS; shellcheck/pyflakes not installed",
+  "formalBenchmark": "NOT_RUN",
+  "finalSmoke": {
+    "status": "PASS",
+    "source": {
+      "commit": "c71bf117c6673b760a6d944894bdaf5335dacb91",
+      "dirty": true,
+      "treeSha256": "838d04c6416b58023ad26a4532e55ab38bf6952f233d88a015fcbc5328f1d1ab"
+    },
+    "sourceCodeSha256": "1c14a0416f533f93ee01cc46f463092ef22831f77a8c92915c2ceb198217c241",
+    "succeeded": 168,
+    "failed": 0,
+    "backpressured": 0,
+    "unknownOutcomes": 0,
+    "replicaCounterVerification": "PASS",
+    "resume": "REUSED quick-r1",
+    "archive": "PASS",
+    "duplicateMerge": "PASS",
+    "ineligibleComparison": "NOT_COMPARABLE"
+  }
+}

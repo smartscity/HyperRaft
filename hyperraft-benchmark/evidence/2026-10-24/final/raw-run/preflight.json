@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/private/tmp/hyperraft-benchmark-platform-data",
+  "diskFreeBytes": 268620791808,
+  "loadAverage": [
+    4.8115234375,
+    6.95654296875,
+    7.89306640625
+  ],
+  "openFilesHard": 9223372036854775807,
+  "openFilesSoft": 1048575,
+  "time": "2026-10-24T07:37:45.432384+00:00"
+}

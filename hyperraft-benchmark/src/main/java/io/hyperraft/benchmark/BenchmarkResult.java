@@ -3,6 +3,9 @@ package io.hyperraft.benchmark;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Immutable evidence for one measured iteration, including raw success latency bins.
+ */
 public record BenchmarkResult(BenchmarkScenario scenario, int iteration,
                               boolean valid, String invalidReason,
                               long elapsedNanos, long submitted, long succeeded, long failed,
@@ -29,7 +32,9 @@ public record BenchmarkResult(BenchmarkScenario scenario, int iteration,
                               long allocatedBytes, double allocationBytesPerSecond,
                               Map<String, Integer> leaderDistribution,
                               Map<String, Long> groupSuccesses,
-                              List<WindowMetric> windows) {
+                              List<WindowMetric> windows,
+                              long scheduledRequests, long scheduleMisses,
+                              List<LatencyHistogram.Bucket> latencyBuckets) {
     public record WindowMetric(int window, long successful,
                                double successfulTps, long p99Nanos,
                                long heapStartBytes, long heapEndBytes,
@@ -50,6 +55,6 @@ public record BenchmarkResult(BenchmarkScenario scenario, int iteration,
                 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 -1, 0, 0, 0, 0, 0, -1, -1, -1,
-                Map.of(), Map.of(), List.of());
+                Map.of(), Map.of(), List.of(), 0, 0, List.of());
     }
 }

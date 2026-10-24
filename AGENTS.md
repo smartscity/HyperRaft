@@ -25,7 +25,11 @@ DESIGN_CHANGE_REQUIRED review and explicit approval; compatible fixes/refactors
 remain subject to the engineering and validation gates below. Pushes, tags,
 releases and deployment are not authorized by this freeze.
 
-The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
+Benchmark execution stays opt-in. The 2026-10-24 Benchmark platform request
+authorizes the CI/platform work and bounded Smoke validation documented in
+`docs/engineering/Benchmark-Platform.md`; it does not turn historical results
+into a formal baseline or authorize external deployment. Do not infer
+permission to add unrelated future capabilities from the Observability design.
 
 ---
 

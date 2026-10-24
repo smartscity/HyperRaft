@@ -49,9 +49,11 @@ or API and does not freeze the architecture.
 | `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron`; test only: `hyperraft-client`, `hyperraft-transport` (fixtures) |
 | `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-app`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport` (fixtures), `hyperraft-transport-aeron` (all test scope; Control App supplies the real launcher for process-crash acceptance) |
 
-The opt-in `hyperraft-benchmark` module directly uses Client, Server, and
-Transport-Aeron; it is outside the normal build. Benchmark execution remains
-forbidden in the current architecture and acceptance closeout.
+The opt-in `hyperraft-benchmark` module directly uses Client, Server, Tools and
+Transport-Aeron; it is outside the normal build. Tools supplies its bounded
+workload executors. The 2026-10-24 platform request resumes bounded Benchmark
+Smoke work under the [platform scope](../engineering/Benchmark-Platform.md);
+the earlier architecture closeout itself supplied no Benchmark authorization.
 The independent `hyperraft-mgt` frontend is not a Gradle module. It consumes
 the versioned Control Admin API through its proxy; no Java module depends on
 that frontend.
