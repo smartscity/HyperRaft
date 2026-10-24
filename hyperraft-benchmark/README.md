@@ -14,7 +14,10 @@ and [execution evidence](evidence/README.md).
 
 ## Run locally
 
-Use Java 21 (CI pins Temurin `21.0.12.1+1`), Python 3.10+ and the Gradle wrapper.
+Use Java 21 (CI pins Temurin `21.0.12.1+1` using Adoptium SemVer
+`21.0.12+101.0.LTS`), Python 3.10+ and the Gradle wrapper. `setup-java`
+requires this SemVer identifier; the four-component JDK release name is not
+a valid `java-version` input. The actual runtime version is retained in results.
 No third-party Python dependencies are needed; Linux and macOS are supported.
 From the repository root:
 

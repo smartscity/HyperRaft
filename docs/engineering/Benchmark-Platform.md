@@ -4,8 +4,11 @@
 
 The 2026-10-24 request authorizes Benchmark platform implementation and actual
 Smoke validation. It supersedes the earlier Benchmark pause for this task only;
-the v1.0 architecture freeze and correctness contracts still apply. No push,
-release, deployment to external machines, or formal performance claim follows.
+the v1.0 architecture freeze and correctness contracts still apply. The subsequent
+2026-10-24 request explicitly authorizes pushing `codex/benchmark-platform`,
+creating a Draft PR and fixing/rerunning its GitHub-hosted UDP Smoke. Merge,
+release, deployment to lab machines and formal performance claims remain outside
+that authorization.
 
 Phase 1 delivers Actions scheduling around the existing `hyperraft-benchmark`,
 isolated iteration directories, explicit matrices, sharding/resumption, raw
@@ -83,7 +86,8 @@ unchanged. No per-Group workers or metrics fields are introduced in Core.
 
 The follow-up explicitly authorizes an independent Client plus 3/5 Server JVMs,
 real Aeron UDP Smoke, deployment/collection tooling and a local commit on
-`codex/benchmark-platform`; no push. The user confirmed that no multi-machine
+`codex/benchmark-platform`. Push and Draft PR validation were authorized in the
+subsequent request above. The user confirmed that no multi-machine
 lab is available. Cross-machine execution remains NOT_VERIFIED. GitHub Actions
 will run the local-process Smoke on a hosted runner; implementing that job does
 not constitute an actual hosted run.
