@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from execution import ROOT, execute
+from distributed import execute_processes
 from archive import archive
 from plan import budget, make_plan, read_json, write_json
 from reporting import collect_receipts, compare, environment_key, load_summary, render, summarize
@@ -52,18 +53,21 @@ def history(inputs, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("plan", "run"):
+    for name in ("plan", "run", "process-run"):
         sub = commands.add_parser(name)
         sub.add_argument("--suite", type=Path, required=True)
         sub.add_argument("--shards", type=int, default=1)
         sub.add_argument("--output", type=Path, required=True)
-        if name == "run":
+        if name in ("run", "process-run"):
             sub.add_argument("--shard", type=int, default=0)
             sub.add_argument("--resume", type=Path)
             sub.add_argument("--data-root", type=Path, required=True)
             sub.add_argument("--dedicated", action="store_true")
             sub.add_argument("--budget-seconds", type=int, default=21600)
             sub.add_argument("--executable", type=Path, default=ROOT / "hyperraft-benchmark/build/install/hyperraft-benchmark/bin/hyperraft-benchmark")
+            if name == "process-run":
+                sub.add_argument("--inventory", type=Path, help="SSH lab inventory; omitted = local independent JVMs")
+                sub.add_argument("--dry-run", action="store_true", help="validate and save deployment plan without contacting hosts")
     merge = commands.add_parser("merge")
     merge.add_argument("--inputs", type=Path, nargs="+", required=True)
     merge.add_argument("--output", type=Path, required=True)
@@ -79,12 +83,17 @@ def main():
     hist.add_argument("--inputs", type=Path, nargs="+", required=True)
     hist.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.command in ("plan", "run"):
+    if args.command in ("plan", "run", "process-run"):
         plan = make_plan(args.suite, args.shards)
         print(json.dumps(budget(plan)), flush=True)
         if args.command == "plan":
             write_json(args.output, plan)
             return 0
+        if args.command == "process-run":
+            if args.resume or args.dedicated:
+                raise ValueError("process Smoke currently requires a fresh, non-formal run")
+            return execute_processes(plan, args.output, args.executable, args.data_root,
+                                     args.shard, args.budget_seconds, args.inventory, args.dry_run)
         return execute(plan, args.output, args.executable, args.data_root, args.shard,
                        args.resume, args.dedicated, args.budget_seconds)
     if args.command == "archive":

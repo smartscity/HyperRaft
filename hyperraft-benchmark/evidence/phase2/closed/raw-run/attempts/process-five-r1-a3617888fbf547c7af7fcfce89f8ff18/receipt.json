@@ -1,0 +1,431 @@
+{
+  "attemptId": "process-five-r1-a3617888fbf547c7af7fcfce89f8ff18",
+  "build": {
+    "artifacts": {
+      "bin/hyperraft-benchmark": "26796cbf01ce95d611e4a20a6da0cca2e88d06e1cccfcc5ca65f01a0526198e2",
+      "bin/hyperraft-benchmark.bat": "8c4f74e2cfadb495f8de8e8aa1b0e609f002c04cb6796930ce619b571e000a0d",
+      "lib/HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+      "lib/LatencyUtils-2.0.3.jar": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
+      "lib/aeron-annotations-1.51.0.jar": "1756c681b04e2ae67fd3bcc871f2ae2249644c5b63c7effd4e3321f4b19491e6",
+      "lib/aeron-client-1.51.0.jar": "81244eb957e0e3463fa1b512b16d329f7ec1d4f09137d41c30d69afe04549614",
+      "lib/aeron-driver-1.51.0.jar": "1df9dc66d67475264c21ed501f752b228869da98f2fc2126bc8a5f46a4959f02",
+      "lib/agrona-2.5.0.jar": "f6cb921f21e4fbcfa7a1e0654ac622ca168b8bf10ca89989cb6c0925bc8024c4",
+      "lib/disruptor-4.0.0.jar": "c2ba80841541272bc815bcadab910d2d716aa563eca15762450ab4c889440505",
+      "lib/hyperraft-benchmark-0.1.0-SNAPSHOT.jar": "92ba66af7e30fdbd2479dacb1fb723269692f3d08a596a63f751f598cc2e4848",
+      "lib/hyperraft-client-0.1.0-SNAPSHOT.jar": "dcc49a4c9e41d55ac127163467fed9259c970dbb1fe1ea7c3ab7821db0e3dba5",
+      "lib/hyperraft-consensus-0.1.0-SNAPSHOT.jar": "d18cc7e260ff9eab2808edd1838d322566ba0eaafb4b623d20da59df93565c99",
+      "lib/hyperraft-core-0.1.0-SNAPSHOT.jar": "e24bd7359be077f82103a0f269be55d558e1d865fd00c4dbcf148e809712f590",
+      "lib/hyperraft-discovery-0.1.0-SNAPSHOT.jar": "423df5d6fa0aa44279a0f29d19a146d6df7d66893b6cdb38aa7adfd0797d50c7",
+      "lib/hyperraft-observability-0.1.0-SNAPSHOT.jar": "6f9c3063a6176ff675c33f0152885b10c4f6cf58ab667283eec95ff216cdc89f",
+      "lib/hyperraft-replication-0.1.0-SNAPSHOT.jar": "38ba9dd07c570953ab8192d6343e918faa05f259c14355957e5fd113d2d0b12f",
+      "lib/hyperraft-runtime-0.1.0-SNAPSHOT.jar": "8e89034414a6fb12265c83d869d8085050de5c4881c3106587fad7de30d61d0f",
+      "lib/hyperraft-server-0.1.0-SNAPSHOT.jar": "07394331d35c597a9cf02f66706b98b6e91249f12e9aa9daf6e70cd748de5761",
+      "lib/hyperraft-storage-0.1.0-SNAPSHOT.jar": "f53c3749c4525dc25938123317f266956dd95cad3d2a4be3a90d6ef1378043ed",
+      "lib/hyperraft-tools-0.1.0-SNAPSHOT.jar": "3d4e1fb1a673abfdf6622cdaf819e94bddf373ac2cfb293e84357cdcf20f2b14",
+      "lib/hyperraft-transport-0.1.0-SNAPSHOT.jar": "1e29463ec9eb6c29ef061d300d2377181a96f2d478c83ffa300bb3086a98e287",
+      "lib/hyperraft-transport-aeron-0.1.0-SNAPSHOT.jar": "e6c1a2a012b31e306a4675589844f6cab71e28f11f7d00eba869e6a00a4f43d5",
+      "lib/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+      "lib/jackson-core-2.21.7.jar": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261",
+      "lib/jackson-databind-2.21.7.jar": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1",
+      "lib/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+      "lib/micrometer-commons-1.16.0.jar": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
+      "lib/micrometer-core-1.16.0.jar": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
+      "lib/micrometer-observation-1.16.0.jar": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
+      "lib/micrometer-registry-prometheus-1.16.0.jar": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
+      "lib/prometheus-metrics-config-1.4.2.jar": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
+      "lib/prometheus-metrics-core-1.4.2.jar": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
+      "lib/prometheus-metrics-exposition-formats-1.4.2.jar": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
+      "lib/prometheus-metrics-exposition-textformats-1.4.2.jar": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
+      "lib/prometheus-metrics-model-1.4.2.jar": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
+      "lib/prometheus-metrics-tracer-common-1.4.2.jar": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972"
+    },
+    "schemaVersion": 1,
+    "sourceCodeSha256": "ffae6d20883eb11eea6ed8629215e8bd663eb5ce41bc8fc3dbe89870c1c19d14"
+  },
+  "case": {
+    "id": "process-five-r1",
+    "properties": {
+      "clients": 1,
+      "groups": 1,
+      "hotPercent": 0,
+      "inflight": 1,
+      "iteration": 1,
+      "iterations": 1,
+      "measureSeconds": 10,
+      "mode": "CLOSED",
+      "name": "process-five",
+      "nodes": 5,
+      "payloadBytes": 32,
+      "stripes": 2,
+      "targetTps": 0,
+      "warmupSeconds": 5
+    },
+    "timeoutSeconds": 435
+  },
+  "environment": {
+    "aeronVersion": "1.51.0",
+    "architecture": "x86_64",
+    "businessStateMachine": "counter-increment-v1",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "cpuCores": 2,
+    "cpuModel": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "dataDirectory": "/private/tmp/hyperraft-phase2-data/a38361734a21406eb2fc0d2d0b37df1c/client/data",
+    "disk": "/dev/disk1s1",
+    "diskTotalBytes": 499963174912,
+    "diskUsableBytes": 265532059648,
+    "electionTimeoutPolicy": "3-6s below 100 Groups;30-60s otherwise;heartbeat=100ms",
+    "environmentFingerprint": "Mac OS X 26.5.1/Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz/2/17179869184/21.0.12.1+1-LTS/apfs",
+    "environmentId": "UNKNOWN",
+    "filesystem": "apfs",
+    "gitCommit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+    "gitDirty": true,
+    "gradleVersion": "8.14.5",
+    "hardwareId": "UNKNOWN",
+    "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+    "isolation": "UNKNOWN",
+    "jdkVendor": "Eclipse Adoptium",
+    "jdkVersion": "21.0.12.1+1-LTS",
+    "jvmArguments": [
+      "-Xms1g",
+      "-Xmx1g",
+      "-Dbenchmark.gradleVersion=8.14.5",
+      "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+      "-Xms128m",
+      "-Xmx512m",
+      "-XX:ActiveProcessorCount=2",
+      "-Djdk.httpserver.maxConnections=16",
+      "-Dsun.net.httpserver.maxIdleConnections=4",
+      "-Dsun.net.httpserver.maxReqHeaders=16",
+      "-Dsun.net.httpserver.maxReqHeaderSize=8192",
+      "-Dsun.net.httpserver.maxReqTime=5",
+      "-Dsun.net.httpserver.maxRspTime=5"
+    ],
+    "latencyPolicy": "success-only;open=intended-send;closed=execute;drain-in-TPS",
+    "measurementVersion": "hyperraft-counter-process-v1",
+    "memoryBytes": 17179869184,
+    "observationPolicy": "authenticated-http;sequential;100ms-caller-poll;no-hot-path-I/O",
+    "os": "Mac OS X 26.5.1",
+    "processId": 33076,
+    "readMode": "NO_READS",
+    "resourceMetricsScope": "client-jvm",
+    "runId": "a38361734a21406eb2fc0d2d0b37df1c",
+    "runnerClass": "UNKNOWN",
+    "segmentBytes": 16777216,
+    "storageId": "UNKNOWN",
+    "storageSyncMode": "segmented-wal-force-and-atomic-durable-metadata-v1",
+    "timestamp": "2026-10-24T08:26:04.751244Z",
+    "topology": "independent-process-aeron-udp",
+    "typedWriteSettings": "applyStripes=scenario;batch=64;pending=256;timeout=30s",
+    "warmupPolicy": "inflight<=8;openTarget<=4TPS;route-priming-excluded"
+  },
+  "error": null,
+  "exitCode": 0,
+  "files": {
+    "cleanup.json": "16bd7f4328a5b0b2d7c7c032883d05b7118bdeb1168ef0da163f7327d5aae526",
+    "deployment.json": "950467001315f07f36743a7d34992d0a124893b5a2f8f764015471babf2e0eab",
+    "process-metrics.json": "a7d04e9a6599a61b08562031811b54f347aac765c97cbd739b6a2a96c2e8fbfc",
+    "processes/client/cleanup.json": "37cf49e84830d287c97f421c4881efbefb67b1a71886c4efaee585e37f3fe235",
+    "processes/client/launch.json": "788b6e0525e96f080418eb7bbbc0ddb1db0cc8ed8ddb5a916a45d2182bca176e",
+    "processes/client/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/client/report/20261024-082604-process-9f765510-64a2-4077-9039-867affd13121/environment.json": "dfc2df7db8450901512fdc45a0a2b5ca403e6a76f23afec4185db848c7d21716",
+    "processes/client/report/20261024-082604-process-9f765510-64a2-4077-9039-867affd13121/observations.jsonl": "68ae261cee7e2c26547f280877a5b33286d1c27a07b1622be247a2c292593d14",
+    "processes/client/report/20261024-082604-process-9f765510-64a2-4077-9039-867affd13121/raw/process-five-1.json": "c1165505f458ee1bf1facef212cf68aeb15f270e1a386d6a84320f7b051e15fd",
+    "processes/client/report/20261024-082604-process-9f765510-64a2-4077-9039-867affd13121/summary.json": "ab5b58da6864eb66d765ccb34a29dce3241ab42750e54daac36a87dfacf3e9a1",
+    "processes/client/report/20261024-082604-process-9f765510-64a2-4077-9039-867affd13121/summary.md": "79a67419826aa843bc0b5917776ce9846c2d80a3e175a789f487e3c6057a8d4d",
+    "processes/server-1/cleanup.json": "6593c7050c32e60af05438a07d0bab98bc453c392583b1dc65acaba9cfeb688e",
+    "processes/server-1/final-replicas.json": "6cdb1d9df03829b69e6c670252912a72fd86e2cc297f67f9f0cd7e4b636a5241",
+    "processes/server-1/launch.json": "37b67e1923905d57e5e7b189d0ed839a7bf16e7e72783fdeea9519c090833331",
+    "processes/server-1/metadata.json": "eeb9a137fce123f92ba277674a56655bfdfe63be689c0dea55431e79fd3bc88e",
+    "processes/server-1/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/server-1/readiness.json": "d34e0d819f8de1224d185b310bb444f5dae49acb26630bffd0c471537b30c482",
+    "processes/server-1/ready.json": "acf272eda3c296d0e95533cfa288a530b6d442d832a1d4f45e41342993c010d8",
+    "processes/server-1/stopped.json": "3a28250254255442d20dc71a742219b6376fab9c5d5014ef72c6089eed453731",
+    "processes/server-2/cleanup.json": "66a5d84a151bc8c22e83884639cb652b2ab81510f0a811880c50af674e931c8d",
+    "processes/server-2/final-replicas.json": "c7c58b27a0cb6c1321917c14a251b406843a94d8b5052a37bc5621184174f5ec",
+    "processes/server-2/launch.json": "36df7e74bab8e44abee4a0d641524ba4aa6051e9a5bd5bf1ca495fb22e84a82e",
+    "processes/server-2/metadata.json": "931bb38fe1696aa685f4846c5b8b2e5397f4f9b488928d9ae8d41726dded90d8",
+    "processes/server-2/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/server-2/readiness.json": "58b01a94747b270723e9026b35327941dde16114ae4350bee014db7305e7bc78",
+    "processes/server-2/ready.json": "707d68791613954c0fed238d892c405411834ee94ca9f781b3edd9545cf88be7",
+    "processes/server-2/stopped.json": "ba7f88aedb34f080423139831d0c178541990cfd2ed706eb56ff8b1af302878e",
+    "processes/server-3/cleanup.json": "fcb3d42b9bb4de91f0a1f36b0b7019ece2fa274da75811740b57a039dc6b8268",
+    "processes/server-3/final-replicas.json": "d80017c8763cebf06bc5fb48a8dcec8b054dee3f62c51fecbb9350c73169bd3f",
+    "processes/server-3/launch.json": "d8ec909038d7539e3a4a785eac24cb2bce284d66be47daaa5b28515aa9735b20",
+    "processes/server-3/metadata.json": "d272b01679951394491d78284ef1dfb703d366435f5b2b141d0c7e480d346eb9",
+    "processes/server-3/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/server-3/readiness.json": "0fd1ee66a45e24ce309c62413a6a11b44ebab5064e8532208e0f230556d346db",
+    "processes/server-3/ready.json": "9cc21fe8d00fd2406ae71fc6b88b4a9e5ed350795a1897858792c0c48978f5b9",
+    "processes/server-3/stopped.json": "109976399805baeebcfddbdfd54a21b7ebf7baeff73315976e847c618bb6a6d3",
+    "processes/server-4/cleanup.json": "219af682e851ba05e710886edbd6b0f9ada6bbd86d237fb1804b4b4418a89bb6",
+    "processes/server-4/final-replicas.json": "ba1e30cc885a8ae7d08e8c06784709cbdb3c085a00864f922673ed8f81f19605",
+    "processes/server-4/launch.json": "e9ef15bbde86813b51579b0f8b3ed49dc144e0d957669ed411babbfa233e7091",
+    "processes/server-4/metadata.json": "295d442c906fffa653b53cfc33056583a2435cf6bc64b4da27796d6564a8809a",
+    "processes/server-4/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/server-4/readiness.json": "6b3d4271144cf23283f5f88f42181267ad2e98bcdbc90e6cb942e6b7e4bc2670",
+    "processes/server-4/ready.json": "dbba6bf5ea67c9849d1a895ed6971b0fba31cf8bb3a157ee6521d68fe86d0d32",
+    "processes/server-4/stopped.json": "f9c7f934586d4d240aa14842971339f0baa294ffadcc05345e1499e19f94e86e",
+    "processes/server-5/cleanup.json": "4217baddbbc0e6a87c5dfb5d816dd1c8a8c7794bfe18d1a28d0b46988c01f254",
+    "processes/server-5/final-replicas.json": "0a9830e295532c56797d012bb068637f2bf1d9203ccf0c543cd89eb596a08412",
+    "processes/server-5/launch.json": "e836c7eba7c95423dd98e673828ce2ddaf3da63604cf6330fd048b1317c9662c",
+    "processes/server-5/metadata.json": "95de5acfa4f4bfd2bbb16f2ac997f5c5f31c4eb4ecaf12ad59f5a2ad1ee94a1c",
+    "processes/server-5/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "processes/server-5/readiness.json": "8c3938c0d41cbea6bc541e991ee91f4eefc807ca745cf6ae71f8ae25f67b02a7",
+    "processes/server-5/ready.json": "1a02ddb1f2287a9649d3d9f51ccd971c470185a1672d971e6d1c021254c1e4f5",
+    "processes/server-5/stopped.json": "5e8016ceafb72ca4eb7d1b987651be33bc06aa88bc2b759518d00678d62cf64f"
+  },
+  "finishedAt": "2026-10-24T08:26:25.687293+00:00",
+  "planDigest": "8b7224128e3a0419a04eabff33ed7e8cfad59473cadfcbdd683bdfb4e3be705d",
+  "result": {
+    "allocatedBytes": 33578192,
+    "allocationBytesPerSecond": 3187397.6461825115,
+    "applyRate": 2,
+    "backpressured": 0,
+    "backpressuredTps": 0.0,
+    "coldP99Nanos": 0,
+    "commitRate": 2,
+    "elapsedNanos": 10534673024,
+    "elections": 0,
+    "failed": 0,
+    "failedTps": 0.0,
+    "firstHalfApplyBacklogMax": 1,
+    "firstHalfP99Nanos": 490733568,
+    "firstHalfPendingMax": 1,
+    "gcCount": 0,
+    "gcPauseMaxMillis": 0,
+    "gcPauseMillis": 0,
+    "groupSuccesses": {
+      "group-1": 26
+    },
+    "heapUsedBytes": 54410320,
+    "hotP99Nanos": 717225984,
+    "invalidReason": null,
+    "iteration": 1,
+    "latencyBuckets": [
+      {
+        "count": 1,
+        "index": 3544,
+        "lowerBoundNanos": 226492416
+      },
+      {
+        "count": 1,
+        "index": 3583,
+        "lowerBoundNanos": 267386880
+      },
+      {
+        "count": 1,
+        "index": 3585,
+        "lowerBoundNanos": 270532608
+      },
+      {
+        "count": 1,
+        "index": 3595,
+        "lowerBoundNanos": 291504128
+      },
+      {
+        "count": 1,
+        "index": 3600,
+        "lowerBoundNanos": 301989888
+      },
+      {
+        "count": 1,
+        "index": 3621,
+        "lowerBoundNanos": 346030080
+      },
+      {
+        "count": 1,
+        "index": 3623,
+        "lowerBoundNanos": 350224384
+      },
+      {
+        "count": 1,
+        "index": 3629,
+        "lowerBoundNanos": 362807296
+      },
+      {
+        "count": 1,
+        "index": 3633,
+        "lowerBoundNanos": 371195904
+      },
+      {
+        "count": 1,
+        "index": 3636,
+        "lowerBoundNanos": 377487360
+      },
+      {
+        "count": 2,
+        "index": 3639,
+        "lowerBoundNanos": 383778816
+      },
+      {
+        "count": 1,
+        "index": 3647,
+        "lowerBoundNanos": 400556032
+      },
+      {
+        "count": 1,
+        "index": 3648,
+        "lowerBoundNanos": 402653184
+      },
+      {
+        "count": 1,
+        "index": 3650,
+        "lowerBoundNanos": 406847488
+      },
+      {
+        "count": 1,
+        "index": 3653,
+        "lowerBoundNanos": 413138944
+      },
+      {
+        "count": 1,
+        "index": 3654,
+        "lowerBoundNanos": 415236096
+      },
+      {
+        "count": 1,
+        "index": 3660,
+        "lowerBoundNanos": 427819008
+      },
+      {
+        "count": 1,
+        "index": 3661,
+        "lowerBoundNanos": 429916160
+      },
+      {
+        "count": 1,
+        "index": 3665,
+        "lowerBoundNanos": 438304768
+      },
+      {
+        "count": 1,
+        "index": 3680,
+        "lowerBoundNanos": 469762048
+      },
+      {
+        "count": 1,
+        "index": 3683,
+        "lowerBoundNanos": 476053504
+      },
+      {
+        "count": 1,
+        "index": 3690,
+        "lowerBoundNanos": 490733568
+      },
+      {
+        "count": 1,
+        "index": 3700,
+        "lowerBoundNanos": 511705088
+      },
+      {
+        "count": 1,
+        "index": 3702,
+        "lowerBoundNanos": 515899392
+      },
+      {
+        "count": 1,
+        "index": 3755,
+        "lowerBoundNanos": 717225984
+      }
+    ],
+    "leaderDistribution": {
+      "node-1": 0,
+      "node-2": 1,
+      "node-3": 0,
+      "node-4": 0,
+      "node-5": 0
+    },
+    "leaderTermChanges": 0,
+    "maxApplyBacklog": 1,
+    "maxApplyQueueDepth": 1,
+    "maxClientInflight": 1,
+    "maxNanos": 719712866,
+    "maxPendingWrites": 1,
+    "maxScheduleLagNanos": 0,
+    "maxThreadCount": 13,
+    "oldGcCount": 0,
+    "otherFailures": 0,
+    "p50Nanos": 400556032,
+    "p90Nanos": 511705088,
+    "p95Nanos": 515899392,
+    "p999Nanos": 717225984,
+    "p99Nanos": 717225984,
+    "processCpuPercent": 14.163763153137735,
+    "scenario": {
+      "clients": 1,
+      "groups": 1,
+      "hotPercent": 0,
+      "inflight": 1,
+      "iterations": 1,
+      "measure": "PT10S",
+      "mode": "CLOSED",
+      "name": "process-five",
+      "nodes": 5,
+      "payloadBytes": 32,
+      "stripes": 2,
+      "targetTps": 0,
+      "warmup": "PT5S"
+    },
+    "scheduleMisses": 0,
+    "scheduledRequests": 26,
+    "secondHalfApplyBacklogMax": 1,
+    "secondHalfP99Nanos": 717225984,
+    "secondHalfPendingMax": 1,
+    "submitted": 26,
+    "submittedTps": 2.4680405306141946,
+    "succeeded": 26,
+    "successfulTps": 2.4680405306141946,
+    "unknownOutcomes": 0,
+    "valid": true,
+    "windows": [
+      {
+        "gcCount": 0,
+        "heapEndBytes": 30293072,
+        "heapPeakBytes": 30293072,
+        "heapStartBytes": 20855888,
+        "maxApplyBacklog": 1,
+        "maxApplyQueueDepth": 1,
+        "maxPendingWrites": 1,
+        "p99Nanos": 429916160,
+        "successful": 9,
+        "successfulTps": 2.6999999999999997,
+        "window": 1
+      },
+      {
+        "gcCount": 0,
+        "heapEndBytes": 39730256,
+        "heapPeakBytes": 39730256,
+        "heapStartBytes": 31341648,
+        "maxApplyBacklog": 1,
+        "maxApplyQueueDepth": 1,
+        "maxPendingWrites": 1,
+        "p99Nanos": 490733568,
+        "successful": 9,
+        "successfulTps": 2.6999999999999997,
+        "window": 2
+      },
+      {
+        "gcCount": 0,
+        "heapEndBytes": 53361744,
+        "heapPeakBytes": 53361744,
+        "heapStartBytes": 39730256,
+        "maxApplyBacklog": 1,
+        "maxApplyQueueDepth": 1,
+        "maxPendingWrites": 1,
+        "p99Nanos": 717225984,
+        "successful": 8,
+        "successfulTps": 2.4,
+        "window": 3
+      }
+    ],
+    "youngGcCount": 0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "commit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+    "dirty": true,
+    "treeSha256": "85bc13959a78a627b4be2a065ac7af754163357d2509c990489dc9bbac4f6367"
+  },
+  "startedAt": "2026-10-24T08:26:01.782209+00:00",
+  "status": "COMPLETE"
+}

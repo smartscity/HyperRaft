@@ -6,9 +6,10 @@ The module remains opt-in; normal `./gradlew clean build` does not run timed
 benchmarks. The 2026-10-24 request resumes this work. Older interrupted runs and
 the earlier README's pass statements are historical, not current validation.
 
-**Current topology: same JVM, shared Client/Server CPU, real loopback Aeron UDP.**
-This is useful smoke and regression evidence, not isolated multi-machine capacity
-or a performance SLA. See the [audit, ownership and staged design](../docs/engineering/Benchmark-Platform.md)
+**Available topologies: same JVM and independent Client + 3/5 Server JVMs, both
+using real Aeron UDP.** Local process Smoke still shares physical CPU and disk.
+SSH deployment/collection is implemented; cross-machine execution is NOT_VERIFIED.
+See the [distributed runbook](DISTRIBUTED.md), [audit and ownership](../docs/engineering/Benchmark-Platform.md)
 and [execution evidence](evidence/README.md).
 
 ## Run locally
@@ -69,7 +70,7 @@ below computes independent medians for each metric from all complete raw samples
 
 | Workflow | Trigger / hardware | Scope |
 | --- | --- | --- |
-| `benchmark-quick.yml` | PR or manual; Ubuntu 24.04 hosted | 1 iteration, 10 s warmup + 20 s measurement; large-change advisory only |
+| `benchmark-quick.yml` | PR or manual; Ubuntu 24.04 hosted | Existing same-JVM quick plus independent 3/5-Server process shards (each 5 s warmup + 10 s measurement); functional Smoke |
 | `benchmark-nightly.yml` | Daily 03:17 Singapore time or manual; dedicated self-hosted | 18 iterations, 45 minutes total timed workload plus lifecycle; 4 serial shards |
 | `benchmark-release.yml` | Manual; dedicated self-hosted | 94 iterations, 4 h 23 min total timed workload plus lifecycle; 4 serial shards; includes 30-minute soak |
 
@@ -173,7 +174,9 @@ Baseline selection uses a run artifact plus a pinned commit/release SHA, not
 "latest successful" or the fastest prior result. Workflow manual inputs override
 repository baseline variables. Tags are resolved to commits and checked against
 the artifact. A branch is not accepted as a fixed baseline. Historical artifacts
-from the old harness lack the v2 evidence contract and cannot be compared.
+from the original harness lack the raw evidence contract and cannot be compared.
+Phase-2 local observation uses measurement v3, so phase-1 v2 measurements are
+also not directly comparable. Independent processes have a separate v1 contract.
 
 ```bash
 python3 -B scripts/benchmark/benchmark.py merge \
@@ -208,8 +211,8 @@ a confidence level. Extend durations consistently on both versions when needed.
 | `scheduledRequests`, `scheduleMisses` | Open-loop intended request count and unsent tail; missed schedules invalidate steady-state samples |
 | P50/P90/P95/P99/P99.9/Max | Success latency; open-loop starts at intended send time, including producer lag; closed-loop starts at execute |
 | `latencyBuckets` | Sparse 8192-bin histogram with ~0.55% resolution; lower-bound estimates, exact maximum; never average percentiles across requests |
-| `processCpuPercent` | Whole shared JVM CPU normalized by available processors |
-| GC count/pause/max | Whole JVM measurement-window counters/notifications; no per-Server attribution |
+| `processCpuPercent` | Load-driver JVM CPU normalized by available processors: whole cluster for same-JVM, Client only for independent processes |
+| GC count/pause/max | Load-driver JVM measurement-window counters/notifications; process mode retains separate Server snapshots |
 | `allocationBytesPerSecond` | HotSpot total-thread allocated byte delta including terminated workload threads; UNKNOWN if unavailable |
 | `maxApplyBacklog` | Sampled sum of commit-minus-applied entries, not commit-to-apply latency |
 | Storage Force Latency / Queue Wait Time | UNKNOWN: production observers exist, but this benchmark does not yet collect their signals |
@@ -226,11 +229,13 @@ shortcut is introduced.
 
 ## Remaining stages
 
-Distributed Server/Client JVM launchers, multi-machine deployment, separate CPU
-and persistence devices, reads/mixed workloads, batch-size control, intentional
-leader failure, Snapshot/recovery workloads, 1000 Groups and JRaft are
-**NOT_IMPLEMENTED in phase 1**. The [staged adapter design](../docs/engineering/Benchmark-Platform.md#staged-remaining-implementation)
-defines ownership, parity rules and real-environment acceptance. The phase-1
+Independent JVM launchers and SSH deployment/collection tools are delivered in
+phase 2. Real multi-machine execution, hardware/storage isolation and Linux
+hosted execution remain **NOT_VERIFIED** until actually run in those environments.
+Multiple simultaneous Client JVMs, reads/mixed workloads, batch-size control,
+intentional leader failure, Snapshot/recovery workloads, 1000 Groups and JRaft
+remain **NOT_IMPLEMENTED**. The [staged adapter design](../docs/engineering/Benchmark-Platform.md#staged-remaining-implementation)
+defines ownership, parity rules and real-environment acceptance. The current
 scheduler rejects >100 Groups to prevent an unvalidated resource expansion;
 future scaling is 1→10→100→250→500→1000 with measured resource gates.
 

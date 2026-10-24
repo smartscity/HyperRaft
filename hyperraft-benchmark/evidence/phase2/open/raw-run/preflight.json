@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/private/tmp/hyperraft-phase2-data",
+  "diskFreeBytes": 265754193920,
+  "loadAverage": [
+    9.51416015625,
+    10.71337890625,
+    10.50537109375
+  ],
+  "openFilesHard": 9223372036854775807,
+  "openFilesSoft": 1048575,
+  "time": "2026-10-24T08:27:07.944318+00:00"
+}

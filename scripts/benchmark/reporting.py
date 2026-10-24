@@ -28,7 +28,10 @@ def unknown(value):
 
 
 def environment_differences(a, b):
-    return [key for key in ENVIRONMENT_KEYS
+    keys = ENVIRONMENT_KEYS
+    if any(value.get("topology") == "independent-process-aeron-udp" for value in (a, b)):
+        keys += ("resourceMetricsScope", "observationPolicy")
+    return [key for key in keys
             if unknown(a.get(key)) or unknown(b.get(key)) or a.get(key) != b.get(key)]
 
 
@@ -134,6 +137,15 @@ def verify_receipt(path):
         issues = result_problems(receipt["result"], receipt["case"]["properties"])
         if issues:
             raise ValueError(f"invalid raw evidence: {issues}")
+        if receipt["environment"].get("topology") == "independent-process-aeron-udp":
+            from process_evidence import validate_process_evidence
+            all_files = {p.relative_to(path.parent).as_posix() for p in path.parent.rglob("*")
+                         if p.is_file() and p != path}
+            if all_files != set(receipt["files"]) or any(p.is_symlink() for p in path.parent.rglob("*")):
+                raise ValueError("process artifacts are not completely checksum-bound")
+            metrics = validate_process_evidence(path.parent, receipt["case"], receipt["result"], receipt)
+            if read_json(path.parent / "process-metrics.json") != metrics:
+                raise ValueError("derived process metrics differ from raw observations")
     return receipt
 
 
@@ -280,7 +292,8 @@ def render(summary, output, comparison=None):
         write_json(output / "comparison.json", comparison)
     lines = ["# HyperRaft Benchmark", "", f'Dataset: **{summary["status"]}**; samples: **{summary["performanceStatus"]}**.',
              "", f'Source: `{summary["source"].get("commit", "UNKNOWN")}`; dirty: `{summary["source"].get("dirty", "UNKNOWN")}`.',
-             "", "Same JVM / shared client-server CPU / real loopback Aeron UDP. Descriptive evidence only.",
+             "", f'Topology: `{summary["environment"].get("topology", "UNKNOWN")}`; '
+             f'isolation: `{summary["environment"].get("isolation", "UNKNOWN")}`. Descriptive evidence only.',
              "", "| Scenario | Status | Repetitions | Success TPS median [min,max] | P99 ms | P99.9 ms | Failure | Backpressure | Unknown outcome |",
              "|---|---|---:|---|---:|---:|---:|---:|---:|"]
     def display(value, scale=1):
@@ -295,6 +308,9 @@ def render(summary, output, comparison=None):
     lines += ["", "Full percentiles, CPU, GC, allocation and commit-to-apply backlog (entries) are in summary.json.",
               "Storage force latency and queue wait time: UNKNOWN (not collected by this harness).",
               "Raw per-iteration histograms, logs and checksums are retained with every attempt."]
+    if summary["environment"].get("topology") == "independent-process-aeron-udp":
+        lines += ["", "Result CPU/GC/allocation: Client JVM only. Per-Server phase deltas are in process-metrics.json.",
+                  "Independent processes do not prove independent hardware. Multi-machine execution: NOT_VERIFIED until run in a lab."]
     if summary["missing"] or summary["incomplete"]:
         lines += ["", f'Missing: {summary["missing"]}; failed/incomplete: {summary["incomplete"]}.']
     if comparison is not None:

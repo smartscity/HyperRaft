@@ -1,0 +1,18 @@
+{
+  "client.host": "127.0.0.1",
+  "client.port": 61637,
+  "groups": 1,
+  "lifetimeSeconds": 495,
+  "node.1.controlPort": 63675,
+  "node.1.host": "127.0.0.1",
+  "node.1.port": 54892,
+  "node.2.controlPort": 64989,
+  "node.2.host": "127.0.0.1",
+  "node.2.port": 51368,
+  "node.3.controlPort": 55136,
+  "node.3.host": "127.0.0.1",
+  "node.3.port": 51497,
+  "nodes": 3,
+  "runId": "74b69f1010a64d87bad32e1fa5fa73f3",
+  "stripes": 2
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "closedAt": "2026-10-24T08:27:29.923835+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "client"
+  },
+  {
+    "closedAt": "2026-10-24T08:27:30.135807+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-3"
+  },
+  {
+    "closedAt": "2026-10-24T08:27:30.345087+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-2"
+  },
+  {
+    "closedAt": "2026-10-24T08:27:30.532983+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-1"
+  }
+]

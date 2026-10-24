@@ -32,7 +32,7 @@ final class BenchmarkExecution {
         return result;
     }
 
-    private static String describe(Throwable failure) {
+    static String describe(Throwable failure) {
         StringBuilder message = new StringBuilder();
         for (int depth = 0; failure != null && depth < 8;
              failure = failure.getCause(), depth++) {

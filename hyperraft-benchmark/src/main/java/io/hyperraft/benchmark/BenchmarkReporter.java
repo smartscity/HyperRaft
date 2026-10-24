@@ -27,12 +27,18 @@ public final class BenchmarkReporter {
     }
 
     public BenchmarkReporter(Path base, String mode, Path dataDirectory) throws IOException {
+        this(base, mode, dataDirectory, Map.of());
+    }
+
+    BenchmarkReporter(Path base, String mode, Path dataDirectory,
+                      Map<String, Object> metadata) throws IOException {
         this.dataDirectory = dataDirectory.toAbsolutePath();
         Files.createDirectories(this.dataDirectory);
         directory = base.resolve(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
                 .withZone(java.time.ZoneOffset.UTC).format(Instant.now()) + "-" + mode + "-" + java.util.UUID.randomUUID());
         Files.createDirectories(directory.resolve("raw"));
         environment = BenchmarkEnvironment.capture(this.dataDirectory);
+        environment.putAll(metadata);
         write(directory.resolve("environment.json"), environment);
     }
 
@@ -137,11 +143,11 @@ public final class BenchmarkReporter {
         return medians;
     }
 
-    private static void write(Path path, Object value) throws IOException {
+    static void write(Path path, Object value) throws IOException {
         Files.writeString(path, json(value) + "\n", StandardCharsets.UTF_8);
     }
 
-    private static String json(Object value) {
+    static String json(Object value) {
         if (value == null) return "null";
         if (value instanceof Number || value instanceof Boolean) return value.toString();
         if (value instanceof Enum<?>) return json(value.toString());

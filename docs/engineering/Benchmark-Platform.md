@@ -79,7 +79,72 @@ unchanged. No per-Group workers or metrics fields are introduced in Core.
 
 ## Staged remaining implementation
 
-1. **Distributed HyperRaft adapter**: extract shared Counter business logic and
+### Phase 2 execution scope (2026-10-24)
+
+The follow-up explicitly authorizes an independent Client plus 3/5 Server JVMs,
+real Aeron UDP Smoke, deployment/collection tooling and a local commit on
+`codex/benchmark-platform`; no push. The user confirmed that no multi-machine
+lab is available. Cross-machine execution remains NOT_VERIFIED. GitHub Actions
+will run the local-process Smoke on a hosted runner; implementing that job does
+not constitute an actual hosted run.
+
+`CounterWorkload` owns the shared deterministic state machine and command.
+`BenchmarkTarget` shares complete-replica, counter-bound and leadership checks;
+`BenchmarkCluster` retains in-JVM lifecycle and `RemoteBenchmarkTarget` adapts
+read-only diagnostics. Runner continues to own both load models, outcomes and
+Histogram; no second load engine is introduced. `ReplicaSample` is immutable
+observation, never consensus state. `BenchmarkDeployment` validates run-scoped
+endpoints and resource bounds. `BenchmarkServerProcess` assembles one Server,
+one driver and one distinct storage root; `BenchmarkClientProcess` contains
+only the external Client workload. The launchers own processes, time budgets,
+authenticated readiness, artifact collection and cleanup. No production API,
+wire, storage format or Core/Runtime/Server fields change.
+
+| Problem | Pattern decision | Reason |
+| --- | --- | --- |
+| Two target topologies | Adapter + shared verification template | Reuse workload and correctness checks |
+| Process object graph | Composition root / Factory | Keep assembly out of Runner |
+| Endpoint/configuration invariants | Value Object | Validate before resource allocation |
+| Local versus SSH execution | Strategy | Isolate host transport and process ownership |
+| Start/wait/collect/close | Pipeline and explicit owned process state | Bound time and preserve partial evidence |
+| Read-only metrics | Observation adapter | No instrumentation state in Raft |
+
+State hierarchy, Abstract Factory, Builder, Command hierarchy, Chain,
+Decorator and recursive Composite are not needed: there is one stable
+Counter command, immutable parsed deployment settings and a single bounded
+launch sequence; platform subprocess handles own legal lifecycle transitions.
+The shared public Client/Server facades, executor Factory and outcome policy
+are reused. No generic event bus or per-Group thread is added.
+
+The local target now shares complete-replica validation and immutable samples.
+Its measurement version is `hyperraft-counter-v3`: observation overhead changed,
+so it must not compare directly with phase-1 v2 results. Independent processes
+use `hyperraft-counter-process-v1` and record Client-only resource scope plus
+their remote observation policy. Business encoding and durability are unchanged.
+
+Initial acceptance budget: two scenarios (3 and 5 Servers), one Client process,
+one Group, 32 B, closed loop, one submitter/one inflight, 5 s warmup + 10 s
+measurement, one repetition each. The 7 min 15 s base case timeout covers election,
+load and verification; the launcher additionally budgets cleanup per process
+(45 s local, 240 s SSH) and 180 s possible SSH deployment overrun. Local JVMs cap heap at 512 MiB and runtime
+processor count at 2; this controls resource demand, **not CPU affinity**.
+Local physical CPU/storage are shared and formal isolation is UNKNOWN.
+Unknown outcomes, failure, missed schedules, counter disagreement, server
+identity changes or failed cleanup invalidate Smoke. CPU/GC/allocation in the
+legacy result refer only to the Client JVM; per-Server phase snapshots are
+retained separately with explicit scope and monotonic process-local timing.
+
+Control observations use an authenticated, bounded read-only HTTP endpoint on
+loopback or an explicitly configured isolated lab network. All business and
+Raft traffic uses production Aeron UDP. Tokens are private transient files and
+are excluded from collected artifacts. The HTTP adapter exposes no mutation
+or shutdown API; owned process stop files and bounded lifetimes control exit.
+
+The original stage boundaries below remain the acceptance roadmap. Phase 2 has
+implemented the process/SSH adapters in item 1 and verified local 3/5-Server and
+two-Group open-loop Smoke; real multi-machine acceptance remains NOT_VERIFIED.
+
+1. **Distributed HyperRaft adapter and lab acceptance**: extract shared Counter business logic and
    byte workload from BenchmarkCluster; a benchmark-only deployment manifest
    defines 3/5 Server JVMs and >=1 Client JVM, endpoint/CPU affinity, data and
    Aeron directories, pinned artifacts/config SHA and telemetry paths. Remote

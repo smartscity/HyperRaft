@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "process-smoke",
+  "defaults": {
+    "nodes": 3,
+    "groups": 1,
+    "payloadBytes": 32,
+    "clients": 1,
+    "inflight": 1,
+    "mode": "CLOSED",
+    "targetTps": 0,
+    "hotPercent": 0,
+    "stripes": 2,
+    "warmupSeconds": 5,
+    "measureSeconds": 10,
+    "iterations": 1
+  },
+  "scenarios": [
+    {"name": "process-three", "nodes": 3},
+    {"name": "process-five", "nodes": 5}
+  ]
+}

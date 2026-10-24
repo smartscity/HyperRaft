@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "client": {
+    "ssh": "hyperraft-client",
+    "host": "10.20.0.10",
+    "root": "/srv/hyperraft-benchmark",
+    "javaHome": "/opt/jdk-21",
+    "cpuSet": [0, 1],
+    "hardwareId": "client-machine-1",
+    "environmentId": "lab-v1",
+    "storageId": "client-disk-1",
+    "replyPort": 31000
+  },
+  "servers": [
+    {"ssh": "hyperraft-server-1", "host": "10.20.0.11", "root": "/mnt/nvme/benchmark", "javaHome": "/opt/jdk-21", "cpuSet": [0, 1], "hardwareId": "server-machine-1", "environmentId": "lab-v1", "storageId": "nvme-1", "port": 30000, "controlPort": 32000},
+    {"ssh": "hyperraft-server-2", "host": "10.20.0.12", "root": "/mnt/nvme/benchmark", "javaHome": "/opt/jdk-21", "cpuSet": [0, 1], "hardwareId": "server-machine-2", "environmentId": "lab-v1", "storageId": "nvme-2", "port": 30000, "controlPort": 32000},
+    {"ssh": "hyperraft-server-3", "host": "10.20.0.13", "root": "/mnt/nvme/benchmark", "javaHome": "/opt/jdk-21", "cpuSet": [0, 1], "hardwareId": "server-machine-3", "environmentId": "lab-v1", "storageId": "nvme-3", "port": 30000, "controlPort": 32000},
+    {"ssh": "hyperraft-server-4", "host": "10.20.0.14", "root": "/mnt/nvme/benchmark", "javaHome": "/opt/jdk-21", "cpuSet": [0, 1], "hardwareId": "server-machine-4", "environmentId": "lab-v1", "storageId": "nvme-4", "port": 30000, "controlPort": 32000},
+    {"ssh": "hyperraft-server-5", "host": "10.20.0.15", "root": "/mnt/nvme/benchmark", "javaHome": "/opt/jdk-21", "cpuSet": [0, 1], "hardwareId": "server-machine-5", "environmentId": "lab-v1", "storageId": "nvme-5", "port": 30000, "controlPort": 32000}
+  ]
+}

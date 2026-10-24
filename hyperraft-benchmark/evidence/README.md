@@ -1,5 +1,9 @@
 # Benchmark platform execution evidence
 
+Current phase 2: [independent Client + 3/5 Server JVM evidence](phase2/README.md).
+The remainder of this document records **phase 1** and is not a claim that its
+build/test counts were rerun during phase 2.
+
 Verified on 2026-10-24 in the isolated `benchmark-platform` worktree, based on
 `c71bf117c6673b760a6d944894bdaf5335dacb91`. Results from the concurrently modified
 primary checkout are not final acceptance evidence for this change.

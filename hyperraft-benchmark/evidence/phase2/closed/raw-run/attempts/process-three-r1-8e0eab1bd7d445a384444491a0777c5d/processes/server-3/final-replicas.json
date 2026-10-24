@@ -1,0 +1,1 @@
+[{"node":{"value":"node-3"},"group":{"value":"group-1"},"role":"FOLLOWER","term":1,"electionRound":0,"committed":56,"applied":56,"running":true,"failure":null,"pendingWrites":0,"pendingApply":false,"counter":55}]

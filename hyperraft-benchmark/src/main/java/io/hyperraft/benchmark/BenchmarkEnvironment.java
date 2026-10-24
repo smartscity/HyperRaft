@@ -23,7 +23,7 @@ final class BenchmarkEnvironment {
 
     static Map<String, Object> capture(Path dataRoot) {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("measurementVersion", "hyperraft-counter-v2");
+        data.put("measurementVersion", "hyperraft-counter-v3");
         data.put("timestamp", Instant.now().toString());
         data.put("gitCommit", command("git", "rev-parse", "HEAD"));
         String status = command("git", "status", "--porcelain");
@@ -59,6 +59,8 @@ final class BenchmarkEnvironment {
         data.put("gradleVersion", System.getProperty("benchmark.gradleVersion", "UNKNOWN"));
         data.put("topology", "same-jvm-loopback-udp");
         data.put("isolation", "shared-client-server-cpu");
+        data.put("resourceMetricsScope", "shared-cluster-jvm");
+        data.put("observationPolicy", "local-public-views;complete-replica-validation;100ms-caller-poll");
         data.put("storageSyncMode", "segmented-wal-force-and-atomic-durable-metadata-v1");
         data.put("consistency", "majority-durable-commit-and-leader-apply");
         data.put("businessStateMachine", "counter-increment-v1");

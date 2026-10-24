@@ -17,6 +17,20 @@ public final class BenchmarkMain {
 
     public static void main(String[] args) throws Exception {
         String mode = args.length == 0 ? "quick" : args[0];
+        if (mode.equals("server")) {
+            if (args.length != 2) {
+                throw new IllegalArgumentException("server <deployment.properties>");
+            }
+            BenchmarkServerProcess.run(Path.of(args[1]));
+            return;
+        }
+        if (mode.equals("client")) {
+            if (args.length != 4) {
+                throw new IllegalArgumentException("client <deployment.properties> <case.properties> <output>");
+            }
+            BenchmarkClientProcess.run(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
+            return;
+        }
         if (mode.equals("environment")) {
             if (args.length != 3) {
                 throw new IllegalArgumentException("environment <output> <data-directory>");
