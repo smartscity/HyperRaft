@@ -21,6 +21,17 @@ Control Plane deployment configuration is owned by
 [Control Plane configuration](10-Control-Plane.md). No future configuration
 center is required by this baseline.
 
+## R3 physical topology proposal — IN_REVIEW, deferred
+
+Cluster remains the logical membership/management boundary. Region and AZ
+describe physical failure domains, associated with Nodes rather than encoded
+in ClusterId. A Cluster can span AZs or Regions; this does not create one
+Leader per AZ. A Group still elects one Leader per Raft instance.
+See [topology vocabulary](../02-Domain-Model/06-Topology-And-Protection.md)
+and [future configuration](13-Topology-And-Protection.md). The earlier phrase
+"Cluster is the placement and failure-domain boundary" below does not define
+a physical failure guarantee. Labels alone do not implement multi-AZ safety.
+
 ## Retained earlier design text
 
 The material below is preserved for traceability. Where it differs from the

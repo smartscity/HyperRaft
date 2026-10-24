@@ -1,7 +1,6 @@
 package io.hyperraft.benchmark;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -10,12 +9,50 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Gradle entry point; full runs are intentionally opt-in. */
+/**
+ * Gradle entry point; full runs are intentionally opt-in.
+ */
 public final class BenchmarkMain {
     private BenchmarkMain() { }
 
     public static void main(String[] args) throws Exception {
         String mode = args.length == 0 ? "quick" : args[0];
+        if (mode.equals("server")) {
+            if (args.length != 2) {
+                throw new IllegalArgumentException("server <deployment.properties>");
+            }
+            BenchmarkServerProcess.run(Path.of(args[1]));
+            return;
+        }
+        if (mode.equals("client")) {
+            if (args.length != 4) {
+                throw new IllegalArgumentException("client <deployment.properties> <case.properties> <output>");
+            }
+            BenchmarkClientProcess.run(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
+            return;
+        }
+        if (mode.equals("environment")) {
+            if (args.length != 3) {
+                throw new IllegalArgumentException("environment <output> <data-directory>");
+            }
+            new BenchmarkReporter(Path.of(args[1]), "environment", Path.of(args[2]));
+            return;
+        }
+        if (mode.equals("case")) {
+            if (args.length != 4) {
+                throw new IllegalArgumentException("case <properties> <output> <data-directory>");
+            }
+            BenchmarkCase invocation = BenchmarkCase.read(Path.of(args[1]));
+            BenchmarkReporter reporter = new BenchmarkReporter(Path.of(args[2]), "case",
+                    Path.of(args[3]));
+            BenchmarkResult result = BenchmarkExecution.run(
+                    new BenchmarkRunner(Duration.ofSeconds(45)), reporter,
+                    invocation.scenario(), invocation.iteration());
+            if (!result.valid() && !expectedOverload(result)) {
+                throw new IllegalStateException("invalid iteration; see " + reporter.directory());
+            }
+            return;
+        }
         if (!mode.equals("quick") && !mode.equals("baseline")
                 && !mode.equals("probe100") && !mode.equals("probe512")) {
             throw new IllegalArgumentException("use quick, baseline, probe100, or probe512");
@@ -155,31 +192,7 @@ public final class BenchmarkMain {
                                 List<BenchmarkResult> results,
                                 BenchmarkScenario scenario) throws IOException {
         for (int iteration = 1; iteration <= scenario.iterations(); iteration++) {
-            Path root = Files.createTempDirectory("hyperraft-benchmark-");
-            BenchmarkResult result;
-            try (BenchmarkCluster cluster = new BenchmarkCluster(root,
-                    scenario.nodes(), scenario.groups(), scenario.stripes())) {
-                result = runner.run(cluster, scenario, iteration);
-            } catch (Exception failure) {
-                result = BenchmarkResult.invalid(scenario, iteration, describe(failure));
-            }
-            results.add(result);
-            reporter.add(result);
-            System.out.println(scenario.name() + " iteration " + iteration
-                    + ": " + (result.valid() ? "PASS" : "INVALID " + result.invalidReason())
-                    + " TPS=" + result.successfulTps()
-                    + " P99us=" + result.p99Nanos() / 1000);
+            results.add(BenchmarkExecution.run(runner, reporter, scenario, iteration));
         }
-    }
-
-    private static String describe(Throwable failure) {
-        StringBuilder message = new StringBuilder();
-        for (int depth = 0; failure != null && depth < 8;
-             failure = failure.getCause(), depth++) {
-            if (depth > 0) message.append(" -> ");
-            message.append(failure.getClass().getSimpleName())
-                    .append(": ").append(failure.getMessage());
-        }
-        return message.toString();
     }
 }

@@ -20,6 +20,7 @@ final class CommittedApply implements StateWork {
     private final StateStripe stripe;
     private final int maxEntries;
     private final AtomicBoolean pending = new AtomicBoolean();
+    private final AtomicBoolean progressPending = new AtomicBoolean();
 
     void request() {
         if (!stripe.running() || !group.hasCommittedWork() || !pending.compareAndSet(false, true)) {
@@ -54,6 +55,18 @@ final class CommittedApply implements StateWork {
 
     ApplyView view() {
         return group.view(pending.get());
+    }
+
+    io.hyperraft.transport.rpc.AdminReplicaState.Apply progress() {
+        var sample = group.progress();
+        if (sample.ageMillis() >= 5_000 && stripe.running()
+                && progressPending.compareAndSet(false, true)) {
+            var work = new ApplyProgressWork(group, progressPending);
+            if (!stripe.offer(work)) {
+                work.discard();
+            }
+        }
+        return sample;
     }
 
     CommittedEntryApplier applier() {

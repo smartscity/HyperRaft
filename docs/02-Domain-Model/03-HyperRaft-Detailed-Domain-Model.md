@@ -36,7 +36,6 @@ classDiagram
         <<enumeration>>
         LEADER
         FOLLOWER
-        LEARNER
     }
 
     class GroupMembership {
@@ -255,7 +254,7 @@ apply progress
 runtime role
 ```
 
-Runtime role is Group-local:
+The following human-facing descriptions are Group-local; LEARNER denotes membership eligibility, not a current ReplicaRole enum value:
 
 ```text
 Node-1
@@ -264,7 +263,7 @@ Node-1
 └── Group-1003 Replica -> LEARNER
 ```
 
-A Node therefore has no global Leader/Follower role.
+A Node therefore has no global Leader/Follower role. The [R2 derived role view and DR model](05-Replica-Roles-And-DR.md) makes these descriptions explicit while retaining one authoritative membership and election state. It remains a proposal.
 
 Client Registry topology does not attach a role to `Node`. The Client's internal Router may cache observed roles **per Group** to choose a request target, but this is a routing hint; the Server's effective Membership and local Replica role remain authoritative.
 

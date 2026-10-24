@@ -1,0 +1,13 @@
+{
+  "reasons": [
+    "dedicated runner required",
+    "dirty or unknown source",
+    "environmentId",
+    "hardwareId",
+    "isolation",
+    "runnerClass",
+    "storageId"
+  ],
+  "scenarios": [],
+  "status": "NOT_COMPARABLE"
+}

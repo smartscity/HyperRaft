@@ -8,7 +8,6 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
-import io.hyperraft.core.protocol.TimeoutNow;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.peer.SnapshotPeerCodec;
 import io.hyperraft.transport.peer.MessageType;
@@ -82,11 +81,11 @@ final class ReplicaPeerChannel {
     }
 
     /**
-     * Asks one caught-up retained Voter to start a formal election.
+     * Emits the exact single-use ticket without fallback to the legacy trigger.
      */
-    CompletionStage<Void> timeoutNow(NodeId peer, long term, long barrierIndex) {
-        return send(peer, MessageType.TIMEOUT_NOW, nextRequestId(),
-                RaftPeerCodec.encode(new TimeoutNow(term, barrierIndex)));
+    CompletionStage<Void> timeoutNow(io.hyperraft.core.protocol.TicketedTimeoutNow trigger) {
+        return send(trigger.ticket().targetNodeId(), MessageType.TIMEOUT_NOW, nextRequestId(),
+                io.hyperraft.runtime.peer.TransferPeerCodec.encode(trigger));
     }
 
     private CompletionStage<Void> send(NodeId peer, MessageType type, long id, byte[] payload) {

@@ -1,6 +1,7 @@
 package io.hyperraft.control.cluster;
 
 import io.hyperraft.control.operation.ControlFailure;
+import io.hyperraft.control.operation.ControlOperation;
 import io.hyperraft.control.operation.OperationCoordinator;
 import io.hyperraft.control.operation.OperationType;
 import io.hyperraft.control.operation.OperationView;
@@ -68,13 +69,13 @@ public final class RebalanceControl {
         ControlResource.Group resource = resource(target.groupId());
         return operations.submit(principal, Permission.REBALANCE_EXECUTE,
                 OperationType.REBALANCE, resource, Set.of(resource), idempotencyKey,
-                fingerprint(target), ignored -> {
+                fingerprint(target), operation -> {
                     GroupPlacementTarget planned = placement.calculate()
                             .targets().get(target.groupId());
                     if (!target.equals(planned)) {
                         throw new ControlFailure(ControlFailure.Code.OPERATION_CONFLICT);
                     }
-                    converge(target);
+                    converge(target, operation);
                 });
     }
 
@@ -92,9 +93,37 @@ public final class RebalanceControl {
      * Rebalance Executor remains responsible for safe migration steps.
      */
     public void converge(GroupPlacementTarget target) {
+        converge(target, null);
+    }
+
+    /**
+     * Reconciles a target while retaining sampled executor phases in its operation.
+     *
+     * <p>Phase sampling changes no command, deadline, cancellation or success rule.
+     */
+    public void converge(GroupPlacementTarget target,
+                         ControlOperation operation) {
         try {
-            RebalanceObservation actual = executor.submit(target)
-                    .get(deadline.toNanos(), TimeUnit.NANOSECONDS);
+            var result = executor.submit(target);
+            long expires = System.nanoTime() + deadline.toNanos();
+            RebalanceObservation actual;
+            while (true) {
+                recordPhase(target, operation);
+                long remaining = expires - System.nanoTime();
+                if (remaining <= 0) {
+                    throw new TimeoutException();
+                }
+                try {
+                    actual = result.get(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(100)),
+                            TimeUnit.NANOSECONDS);
+                    break;
+                } catch (TimeoutException waiting) {
+                    if (System.nanoTime() - expires >= 0) {
+                        throw waiting;
+                    }
+                }
+            }
+            recordPhase(target, operation);
             if (!(actual.membership().configuration()
                     instanceof StableMembership stable)
                     || !stable.members().voters().equals(target.voters())
@@ -125,6 +154,18 @@ public final class RebalanceControl {
                 });
             }
             throw new ControlFailure(ControlFailure.Code.INTERNAL_ERROR);
+        } finally {
+            recordPhase(target, operation);
+        }
+    }
+
+    private void recordPhase(GroupPlacementTarget target,
+                             ControlOperation operation) {
+        if (operation != null) {
+            RebalanceStatus view = executor.statuses().get(target.groupId());
+            if (view != null) {
+                operation.rebalancePhase(target.groupId(), view.phase());
+            }
         }
     }
 

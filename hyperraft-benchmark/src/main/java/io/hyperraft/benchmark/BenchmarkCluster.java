@@ -3,9 +3,7 @@ package io.hyperraft.benchmark;
 import io.aeron.driver.MediaDriver;
 import io.aeron.driver.ThreadingMode;
 import io.hyperraft.client.HyperRaftClient;
-import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.cluster.Node;
-import io.hyperraft.core.command.Command;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
@@ -17,7 +15,6 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
-import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.server.config.ServerConfig;
 import io.hyperraft.server.config.TypedWriteSettings;
@@ -36,18 +33,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.LongAdder;
-import java.util.concurrent.locks.LockSupport;
 
 /** One real Aeron cluster per iteration; every Group has distinct replica state. */
-public final class BenchmarkCluster implements AutoCloseable {
+public final class BenchmarkCluster extends BenchmarkTarget {
     public static final ClusterId CLUSTER = new ClusterId("benchmark-cluster");
     private final Path root;
     private final MediaDriver driver;
     private final List<NodeId> nodeIds = new ArrayList<>();
     private final List<GroupId> groupIds = new ArrayList<>();
     private final List<HyperRaftServer> servers = new ArrayList<>();
-    private final Map<String, CounterStateMachine> counters = new ConcurrentHashMap<>();
+    private final Map<String, CounterWorkload> counters = new ConcurrentHashMap<>();
     private final HyperRaftDiscovery discovery;
     private final AeronTransportConfig transport;
     private final int stripes;
@@ -84,7 +79,7 @@ public final class BenchmarkCluster implements AutoCloseable {
             for (NodeId id : nodeIds) {
                 Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
                 for (GroupId group : groupIds) {
-                    CounterStateMachine machine = new CounterStateMachine();
+                    CounterWorkload machine = new CounterWorkload();
                     counters.put(key(id, group), machine);
                     machines.put(group, machine);
                 }
@@ -123,7 +118,7 @@ public final class BenchmarkCluster implements AutoCloseable {
     public List<GroupId> groups() { return List.copyOf(groupIds); }
     public List<NodeId> nodes() { return List.copyOf(nodeIds); }
     public List<HyperRaftServer> servers() { return List.copyOf(servers); }
-    public CounterStateMachine counter(NodeId node, GroupId group) {
+    public CounterWorkload counter(NodeId node, GroupId group) {
         return counters.get(key(node, group));
     }
 
@@ -135,105 +130,16 @@ public final class BenchmarkCluster implements AutoCloseable {
                 .defaultTimeout(Duration.ofSeconds(30)).build();
     }
 
-    public void awaitLeaders(Duration timeout) {
-        long deadline = System.nanoTime() + timeout.toNanos();
-        while (System.nanoTime() < deadline) {
-            if (groupIds.stream().allMatch(group -> leader(group) != null)) return;
-            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
-        }
-        List<String> unresolved = groupIds.stream().filter(group -> leader(group) == null)
-                .limit(3).map(group -> group.value() + "=" + servers.stream()
-                        .map(server -> server.view(group).toString()).toList())
-                .toList();
-        long unresolvedCount = groupIds.stream().filter(group -> leader(group) == null).count();
-        throw new IllegalStateException("leader election timed out; unresolved="
-                + unresolvedCount + "/" + groupIds.size() + "; examples=" + unresolved);
-    }
-
-    public NodeId leader(GroupId group) {
-        NodeId elected = null;
+    @Override
+    List<ReplicaSample> observations() {
+        List<ReplicaSample> samples = new ArrayList<>();
         for (HyperRaftServer server : servers) {
-            ReplicaView view = server.view(group);
-            if (view.role() == ReplicaRole.LEADER) {
-                if (elected != null) return null;
-                elected = view.nodeId();
-            }
-        }
-        return elected;
-    }
-
-    public Map<GroupId, String> leadership() {
-        Map<GroupId, String> result = new LinkedHashMap<>();
-        for (GroupId group : groupIds) {
-            NodeId leader = leader(group);
-            if (leader == null) throw new IllegalStateException("unstable leader: " + group);
-            for (HyperRaftServer server : servers) {
-                ReplicaView view = server.view(group);
-                if (!view.running() || view.failure() != null) {
-                    throw new IllegalStateException("failed replica: " + view);
-                }
-                if (view.nodeId().equals(leader)) {
-                    result.put(group, leader.value() + ":" + view.currentTerm());
-                }
-            }
-        }
-        return result;
-    }
-
-    public void verify(Map<GroupId, Long> expected, Duration timeout) {
-        long deadline = System.nanoTime() + timeout.toNanos();
-        while (System.nanoTime() < deadline) {
-            boolean all = true;
-            for (NodeId node : nodeIds) {
-                for (GroupId group : groupIds) {
-                    if (counter(node, group).value() != expected.getOrDefault(group, 0L)) {
-                        all = false;
-                    }
-                }
-            }
-            if (all) return;
-            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
-        }
-        throw new IllegalStateException("counter mismatch: expected=" + expected
-                + ", observed=" + counterValues());
-    }
-
-    /** Uncertain client outcomes may apply once; all replicas must still agree. */
-    public void verifyAmbiguous(Map<GroupId, Long> expected,
-                                Map<GroupId, LongAdder> ambiguous,
-                                Duration timeout) {
-        long deadline = System.nanoTime() + timeout.toNanos();
-        while (System.nanoTime() < deadline) {
-            boolean all = true;
             for (GroupId group : groupIds) {
-                long minimum = expected.getOrDefault(group, 0L);
-                long maximum = Math.addExact(minimum, ambiguous.get(group).sum());
-                Long first = null;
-                for (NodeId node : nodeIds) {
-                    long value = counter(node, group).value();
-                    if (value < minimum || value > maximum
-                            || first != null && value != first) all = false;
-                    if (first == null) first = value;
-                }
-            }
-            if (all) return;
-            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
-        }
-        throw new IllegalStateException("counter mismatch after uncertain writes: "
-                + "expected minimum=" + expected + ", unknown outcomes="
-                + ambiguous.entrySet().stream().collect(java.util.stream.Collectors.toMap(
-                        Map.Entry::getKey, entry -> entry.getValue().sum()))
-                + ", observed=" + counterValues());
-    }
-
-    private Map<String, Long> counterValues() {
-        Map<String, Long> values = new LinkedHashMap<>();
-        for (NodeId node : nodeIds) {
-            for (GroupId group : groupIds) {
-                values.put(key(node, group), counter(node, group).value());
+                NodeId node = server.view(group).nodeId();
+                samples.add(ReplicaSample.capture(server, group, counter(node, group).value()));
             }
         }
-        return values;
+        return List.copyOf(samples);
     }
 
     @Override public void close() {
@@ -247,22 +153,4 @@ public final class BenchmarkCluster implements AutoCloseable {
         } catch (IOException ignored) { }
     }
 
-    public record IncrementCommand(long delta, byte[] padding) implements Command<Long> { }
-
-    public static final class CounterStateMachine implements StateMachine {
-        private volatile long value;
-        @Override
-        @SuppressWarnings("unchecked")
-        public <R> R apply(Command<R> command) {
-            if (!(command instanceof IncrementCommand increment)) {
-                throw new IllegalArgumentException("unsupported counter command");
-            }
-            value += increment.delta();
-            return (R) Long.valueOf(value);
-        }
-        @Override public <R> R query(io.hyperraft.core.query.Query<R> query) {
-            throw new UnsupportedOperationException("benchmark does not issue Queries");
-        }
-        public long value() { return value; }
-    }
 }

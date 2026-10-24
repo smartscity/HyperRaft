@@ -1,0 +1,50 @@
+[
+  {
+    "closedAt": "2026-10-24T08:26:24.595691+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "client"
+  },
+  {
+    "closedAt": "2026-10-24T08:26:24.756963+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-5"
+  },
+  {
+    "closedAt": "2026-10-24T08:26:24.971717+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-4"
+  },
+  {
+    "closedAt": "2026-10-24T08:26:25.151584+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-3"
+  },
+  {
+    "closedAt": "2026-10-24T08:26:25.371049+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-2"
+  },
+  {
+    "closedAt": "2026-10-24T08:26:25.654179+00:00",
+    "dataRemoved": true,
+    "exitCode": 0,
+    "forced": false,
+    "processReaped": true,
+    "role": "server-1"
+  }
+]

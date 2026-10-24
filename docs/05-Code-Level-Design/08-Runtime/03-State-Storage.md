@@ -1,5 +1,25 @@
 # State / Storage Runtime
 
+## Current ownership
+
+`ApplyCoordinator` and `ApplyGroupRoster` assign each Group to one shared
+`StateStripe`. Typed `StateWork` commands serialize committed apply, query,
+Snapshot capture and restore. `ApplyGroup` owns applied progress and its
+bounded `PendingApplyResults` ledger; `WriteApplication` owns the temporary
+typed result lifecycle. Business `StateMachine.apply(Command<R>)` stays
+synchronous and deterministic, with no transport callback.
+
+`ReplicaStorage` owns at most one in-flight durable operation per Replica.
+It submits synchronous Storage operations to the shared Server executor and
+returns continuations to the Replica dispatcher only after completion.
+Storage owns file formats and force ordering; Runtime owns orchestration.
+No Group creates a storage thread or executor. See the
+[durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md)
+and [typed result review](../../engineering/Typed-Write-Result-Review.md).
+
+<details>
+<summary>Earlier StateExecutor / StorageCoordinator proposal (not implemented APIs)</summary>
+
 ```java
 public final class StateExecutor {
     public void apply(StateMachine<?> stateMachine, Command command);
@@ -15,6 +35,8 @@ public final class StorageCoordinator {
 ```
 
 `StorageCoordinator` hands physical operations to StorageAgent and completes the returned stages at the configured append/sync boundary. ReplicaAgent never performs blocking disk I/O or waits synchronously on these stages. `LogStorage.append` and `LogStorage.sync` remain the synchronous storage-side access contracts; StorageAgent invokes them on its own execution path. The [durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md) defines when an ACK may be sent.
+
+</details>
 
 ## Current State stripe mailbox
 

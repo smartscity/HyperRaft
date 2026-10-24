@@ -1,0 +1,8 @@
+{
+  "javaOptions": "-Xms128m -Xmx512m -XX:ActiveProcessorCount=2 -Djdk.httpserver.maxConnections=16 -Dsun.net.httpserver.maxIdleConnections=4 -Dsun.net.httpserver.maxReqHeaders=16 -Dsun.net.httpserver.maxReqHeaderSize=8192 -Dsun.net.httpserver.maxReqTime=5 -Dsun.net.httpserver.maxRspTime=5",
+  "pid": 32964,
+  "role": "server",
+  "runId": "a38361734a21406eb2fc0d2d0b37df1c",
+  "startedAt": "2026-10-24T08:26:01.813541+00:00",
+  "transport": "local"
+}

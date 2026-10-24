@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "process-open-smoke",
+  "defaults": {
+    "nodes": 3,
+    "groups": 2,
+    "payloadBytes": 128,
+    "clients": 2,
+    "inflight": 4,
+    "mode": "OPEN",
+    "targetTps": 2,
+    "hotPercent": 0,
+    "stripes": 2,
+    "warmupSeconds": 5,
+    "measureSeconds": 10,
+    "iterations": 1
+  },
+  "scenarios": [
+    {"name": "process-open-two-groups"}
+  ]
+}

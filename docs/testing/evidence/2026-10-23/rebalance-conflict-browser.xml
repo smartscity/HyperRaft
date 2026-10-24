@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RebalanceControlProcessAcceptanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-22T18:14:49.017Z" hostname="LideMacBook-Pro-2.local" time="116.948">
+  <properties/>
+  <testcase name="stalePlanReportsConfigurationDifferenceWithoutBindingOrChangingTargets()" classname="io.hyperraft.integration.RebalanceControlProcessAcceptanceTest" time="116.948"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

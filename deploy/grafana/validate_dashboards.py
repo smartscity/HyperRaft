@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Validate dashboard structure and PromQL identities against the metric catalog."""
 
+import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,8 +114,39 @@ def validate(path, catalog, seen):
             validate_expr(target["expr"], catalog)
 
 
+def validate_promql(paths, executable):
+    """Parse panel expressions and Grafana variable selectors with official promtool."""
+    expressions = set()
+    for path in paths:
+        doc = json.loads(path.read_text())
+        for panel in doc["panels"]:
+            expressions.update(target["expr"] for target in panel.get("targets", []))
+        for variable in doc["templating"]["list"]:
+            if variable["type"] == "datasource":
+                continue
+            query = variable["query"]["query"]
+            selector = re.fullmatch(r"label_values\((.*),\s*[a-z_]+\)", query)
+            if not selector:
+                raise ValueError(f"unsupported Grafana variable query: {query}")
+            expressions.add(selector.group(1))
+    for expression in sorted(expressions):
+        query = expression.replace("$__rate_interval", "5m")
+        for variable in ("cluster", "node", "group"):
+            query = query.replace(f"${variable}", ".*")
+        if "$" in query:
+            raise ValueError(f"unresolved Grafana variable: {expression}")
+        result = subprocess.run([executable, "--experimental", "promql", "format", query],
+                                capture_output=True, text=True, timeout=10)
+        if result.returncode:
+            raise ValueError(f"PromQL parse failed: {expression}\n{result.stderr}")
+    print(f"Parsed {len(expressions)} distinct dashboard expressions/selectors with promtool")
+
+
 def main():
     global EMITTED_IDS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--promtool", help="also parse expressions using this promtool executable")
+    args = parser.parse_args()
     catalog = {item["name"]: item for item in json.loads(CATALOG.read_text())["metrics"]}
     EMITTED_IDS = set()
     for source in ROOT.glob("hyperraft-*/src/main/java/**/*.java"):
@@ -125,11 +158,13 @@ def main():
     for path in paths:
         validate(path, catalog, seen)
     print(f"Validated {len(paths)} Grafana dashboards and {sum(len(json.loads(p.read_text())['panels']) for p in paths)} panels")
+    if args.promtool:
+        validate_promql(paths, args.promtool)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, KeyError, json.JSONDecodeError) as error:
+    except (ValueError, KeyError, json.JSONDecodeError, OSError, subprocess.SubprocessError) as error:
         print(f"Dashboard validation failed: {error}", file=sys.stderr)
         sys.exit(1)

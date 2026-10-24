@@ -1,27 +1,25 @@
 # Leadership
 
-```java
-public enum ReplicaRole {
-    FOLLOWER,
-    LEADER,
-    LEARNER
-}
+## Current implementation
 
-public record LeadershipState(
-        long term,
-        ReplicaRole role,
-        NodeId leaderId
-) {}
+`ReplicaRole` currently contains FOLLOWER and LEADER only. PreVote and formal
+candidacy belong to ElectionRound/VotePhase; the low-level role remains
+FOLLOWER while an election is in progress. There is no implemented
+ReplicaRole.LEARNER, LeadershipState record or LeadershipDecision enum.
+The previous code sketch was not an implemented API.
 
-public enum LeadershipDecision {
-    STAY,
-    BECOME_FOLLOWER,
-    BECOME_LEADER,
-    BECOME_LEARNER
-}
-```
+Membership eligibility is a separate configuration fact. A Voter may follow,
+campaign or lead. A Learner uses the following replication path but cannot
+vote, campaign, lead or count toward quorum. Election reads the effective
+GroupMembership on every decision; a role label cannot override membership.
 
-`ReplicaRole` describes only the Group-local running Replica. A `MembershipRole.VOTER` may run as FOLLOWER or LEADER; a `MembershipRole.LEARNER` runs as LEARNER and never becomes Leader. Formal candidacy is tracked by `ElectionState`, not by an additional Replica role.
+## R2 unified role view — proposed, IN_REVIEW
+
+The [domain role contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md)
+owns a derived LEARNER/FOLLOWER/CANDIDATE/LEADER view and the legal combination
+table. It does not introduce a second persisted role or change quorum rules.
+Synchronization phase and cross-Cluster ACTIVE/STANDBY are separately named.
+No Java enum or diagnostic API changes are implemented by this revision.
 
 ## Leadership Transfer
 
@@ -39,3 +37,15 @@ target as actual Leader. A failed send, timeout, different elected Leader, or
 shutdown fails the transient request without changing Membership. Callers
 reconcile an ambiguous result by reading current leadership. This mechanism
 does not choose or pin a permanent Leader for Placement.
+
+## R3-S1.2 recovery proposal — not implemented
+
+The user confirmed displaying CANDIDATE as “选举中”. The read projection is
+specified in [Control state API](../12-Control-Plane/16-Replica-State-API.md).
+[Runtime transfer recovery](../08-Runtime/07-Leadership-Transfer-Recovery.md)
+proposes incarnation-bound tickets, source/target retirement, quorum-confirmed
+higher-term fencing, and an explicitly requested normal election when an
+unreachable old target prevents same-term retirement. None changes who may vote
+or the quorum rule; the latter recovery action and its availability impact
+remain under review. Current TimeoutNow and transient transfer APIs do not yet
+provide these guarantees.

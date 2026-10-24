@@ -44,6 +44,7 @@ public final class HyperRaftServer implements AutoCloseable {
     private final PeerService peers;
     private final ServerLifecycle lifecycle;
     private final ServerReplicaLifecycle replicaLifecycle;
+    private final GovernedHostingStep governance;
 
     HyperRaftServer(
             ServerConfig config,
@@ -53,7 +54,8 @@ public final class HyperRaftServer implements AutoCloseable {
             ClientService clients,
             PeerService peers,
             ServerLifecycle lifecycle,
-            ServerReplicaLifecycle replicaLifecycle) {
+            ServerReplicaLifecycle replicaLifecycle,
+            GovernedHostingStep governance) {
         this.config = config;
         this.replicas = replicas;
         this.applyCoordinator = apply;
@@ -62,6 +64,7 @@ public final class HyperRaftServer implements AutoCloseable {
         this.peers = peers;
         this.lifecycle = lifecycle;
         this.replicaLifecycle = replicaLifecycle;
+        this.governance = governance;
     }
 
     public static HyperRaftServer create(ServerConfig config) {
@@ -149,6 +152,13 @@ public final class HyperRaftServer implements AutoCloseable {
 
     public ServerConfig config() {
         return config;
+    }
+
+    /**
+     * Returns the serial Node hosting owner; Admin invokes it on its bounded worker.
+     */
+    public GovernedHostingStep governance() {
+        return governance;
     }
 
     public ReplicaRuntime replica() {

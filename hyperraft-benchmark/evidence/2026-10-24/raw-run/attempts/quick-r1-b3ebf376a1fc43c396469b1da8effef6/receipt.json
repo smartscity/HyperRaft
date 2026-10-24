@@ -1,0 +1,358 @@
+{
+  "attemptId": "quick-r1-b3ebf376a1fc43c396469b1da8effef6",
+  "case": {
+    "id": "quick-r1",
+    "properties": {
+      "clients": 4,
+      "groups": 1,
+      "hotPercent": 0,
+      "inflight": 8,
+      "iteration": 1,
+      "iterations": 1,
+      "measureSeconds": 20,
+      "mode": "CLOSED",
+      "name": "quick",
+      "nodes": 3,
+      "payloadBytes": 32,
+      "stripes": 2,
+      "targetTps": 0,
+      "warmupSeconds": 10
+    },
+    "timeoutSeconds": 450
+  },
+  "environment": {
+    "aeronVersion": "1.51.0",
+    "architecture": "x86_64",
+    "businessStateMachine": "counter-increment-v1",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "cpuCores": 12,
+    "cpuModel": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "dataDirectory": "/private/tmp/hyperraft-benchmark-platform-data/hyperraft-ci-hgbkqzsp",
+    "disk": "/dev/disk1s1",
+    "diskTotalBytes": 499963174912,
+    "diskUsableBytes": 268640964608,
+    "electionTimeoutPolicy": "3-6s below 100 Groups;30-60s otherwise;heartbeat=100ms",
+    "environmentFingerprint": "Mac OS X 26.5.1/Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz/12/17179869184/21.0.12.1+1-LTS/apfs",
+    "environmentId": "development-smoke-2026-10-24",
+    "filesystem": "apfs",
+    "gitCommit": "c71bf117c6673b760a6d944894bdaf5335dacb91",
+    "gitDirty": true,
+    "gradleVersion": "8.14.5",
+    "hardwareId": "local-mac-benchmark-smoke",
+    "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+    "isolation": "shared-client-server-cpu",
+    "jdkVendor": "Eclipse Adoptium",
+    "jdkVersion": "21.0.12.1+1-LTS",
+    "jvmArguments": [
+      "-Xms1g",
+      "-Xmx1g",
+      "-Dbenchmark.gradleVersion=8.14.5",
+      "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+    ],
+    "latencyPolicy": "success-only;open=intended-send;closed=execute;drain-in-TPS",
+    "measurementVersion": "hyperraft-counter-v2",
+    "memoryBytes": 17179869184,
+    "os": "Mac OS X 26.5.1",
+    "readMode": "NO_READS",
+    "runnerClass": "local-smoke",
+    "segmentBytes": 16777216,
+    "storageId": "local-apfs-development",
+    "storageSyncMode": "segmented-wal-force-and-atomic-durable-metadata-v1",
+    "timestamp": "2026-10-24T07:16:28.827021Z",
+    "topology": "same-jvm-loopback-udp",
+    "typedWriteSettings": "applyStripes=scenario;batch=64;pending=256;timeout=30s",
+    "warmupPolicy": "inflight<=8;openTarget<=4TPS;route-priming-excluded"
+  },
+  "exitCode": 0,
+  "files": {
+    "case.properties": "9ea8e993f9316a0fa267d6f19af7176c1144865f010d358b968574217aeff145",
+    "process.log": "4364e2b53b94ee80203263292c1f12dea46ea9caa2098b330ca3f3f4558e6718",
+    "raw-run/20261024-071628-case-c0c7112b-5c06-494c-95c5-c2f3c566e8f6/environment.json": "3f839bb662b4a310b951351f0e774ce5f5b7e310cb195e0fb564dd2bb8a62b3d",
+    "raw-run/20261024-071628-case-c0c7112b-5c06-494c-95c5-c2f3c566e8f6/raw/quick-1.json": "d718399ba902e00ec3274d1c46dda3fa00d8081b36117e47c50ab99214de7424",
+    "raw-run/20261024-071628-case-c0c7112b-5c06-494c-95c5-c2f3c566e8f6/summary.json": "5903985e7e1125e310a91b94b365a428107f804b97b4b1fb17418dc298623493",
+    "raw-run/20261024-071628-case-c0c7112b-5c06-494c-95c5-c2f3c566e8f6/summary.md": "d02a1adade7fb33234ebce86afcfea689be05bd9f5e011b49ed42d11c82f050c"
+  },
+  "finishedAt": "2026-10-24T07:17:06.450186+00:00",
+  "planDigest": "67cd561c6052326ae26a6f528b00779c6c5cd64c83d56fd706ef144e40f1d5d3",
+  "result": {
+    "allocatedBytes": 83423920,
+    "allocationBytesPerSecond": 3925703.731405906,
+    "applyRate": 5,
+    "backpressured": 0,
+    "backpressuredTps": 0.0,
+    "coldP99Nanos": 0,
+    "commitRate": 5,
+    "elapsedNanos": 21250691776,
+    "elections": 0,
+    "failed": 0,
+    "failedTps": 0.0,
+    "firstHalfApplyBacklogMax": 10,
+    "firstHalfP99Nanos": 2164260864,
+    "firstHalfPendingMax": 8,
+    "gcCount": 1,
+    "gcPauseMaxMillis": 1,
+    "gcPauseMillis": 1,
+    "groupSuccesses": {
+      "group-1": 106
+    },
+    "heapUsedBytes": 130744496,
+    "hotP99Nanos": 2147483648,
+    "invalidReason": null,
+    "iteration": 1,
+    "latencyBuckets": [
+      {
+        "count": 1,
+        "index": 3758,
+        "lowerBoundNanos": 729808896
+      },
+      {
+        "count": 1,
+        "index": 3789,
+        "lowerBoundNanos": 859832320
+      },
+      {
+        "count": 1,
+        "index": 3829,
+        "lowerBoundNanos": 1027604480
+      },
+      {
+        "count": 1,
+        "index": 3842,
+        "lowerBoundNanos": 1090519040
+      },
+      {
+        "count": 1,
+        "index": 3845,
+        "lowerBoundNanos": 1115684864
+      },
+      {
+        "count": 1,
+        "index": 3851,
+        "lowerBoundNanos": 1166016512
+      },
+      {
+        "count": 7,
+        "index": 3853,
+        "lowerBoundNanos": 1182793728
+      },
+      {
+        "count": 6,
+        "index": 3857,
+        "lowerBoundNanos": 1216348160
+      },
+      {
+        "count": 1,
+        "index": 3863,
+        "lowerBoundNanos": 1266679808
+      },
+      {
+        "count": 1,
+        "index": 3870,
+        "lowerBoundNanos": 1325400064
+      },
+      {
+        "count": 1,
+        "index": 3878,
+        "lowerBoundNanos": 1392508928
+      },
+      {
+        "count": 1,
+        "index": 3880,
+        "lowerBoundNanos": 1409286144
+      },
+      {
+        "count": 7,
+        "index": 3884,
+        "lowerBoundNanos": 1442840576
+      },
+      {
+        "count": 6,
+        "index": 3887,
+        "lowerBoundNanos": 1468006400
+      },
+      {
+        "count": 1,
+        "index": 3894,
+        "lowerBoundNanos": 1526726656
+      },
+      {
+        "count": 8,
+        "index": 3898,
+        "lowerBoundNanos": 1560281088
+      },
+      {
+        "count": 6,
+        "index": 3901,
+        "lowerBoundNanos": 1585446912
+      },
+      {
+        "count": 6,
+        "index": 3902,
+        "lowerBoundNanos": 1593835520
+      },
+      {
+        "count": 6,
+        "index": 3903,
+        "lowerBoundNanos": 1602224128
+      },
+      {
+        "count": 9,
+        "index": 3904,
+        "lowerBoundNanos": 1610612736
+      },
+      {
+        "count": 8,
+        "index": 3906,
+        "lowerBoundNanos": 1627389952
+      },
+      {
+        "count": 1,
+        "index": 3910,
+        "lowerBoundNanos": 1660944384
+      },
+      {
+        "count": 1,
+        "index": 3930,
+        "lowerBoundNanos": 1828716544
+      },
+      {
+        "count": 1,
+        "index": 3937,
+        "lowerBoundNanos": 1887436800
+      },
+      {
+        "count": 1,
+        "index": 3943,
+        "lowerBoundNanos": 1937768448
+      },
+      {
+        "count": 7,
+        "index": 3948,
+        "lowerBoundNanos": 1979711488
+      },
+      {
+        "count": 1,
+        "index": 3950,
+        "lowerBoundNanos": 1996488704
+      },
+      {
+        "count": 7,
+        "index": 3955,
+        "lowerBoundNanos": 2038431744
+      },
+      {
+        "count": 5,
+        "index": 3967,
+        "lowerBoundNanos": 2139095040
+      },
+      {
+        "count": 1,
+        "index": 3968,
+        "lowerBoundNanos": 2147483648
+      },
+      {
+        "count": 1,
+        "index": 3969,
+        "lowerBoundNanos": 2164260864
+      }
+    ],
+    "leaderDistribution": {
+      "node-1": 1,
+      "node-2": 0,
+      "node-3": 0
+    },
+    "leaderTermChanges": 0,
+    "maxApplyBacklog": 12,
+    "maxApplyQueueDepth": 2,
+    "maxClientInflight": 8,
+    "maxNanos": 2173658655,
+    "maxPendingWrites": 8,
+    "maxScheduleLagNanos": 0,
+    "maxThreadCount": 39,
+    "oldGcCount": 0,
+    "otherFailures": 0,
+    "p50Nanos": 1593835520,
+    "p90Nanos": 2038431744,
+    "p95Nanos": 2139095040,
+    "p999Nanos": 2164260864,
+    "p99Nanos": 2147483648,
+    "processCpuPercent": 6.114417994061015,
+    "scenario": {
+      "clients": 4,
+      "groups": 1,
+      "hotPercent": 0,
+      "inflight": 8,
+      "iterations": 1,
+      "measure": "PT20S",
+      "mode": "CLOSED",
+      "name": "quick",
+      "nodes": 3,
+      "payloadBytes": 32,
+      "stripes": 2,
+      "targetTps": 0,
+      "warmup": "PT10S"
+    },
+    "scheduleMisses": 0,
+    "scheduledRequests": 106,
+    "secondHalfApplyBacklogMax": 12,
+    "secondHalfP99Nanos": 1937768448,
+    "secondHalfPendingMax": 8,
+    "submitted": 106,
+    "submittedTps": 4.9880729115705185,
+    "succeeded": 106,
+    "successfulTps": 4.9880729115705185,
+    "unknownOutcomes": 0,
+    "valid": true,
+    "windows": [
+      {
+        "gcCount": 0,
+        "heapEndBytes": 139118016,
+        "heapPeakBytes": 139118016,
+        "heapStartBytes": 112903616,
+        "maxApplyBacklog": 10,
+        "maxApplyQueueDepth": 2,
+        "maxPendingWrites": 8,
+        "p99Nanos": 2147483648,
+        "successful": 40,
+        "successfulTps": 6.0,
+        "window": 1
+      },
+      {
+        "gcCount": 0,
+        "heapEndBytes": 164283840,
+        "heapPeakBytes": 164283840,
+        "heapStartBytes": 139118016,
+        "maxApplyBacklog": 8,
+        "maxApplyQueueDepth": 2,
+        "maxPendingWrites": 8,
+        "p99Nanos": 2164260864,
+        "successful": 26,
+        "successfulTps": 3.9,
+        "window": 2
+      },
+      {
+        "gcCount": 1,
+        "heapEndBytes": 130744496,
+        "heapPeakBytes": 167429568,
+        "heapStartBytes": 165332416,
+        "maxApplyBacklog": 12,
+        "maxApplyQueueDepth": 2,
+        "maxPendingWrites": 8,
+        "p99Nanos": 1887436800,
+        "successful": 40,
+        "successfulTps": 6.0,
+        "window": 3
+      }
+    ],
+    "youngGcCount": 1
+  },
+  "schemaVersion": 1,
+  "source": {
+    "commit": "c71bf117c6673b760a6d944894bdaf5335dacb91",
+    "dirty": true,
+    "treeSha256": "5f487fd9fe86e38b8c52e162e3cffd2869f44eff81fbe8fd29218aea69332e3d"
+  },
+  "startedAt": "2026-10-24T07:16:28.522035+00:00",
+  "status": "COMPLETE"
+}

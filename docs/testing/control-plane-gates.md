@@ -1,5 +1,12 @@
 # Control Plane MVP gate review
 
+Current combined-mainline results are in the
+[2026-10-17 closeout report](../engineering/v1.0-Acceptance-2026-10-17.md).
+The original phase counts below remain historical; the current TLS and MGT
+acceptance boundary is described separately below.
+
+## Original phase verification
+
 Verified on 2026-10-04 with
 `./gradlew clean build --offline --no-daemon`: 79 JUnit suites, 379 tests,
 0 failures, 0 errors, and 0 skipped. The generated
@@ -20,11 +27,14 @@ cover missing credentials, forbidden mutation, same-origin Dashboard assets,
 CLI HTTPS request construction, standalone app configuration parsing, local
 metadata corruption and restart, and bounded audit rotation.
 
-These results establish the mapped scenarios, not protocol correctness in
-all environments. The HTTP acceptance test binds loopback HTTP to exercise
-the handler; the production listener is `HttpsServer` with a deployment
-supplied `SSLContext`. A TLS handshake with a deployment certificate is not
-covered by this test set.
+## Current acceptance boundary
+
+Current coverage establishes the mapped scenarios, not protocol correctness in
+all environments. The current acceptance test uses the production
+`ControlHttpsServer` with an ephemeral localhost identity and explicit
+certificate/hostname verification. The separate `operationsAcceptance` task
+sends the same operations through the built MGT proxy and verifies Server-local
+metric output. This does not validate a deployment's certificates or ingress.
 
 ## Remaining phase limits and design blockers
 
@@ -33,7 +43,8 @@ covered by this test set.
   first-Group bootstrap through Control.
 - Routing and Release mutation contracts have no owned desired state or
   persistence design. Their endpoints are intentionally absent.
-- Production metrics/export remain paused by `AGENTS.md`. `/health` indicates
+- Server-local metrics/export are implemented; independent Control export is
+  outside the approved Observability boundary. `/health` indicates
   that the Control listener is serving, not that Raft quorum is healthy.
   Cluster and Node views report unknown health without an authoritative
   provider.
@@ -48,9 +59,10 @@ covered by this test set.
   an exclusive directory lock. Distributed Control failover, mixed-version
   Admin RPC upgrades, and a deployment-specific authentication provider are
   outside this MVP. Internal Admin RPC wire version is 5.
-- The standalone app assembles TLS and Aeron from deployment configuration,
-  but no certificate-backed TLS handshake is in the acceptance suite. The
-  JDK HTTPS adapter needs an ingress with slow-client timeouts; HTTP executor
+- The standalone app assembles TLS and Aeron from deployment configuration.
+  Local certificate-backed TLS is covered; deployment certificates and
+  ingress remain deployment checks. The JDK HTTPS adapter needs an ingress
+  with slow-client timeouts; HTTP executor
   saturation can close a connection without a typed JSON error.
 
 The independent Control process and all its owned workers can stop without

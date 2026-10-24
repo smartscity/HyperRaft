@@ -1,0 +1,278 @@
+{
+  "runs": [
+    {
+      "commit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+      "configuration": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iterations": 1,
+        "measureSeconds": 10,
+        "mode": "CLOSED",
+        "name": "process-three",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 5
+      },
+      "dirty": true,
+      "environmentKey": "996eaf1b6252e2ce42e1fa3d903702e61e4213843d317f38b549e08fc19b88fd",
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 2084254.5073364447,
+          "median": 2084254.5073364447,
+          "min": 2084254.5073364447
+        },
+        "gcCount": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMaxMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxApplyBacklog": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "maxNanos": {
+          "max": 407340561,
+          "median": 407340561,
+          "min": 407340561
+        },
+        "p50Nanos": {
+          "max": 283115520,
+          "median": 283115520,
+          "min": 283115520
+        },
+        "p90Nanos": {
+          "max": 306184192,
+          "median": 306184192,
+          "min": 306184192
+        },
+        "p95Nanos": {
+          "max": 339738624,
+          "median": 339738624,
+          "min": 339738624
+        },
+        "p999Nanos": {
+          "max": 406847488,
+          "median": 406847488,
+          "min": 406847488
+        },
+        "p99Nanos": {
+          "max": 406847488,
+          "median": 406847488,
+          "min": 406847488
+        },
+        "processCpuPercent": {
+          "max": 8.288920987794855,
+          "median": 8.288920987794855,
+          "min": 8.288920987794855
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 3.5404851673046793,
+          "median": 3.5404851673046793,
+          "min": 3.5404851673046793
+        }
+      },
+      "status": "VALID",
+      "time": "2026-10-24T08:25:38.913971+00:00"
+    },
+    {
+      "commit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+      "configuration": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iterations": 1,
+        "measureSeconds": 10,
+        "mode": "CLOSED",
+        "name": "process-five",
+        "nodes": 5,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 5
+      },
+      "dirty": true,
+      "environmentKey": "996eaf1b6252e2ce42e1fa3d903702e61e4213843d317f38b549e08fc19b88fd",
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 3187397.6461825115,
+          "median": 3187397.6461825115,
+          "min": 3187397.6461825115
+        },
+        "gcCount": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMaxMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxApplyBacklog": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "maxNanos": {
+          "max": 719712866,
+          "median": 719712866,
+          "min": 719712866
+        },
+        "p50Nanos": {
+          "max": 400556032,
+          "median": 400556032,
+          "min": 400556032
+        },
+        "p90Nanos": {
+          "max": 511705088,
+          "median": 511705088,
+          "min": 511705088
+        },
+        "p95Nanos": {
+          "max": 515899392,
+          "median": 515899392,
+          "min": 515899392
+        },
+        "p999Nanos": {
+          "max": 717225984,
+          "median": 717225984,
+          "min": 717225984
+        },
+        "p99Nanos": {
+          "max": 717225984,
+          "median": 717225984,
+          "min": 717225984
+        },
+        "processCpuPercent": {
+          "max": 14.163763153137735,
+          "median": 14.163763153137735,
+          "min": 14.163763153137735
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 2.4680405306141946,
+          "median": 2.4680405306141946,
+          "min": 2.4680405306141946
+        }
+      },
+      "status": "VALID",
+      "time": "2026-10-24T08:25:38.913971+00:00"
+    },
+    {
+      "commit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+      "configuration": {
+        "clients": 2,
+        "groups": 2,
+        "hotPercent": 0,
+        "inflight": 4,
+        "iterations": 1,
+        "measureSeconds": 10,
+        "mode": "OPEN",
+        "name": "process-open-two-groups",
+        "nodes": 3,
+        "payloadBytes": 128,
+        "stripes": 2,
+        "targetTps": 2,
+        "warmupSeconds": 5
+      },
+      "dirty": true,
+      "environmentKey": "996eaf1b6252e2ce42e1fa3d903702e61e4213843d317f38b549e08fc19b88fd",
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 1930250.3657955301,
+          "median": 1930250.3657955301,
+          "min": 1930250.3657955301
+        },
+        "gcCount": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMaxMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxApplyBacklog": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxNanos": {
+          "max": 250179552,
+          "median": 250179552,
+          "min": 250179552
+        },
+        "p50Nanos": {
+          "max": 213909504,
+          "median": 213909504,
+          "min": 213909504
+        },
+        "p90Nanos": {
+          "max": 222298112,
+          "median": 222298112,
+          "min": 222298112
+        },
+        "p95Nanos": {
+          "max": 230686720,
+          "median": 230686720,
+          "min": 230686720
+        },
+        "p999Nanos": {
+          "max": 249561088,
+          "median": 249561088,
+          "min": 249561088
+        },
+        "p99Nanos": {
+          "max": 249561088,
+          "median": 249561088,
+          "min": 249561088
+        },
+        "processCpuPercent": {
+          "max": 9.719269062409719,
+          "median": 9.719269062409719,
+          "min": 9.719269062409719
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 1.9942399416512833,
+          "median": 1.9942399416512833,
+          "min": 1.9942399416512833
+        }
+      },
+      "status": "VALID",
+      "time": "2026-10-24T08:27:07.945510+00:00"
+    }
+  ],
+  "schemaVersion": 1
+}

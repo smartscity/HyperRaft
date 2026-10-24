@@ -1,13 +1,11 @@
 package io.hyperraft.benchmark;
 
-import com.sun.management.OperatingSystemMXBean;
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -16,21 +14,42 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Writes one raw JSON record per iteration and a median-only comparison summary. */
+/**
+ * Persists raw iteration evidence before deriving legacy summaries.
+ */
 public final class BenchmarkReporter {
     private final Path directory;
+    private final Path dataDirectory;
     private final Map<String, Object> environment;
     private final List<BenchmarkResult> results = new ArrayList<>();
 
     public BenchmarkReporter(Path base, String mode) throws IOException {
+        this(base, mode, Path.of(System.getProperty("java.io.tmpdir")));
+    }
+
+    public BenchmarkReporter(Path base, String mode, Path dataDirectory) throws IOException {
+        this(base, mode, dataDirectory, Map.of());
+    }
+
+    BenchmarkReporter(Path base, String mode, Path dataDirectory,
+                      Map<String, Object> metadata) throws IOException {
+        this.dataDirectory = dataDirectory.toAbsolutePath();
+        Files.createDirectories(this.dataDirectory);
         directory = base.resolve(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-                .withZone(java.time.ZoneOffset.UTC).format(Instant.now()) + "-" + mode);
+                .withZone(java.time.ZoneOffset.UTC).format(Instant.now()) + "-" + mode + "-" + java.util.UUID.randomUUID());
         Files.createDirectories(directory.resolve("raw"));
-        environment = environment(directory);
+        environment = BenchmarkEnvironment.capture(this.dataDirectory);
+        environment.putAll(metadata);
         write(directory.resolve("environment.json"), environment);
     }
 
-    public Path directory() { return directory; }
+    public Path directory() {
+        return directory;
+    }
+
+    public Path dataDirectory() {
+        return dataDirectory;
+    }
 
     public void add(BenchmarkResult result) throws IOException {
         results.add(result);
@@ -73,7 +92,7 @@ public final class BenchmarkReporter {
                     .append('|').append(r.p999Nanos() / 1000)
                     .append('|').append(r.valid()).append("|\n");
         }
-        markdown.append("\nStorage: FileLogStorage force(true) on temporary file and directory per append/commit; quorum is majority.\n")
+        markdown.append("\nStorage: segmented WAL force and atomic durable metadata; majority quorum; success after apply.\n")
                 .append("Diagnostic stage latency and Aeron byte counters: UNKNOWN (not instrumented).\n")
                 .append("Sustainable TPS: ").append(sustainable > 0 ? sustainable : "UNKNOWN")
                 .append(". The capacity point must satisfy all three stability checks.\n");
@@ -125,73 +144,36 @@ public final class BenchmarkReporter {
         return medians;
     }
 
-    private static Map<String, Object> environment(Path output) {
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("timestamp", Instant.now().toString());
-        data.put("gitCommit", command("git", "rev-parse", "HEAD"));
-        data.put("gitBranch", command("git", "branch", "--show-current"));
-        data.put("gitDirty", !command("git", "status", "--porcelain").isBlank());
-        data.put("jdkVersion", System.getProperty("java.version", "UNKNOWN"));
-        data.put("jvmArguments", ManagementFactory.getRuntimeMXBean().getInputArguments());
-        data.put("os", System.getProperty("os.name", "UNKNOWN") + " "
-                + System.getProperty("os.version", "UNKNOWN"));
-        String model = command("sysctl", "-n", "machdep.cpu.brand_string");
-        data.put("cpuModel", model.isBlank() ? "UNKNOWN" : model);
-        data.put("cpuCores", Runtime.getRuntime().availableProcessors());
-        data.put("memoryBytes", ManagementFactory.getOperatingSystemMXBean()
-                instanceof OperatingSystemMXBean os ? os.getTotalMemorySize() : "UNKNOWN");
-        try {
-            FileStore store = Files.getFileStore(output);
-            data.put("filesystem", store.type());
-            data.put("disk", store.name());
-        } catch (IOException exception) {
-            data.put("filesystem", "UNKNOWN");
-            data.put("disk", "UNKNOWN");
-        }
-        data.put("aeronVersion", "1.51.0");
-        data.put("gradleVersion", System.getProperty("benchmark.gradleVersion", "UNKNOWN"));
-        data.put("storageSyncMode", "force(true) file + directory");
-        data.put("fsyncPolicy", "each append, suffix replacement and commit");
-        data.put("replicaCount", "per scenario");
-        data.put("quorum", "majority of scenario node count");
-        data.put("electionTimeoutPolicy", "3-6s below 100 Groups; 30-60s at 100 Groups; 100ms heartbeat");
-        data.put("warmupPolicy", "at most 8 inflight; open-loop target capped at 4 TPS");
-        data.put("nodeCount", "per scenario");
-        data.put("groupCount", "per scenario");
-        data.put("payloadBytes", "per scenario");
-        data.put("clientThreads", "per scenario");
-        data.put("inflight", "per scenario");
-        data.put("threadCount", ManagementFactory.getThreadMXBean().getThreadCount());
-        data.put("environmentFingerprint", data.get("os") + "/" + data.get("cpuModel")
-                + "/" + data.get("cpuCores") + "/" + data.get("memoryBytes") + "/"
-                + data.get("jdkVersion") + "/" + data.get("filesystem"));
-        return data;
-    }
-
-    private static String command(String... args) {
-        try {
-            Process process = new ProcessBuilder(args).redirectErrorStream(true).start();
-            String result = new String(process.getInputStream().readAllBytes(),
-                    StandardCharsets.UTF_8).trim();
-            return process.waitFor() == 0 ? result : "UNKNOWN";
-        } catch (IOException | InterruptedException exception) {
-            if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
-            return "UNKNOWN";
-        }
-    }
-
-    private static void write(Path path, Object value) throws IOException {
+    static void write(Path path, Object value) throws IOException {
         Files.writeString(path, json(value) + "\n", StandardCharsets.UTF_8);
     }
 
-    private static String json(Object value) {
+    /**
+     * Publishes complete JSON to concurrent readers using a same-directory rename.
+     *
+     * <p>The calling lifecycle thread owns the temporary file and removes it on
+     * failure. Unsupported atomic moves fail startup instead of exposing partial
+     * readiness evidence. This visibility guarantee does not imply disk durability.
+     */
+    static void writeAtomically(Path path, Object value) throws IOException {
+        Path temporary = Files.createTempFile(path.toAbsolutePath().getParent(),
+                "." + path.getFileName(), ".tmp");
+        try {
+            write(temporary, value);
+            Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    static String json(Object value) {
         if (value == null) return "null";
         if (value instanceof Number || value instanceof Boolean) return value.toString();
         if (value instanceof Enum<?>) return json(value.toString());
         if (value instanceof CharSequence string) {
             return "\"" + string.toString().replace("\\", "\\\\")
                     .replace("\"", "\\\"").replace("\n", "\\n")
-                    .replace("\r", "\\r") + "\"";
+                    .replace("\r", "\\r").replace("\t", "\\t") + "\"";
         }
         if (value instanceof Map<?, ?> map) {
             StringBuilder text = new StringBuilder("{");

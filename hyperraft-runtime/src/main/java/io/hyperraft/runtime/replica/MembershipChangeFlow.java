@@ -62,11 +62,13 @@ final class MembershipChangeFlow {
         this.observation = observation;
     }
 
-    void change(ReplicaInbox.Change request) {
+    enum Submission { REJECTED, NO_CHANGE, ACCEPTED }
+
+    Submission change(ReplicaInbox.Change request) {
         if (election.role() != ReplicaRole.LEADER
                 || !membership.current().isVoter(topology.nodeId())) {
             reject(request, Reason.NOT_LEADER);
-            return;
+            return Submission.REJECTED;
         }
         if (active != null) {
             if (active.sameRequest(request)) {
@@ -77,18 +79,19 @@ final class MembershipChangeFlow {
                         request.result().completeExceptionally(failure);
                     }
                 });
+                return Submission.ACCEPTED;
             } else {
                 reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
             }
-            return;
+            return Submission.REJECTED;
         }
         if (membership.current().configurationLogIndex() > storage.log().commitIndex()) {
             reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
-            return;
+            return Submission.REJECTED;
         }
         if (!(membership.current().configuration() instanceof StableMembership stable)) {
             reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
-            return;
+            return Submission.REJECTED;
         }
         GroupMembershipConfig desired;
         try {
@@ -96,11 +99,11 @@ final class MembershipChangeFlow {
         } catch (RuntimeFailure failure) {
             observation.changeFailed();
             request.result().completeExceptionally(failure);
-            return;
+            return Submission.REJECTED;
         }
         if (desired.equals(stable.members())) {
             request.result().complete(membership.current());
-            return;
+            return Submission.NO_CHANGE;
         }
         active = new MembershipChangeOperation(request, desired);
         if ((request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
@@ -120,6 +123,7 @@ final class MembershipChangeFlow {
         } else {
             appendJoint(active);
         }
+        return Submission.ACCEPTED;
     }
 
     /**

@@ -1,7 +1,7 @@
 # Current Gate results
 
-Generated 2026-10-17 10:01 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: PASS: prior 2026-10-17 Java 21 ./gradlew clean build --offline --no-daemon --console=plain; 446 tests, 160 integration tests, 0 failed/errors/skipped; Java source/build inputs unchanged; gate report parser separately verified. Benchmark: NOT RUN.
+Generated 2026-10-22 18:33 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: PASS: Java 21 ./gradlew clean build --console=plain, 15m 10s, 87 tasks executed; 551 tests including 178 integration tests, zero failed/errors/skipped; only reports from this build. Benchmark: NOT RUN.
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.
@@ -124,7 +124,7 @@ Coverage review may downgrade a green JUnit mapping to FAIL when its scenario do
 | HR-ARCH-002 | Aeron poll callback does not concurrently mutate multiple owners | HyperRaft original goals: single-writer and module ownership | ARCHITECTURE_GATE | ArchitectureBoundaryTest#peerIngressHandsOffToBoundedInboxBeforeSingleReplicaDispatcher; ReplicaInboxBackpressureTest#fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage | PASS | — | — |
 | HR-ARCH-003 | StateMachine apply/query follow one owner contract | HyperRaft original goals: single-writer and module ownership | ARCHITECTURE_GATE | QueryIntegrationTest#readWaitsForAppliedBarrierAndQueryDoesNotRaceApply | PASS | — | — |
 | HR-ARCH-004 | Threads do not scale linearly with Group count | HyperRaft original goals: single-writer and module ownership | ARCHITECTURE_GATE | ResourceOwnershipAcceptanceTest#oneTenAndHundredGroupsUseBoundedServerOwnedWorkers | PASS | — | — |
-| HR-ARCH-005 | Core/Consensus exclude infrastructure; Transport excludes Raft implementation imports | HyperRaft module architecture: 13-Package-Map dependency direction | ARCHITECTURE_GATE | ArchitectureBoundaryTest#domainAndTransportModules_obeyDependencyDirection | PASS | — | — |
+| HR-ARCH-005 | Core/Consensus exclude infrastructure; Transport excludes Raft implementation imports | HyperRaft module architecture: 13-Package-Map dependency direction | ARCHITECTURE_GATE | ArchitectureBoundaryTest#domainAndTransportModules_obeyDependencyDirection; ModuleGraphArchitectureTest#packageMapMatchesDirectGradleEdgesWithoutCycles | PASS | — | — |
 | HR-ARCH-006 | Placement depends only on Core, performs no migration or I/O, and Core has no reverse dependency | HyperRaft Placement module architecture: Placement purity and dependency direction | ARCHITECTURE_GATE | PlacementArchitectureTest#placementDependsOnlyOnCoreAndDoesNotExecuteMigration; PlacementArchitectureTest#coreDoesNotDependUpwardOnPlacement | PASS | — | — |
 | HR-BOUND-001 | Peer inbound queue is bounded and overload is explicit | HyperRaft original goals: bounded queue and overload contract | ARCHITECTURE_GATE | ReplicaInboxBackpressureTest#fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage; AeronDisciplineAcceptanceTest#backpressuredFragmentedMessageBlocksFollowingDeliveryUntilCapacityReturns | PASS | — | — |
 | HR-BOUND-002 | Peer outbound queue is bounded | HyperRaft original goals: bounded queue and overload contract | ARCHITECTURE_GATE | PeerTransportIntegrationTest#boundedAeronOutboundRejectsOverflowAndCloseFailsPending | PASS | — | — |

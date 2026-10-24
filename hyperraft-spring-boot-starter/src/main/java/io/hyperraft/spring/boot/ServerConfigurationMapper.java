@@ -42,7 +42,7 @@ final class ServerConfigurationMapper {
                         properties.getElection().getTimeoutMin(),
                         properties.getElection().getTimeoutMax(),
                         properties.getElection().getHeartbeatInterval());
-        return new ServerConfig(
+        ServerConfig config = new ServerConfig(
                 clusterId,
                 new Node(localId, localEndpoint),
                 groups,
@@ -52,5 +52,14 @@ final class ServerConfigurationMapper {
                 new StorageConfig(Path.of(properties.getStorage().getDirectory()),
                         properties.getStorage().getSegmentBytes()))
                 .withCodec(properties.getCodec());
+        var governance = properties.getGovernance();
+        if (governance.getAuthorityId() == null) {
+            if (governance.isInitialize()) {
+                throw new IllegalArgumentException("governance initialization requires authority-id");
+            }
+            return config;
+        }
+        return config.withGovernance(new io.hyperraft.server.config.GovernanceSettings(
+                governance.getAuthorityId(), governance.isInitialize()));
     }
 }

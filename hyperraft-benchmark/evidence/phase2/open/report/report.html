@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HyperRaft Benchmark</title><style>body{max-width:1200px;margin:40px auto;padding:20px;font:16px system-ui;background:#f5f5f7;color:#1d1d1f}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:24px;border-radius:16px}table{border-collapse:collapse;background:white;width:100%}td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}</style><h1>HyperRaft Benchmark</h1><table><tr><th>Scenario</th><th>Status</th><th>Samples</th><th>Success TPS</th><th>P99 ms</th><th>P99.9 ms</th></tr><tr><td>process-open-two-groups</td><td>VALID</td><td>1/1</td><td>1.994</td><td>249.561</td><td>249.561</td></tr></table><pre># HyperRaft Benchmark
+
+Dataset: **COMPLETE**; samples: **VALID**.
+
+Source: `41a5ce011467893c8ba61625f2b67c96c8a9f644`; dirty: `True`.
+
+Topology: `independent-process-aeron-udp`; isolation: `UNKNOWN`. Descriptive evidence only.
+
+| Scenario | Status | Repetitions | Success TPS median [min,max] | P99 ms | P99.9 ms | Failure | Backpressure | Unknown outcome |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| process-open-two-groups | VALID | 1/1 | 1.994 [1.994,1.994] | 249.561 | 249.561 | 0 | 0 | 0 |
+
+Full percentiles, CPU, GC, allocation and commit-to-apply backlog (entries) are in summary.json.
+Storage force latency and queue wait time: UNKNOWN (not collected by this harness).
+Raw per-iteration histograms, logs and checksums are retained with every attempt.
+
+Result CPU/GC/allocation: Client JVM only. Per-Server phase deltas are in process-metrics.json.
+Independent processes do not prove independent hardware. Multi-machine execution: NOT_VERIFIED until run in a lab.
+</pre></html>

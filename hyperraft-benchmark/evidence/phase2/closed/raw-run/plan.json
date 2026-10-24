@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "id": "process-three-r1",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 1,
+        "iterations": 1,
+        "measureSeconds": 10,
+        "mode": "CLOSED",
+        "name": "process-three",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 5
+      },
+      "timeoutSeconds": 435
+    },
+    {
+      "id": "process-five-r1",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 1,
+        "iterations": 1,
+        "measureSeconds": 10,
+        "mode": "CLOSED",
+        "name": "process-five",
+        "nodes": 5,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 5
+      },
+      "timeoutSeconds": 435
+    }
+  ],
+  "planDigest": "8b7224128e3a0419a04eabff33ed7e8cfad59473cadfcbdd683bdfb4e3be705d",
+  "schemaVersion": 1,
+  "shards": 1,
+  "suite": "process-smoke"
+}

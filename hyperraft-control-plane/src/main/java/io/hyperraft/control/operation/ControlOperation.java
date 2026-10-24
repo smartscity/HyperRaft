@@ -1,6 +1,8 @@
 package io.hyperraft.control.operation;
 
 import io.hyperraft.control.security.ControlResource;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.control.rebalance.RebalanceStatus;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -16,6 +18,7 @@ public final class ControlOperation {
     private final ControlResource resource;
     private final String principalId;
     private final Instant submittedAt;
+    private final OperationTimeline timeline;
     private Instant updatedAt;
     private OperationStatus status = OperationStatus.PENDING;
     private String result;
@@ -43,6 +46,9 @@ public final class ControlOperation {
                 && recoveredStatus != OperationStatus.INDETERMINATE) {
             throw new IllegalArgumentException("invalid recovered status");
         }
+        timeline = new OperationTimeline(recoveredStatus == OperationStatus.INDETERMINATE);
+        record(recoveredStatus == OperationStatus.PENDING
+                ? OperationEvent.Kind.SUBMITTED : OperationEvent.Kind.RECOVERED);
     }
 
     public synchronized OperationView view() {
@@ -55,6 +61,29 @@ public final class ControlOperation {
         return status == OperationStatus.CANCEL_REQUESTED;
     }
 
+    /**
+     * Returns the retained process-local history under the operation monitor.
+     */
+    public synchronized OperationHistory history() {
+        return timeline.snapshot();
+    }
+
+    /**
+     * Records a distinct phase observed from the owning Rebalance executor.
+     *
+     * <p>Intermediate phases may pass between observations; this history is a
+     * diagnostic sample and never substitutes for the executor's state machine.
+     */
+    public synchronized void rebalancePhase(GroupId groupId,
+                                            RebalanceStatus.Phase phase) {
+        Objects.requireNonNull(groupId, "groupId");
+        Objects.requireNonNull(phase, "phase");
+        if (!status.terminal() && !timeline.samePhase(groupId, phase)) {
+            updatedAt = Instant.now();
+            timeline.append(OperationEvent.Kind.REBALANCE_PHASE, view(), groupId, phase);
+        }
+    }
+
     public synchronized void progress(int total, int completed, int blocked) {
         if (status != OperationStatus.RUNNING && status != OperationStatus.CANCEL_REQUESTED) {
             throw new IllegalStateException("operation is not active");
@@ -63,10 +92,14 @@ public final class ControlOperation {
                 || (long) completed + blocked > total) {
             throw new IllegalArgumentException("invalid operation progress");
         }
+        if (groupsTotal == total && groupsCompleted == completed && groupsBlocked == blocked) {
+            return;
+        }
         groupsTotal = total;
         groupsCompleted = completed;
         groupsBlocked = blocked;
         updatedAt = Instant.now();
+        record(OperationEvent.Kind.PROGRESS);
     }
 
     synchronized void start() {
@@ -75,6 +108,7 @@ public final class ControlOperation {
         }
         status = OperationStatus.RUNNING;
         updatedAt = Instant.now();
+        record(OperationEvent.Kind.STATE_CHANGED);
     }
 
     synchronized void complete(String safeResult) {
@@ -85,6 +119,7 @@ public final class ControlOperation {
         result = safeResult;
         status = OperationStatus.SUCCEEDED;
         updatedAt = Instant.now();
+        record(OperationEvent.Kind.STATE_CHANGED);
     }
 
     synchronized void fail(ControlFailure.Code code) {
@@ -96,21 +131,31 @@ public final class ControlOperation {
                 || code == ControlFailure.Code.TIMEOUT
                 ? OperationStatus.INDETERMINATE : OperationStatus.FAILED;
         updatedAt = Instant.now();
+        record(OperationEvent.Kind.STATE_CHANGED);
     }
 
     synchronized void cancel() {
+        OperationStatus previous = status;
         if (status == OperationStatus.PENDING) {
             status = OperationStatus.CANCELLED;
         } else if (status == OperationStatus.RUNNING) {
             status = OperationStatus.CANCEL_REQUESTED;
         }
-        updatedAt = Instant.now();
+        if (status != previous) {
+            updatedAt = Instant.now();
+            record(OperationEvent.Kind.STATE_CHANGED);
+        }
     }
 
     synchronized void cancelledAtSafeBoundary() {
         if (status == OperationStatus.CANCEL_REQUESTED) {
             status = OperationStatus.CANCELLED;
             updatedAt = Instant.now();
+            record(OperationEvent.Kind.STATE_CHANGED);
         }
+    }
+
+    private void record(OperationEvent.Kind kind) {
+        timeline.append(kind, view(), null, null);
     }
 }

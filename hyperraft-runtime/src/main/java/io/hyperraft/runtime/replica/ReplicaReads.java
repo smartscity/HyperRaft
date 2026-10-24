@@ -93,12 +93,15 @@ final class ReplicaReads {
     }
 
     boolean tick(long now, ReplicaElection election, LogStorage log) {
+        long commit = log.commitIndex();
+        boolean currentTermCommitted = log.term(commit) == election.currentTerm();
+        diagnostics.committed(election.currentTerm(), commit, currentTermCommitted);
         return index.tick(
                 now,
                 election.currentTerm(),
                 election.role() == ReplicaRole.LEADER,
-                log.term(log.commitIndex()) == election.currentTerm(),
-                log.commitIndex());
+                currentTermCommitted,
+                commit);
     }
 
     boolean admitNext(long now, ReplicaElection election) {

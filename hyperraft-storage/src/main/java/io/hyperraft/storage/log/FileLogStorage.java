@@ -20,6 +20,11 @@ import java.util.Optional;
  * synchronous methods on the shared storage executor.
  */
 public final class FileLogStorage implements LogStorage {
+    @Override
+    public io.hyperraft.core.log.LogDurability durability() {
+        return io.hyperraft.core.log.LogDurability.SYNC_CONFIRMED;
+    }
+
     /**
      * Read-only inventory of locally opened durable segments.
      */

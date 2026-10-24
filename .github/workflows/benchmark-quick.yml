@@ -1,0 +1,268 @@
+name: Benchmark quick
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      process_gradient:
+        description: 'Run the longer, two-allocation Concurrency/Inflight diagnostic'
+        type: boolean
+        default: false
+      baseline_run_id:
+        description: 'Run ID containing the pinned baseline report (empty = collect only)'
+        type: string
+      baseline_ref:
+        description: 'Full commit SHA or release tag matching that baseline artifact'
+        type: string
+      baseline_attempt:
+        description: 'Baseline workflow attempt number'
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: benchmark-quick-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASELINE_RUN: ${{ inputs.baseline_run_id || vars.BENCHMARK_QUICK_BASELINE_RUN_ID }}
+  BASELINE_REF: ${{ inputs.baseline_ref || vars.BENCHMARK_QUICK_BASELINE_REF }}
+  BASELINE_ATTEMPT: ${{ inputs.baseline_attempt || vars.BENCHMARK_QUICK_BASELINE_ATTEMPT || '1' }}
+
+jobs:
+  process-gradient:
+    name: Process gradient (${{ matrix.order }})
+    if: inputs.process_gradient == true || contains(github.event.pull_request.labels.*.name, 'benchmark-gradient')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [forward, reverse]
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS'
+      - name: Validate policy and build the unchanged workload
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
+      - name: Run the complete gradient serially on this allocation
+        env:
+          ORDER: ${{ matrix.order }}
+        run: |
+          python3 -B scripts/benchmark/gradient.py run --order "$ORDER" \
+            --output "benchmark-results/gradient-$ORDER" \
+            --data-root "$RUNNER_TEMP/hyperraft-gradient" --budget-seconds 3300
+      - name: Retain every raw attempt and host sample
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-gradient-raw-${{ matrix.order }}-${{ github.run_attempt }}
+          path: benchmark-results/gradient-${{ matrix.order }}/
+          retention-days: 90
+          if-no-files-found: warn
+
+  gradient-report:
+    needs: process-gradient
+    if: always() && needs.process-gradient.result != 'skipped' && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: benchmark-gradient-raw-*
+          path: benchmark-results/gradient-collected
+          merge-multiple: false
+      - name: Validate raw evidence and keep runner allocations separate
+        run: |
+          python3 -B scripts/benchmark/gradient.py report \
+            --inputs benchmark-results/gradient-collected --output benchmark-results/gradient-report
+      - name: Add diagnostic to run summary
+        if: always()
+        run: |
+          if [ -f benchmark-results/gradient-report/report.md ]; then
+            cat benchmark-results/gradient-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-gradient-report-${{ github.run_attempt }}
+          path: benchmark-results/gradient-report/
+          retention-days: 90
+          if-no-files-found: warn
+
+  process-smoke:
+    name: Independent process Smoke (shard ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Adoptium SemVer for JDK 21.0.12.1+1
+      - name: Test and build the shared BenchmarkRunner and process adapters
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test \
+            --tests io.hyperraft.benchmark.BenchmarkPublicationTest \
+            :hyperraft-benchmark:installDist --no-daemon --console=plain
+      - name: Run separate Client and 3 or 5 Server JVMs over Aeron UDP
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 -B scripts/benchmark/benchmark.py process-run \
+            --suite hyperraft-benchmark/config/process-smoke.json --shards 2 --shard "$SHARD" \
+            --output "benchmark-results/process-shard-$SHARD" \
+            --data-root "$RUNNER_TEMP/hyperraft-process-benchmark" --budget-seconds 900
+      - name: Retain process evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-process-raw-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: benchmark-results/process-shard-${{ matrix.shard }}/
+          retention-days: 90
+          if-no-files-found: warn
+
+  process-report:
+    needs: process-smoke
+    if: always() && needs.process-smoke.result != 'skipped' && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: benchmark-process-raw-*
+          path: benchmark-results/process-collected
+          merge-multiple: false
+      - name: Reconcile all replicas and generate process reports
+        run: |
+          python3 -B scripts/benchmark/benchmark.py merge \
+            --inputs benchmark-results/process-collected --output benchmark-results/process-report --smoke
+      - name: Add process report to run summary
+        if: always()
+        run: |
+          if [ -f benchmark-results/process-report/report.md ]; then
+            cat benchmark-results/process-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain process reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-process-report-${{ github.run_attempt }}
+          path: benchmark-results/process-report/
+          retention-days: 90
+          if-no-files-found: warn
+
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Adoptium SemVer for JDK 21.0.12.1+1
+      - name: Validate scheduler and build existing harness
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
+      - name: Persist plan and budget
+        run: >-
+          python3 -B scripts/benchmark/benchmark.py plan
+          --suite hyperraft-benchmark/config/quick.json --shards 1
+          --output benchmark-results/shard-0/plan.json
+      - name: Run existing BenchmarkRunner
+        run: |
+          python3 -B scripts/benchmark/benchmark.py run \
+            --suite hyperraft-benchmark/config/quick.json --shards 1 --shard 0 \
+            --output benchmark-results/shard-0 --data-root "$RUNNER_TEMP/hyperraft-benchmark" \
+            --budget-seconds 900
+      - name: Retain raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-raw-0-${{ github.run_attempt }}
+          path: benchmark-results/shard-0/
+          retention-days: 90
+          if-no-files-found: warn
+
+  report:
+    needs: measure
+    if: always() && needs.measure.result != 'skipped' && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: benchmark-raw-*
+          path: benchmark-results/collected
+          merge-multiple: false
+      - name: Download pinned baseline
+        if: env.BASELINE_RUN != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: benchmark-report-${{ env.BASELINE_ATTEMPT }}
+          path: benchmark-results/baseline
+          run-id: ${{ env.BASELINE_RUN }}
+          github-token: ${{ github.token }}
+      - name: Merge and compare compatible evidence
+        run: |
+          args=()
+          if [ -n "$BASELINE_RUN" ]; then
+            sha=$(python3 -B scripts/benchmark/baseline_ref.py "$BASELINE_REF")
+            args+=(--baseline benchmark-results/baseline/summary.json --baseline-commit "$sha")
+          fi
+          python3 -B scripts/benchmark/benchmark.py merge \
+            --inputs benchmark-results/collected --output benchmark-results/report --smoke "${args[@]}"
+      - name: Add report to run summary
+        if: always()
+        run: |
+          if [ -f benchmark-results/report/report.md ]; then
+            cat benchmark-results/report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain reports and history
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-report-${{ github.run_attempt }}
+          path: benchmark-results/report/
+          retention-days: 90
+          if-no-files-found: warn

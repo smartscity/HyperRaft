@@ -1,5 +1,10 @@
 # Replica Runtime
 
+The following interface sketch is historical, not the current implemented API.
+Current election ownership and role semantics are described below and in
+[Leadership](../03-Consensus/02-Leadership.md); there is no implemented
+`ReplicaRole.LEARNER` or `RoleTransition.toLearner()` API.
+
 ```java
 public final class ReplicaRuntime {
 
@@ -37,7 +42,7 @@ interface RoleTransition {
 
 `RoleTransition` owns Replica role transitions.
 
-Only a current `MembershipRole.VOTER` may transition between FOLLOWER and LEADER. A current LEARNER Member runs as a LEARNER Replica; formal candidacy remains an election phase tracked separately from `ReplicaRole`.
+Only a current `MembershipRole.VOTER` may become Leader or campaign. A current LEARNER Member follows replication internally as FOLLOWER but cannot vote or campaign; formal candidacy remains an election phase tracked separately from `ReplicaRole`. The proposed read view labels the nonvoting member LEARNER and a durable formal candidate CANDIDATE.
 
 For each local Group/Replica, Server assembly calls the shared `StateMachineFactory.create(groupId)` once before recovery and passes the returned `StateMachine` to Runtime. Runtime retains that instance for the Group alone and does not import the Server-owned factory type. Each instance owns independent `ApplicationState`/MemoryDB; the factory may be reused across Groups.
 

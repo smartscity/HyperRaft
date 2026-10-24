@@ -222,20 +222,25 @@ final class FollowerSnapshotFlow {
         return session != null;
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
         SnapshotInstallSession abandoned = session;
         session = null;
         if (abandoned != null) {
             abandoned.measurement().failed(Failure.SHUTDOWN);
-            pendingIo.whenComplete((ignored, failure) -> {
+            return pendingIo.handle((ignored, failure) -> null).thenCompose(ignored -> {
                 CompletionStage<?> activation = abandoned.operation();
                 if (activation == null) {
                     abandoned.close();
+                    return java.util.concurrent.CompletableFuture.completedFuture(null);
                 } else {
-                    activation.whenComplete((result, activationFailure) -> abandoned.close());
+                    return activation.handle((result, activationFailure) -> {
+                        abandoned.close();
+                        return null;
+                    });
                 }
             });
         }
+        return pendingIo.handle((ignored, failure) -> null);
     }
 
     private void reply(PeerRequest<InstallSnapshotChunk> request, Status status,

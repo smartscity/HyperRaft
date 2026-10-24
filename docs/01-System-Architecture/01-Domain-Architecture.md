@@ -1,5 +1,21 @@
 # HyperRaft — Overall Domain Architecture
 
+## Implementation boundary
+
+This document includes the long-term product architecture. Current mainline
+implements typed business write results, Aeron, local segmented storage and
+Snapshots, Membership, Placement/Rebalance, Control/MGT, and Server-local
+Observability. The Sink/Kafka paths, remote Snapshot archive, and generic
+ConnectionManager/RpcClient routing diagram below remain future designs.
+They are not implementation or phase-approval claims. Current APIs and direct
+dependencies are owned by the [design index](../00-README.md) and
+[Package Map](../04-Module-Architecture/13-Package-Map.md).
+
+Future Region/AZ topology, per-Group protection and independent-Cluster DR are
+owned by [Multi-AZ architecture](10-Multi-AZ-And-DR.md), R3 IN_REVIEW.
+Cluster is a logical boundary, not a physical AZ. These capabilities are
+deferred and do not change the current replica-count or consensus contracts.
+
 ## 1. Product Model
 
 **HyperRaft is designed as an embeddable Java Multi-Group Raft framework for low-latency, stateful applications.**
@@ -84,7 +100,8 @@ flowchart TB
 
 The diagram expands **one application-server process**. Other nodes follow the same composition and have their own local storage. Network codecs belong to the communicating endpoints; storage encoding remains internal to persistence.
 
-Transport SPI is the architecture-level contract. Aeron is the default transport implementation, not the only supported transport.
+Transport SPI is the architecture-level substitution boundary. Aeron is the
+current implemented transport; this diagram does not claim another working adapter.
 
 ### Client discovery and routing
 

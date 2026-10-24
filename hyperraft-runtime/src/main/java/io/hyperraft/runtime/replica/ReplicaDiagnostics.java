@@ -22,7 +22,9 @@ final class ReplicaDiagnostics implements Runnable {
     private final GroupObservation observation;
     private volatile Snapshot snapshot;
 
-    private record Snapshot(ReplicaView view, ElectionState election) {}
+    record CommitReadiness(long term, long index, boolean currentTermCommitted) {}
+
+    private record Snapshot(ReplicaView view, ElectionState election, CommitReadiness commit) {}
 
     ReplicaDiagnostics(
             ReplicaTopology topology,
@@ -57,7 +59,8 @@ final class ReplicaDiagnostics implements Runnable {
                                 log.commitIndex(),
                                 lifecycle.running(),
                                 lifecycle.failure());
-        snapshot = new Snapshot(view, election.snapshot(log.lastIndex(), log.lastTerm()));
+        snapshot = new Snapshot(view, election.snapshot(log.lastIndex(), log.lastTerm()),
+                snapshot == null ? null : snapshot.commit());
         publish(view);
     }
 
@@ -84,5 +87,22 @@ final class ReplicaDiagnostics implements Runnable {
 
     ElectionState electionState() {
         return snapshot.election();
+    }
+
+    /**
+     * Publishes the current-term boundary already checked by ReadIndex admission.
+     */
+    void committed(long term, long index, boolean ready) {
+        Snapshot previous = snapshot;
+        CommitReadiness value = previous.commit();
+        if (value == null || value.term() != term || value.index() != index
+                || value.currentTermCommitted() != ready) {
+            snapshot = new Snapshot(previous.view(), previous.election(),
+                    new CommitReadiness(term, index, ready));
+        }
+    }
+
+    CommitReadiness commitReadiness() {
+        return snapshot.commit();
     }
 }

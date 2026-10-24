@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS_LOCAL_PROCESS_SMOKE",
+  "source": {
+    "commit": "41a5ce011467893c8ba61625f2b67c96c8a9f644",
+    "dirty": true,
+    "treeSha256": "85bc13959a78a627b4be2a065ac7af754163357d2509c990489dc9bbac4f6367"
+  },
+  "sourceCodeSha256": "ffae6d20883eb11eea6ed8629215e8bd663eb5ce41bc8fc3dbe89870c1c19d14",
+  "javaBenchmarkTests": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pythonTests": {
+    "tests": 32,
+    "failures": 0
+  },
+  "actionlint": {
+    "version": "1.7.12",
+    "workflows": 3,
+    "status": "PASS",
+    "optionalShellcheckPyflakes": "NOT_INSTALLED"
+  },
+  "cleanBuild": {
+    "command": "./gradlew -PincludeBenchmark=true :hyperraft-benchmark:clean :hyperraft-benchmark:build :hyperraft-benchmark:installDist --offline --no-daemon --console=plain",
+    "status": "PASS",
+    "elapsed": "4m 40s"
+  },
+  "fullBuild": {
+    "command": "./gradlew -PincludeBenchmark=true build --offline --no-daemon --console=plain",
+    "status": "PASS",
+    "elapsed": "23s",
+    "tasksExecuted": 3,
+    "tasksUpToDate": 75,
+    "normalProductionTests": "UP_TO_DATE; NOT_RERUN"
+  },
+  "gateExecution": "NOT_RERUN; production modules and gate inventory unchanged",
+  "archive": "PASS: immutable raw archive and report/history reconstruction",
+  "comparison": "NOT_COMPARABLE as expected; no baseline promotion",
+  "cases": [
+    {
+      "case": {
+        "id": "process-three-r1",
+        "properties": {
+          "clients": 1,
+          "groups": 1,
+          "hotPercent": 0,
+          "inflight": 1,
+          "iteration": 1,
+          "iterations": 1,
+          "measureSeconds": 10,
+          "mode": "CLOSED",
+          "name": "process-three",
+          "nodes": 3,
+          "payloadBytes": 32,
+          "stripes": 2,
+          "targetTps": 0,
+          "warmupSeconds": 5
+        },
+        "timeoutSeconds": 435
+      },
+      "status": "COMPLETE",
+      "startedAt": "2026-10-24T08:25:38.913971+00:00",
+      "finishedAt": "2026-10-24T08:26:01.768455+00:00",
+      "succeeded": 36,
+      "failed": 0,
+      "unknownOutcomes": 0,
+      "backpressured": 0,
+      "scheduleMisses": 0
+    },
+    {
+      "case": {
+        "id": "process-five-r1",
+        "properties": {
+          "clients": 1,
+          "groups": 1,
+          "hotPercent": 0,
+          "inflight": 1,
+          "iteration": 1,
+          "iterations": 1,
+          "measureSeconds": 10,
+          "mode": "CLOSED",
+          "name": "process-five",
+          "nodes": 5,
+          "payloadBytes": 32,
+          "stripes": 2,
+          "targetTps": 0,
+          "warmupSeconds": 5
+        },
+        "timeoutSeconds": 435
+      },
+      "status": "COMPLETE",
+      "startedAt": "2026-10-24T08:26:01.782209+00:00",
+      "finishedAt": "2026-10-24T08:26:25.687293+00:00",
+      "succeeded": 26,
+      "failed": 0,
+      "unknownOutcomes": 0,
+      "backpressured": 0,
+      "scheduleMisses": 0
+    },
+    {
+      "case": {
+        "id": "process-open-two-groups-r1",
+        "properties": {
+          "clients": 2,
+          "groups": 2,
+          "hotPercent": 0,
+          "inflight": 4,
+          "iteration": 1,
+          "iterations": 1,
+          "measureSeconds": 10,
+          "mode": "OPEN",
+          "name": "process-open-two-groups",
+          "nodes": 3,
+          "payloadBytes": 128,
+          "stripes": 2,
+          "targetTps": 2,
+          "warmupSeconds": 5
+        },
+        "timeoutSeconds": 435
+      },
+      "status": "COMPLETE",
+      "startedAt": "2026-10-24T08:27:07.945510+00:00",
+      "finishedAt": "2026-10-24T08:27:30.547265+00:00",
+      "succeeded": 20,
+      "failed": 0,
+      "unknownOutcomes": 0,
+      "backpressured": 0,
+      "scheduleMisses": 0
+    }
+  ],
+  "notVerified": [
+    "GitHub-hosted execution",
+    "SSH deployment and collection over SSH",
+    "Linux CPU affinity enforcement",
+    "multi-machine hardware and storage isolation",
+    "independent-process scale beyond 2 Groups"
+  ],
+  "deferred": [
+    "multiple simultaneous Client JVMs",
+    "JRaft",
+    "formal nightly/release performance matrices",
+    "soak",
+    "failover and snapshot/recovery benchmark workloads",
+    "1000 Groups"
+  ]
+}

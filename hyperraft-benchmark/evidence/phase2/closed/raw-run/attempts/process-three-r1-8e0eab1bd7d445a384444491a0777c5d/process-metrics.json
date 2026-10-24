@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "servers": [
+    {
+      "allocatedBytes": 24890088,
+      "allocationBytesPerSecond": 2443346.750152829,
+      "cpuCorePercent": 33.45465858141237,
+      "elapsedSeconds": 10.186883216,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 97690464,
+      "node": "node-1",
+      "openFilesEnd": 62,
+      "pid": 32838,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 12831192,
+      "allocationBytesPerSecond": 1259642.6715573058,
+      "cpuCorePercent": 29.50633709122347,
+      "elapsedSeconds": 10.186374509,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 70948688,
+      "node": "node-2",
+      "openFilesEnd": 56,
+      "pid": 32839,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 12799272,
+      "allocationBytesPerSecond": 1256523.0179359973,
+      "cpuCorePercent": 29.185261046274295,
+      "elapsedSeconds": 10.186261467,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 69730304,
+      "node": "node-3",
+      "openFilesEnd": 57,
+      "pid": 32840,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    }
+  ]
+}

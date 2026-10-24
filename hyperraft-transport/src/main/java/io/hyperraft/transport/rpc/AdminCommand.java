@@ -15,7 +15,18 @@ public sealed interface AdminCommand permits AdminCommand.Observe,
         AdminCommand.EnsureReplica, AdminCommand.DestroyReplica,
         AdminCommand.ChangeMembership, AdminCommand.TransferLeadership,
         AdminCommand.ConfirmRemoval, AdminCommand.CaptureSnapshot,
-        AdminCommand.ObserveSnapshot {
+        AdminCommand.ObserveSnapshot, AdminCommand.Capabilities,
+        AdminCommand.ObserveReplicaState, AdminTransferCommand, AdminGovernanceCommand {
+
+    /**
+     * Reads implemented protocol features without mutating any Group.
+     */
+    record Capabilities() implements AdminCommand {}
+
+    /**
+     * Reads owner-published state and optional Leader progress for a target.
+     */
+    record ObserveReplicaState(NodeId target) implements AdminCommand {}
 
     /** Reads one Node's locally observed Group state. */
     record Observe() implements AdminCommand {}

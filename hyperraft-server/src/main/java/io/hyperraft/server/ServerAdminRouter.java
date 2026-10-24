@@ -48,6 +48,22 @@ public final class ServerAdminRouter {
 
     private CompletionStage<AdminResponse> dispatch(AdminRequest request) {
         AdminCommand command = request.command();
+        if (command instanceof io.hyperraft.transport.rpc.AdminGovernanceCommand governance) {
+            return ServerGovernanceAdapter.dispatch(server, request.groupId(), governance)
+                    .thenApply(payload -> AdminResponse.observed(request.requestId(), payload));
+        }
+        if (command instanceof AdminCommand.Capabilities) {
+            return CompletableFuture.completedFuture(AdminResponse.observed(request.requestId(),
+                    new io.hyperraft.transport.rpc.AdminCapabilities(1,
+                            server.config().node().nodeId().value(), Map.of(
+                                    "replica-state-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "transfer-ticket-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "transfer-retirement-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "leadership-confirmation-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "leadership-revalidation-v1", io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED,
+                                    "governed-admin-step-v1", governanceSupport(),
+                                    "hosting-version-v2", governanceSupport()))));
+        }
         if (command instanceof AdminCommand.Observe) {
             return CompletableFuture.completedFuture(new AdminResponse(request.requestId(),
                     AdminStatus.SUCCESS, null, observe(request), null));
@@ -63,6 +79,16 @@ public final class ServerAdminRouter {
         if (!server.replicas().containsKey(request.groupId())) {
             return CompletableFuture.completedFuture(AdminResponse.failure(
                     request.requestId(), AdminStatus.UNKNOWN_GROUP, null));
+        }
+        if (command instanceof AdminCommand.ObserveReplicaState) {
+            var sample = server.replicas().get(request.groupId()).stateSample();
+            return CompletableFuture.completedFuture(sample == null
+                    ? AdminResponse.failure(request.requestId(), AdminStatus.TARGET_UNAVAILABLE, null)
+                    : AdminResponse.observed(request.requestId(), sample));
+        }
+        if (command instanceof io.hyperraft.transport.rpc.AdminTransferCommand transfer) {
+            return ServerTransferAdapter.dispatch(server.replica(request.groupId()).transfers(), transfer)
+                    .thenApply(payload -> AdminResponse.observed(request.requestId(), payload));
         }
         if (command instanceof AdminCommand.ChangeMembership change) {
             return change(request, change).thenApply(ignored ->
@@ -91,6 +117,12 @@ public final class ServerAdminRouter {
                             AdminStatus.SUCCESS, null, null, removal));
         }
         throw new IllegalArgumentException("unknown Admin command");
+    }
+
+    private io.hyperraft.transport.rpc.AdminCapabilities.Support governanceSupport() {
+        return server.config().governance() == null
+                ? io.hyperraft.transport.rpc.AdminCapabilities.Support.UNSUPPORTED
+                : io.hyperraft.transport.rpc.AdminCapabilities.Support.SUPPORTED;
     }
 
     private CompletionStage<?> change(AdminRequest request,
@@ -143,7 +175,22 @@ public final class ServerAdminRouter {
 
     private static AdminResponse failed(AdminRequest request, Throwable failure) {
         AdminStatus status;
-        if (failure instanceof RuntimeFailure typed) {
+        if (failure instanceof io.hyperraft.runtime.replica.transfer.TransferFailure transfer) {
+            return AdminResponse.rejected(request.requestId(), AdminStatus.CONFLICT,
+                    io.hyperraft.transport.rpc.AdminReason.valueOf(transfer.reason().name()));
+        } else if (failure instanceof io.hyperraft.core.governance.AdminStepFailure step) {
+            return AdminResponse.rejected(request.requestId(), AdminStatus.CONFLICT,
+                    io.hyperraft.transport.rpc.AdminReason.valueOf(step.reason().name()));
+        } else if (failure instanceof io.hyperraft.storage.file.HostingCatalogFailure catalog) {
+            var reason = switch (catalog.reason()) {
+                case PRECONDITION_CHANGED -> io.hyperraft.transport.rpc.AdminReason.PRECONDITION_CHANGED;
+                case AUTHORITY_MISMATCH -> io.hyperraft.transport.rpc.AdminReason.AUTHORITY_MISMATCH;
+                case GOVERNANCE_NOT_ENABLED -> io.hyperraft.transport.rpc.AdminReason.CAPABILITY_NOT_AVAILABLE;
+                case STORAGE_UNAVAILABLE -> io.hyperraft.transport.rpc.AdminReason.STORAGE_UNAVAILABLE;
+                case CAPACITY_EXCEEDED -> io.hyperraft.transport.rpc.AdminReason.BACKPRESSURE;
+            };
+            return AdminResponse.rejected(request.requestId(), AdminStatus.CONFLICT, reason);
+        } else if (failure instanceof RuntimeFailure typed) {
             status = switch (typed.reason()) {
                 case NOT_LEADER, LEADERSHIP_CHANGED -> AdminStatus.NOT_LEADER;
                 case BACKPRESSURE -> AdminStatus.BACKPRESSURE;

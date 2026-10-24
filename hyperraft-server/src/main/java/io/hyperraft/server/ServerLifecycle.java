@@ -35,6 +35,8 @@ final class ServerLifecycle {
     private final PeerService peers;
     private final ClientService clients;
     private final ServerObservability observability;
+    private final GovernedHostingStep governance;
+    private final io.hyperraft.storage.file.FileReplicaHostingCatalog catalog;
     private volatile State state = State.NEW;
     private ServerResources resources;
 
@@ -53,6 +55,7 @@ final class ServerLifecycle {
             apply.start(resources.stateExecutor());
             snapshots.start(resources.snapshotExecutor());
             peers.start(resources.executor());
+            governance.open();
             clients.start(resources.executor(), resources.administrationExecutor());
             observability.start();
             state = State.RUNNING;
@@ -80,8 +83,10 @@ final class ServerLifecycle {
     }
 
     private void shutdown() {
+        governance.close();
         if (resources == null) {
             observability.close();
+            catalog.close();
             return;
         }
         RuntimeException failure = null;
@@ -93,7 +98,8 @@ final class ServerLifecycle {
                         peers::close,
                         resources::close,
                         peers::finishShutdown,
-                        observability::close)) {
+                        observability::close,
+                        catalog::close)) {
             try {
                 step.run();
             } catch (RuntimeException cause) {

@@ -44,7 +44,8 @@ final class ReplicaAssembler {
             ReadSettings settings,
             SnapshotStorage snapshots,
             SnapshotStateMachine snapshotMachine,
-            ReplicaObservation observation) {
+            ReplicaObservation observation,
+            java.util.UUID governanceAuthority, long admissionAfterConfigurationIndex) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
@@ -62,7 +63,11 @@ final class ReplicaAssembler {
                     log.lastIndex(), failure);
         }
         var lifecycle = new ReplicaLifecycle();
-        var election = new ReplicaElection(topology.nodeId(), membership::current, config);
+        var identity = new io.hyperraft.core.leadership.ReplicaIdentity(topology.clusterId(),
+                topology.groupId(), topology.nodeId(),
+                io.hyperraft.core.leadership.ReplicaIncarnation.fresh());
+        var admission = new ReplicaAdmission(topology.nodeId(), admissionAfterConfigurationIndex, membership, log);
+        var election = new ReplicaElection(topology.nodeId(), membership::current, config, admission::admitted);
         var session = new LeaderReplicationSession(
                 new LeaderReplication(topology.nodeId(), membership::current, log), config);
         var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle,
@@ -91,7 +96,7 @@ final class ReplicaAssembler {
         var transitions = new RoleTransitionFlow(election, storage, leader, reads,
                 diagnostics, observation.raft());
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics,
-                observation.raft());
+                observation.raft(), lifecycle);
         var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
                 peers, transitions, apply, snapshots, snapshotMachine, membership,
                 observation.snapshots());
@@ -107,9 +112,15 @@ final class ReplicaAssembler {
                         () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
-        var transfers = new LeadershipTransferFlow(election, leader, peers, changes,
-                Math.multiplyExact(config.timeoutMax().toNanos(), 3),
-                observation.membership());
+        var preconditions = new TransferPreconditions(identity, election, membership,
+                log, changes, lifecycle);
+        var sourceTransfers = new io.hyperraft.runtime.replica.transfer.SourceTransferSlot(identity);
+        var quorum = new TransferQuorumProbe(reads, preconditions);
+        var governed = new GovernedMembershipStep(governanceAuthority, identity, preconditions, quorum,
+                changes, membership, sourceTransfers::blocked);
+        var transfers = new ReplicaTransferFlow(new ReplicaTransfers(), sourceTransfers,
+                new io.hyperraft.runtime.replica.transfer.TargetTransferGate(identity),
+                preconditions, quorum, leader, peers, votes, election, governed::blocked);
         var leadership = new LeadershipProtocol(votes, transfers);
         var dispatcher =
                 new PeerMessageDispatcher(
@@ -129,10 +140,10 @@ final class ReplicaAssembler {
                                         bind(SnapshotPeerCodec::result,
                                                 responses::onSnapshotResult),
                                 MessageType.TIMEOUT_NOW,
-                                        bind(RaftPeerCodec::timeoutNow,
+                                        bind(io.hyperraft.runtime.peer.TransferPeerCodec::decode,
                                                 leadership::onTimeoutNow)));
         var protocol = new ReplicaProtocol(leadership, leader, install, appends, dispatcher,
-                changes, membership);
+                changes, membership, governed);
         return new ReplicaAgent(
                 lifecycle,
                 new ReplicaInbox(topology, membership, observation.queues().inbox()),
@@ -140,6 +151,8 @@ final class ReplicaAssembler {
                 protocol,
                 new ReplicaReadFlow(reads, election, log),
                 diagnostics,
+                new ReplicaStateSampler(topology, election, protocol, lifecycle, log, apply,
+                        diagnostics, identity.incarnation()),
                 observation.agent());
     }
 }

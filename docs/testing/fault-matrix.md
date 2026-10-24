@@ -1,21 +1,27 @@
 # Fault × capability matrix
 
-Prioritize safety, durability, leadership and client-visible ambiguity. A cell records a targeted scenario, not an assertion that it already passes. Every randomized case will print its seed, operation history and final node/group views on failure.
+The [inventory](reference-test-inventory.md) owns exact method mappings and the
+[generated report](gate-results.md) records their executed results. These
+bounded scenarios do not constitute an exhaustive failure campaign.
 
-| Fault | Capability / IDs | Required final invariant | Mode and current state |
-|---|---|---|---|
-| Stop leader, majority survives | ELECT-005; LOG-008; WRITE-006 | Higher-term leader; committed commands preserved; writes resume | Real Aeron, existing tests plus new election gate |
-| Stop followers until only minority remains | ELECT-002; COMMIT-006; READ-002 | No successful new commit or linearizable read | Real Aeron, new no-quorum write and existing query gate |
-| Old leader rejoins | ELECT-006; LOG-008 | Cannot reclaim old term; committed history converges | Existing election test; typed business recovery is future |
-| Minority/majority network partition | ELECT-012; LOG-007; READ-002 | Minority cannot commit/read; majority leads; heal converges | Deterministic fault adapter required; stop-node is not partition |
-| Delay and reorder vote replies | ELECT-009–010 | Stale round cannot elect leader | Deterministic fault adapter required |
-| Duplicate replication | LOG-005; APPLY-004 | No duplicate log position or business apply | Deterministic fault adapter required |
-| Delay and reorder replication | LOG-006; LOG-002 | Newer log cannot be overwritten by stale request | Deterministic fault adapter required |
-| Slow follower | LOG-004 | Catch-up and convergence after recovery | Real Aeron stop/start evidence exists; controlled slow delivery missing |
-| Slow StateMachine | APPLY-006; READ-004; BOUND-005 | No skipped apply; read waits; bounded scheduling | Existing apply/query integration tests |
-| Saturated outbound / backpressure | AERON-002; AERON-006–007 | No silent loss of admitted correctness work | Existing overflow test; pressure-recovery scenario missing |
-| Crash at persistence boundary | RECOVERY-008; ELECT-007 | Recovered state is Raft-valid or explicitly fails | Active recovery and election gates |
-| Snapshot corruption | SNAPSHOT-006 | Never serve corrupt state | Future snapshot gate |
-| Lost client response after send | WRITE-003 | `UNKNOWN_OUTCOME`; no automatic side-effect resend | Existing typed-write test |
+| Fault | Capability / IDs | Required invariant | Current executable coverage |
+| --- | --- | --- | --- |
+| Stop Leader, majority survives | ELECT-005; LOG-008; WRITE-006 | Higher-term Leader, retained committed history, resumed writes | Real-Aeron election, semantic and typed-write tests |
+| Stop followers until only minority remains | ELECT-002; COMMIT-006; READ-002 | No committed write or linearizable-read success | Real-Aeron no-quorum write/query tests |
+| Old Leader rejoins | ELECT-006; LOG-008; RECOVERY-005 | Current term wins; recovered committed business state converges | RaftElectionIntegrationTest and RecoveryAcceptanceTest |
+| Minority/majority partition | ELECT-012; LOG-007 | Minority cannot commit; majority leads; heal converges | FaultRaftAcceptanceTest#minorityLeaderCannotCommitAndMajorityConvergesAfterHeal |
+| Stale/duplicate election replies | ELECT-009–010 | Replies cannot manufacture a quorum | ElectionSafetyIntegrationTest plus persisted split-vote recovery |
+| Duplicate replication | LOG-005; APPLY-004 | One log position and business apply | FaultRaftAcceptanceTest#duplicateReplicationAndAckApplyBusinessCommandOnce |
+| Delayed old-term replication | LOG-006; LOG-002 | Cannot overwrite the new Leader's valid history | FaultRaftAcceptanceTest#delayedOldTermReplicationCannotOverwriteNewLeaderHistory |
+| Offline follower / Snapshot transfer delay | LOG-004; SNAPSHOT-004–005 | Catch-up and convergence through log or Snapshot | LogReplicationIntegrationTest, RecoveryAcceptanceTest and SnapshotFaultAcceptanceTest |
+| Slow StateMachine | APPLY-006; READ-004; BOUND-005 | Ordered apply, read barrier and bounded scheduling | Apply/query and typed-write integration tests |
+| Outbound/inbound pressure | AERON-002, 006–007; BOUND-001–006 | Accepted critical work retries or explicitly fails | AeronOfferDisciplineTest, ReplicaInboxBackpressureTest and fragmented peer retry acceptance |
+| Persistence crash boundary / corruption | RECOVERY-008; ELECT-007 | Valid recovery or explicit refusal to start | ReplicaRecoveryTest and RecoveryAcceptanceTest; not physical power-loss testing |
+| Snapshot corruption / partial transfer | SNAPSHOT-006 | No partially restored/corrupt state is served | SnapshotAcceptanceTest, FileSnapshotStorageTest and SnapshotFaultAcceptanceTest |
+| Lost Client response after send | WRITE-003 | UNKNOWN_OUTCOME with no automatic side-effect resend | TypedWriteIntegrationTest through LostResponseClient |
 
-The first seeded randomized suite should combine write, stop leader/follower, restart, and heal only after typed recovery and deterministic fault injection are available. It must compare committed business histories, not merely final counters. It is a correctness suite, not a benchmark.
+FaultNetwork already wraps real Aeron delivery with bounded queues. A future
+seeded randomized suite can combine these operations and compare full
+committed histories, recording seeds and terminal views. Such a campaign and
+physical-host crash testing are not claimed by the current finite cases.
+Benchmark remains NOT RUN.

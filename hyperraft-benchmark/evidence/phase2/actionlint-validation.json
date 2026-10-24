@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/tmp/hyperraft-actionlint/actionlint",
+    "-shellcheck=",
+    "-pyflakes=",
+    ".github/workflows/benchmark-quick.yml",
+    ".github/workflows/benchmark-nightly.yml",
+    ".github/workflows/benchmark-release.yml"
+  ],
+  "exitCode": 0,
+  "status": "PASS"
+}

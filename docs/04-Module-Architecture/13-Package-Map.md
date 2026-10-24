@@ -46,11 +46,14 @@ or API and does not freeze the architecture.
 | `hyperraft-server` | `hyperraft-core`, `hyperraft-discovery`, `hyperraft-observability`, `hyperraft-runtime`, `hyperraft-storage`, `hyperraft-tools`, `hyperraft-transport`, `hyperraft-transport-aeron` |
 | `hyperraft-control-plane` | `hyperraft-client`, `hyperraft-core`, `hyperraft-tools`, `hyperraft-transport` |
 | `hyperraft-control-app` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-discovery`, `hyperraft-transport-aeron` |
-| `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron` |
-| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport-aeron` (test scope) |
+| `hyperraft-spring-boot-starter` | `hyperraft-discovery`, `hyperraft-server`, `hyperraft-transport-aeron`; test only: `hyperraft-client`, `hyperraft-transport` (fixtures) |
+| `hyperraft-integration-test` | `hyperraft-client`, `hyperraft-control-app`, `hyperraft-control-plane`, `hyperraft-spring-boot-starter`, `hyperraft-tools`, `hyperraft-transport` (fixtures), `hyperraft-transport-aeron` (all test scope; Control App supplies the real launcher for process-crash acceptance) |
 
-The opt-in `hyperraft-benchmark` module directly uses Client, Server, and
-Transport-Aeron; it is outside the normal build and is not run in this documentation task.
+The opt-in `hyperraft-benchmark` module directly uses Client, Server, Tools and
+Transport-Aeron; it is outside the normal build. Tools supplies its bounded
+workload executors. The 2026-10-24 platform request resumes bounded Benchmark
+Smoke work under the [platform scope](../engineering/Benchmark-Platform.md);
+the earlier architecture closeout itself supplied no Benchmark authorization.
 The independent `hyperraft-mgt` frontend is not a Gradle module. It consumes
 the versioned Control Admin API through its proxy; no Java module depends on
 that frontend.
@@ -70,6 +73,33 @@ owners. Control Plane has no Runtime-internal dependency. The directed Gradle
 graph must remain acyclic. Packages must not use a generic dumping-ground
 `common`, `misc`, `helper`, `utils`, `manager`, `impl`, or `dto` root without an
 explicit ownership reason.
+
+## Proposed native catalog, topology and DR package placement — R3 IN_REVIEW
+
+For the [lifecycle proposal](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+only; current dependency tables remain unchanged. The external catalog-etcd
+module proposal is withdrawn. No new Gradle module is required by this design.
+
+| Proposed package owner | Dependencies and boundary |
+| --- | --- |
+| Core identity/catalog/replication values | JDK-only types and invariants; no Client/HTTP/storage SDK |
+| Core topology/protection values | Immutable physical location and protection policy/assessment invariants; no deployment SDK or runtime mutation |
+| Control placement/topology assessment | Versioned inventory inputs and whole-plan protection assessment; no direct quorum, term or commit mutation |
+| Server system catalog StateMachine/assembly | Existing Core, Runtime, Storage and Transport dependencies; catalog seed is explicit and does not ask its own catalog for permission |
+| Control plan/bootstrap/switchover | Existing Client/Core/Tools boundary; uses typed commands, never a Server/Runtime implementation |
+| Runtime write-authority/import/export | Existing Core/Consensus/Storage/Transport; local protocol/state owners; no Control or Client dependency |
+| Transport catalog and stream adapters | Existing Core/Tools, byte codecs and bounded request correlation; no Runtime/Server/Client imports |
+| Client catalog/routing adapter | Existing Core/Transport; accesses authority Group, keeps bounded route cache |
+| Server catalog verification adapter | Existing Core/Transport; separate validation worker, no Server→Client edge |
+| Storage instance/gate/cursor/pin owners | Existing Core/Tools; durable formats separate from network authorization |
+| Integration tests | Existing test composition plus isolated native metadata Group and two business Clusters; no etcd fixture |
+
+No per-Group pool or extra execution framework is implied. Exact wire and
+persistent versions remain a reviewed prerequisite before implementation.
+These are proposed ownership additions, not current classes or implemented interfaces.
+Multi-AZ policy implementation is deferred. Existing Consensus owners retain
+quorum/election state; a future synchronous predicate or cross-instance
+visibility boundary must be reviewed in its owning contract before coding.
 
 ## Retained earlier design text
 
@@ -154,7 +184,8 @@ hyperraft-storage
 hyperraft-transport
 ├── hyperraft-core
 ├── hyperraft-tools
-└── hyperraft-observability
+├── hyperraft-observability
+└── Jackson (bounded Admin observation JSON adapter)
 
 hyperraft-transport-aeron
 ├── hyperraft-transport

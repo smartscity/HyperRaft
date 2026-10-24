@@ -20,6 +20,25 @@ import * as listOperations from "./listOperations";
 import * as getOperation from "./getOperation";
 import * as cancelOperation from "./cancelOperation";
 import * as getGroupDiagnostics from "./getGroupDiagnostics";
+import * as getInventorySummary from "./getInventorySummary";
+import * as listNodeSummaries from "./listNodeSummaries";
+import * as listGroupSummaries from "./listGroupSummaries";
+import * as getOperationHistory from "./getOperationHistory";
+import * as getNodeTelemetry from "./getNodeTelemetry";
+import * as getNodeSummary from "./getNodeSummary";
+import * as getGroupReplicaState from "./getGroupReplicaState";
+import * as getCapabilities from "./getCapabilities";
+import * as prepareLeadershipTransfer from "./prepareLeadershipTransfer";
+import * as executeLeadershipTransfer from "./executeLeadershipTransfer";
+import * as getLeadershipTransfer from "./getLeadershipTransfer";
+import * as recoverLeadershipTransfer from "./recoverLeadershipTransfer";
+import * as createRebalancePlan from "./createRebalancePlan";
+import * as getRebalancePlan from "./getRebalancePlan";
+import * as getRebalancePlanGroups from "./getRebalancePlanGroups";
+import * as getRebalancePlanNodes from "./getRebalancePlanNodes";
+import * as executeRebalancePlan from "./executeRebalancePlan";
+import * as recoverRebalance from "./recoverRebalance";
+import * as getRebalanceOperationGroups from "./getRebalanceOperationGroups";
 export default {
   getHealth,
   getCluster,
@@ -39,4 +58,23 @@ export default {
   getOperation,
   cancelOperation,
   getGroupDiagnostics,
+  getInventorySummary,
+  listNodeSummaries,
+  listGroupSummaries,
+  getOperationHistory,
+  getNodeTelemetry,
+  getNodeSummary,
+  getGroupReplicaState,
+  getCapabilities,
+  prepareLeadershipTransfer,
+  executeLeadershipTransfer,
+  getLeadershipTransfer,
+  recoverLeadershipTransfer,
+  createRebalancePlan,
+  getRebalancePlan,
+  getRebalancePlanGroups,
+  getRebalancePlanNodes,
+  executeRebalancePlan,
+  recoverRebalance,
+  getRebalanceOperationGroups,
 };

@@ -1,0 +1,3 @@
+{"iterations": 1, "timedSeconds": 15, "maximumSerialSeconds": 435, "shards": 1}
+PROCESS RUN process-open-two-groups-r1
+COMPLETE process-open-two-groups-r1: verified

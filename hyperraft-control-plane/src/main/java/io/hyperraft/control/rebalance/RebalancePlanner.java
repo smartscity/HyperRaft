@@ -28,6 +28,17 @@ public final class RebalancePlanner {
      * substituting another Node.
      */
     public RebalanceAction next(RebalanceObservation actual, GroupPlacementTarget target) {
+        return next(actual, target, ignored -> actual.commitIndex());
+    }
+
+    /**
+     * Uses caller-owned fixed catch-up barriers for an unchanged configuration sample.
+     *
+     * <p>The caller validates receiver incarnations and configuration identity.
+     * Raft still establishes and checks its own barrier before voter promotion.
+     */
+    public RebalanceAction next(RebalanceObservation actual, GroupPlacementTarget target,
+                                java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
         Objects.requireNonNull(actual, "actual");
         Objects.requireNonNull(target, "target");
         validate(actual, target);
@@ -49,7 +60,7 @@ public final class RebalancePlanner {
 
         NodeId missingVoter = firstDifference(target.voters(), current.voters());
         if (missingVoter != null) {
-            return prepareVoter(actual, target, current, missingVoter);
+            return prepareVoter(actual, target, current, missingVoter, catchUpBarrier);
         }
         NodeId surplusVoter = sourceVoter(current.voters(), target.voters(), actual.leader());
         if (surplusVoter != null) {
@@ -58,10 +69,10 @@ public final class RebalancePlanner {
 
         NodeId missingLearner = firstDifference(target.learners(), current.learners());
         if (missingLearner != null) {
-            return prepareLearner(actual, missingLearner);
+            return prepareLearner(actual, missingLearner, catchUpBarrier);
         }
         for (NodeId learner : target.learners().stream().sorted(NODE_ORDER).toList()) {
-            RebalanceAction preparation = prepareLearner(actual, learner);
+            RebalanceAction preparation = prepareLearner(actual, learner, catchUpBarrier);
             if (preparation != null) {
                 return preparation;
             }
@@ -89,8 +100,9 @@ public final class RebalancePlanner {
 
     private RebalanceAction prepareVoter(RebalanceObservation actual,
                                          GroupPlacementTarget target,
-                                         GroupMembershipConfig current, NodeId nodeId) {
-        RebalanceAction preparation = prepareLearner(actual, nodeId);
+                                         GroupMembershipConfig current, NodeId nodeId,
+                                         java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
+        RebalanceAction preparation = prepareLearner(actual, nodeId, catchUpBarrier);
         if (preparation != null) {
             return preparation;
         }
@@ -108,7 +120,8 @@ public final class RebalancePlanner {
                 target.learners().contains(source));
     }
 
-    private RebalanceAction prepareLearner(RebalanceObservation actual, NodeId nodeId) {
+    private RebalanceAction prepareLearner(RebalanceObservation actual, NodeId nodeId,
+                                           java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
         ReplicaObservation replica = actual.require(nodeId);
         if (!replica.available()) {
             throw new RebalanceFailure(RebalanceFailure.Reason.TARGET_UNAVAILABLE);
@@ -119,9 +132,13 @@ public final class RebalancePlanner {
         if (!actual.membership().configuration().learners().contains(nodeId)) {
             return new RebalanceAction.AddLearner(nodeId);
         }
-        if (replica.matchIndex() < actual.commitIndex()) {
+        long barrier = catchUpBarrier.applyAsLong(nodeId);
+        if (barrier < actual.membership().configurationLogIndex() || barrier > actual.commitIndex()) {
+            throw new IllegalArgumentException("catch-up barrier is outside the committed configuration sample");
+        }
+        if (replica.matchIndex() < barrier) {
             return new RebalanceAction.Wait(RebalanceAction.Wait.Reason.CATCH_UP,
-                    nodeId, actual.commitIndex(), replica.matchIndex());
+                    nodeId, barrier, replica.matchIndex());
         }
         return null;
     }

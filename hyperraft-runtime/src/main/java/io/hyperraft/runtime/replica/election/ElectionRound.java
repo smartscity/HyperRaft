@@ -21,6 +21,8 @@ final class ElectionRound {
     private final long term;
     private final Map<NodeId, Long> requests = new HashMap<>();
     private final Set<NodeId> granted = new HashSet<>();
+    private boolean selfVotePersisted;
+    private final long startedNanos = System.nanoTime();
 
     ElectionRound(GroupMembership membership, NodeId localNode, VotePhase phase, long term) {
         if (!membership.isVoter(localNode)) {
@@ -67,5 +69,18 @@ final class ElectionRound {
 
     boolean uses(GroupMembership current) {
         return membership.equals(current);
+    }
+
+    void selfVotePersisted() {
+        selfVotePersisted = true;
+    }
+
+    boolean durable() {
+        return selfVotePersisted;
+    }
+
+    long elapsedMillis() {
+        return java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(
+                Math.max(0, System.nanoTime() - startedNanos));
     }
 }

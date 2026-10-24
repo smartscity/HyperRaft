@@ -1,0 +1,146 @@
+{
+  "execution": "ssh",
+  "inventory": {
+    "client": {
+      "cpuSet": [
+        0,
+        1
+      ],
+      "environmentId": "lab-v1",
+      "hardwareId": "client-machine-1",
+      "host": "10.20.0.10",
+      "javaHome": "/opt/jdk-21",
+      "replyPort": 31000,
+      "root": "/srv/hyperraft-benchmark",
+      "ssh": "hyperraft-client",
+      "storageId": "client-disk-1"
+    },
+    "schemaVersion": 1,
+    "servers": [
+      {
+        "controlPort": 32000,
+        "cpuSet": [
+          0,
+          1
+        ],
+        "environmentId": "lab-v1",
+        "hardwareId": "server-machine-1",
+        "host": "10.20.0.11",
+        "javaHome": "/opt/jdk-21",
+        "port": 30000,
+        "root": "/mnt/nvme/benchmark",
+        "ssh": "hyperraft-server-1",
+        "storageId": "nvme-1"
+      },
+      {
+        "controlPort": 32000,
+        "cpuSet": [
+          0,
+          1
+        ],
+        "environmentId": "lab-v1",
+        "hardwareId": "server-machine-2",
+        "host": "10.20.0.12",
+        "javaHome": "/opt/jdk-21",
+        "port": 30000,
+        "root": "/mnt/nvme/benchmark",
+        "ssh": "hyperraft-server-2",
+        "storageId": "nvme-2"
+      },
+      {
+        "controlPort": 32000,
+        "cpuSet": [
+          0,
+          1
+        ],
+        "environmentId": "lab-v1",
+        "hardwareId": "server-machine-3",
+        "host": "10.20.0.13",
+        "javaHome": "/opt/jdk-21",
+        "port": 30000,
+        "root": "/mnt/nvme/benchmark",
+        "ssh": "hyperraft-server-3",
+        "storageId": "nvme-3"
+      },
+      {
+        "controlPort": 32000,
+        "cpuSet": [
+          0,
+          1
+        ],
+        "environmentId": "lab-v1",
+        "hardwareId": "server-machine-4",
+        "host": "10.20.0.14",
+        "javaHome": "/opt/jdk-21",
+        "port": 30000,
+        "root": "/mnt/nvme/benchmark",
+        "ssh": "hyperraft-server-4",
+        "storageId": "nvme-4"
+      },
+      {
+        "controlPort": 32000,
+        "cpuSet": [
+          0,
+          1
+        ],
+        "environmentId": "lab-v1",
+        "hardwareId": "server-machine-5",
+        "host": "10.20.0.15",
+        "javaHome": "/opt/jdk-21",
+        "port": 30000,
+        "root": "/mnt/nvme/benchmark",
+        "ssh": "hyperraft-server-5",
+        "storageId": "nvme-5"
+      }
+    ]
+  },
+  "plan": {
+    "cases": [
+      {
+        "id": "process-three-r1",
+        "properties": {
+          "clients": 1,
+          "groups": 1,
+          "hotPercent": 0,
+          "inflight": 1,
+          "iteration": 1,
+          "iterations": 1,
+          "measureSeconds": 10,
+          "mode": "CLOSED",
+          "name": "process-three",
+          "nodes": 3,
+          "payloadBytes": 32,
+          "stripes": 2,
+          "targetTps": 0,
+          "warmupSeconds": 5
+        },
+        "timeoutSeconds": 435
+      },
+      {
+        "id": "process-five-r1",
+        "properties": {
+          "clients": 1,
+          "groups": 1,
+          "hotPercent": 0,
+          "inflight": 1,
+          "iteration": 1,
+          "iterations": 1,
+          "measureSeconds": 10,
+          "mode": "CLOSED",
+          "name": "process-five",
+          "nodes": 5,
+          "payloadBytes": 32,
+          "stripes": 2,
+          "targetTps": 0,
+          "warmupSeconds": 5
+        },
+        "timeoutSeconds": 435
+      }
+    ],
+    "planDigest": "8b7224128e3a0419a04eabff33ed7e8cfad59473cadfcbdd683bdfb4e3be705d",
+    "schemaVersion": 1,
+    "shards": 1,
+    "suite": "process-smoke"
+  },
+  "status": "NOT_RUN"
+}

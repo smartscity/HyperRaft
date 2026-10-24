@@ -1,5 +1,9 @@
 # Local HyperRaft continuation: 2026-10-15
 
+Historical continuation record. The latest combined-mainline evidence is in
+the [2026-10-17 closeout acceptance](v1.0-Acceptance-2026-10-17.md). The original
+worktree details, commands and counts below retain their original baseline.
+
 ## Scope and preservation
 
 Inspected checkout: `/Users/liyunlong/git/smartscity/smartscity-hyper-raft`,

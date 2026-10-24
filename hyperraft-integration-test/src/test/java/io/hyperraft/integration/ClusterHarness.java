@@ -184,6 +184,20 @@ final class ClusterHarness implements AutoCloseable {
                 (node, group) -> true);
     }
 
+    /**
+     * Enrolls actual Servers in one authority while retaining their real disks and transports.
+     */
+    static ClusterHarness governed(Path temporary, int nodes, int voters, ElectionConfig election,
+                                   List<GroupId> groupIds, java.util.UUID authority,
+                                   BiFunction<NodeId, GroupId, StateMachine> factory,
+                                   BiPredicate<NodeId, GroupId> hostsGroup,
+                                   BiFunction<NodeId, AeronTransportConfig, TransportConfig> transports) {
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                (config, node) -> HyperRaftServer.createTyped(config.withGovernance(
+                        new io.hyperraft.server.config.GovernanceSettings(authority, true)),
+                        group -> factory.apply(node, group)), hostsGroup, transports, voters);
+    }
+
     static ClusterHarness typedWithLearnersAndReads(
             Path temporary,
             int nodes,
@@ -265,6 +279,38 @@ final class ClusterHarness implements AutoCloseable {
                 HarnessServerFactory.typed(factory, new DefaultCommandCodec(), null,
                         TypedWriteSettings.defaults(), null),
                 hostsGroup, transportFactory, voters);
+    }
+
+    /**
+     * Combines dynamic hosting with ephemeral node-local exporters for operations acceptance.
+     */
+    static ClusterHarness observedTypedWithLearnersAndHosting(
+            Path temporary, int nodes, int voters, ElectionConfig election,
+            List<GroupId> groupIds, BiFunction<NodeId, GroupId, StateMachine> factory,
+            BiPredicate<NodeId, GroupId> hostsGroup) {
+        HarnessServerFactory typed = HarnessServerFactory.typed(factory,
+                new DefaultCommandCodec(), null, TypedWriteSettings.defaults(), null);
+        return new ClusterHarness(temporary, nodes, election, groupIds,
+                (config, node) -> typed.create(new ServerConfig(config.clusterId(),
+                        config.node(), config.groups(), config.discovery(), config.election(),
+                        config.transport(), config.storage(), ObservationSettings.enabled(
+                                new InetSocketAddress("127.0.0.1", 0)), config.codec()), node),
+                hostsGroup, (node, aeron) -> aeron, voters);
+    }
+
+    /**
+     * Runs the governed operation contract with actual node-local observation endpoints.
+     */
+    static ClusterHarness observedGoverned(Path temporary, int nodes, int voters, ElectionConfig election,
+                                           List<GroupId> groups, java.util.UUID authority,
+                                           BiFunction<NodeId, GroupId, StateMachine> factory,
+                                           BiPredicate<NodeId, GroupId> hosts) {
+        return new ClusterHarness(temporary, nodes, election, groups,
+                (config, node) -> HyperRaftServer.createTyped(new ServerConfig(config.clusterId(),
+                        config.node(), config.groups(), config.discovery(), config.election(), config.transport(),
+                        config.storage(), ObservationSettings.enabled(new InetSocketAddress("127.0.0.1", 0)),
+                        config.codec()).withGovernance(new io.hyperraft.server.config.GovernanceSettings(authority, true)),
+                        group -> factory.apply(node, group)), hosts, (node, aeron) -> aeron, voters);
     }
 
     private ClusterHarness(

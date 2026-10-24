@@ -177,11 +177,13 @@ final class LeaderSnapshotFlow {
         sessions.clear();
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
         List<SnapshotTransferSession> abandoned = List.copyOf(sessions.values());
         sessions.clear();
-        pendingIo.whenComplete((ignored, failure) ->
-                abandoned.forEach(SnapshotTransferSession::close));
+        return pendingIo.handle((ignored, failure) -> {
+            abandoned.forEach(SnapshotTransferSession::close);
+            return null;
+        });
     }
 
     private boolean current(SnapshotTransferSession session) {

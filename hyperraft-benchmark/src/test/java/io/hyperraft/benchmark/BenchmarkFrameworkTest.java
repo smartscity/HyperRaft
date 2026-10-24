@@ -133,7 +133,7 @@ final class BenchmarkFrameworkTest {
         for (int size : new int[] {32, 128, 512, 1024, 4096, 16384}) {
             byte[] encoded = codec.encode(codec.command(size));
             assertEquals(size, encoded.length);
-            assertEquals(1, ((BenchmarkCluster.IncrementCommand)
+            assertEquals(1, ((CounterWorkload.Increment)
                     codec.decode(encoded)).delta());
         }
     }

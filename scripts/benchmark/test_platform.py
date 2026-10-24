@@ -1,0 +1,271 @@
+"""Policy tests use synthetic measurements; these are never benchmark evidence."""
+import copy
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+
+from execution import resume_candidate, run_process, verify_run_provenance
+from build_stamp import stamp, verify as verify_build
+from archive import archive
+from plan import digest, make_plan, read_json, selected_cases, write_json
+from reporting import (ENVIRONMENT_KEYS, METRICS, collect_receipts, compare, environment_key,
+                       load_summary, render, result_problems, summarize, verify_receipt)
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def fixture_plan(iterations=3):
+    plan = make_plan(ROOT / 'hyperraft-benchmark/config/quick.json')
+    case = plan['cases'][0]
+    cases = []
+    for iteration in range(1, iterations + 1):
+        c = copy.deepcopy(case)
+        c['id'] = f'quick-r{iteration}'
+        c['properties'] |= {'iteration': iteration, 'iterations': iterations}
+        cases.append(c)
+    identity = {k: v for k, v in plan.items() if k != 'planDigest'} | {'cases': cases}
+    return identity | {'planDigest': digest(identity)}
+
+
+def environment():
+    result = {key: 'test-' + key for key in ENVIRONMENT_KEYS}
+    return result | {'runnerClass': 'self-hosted-dedicated', 'gitCommit': 'a' * 40, 'gitDirty': False}
+
+
+def receipt(plan, index=0, tps=10, latency=1024):
+    case = plan['cases'][index]
+    properties = case['properties']
+    scenario = {k: v for k, v in properties.items() if k not in ('iteration', 'warmupSeconds', 'measureSeconds')}
+    scenario |= {'warmup': 'PT10S', 'measure': 'PT20S'}
+    count = tps * 20
+    result = {'scenario': scenario, 'iteration': index + 1, 'valid': True,
+              'invalidReason': None, 'elapsedNanos': 20_000_000_000, 'submitted': count,
+              'succeeded': count, 'failed': 0, 'unknownOutcomes': 0, 'otherFailures': 0,
+              'backpressured': 0, 'submittedTps': tps, 'successfulTps': tps,
+              'failedTps': 0, 'backpressuredTps': 0, 'scheduledRequests': count,
+              'scheduleMisses': 0, 'latencyBuckets': [{'index': (latency.bit_length() - 1) * 128,
+                                                     'lowerBoundNanos': latency, 'count': count}]}
+    result |= {key: latency for key in ('p50Nanos','p90Nanos','p95Nanos','p99Nanos','p999Nanos','maxNanos')}
+    result |= {key: 1 for key in METRICS if key not in result}
+    return {'schemaVersion': 1, 'attemptId': f'attempt-{index}', 'startedAt': f'2026-10-24T00:00:0{index}Z',
+            'status': 'COMPLETE', 'case': case, 'planDigest': plan['planDigest'],
+            'source': {'commit': 'a' * 40, 'dirty': False, 'treeSha256': 'source'},
+            'build': {'sourceCodeSha256': 'code', 'artifacts': {'lib/test.jar': 'bytes'}},
+            'environment': environment(), 'result': result, 'files': {}}
+
+
+def summary(iterations=3):
+    plan = fixture_plan(iterations)
+    return summarize(plan, [receipt(plan, n) for n in range(iterations)])
+
+
+class PlanTest(unittest.TestCase):
+    def test_partition_is_exhaustive_and_repetitions_stay_together(self):
+        plan = make_plan(ROOT / 'hyperraft-benchmark/config/release.json', 4)
+        shards = [selected_cases(plan, n) for n in range(4)]
+        self.assertEqual(len(plan['cases']), sum(map(len, shards)))
+        self.assertEqual(len(plan['cases']), len({c['id'] for shard in shards for c in shard}))
+        for a in range(4):
+            for b in range(a):
+                self.assertFalse({c['properties']['name'] for c in shards[a]} &
+                                 {c['properties']['name'] for c in shards[b]})
+
+    def test_unimplemented_scale_and_unknown_settings_fail_closed(self):
+        suite = read_json(ROOT / 'hyperraft-benchmark/config/quick.json')
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'suite.json'
+            suite['defaults']['groups'] = 1000
+            write_json(path, suite)
+            with self.assertRaises(ValueError): make_plan(path)
+            suite['defaults']['groups'] = 1
+            suite['defaults']['sync'] = False
+            write_json(path, suite)
+            with self.assertRaises(ValueError): make_plan(path)
+
+
+class EvidenceTest(unittest.TestCase):
+    def test_binary_manifest_rejects_stale_sources_and_modified_jars(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'bin').mkdir()
+            (root / 'lib').mkdir()
+            (root / 'bin/hyperraft-benchmark').write_text('test fixture')
+            jar = root / 'lib/test.jar'
+            jar.write_bytes(b'original')
+            with patch('build_stamp.code_fingerprint', return_value='code-a'):
+                stamp(root)
+                self.assertEqual('code-a', verify_build(root)['sourceCodeSha256'])
+                jar.write_bytes(b'changed')
+                with self.assertRaises(ValueError): verify_build(root)
+                jar.write_bytes(b'original')
+            with patch('build_stamp.code_fingerprint', return_value='code-b'):
+                with self.assertRaises(ValueError): verify_build(root)
+
+    def test_provenance_change_invalidates_previously_complete_receipts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / 'attempts/a/receipt.json'
+            write_json(path, receipt(fixture_plan()))
+            with patch('execution.source_snapshot', return_value={'changed': True}):
+                with self.assertRaises(ValueError): verify_run_provenance(root, {}, {}, root)
+            self.assertEqual('PROVENANCE_CHANGED', read_json(path)['status'])
+
+    def test_archive_is_immutable_and_preserves_incomplete_run(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'input'
+            write_json(source / 'plan.json', fixture_plan())
+            reports = archive(source, root / 'archive', 'test-run', 0)
+            self.assertEqual(1, len(reports))
+            self.assertEqual('INCOMPLETE', load_summary(reports[0])['status'])
+            with self.assertRaises(ValueError):
+                archive(source, root / 'archive', 'test-run', 0)
+
+    def test_downloaded_summary_must_match_iteration_records(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'summary.json'
+            saved = summary()
+            write_json(path, saved)
+            self.assertEqual(saved, load_summary(path))
+            saved['scenarios'][0]['metrics']['successfulTps']['median'] = 1000000
+            write_json(path, saved)
+            with self.assertRaises(ValueError):
+                load_summary(path)
+
+    def test_accounting_and_histogram_are_recomputed(self):
+        r = receipt(fixture_plan())
+        self.assertEqual([], result_problems(r['result'], r['case']['properties']))
+        for key in ('succeeded', 'p99Nanos', 'scheduledRequests', 'unknownOutcomes'):
+            changed = copy.deepcopy(r)
+            changed['result'][key] += 1
+            self.assertTrue(result_problems(changed['result'], changed['case']['properties']), key)
+
+    def test_missing_repetitions_prevent_a_median(self):
+        plan = fixture_plan()
+        result = summarize(plan, [receipt(plan)])
+        self.assertEqual('INCOMPLETE', result['status'])
+        self.assertEqual('UNKNOWN', result['scenarios'][0]['metrics']['successfulTps'])
+
+    def test_medians_are_per_metric(self):
+        plan = fixture_plan()
+        result = summarize(plan, [receipt(plan, 0, 10, 4096), receipt(plan, 1, 20, 1024),
+                                  receipt(plan, 2, 30, 2048)])
+        self.assertEqual(2048, result['scenarios'][0]['metrics']['p99Nanos']['median'])
+        self.assertEqual(20, result['scenarios'][0]['metrics']['successfulTps']['median'])
+
+    def test_failure_never_appears_as_improvement(self):
+        plan = fixture_plan()
+        samples = [receipt(plan, n, 10000) for n in range(3)]
+        samples[0]['result'] |= {'failed': 1, 'unknownOutcomes': 1,
+                                 'submitted': 200001, 'scheduledRequests': 200001,
+                                 'submittedTps': 10000.05, 'failedTps': .05,
+                                 'valid': False, 'invalidReason': 'ambiguous outcomes under overload'}
+        samples[0]['status'] = 'EXPECTED_OVERLOAD'
+        changed = summarize(plan, samples)
+        self.assertEqual('UNKNOWN', changed['scenarios'][0]['metrics']['successfulTps'])
+        self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'])
+
+    def test_latest_failed_attempt_wins_not_best_success(self):
+        plan = fixture_plan(1)
+        good = receipt(plan)
+        failure = copy.deepcopy(good) | {'attemptId': 'new', 'startedAt': '2026-10-25', 'status': 'FAILED'}
+        result = summarize(plan, [good, failure])
+        self.assertEqual('INCOMPLETE', result['status'])
+        self.assertEqual(2, len(result['attempts']))
+
+    def test_merge_rejects_mixed_source_and_conflicting_duplicate(self):
+        plan = fixture_plan()
+        a, b = receipt(plan), receipt(plan, 1)
+        b['source']['commit'] = 'b' * 40
+        with self.assertRaises(ValueError): summarize(plan, [a, b])
+        b = copy.deepcopy(a)
+        b['status'] = 'FAILED'
+        with self.assertRaises(ValueError): summarize(plan, [a, b])
+
+    def test_raw_checksum_and_embedded_copy_are_verified(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            r = receipt(fixture_plan())
+            write_json(root / 'run/raw/result.json', r['result'])
+            write_json(root / 'run/environment.json', r['environment'])
+            r['files'] = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in root.rglob('*.json')}
+            write_json(root / 'receipt.json', r)
+            self.assertEqual(r, verify_receipt(root / 'receipt.json'))
+            (root / 'run/raw/result.json').write_text('{}')
+            with self.assertRaises(ValueError): collect_receipts([root])
+
+    def test_traversal_in_artifact_manifest_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'receipt.json'
+            write_json(path, {'files': {'../../etc/passwd': 'x'}})
+            with self.assertRaises(ValueError): verify_receipt(path)
+
+
+class ComparisonTest(unittest.TestCase):
+    def test_sparse_tail_samples_do_not_support_percentile_regression(self):
+        result = compare(summary(), summary())['scenarios'][0]
+        self.assertNotIn('p999Nanos', result['deltasPercent'])
+        self.assertEqual(2, len(result['insufficientTailSamples']))
+
+    def test_matching_repeated_runs_yield_only_advisory(self):
+        self.assertEqual('ADVISORY_ONLY', compare(summary(), summary())['status'])
+
+    def test_hardware_contract_and_unknowns_invalidate_comparison(self):
+        for key in ('hardwareId', 'storageSyncMode', 'consistency', 'jvmArguments', 'measurementVersion'):
+            changed = summary()
+            changed['environment'][key] = 'different'
+            self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'], key)
+        same = summary()
+        same['environment']['cpuModel'] = 'UNKNOWN'
+        self.assertEqual('NOT_COMPARABLE', compare(same, same)['status'])
+
+    def test_dirty_or_different_load_cannot_compare(self):
+        changed = summary()
+        changed['source']['dirty'] = True
+        self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'])
+        changed = summary()
+        changed['scenarios'][0]['properties']['targetTps'] = 100
+        self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'])
+
+    def test_single_iteration_is_only_a_hosted_hint(self):
+        a = summary(1)
+        self.assertEqual('NOT_COMPARABLE', compare(a, a)['status'])
+        a['environment']['runnerClass'] = 'github-hosted'
+        a['environment']['hardwareId'] = 'UNKNOWN'
+        self.assertEqual('SMOKE_HINT_ONLY', compare(a, a, smoke=True)['status'])
+        self.assertEqual('NOT_COMPARABLE', compare(a, a)['status'])
+
+    def test_resume_requires_matching_source_and_known_environment(self):
+        plan = fixture_plan()
+        r = receipt(plan)
+        self.assertIsNotNone(resume_candidate(r['case'], plan, r['source'], environment(), [r]))
+        self.assertIsNone(resume_candidate(r['case'], plan, r['source'] | {'treeSha256': 'changed'}, environment(), [r]))
+        unknown_env = environment() | {'hardwareId': 'UNKNOWN'}
+        r['environment'] = unknown_env
+        self.assertIsNone(resume_candidate(r['case'], plan, r['source'], unknown_env, [r]))
+
+    def test_reports_escape_untrusted_values(self):
+        data = summary()
+        data['source']['commit'] = '<script>alert(1)</script>'
+        with tempfile.TemporaryDirectory() as temporary:
+            render(data, temporary)
+            page = (Path(temporary) / 'report.html').read_text()
+            self.assertNotIn('<script>', page)
+            self.assertIn('&lt;script&gt;', page)
+
+    def test_timeout_retains_log_and_terminates_owned_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            log = Path(temporary) / 'process.log'
+            code, error = run_process([sys.executable, '-c', 'import time; print("started", flush=True); time.sleep(30)'], log, .2)
+            self.assertIsNone(code)
+            self.assertEqual('TIMEOUT', error)
+            self.assertIn('started', log.read_text())
+
+
+if __name__ == '__main__':
+    unittest.main()

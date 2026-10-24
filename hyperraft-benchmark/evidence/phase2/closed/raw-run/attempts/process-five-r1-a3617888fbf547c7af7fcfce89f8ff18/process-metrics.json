@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "servers": [
+    {
+      "allocatedBytes": 13041048,
+      "allocationBytesPerSecond": 1232334.8224526758,
+      "cpuCorePercent": 43.15760329716255,
+      "elapsedSeconds": 10.582390242,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 70794144,
+      "node": "node-1",
+      "openFilesEnd": 63,
+      "pid": 32949,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 24025360,
+      "allocationBytesPerSecond": 2270402.4086246663,
+      "cpuCorePercent": 49.20835662915575,
+      "elapsedSeconds": 10.581983136,
+      "gcCount": 1,
+      "gcMillis": 9,
+      "heapEndBytes": 43285424,
+      "node": "node-2",
+      "openFilesEnd": 68,
+      "pid": 32950,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 12547432,
+      "allocationBytesPerSecond": 1185822.5984942885,
+      "cpuCorePercent": 41.35811566730886,
+      "elapsedSeconds": 10.581204993,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 69221936,
+      "node": "node-3",
+      "openFilesEnd": 60,
+      "pid": 32952,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 12533792,
+      "allocationBytesPerSecond": 1184563.8812593753,
+      "cpuCorePercent": 46.36601170030268,
+      "elapsedSeconds": 10.580933792,
+      "gcCount": 0,
+      "gcMillis": 0,
+      "heapEndBytes": 70426912,
+      "node": "node-4",
+      "openFilesEnd": 65,
+      "pid": 32955,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    },
+    {
+      "allocatedBytes": 11851848,
+      "allocationBytesPerSecond": 1120122.371524814,
+      "cpuCorePercent": 42.11656480174809,
+      "elapsedSeconds": 10.580851076,
+      "gcCount": 1,
+      "gcMillis": 10,
+      "heapEndBytes": 36700160,
+      "node": "node-5",
+      "openFilesEnd": 59,
+      "pid": 32964,
+      "scope": "server-jvm;phase-boundaries;not-synchronized-across-hosts",
+      "threadsEnd": 22
+    }
+  ]
+}

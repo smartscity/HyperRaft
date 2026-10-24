@@ -8,6 +8,33 @@ management process with versioned Admin API, authorization, operation
 tracking, and thin CLI/Dashboard clients. Control operation state is not
 Raft state. Automatic scheduling remains outside the current phase.
 
+The unimplemented [S1.2 transfer proposal](../05-Code-Level-Design/12-Control-Plane/17-Leadership-Transfer-Operations.md)
+adds cohesive operation/journal owners inside the existing Control module.
+They own persisted send intent and unresolved administrative exclusion; Runtime
+owns ticket consumption/retirement, and existing Election/ReadIndex owners
+own votes and quorum proof. No new module, external catalog dependency or
+per-Group executor is proposed. The generic OperationCoordinator must not
+accumulate transfer state or release an unresolved transfer guard in `finally`.
+
+The unimplemented [S2.1 Rebalance proposal](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
+keeps PreparedRebalancePlan, RebalancePlanStore, RebalancePreconditions and
+RebalanceExecutionIntent in Control. Immutable plans bind reviewed scope and
+effects; a bounded store owns admission identity; a policy compares dependencies;
+the execution intent owns command evidence and unresolved exclusion. They delegate
+to the existing Planner/Executor and Client Admin owners, not a new workflow engine.
+S2 uses one Control metadata owner without catalog or external etcd dependencies;
+multi-instance HA remains deferred. S2.1 behavior is approved, implementation is not.
+The [S2.2 durable intent proposal](../05-Code-Level-Design/12-Control-Plane/20-Rebalance-Plan-Persistence.md)
+defines atomic publication and restart; GroupGovernanceAdmission rebuilds the
+union of unresolved S1/S2 intent and delegates durable state to its capability owner.
+[Governed step owners](../05-Code-Level-Design/08-Runtime/08-Governed-Rebalance-Steps.md)
+live in Runtime (membership) and Server (hosting), with immutable ticket/evidence
+values in Core, encoding in Transport, and hosting revision publication in Storage.
+They consume one command under existing serial owners and delegate Raft behavior;
+no generic workflow engine, new module, per-Group pool or Control algorithm enters
+Consensus. S2 does not add operation tracking to Raft configuration logs/Snapshots.
+All concrete S2.2 formats and protocols remain IN_REVIEW, not cache guarantees.
+
 ## Package Layout
 
 ```text
@@ -130,6 +157,42 @@ is not a Client routing authority; the receiving Server validates the request
 Cluster and actual Group state. Cross-Cluster Group movement requires a
 separate reviewed protocol and Client routing design.
 
+
+## Proposed lifecycle and DR ownership — R3 IN_REVIEW, deferred
+
+The [lifecycle design](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)
+is documentation only. It withdraws the external etcd adapter and source-retirement migration proposal.
+
+| Proposed owner | Responsibility |
+| --- | --- |
+| Core identity/catalog/replication values | Authority, business Group, local instance, ownerEpoch, immutable catalog values/cursors and typed invariants; no infrastructure; Control execution plans stay in Control |
+| Control plan/bootstrap/switchover | Fixed-plan admission, bounded operation intent and evidence/recovery orchestration through Client Admin |
+| Server system catalog and bootstrap assembly | Built-in catalog StateMachine and explicit static seed bootstrap; local identity/capability checks; no recursive catalog startup |
+| Runtime write authority and import/export owners | Freeze/Activate, committed stream boundaries and ordered import/cursor application; separate cohesive owners, not new fields in a general Runtime |
+| Storage | Versioned instance/gate/cursor recovery, snapshots, staged baseline, bounded log/payload pins; no catalog network client |
+| Transport adapters | Authenticated bounded catalog/control/DR traffic; separate cross-instance stream from local Raft messages |
+| Client routing | Instance/epoch route cache, refresh coalescing and outcome-aware bounded retries |
+
+R3 [topology/protection values](../02-Domain-Model/06-Topology-And-Protection.md)
+belong to infrastructure-free Core; Control owns immutable inventory/policy
+inputs and placement assessment. Discovery supplies topology snapshots, not
+effective membership. Consensus retains quorum/election authority; any future
+additional synchronous commit predicate requires its own reviewed contract,
+not a Control-side delayed HTTP reply. Runtime owns the distinct cross-instance
+visibility/serving boundary, Storage its recoverable evidence, and MGT only
+projections. No new module, per-Group thread or RegionManager is introduced.
+Topology changes, policy installation and their wire/persistent formats are
+deferred with multi-AZ implementation; current optional labels remain inputs.
+
+The catalog runs as a system Raft Group using existing Runtime/Storage; it is
+not Control multi-instance HA. Its metadata Cluster and fault domains must be
+explicitly deployed and reviewed. A/B business groups never share voters.
+Server does not import Client to query the catalog; a restricted Transport
+adapter at Server composition supplies typed validation results outside the
+protocol hot path. Control never imports Runtime/Server to move bytes.
+The [Package Map](13-Package-Map.md) owns proposed dependency placement.
+Discovery stays topology-only; business apply receives ordinary business commands.
+No module, dependency, thread or API is added in this documentation task.
 
 ## Retained earlier design text
 

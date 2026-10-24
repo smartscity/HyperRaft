@@ -22,6 +22,11 @@ import java.util.Optional;
  * safety checks and persistence ordering unchanged.
  */
 final class ObservedLogStorage implements LogStorage {
+    @Override
+    public io.hyperraft.core.log.LogDurability durability() {
+        return delegate.durability();
+    }
+
     private final FileLogStorage delegate;
     private final StorageSegmentObservation.Slot segments;
     private final CounterHandle appendedEntries;

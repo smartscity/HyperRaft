@@ -1,0 +1,6 @@
+{
+  "elapsedSeconds": 48.05539847200089,
+  "failed": [],
+  "shard": 0,
+  "topology": "independent-process-aeron-udp"
+}

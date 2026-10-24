@@ -1,0 +1,155 @@
+name: Benchmark nightly
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 03:17 Asia/Singapore
+  workflow_dispatch:
+    inputs:
+      baseline_run_id:
+        description: 'Run ID containing the pinned baseline report (empty = collect only)'
+        type: string
+      baseline_ref:
+        description: 'Full commit SHA or release tag matching that baseline artifact'
+        type: string
+      baseline_attempt:
+        description: 'Baseline workflow attempt number'
+        type: string
+        default: '1'
+      resume_run_id:
+        description: 'Prior run with the same source, suite and hardware; reuse complete iterations'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hyperraft-benchmark-lab
+  cancel-in-progress: false
+
+env:
+  BASELINE_RUN: ${{ inputs.baseline_run_id || vars.BENCHMARK_NIGHTLY_BASELINE_RUN_ID }}
+  BASELINE_REF: ${{ inputs.baseline_ref || vars.BENCHMARK_NIGHTLY_BASELINE_REF }}
+  BASELINE_ATTEMPT: ${{ inputs.baseline_attempt || vars.BENCHMARK_NIGHTLY_BASELINE_ATTEMPT || '1' }}
+
+jobs:
+  measure:
+    if: vars.BENCHMARK_LAB_ENABLED == 'true'
+    runs-on: [self-hosted, linux, x64, hyperraft-benchmark]
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      BENCHMARK_RUNNER_CLASS: self-hosted-dedicated
+      BENCHMARK_HARDWARE_ID: ${{ vars.BENCHMARK_HARDWARE_ID }}
+      BENCHMARK_ENVIRONMENT_ID: ${{ vars.BENCHMARK_ENVIRONMENT_ID }}
+      BENCHMARK_STORAGE_ID: ${{ vars.BENCHMARK_STORAGE_ID }}
+      BENCHMARK_DATA_ROOT: ${{ vars.BENCHMARK_DATA_ROOT }}
+      RESUME_RUN: ${{ inputs.resume_run_id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Adoptium SemVer for JDK 21.0.12.1+1
+      - name: Validate scheduler and build existing harness
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
+      - name: Download prior raw attempts
+        if: env.RESUME_RUN != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: benchmark-raw-*
+          path: benchmark-results/resume
+          run-id: ${{ env.RESUME_RUN }}
+          github-token: ${{ github.token }}
+          merge-multiple: false
+      - name: Persist plan and budget
+        run: >-
+          python3 -B scripts/benchmark/benchmark.py plan
+          --suite hyperraft-benchmark/config/nightly.json --shards 4
+          --output benchmark-results/shard-${{ matrix.shard }}/plan.json
+      - name: Run existing BenchmarkRunner
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          test -n "$BENCHMARK_DATA_ROOT"
+          args=()
+          if [ -n "$RESUME_RUN" ]; then args+=(--resume benchmark-results/resume); fi
+          python3 -B scripts/benchmark/benchmark.py run \
+            --suite hyperraft-benchmark/config/nightly.json --shards 4 --shard "$SHARD" \
+            --output "benchmark-results/shard-$SHARD" --data-root "$BENCHMARK_DATA_ROOT" \
+            --dedicated --budget-seconds 19800 "${args[@]}"
+      - name: Archive immutable raw evidence and update history
+        if: always()
+        env:
+          ARCHIVE_ROOT: ${{ vars.BENCHMARK_ARCHIVE_ROOT }}
+          ARCHIVE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ -n "$ARCHIVE_ROOT" ] && [ -f "benchmark-results/shard-$SHARD/plan.json" ]; then
+            python3 -B scripts/benchmark/benchmark.py archive --input "benchmark-results/shard-$SHARD" \
+              --root "$ARCHIVE_ROOT" --run-id "$ARCHIVE_RUN" --shard "$SHARD"
+          fi
+      - name: Retain raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-raw-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: benchmark-results/shard-${{ matrix.shard }}/
+          retention-days: 90
+          if-no-files-found: warn
+
+  report:
+    needs: measure
+    if: always() && needs.measure.result != 'skipped' && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: benchmark-raw-*
+          path: benchmark-results/collected
+          merge-multiple: false
+      - name: Download pinned baseline
+        if: env.BASELINE_RUN != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: benchmark-report-${{ env.BASELINE_ATTEMPT }}
+          path: benchmark-results/baseline
+          run-id: ${{ env.BASELINE_RUN }}
+          github-token: ${{ github.token }}
+      - name: Merge and compare compatible evidence
+        run: |
+          args=()
+          if [ -n "$BASELINE_RUN" ]; then
+            sha=$(python3 -B scripts/benchmark/baseline_ref.py "$BASELINE_REF")
+            args+=(--baseline benchmark-results/baseline/summary.json --baseline-commit "$sha")
+          fi
+          python3 -B scripts/benchmark/benchmark.py merge \
+            --inputs benchmark-results/collected --output benchmark-results/report "${args[@]}"
+      - name: Add report to run summary
+        if: always()
+        run: |
+          if [ -f benchmark-results/report/report.md ]; then
+            cat benchmark-results/report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain reports and history
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: benchmark-report-${{ github.run_attempt }}
+          path: benchmark-results/report/
+          retention-days: 90
+          if-no-files-found: warn
