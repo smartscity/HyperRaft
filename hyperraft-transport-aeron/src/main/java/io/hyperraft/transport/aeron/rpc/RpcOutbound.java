@@ -19,6 +19,7 @@ import java.util.function.ToLongFunction;
  * send.
  */
 final class RpcOutbound implements AutoCloseable {
+    private static final int MAX_OFFERS_PER_DRAIN = 64;
     private final int capacity;
     private final QueueSlot observation;
     private final ArrayDeque<Offer> pending = new ArrayDeque<>();
@@ -56,14 +57,16 @@ final class RpcOutbound implements AutoCloseable {
     }
 
     int drain(ToLongFunction<Offer> sender) {
-        int count = size();
+        int count = Math.min(size(), MAX_OFFERS_PER_DRAIN);
+        int completed = 0;
         for (int index = 0; index < count; index++) {
             Completion completion = offerNext(sender);
             if (completion != null) {
                 completion.finish();
+                completed++;
             }
         }
-        return count;
+        return completed;
     }
 
     private synchronized Completion offerNext(ToLongFunction<Offer> sender) {

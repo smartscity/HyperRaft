@@ -1,0 +1,1888 @@
+{
+  "cases": [
+    {
+      "id": "latency-r1",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "latency",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "latency-r2",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "latency",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "latency-r3",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "latency",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c1-r1",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c1-r2",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c1-r3",
+      "properties": {
+        "clients": 1,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c2-r1",
+      "properties": {
+        "clients": 2,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c2",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c2-r2",
+      "properties": {
+        "clients": 2,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c2",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c2-r3",
+      "properties": {
+        "clients": 2,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c2",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c4-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c4",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c4-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c4",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c4-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c4",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c8-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c8-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c8-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c16-r1",
+      "properties": {
+        "clients": 16,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c16",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c16-r2",
+      "properties": {
+        "clients": 16,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c16",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c16-r3",
+      "properties": {
+        "clients": 16,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c16",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c32-r1",
+      "properties": {
+        "clients": 32,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c32-r2",
+      "properties": {
+        "clients": 32,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c32-r3",
+      "properties": {
+        "clients": 32,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c64-r1",
+      "properties": {
+        "clients": 64,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c64",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c64-r2",
+      "properties": {
+        "clients": 64,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c64",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-c64-r3",
+      "properties": {
+        "clients": 64,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-c64",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i1-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i1-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i1-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 1,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i8-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i8-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i8-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i8",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i32-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i32-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i32-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 32,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i128-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 128,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i128",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i128-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 128,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i128",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i128-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 128,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i128",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i512-r1",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i512",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i512-r2",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i512",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "throughput-i512-r3",
+      "properties": {
+        "clients": 8,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "throughput-i512",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-32-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-32-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-32-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-32",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-128-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-128",
+        "nodes": 3,
+        "payloadBytes": 128,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-128-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-128",
+        "nodes": 3,
+        "payloadBytes": 128,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-128-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-128",
+        "nodes": 3,
+        "payloadBytes": 128,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-512-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-512",
+        "nodes": 3,
+        "payloadBytes": 512,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-512-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-512",
+        "nodes": 3,
+        "payloadBytes": 512,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-512-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-512",
+        "nodes": 3,
+        "payloadBytes": 512,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-1024-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-1024",
+        "nodes": 3,
+        "payloadBytes": 1024,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-1024-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-1024",
+        "nodes": 3,
+        "payloadBytes": 1024,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-1024-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-1024",
+        "nodes": 3,
+        "payloadBytes": 1024,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-4096-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-4096",
+        "nodes": 3,
+        "payloadBytes": 4096,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-4096-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-4096",
+        "nodes": 3,
+        "payloadBytes": 4096,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-4096-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-4096",
+        "nodes": 3,
+        "payloadBytes": 4096,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-16384-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-16384",
+        "nodes": 3,
+        "payloadBytes": 16384,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-16384-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-16384",
+        "nodes": 3,
+        "payloadBytes": 16384,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "payload-16384-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "payload-16384",
+        "nodes": 3,
+        "payloadBytes": 16384,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-1-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-1-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-1-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-1",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-10-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 10,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-10",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-10-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 10,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-10",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-10-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 10,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-10",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-100-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-100-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "groups-100-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "groups-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "hot-group-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 80,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "hot-group",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "hot-group-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 80,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "hot-group",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "hot-group-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 100,
+        "hotPercent": 80,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "hot-group",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "five-node-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "five-node",
+        "nodes": 5,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "five-node-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "five-node",
+        "nodes": 5,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "five-node-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "five-node",
+        "nodes": 5,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "apply-fairness-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 2,
+        "hotPercent": 90,
+        "inflight": 8,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "apply-fairness",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 1,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "apply-fairness-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 2,
+        "hotPercent": 90,
+        "inflight": 8,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "apply-fairness",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 1,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "apply-fairness-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 2,
+        "hotPercent": 90,
+        "inflight": 8,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "CLOSED",
+        "name": "apply-fairness",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 1,
+        "targetTps": 0,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-25-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-25",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 25,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-25-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-25",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 25,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-25-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-25",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 25,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-50-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-50",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 50,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-50-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-50",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 50,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-50-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-50",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 50,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-100-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 100,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-100-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 100,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-100-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-100",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 100,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-200-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-200",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 200,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-200-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-200",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 200,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-200-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-200",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 200,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-400-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-400",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 400,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-400-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-400",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 400,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-400-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-400",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 400,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-800-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 1,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-800",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 800,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-800-r2",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 2,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-800",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 800,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "capacity-800-r3",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 512,
+        "iteration": 3,
+        "iterations": 3,
+        "measureSeconds": 120,
+        "mode": "OPEN",
+        "name": "capacity-800",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 800,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 570
+    },
+    {
+      "id": "soak-30min-r1",
+      "properties": {
+        "clients": 4,
+        "groups": 10,
+        "hotPercent": 0,
+        "inflight": 128,
+        "iteration": 1,
+        "iterations": 1,
+        "measureSeconds": 1800,
+        "mode": "OPEN",
+        "name": "soak-30min",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 50,
+        "warmupSeconds": 30
+      },
+      "timeoutSeconds": 2250
+    }
+  ],
+  "planDigest": "aacaa47ae9ad174225f3304301d48f863cfabad7f96fc7bb36a256bea02ab34c",
+  "schemaVersion": 1,
+  "shards": 4,
+  "suite": "release"
+}

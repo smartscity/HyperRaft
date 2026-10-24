@@ -3,7 +3,6 @@ package io.hyperraft.replication.leader;
 import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.storage.log.LogStorage;
@@ -24,8 +23,8 @@ public final class LeaderReplication {
     private final ReplicationBatch batches = new ReplicationBatch();
     private GroupMembership configured;
 
-    public LeaderReplication(NodeId localNode, Membership membership, LogStorage log) {
-        this(localNode, () -> membership.asGroupMembership(), log);
+    public LeaderReplication(NodeId localNode, GroupMembership membership, LogStorage log) {
+        this(localNode, () -> membership, log);
     }
 
     /**
@@ -99,17 +98,27 @@ public final class LeaderReplication {
         progress.rewind(peer, conflictIndex);
     }
 
+    /**
+     * Finds the highest quorum-replicated index without scanning the log tail.
+     *
+     * <p>Replication at an index is monotonic over the index domain, including
+     * both majorities of a Joint configuration. Only a candidate from the
+     * current term can advance commit; older entries commit indirectly with it.
+     */
     public long committableIndex(long currentTerm, long committedIndex) {
         reconfigure();
-        for (long index = log.lastIndex(); index > committedIndex; index--) {
-            if (log.term(index) != currentTerm) {
-                continue;
-            }
+        long low = committedIndex;
+        long high = log.lastIndex();
+        while (low < high) {
+            long distance = high - low;
+            long index = low + distance / 2 + distance % 2;
             if (Quorum.reached(configured, progress.replicated(index, localNode))) {
-                return index;
+                low = index;
+            } else {
+                high = index - 1;
             }
         }
-        return committedIndex;
+        return low > committedIndex && log.term(low) == currentTerm ? low : committedIndex;
     }
 
     public Map<NodeId, ReplicationProgress> progress() {

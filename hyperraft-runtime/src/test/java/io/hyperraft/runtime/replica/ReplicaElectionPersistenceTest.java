@@ -14,16 +14,20 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.JointMembership;
+import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
@@ -52,6 +56,46 @@ class ReplicaElectionPersistenceTest {
     private static final NodeId A = new NodeId("a");
     private static final NodeId B = new NodeId("b");
     private static final NodeId C = new NodeId("c");
+
+    @Test
+    void inheritedCommittedJointWaitsForCurrentTermCommitBeforeStable(
+            @TempDir Path directory) throws InterruptedException {
+        var timing = new ElectionConfig(
+                Duration.ofMillis(120), Duration.ofMillis(190), Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing, 1, true)) {
+            Thread.sleep(250);
+            fixture.replica.step();
+            fixture.grantLatestVoteFromB(1);
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            fixture.grantLatestVoteFromB(2);
+            fixture.replica.step();
+            assertEquals(ReplicaRole.LEADER, fixture.replica.role());
+            for (int step = 0; step < 12; step++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(fixture.replica.queryMembership().configuration() instanceof JointMembership,
+                    "an inherited Joint must govern the new term's first committed entry");
+            assertEquals(2, fixture.log.lastIndex(), "only the current-term NO_OP may be appended");
+
+            PeerMessage append = fixture.transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().stream()
+                            .anyMatch(entry -> entry.index() == 2))
+                    .reduce((first, last) -> last).orElseThrow();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    append.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, true, 2, 0))));
+            for (int step = 0; step < 12; step++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.log.commitIndex());
+            assertTrue(fixture.replica.queryMembership().configuration() instanceof StableMembership);
+            assertEquals(3, fixture.replica.queryMembership().configurationLogIndex());
+        }
+    }
 
     @Test
     void peerIngressLeavesTermUntouchedUntilReplicaOwnerProcessesVote(
@@ -195,8 +239,10 @@ class ReplicaElectionPersistenceTest {
                             RaftPeerCodec.encode(new VoteResult(0, true))));
             fixture.replica.step();
             Thread.sleep(250); // The formal request cannot be sent before the self-vote is durable.
+            assertEquals(ReplicaRole.FOLLOWER, fixture.replica.role());
             fixture.executor.completeNext();
             fixture.replica.step();
+            assertEquals(ReplicaRole.CANDIDATE, fixture.replica.role());
             PeerMessage formal =
                     fixture.transport.toB.stream()
                             .filter(
@@ -345,6 +391,7 @@ class ReplicaElectionPersistenceTest {
         private final ManualStorageExecutor executor = new ManualStorageExecutor();
         private final ControlledMetadata metadata = new ControlledMetadata();
         private final RecordingTransport transport = new RecordingTransport();
+        private final FileLogStorage log;
         private final ApplyCoordinator apply;
         private final ReplicaRuntime replica;
 
@@ -360,19 +407,30 @@ class ReplicaElectionPersistenceTest {
         }
 
         private Fixture(Path directory, ElectionConfig timing, long initialTerm) {
-            var log = new FileLogStorage(directory, A, GROUP);
+            this(directory, timing, initialTerm, false);
+        }
+
+        private Fixture(Path directory, ElectionConfig timing, long initialTerm,
+                        boolean committedJoint) {
+            log = new FileLogStorage(directory, A, GROUP);
             if (initialTerm > 0) {
-                log.append(new LogEntry(1, initialTerm, new byte[] {1}));
+                if (committedJoint) {
+                    var joint = new JointMembership(GroupMembershipConfig.voters(Set.of(A, B, C)),
+                            GroupMembershipConfig.voters(Set.of(A, B)));
+                    log.append(new LogEntry(1, initialTerm, LogEntryKind.CONFIGURATION,
+                            new ConfigurationCodec().encode(joint)));
+                    log.commit(1);
+                } else {
+                    log.append(new LogEntry(1, initialTerm, new byte[] {1}));
+                }
                 metadata.durable = new ElectionMetadata(initialTerm, null);
             }
             apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
-            Membership membership =
-                    Membership.stable(
-                            0,
-                            Set.of(
-                                    new Member(A, MembershipRole.VOTER),
-                                    new Member(B, MembershipRole.VOTER),
-                                    new Member(C, MembershipRole.VOTER)));
+            GroupMembership membership =
+                    GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                                    A,
+                                    B,
+                                    C)));
             replica =
                     new ReplicaRuntime(
                             CLUSTER,
@@ -392,6 +450,13 @@ class ReplicaElectionPersistenceTest {
                             transport,
                             apply);
             replica.start(executor);
+        }
+
+        private void stepWithIo() {
+            if (executor.pending != null) {
+                executor.completeNext();
+            }
+            replica.step();
         }
 
         private void grantLatestVoteFromB(long term) {

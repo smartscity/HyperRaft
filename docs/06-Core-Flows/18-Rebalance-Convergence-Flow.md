@@ -48,3 +48,31 @@ One shared bounded Control Client endpoint routes commands; Server Admin work
 and Rebalance Group workers each have separate fixed bounds. Neither creates
 a thread per Group. The internal Admin endpoint requires a trusted deployment
 boundary because its removal confirmation is not a cryptographic certificate.
+
+
+## R3-S2 boundary — behavior approved, S2.2 contracts IN_REVIEW
+
+Before the existing one-action convergence loop, create a fixed preview,
+show its before/after effect, then accept execution only for its exact plan
+identity/digest and valid preconditions. The operation claims that plan;
+reobservation can change the next safe action, never the desired target.
+Normal observations and attributable progress can change the next safe action.
+Conflicting external dependencies stop new mutations; they do not replace the
+target or roll back completed changes. Any required transfer must finish before
+the membership action that removes or demotes the current Leader.
+After restart, inspect the accepted intent and unresolved commands first;
+only explicit recovery can open a new bounded attempt, never blind replay.
+Preview expiry gates first admission; admitted work uses its own attempt deadline.
+The [Rebalance owner](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)
+defines the contract, and [operation budgets](../05-Code-Level-Design/12-Control-Plane/12-Operation-Budgets.md)
+define retry/deadline/recovery limits. These additions are not implemented.
+
+S2.2 details remain with their owning contracts: persist the accepted intent
+and current Group guard before preparing a remote step; persist its send intent
+before Start; the remote owner rechecks versions and consumes the ticket once.
+After uncertainty, inspect or retire the original ticket, settle accepted effects,
+then record proof and release the guard atomically. Historical outcome may remain
+unknown while future execution is safely fenced; close and preview remaining work
+when progress cannot be attributed. See the
+[Control durability contract](../05-Code-Level-Design/12-Control-Plane/20-Rebalance-Plan-Persistence.md)
+and [server step contract](../05-Code-Level-Design/08-Runtime/08-Governed-Rebalance-Steps.md).

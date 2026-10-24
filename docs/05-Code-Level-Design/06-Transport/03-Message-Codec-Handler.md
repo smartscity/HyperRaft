@@ -15,6 +15,11 @@ QueryCodec owns query/result encoding. The default implementations share the
 record result dialect through RecordResultCodec. These existing contracts are
 covered by the current compatibility tests; no wire version changes here.
 
+The unimplemented [R3-S1.2 Admin/transfer wire proposal](05-S1-Admin-And-Transfer-Wire.md)
+defines Admin v6 and guarded TimeoutNow over Peer v2, capability negotiation,
+and explicit rejection of the old transfer entry points. It does not change
+the current versions stated above or authorize implementation.
+
 The generic ProtocolCodec/PayloadCodec/RpcClient/RpcServer sections below are
 retained future sketches. They are not the current peer SPI or Client RPC
 implementation. [Peer SPI](01-SPI.md) and the concrete codecs own current

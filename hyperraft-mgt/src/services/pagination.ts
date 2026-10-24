@@ -22,3 +22,35 @@ export function toPage<T>(
 		pageSize,
 	};
 }
+
+/** Maps table controls to the server query; cleared filters are omitted. */
+export function inventoryParams(
+	params: {
+		current?: number;
+		pageSize?: number;
+		search?: string;
+		health?: API.GroupSummary["health"];
+		state?: string;
+		membership?: string;
+		leader?: string;
+	},
+	sort: Record<string, "ascend" | "descend" | null>,
+) {
+	const { current, pageSize, ...filters } = params;
+	const selected = Object.entries(sort).find(([, direction]) => direction);
+	return {
+		...pageParams(current, pageSize),
+		...Object.fromEntries(
+			Object.entries(filters).filter(
+				([, value]) => value !== undefined && value !== null && value !== "",
+			),
+		),
+		...(selected
+			? {
+					sortField: selected[0],
+					sortOrder:
+						selected[1] === "descend" ? ("desc" as const) : ("asc" as const),
+				}
+			: {}),
+	};
+}

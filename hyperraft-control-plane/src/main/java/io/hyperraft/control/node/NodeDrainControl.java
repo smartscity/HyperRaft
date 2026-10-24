@@ -108,7 +108,7 @@ public final class NodeDrainControl {
                     new ControlResource.Group(inventory.clusterId(), groupId);
             try (OperationCoordinator.OperationLease ignored =
                          operations.reserve(operation, group)) {
-                rebalance.converge(target);
+                rebalance.converge(target, operation);
             } catch (ControlFailure failure) {
                 operation.progress(targets.size(), completed, 1);
                 throw failure;

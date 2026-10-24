@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "name": "release",
+  "defaults": {
+    "nodes": 3,
+    "groups": 1,
+    "payloadBytes": 32,
+    "clients": 4,
+    "inflight": 8,
+    "mode": "CLOSED",
+    "targetTps": 0,
+    "hotPercent": 0,
+    "stripes": 2,
+    "warmupSeconds": 30,
+    "measureSeconds": 120,
+    "iterations": 3
+  },
+  "scenarios": [
+    {
+      "name": "latency",
+      "clients": 1,
+      "inflight": 1
+    },
+    {
+      "name": "throughput-c1",
+      "clients": 1,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c2",
+      "clients": 2,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c4",
+      "clients": 4,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c8",
+      "clients": 8,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c16",
+      "clients": 16,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c32",
+      "clients": 32,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-c64",
+      "clients": 64,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-i1",
+      "clients": 8,
+      "inflight": 1
+    },
+    {
+      "name": "throughput-i8",
+      "clients": 8,
+      "inflight": 8
+    },
+    {
+      "name": "throughput-i32",
+      "clients": 8,
+      "inflight": 32
+    },
+    {
+      "name": "throughput-i128",
+      "clients": 8,
+      "inflight": 128
+    },
+    {
+      "name": "throughput-i512",
+      "clients": 8,
+      "inflight": 512
+    },
+    {
+      "name": "payload-32",
+      "payloadBytes": 32
+    },
+    {
+      "name": "payload-128",
+      "payloadBytes": 128
+    },
+    {
+      "name": "payload-512",
+      "payloadBytes": 512
+    },
+    {
+      "name": "payload-1024",
+      "payloadBytes": 1024
+    },
+    {
+      "name": "payload-4096",
+      "payloadBytes": 4096
+    },
+    {
+      "name": "payload-16384",
+      "payloadBytes": 16384
+    },
+    {
+      "name": "groups-1",
+      "groups": 1
+    },
+    {
+      "name": "groups-10",
+      "groups": 10
+    },
+    {
+      "name": "groups-100",
+      "groups": 100
+    },
+    {
+      "name": "hot-group",
+      "groups": 100,
+      "hotPercent": 80
+    },
+    {
+      "name": "five-node",
+      "nodes": 5
+    },
+    {
+      "name": "apply-fairness",
+      "groups": 2,
+      "hotPercent": 90,
+      "stripes": 1
+    },
+    {
+      "name": "capacity-25",
+      "mode": "OPEN",
+      "targetTps": 25,
+      "inflight": 512
+    },
+    {
+      "name": "capacity-50",
+      "mode": "OPEN",
+      "targetTps": 50,
+      "inflight": 512
+    },
+    {
+      "name": "capacity-100",
+      "mode": "OPEN",
+      "targetTps": 100,
+      "inflight": 512
+    },
+    {
+      "name": "capacity-200",
+      "mode": "OPEN",
+      "targetTps": 200,
+      "inflight": 512
+    },
+    {
+      "name": "capacity-400",
+      "mode": "OPEN",
+      "targetTps": 400,
+      "inflight": 512
+    },
+    {
+      "name": "capacity-800",
+      "mode": "OPEN",
+      "targetTps": 800,
+      "inflight": 512
+    },
+    {
+      "name": "soak-30min",
+      "groups": 10,
+      "mode": "OPEN",
+      "targetTps": 50,
+      "inflight": 128,
+      "measureSeconds": 1800,
+      "iterations": 1
+    }
+  ]
+}

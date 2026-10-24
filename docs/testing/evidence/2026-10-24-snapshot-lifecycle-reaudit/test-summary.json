@@ -1,0 +1,709 @@
+{
+  "base": "f8ac9ae608ab8cbd05b7bda3af08bf823fec0fd4",
+  "source_snapshot": "/private/tmp/hyperraft-snapshot-audit-6skbrgag",
+  "java": "Temurin 21.0.12.1+1",
+  "build": "BUILD SUCCESSFUL in 18m 22s",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/current caffeinate -i ./gradlew clean build --offline --no-daemon --console=plain",
+  "benchmark": "NOT RUN; module excluded",
+  "modules": {
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.client.CodecConfigurationTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.client.request.ClientRequestsTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.client.request.WriteExchangeTest",
+          "tests": 7
+        },
+        {
+          "class": "io.hyperraft.client.routing.ClientRouterTest",
+          "tests": 2
+        }
+      ]
+    },
+    "hyperraft-consensus": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.consensus.commit.QuorumTest",
+          "tests": 1
+        }
+      ]
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.control.app.ControlLaunchConfigurationTest",
+          "tests": 2
+        }
+      ]
+    },
+    "hyperraft-control-plane": {
+      "tests": 111,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.control.ControlArchitectureTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.control.api.AdminApiHandlerTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.api.OperationCatalogTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.control.cli.HyperRaftCliTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.cluster.PlacementControlTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.control.group.GroupControlTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.control.leadership.LeadershipControlTest",
+          "tests": 6
+        },
+        {
+          "class": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.leadership.LeadershipWorkTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.control.node.FileNodeIntentStoreTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.control.observation.GroupReplicaStateTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.observation.InventorySnapshotTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.observation.NodeTelemetryTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.control.operation.FileControlAuditSinkTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.control.operation.FileOperationAdmissionStoreTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.control.operation.GovernanceReservationsTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.control.operation.OperationCoordinatorTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.control.operation.OperationTimelineTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.control.placement.PlacementArchitectureTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.control.placement.PlacementPlannerTest",
+          "tests": 16
+        },
+        {
+          "class": "io.hyperraft.control.placement.PlacementScaleTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+          "tests": 12
+        },
+        {
+          "class": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.control.security.AuthorizationPolicyTest",
+          "tests": 3
+        }
+      ]
+    },
+    "hyperraft-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.core.governance.GovernanceIdentityTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.core.membership.model.GroupMembershipTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.core.membership.model.MembershipDigestTest",
+          "tests": 2
+        }
+      ]
+    },
+    "hyperraft-integration-test": {
+      "tests": 185,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.integration.AeronDisciplineAcceptanceTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+          "tests": 19
+        },
+        {
+          "class": "io.hyperraft.integration.ControlAdminAeronAcceptanceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.CounterHistoryTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.ElectionSafetyIntegrationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.FaultNetworkTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.FaultRaftAcceptanceTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.GovernedStepAeronTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.LeadershipControlAeronTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.LeadershipControlProcessAcceptanceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.LinearizableHistoryAcceptanceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.LogReplicationIntegrationTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.integration.MembershipAcceptanceTest",
+          "tests": 10
+        },
+        {
+          "class": "io.hyperraft.integration.MembershipFaultAcceptanceTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.MembershipSnapshotAcceptanceTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.MultiGroupIntegrationTest",
+          "tests": 6
+        },
+        {
+          "class": "io.hyperraft.integration.ObservabilityAeronAcceptanceTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.PeerTransportIntegrationTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.QueryIntegrationTest",
+          "tests": 13
+        },
+        {
+          "class": "io.hyperraft.integration.RaftElectionIntegrationTest",
+          "tests": 10
+        },
+        {
+          "class": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.integration.RebalanceAeronAcceptanceTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.RebalanceControlProcessAcceptanceTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.RebalancePlanExecutionAeronTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.RebalancePlanPreviewAeronTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.RebalancePlanRecoveryAeronTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.RecoveryAcceptanceTest",
+          "tests": 7
+        },
+        {
+          "class": "io.hyperraft.integration.ReplicaStateProcessAcceptanceTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.integration.ResourceOwnershipAcceptanceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.SbeCodecIntegrationTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.SnapshotAcceptanceTest",
+          "tests": 7
+        },
+        {
+          "class": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+          "tests": 7
+        },
+        {
+          "class": "io.hyperraft.integration.SnapshotReadIndexIntegrationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.TicketedLeadershipTransferTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.TransferAdminAeronTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.integration.TypedBusinessResultIntegrationTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.integration.TypedWriteIntegrationTest",
+          "tests": 34
+        }
+      ]
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.observability.diagnostic.DiagnosticRegistryTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.observability.export.PrometheusHttpServerTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.observability.metric.AeronCounterPublisherTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.observability.metric.AgentObservationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.observability.metric.ClientObservationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.observability.metric.ExecutorQueueObservationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.observability.metric.NodeQueueObservationTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+          "tests": 7
+        },
+        {
+          "class": "io.hyperraft.observability.metric.PrometheusObservationRegistryTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.observability.metric.SnapshotObservationTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.observability.metric.StateObservationTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.observability.metric.StorageQueueObservationTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.observability.metric.StorageSegmentObservationTest",
+          "tests": 1
+        }
+      ]
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.replication.CommitSearchTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.replication.MembershipCommitTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.replication.ReplicationSafetyTest",
+          "tests": 5
+        }
+      ]
+    },
+    "hyperraft-runtime": {
+      "tests": 115,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.runtime.membership.MembershipLogTest",
+          "tests": 6
+        },
+        {
+          "class": "io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.runtime.peer.SnapshotPeerCodecTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.runtime.peer.TransferPeerCodecTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+          "tests": 10
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest",
+          "tests": 11
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.PeerSendQueueTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.ReplicaAdmissionTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+          "tests": 12
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+          "tests": 16
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.runtime.snapshot.SnapshotServiceTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.runtime.state.ApplyGroupTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.runtime.state.PendingApplyResultsTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.runtime.state.StateStripeAdmissionTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.runtime.state.StateStripeMailboxTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.runtime.state.StateStripeTest",
+          "tests": 5
+        }
+      ]
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.server.ObservedLogStorageTest",
+          "tests": 1
+        },
+        {
+          "class": "io.hyperraft.server.ServerReplicaFactoryTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.server.query.QueryExecutionTest",
+          "tests": 3
+        }
+      ]
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.spring.boot.CodecConfigurationTest",
+          "tests": 8
+        },
+        {
+          "class": "io.hyperraft.spring.boot.HyperRaftStarterSmokeTest",
+          "tests": 3
+        }
+      ]
+    },
+    "hyperraft-storage": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.storage.election.ElectionMetadataCodecTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.storage.file.FileReplicaHostingCatalogTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+          "tests": 6
+        },
+        {
+          "class": "io.hyperraft.storage.log.ConfigurationCodecTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.storage.log.FileLogStorageTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.storage.log.LogPublicationCrashTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+          "tests": 17
+        },
+        {
+          "class": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+          "tests": 7
+        }
+      ]
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.tools.binary.BinaryFramingTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.tools.concurrent.ExecutorFactoryTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+          "tests": 5
+        }
+      ]
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+          "tests": 6
+        },
+        {
+          "class": "io.hyperraft.transport.codec.DefaultQueryCodecTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+          "tests": 5
+        },
+        {
+          "class": "io.hyperraft.transport.codec.RecordCodecCompatibilityTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+          "tests": 17
+        },
+        {
+          "class": "io.hyperraft.transport.rpc.AdminGovernanceCodecTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.transport.rpc.AdminRpcCodecTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.transport.rpc.AdminTransferCodecTest",
+          "tests": 3
+        },
+        {
+          "class": "io.hyperraft.transport.rpc.QueryRpcCodecTest",
+          "tests": 2
+        },
+        {
+          "class": "io.hyperraft.transport.rpc.ReplicaStateCodecTest",
+          "tests": 3
+        }
+      ]
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest",
+          "tests": 4
+        },
+        {
+          "class": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+          "tests": 5
+        }
+      ]
+    }
+  },
+  "tests": 606,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "integration_tests": 185,
+  "new_lifecycle_tests": 15,
+  "gates": {
+    "ACTIVE_GATE": "131/131 PASS",
+    "ARCHITECTURE_GATE": "22/22 PASS",
+    "MISSING_TEST": 0
+  }
+}

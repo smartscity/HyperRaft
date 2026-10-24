@@ -4,7 +4,6 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.core.protocol.InstallSnapshotResult.Status;
-import io.hyperraft.core.snapshot.SnapshotImage;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.observability.metric.SnapshotObservation;
 import io.hyperraft.observability.metric.SnapshotObservation.Failure;
@@ -13,7 +12,6 @@ import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.snapshot.IncomingSnapshot;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
-import io.hyperraft.storage.snapshot.SnapshotFailure;
 import io.hyperraft.storage.snapshot.SnapshotReader;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 
@@ -25,9 +23,9 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * Receives ordered chunks, publishes a verified Snapshot, then activates state.
  *
- * <p>All protocol/session mutations occur on the Replica owner. File work is
- * submitted to the shared storage executor; StateMachine installation uses
- * the Group's State stripe. Success is sent only after both complete.
+ * <p>Protocol phases advance on the Replica owner. File work and resource
+ * handoff to the session run on the serialized storage executor; installation
+ * uses the Group's State stripe. Success follows activation and cleanup.
  */
 final class FollowerSnapshotFlow {
     private final GroupId groupId;
@@ -92,8 +90,8 @@ final class FollowerSnapshotFlow {
                 reply(request, Status.RETRY, 0, 0);
                 return;
             }
-            session.close();
-            session = null;
+            release(session, () -> accept(request));
+            return;
         }
         if (session == null) {
             if (chunk.offset() != 0) {
@@ -119,6 +117,7 @@ final class FollowerSnapshotFlow {
                     offset.set(incoming.append(chunk.offset(), chunk.data()));
                     active.measurement().receivedBytes(chunk.data().length);
                     if (chunk.done()) {
+                        membership.validateSnapshot(descriptor);
                         incoming.finish();
                     }
                 },
@@ -135,15 +134,25 @@ final class FollowerSnapshotFlow {
                 ignored -> {
                     if (active == session) {
                         active.measurement().failed(Failure.STORAGE_IO);
-                        active.close();
-                        session = null;
-                        reply(request, Status.RETRY, 0, 0);
+                        release(active, () -> reply(request, Status.RETRY, 0, 0));
                     }
                 });
     }
 
+    /**
+     * Advances activation or releases an obsolete, unpublished transfer.
+     *
+     * <p>The Replica owner calls this after preceding storage work completes.
+     * Higher terms cancel RECEIVING on the shared storage worker; published
+     * activation must finish so a frozen State stripe is never abandoned.
+     */
     boolean tick() {
         SnapshotInstallSession active = session;
+        if (active != null && active.phase() == SnapshotInstallSession.Phase.RECEIVING
+                && active.leaderTerm() < election.currentTerm()) {
+            release(active, () -> {});
+            return true;
+        }
         if (active == null || active.operation() == null || !active.operation().isDone()) {
             return false;
         }
@@ -157,9 +166,7 @@ final class FollowerSnapshotFlow {
         if (active.phase() == SnapshotInstallSession.Phase.FREEZING) {
             if (Boolean.FALSE.equals(completed)) {
                 active.measurement().alreadyApplied();
-                replyAlreadyApplied(active.lastRequest());
-                active.close();
-                session = null;
+                release(active, () -> replyAlreadyApplied(active.lastRequest()));
                 return true;
             }
             active.preparing();
@@ -170,9 +177,8 @@ final class FollowerSnapshotFlow {
             PeerRequest<InstallSnapshotChunk> request = active.lastRequest();
             long installed = active.descriptor().snapshot().lastIncludedIndex();
             active.measurement().completed();
-            reply(request, Status.INSTALLED, active.descriptor().payloadLength(), installed);
-            active.close();
-            session = null;
+            release(active, () -> reply(request, Status.INSTALLED,
+                    active.descriptor().payloadLength(), installed));
             return true;
         }
         return false;
@@ -182,7 +188,6 @@ final class FollowerSnapshotFlow {
         SnapshotDescriptor descriptor = active.descriptor();
         var baseline = descriptor.membership() == null
                 ? membership.current() : descriptor.membership();
-        AtomicReference<SnapshotImage> image = new AtomicReference<>();
         storage.submit(() -> {
                     storage.log().installSnapshot(
                             descriptor.snapshot().lastIncludedIndex(),
@@ -191,51 +196,63 @@ final class FollowerSnapshotFlow {
                             descriptor.snapshot().lastIncludedIndex());
                     try (SnapshotReader reader = snapshots.open(descriptor);
                             InputStream input = reader.stream()) {
-                        image.set(machine.readSnapshot(input));
+                        active.prepared(machine.readSnapshot(input));
                     } catch (java.io.IOException failure) {
                         throw new IllegalStateException("Snapshot state preparation failed", failure);
                     }
                 },
                 () -> {
                     if (active == session) {
-                        active.restoring(image.get(),
-                                apply.completeInstall(groupId, machine, image.get(),
+                        active.restoring(
+                                apply.completeInstall(groupId, machine, active.image(),
                                         descriptor.snapshot().lastIncludedIndex()));
                     }
                 },
                 ignored -> {
                     if (active == session) {
                         active.measurement().failed(Failure.INTERNAL);
-                        active.close();
-                        session = null;
-                    } else if (image.get() != null) {
-                        try {
-                            image.get().close();
-                        } catch (java.io.IOException closeFailure) {
-                            // The abandoned install cannot expose the prepared image.
-                        }
                     }
                 });
+    }
+
+    /**
+     * Releases resources off the dispatcher before admitting another transfer.
+     *
+     * <p>Cleanup is authoritative lifecycle work: rejection or failure stops
+     * the Replica, whose shutdown drain retains responsibility for the session.
+     */
+    private void release(SnapshotInstallSession active, Runnable after) {
+        storage.submit(active::close, () -> {
+            if (session == active) {
+                session = null;
+                after.run();
+            }
+        }, ignored -> {});
     }
 
     boolean installing() {
         return session != null;
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
         SnapshotInstallSession abandoned = session;
         session = null;
         if (abandoned != null) {
             abandoned.measurement().failed(Failure.SHUTDOWN);
-            pendingIo.whenComplete((ignored, failure) -> {
+            return pendingIo.handle((ignored, failure) -> null).thenCompose(ignored -> {
                 CompletionStage<?> activation = abandoned.operation();
                 if (activation == null) {
                     abandoned.close();
+                    return java.util.concurrent.CompletableFuture.completedFuture(null);
                 } else {
-                    activation.whenComplete((result, activationFailure) -> abandoned.close());
+                    return activation.handle((result, activationFailure) -> {
+                        abandoned.close();
+                        return null;
+                    });
                 }
             });
         }
+        return pendingIo.handle((ignored, failure) -> null);
     }
 
     private void reply(PeerRequest<InstallSnapshotChunk> request, Status status,

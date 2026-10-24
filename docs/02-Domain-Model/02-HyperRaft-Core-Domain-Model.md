@@ -42,17 +42,17 @@ classDiagram
     class AsyncSink
 
     Cluster "1" o-- "0..*" Group : assigns
-    Cluster "1" o-- "1..*" Node : hosts
+    Cluster "1" o-- "0..*" Node : manages
 
-    Group "1" o-- "1..*" Replica : replicated by
+    Group "1" o-- "0..*" Replica : replicas
     Node "1" o-- "0..*" Replica : hosts
 
     Replica "1" --> "1" Log : local logical log
-    Replica "1" --> "1" StateMachine : local execution boundary
+    Replica --> StateMachine : executes
     Log "1" *-- "0..*" LogEntry : contains
-    StateMachine "1" *-- "1" ApplicationState : owns
+    StateMachine --> ApplicationState : manages
 
-    Group "1" o-- "0..*" Snapshot : recovery checkpoints
+    Replica "1" o-- "0..*" Snapshot : local checkpoints
 
     Group "1" o-- "0..*" Sink : configures
     Sink <|-- RealTimeSink
@@ -89,7 +89,7 @@ Each Group has its own:
 - consensus lifecycle
 - recovery history
 
-A Group is implemented by multiple Replicas distributed across Nodes of its assigned Cluster.
+A Group is implemented by Replicas distributed across Nodes of its assigned Cluster. A control-plane Group may exist before any runtime Replica; this does not authorize online Group creation or a zero-voter effective configuration.
 
 Each Group performs its own independent Raft election and therefore has its own Group-local Leader.
 
@@ -113,7 +113,7 @@ Group-1003 Replica -> LEARNER
 
 Leadership and follower/learner roles are always associated with a specific Group Replica.
 
-Membership qualification uses `MembershipRole.VOTER` or `MembershipRole.LEARNER`; the current Replica running role uses `ReplicaRole.LEADER`, `ReplicaRole.FOLLOWER`, or `ReplicaRole.LEARNER`. A VOTER may be LEADER or FOLLOWER; a LEARNER Member is a LEARNER Replica and cannot vote.
+Membership eligibility comes from the voter/learner NodeId sets. `ReplicaRole` contains FOLLOWER/CANDIDATE/LEADER. A Learner remains FOLLOWER internally without voting or campaigning; LEARNER above is an administrative projection. See [role semantics](05-Replica-Roles-And-DR.md); its cross-Cluster DR portion remains deferred.
 
 ---
 
@@ -176,7 +176,7 @@ The current `StateMachine.apply(Command<R>)` synchronously returns a stable busi
 
 ### ApplicationState
 
-Represents the private business state owned by the StateMachine.
+Represents business state managed by the StateMachine. The application owns its lifecycle; the association does not require the StateMachine to allocate or destroy all state resources.
 
 Examples include:
 
@@ -191,7 +191,7 @@ Examples include:
 
 ### Snapshot
 
-Represents a recoverable checkpoint of a Group at a defined applied position.
+Represents a recoverable checkpoint of a Group at a defined applied position. Physical generation, storage, installation, recovery and cleanup belong to the local Replica on its Node. Same-Group Replicas may retain different checkpoint indexes.
 
 Snapshots support:
 
@@ -199,7 +199,7 @@ Snapshots support:
 - replica rebuild
 - log compaction
 
-Snapshot storage backends such as local files and S3-compatible storage are infrastructure concerns and are not separate core domain entities.
+The current file adapter isolates Snapshot storage by NodeId and GroupId. Remote archives remain future infrastructure, not another domain object.
 
 ---
 
@@ -273,8 +273,7 @@ Everything else is built around this relationship.
 The following concepts are important, but belong to later design layers:
 
 ```text
-Membership
-Member
+GroupMembership
 Voter
 Learner
 Stable / Joint configuration

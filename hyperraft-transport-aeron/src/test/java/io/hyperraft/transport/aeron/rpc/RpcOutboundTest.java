@@ -18,6 +18,29 @@ class RpcOutboundTest {
     private final Endpoint target = new Endpoint("127.0.0.1", 20001);
 
     @Test
+    void backpressuredPassDoesNotReportProgressAndYieldsAfterBoundedOffers() {
+        try (RpcOutbound queue = new RpcOutbound(256)) {
+            queue.start();
+            java.util.List<Integer> attempted = new java.util.ArrayList<>();
+            for (int i = 0; i < 129; i++) {
+                queue.submit(target, new byte[] {(byte) i}, Long.MAX_VALUE);
+            }
+            assertEquals(0, queue.drain(item -> {
+                attempted.add(Byte.toUnsignedInt(item.bytes().getByte(0)));
+                return Publication.BACK_PRESSURED;
+            }));
+            assertEquals(64, attempted.size());
+            assertEquals(129, queue.size());
+            assertEquals(64, queue.drain(item -> {
+                attempted.add(Byte.toUnsignedInt(item.bytes().getByte(0)));
+                return 100;
+            }));
+            assertEquals(java.util.stream.IntStream.range(0, 128).boxed().toList(), attempted);
+            assertEquals(65, queue.size());
+        }
+    }
+
+    @Test
     void failedOfferRetainsCapacityAndShutdownCompletesAllAcceptedSends() {
         RpcOutbound queue = new RpcOutbound(1);
         queue.start();

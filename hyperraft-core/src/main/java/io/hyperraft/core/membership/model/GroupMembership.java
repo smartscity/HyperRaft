@@ -7,7 +7,7 @@ import java.util.Set;
 /**
  * The effective Raft membership rule and the log position that established it.
  *
- * <p>The configuration is immutable. A Group owner replaces this value only
+ * <p>The configuration is immutable. The local Replica owner replaces this value only
  * after a configuration log mutation is durable or during verified recovery.
  */
 public record GroupMembership(MembershipConfiguration configuration,
@@ -31,6 +31,20 @@ public record GroupMembership(MembershipConfiguration configuration,
      */
     public boolean isVoter(NodeId nodeId) {
         return configuration.voters().contains(nodeId);
+    }
+
+    /**
+     * Returns whether a node receives replication without voting on either side.
+     */
+    public boolean isLearner(NodeId nodeId) {
+        return configuration.learners().contains(nodeId);
+    }
+
+    /**
+     * Returns whether a node participates in the effective configuration.
+     */
+    public boolean contains(NodeId nodeId) {
+        return isVoter(nodeId) || isLearner(nodeId);
     }
 
     /**

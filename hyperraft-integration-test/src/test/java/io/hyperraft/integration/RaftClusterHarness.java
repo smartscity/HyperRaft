@@ -166,8 +166,14 @@ final class RaftClusterHarness implements AutoCloseable {
         if (client != null) {
             client.close();
         }
+        // Fault injection decorates only Peer delivery; the business RPC endpoint is Aeron.
+        var topology = cluster.discovery().registry();
+        var rpcProviders = topology.nodes().keySet().stream().collect(
+                java.util.stream.Collectors.toMap(node -> node, node -> "aeron"));
+        var rpcTopology = new io.hyperraft.discovery.Registry(
+                topology.clusterNodes(), topology.nodes(), rpcProviders);
         client = HyperRaftClient.builder().clusterId(ClusterHarness.CLUSTER)
-                .discovery(cluster.discovery())
+                .discovery(() -> rpcTopology)
                 .transport(new AeronTransportConfig(cluster.aeronDirectory(),
                         2001, 2048, 2000, false))
                 .bootstrapNodes(List.of(cluster.id(bootstrap))).build();

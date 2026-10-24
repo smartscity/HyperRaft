@@ -1,191 +1,149 @@
-import {
-	PageContainer,
-	ProCard,
-	ProDescriptions,
-	ProTable,
-} from "@ant-design/pro-components";
-import { useIntl } from "@umijs/max";
+import { PageContainer, ProCard } from "@ant-design/pro-components";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Drawer, Space } from "antd";
-import { useState } from "react";
+import { history, useIntl, useLocation } from "@umijs/max";
+import { Alert, Button, Form, Select, Space, Switch, message } from "antd";
+import { useRef, useState } from "react";
 import ApiState from "@/components/ApiState";
-import { useConfirmMutation } from "@/components/Mutation";
-import ResourceId from "@/components/ResourceId";
-import StatusTag from "@/components/StatusTag";
+import RebalancePlanReview from "@/components/RebalancePlanReview";
 import { admin } from "@/services/admin";
+import { rebalancePlans } from "@/services/rebalance";
 
-function RebalanceReview({ groupId }: { groupId: string }) {
-	const intl = useIntl();
-	const t = (id: string) => intl.formatMessage({ id });
-	const confirm = useConfirmMutation();
-	const current = useQuery({
-		queryKey: ["rebalance", groupId],
-		queryFn: async () => {
-			try {
-				return await admin.rebalance(groupId);
-			} catch (error) {
-				if (
-					(error as { response?: { status?: number } }).response?.status === 404
-				) {
-					return null;
-				}
-				throw error;
-			}
-		},
-	});
-	const preview = useQuery({
-		queryKey: ["placement", groupId],
-		queryFn: () => admin.placement(1, 1, groupId),
-	});
-	const actual = useQuery({
-		queryKey: ["group", groupId],
-		queryFn: () => admin.group(groupId),
-	});
-	const target = preview.data?.targets?.[0];
-	return (
-		<ApiState
-			loading={current.isLoading || preview.isLoading || actual.isLoading}
-			error={current.error || preview.error || actual.error}
-			retry={() => {
-				current.refetch();
-				preview.refetch();
-				actual.refetch();
-			}}
-		>
-			<Space direction="vertical" size="large" style={{ width: "100%" }}>
-				<Alert type="info" showIcon message={t("rebalance.preview")} />
-				{current.data === null && (
-					<Alert type="info" showIcon message={t("rebalance.notStarted")} />
-				)}
-				{current.data && (
-					<ProDescriptions
-						column={1}
-						dataSource={current.data ?? undefined}
-						columns={[
-							{
-								title: t("common.phase"),
-								dataIndex: "phase",
-								render: (_, row) => <StatusTag value={row.phase} />,
-							},
-							{ title: t("common.leader"), dataIndex: ["actual", "leader"] },
-							{
-								title: t("common.commitIndex"),
-								dataIndex: ["actual", "commitIndex"],
-							},
-							{ title: t("common.error"), dataIndex: "lastError" },
-						]}
-					/>
-				)}
-				<ProCard split="vertical">
-					<ProCard title={t("common.actual")}>
-						<ProDescriptions
-							column={1}
-							dataSource={actual.data}
-							columns={[
-								{
-									title: t("common.voters"),
-									dataIndex: "voters",
-									render: (_, row) => row.voters?.join(", ") || "—",
-								},
-								{
-									title: t("common.learners"),
-									dataIndex: "learners",
-									render: (_, row) => row.learners?.join(", ") || "—",
-								},
-								{
-									title: t("common.replicas"),
-									dataIndex: "hostedNodes",
-									render: (_, row) => row.hostedNodes?.join(", ") || "—",
-								},
-							]}
-						/>
-					</ProCard>
-					<ProCard title={t("common.desired")}>
-						<ProDescriptions
-							column={1}
-							dataSource={target}
-							columns={[
-								{
-									title: t("common.voters"),
-									dataIndex: "voters",
-									render: (_, row) => row.voters?.join(", ") || "—",
-								},
-								{
-									title: t("common.learners"),
-									dataIndex: "learners",
-									render: (_, row) => row.learners?.join(", ") || "—",
-								},
-							]}
-						/>
-					</ProCard>
-				</ProCard>
-				<Button
-					type="primary"
-					danger
-					disabled={!target}
-					onClick={() =>
-						confirm(
-							intl.formatMessage({ id: "rebalance.confirm" }, { groupId }),
-							t("rebalance.impact"),
-							() => admin.executeRebalance(groupId),
-						)
-					}
-				>
-					{t("rebalance.execute")}
-				</Button>
-			</Space>
-		</ApiState>
-	);
-}
-
+/** Explicitly creates an immutable preview; visiting or refreshing this page only reads. */
 export default function Rebalance() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
-	const [selected, setSelected] = useState<string>();
+	const location = useLocation();
+	const params = new URLSearchParams(location.search);
+	const planId = params.get("planId");
+	const groupId = params.get("groupId");
+	const [loading, setLoading] = useState(false);
+	const pending = useRef<{ fingerprint: string; key: string } | undefined>(
+		undefined,
+	);
+	const capabilities = useQuery({
+		queryKey: ["control-capabilities", groupId],
+		queryFn: () => admin.capabilities(groupId || undefined),
+		retry: false,
+		enabled: !planId,
+	});
+	const groups = useQuery({
+		queryKey: ["rebalance-groups"],
+		queryFn: () => admin.groups(1, 100),
+		retry: false,
+		enabled: !groupId && !planId,
+	});
+	const nodes = useQuery({
+		queryKey: ["rebalance-nodes"],
+		queryFn: () => admin.nodes(1, 100),
+		retry: false,
+		enabled: !groupId && !planId,
+	});
+	const supported =
+		capabilities.data?.control?.["rebalance-plan-v1"] === "SUPPORTED";
+	const preview = async (values: {
+		groupIds: string[];
+		excludedNodes?: string[];
+		allowTransfer?: boolean;
+	}) => {
+		const request: API.RebalanceCreate = {
+			groupIds: values.groupIds,
+			constraints: { excludedNodes: values.excludedNodes || [] },
+			transferPolicy: {
+				maxTransfersPerGroup: values.allowTransfer ? "1" : "0",
+			},
+		};
+		const fingerprint = JSON.stringify(request);
+		if (pending.current?.fingerprint !== fingerprint)
+			pending.current = { fingerprint, key: crypto.randomUUID() };
+		setLoading(true);
+		try {
+			const plan = await rebalancePlans.create(request, pending.current.key);
+			pending.current = undefined;
+			history.replace(`/rebalance?planId=${encodeURIComponent(plan.planId)}`);
+		} catch {
+			message.error(t("rebalance.saved.previewFailed"));
+		} finally {
+			setLoading(false);
+		}
+	};
 	return (
 		<PageContainer title={t("rebalance.title")}>
-			<ProTable<{ groupId: string }>
-				rowKey="groupId"
-				search={false}
-				options={{ reload: true, density: true, setting: true }}
-				pagination={{
-					defaultPageSize: 20,
-					pageSizeOptions: [20, 50, 100],
-					showSizeChanger: true,
-				}}
-				request={async (params) => {
-					const page = await admin.groups(params.current, params.pageSize);
-					return {
-						data: page.items.map((groupId) => ({ groupId })),
-						total: page.total,
-						success: true,
-					};
-				}}
-				columns={[
-					{
-						title: t("common.group"),
-						dataIndex: "groupId",
-						render: (_, row) => <ResourceId value={row.groupId} />,
-					},
-					{
-						title: t("common.actions"),
-						valueType: "option",
-						render: (_, row) => (
-							<Button type="link" onClick={() => setSelected(row.groupId)}>
-								{t("common.view")}
-							</Button>
-						),
-					},
-				]}
-			/>
-			<Drawer
-				title={selected}
-				open={!!selected}
-				onClose={() => setSelected(undefined)}
-				width={720}
-			>
-				{selected && <RebalanceReview groupId={selected} />}
-			</Drawer>
+			<Space direction="vertical" size="large" style={{ width: "100%" }}>
+				{!planId && (
+					<ApiState
+						loading={capabilities.isLoading}
+						error={capabilities.error}
+						retry={() => capabilities.refetch()}
+					>
+						{!supported ? (
+							<Alert
+								type="info"
+								showIcon
+								message={t("rebalance.saved.unavailable")}
+							/>
+						) : (
+							<ProCard title={t("rebalance.saved.create")}>
+								<Alert
+									showIcon
+									type="info"
+									message={t("rebalance.saved.previewNotice")}
+								/>
+								<Form
+									layout="vertical"
+									initialValues={{
+										groupIds: groupId ? [groupId] : [],
+										allowTransfer: true,
+									}}
+									onFinish={preview}
+									style={{ marginTop: 20 }}
+								>
+									<Form.Item
+										name="groupIds"
+										label={t("rebalance.saved.scope")}
+										rules={[
+											{ required: true },
+											{ type: "array", min: 1, max: 128 },
+										]}
+									>
+										<Select
+											mode="tags"
+											tokenSeparators={[","]}
+											options={groups.data?.items.map((value) => ({
+												value,
+												label: value,
+											}))}
+											placeholder={t("rebalance.saved.groupPlaceholder")}
+										/>
+									</Form.Item>
+									<Form.Item
+										name="excludedNodes"
+										label={t("rebalance.saved.exclude")}
+									>
+										<Select
+											mode="tags"
+											options={nodes.data?.items.map((value) => ({
+												value,
+												label: value,
+											}))}
+										/>
+									</Form.Item>
+									<Form.Item
+										name="allowTransfer"
+										valuePropName="checked"
+										label={t("rebalance.saved.allowTransfer")}
+									>
+										<Switch />
+									</Form.Item>
+									<Button htmlType="submit" type="primary" loading={loading}>
+										{t("rebalance.saved.create")}
+									</Button>
+								</Form>
+							</ProCard>
+						)}
+					</ApiState>
+				)}
+				{planId && <RebalancePlanReview key={planId} planId={planId} />}
+			</Space>
 		</PageContainer>
 	);
 }

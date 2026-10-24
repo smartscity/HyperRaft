@@ -59,6 +59,13 @@ nearest dependency resolution with the existing Gradle selection. Keep changes
 to dependency versions synchronized and run both builds. Module/API ownership
 remains in [the package map](04-Module-Architecture/13-Package-Map.md).
 
+When integrating the current domain/control baseline, retain Transport's direct
+Jackson Databind dependency and Integration Test's test-only Control App edge.
+These match Gradle: Admin observation/governance codecs need Jackson, and process-crash
+acceptance launches the real Control App. They add no published artifact or
+release permission. The separate Benchmark quick workflow verifies its opt-in
+framework; timed measurement still requires separate authorization.
+
 ## Environment and repository controls
 
 Configure [the repository environment](https://github.com/smartscity/HyperRaft/settings/environments)

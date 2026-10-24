@@ -301,17 +301,11 @@
           }
         },
         "responses": {
-          "202": {
-            "description": "Accepted operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Operation"
-                }
-              }
-            }
+          "409": {
+            "description": "TRANSFER_API_UPGRADE_REQUIRED; use preparation and execute endpoints."
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/groups/{groupId}/snapshots": {
@@ -431,6 +425,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version, plan dependency or governance reservation conflict; no automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceFailure"
                 }
               }
             }
@@ -587,6 +591,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -597,6 +609,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/Operation"
                 }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RebalanceCancelRequest"
               }
             }
           }
@@ -623,6 +645,914 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/summary": {
+      "get": {
+        "operationId": "getInventorySummary",
+        "summary": "getInventorySummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "InventorySummary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventorySummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes": {
+      "get": {
+        "operationId": "listNodeSummaries",
+        "summary": "listNodeSummaries",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "health",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HEALTHY",
+                "DEGRADED",
+                "UNHEALTHY",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NodeSummaryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/groups": {
+      "get": {
+        "operationId": "listGroupSummaries",
+        "summary": "listGroupSummaries",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "health",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HEALTHY",
+                "DEGRADED",
+                "UNHEALTHY",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "membership",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leader",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GroupSummaryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/events": {
+      "get": {
+        "operationId": "getOperationHistory",
+        "summary": "getOperationHistory",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OperationHistory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes/{nodeId}/telemetry": {
+      "get": {
+        "operationId": "getNodeTelemetry",
+        "summary": "getNodeTelemetry",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "groups",
+                "metrics"
+              ]
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TelemetryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/nodes/{nodeId}": {
+      "get": {
+        "operationId": "getNodeSummary",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sampled Node summary and configured-inventory coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummaryDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/state": {
+      "get": {
+        "operationId": "getGroupReplicaState",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "viewId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versioned owner samples; never election authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupReplicaState"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VIEW_EXPIRED; restart pagination"
+          }
+        }
+      }
+    },
+    "/api/v1/capabilities": {
+      "get": {
+        "operationId": "getCapabilities",
+        "responses": {
+          "200": {
+            "description": "Control and sampled Node feature coverage; not a mutation admission certificate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlCapabilities"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Authorize against this Group; returns Control feature flags without cluster Node inventory."
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/leadership-transfers": {
+      "post": {
+        "operationId": "prepareLeadershipTransfer",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persisted transfer state; attempt result and retry admission are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadershipOperation"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferTarget"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/execute-transfer": {
+      "post": {
+        "operationId": "executeLeadershipTransfer",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persisted transfer state; attempt result and retry admission are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadershipOperation"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/leadership": {
+      "get": {
+        "operationId": "getLeadershipTransfer",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted transfer state; attempt result and retry admission are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadershipOperation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/leadership-recovery": {
+      "post": {
+        "operationId": "recoverLeadershipTransfer",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persisted transfer state; attempt result and retry admission are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadershipOperation"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRecoveryRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rebalance/plans": {
+      "post": {
+        "operationId": "createRebalancePlan",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalancePlan"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version, plan dependency or governance reservation conflict; no automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RebalanceCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rebalance/plans/{planId}": {
+      "get": {
+        "operationId": "getRebalancePlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalancePlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rebalance/plans/{planId}/groups": {
+      "get": {
+        "operationId": "getRebalancePlanGroups",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalancePlanGroupPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rebalance/plans/{planId}/nodes": {
+      "get": {
+        "operationId": "getRebalancePlanNodes",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalancePlanNodePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rebalance/plans/{planId}/execute": {
+      "post": {
+        "operationId": "executeRebalancePlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version, plan dependency or governance reservation conflict; no automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RebalanceExecute"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/rebalance-recovery": {
+      "post": {
+        "operationId": "recoverRebalance",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version, plan dependency or governance reservation conflict; no automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RebalanceRecoveryRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{operationId}/rebalance/groups": {
+      "get": {
+        "operationId": "getRebalanceOperationGroups",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "operationRevision",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted S2 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceOperationGroupPage"
                 }
               }
             }
@@ -1046,13 +1976,49 @@
             "nullable": true
           },
           "groupsTotal": {
-            "type": "integer"
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            ]
           },
           "groupsCompleted": {
-            "type": "integer"
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            ]
           },
           "groupsBlocked": {
-            "type": "integer"
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            ]
+          },
+          "attemptActive": {
+            "type": "boolean"
+          },
+          "rebalance": {
+            "$ref": "#/components/schemas/RebalanceDetail"
+          },
+          "requestedRecoveryAttempt": {
+            "$ref": "#/components/schemas/RebalanceAttempt"
           }
         }
       },
@@ -1075,6 +2041,1968 @@
             "type": "integer"
           }
         }
+      },
+      "InventorySummary": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "nodeCount": {
+            "type": "integer"
+          },
+          "groupCount": {
+            "type": "integer"
+          },
+          "leaderCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "unhealthyGroups": {
+            "type": "integer",
+            "nullable": true
+          },
+          "unknownGroups": {
+            "type": "integer"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "NodeSummary": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "operationalState": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "groupCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "leaderCount": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "GroupSummary": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "leader": {
+            "type": "string",
+            "nullable": true
+          },
+          "term": {
+            "type": "integer",
+            "nullable": true
+          },
+          "commitIndex": {
+            "type": "integer",
+            "nullable": true
+          },
+          "appliedIndex": {
+            "type": "integer",
+            "nullable": true
+          },
+          "membershipKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "voterCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "learnerCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "membershipCommitted": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "respondingNodes": {
+            "type": "integer"
+          },
+          "configuredNodes": {
+            "type": "integer"
+          }
+        }
+      },
+      "NodeSummaryPage": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "GroupSummaryPage": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "OperationEvent": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "phase": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupsTotal": {
+            "type": "integer"
+          },
+          "groupsCompleted": {
+            "type": "integer"
+          },
+          "groupsBlocked": {
+            "type": "integer"
+          }
+        }
+      },
+      "OperationHistory": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationEvent"
+            }
+          },
+          "discardedEvents": {
+            "type": "integer"
+          },
+          "recovered": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetryGroup": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "term": {
+            "type": "integer"
+          },
+          "lastLogIndex": {
+            "type": "integer"
+          },
+          "commitIndex": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "failed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetryMetric": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "TelemetryPage": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "collectedAt": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "UNHEALTHY",
+              "UNKNOWN"
+            ]
+          },
+          "metricsTruncated": {
+            "type": "boolean"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryGroup"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryMetric"
+            }
+          }
+        }
+      },
+      "NodeSummaryDetail": {
+        "type": "object",
+        "properties": {
+          "sampledAt": {
+            "type": "string"
+          },
+          "refreshing": {
+            "type": "boolean"
+          },
+          "completeGroupInventory": {
+            "type": "boolean"
+          },
+          "configuredGroups": {
+            "type": "integer"
+          },
+          "observedGroups": {
+            "type": "integer"
+          },
+          "freshGroups": {
+            "type": "integer"
+          },
+          "countsComplete": {
+            "type": "boolean"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeSummary"
+          }
+        }
+      },
+      "ReplicaSampleSource": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "incarnation": {
+            "type": "string"
+          },
+          "sampleRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "ageMillis": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ReplicaCatchUp": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "SNAPSHOT_INSTALLING",
+              "LOG_CATCHING_UP",
+              "CAUGHT_UP",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sourceNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceTerm": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "barrierIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "matchIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "commitIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "appliedIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplicaSampleSource"
+            }
+          },
+          "durability": {
+            "type": "string"
+          }
+        }
+      },
+      "ReplicaState": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "incarnation": {
+            "type": "string",
+            "nullable": true
+          },
+          "sampleRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceAgeMillis": {
+            "type": "integer",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "LEARNER",
+              "FOLLOWER",
+              "CANDIDATE",
+              "LEADER",
+              "UNKNOWN"
+            ]
+          },
+          "lifecycle": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "configurationLogIndex": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "configurationDigest": {
+            "type": "string",
+            "nullable": true
+          },
+          "eligibility": {
+            "type": "object",
+            "properties": {
+              "voter": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "campaignEligible": {
+                "type": "boolean",
+                "nullable": true
+              }
+            }
+          },
+          "election": {
+            "type": "object",
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "round": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "votedFor": {
+                "type": "string",
+                "nullable": true
+              },
+              "elapsedMillis": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "catchUp": {
+            "$ref": "#/components/schemas/ReplicaCatchUp"
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GroupReplicaState": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "viewId": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "ageMillis": {
+            "type": "integer",
+            "nullable": true
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "nullable": true
+              },
+              "received": {
+                "type": "integer",
+                "nullable": true
+              },
+              "unsupported": {
+                "type": "integer",
+                "nullable": true
+              },
+              "unavailable": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "membership": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "configurationLogIndex": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "configurationDigest": {
+                "type": "string",
+                "nullable": true
+              },
+              "committed": {
+                "type": "boolean",
+                "nullable": true
+              }
+            }
+          },
+          "leader": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "nullable": true
+              },
+              "term": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          },
+          "transferAdmission": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "blockingOperationId": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "replicas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplicaState"
+            }
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "ControlCapabilities": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "control": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "SUPPORTED",
+                "UNSUPPORTED",
+                "UNKNOWN"
+              ]
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nodeId": {
+                  "type": "string"
+                },
+                "availability": {
+                  "type": "string"
+                },
+                "features": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": [
+                      "SUPPORTED",
+                      "UNSUPPORTED",
+                      "UNKNOWN"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "LeadershipOperation": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Operation"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "nullable": true
+              },
+              "sourceLeader": {
+                "type": "string",
+                "nullable": true
+              },
+              "sourceTerm": {
+                "type": "string",
+                "nullable": true
+              },
+              "reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "resolution": {
+                "type": "string",
+                "nullable": true
+              },
+              "retryAdmission": {
+                "type": "string",
+                "nullable": true
+              },
+              "blockingOperationId": {
+                "type": "string",
+                "nullable": true
+              },
+              "observedLeader": {
+                "type": "string",
+                "nullable": true
+              },
+              "observedTerm": {
+                "type": "string",
+                "nullable": true
+              },
+              "observedAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "readiness": {
+                "type": "string",
+                "nullable": true
+              },
+              "elapsedMillis": {
+                "type": "string",
+                "nullable": true
+              },
+              "operationRevision": {
+                "type": "string",
+                "nullable": true
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "PREPARING",
+                  "PREPARED",
+                  "CATCHING_UP",
+                  "ELECTION_REQUESTED",
+                  "OBSERVING",
+                  "RETIRING",
+                  "FINISHED"
+                ]
+              },
+              "sendState": {
+                "type": "string",
+                "enum": [
+                  "NOT_SENT",
+                  "SEND_INTENT",
+                  "SENT_OR_UNKNOWN"
+                ]
+              },
+              "attemptActive": {
+                "type": "boolean"
+              },
+              "allowedRecoveryModes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "CHECK",
+                    "RETIRE",
+                    "REVALIDATE_TERM"
+                  ]
+                }
+              },
+              "recovery": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "attemptId": {
+                    "type": "string"
+                  },
+                  "startedAt": {
+                    "type": "string"
+                  },
+                  "elapsedMillis": {
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "type": "string"
+                  },
+                  "attemptCount": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "CHECK",
+                      "RETIRE",
+                      "REVALIDATE_TERM"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "RUNNING",
+                      "FINISHED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TransferTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "TransferRecoveryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CHECK",
+              "RETIRE",
+              "REVALIDATE_TERM"
+            ]
+          },
+          "expectedRevision": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Required for REVALIDATE_TERM; binds explicit confirmation to the current operation revision."
+          }
+        }
+      },
+      "RebalanceBudget": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "totalMillis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "stallMillis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observationsPerStage": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "concurrentGroups": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "ttlMillis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": []
+      },
+      "RebalanceConstraints": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "allowedNodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedNodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": []
+      },
+      "RebalanceCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/RebalanceConstraints"
+          },
+          "transferPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "maxTransfersPerGroup": {
+                "type": "string",
+                "enum": [
+                  "0",
+                  "1"
+                ]
+              }
+            },
+            "required": [
+              "maxTransfersPerGroup"
+            ]
+          },
+          "executionBudget": {
+            "$ref": "#/components/schemas/RebalanceBudget"
+          }
+        },
+        "required": [
+          "groupIds"
+        ]
+      },
+      "RebalanceEstimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN"
+            ]
+          },
+          "bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "nullable": true
+          },
+          "durationMillis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "bytes",
+          "durationMillis",
+          "reason"
+        ]
+      },
+      "RebalancePlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupOrder": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "plannerVersion": {
+            "type": "string"
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/RebalanceConstraints"
+          },
+          "executionBudget": {
+            "$ref": "#/components/schemas/RebalanceBudget"
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "EXECUTABLE",
+              "DRAFT_BLOCKED"
+            ]
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupCount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "nodeCount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "completeInventory": {
+            "type": "boolean"
+          },
+          "inventoryDigest": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "migrationEstimate": {
+            "$ref": "#/components/schemas/RebalanceEstimate"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "planId",
+          "planRevision",
+          "digest",
+          "clusterId",
+          "creatorId",
+          "createdAt",
+          "expiresAt",
+          "scope",
+          "groupOrder",
+          "plannerVersion",
+          "policyVersion",
+          "constraints",
+          "executionBudget",
+          "eligibility",
+          "blockers",
+          "groupCount",
+          "nodeCount",
+          "completeInventory",
+          "inventoryDigest",
+          "operationId",
+          "migrationEstimate"
+        ]
+      },
+      "RebalanceGroupBaseline": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "configurationLogIndex": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "membershipDigest": {
+            "type": "string"
+          },
+          "voters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hosted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "leader": {
+            "type": "string",
+            "nullable": true
+          },
+          "observedAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "groupId",
+          "configurationLogIndex",
+          "membershipDigest",
+          "voters",
+          "learners",
+          "hosted",
+          "leader",
+          "observedAt"
+        ]
+      },
+      "RebalanceGroupTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "voters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prepareNodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cleanupNodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transferPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "maximum": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "maximum",
+              "candidates"
+            ]
+          },
+          "temporaryHostedPeak": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "writeImpact": {
+            "type": "string"
+          },
+          "migrationEstimate": {
+            "$ref": "#/components/schemas/RebalanceEstimate"
+          }
+        },
+        "required": [
+          "groupId",
+          "voters",
+          "learners",
+          "prepareNodes",
+          "cleanupNodes",
+          "transferPolicy",
+          "temporaryHostedPeak",
+          "writeImpact",
+          "migrationEstimate"
+        ]
+      },
+      "RebalancePlanGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/RebalanceGroupBaseline",
+            "nullable": true
+          },
+          "target": {
+            "$ref": "#/components/schemas/RebalanceGroupTarget"
+          }
+        },
+        "required": [
+          "groupId",
+          "before",
+          "target"
+        ]
+      },
+      "RebalanceNodeEffect": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "beforeVoters": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "afterVoters": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "voterDelta": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$"
+          },
+          "beforeLearners": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "afterLearners": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "learnerDelta": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$"
+          },
+          "beforeHosted": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "afterHosted": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "hostedDelta": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$"
+          },
+          "temporaryHostedPeak": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "nodeId",
+          "beforeVoters",
+          "afterVoters",
+          "voterDelta",
+          "beforeLearners",
+          "afterLearners",
+          "learnerDelta",
+          "beforeHosted",
+          "afterHosted",
+          "hostedDelta",
+          "temporaryHostedPeak"
+        ]
+      },
+      "RebalanceNodeDependency": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "inventoryVersion": {
+            "type": "string"
+          },
+          "placementState": {
+            "type": "string"
+          },
+          "hostingVersion": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogEpoch": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "catalogRevision": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            },
+            "required": [
+              "catalogEpoch",
+              "catalogRevision"
+            ],
+            "nullable": true
+          },
+          "voters": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "learners": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "hosted": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "observedAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodeId",
+          "inventoryVersion",
+          "placementState",
+          "hostingVersion",
+          "voters",
+          "learners",
+          "hosted",
+          "observedAt",
+          "evidence"
+        ]
+      },
+      "RebalancePlanNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "$ref": "#/components/schemas/RebalanceNodeEffect"
+          },
+          "dependency": {
+            "$ref": "#/components/schemas/RebalanceNodeDependency"
+          }
+        },
+        "required": [
+          "effect",
+          "dependency"
+        ]
+      },
+      "RebalanceExecute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "planRevision",
+          "digest"
+        ]
+      },
+      "RebalanceRecoveryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CHECK",
+              "RETIRE",
+              "RESUME",
+              "CLOSE"
+            ]
+          },
+          "expectedOperationRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "action",
+          "expectedOperationRevision"
+        ]
+      },
+      "RebalanceCancelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedOperationRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [],
+        "description": "S2 requires expectedOperationRevision; legacy and S1 cancellation do not use this body."
+      },
+      "RebalanceAttempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "expectedOperationRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "startedAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "stopsAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "elapsedMillis": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "finished": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "attemptId",
+          "number",
+          "mode",
+          "expectedOperationRevision",
+          "startedAt",
+          "stopsAt",
+          "elapsedMillis",
+          "finished"
+        ]
+      },
+      "RebalanceStepView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "barrier": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "configurationLogIndex": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "receivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "nodeId": {
+                  "type": "string"
+                },
+                "incarnation": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "nodeId",
+                "incarnation"
+              ]
+            }
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "sendState": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "evidenceAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "effectState": {
+            "type": "string"
+          },
+          "childOperationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "safeToClose": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "safeToClose"
+        ]
+      },
+      "RebalanceDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planDigest": {
+            "type": "string"
+          },
+          "operationRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "executionAttemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "currentGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "admission": {
+            "type": "string"
+          },
+          "historicalOutcome": {
+            "type": "string"
+          },
+          "unresolvedStep": {
+            "$ref": "#/components/schemas/RebalanceStepView"
+          },
+          "groupCounts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "completed": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "current": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "notStarted": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "incomplete": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            },
+            "required": [
+              "completed",
+              "current",
+              "notStarted",
+              "incomplete"
+            ]
+          },
+          "recovery": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attempt": {
+                "$ref": "#/components/schemas/RebalanceAttempt"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "requiresFreshEvidence": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "actions",
+              "attempt",
+              "active",
+              "requiresFreshEvidence"
+            ]
+          },
+          "transferConsumedGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "settledSteps": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "journalUpdatedAt": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/RebalanceConflict",
+            "nullable": true
+          }
+        },
+        "required": [
+          "planId",
+          "planDigest",
+          "operationRevision",
+          "executionAttemptId",
+          "phase",
+          "status",
+          "reason",
+          "currentGroup",
+          "admission",
+          "historicalOutcome",
+          "unresolvedStep",
+          "groupCounts",
+          "recovery",
+          "transferConsumedGroups",
+          "settledSteps",
+          "journalUpdatedAt"
+        ]
+      },
+      "RebalanceOperationGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/RebalanceGroupTarget"
+          },
+          "actual": {
+            "$ref": "#/components/schemas/RebalanceGroupBaseline",
+            "nullable": true
+          },
+          "operationRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "groupId",
+          "state",
+          "expected",
+          "actual",
+          "operationRevision"
+        ]
+      },
+      "RebalancePlanGroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RebalancePlanGroup"
+            }
+          },
+          "offset": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "limit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "items",
+          "offset",
+          "limit",
+          "total"
+        ]
+      },
+      "RebalancePlanNodePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RebalancePlanNode"
+            }
+          },
+          "offset": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "limit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "items",
+          "offset",
+          "limit",
+          "total"
+        ]
+      },
+      "RebalanceOperationGroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RebalanceOperationGroup"
+            }
+          },
+          "offset": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "limit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "items",
+          "offset",
+          "limit",
+          "total"
+        ]
+      },
+      "RebalanceConflict": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GROUP",
+              "NODE",
+              "POLICY",
+              "INVENTORY"
+            ]
+          },
+          "resource": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "resource",
+          "field",
+          "expected",
+          "actual"
+        ]
+      },
+      "RebalanceFailure": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "operationRevision": {
+            "type": "string"
+          },
+          "blockingOperationId": {
+            "type": "string"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/RebalanceConflict"
+          }
+        },
+        "required": [
+          "code"
+        ]
       }
     }
   }

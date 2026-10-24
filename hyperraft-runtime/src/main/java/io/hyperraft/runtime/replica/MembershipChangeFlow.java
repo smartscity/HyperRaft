@@ -62,11 +62,13 @@ final class MembershipChangeFlow {
         this.observation = observation;
     }
 
-    void change(ReplicaInbox.Change request) {
+    enum Submission { REJECTED, NO_CHANGE, ACCEPTED }
+
+    Submission change(ReplicaInbox.Change request) {
         if (election.role() != ReplicaRole.LEADER
                 || !membership.current().isVoter(topology.nodeId())) {
             reject(request, Reason.NOT_LEADER);
-            return;
+            return Submission.REJECTED;
         }
         if (active != null) {
             if (active.sameRequest(request)) {
@@ -77,18 +79,19 @@ final class MembershipChangeFlow {
                         request.result().completeExceptionally(failure);
                     }
                 });
+                return Submission.ACCEPTED;
             } else {
                 reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
             }
-            return;
+            return Submission.REJECTED;
         }
         if (membership.current().configurationLogIndex() > storage.log().commitIndex()) {
             reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
-            return;
+            return Submission.REJECTED;
         }
         if (!(membership.current().configuration() instanceof StableMembership stable)) {
             reject(request, Reason.MEMBERSHIP_CHANGE_IN_PROGRESS);
-            return;
+            return Submission.REJECTED;
         }
         GroupMembershipConfig desired;
         try {
@@ -96,11 +99,11 @@ final class MembershipChangeFlow {
         } catch (RuntimeFailure failure) {
             observation.changeFailed();
             request.result().completeExceptionally(failure);
-            return;
+            return Submission.REJECTED;
         }
         if (desired.equals(stable.members())) {
             request.result().complete(membership.current());
-            return;
+            return Submission.NO_CHANGE;
         }
         active = new MembershipChangeOperation(request, desired);
         if ((request.action() == ReplicaInbox.MembershipAction.ADD_VOTER
@@ -120,11 +123,15 @@ final class MembershipChangeFlow {
         } else {
             appendJoint(active);
         }
+        return Submission.ACCEPTED;
     }
 
     /**
      * Moves an operation only when its preceding entry is committed or the
      * fixed catch-up barrier is replicated to the candidate voter.
+     *
+     * <p>An inherited Joint first requires a committed entry from this Leader's
+     * term under the Joint rule before its final Stable entry can be appended.
      */
     boolean tick() {
         if (election.role() != ReplicaRole.LEADER) {
@@ -142,6 +149,9 @@ final class MembershipChangeFlow {
         }
         if (active == null && membership.current().configuration()
                 instanceof JointMembership joint) {
+            if (storage.log().term(storage.log().commitIndex()) != election.currentTerm()) {
+                return false;
+            }
             active = MembershipChangeOperation.reconcile(joint.next(),
                     membership.current().configurationLogIndex());
             jointTimer = observation.jointStarted();

@@ -45,6 +45,12 @@ is UNKNOWN_OUTCOME. Reads retain their separate retry/deadline behavior and
 never silently downgrade consistency. ClientRequests owns credits until one
 terminal completion.
 
+An accepted channel submission is unresolved even before its offer-completion
+callback arrives: the local offer can succeed before that callback runs.
+Timeout or shutdown in this window remains `UNKNOWN_OUTCOME`. An explicit
+exceptional send completion proves no offer succeeded and permits the existing
+finite retry policy; a late completion cannot reopen a terminal exchange.
+
 ## Approved test-hook cleanup
 
 The two public facade hooks and two ClientOperations forwarding methods were

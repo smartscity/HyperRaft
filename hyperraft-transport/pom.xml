@@ -27,6 +27,11 @@
       <artifactId>agrona</artifactId>
       <version>2.5.0</version>
     </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.21.7</version>
+    </dependency>
   </dependencies>
   <build>
     <plugins>

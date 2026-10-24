@@ -1,5 +1,25 @@
 # State / Storage Runtime
 
+## Current ownership
+
+`ApplyCoordinator` and `ApplyGroupRoster` assign each Group to one shared
+`StateStripe`. Typed `StateWork` commands serialize committed apply, query,
+Snapshot capture and restore. `ApplyGroup` owns applied progress and its
+bounded `PendingApplyResults` ledger; `WriteApplication` owns the temporary
+typed result lifecycle. Business `StateMachine.apply(Command<R>)` stays
+synchronous and deterministic, with no transport callback.
+
+`ReplicaStorage` owns at most one in-flight durable operation per Replica.
+It submits synchronous Storage operations to the shared Server executor and
+returns continuations to the Replica dispatcher only after completion.
+Storage owns file formats and force ordering; Runtime owns orchestration.
+No Group creates a storage thread or executor. See the
+[durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md)
+and [typed result review](../../engineering/Typed-Write-Result-Review.md).
+
+<details>
+<summary>Earlier StateExecutor / StorageCoordinator proposal (not implemented APIs)</summary>
+
 ```java
 public final class StateExecutor {
     public void apply(StateMachine<?> stateMachine, Command command);
@@ -16,6 +36,8 @@ public final class StorageCoordinator {
 
 `StorageCoordinator` hands physical operations to StorageAgent and completes the returned stages at the configured append/sync boundary. ReplicaAgent never performs blocking disk I/O or waits synchronously on these stages. `LogStorage.append` and `LogStorage.sync` remain the synchronous storage-side access contracts; StorageAgent invokes them on its own execution path. The [durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md) defines when an ACK may be sent.
 
+</details>
+
 ## Current State stripe mailbox
 
 The MVP StateStripe consumes `StateWork` from a Tools
@@ -23,6 +45,14 @@ The MVP StateStripe consumes `StateWork` from a Tools
 Apply coalescing, query admission credits, and per-Group serial execution retain
 Runtime ownership. The stripe stops publication before terminal draining and
 never interrupts a business callback merely to close the mailbox.
+
+Mailbox capacity reserves one coalesced Apply slot per maximum hosted Group,
+the configured Query capacity, and two auxiliary slots per maximum hosted
+Group. Snapshot and progress-sampling commands share the bounded auxiliary
+quota; a consumed auxiliary command releases its credit before its callback.
+All lanes publish to the same FIFO and execute on the same stripe. Auxiliary
+saturation returns backpressure and cannot steal Apply or Query reservations.
+These are queue bounds, not preemption of a blocking business callback.
 
 Snapshot capture is a `StateWork` command that reads the Group's actual
 `appliedIndex`, looks up its log term, and asks the optional

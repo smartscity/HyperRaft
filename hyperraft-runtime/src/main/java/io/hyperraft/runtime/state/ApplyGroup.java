@@ -19,6 +19,7 @@ import java.util.function.BooleanSupplier;
  */
 final class ApplyGroup {
     private final PendingApplyResults results = new PendingApplyResults();
+    private final ApplyProgressPublication progress = new ApplyProgressPublication();
     private final GroupId groupId;
     private final LogStorage log;
     private final CommittedEntryApplier applier;
@@ -58,6 +59,7 @@ final class ApplyGroup {
             throw new IllegalArgumentException("invalid replayed apply position");
         }
         appliedIndex = replayedIndex;
+        progress.publish(appliedIndex, status);
     }
 
     CommittedEntryApplier applier() {
@@ -85,6 +87,7 @@ final class ApplyGroup {
             return false;
         }
         status = ApplyStatus.INSTALLING;
+        progress.publish(appliedIndex, status);
         return true;
     }
 
@@ -97,6 +100,7 @@ final class ApplyGroup {
             machine.restore(image);
             appliedIndex = index;
             status = ApplyStatus.RUNNING;
+            progress.publish(appliedIndex, status);
         } catch (Throwable failure) {
             fail(index, Failure.SNAPSHOT_RESTORE_FAILURE, failure);
             throw new IllegalStateException("Snapshot restore failed", failure);
@@ -117,15 +121,25 @@ final class ApplyGroup {
                 groupId, last, committed, applied, status, failedIndex, failure, pending, stripe);
     }
 
+    io.hyperraft.transport.rpc.AdminReplicaState.Apply progress() {
+        return progress.sample();
+    }
+
+    void sampleProgress() {
+        progress.publish(appliedIndex, status);
+    }
+
     private void fail(long index, Failure reason, Throwable cause) {
         failedIndex = index;
         failure = cause == null ? reason.name() : reason + ": " + cause;
         status = ApplyStatus.APPLY_FAILED;
+        progress.publish(appliedIndex, status);
     }
 
     void stop() {
         if (status == ApplyStatus.RUNNING || status == ApplyStatus.INSTALLING) {
             status = ApplyStatus.STOPPED;
+            progress.publish(appliedIndex, status);
         }
     }
 
@@ -140,6 +154,7 @@ final class ApplyGroup {
             appliedIndex = entry.index();
         }
         observation.batchApplied(processed);
+        progress.publish(appliedIndex, status);
     }
 
     private LogEntry nextCommittedEntry() {

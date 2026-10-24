@@ -3,7 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
-import io.hyperraft.core.protocol.TimeoutNow;
+import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.observability.metric.RaftObservation;
@@ -23,6 +23,7 @@ final class ElectionFlow {
     private final RoleTransitionFlow transitions;
     private final Runnable publish;
     private final RaftObservation observation;
+    private final ReplicaLifecycle lifecycle;
 
     void restore(ElectionMetadata metadata) {
         election.restore(metadata.currentTerm(), metadata.votedFor());
@@ -48,16 +49,7 @@ final class ElectionFlow {
             return;
         }
         publish.run();
-        storage.saveElection(
-                election,
-                () -> {
-                    election.votePersisted();
-                    if (election.hasQuorum()) {
-                        transitions.elected();
-                    } else {
-                        requestVotes();
-                    }
-                });
+        persistCampaign();
     }
 
     private void requestVotes() {
@@ -129,17 +121,38 @@ final class ElectionFlow {
     /**
      * Starts a durable formal election only for a verified caught-up trigger.
      */
-    void onTimeoutNow(PeerRequest<TimeoutNow> request) {
-        TimeoutNow trigger = request.payload();
-        if (!election.canAcceptTransfer(request.source(), trigger.term(),
-                storage.log().commitIndex())
-                || storage.log().lastIndex() < trigger.barrierIndex()) {
-            return;
-        }
+    boolean canAcceptTransfer(NodeId source, long term, long barrier) {
+        return election.canAcceptTransfer(source, term, storage.log().commitIndex())
+                && storage.log().lastIndex() >= barrier;
+    }
+
+    /**
+     * Starts an election only after the target gate consumed its ticket.
+     */
+    void transferElection() {
         election.beginTransferElection();
         publish.run();
+        persistCampaign();
+    }
+
+    /**
+     * Stops current leadership for an explicitly consumed manual recovery ticket.
+     */
+    void revalidateLeadership() {
+        transitions.follow(null);
+        transferElection();
+    }
+
+    private void persistCampaign() {
+        long term = election.currentTerm();
+        long round = election.roundNumber();
         storage.saveElection(election, () -> {
+            if (!lifecycle.running() || election.currentTerm() != term
+                    || election.roundNumber() != round || election.phase() != VotePhase.ELECTION) {
+                return;
+            }
             election.votePersisted();
+            publish.run();
             if (election.hasQuorum()) {
                 transitions.elected();
             } else {

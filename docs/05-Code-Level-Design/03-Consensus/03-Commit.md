@@ -1,28 +1,20 @@
 # Commit
 
-```java
-import io.hyperraft.core.membership.model.Membership;
+## Purpose and ownership
 
-public record CommitDecision(
-        long commitIndex,
-        boolean advanced
-) {}
+Consensus `Quorum.reached(GroupMembership, Set<NodeId>)` delegates to the Core
+[effective membership rule](../02-Core/03-Membership.md). It is a static policy
+boundary with no mutable membership state or alternate majority calculation.
+`LeaderReplication` owns replicated progress and current-term commit decisions.
 
-public interface Quorum {
-    boolean reached(Set<NodeId> acknowledged, Membership membership);
-}
+## Usage and invariants
 
-public interface CommitPolicy {
-    CommitDecision evaluate(
-            long currentTerm,
-            long currentCommitIndex,
-            List<ReplicationMatch> matches,
-            Membership membership);
-}
+Stable counts only voters. Joint requires both previous and next majorities;
+union-majority counting is invalid. Learners can acknowledge replication but
+cannot raise the voter majority threshold or supply votes. Commit advancement
+still requires a current-term entry and the existing persistence boundary.
 
-public record ReplicationMatch(
-        NodeId nodeId,
-        long matchIndex,
-        long matchTerm
-) {}
-```
+The old CommitPolicy/CommitDecision/ReplicationMatch interface sketch is
+**Deprecated** and removed. Current implementation and ordering are described in
+[Replication](../../04-Module-Architecture/04-Replication.md) and the
+[durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md).

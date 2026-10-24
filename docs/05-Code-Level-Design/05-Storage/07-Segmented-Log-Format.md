@@ -86,8 +86,9 @@ supports forcing the parent directory, as the existing atomic storage does.
 normal operation. Durable append does not imply commit. `commit(index)` changes
 only the 44-byte metadata image, never historical segment payloads. Suffix
 replacement publishes the lower last index first, then trims/deletes the old
-tail, forces replacement records, publishes the new last index, and finally
-publishes any higher commit index. A crash between these boundaries may leave
+tail, forces replacement records, then atomically publishes the new last index
+and any higher commit index in one metadata image. The lower-last-index fence
+must remain durable before destructive tail cleanup. A crash between these boundaries may leave
 less uncommitted tail, which Raft replication can restore; it never exposes a
 discarded record as committed. A failed mutation poisons the live adapter and
 requires reopening it through recovery.

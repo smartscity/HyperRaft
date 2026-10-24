@@ -16,6 +16,11 @@ import io.hyperraft.control.security.Permission;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.transport.rpc.AdminCommand;
+import io.hyperraft.control.leadership.LeadershipControl;
+import io.hyperraft.control.leadership.LeadershipTransferJournal;
+import io.hyperraft.control.leadership.TransferControlFailure;
+import io.hyperraft.control.leadership.TransferReason;
+import io.hyperraft.control.leadership.TransferRecovery;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -39,22 +44,58 @@ public final class AdminApiHandler implements HttpHandler {
     private static final String ROOT = "/api/v1";
     private final ControlApiServices services;
     private final AdminAuthenticator authenticator;
-    private final ObjectMapper json = new ObjectMapper();
+    private final InventoryApi inventoryReads;
+    private final ReplicaStateApi replicaStateReads;
+    private final LeadershipControl leadership;
+    private final OperationCatalog operationCatalog;
+    private final RebalanceApi rebalancePlans;
+    private final ObjectMapper json = new ObjectMapper()
+            .enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+            .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
     public AdminApiHandler(ControlApiServices services,
                            AdminAuthenticator authenticator) {
+        this(services, authenticator, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services,
+                           AdminAuthenticator authenticator, InventoryApi inventoryReads) {
+        this(services, authenticator, inventoryReads, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services, AdminAuthenticator authenticator,
+                           InventoryApi inventoryReads, ReplicaStateApi replicaStateReads) {
+        this(services, authenticator, inventoryReads, replicaStateReads, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services, AdminAuthenticator authenticator,
+                           InventoryApi inventoryReads, ReplicaStateApi replicaStateReads,
+                           LeadershipControl leadership) {
+        this(services, authenticator, inventoryReads, replicaStateReads, leadership, null);
+    }
+
+    public AdminApiHandler(ControlApiServices services, AdminAuthenticator authenticator,
+                           InventoryApi inventoryReads, ReplicaStateApi replicaStateReads,
+                           LeadershipControl leadership,
+                           io.hyperraft.control.rebalance.plan.RebalancePlanControl plans) {
         this.services = Objects.requireNonNull(services, "services");
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator");
+        this.inventoryReads = inventoryReads;
+        this.replicaStateReads = replicaStateReads;
+        this.leadership = leadership;
+        operationCatalog = new OperationCatalog(services.operations(), leadership, plans);
+        rebalancePlans = plans == null ? null : new RebalanceApi(plans);
     }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+        ControlPrincipal principal = null;
         try {
             if (!exchange.getRequestURI().getPath().startsWith(ROOT + "/")) {
                 send(exchange, 404, error("NOT_FOUND", null));
                 return;
             }
-            ControlPrincipal principal = authenticate(exchange);
+            principal = authenticate(exchange);
             RouteResult result = route(exchange, principal);
             send(exchange, result.status(), result.body());
         } catch (Unauthenticated failure) {
@@ -62,8 +103,39 @@ public final class AdminApiHandler implements HttpHandler {
             send(exchange, 401, error("UNAUTHENTICATED", null));
         } catch (AuthorizationFailure failure) {
             send(exchange, 403, error("NOT_AUTHORIZED", null));
+        } catch (LeadershipTransferJournal.JournalLookupFailure failure) {
+            send(exchange, failure.reason() == LeadershipTransferJournal.JournalLookupFailure.Reason.ARCHIVED
+                    ? 410 : 404, error(failure.reason().name(), null));
+        } catch (TransferControlFailure failure) {
+            int status = failure.reason() == TransferReason.BACKPRESSURE ? 429
+                    : failure.reason() == TransferReason.CAPABILITY_NOT_AVAILABLE ? 503 : 409;
+            send(exchange, status, error(failure.reason().name(), null));
+        } catch (io.hyperraft.control.rebalance.plan.RebalancePlanFailure failure) {
+            int status = switch (failure.reason()) {
+                case NOT_FOUND -> 404;
+                case PLAN_EXPIRED -> 410;
+                case PLAN_STORE_FULL -> 429;
+                case CAPABILITY_NOT_AVAILABLE, EVIDENCE_UNAVAILABLE, CONTROL_STOPPED -> 503;
+                default -> 409;
+            };
+            var payload = new LinkedHashMap<>(error(failure.reason().name(), null));
+            payload.put("retryable", false);
+            if (failure.revision() != null) {
+                payload.put("operationRevision", Long.toString(failure.revision()));
+            }
+            if (failure.conflict() != null) {
+                payload.put("conflict", failure.conflict());
+            }
+            send(exchange, status, payload);
+        } catch (io.hyperraft.control.node.ControlMetadataFailure failure) {
+            send(exchange, 503, error("GOVERNANCE_STORE_UNAVAILABLE", null));
         } catch (ControlFailure failure) {
-            send(exchange, status(failure.code()), error(failure.code().name(), null));
+            var payload = new LinkedHashMap<>(error(failure.code().name(), null));
+            String blocker = operationCatalog.visibleBlocker(principal, failure.blockingOperation());
+            if (blocker != null) {
+                payload.put("blockingOperationId", blocker);
+            }
+            send(exchange, status(failure.code()), payload);
         } catch (IllegalArgumentException failure) {
             send(exchange, 400, error("INVALID_REQUEST", null));
         } catch (RuntimeException failure) {
@@ -99,12 +171,37 @@ public final class AdminApiHandler implements HttpHandler {
         }
         Map<String, String> query = query(exchange);
         return switch (segments.getFirst()) {
+            case "capabilities" -> {
+                require(method, "GET");
+                requireSize(segments, 1);
+                if (replicaStateReads == null || !java.util.Set.of("groupId").containsAll(query.keySet())) {
+                    throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+                }
+                yield ok(replicaStateReads.capabilities(principal,
+                        query.containsKey("groupId") ? new GroupId(query.get("groupId")) : null));
+            }
+            case "inventory" -> {
+                if (inventoryReads == null) {
+                    throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+                }
+                yield ok(inventoryReads.read(method, segments, query, principal));
+            }
             case "health" -> health(method, segments, principal);
             case "cluster" -> cluster(method, segments, principal);
             case "nodes" -> nodes(exchange, method, segments, query, principal);
             case "groups" -> groups(exchange, method, segments, query, principal);
             case "placement" -> placement(method, segments, query, principal);
-            case "operations" -> operations(method, segments, query, principal);
+            case "rebalance" -> {
+                if (rebalancePlans == null) {
+                    throw new io.hyperraft.control.rebalance.plan.RebalancePlanFailure(
+                            io.hyperraft.control.rebalance.plan.RebalancePlanFailure.Reason.CAPABILITY_NOT_AVAILABLE);
+                }
+                var result = rebalancePlans.plans(method, segments, query,
+                        method.equals("POST") ? body(exchange) : null,
+                        method.equals("POST") ? idempotencyKey(exchange) : null, principal);
+                yield new RouteResult(result.status(), result.body());
+            }
+            case "operations" -> operations(exchange, method, segments, query, principal);
             case "diagnostics" -> diagnostics(method, segments, principal);
             default -> throw new ControlFailure(ControlFailure.Code.NOT_FOUND);
         };
@@ -171,6 +268,10 @@ public final class AdminApiHandler implements HttpHandler {
         }
         if (path.size() == 3 && path.get(2).equals("drain")
                 && method.equals("POST")) {
+            if (rebalancePlans != null) {
+                services.authorization().require(principal, Permission.NODE_DRAIN, resource);
+                throw upgradeRequired();
+            }
             return accepted(services.drains().drain(principal, id,
                     idempotencyKey(exchange)));
         }
@@ -180,6 +281,12 @@ public final class AdminApiHandler implements HttpHandler {
     private RouteResult groups(HttpExchange exchange, String method,
                                List<String> path, Map<String, String> query,
                                ControlPrincipal principal) throws IOException {
+        if (path.size() == 3 && path.get(2).equals("state") && method.equals("GET")) {
+            if (replicaStateReads == null) {
+                throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
+            }
+            return ok(replicaStateReads.read(new GroupId(path.get(1)), query, principal));
+        }
         if (path.size() == 1 && method.equals("GET")) {
             services.authorization().require(principal, Permission.GROUP_READ, cluster());
             return ok(page(services.inventory().groups().stream()
@@ -216,6 +323,11 @@ public final class AdminApiHandler implements HttpHandler {
         }
         if (path.size() == 3 && path.get(2).equals("membership")
                 && method.equals("POST")) {
+            if (rebalancePlans != null) {
+                services.authorization().require(principal, Permission.MEMBERSHIP_CHANGE,
+                        new ControlResource.Group(services.inventory().clusterId(), groupId));
+                throw upgradeRequired();
+            }
             JsonNode body = body(exchange);
             AdminCommand.ChangeMembership.Action action =
                     AdminCommand.ChangeMembership.Action.valueOf(
@@ -231,9 +343,17 @@ public final class AdminApiHandler implements HttpHandler {
         }
         if (path.size() == 3 && path.get(2).equals("leadership")
                 && method.equals("POST")) {
-            return accepted(services.groups().transferLeadership(principal,
-                    groupId, new NodeId(required(body(exchange), "target")),
-                    idempotencyKey(exchange)));
+            services.authorization().require(principal, Permission.LEADERSHIP_TRANSFER,
+                    new ControlResource.Group(services.inventory().clusterId(), groupId));
+            throw new TransferControlFailure(TransferReason.TRANSFER_API_UPGRADE_REQUIRED);
+        }
+        if (path.size() == 3 && path.get(2).equals("leadership-transfers")
+                && method.equals("POST")) {
+            requireLeadership();
+            JsonNode input = body(exchange);
+            exactFields(input, Set.of("target"));
+            return new RouteResult(202, LeadershipApiViews.detail(leadership.prepare(principal,
+                    groupId, new NodeId(required(input, "target")), idempotencyKey(exchange))));
         }
         if (path.size() == 3 && path.get(2).equals("rebalance")) {
             if (method.equals("GET")) {
@@ -241,6 +361,11 @@ public final class AdminApiHandler implements HttpHandler {
                         services.rebalance().inspect(principal, groupId)));
             }
             if (method.equals("POST")) {
+                if (rebalancePlans != null) {
+                    services.authorization().require(principal, Permission.REBALANCE_EXECUTE,
+                            new ControlResource.Group(services.inventory().clusterId(), groupId));
+                    throw upgradeRequired();
+                }
                 var preview = services.placement().preview(principal);
                 var target = preview.targets().get(groupId);
                 if (target == null) {
@@ -291,9 +416,9 @@ public final class AdminApiHandler implements HttpHandler {
         return ok(AdminApiViews.group(services.groups().inspect(principal, groupId)));
     }
 
-    private RouteResult operations(String method, List<String> path,
+    private RouteResult operations(HttpExchange exchange, String method, List<String> path,
                                    Map<String, String> query,
-                                   ControlPrincipal principal) {
+                                   ControlPrincipal principal) throws IOException {
         if (path.size() == 1 && method.equals("GET")) {
             ControlResource scope = query.containsKey("nodeId")
                     ? new ControlResource.Node(services.inventory().clusterId(),
@@ -308,20 +433,71 @@ public final class AdminApiHandler implements HttpHandler {
                     ? OperationType.valueOf(query.get("type")) : null;
             OperationStatus status = query.containsKey("status")
                     ? OperationStatus.valueOf(query.get("status")) : null;
-            List<Object> views = services.operations().list(principal, scope,
-                    type, status, integer(query, "offset", 0),
-                    integer(query, "limit", 50))
-                    .stream().map(AdminApiViews::operation).map(value -> (Object) value)
-                    .toList();
-            return ok(Map.of("items", views, "offset", integer(query, "offset", 0),
-                    "limit", integer(query, "limit", 50),
-                    "total", services.operations().count(principal, scope,
-                            type, status)));
+            return ok(operationCatalog.page(principal, scope, type, status,
+                    integer(query, "offset", 0), integer(query, "limit", 50)));
+        }
+        if (rebalancePlans != null && path.size() >= 2
+                && rebalancePlans.contains(UUID.fromString(path.get(1)))) {
+            boolean mutation = method.equals("POST") || method.equals("DELETE");
+            if (method.equals("DELETE") && (!exchange.getRequestHeaders().containsKey("Idempotency-Key")
+                    || !exchange.getRequestHeaders().containsKey("Content-Type"))) {
+                throw upgradeRequired();
+            }
+            var result = rebalancePlans.operation(method, path, query, mutation ? body(exchange) : null,
+                    mutation ? idempotencyKey(exchange) : null, principal);
+            return new RouteResult(result.status(), result.body());
+        }
+        if (path.size() == 3 && Set.of("leadership", "execute-transfer", "leadership-recovery")
+                .contains(path.get(2))) {
+            requireLeadership();
+            if (!query.isEmpty()) {
+                throw new IllegalArgumentException("transfer query");
+            }
+            UUID id = UUID.fromString(path.get(1));
+            return switch (path.get(2)) {
+                case "leadership" -> {
+                    require(method, "GET");
+                    yield ok(LeadershipApiViews.detail(leadership.get(principal, id)));
+                }
+                case "execute-transfer" -> {
+                    require(method, "POST");
+                    exactFields(body(exchange), Set.of());
+                    yield new RouteResult(202, LeadershipApiViews.detail(
+                            leadership.execute(principal, id, idempotencyKey(exchange))));
+                }
+                default -> {
+                    require(method, "POST");
+                    JsonNode input = body(exchange);
+                    exactFields(input, Set.of("mode", "expectedRevision"));
+                    String revisionValue = input.has("expectedRevision")
+                            ? required(input, "expectedRevision") : null;
+                    if (revisionValue != null && !revisionValue.matches("[0-9]+")) {
+                        throw new IllegalArgumentException("invalid revision");
+                    }
+                    Long revision = revisionValue == null ? null : Long.valueOf(revisionValue);
+                    yield new RouteResult(202, LeadershipApiViews.detail(leadership.recover(principal, id,
+                            TransferRecovery.Mode.valueOf(required(input, "mode")),
+                            idempotencyKey(exchange), revision)));
+                }
+            };
+        }
+        if (path.size() == 3 && path.get(2).equals("events") && method.equals("GET")) {
+            OperationId id = new OperationId(UUID.fromString(path.get(1)));
+            return ok(AdminApiViews.history(leadership != null && leadership.contains(id.value())
+                    ? leadership.history(principal, id.value()) : services.operations().history(principal, id)));
         }
         if (path.size() != 2) {
             throw new ControlFailure(ControlFailure.Code.NOT_FOUND);
         }
         OperationId id = new OperationId(UUID.fromString(path.get(1)));
+        if (leadership != null && leadership.contains(id.value())) {
+            if (method.equals("GET")) {
+                return ok(LeadershipApiViews.detail(leadership.get(principal, id.value())));
+            }
+            if (method.equals("DELETE")) {
+                return ok(LeadershipApiViews.detail(leadership.cancel(principal, id.value())));
+            }
+        }
         if (method.equals("GET")) {
             return ok(AdminApiViews.operation(services.operations().get(principal, id)));
         }
@@ -333,6 +509,25 @@ public final class AdminApiHandler implements HttpHandler {
 
     private ControlResource.Cluster cluster() {
         return new ControlResource.Cluster(services.inventory().clusterId());
+    }
+
+    private static io.hyperraft.control.rebalance.plan.RebalancePlanFailure upgradeRequired() {
+        return new io.hyperraft.control.rebalance.plan.RebalancePlanFailure(
+                io.hyperraft.control.rebalance.plan.RebalancePlanFailure.Reason.UPGRADE_REQUIRED);
+    }
+
+    private void requireLeadership() {
+        if (leadership == null) {
+            throw new TransferControlFailure(TransferReason.CAPABILITY_NOT_AVAILABLE);
+        }
+    }
+
+    private static void exactFields(JsonNode input, Set<String> allowed) {
+        input.fieldNames().forEachRemaining(field -> {
+            if (!allowed.contains(field)) {
+                throw new IllegalArgumentException("unexpected transfer field");
+            }
+        });
     }
 
     private JsonNode body(HttpExchange exchange) throws IOException {
@@ -442,7 +637,7 @@ public final class AdminApiHandler implements HttpHandler {
         return switch (code) {
             case INVALID_REQUEST -> 400;
             case NOT_FOUND -> 404;
-            case NOT_LEADER, OPERATION_CONFLICT -> 409;
+            case NOT_LEADER, OPERATION_CONFLICT, VIEW_EXPIRED -> 409;
             case BACKPRESSURE -> 429;
             case TARGET_UNAVAILABLE, STOPPED -> 503;
             case TIMEOUT -> 504;

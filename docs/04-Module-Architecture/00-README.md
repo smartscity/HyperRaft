@@ -34,7 +34,7 @@ It is the starting point for module-by-module detailed design.
 ## Dependency Direction
 
 Canonical module dependencies are defined in [13-Package-Map.md](13-Package-Map.md).
-The current Learner and Dynamic Membership phase uses the ownership revision
+Implemented Learner and Dynamic Membership behavior uses the ownership revision
 in [16-Membership-Ownership.md](16-Membership-Ownership.md).
 
 
@@ -58,6 +58,12 @@ Each module document should eventually define:
 14. Code-ready checklist
 
 
-## Package Freeze
+## Package Boundary
 
 The canonical Java package map is defined in [13-Package-Map.md](13-Package-Map.md). Code-Level Design must follow that map unless this module architecture is explicitly revised first.
+
+Architecture Freeze was explicitly approved on 2026-10-23 for code baseline
+`f346f0e`. The [freeze record](../engineering/v1.0-Architecture-Freeze-Review.md)
+owns the approved scope, compatibility commitments and change-control rules.
+Future designs in this directory do not become implemented or frozen merely
+by being documented here.

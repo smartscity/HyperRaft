@@ -124,7 +124,7 @@ public final class AeronWriteServer implements AutoCloseable {
                             byte[] bytes = new byte[length];
                             buffer.getBytes(offset, bytes);
                             try {
-                                if (length > 0 && bytes[0] == AdminRpcCodec.VERSION) {
+                                if (length > 0 && AdminRpcCodec.supportsVersion(bytes[0])) {
                                     administration.accept(AdminRpcCodec.decodeRequest(bytes));
                                 } else if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
                                     queries.accept(QueryRpcCodec.decodeRequest(bytes));

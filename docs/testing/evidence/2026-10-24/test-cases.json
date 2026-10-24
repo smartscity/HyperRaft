@@ -1,0 +1,3404 @@
+[
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.CodecConfigurationTest",
+    "method": "explicitOverrideCannotSilentlyDefeatSbeSelection()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.CodecConfigurationTest",
+    "method": "missingSbeSchemaFailsBeforeClientResourcesOpen()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.ClientRequestsTest",
+    "method": "shutdownDuringEncodingCannotPublishAnUntrackedRequest()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "explicitNotLeaderAllowsFiniteProbeAndDuplicateCompletionReleasesOnce()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "noRetryPolicyStopsAfterFailedOfferAndExplicitRedirect()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "successfulOfferWithLostResponseNeverResendsTheCommand()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "failedOfferCanProbeAnotherNodeBeforeAnySuccessfulOffer()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "shutdownBeforeOfferCompletionCannotClaimTheWriteWasUnsent()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "malformedResultIsTypedFailureAndDoesNotResend()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.request.WriteExchangeTest",
+    "method": "timeoutBeforeOfferCompletionRemainsUnknownAndDoesNotRetry()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.routing.ClientRouterTest",
+    "method": "concurrentHintAdmissionCannotExceedCapacity()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-client",
+    "classname": "io.hyperraft.client.routing.ClientRouterTest",
+    "method": "linearizableUsesHintButLocalUsesBootstrapAndNeitherRepeatsAttemptedNodes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-app",
+    "classname": "io.hyperraft.control.app.ControlLaunchConfigurationTest",
+    "method": "boundedDeploymentJsonKeepsSecretsAsEnvironmentNames()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-app",
+    "classname": "io.hyperraft.control.app.ControlLaunchConfigurationTest",
+    "method": "oversizedFileFailsBeforeJsonParsing()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.ControlArchitectureTest",
+    "method": "purePlannerDoesNotLinkClientOrInfrastructure()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.ControlArchitectureTest",
+    "method": "productionControlDoesNotLinkRuntimeServerAeronOrSpring()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.AdminApiHandlerTest",
+    "method": "dashboardAssetsAreSameOriginAndHaveBrowserPolicy()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.AdminApiHandlerTest",
+    "method": "replicaStateReadsAuthorizeAndPreserveUnknownEvidence()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.AdminApiHandlerTest",
+    "method": "authenticationReadContractAndTypedErrors()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.AdminApiHandlerTest",
+    "method": "inventoryReadsPreserveLegacyListsAndAuthorizeBeforeTelemetry()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.AdminApiHandlerTest",
+    "method": "snapshotMutationRequiresPermissionAndReusesOperationId()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.api.OperationCatalogTest",
+    "method": "blockingOperationLinkRequiresItsOwnReadPermission()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cli.HyperRaftCliTest",
+    "method": "manualRecoveryRequiresWriteImpactAcceptanceAndBindsRevision()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cli.HyperRaftCliTest",
+    "method": "invalidUrlAndPermissionFailureHaveStableExitCodes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cli.HyperRaftCliTest",
+    "method": "mutationUsesOnlyVersionedHttpsApiAndMachineOutput()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cli.HyperRaftCliTest",
+    "method": "transferCommandsNeverRetryOrExecutePreparationImplicitly()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cli.HyperRaftCliTest",
+    "method": "rebalanceExecutionAndRecoveryBindExactIdsAndNeverResendOnLostResponse()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.cluster.PlacementControlTest",
+    "method": "previewUsesActualMembershipAndExcludesDrainingNodeWithoutMutation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.group.GroupControlTest",
+    "method": "oldUnboundLeadershipEntryRequiresUpgradeWithoutSending()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.group.GroupControlTest",
+    "method": "lostMembershipReplyStillCompletesOnlyAfterObservingActualStableState()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.group.GroupControlTest",
+    "method": "oldEntryCannotReviveImplicitNotLeaderRetries()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "restartNeverReplaysAndOnlyExplicitVersionBoundRecoveryCanAdvanceTerm()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "alreadyLeaderRequiresQuorumAndProducesNoTicket()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "delegatedChildCompletesOnSingleSharedWorkerAndNeverRunsTwice()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "preparesWithoutSendingAndConcurrentExecuteKeysConsumeOnlyOnce()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "cancelsPreparedIntentWithoutStartAndDurableFailurePreventsNetworkSend()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipControlTest",
+    "method": "predeterminedChildRequiresDurableParentAndCannotBeExecutedThroughStandaloneAdmission()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+    "method": "persistsSendIntentAndProofWithoutRewritingUnknownOutcome()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+    "method": "publicationFailurePoisonsAdmissionAndRetainsThePreviousDurableImage()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+    "method": "rejectsMissingCorruptOrWrongStoreInsteadOfInitializingEmpty()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+    "method": "cannotReleaseUnprovedSendOrBypassPreparedPublication()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipTransferJournalTest",
+    "method": "reservedProofSpaceSurvivesAFullSizeFutureLeaderIdentityAndTwoUnresolvedTickets()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.leadership.LeadershipWorkTest",
+    "method": "closeJoinsTheEntireDelegatedCallEvenBetweenItsInlineStages()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.node.FileNodeIntentStoreTest",
+    "method": "oneDirectoryCannotHaveTwoActiveWriters()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.node.FileNodeIntentStoreTest",
+    "method": "durableIntentSurvivesRestartAndIgnoresUnpublishedTemp()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.node.FileNodeIntentStoreTest",
+    "method": "corruptOrCrossClusterIntentFailsClosed()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.GroupReplicaStateTest",
+    "method": "lossRetainsObservedMembersAndIgnoresUnrelatedUnsupportedNodes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.GroupReplicaStateTest",
+    "method": "unreachableGroupKeepsRowsAndRejectsCrossSamplePagination()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.GroupReplicaStateTest",
+    "method": "preservesLearnerAndSeparatesMatchCommitAndAppliedWithFixedBarrier()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.GroupReplicaStateTest",
+    "method": "staleAndIncompatibleObservationsNeverReportCaughtUp()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.GroupReplicaStateTest",
+    "method": "expiredApplyEvidenceInvalidatesMergedPhaseButPreservesLocalRole()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.InventorySnapshotTest",
+    "method": "conflictingLeadersAndHigherTermsDoNotPublishAnAuthoritativeLeader()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.InventorySnapshotTest",
+    "method": "filtersAndSortsBeforePagingAndNeverTreatsUnknownAsZero()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.InventorySnapshotTest",
+    "method": "missingNodeOrUncommittedMembershipCannotProduceHealthyExactCounts()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.InventorySnapshotTest",
+    "method": "refreshIsCoalescedAndCloseStopsAdmission()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.InventorySnapshotTest",
+    "method": "completeFreshCountsExpireAndDoNotClaimCompleteClusterInventory()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.NodeTelemetryTest",
+    "method": "scalarParserEnforcesLabelsBoundsAndReportsTruncation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.NodeTelemetryTest",
+    "method": "cacheCoalescesBoundsPendingAndRecentEntriesAndRetriesExpiredFailures()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.NodeTelemetryTest",
+    "method": "slowExporterConsumesOnlyTheProbeBudget()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.NodeTelemetryTest",
+    "method": "readsConfiguredIdentityAndPreservesNonFiniteMetrics()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.observation.NodeTelemetryTest",
+    "method": "rejectsWrongIdentitiesMalformedDataRedirectsAndOversizedResponses()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.FileControlAuditSinkTest",
+    "method": "writesCredentialFreeRecordsAndRotatesAtBound()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.FileOperationAdmissionStoreTest",
+    "method": "receiptsRoundTripEveryResourceAndRejectCorruption()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.FileOperationAdmissionStoreTest",
+    "method": "restartReturnsIndeterminateReceiptWithoutRunningDuplicate()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.GovernanceReservationsTest",
+    "method": "childAndParentRestoreTheUnionAndNeitherCanReleaseTheOther()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.GovernanceReservationsTest",
+    "method": "failedProofPublicationNeverUnlocksAndClosesAdmissionForOtherGroups()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.GovernanceReservationsTest",
+    "method": "transientCleanupCannotReleaseAnUnresolvedDurableClaim()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationCoordinatorTest",
+    "method": "unauthorizedPrincipalCannotConsumeAdmission()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationCoordinatorTest",
+    "method": "fullLaneRejectsAndQueuedCancellationDoesNotExecute()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationCoordinatorTest",
+    "method": "idempotencyAndResourceConflictDoNotDuplicateAcceptedMutation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationTimelineTest",
+    "method": "retentionKeepsSubmissionLatestPhaseAndTerminalOutcome()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationTimelineTest",
+    "method": "lifecycleHistoryRecordsOnlyActualTransitionsAndCannotMutate()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.operation.OperationTimelineTest",
+    "method": "recoveryDoesNotInventPreviousHistoryOrSuccess()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementArchitectureTest",
+    "method": "coreDoesNotDependUpwardOnPlacement()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementArchitectureTest",
+    "method": "placementDependsOnlyOnCoreAndDoesNotExecuteMigration()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "balancedExistingPlacementIsRetainedWithoutMovement()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "inconsistentCurrentLoadsFailInsteadOfDistortingBalance()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "drainingNodeDisappearsFromTargetWithoutChangingCurrentView()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "constrainedTwoDomainGroupReportsDegradedVoterDiversity()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "unavailableAndDrainingNodesAreNeverTargeted()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "fiveNodesRotateThreeVoterRolesAcrossHundredGroups()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "inventoryRejectsNodeFromAnotherCluster()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "insufficientNodesAndUnsatisfiableGroupFailAtomically()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "votersSpreadAcrossThreeKnownFailureDomains()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "reorderedInputAndRepeatedPlanningProduceIdenticalTargets()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "newlyAddedNodeReceivesBoundedMovement()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "overloadedNodesMoveOnlyEnoughGroupsToImproveDistribution()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "roleImbalanceImprovesWithoutMovingReplicaNodes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "tenNodesBalanceReplicaVoterAndLearnerCounts()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "plannerDoesNotMutateActualMembershipOrInput()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementPlannerTest",
+    "method": "targetSchemaDoesNotContainLeaderSelection()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.placement.PlacementScaleTest",
+    "method": "tenThousandGroupsOnFiftyNodesRemainDistributedAndValid()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "executorRestartDuringCatchUpReobservesMembershipAndResumes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "concurrentMembershipChangeWaitsThenReconcilesFreshState()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "leaderChangeDuringCatchUpUsesNewActualLeader()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "repeatedObservationTimeoutEndsWithExplicitTerminalStatus()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "sameTargetAttachesWhileDifferentTargetAndSharedNodePressureReject()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "roleSwapUsesJointReplacementAndKeepsFormerVoterAsLearner()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "targetFailureDuringCatchUpBlocksWithoutRemovingSourceThenResumes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "shutdownRejectsAcceptedAndFutureWork()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "completelyNewVoterSetReplacesOneAtATimeAndTransfersLeaderLast()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "learnerMigrationConvergesAfterCatchUpWithoutPrematureRemoval()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "responseLossAfterVoterReplacementReobservesActualMembership()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalanceExecutorTest",
+    "method": "manyGroupsCannotExceedSharedWorkerAndAdmissionBounds()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "jointMembershipAndUncommittedStableEntryAreNeverFinal()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "completelyDifferentVoterSetPicksNonLeaderSourceFirst()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "learnerReplacementAddsAndCatchesUpBeforeRemovingSource()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "missingVoterIsPreparedBeforeOneAtomicReplacement()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "targetUnavailableFailsWithoutChoosingFallbackOrRemovingSource()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "currentLeaderIsTransferredToRetainedVoterBeforeRemoval()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "missingFinalReplicaIsRecreatedBeforeCompletion()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.RebalancePlannerTest",
+    "method": "roleSwapReplacesOneCaughtUpVoterAndRetainsSourceAsLearner()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "bindsOnceAcrossKeysPrincipalsExpiryAndRestart()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "persistedConflictExplainsRejectionAndRedactsUnselectedGroupFacts()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "trustedUnsentHistoryCanCloseWithoutWaitingForLostPrepareOwner()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "ambiguousRootPublicationRetainsVerifiedReadAndPoisonsNewGovernance()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "sendIntentSurvivesRestartAndCannotBecomeUnsentOrBeReleased()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "preservesCanonicalIdentityLongPrecisionAndSignedPredictions()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "previewPublicationFailureAlsoClosesSharedGovernance()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest",
+    "method": "missingOrCorruptedAuthorityCannotBeReinitializedAndOrphanBlobNeverExecutes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest",
+    "method": "cancellationPublicationJoinsAnEnteredSendAndBlocksEveryLaterSend()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest",
+    "method": "retainsMoreThan32ReceiptsAndReservesCapacityForSafeClosure()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.security.AuthorizationPolicyTest",
+    "method": "resourceGrantsDoNotCrossClusterOrResourceKind()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.security.AuthorizationPolicyTest",
+    "method": "deniesMissingIdentityAndViewerMutation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-control-plane",
+    "classname": "io.hyperraft.control.security.AuthorizationPolicyTest",
+    "method": "adminCannotBypassResourceScope()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.governance.GovernanceIdentityTest",
+    "method": "canonicalGoldenVectorPreservesPresenceAndOrder()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.governance.GovernanceIdentityTest",
+    "method": "ticketBindsVersionsAndHostingAttributionCannotChangeAction()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.governance.GovernanceIdentityTest",
+    "method": "canonicalBoundsRejectLossyOrAmbiguousValues()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.membership.model.GroupMembershipTest",
+    "method": "learnerNeverCountsAndConfigurationSetsRemainDisjoint()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.membership.model.GroupMembershipTest",
+    "method": "jointRequiresEachSideRatherThanAUnionMajority()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.membership.model.MembershipDigestTest",
+    "method": "orderIsCanonicalAndConfigurationIndexPreventsAba()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-core",
+    "classname": "io.hyperraft.core.membership.model.MembershipDigestTest",
+    "method": "jointDigestRetainsDirectionAndSeparateLearnerSets()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.AeronDisciplineAcceptanceTest",
+    "method": "backpressuredFragmentedMessageBlocksFollowingDeliveryUntilCapacityReturns(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.AeronDisciplineAcceptanceTest",
+    "method": "noSubscriber_sendFailsExplicitlyAndReturnsOutboundCredit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.AeronDisciplineAcceptanceTest",
+    "method": "malformedAndUnknownFramesAreRejectedAndSubsequentPublicationRetainsOrder(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "slowFollowerApplyDoesNotBlockReplicationOrCommit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "shutdownStopsApplySchedulingAndStateThreads(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "commitAdvancementDuringBlockedApplyIsNotLost(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "multipleStripesAllowParallelGroupsWhileKeepingEachOrdered(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "conflictingUncommittedSuffixIsRepairedBeforeApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "opaquePayloadBytesReachEveryApplierUnchanged(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "noQuorumKeepsLocalAppendUnapplied(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "survivingReplicasKeepApplyOrderThroughLeaderFailover(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "groupsApplyOnlyTheirOwnPayloads(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "leaderAppliesOnlyAfterCommit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "commitJumpDrainsAllUnappliedIndices(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "repeatedHeartbeatsDoNotReapplyCommittedEntries(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "followersApplySameEntryAndPayload(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "applyFailureStopsAtFailedIndexWhileRaftContinues(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "everyReplicaAppliesEntriesInStrictIndexOrder(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "emptyHeartbeatPropagatesCommitAndSchedulesApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "uncommittedOrphanIsNeverAppliedBeforeReplacement(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "oneGroupApplyFailureDoesNotStopAnotherGroup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ApplyPipelineIntegrationTest",
+    "method": "thousandEntryCommitBurstCoalescesOneGroupTask(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ControlAdminAeronAcceptanceTest",
+    "method": "adminApiOrchestratesRealClusterThroughAeron()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.CounterHistoryTest",
+    "method": "rejectsStaleIntermediateReadEvenWhenFinalStateMatches()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.CounterHistoryTest",
+    "method": "unknownWriteMayApplyAfterTimeoutButCannotApplyTwice()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.CounterHistoryTest",
+    "method": "exploresOverlappingOrderInsteadOfSortingResponses()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest",
+    "method": "absentTargetStartsAsLearnerInstallsSnapshotAndRecoversOnRestart()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ElectionSafetyIntegrationTest",
+    "method": "duplicateStaleAndNonMemberMessagesCannotCreateQuorum(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultNetworkTest",
+    "method": "delayedQueueIsBoundedAndClosedWithoutDelivery()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultNetworkTest",
+    "method": "partitionDropDelayReleaseDuplicateAndResetAreDeterministic()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultRaftAcceptanceTest",
+    "method": "delayedOldTermReplicationCannotOverwriteNewLeaderHistory(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultRaftAcceptanceTest",
+    "method": "minorityLeaderCannotCommitAndMajorityConvergesAfterHeal(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultRaftAcceptanceTest",
+    "method": "duplicateReplicationAndAckApplyBusinessCommandOnce(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.FaultRaftAcceptanceTest",
+    "method": "distinctGroupLeadersAndGroupScopedFailoverStayIsolated(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.GovernedStepAeronTest",
+    "method": "v7WireBindsActualOwnersAndPreservesLegacyReads()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.GovernedStepAeronTest",
+    "method": "retireRejectsDelayedStartAndNoopCompletionDoesNotBlockANewStep()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.GovernedStepAeronTest",
+    "method": "acceptedConfigurationRemainsPendingAfterRetireUntilQuorumHeals()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.GovernedStepAeronTest",
+    "method": "membershipAndHostingConsumeOnceRetireAndRecoverAttributedCleanup()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LeadershipControlAeronTest",
+    "method": "[1] false",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LeadershipControlAeronTest",
+    "method": "[2] true",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LeadershipControlProcessAcceptanceTest",
+    "method": "crashRetainsUnknownIntentAndManualRecoveryRestoresControlWithoutReplayingTarget()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LinearizableHistoryAcceptanceTest",
+    "method": "seededHistoryRemainsLinearizableAcrossFaultsAndRecovery(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "failoverRetainsCommittedLogAndContinuesAppending(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "disconnectedFollowerCatchesUpFromMissingEntries(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "conflictingSuffixRejectsBacktracksAndRepairs(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "multipleEntriesConvergeToIdenticalLogs(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "loneLeaderAppendsLocallyWithoutCommit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "isolatedUncommittedEntryIsOverwrittenAfterFailover(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "singleEntryReplicatesAndCommitReachesFollowers(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.LogReplicationIntegrationTest",
+    "method": "twoGroupsKeepLogsCommitsAndProgressSeparate(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "leadershipTransferRejectsLearnerAndDoesNotElectPartitionedVoter()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "duplicateRequestIsIdempotentAndCatchUpSerializesChanges()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "leadershipTransfersOnlyAfterTargetIsCaughtUpAndObservedLeader()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "currentLeaderStepsDownAfterItsRemovalCommits()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "membershipChangesStayWithinTheirGroup()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "replacingOneVoterRetainsThreeVotersAndCanSwapSourceToLearner()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "learnerDoesNotBlockCommitAndPromotionUsesJointConsensus()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "addVoterStagesAbsentNodeAsLearnerBeforeJoint()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "removingLearnerKeepsVoterQuorumAndStopsItsSession()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipAcceptanceTest",
+    "method": "isolatedLearnerNeverCampaignsOrBecomesLeader()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipFaultAcceptanceTest",
+    "method": "oldMajorityAloneCannotCommitJointOrConfirmReadIndex()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipFaultAcceptanceTest",
+    "method": "newLeaderFinishesCommittedJointAfterOldLeaderStops()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipSnapshotAcceptanceTest",
+    "method": "learnerInstallsSnapshotWithMembershipAndResumesTail()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MembershipSnapshotAcceptanceTest",
+    "method": "snapshotAtCommittedJointBoundaryCarriesJointRule()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "electionMetadataRecoversIndependentlyAfterRestart(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "shutdownStopsAllGroupsAndReleasesServerThreads(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "higherTermInOneGroupLeavesOtherGroupUntouched(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "threeNodesElectOneLeaderPerGroup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "unknownGroupDoesNotCreateReplicaOrInstallItsHighTerm(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.MultiGroupIntegrationTest",
+    "method": "reelectionInOneGroupDoesNotDisturbOtherLeader(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ObservabilityAeronAcceptanceTest",
+    "method": "snapshotCaptureAndRestartRecoveryAreObserved(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ObservabilityAeronAcceptanceTest",
+    "method": "leaderWriteAndAeronTrafficReachTheExporter(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.PeerTransportIntegrationTest",
+    "method": "backpressuredFragmentedMessageIsRetriedWithoutStoppingTransport(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.PeerTransportIntegrationTest",
+    "method": "boundedAeronOutboundRejectsOverflowAndCloseFailsPending(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.PeerTransportIntegrationTest",
+    "method": "realAeronCarriesVoteAndCorrelatedVoteResult(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.PeerTransportIntegrationTest",
+    "method": "persistedVotePreventsSecondGrantInSameTerm(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "localReadReturnsAppliedStateWhileLocalLogHasUncommittedSuffix(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "readsAndStateRemainGroupLocal(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "hundredConcurrentQueriesComplete(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "newLeaderCommitsItsNoOpBeforeServingRead(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "shutdownFailsPendingReadWithoutRunningQuery(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "largeQueryAndResultFailWithoutTruncation(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "customQueryCodecRunsOnceAtEachClientServerBoundary(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "lostQueryResponseCanBeRetriedWithoutMutation(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "timedOutSlowQueryIsInterruptedAndDoesNotBlockLaterApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "realAeronReadPathsAndLeaderNoOp(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "noQuorumNeverDowngradesLinearizableButLocalStillReads(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "readWaitsForAppliedBarrierAndQueryDoesNotRaceApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.QueryIntegrationTest",
+    "method": "timedOutCallbackRemainsVisibleUntilItActuallyExits(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "persistedTwoToTwoSplitVoteRecoversInANewTerm(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "threeNodesElectOneLeaderAndHeartbeatsKeepItStable(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "higherTermVoteMakesLeaderStepDownAndElectionCanContinue(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "shutdownReleasesServerOwnedThreads(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "staleHeartbeatDoesNotRefreshElectionDeadline(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "higherTermResponseMakesLeaderStepDown(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "nearSimultaneousTimeoutsEventuallyConverge(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "stoppedLeaderIsReplacedAndOldLeaderRejoinsAsFollower(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "fiveVotersKeepQuorumWithThreeAndCannotElectWithTwo(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftElectionIntegrationTest",
+    "method": "loneVoterCannotElectLeader(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+    "method": "loneReachableVoter_cannotElectLeader(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+    "method": "leaderFailure_withSurvivingMajorityElectsHigherTermLeader(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+    "method": "committedWrites_areOrderedAndVisibleToLinearizableRead(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+    "method": "isolatedVoter_writeCannotReturnCommittedSuccess(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RaftSemanticAcceptanceTest",
+    "method": "leaderFailure_preservesCommittedBusinessHistoryAndContinuesWrites(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceAeronAcceptanceTest",
+    "method": "peerPartitionDuringCatchUpKeepsSourceVoterUntilHeal()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceAeronAcceptanceTest",
+    "method": "newVoterMigratesThroughSnapshotLearnerJointAndSafeCleanup()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceAeronAcceptanceTest",
+    "method": "unavailableTargetBlocksWithoutRemovingVoterThenResumesAfterRestart()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceAeronAcceptanceTest",
+    "method": "unavailableSourceBlocksCleanupThenResumesAfterRestart()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceControlProcessAcceptanceTest",
+    "method": "stalePlanReportsConfigurationDifferenceWithoutBindingOrChangingTargets()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalanceControlProcessAcceptanceTest",
+    "method": "persistedPlanSurvivesProcessDeathAndRetiresItsChildWithoutRepeatingTheElection()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalancePlanExecutionAeronTest",
+    "method": "executesStoredPreviewOnceWithOneSharedWorkerAndPreservesBusinessData()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalancePlanPreviewAeronTest",
+    "method": "samplesWholeInventoryPersistsEffectsAndRejectsConfigAba()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RebalancePlanRecoveryAeronTest",
+    "method": "unknownStartSurvivesReopenCheckAndResumeWithoutDuplicateEffect()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "oldLeaderUncommittedSuffixIsRepairedAfterRecovery(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "committedBusinessStateIsRebuiltBeforeRejoin(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "threeGroupsReplayIndependentCommittedState(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "oldLeaderRestartsAsFollowerAndConverges(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "corruptCommittedLogPreventsAnyProtocolStartup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "restartedFollowerCatchesUpAfterOfflineWrites(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.RecoveryAcceptanceTest",
+    "method": "durableUncommittedTailStaysOutOfRecoveredBusinessState(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ReplicaStateProcessAcceptanceTest",
+    "method": "reportsThreeVotersAndLearnerAcrossProcessRestart()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ReplicaStateProcessAcceptanceTest",
+    "method": "killedLeaderRecoversAcknowledgedBusinessHistoryAfterSuccessorWrites()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.ResourceOwnershipAcceptanceTest",
+    "method": "oneTenAndHundredGroupsUseBoundedServerOwnedWorkers(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SbeCodecIntegrationTest",
+    "method": "[1] RECORD",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SbeCodecIntegrationTest",
+    "method": "[2] SBE",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SbeCodecIntegrationTest",
+    "method": "[1] RECORD",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SbeCodecIntegrationTest",
+    "method": "[2] SBE",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "corruptedSnapshotPreventsProtocolStartup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "localSnapshotCompactsAndRestartReplaysOnlyCommittedTail(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "farBehindFollowerInstallsChunkedSnapshotAndResumesReplication(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "failedCaptureKeepsLogAndReplicaAvailable(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "threeGroupsCaptureWriteAndInstallIndependently(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotAcceptanceTest",
+    "method": "independentGroupsCaptureAndRecoverWithoutCrossContamination(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "corruptedTransferRetriesWithoutFailingFollower(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "leaderChangeInvalidatesOldSnapshotTransfer(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "duplicateChunksAndResultsActivateOnce(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "transientSendBackpressureRetriesSnapshotChunk(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "delayedFirstChunkAndPartitionRetryRemainSafe(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotFaultAcceptanceTest",
+    "method": "followerRestartDuringTransferDiscardsPartialImage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.SnapshotReadIndexIntegrationTest",
+    "method": "queriesSucceedAtSnapshotBoundaryAndAfterNewWrites(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TicketedLeadershipTransferTest",
+    "method": "transfersOnceWithDurableElectionAndCanTransferBackInNewTerm()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TicketedLeadershipTransferTest",
+    "method": "sourceRetirementBeforeStartAndRestartNeverReusesTheOldLifetime()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TicketedLeadershipTransferTest",
+    "method": "retirementClosesDelayedTriggerBeforeAnotherAttemptWithoutStoppingWrites()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TicketedLeadershipTransferTest",
+    "method": "explicitRecoveryFencesUnreachableTargetAndDoesNotReplayRecovery()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TransferAdminAeronTest",
+    "method": "carriesTicketAndQuorumEvidenceAndRejectsTheOldEntryOverAeron()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedBusinessResultIntegrationTest",
+    "method": "oversizeResultFailsResponseWithoutFailingOrRepeatingBusinessApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedBusinessResultIntegrationTest",
+    "method": "threeReplicasApplyAndOnlyLocalWaitingLeaderEncodesBusinessRejection(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedBusinessResultIntegrationTest",
+    "method": "singleNodeFastApplyCannotBeatResultRegistration(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedBusinessResultIntegrationTest",
+    "method": "noRetryReturnsFollowerRejectionWithoutAppending(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "slowStateMachineCallbackCompletesWithoutInterrupt(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "basicTypedWriteUsesRealAeronAndAppliesOnEveryReplica(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "lostSuccessResponseIsUnknownAndDoesNotResend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "shutdownCompletesPendingClientWriteWithoutFalseSuccess(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "defaultCodecWorksWithoutApplicationCodecConfiguration(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "hotGroupYieldsStripeToOtherGroupAfterBoundedDrain(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "multipleWritesProduceSameStateOnThreeReplicas(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "restartWithCommittedTypedLogRebuildsBusinessState(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "leaderStepDownWhileWritePendingReturnsUnknownWithoutResend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "bootstrapSkipsNodeThatDoesNotHostRequestedGroup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "applyFailureInOneGroupDoesNotStopAnotherGroup(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "invalidHugeTimeoutDoesNotConsumeClientInflightCredit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "failedGroupRejectsLaterWriteBeforeAppend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "largeCommandPayloadIsPreservedAndOversizeRejectedBeforeSend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "defaultCodecSupportsPrimitiveStringBytesAndEnumOverNetwork(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "commandIsEncodedOnceAndDecodedOnlyAtEachReplicaApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "concurrentClientsGetUniqueIndicesAndOrderedApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "customCodecReplacesDefaultCodecForClientAndApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "sharedStripeSaturationReturnsBackpressureAndOtherGroupRecovers(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "clientInflightLimitReturnsBackpressure(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "closingClientAfterSendProducesUnknownOutcomeWithoutRetry(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "groupWithoutTypedStateMachineKeepsExistingRaftPath(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "newLeaderAcceptsWriteAfterOldLeaderStops(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "stateMachineFailureReturnsApplyFailedAfterCommit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "serverPendingWriteLimitReturnsBackpressure(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "noQuorumWriteTimesOutUnknownWithoutCommitOrApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "responseWaitsForLeaderStateMachineApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "followerReturnsLeaderHintAndClientRetriesOnlyOnce(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "unsupportedDefaultCodecShapeFailsBeforeAnyNetworkSend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "explicitNotLeaderRetryNeverDuplicatesLogEntry(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "clientWritesStayIsolatedAcrossTwoGroups(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "unsentRequestRetriesAnotherBootstrapEndpoint(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "standaloneClientEmbeddedMediaDriverWritesAcrossUdp(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-integration-test",
+    "classname": "io.hyperraft.integration.TypedWriteIntegrationTest",
+    "method": "unknownLeaderUsesBootstrapNodesAndCachesWinner(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.diagnostic.DiagnosticRegistryTest",
+    "method": "derivesHealthFromPublishedViewsAndRemovesWithdrawnGroups()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.diagnostic.DiagnosticRegistryTest",
+    "method": "failedContributorCannotMakeNodeLookHealthy()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.export.PrometheusHttpServerTest",
+    "method": "servesBoundedPrometheusScrape()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.AeronCounterPublisherTest",
+    "method": "cumulativeCounterUsesDeltasAndRecoversFromDriverReset()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.AeronCounterPublisherTest",
+    "method": "missingCountersStayAbsentAndNativeNanosecondsBecomeSeconds()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.AgentObservationTest",
+    "method": "slowCycleAndFailureUseOneFixedNodeLabel()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ClientObservationTest",
+    "method": "inflightGaugeTracksHeldCompletionCreditsByOperation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ExecutorQueueObservationTest",
+    "method": "samplingRetainsPeakAndCountsNewRejectionsOnce()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.NodeQueueObservationTest",
+    "method": "pendingWriteSlotsAggregateAndReleaseCapacity()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.NodeQueueObservationTest",
+    "method": "readIngressTracksAdmissionPressureAndGroupRemoval()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.NodeQueueObservationTest",
+    "method": "aggregatesAcrossGroupsAndRemovesCapacityOnClose()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.NodeQueueObservationTest",
+    "method": "clearingBeyondOneSlotsDepthCannotRemoveAnotherSlotsWork()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "concurrentAdmissionsRetainTheLifetimeHighWatermark()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "closingDuringAdmissionRemovesDepthAndCapacityExactlyOnce()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "concurrentGroupPublicationsRetainTheCombinedActiveBytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "concurrentSlotCreationRetainsTheCombinedCapacity()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "concurrentWithdrawalRetainsOnlyTheRemainingGroupInventory()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "concurrentGroupPublicationsRetainTheCombinedSegmentCount()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.ObservationConcurrencyTest",
+    "method": "admissionAndCompletionLeaveNoIdleQueueDepth()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.PrometheusObservationRegistryTest",
+    "method": "groupSeriesAreRemovedAndRegistrationIsBounded()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.PrometheusObservationRegistryTest",
+    "method": "catalogMatchesTypedIdsAndRejectsUnboundedLabels()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.PrometheusObservationRegistryTest",
+    "method": "counterHistogramAndJvmMetersAppearWithCatalogNames()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.SnapshotObservationTest",
+    "method": "abandonedInstallRecordsOneFailure()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.SnapshotObservationTest",
+    "method": "installCompletionAndCloseRecordOneTerminalOutcome()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.StateObservationTest",
+    "method": "successfulAndFailedAppliesShareTheInclusiveSlowThreshold()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.StorageQueueObservationTest",
+    "method": "queueWaitIsRecordedAtWorkerStartAndPreservesTaskFailure()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.StorageQueueObservationTest",
+    "method": "disabledObservationDoesNotWrapWork()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-observability",
+    "classname": "io.hyperraft.observability.metric.StorageSegmentObservationTest",
+    "method": "withdrawnGroupReleasesInventoryAndStaleSlotCannotRepublish()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.CommitSearchTest",
+    "method": "uncommittedTailDoesNotRequireOneTermLookupPerEntry()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.CommitSearchTest",
+    "method": "seededStableAndJointProgressMatchesIndependentMajorityOracle()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.MembershipCommitTest",
+    "method": "learnerAcknowledgementCannotCommit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.MembershipCommitTest",
+    "method": "neitherOldOnlyNorNewOnlyMajorityCanCommitJoint(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.MembershipCommitTest",
+    "method": "removedVoterAcknowledgementCannotCommitFinalConfiguration(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.ReplicationSafetyTest",
+    "method": "followerWithShortLog_capsLeaderCommitAtLocalEndWithoutRegression(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.ReplicationSafetyTest",
+    "method": "duplicateReplicationProducesNoSecondAppend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.ReplicationSafetyTest",
+    "method": "majorityOfOldTermEntryCannotCommitUntilCurrentTermEntryDoes(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.ReplicationSafetyTest",
+    "method": "followerRejectsConflictAtCommittedIndex(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-replication",
+    "classname": "io.hyperraft.replication.ReplicationSafetyTest",
+    "method": "staleReplicationPrefixCannotReplaceNewerLog(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest",
+    "method": "disruptorTypesRemainInsideTheToolsMailboxAdapter()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest",
+    "method": "domainAndTransportModules_obeyDependencyDirection()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest",
+    "method": "implementationPackagesDoNotDependBackOnTheirOrchestrators()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest",
+    "method": "peerIngressHandsOffToBoundedInboxBeforeSingleReplicaDispatcher()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest",
+    "method": "packageMapMatchesDirectGradleEdgesWithoutCycles()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+    "method": "retireWinsBeforeStartAndExpirationDoesNotRenew()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+    "method": "completionIsImmutableAndSynchronousRejectionIsSafe()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+    "method": "localHigherTermSettlementPreservesUnknownAndDoesNotInventQuorumEvidence()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+    "method": "startWinsRetirementCannotCancelAcceptedIoOrGuessItsHistory()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.governance.GovernedStepSlotTest",
+    "method": "windowNeverEvictsAnUnresolvedHoleAndDoesNotReuseRetiredSequences()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.membership.MembershipLogTest",
+    "method": "jointActivationTruncationAndSnapshotBoundary(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.membership.MembershipLogTest",
+    "method": "directVoterChangeCannotBypassJoint(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.membership.MembershipLogTest",
+    "method": "restartFromUncommittedJointUsesTheEffectiveJointRule(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest",
+    "method": "configurationEntryRoundTripsWithItsKindAndPayload()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.peer.SnapshotPeerCodecTest",
+    "method": "unknownVersionTruncationAndOversizedChunkFailClosed()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.peer.SnapshotPeerCodecTest",
+    "method": "chunkAndResultRoundTripAtMaximumBound()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.peer.SnapshotPeerCodecTest",
+    "method": "jointConfigurationTravelsWithSnapshotChunk()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.peer.TransferPeerCodecTest",
+    "method": "bindsEveryTicketFieldAndRejectsLegacyTruncationAndTrailingBytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "durableCommitBeforeApplyReplaysIntoFreshState(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "corruptMetadataAndStorageIoAreDistinct(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "missingCommittedEntryAndUnsafeBoundaryFailClosed(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "durableCommittedPrefixReplaysInOrderAndTailNeverApplies(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "decodeAndStateReplayFailuresRetainTypedPosition(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.recovery.ReplicaRecoveryTest",
+    "method": "leftoverTemporaryImageIsIgnoredAtCrashBoundary(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.PeerSendQueueTest",
+    "method": "deduplicatesRetriesAndRejectsWorkBeyondItsPeerBound()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.PeerSendQueueTest",
+    "method": "observationFollowsDistinctAdmissionDrainAndClear()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaAdmissionTest",
+    "method": "historicalVoterCannotVoteOrCampaignUntilCommittedReadmission(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaAdmissionTest",
+    "method": "snapshotBaselineStillHonorsTheDurableAdmissionFloor(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "localAppendAdmissionCannotPostponeAnOverdueLeaderHeartbeat(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "slowReplicationPersistenceLeavesTimeForTheNextHeartbeat(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "shutdownPreventsGrantEvenIfPendingVoteBecomesDurable(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "rejectedHigherTermVotePersistsTheNewTermBeforeReply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "slowVotePersistenceDoesNotExpireTheGrantedVoteImmediately(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "rejectedStorageSubmissionStopsReplicaWithoutGrant(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "failedVotePersistenceNeverGrantsAndFailsAcceptedWork(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "slowSelfVotePersistenceDoesNotDiscardItsCorrelatedQuorum(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "formalGrantWaitsForTermAndVotePersistence(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "queuedLeaderContactPrecedesAnExpiredElectionTimer(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+    "method": "peerIngressLeavesTermUntouchedUntilReplicaOwnerProcessesVote(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest",
+    "method": "fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest",
+    "method": "laggingVoterAdmitsKnownNewLeaderReplicationButNotItsVote()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest",
+    "method": "peerIngressOnlyAdmitsAndProtocolHandlerRunsOnReplicaOwner()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+    "method": "temporaryReceiveFailureDoesNotPoisonNextDurableOperation(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+    "method": "secondStorageOperationIsRejectedWhileTheSharedWorkerOwnsOne(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "formalCandidateDoesNotGrantCompetingPreVoteBeforeItsDeadline()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "candidateProjectionWaitsForDurableSelfVoteAndDoesNotSurviveRoundChange()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "higherTermCancelsCandidacyAndPreservesMonotonicTerm()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "duplicatesWrongPeersAndOldRoundsCannotCreateQuorum()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "restoredElectionDropsTransientRoundAndRejectsDoubleVoting()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "singleVoterStillPassesThroughFormalElectionBeforeLeadership()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "followingLeaderCancelsRoundPreservesVoteAndSuppressesPreVote()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "rejectedVotesAreConsumedAndOutstandingRequestsAreBoundedByVoters()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.election.ReplicaElectionTest",
+    "method": "preVoteDoesNotChangeDurableStateAndFormalElectionRequiresItsOwnQuorum()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "batchQueueObservationFollowsAdmissionRejectionAndInvalidation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "cancelledActiveBatchDoesNotBlockAQueuedRound()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "invalidationReleasesAllBatchCapacityForTheNextTerm()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "staleDuplicateAndWrongTermResponsesNeverFormQuorum()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "batchSizeBoundsEachRoundAndQueuesTheRemainder()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "termChangeAndDeadlineFailPendingReads()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "batchDelayFlushesAnUnderfilledBatch()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest",
+    "method": "oneRoundCompletesHundredReadsAtCapturedBarrier()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "consumedTargetAndChangedIncarnationNeverClaimNotConsumed()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "explicitNewRecoveryCanReplaceOnlyAClosedNeverTriggeredPreparation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "recoveryRequiresOneUnresolvedTriggerAndRemainsSingle()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "receiptPairsMustReferToOneTicketAndCanSurviveLostRecoveryResponses()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "dispatchIsSingleAndTimeoutCannotReleaseAnUnprovedTrigger()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "retirementBeforeStartRejectsLateStartWithoutWaitingForTarget()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "targetRetirementIsIdempotentAndRejectsDelayedTrigger()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.replica.transfer.TransferGatesTest",
+    "method": "startBudgetCanShortenButNeverRenewThePreparedDeadline()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.snapshot.SnapshotServiceTest",
+    "method": "concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.ApplyGroupTest",
+    "method": "missingCommittedEntryStopsAtTheMissingIndex()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.ApplyGroupTest",
+    "method": "captureUsesAppliedIndexWhenCommitIsAhead()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.PendingApplyResultsTest",
+    "method": "identityIncludesTermAndPayloadAndClosingPreventsLateResult()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.PendingApplyResultsTest",
+    "method": "expiredAndIneligibleWritesDoNotInvokeResultEncoder()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.PendingApplyResultsTest",
+    "method": "sizeLimitAndEncodingFailureDoNotEscapeIntoApply()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.PendingApplyResultsTest",
+    "method": "capacityIsReleasedExactlyOnceEvenWhenClosedBeforeBinding()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeAdmissionTest",
+    "method": "auxiliarySaturationPreservesApplyAndQueryReservations(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeMailboxTest",
+    "method": "interruptBetweenBatchItemsDoesNotRunTheNextCallback()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeMailboxTest",
+    "method": "shutdownFinishesCurrentCallbackAndDiscardsAcceptedRemainder()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeMailboxTest",
+    "method": "callbackFailureConsumesFailingWorkAndDiscardsLaterWork()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeTest",
+    "method": "queuedQueriesAreBoundedAndCancelledWorkReturnsItsCredit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeTest",
+    "method": "runtimeGroupRegistrationRecoversBeforeAdmissionAndStaysBounded(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeTest",
+    "method": "shutdownRejectsAcceptedQueuedQueryAndNeverRunsItsCallback(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeTest",
+    "method": "rejectedWorkerStartClosesAdmission(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-runtime",
+    "classname": "io.hyperraft.runtime.state.StateStripeTest",
+    "method": "committedApplyAndQueryRunOnTheSameStripeOwner(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.ObservedLogStorageTest",
+    "method": "segmentInventoryFollowsRotationAndSuffixTruncation()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.ServerReplicaFactoryTest",
+    "method": "exhaustedStateCapacityDoesNotPublishUnhostedStorage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.ServerReplicaFactoryTest",
+    "method": "failedRecoveryReleasesObservationsAndAllowsRetryWithoutLosingTheLog(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.ServerReplicaFactoryTest",
+    "method": "duplicatePreparationCannotWithdrawTheExistingReplicaObservations(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.query.QueryExecutionTest",
+    "method": "cancellationBeforeEncodingPreventsAResultFromEscaping()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.query.QueryExecutionTest",
+    "method": "cancellationRetainsExecutionLeaseUntilCallbackActuallyReturns()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-server",
+    "classname": "io.hyperraft.server.query.QueryExecutionTest",
+    "method": "cancelledQueuedQueryNeverEntersBusinessCallback()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "governanceEnrollmentSurvivesRestartAndRejectsMissingAuthority(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "sbeWithoutBusinessStateMachineFailsBeforeOpeningStorage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "invalidValueFailsBeforeOpeningStorage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "[1] record, properties",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "[2] sbe, properties",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "[3] record, yaml",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "[4] sbe, yaml",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.CodecConfigurationTest",
+    "method": "sbeAndExplicitBeanConflictFailsBeforeOpeningStorage(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.HyperRaftStarterSmokeTest",
+    "method": "configurationStartsAndStopsOneFollowerReplica(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.HyperRaftStarterSmokeTest",
+    "method": "stateMachineBeanUsesDefaultCodecForCommittedApply(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-spring-boot-starter",
+    "classname": "io.hyperraft.spring.boot.HyperRaftStarterSmokeTest",
+    "method": "configurationStartsAndStopsTwoGroupsWithTheirOwnVoters(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.election.ElectionMetadataCodecTest",
+    "method": "rejectsCorruptionAndPreservesEncodedVoteLimit()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.election.ElectionMetadataCodecTest",
+    "method": "preservesV1MetadataBytesAndAbsentVote()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.FileReplicaHostingCatalogTest",
+    "method": "corruptionFailsClosedAndNewHostMustBeLearner(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.FileReplicaHostingCatalogTest",
+    "method": "tombstoneOverridesStaleConfigAndRehostPurgesOldReplicaData(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "migrationIsExplicitExclusiveAndMissingUsedCatalogCannotBeInitializedAgain()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "newLifetimePersistsGenesisWithoutInventingLocalMembership()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "restartFinishesTombstoneWithOriginalProvenanceBeforeRehosting()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "versionAndAttributionPublishTogetherAndAnotherGroupInvalidatesPreparedVersion()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "ambiguousPublicationPoisonsAdmissionAndUnownedDataIsNotAdopted()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.file.GovernedHostingCatalogTest",
+    "method": "codecsRejectCorruptionUnknownVersionAndAttributionContradictions()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.ConfigurationCodecTest",
+    "method": "checksumAndUnknownVersionFailClosed()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.ConfigurationCodecTest",
+    "method": "stableAndJointRoundTripWithDeterministicOrder()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.FileLogStorageTest",
+    "method": "versionOneEntriesLoadAsDataAndUpgradeOnAppend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.FileLogStorageTest",
+    "method": "durableReopenKeepsGroupsSeparateAndRefusesCommittedTruncation(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.FileLogStorageTest",
+    "method": "noOpKindSurvivesDurableReopen(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.LogPublicationCrashTest",
+    "method": "failedMetadataPublicationPoisonsLiveAdapterAndTrimsUnpublishedBytes(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.LogPublicationCrashTest",
+    "method": "forcedProcessDeathPreservesPublicationAndCommittedPrefix(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "overlappingSegmentAndUnsupportedHeaderFailClosed(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "followerAppendPublishesLastAndCommitTogetherAfterRecordForce(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "healthyRestartDoesNotRewriteSegmentBytes(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "prefixPublicationBeforeCleanupDeletesObsoleteSegments(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "suffixTruncationLeavesEarlierSegmentBytesUntouched(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "durableRecordCorruptionAndMissingSegmentFailClosed(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "segmentSizeCanChangeOnRestart(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "appendAndBatchRotateWithoutRewritingHistoricalSegment(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "onlyUnpublishedTailIsTrimmedOnRestart(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "suffixPublicationBeforeCleanupRecoversAndCanAppend(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "physicalIoObserverReportsRealForcesAndCannotChangeDurability(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "segmentCreationBeforeMetadataPublicationIsDiscarded(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "corruptedObsoletePrefixCanBeDeletedAfterBoundaryPublication(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "oneHundredGroupsHaveIndependentLogs(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "invalidRecordLengthAndTruncatedPublishedPayloadFailClosed(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "metadataChecksumAndBoundsFailClosed(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+    "method": "completeUnpublishedRecordAndTemporaryMetadataHaveNoAuthority(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+    "method": "compactionRetainsBoundaryTermAndCommittedTail(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+    "method": "committedConflictCannotBeDiscarded(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+    "method": "installRetainsMatchingSuffixAndDropsConflictingUncommittedSuffix(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+    "method": "committedBoundaryTermCannotBeReplacedByConflictingSnapshot(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+    "method": "jointMembershipSurvivesSnapshotAndInstall(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+    "method": "partialInstallNeverPublishesAndDuplicateChunksAreVerified(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+    "method": "unknownChecksummedManifestVersionIsRejected()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+    "method": "corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-storage",
+    "classname": "io.hyperraft.storage.snapshot.FileSnapshotStorageTest",
+    "method": "savesAndReadsVerifiedChunks(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.binary.BinaryFramingTest",
+    "method": "lengthPrefixAndByteOrderHaveStableBytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.binary.BinaryFramingTest",
+    "method": "malformedLengthsAndNonCanonicalBooleansAreRejected()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.ExecutorFactoryTest",
+    "method": "invalidBoundsFailBeforeCreatingResources()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.ExecutorFactoryTest",
+    "method": "workerCanCloseItsOwnLaneWithoutSelfWait()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.ExecutorFactoryTest",
+    "method": "admissionIsBoundedAndCloseDrainsAcceptedTasks()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+    "method": "preservesExactCapacityBatchLimitAndSlotReuse()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+    "method": "releasesConsumedSlotBeforeCallbackAndDoesNotReplayFailure()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+    "method": "multipleProducersWrapWithoutLossDuplicationOrPerProducerReordering()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+    "method": "closeRetainsAcceptedItemsAndRejectsFurtherPublication()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-tools",
+    "classname": "io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest",
+    "method": "concurrentCloseLeavesEveryAcceptedPublicationDrainable()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "sbeLoadsIndependentCompatiblePairs(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "malformedProvidersAndProviderFailuresDoNotFallback(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "missingOrEmptyProvidersFail(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "overlappingProvidersFailRegardlessOfDiscoveryOrder(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "recordDoesNotInspectBrokenSbeProviders(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.ApplicationCodecsTest",
+    "method": "explicitLegacyOverridesArePreservedAndSbeConflictsFail()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.DefaultQueryCodecTest",
+    "method": "rejectsUnsupportedShapeTypeMismatchAndOversizedResult()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.DefaultQueryCodecTest",
+    "method": "roundTripsRecordQueryAndSupportedResultShapes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+    "method": "preservesDistinctPeerAndRpcPayloadBounds()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+    "method": "pinsWriteV4BytesAndRejectsV1()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+    "method": "boundsTextByUtf8BytesAndPreservesAbsentHints()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+    "method": "preservesQueryV2Bytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest",
+    "method": "preservesPeerV1Bytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.RecordCodecCompatibilityTest",
+    "method": "commandEncodingMatchesVersionOneGoldenFields()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.RecordCodecCompatibilityTest",
+    "method": "queryResultKeepsPresenceMarkersAndNestedRecordLayout()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.RecordCodecCompatibilityTest",
+    "method": "recursionAndTrailingBytesStayRejected()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.RecordCodecCompatibilityTest",
+    "method": "commandNullFieldsKeepMinusOneLengths()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "rejectsEveryTruncationAndTrailingDataWithoutPoisoningNextCall()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "validatesRequestAndAssociatedResultType()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "validatesUnsignedVariableLengthsBeforeAllocating()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "schemaMetadataRejectsReservedAndNegativeValues()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "rejectsInvalidNullRepresentationAndAcceptsEmptyBinaryValues()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "frameMatchesGeneratedHeaderAndPinnedWireBytes()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "neverFallsBackToRecordEncoding()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "enforcesExactRequestAndResultSizeLimits()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "boundsRegistrationAndSnapshotsBuilderState()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "[1] RECORD",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "[2] SBE",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "registrationRejectsDuplicateTypesAndWireIdentities()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "rejectsAdapterLengthFailureBeforeEncodingAndEnforcesConsumption()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "rejectsUnknownSchemasTemplatesVersionsAndBlockLengths()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "[1] RECORD",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "[2] SBE",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.codec.sbe.SbeCodecsTest",
+    "method": "sharedBindingsRemainIndependentAcrossConcurrentCalls()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminGovernanceCodecTest",
+    "method": "exactInputsTicketsAndClosedEvidenceAlternativesRoundTripWithoutPrecisionLoss()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminGovernanceCodecTest",
+    "method": "rejectsTamperedInputEnvelopeAndUnrecognizedJsonAlternatives()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminRpcCodecTest",
+    "method": "membershipCommandAndFailureRoundTrip()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminRpcCodecTest",
+    "method": "snapshotCommandsAndSafeDescriptorRoundTrip()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminRpcCodecTest",
+    "method": "requestAndObservationRoundTripWithAbsentOptionalLeaderHint()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminRpcCodecTest",
+    "method": "tornAndOversizedFramesFailBeforeDispatch()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminTransferCodecTest",
+    "method": "upgradedPeerAcceptsOrdinaryV1ButRejectsBareV1TimeoutNow()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminTransferCodecTest",
+    "method": "rejectsMixedScopeAndPreservesTypedRejectionWithoutChangingLegacyFailures()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.AdminTransferCodecTest",
+    "method": "allNineCommandsAndFourResultsPreserveExactEvidence()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.QueryRpcCodecTest",
+    "method": "roundTripsRelativeTimeoutAndResultEnvelope()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.QueryRpcCodecTest",
+    "method": "rejectsInvalidTimeoutAndMalformedFrame()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.ReplicaStateCodecTest",
+    "method": "capabilitiesAreIndependentOfEnvelopeVersion()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.ReplicaStateCodecTest",
+    "method": "stateRoundTripsWithoutRoundingIndicesAndKeepsLegacyReadsOnV5()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport",
+    "classname": "io.hyperraft.transport.rpc.ReplicaStateCodecTest",
+    "method": "rejectsNumericLongsDuplicateFieldsAndMissingEvidence()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest",
+    "method": "adminActionRetainsAcceptedMessageUntilOfferSucceeds(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest",
+    "method": "closedAndMaxPositionFailExplicitlyAndReleaseCredit(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest",
+    "method": "sustainedPressureEndsInExplicitTimeoutAndCreditReturns(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest",
+    "method": "backPressuredOfferIsNotSuccessAndRetriesAfterCapacityReturns(Path)",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+    "method": "expiryNeverInvokesThePublication()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+    "method": "concurrentCloseCannotReportFailureAfterAnOfferSucceeded()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+    "method": "failedOfferRetainsCapacityAndShutdownCompletesAllAcceptedSends()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+    "method": "backpressuredPassDoesNotReportProgressAndYieldsAfterBoundedOffers()",
+    "result": "PASS"
+  },
+  {
+    "module": "hyperraft-transport-aeron",
+    "classname": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+    "method": "queueMetricsPreserveBackpressureAndShutdownTruth()",
+    "result": "PASS"
+  }
+]

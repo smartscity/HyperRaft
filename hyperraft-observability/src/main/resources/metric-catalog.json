@@ -1034,6 +1034,16 @@
       "bucketPolicy": "HOT_PATH"
     },
     {
+      "id": "STATE_QUEUE_WAIT",
+      "name": "hyperraft_state_queue_wait_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Wait from State work admission to stripe execution, excluding discarded work",
+      "bucketPolicy": "HOT_PATH"
+    },
+    {
       "id": "STATE_QUERY_DURATION",
       "name": "hyperraft_state_query_duration_seconds",
       "kind": "HISTOGRAM",
@@ -1073,6 +1083,16 @@
       "tier": "A",
       "labels": [],
       "help": "Storage force duration",
+      "bucketPolicy": "STORAGE_IO"
+    },
+    {
+      "id": "STORAGE_QUEUE_WAIT",
+      "name": "hyperraft_storage_queue_wait_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Wait from Replica storage submission to shared worker execution",
       "bucketPolicy": "STORAGE_IO"
     },
     {

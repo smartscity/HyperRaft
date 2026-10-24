@@ -1,386 +1,427 @@
 package io.hyperraft.storage.file;
 
+import io.hyperraft.core.governance.AdminStepInput;
+import io.hyperraft.core.governance.AdminStepIntent;
+import io.hyperraft.core.governance.AdminStepTicket;
+import io.hyperraft.core.governance.AdminStepVersions;
+import io.hyperraft.core.governance.HostingMutation;
+import io.hyperraft.core.governance.HostingState;
+import io.hyperraft.core.governance.HostingVersion;
+import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
-import java.nio.ByteBuffer;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.StableMembership;
+import java.io.IOException;
 import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.FileVisitResult;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.StandardOpenOption;
-import java.io.IOException;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.zip.CRC32C;
+import java.util.UUID;
 
 /**
- * Durable node-local authorization to host Group replicas.
+ * Owns durable local hosting publication, including governed v2 attribution.
  *
- * <p>This catalog is only a local lifecycle record. Raft log and Snapshot
- * membership always supersede its bootstrap seed. A durable tombstone prevents
- * a removed Group from reappearing from stale server configuration on restart.
- * Replacement is atomic and forced through {@link AtomicStorageFile}.
+ * <p>The lifecycle owner calls this catalog off the Raft dispatcher. Entire
+ * images are encoded, forced and atomically replaced before memory changes.
+ * An ambiguous storage failure closes further publication. Actual GroupMembership
+ * and Replica readiness remain owned by their Raft and lifecycle components.
  */
-public final class FileReplicaHostingCatalog {
-    private static final int MAGIC = 0x48524843;
-    private static final int VERSION = 1;
-    private static final int MAX_BYTES = 8 * 1024 * 1024;
-    private static final int MAX_GROUPS = 16_384;
-    private static final int MAX_TEXT_BYTES = 512;
-
+public final class FileReplicaHostingCatalog implements AutoCloseable {
+    private enum Phase { NEW, READY, FAILED, CLOSED }
     private final AtomicStorageFile file;
     private final NodeId local;
     private final NodeStorageDirectory directory;
-    private Map<GroupId, Entry> entries;
+    private final HostingCatalogEnrollment enrollment;
+    private HostingCatalogImage image;
+    private Phase phase;
 
     public FileReplicaHostingCatalog(Path root, NodeId local) {
-        this.local = Objects.requireNonNull(local, "local");
-        directory = NodeStorageDirectory.at(root, local);
-        file = directory.file("replica-hosting.data");
-        entries = file.exists() ? decode(file.read(MAX_BYTES)) : null;
+        this(root, local, null);
     }
 
     /**
-     * Seeds legacy configured Groups once, before any Replica is assembled.
-     *
-     * <p>After the catalog exists, it is the local hosting authority and
-     * configured bootstrap Groups cannot resurrect durable tombstones.
+     * Opens managed storage with explicit initialization/migration and exclusive ownership.
      */
-    public synchronized Map<GroupId, HostingSeed> initialize(
-            Map<GroupId, Membership> configured) {
+    public FileReplicaHostingCatalog(Path root, ClusterId cluster, NodeId local,
+                                     UUID authority, boolean initialize) {
+        this(root, local, new HostingCatalogEnrollment(NodeStorageDirectory.at(root, local),
+                cluster, local, authority, initialize));
+    }
+
+    private FileReplicaHostingCatalog(Path root, NodeId local, HostingCatalogEnrollment enrollment) {
+        this.local = Objects.requireNonNull(local, "local");
+        this.enrollment = enrollment;
+        directory = NodeStorageDirectory.at(root, local);
+        file = directory.file("replica-hosting.data");
+        try {
+            var recovered = file.exists() ? HostingCatalogCodec.decode(
+                    file.read(HostingCatalogCodec.MAX_BYTES), local) : null;
+            if (enrollment == null && (directory.file("replica-hosting.identity").exists()
+                    || recovered != null && recovered.formatVersion() != 1)) {
+                throw new IllegalStateException("managed hosting requires governed-mode configuration");
+            }
+            image = enrollment == null ? recovered : enrollment.open(recovered);
+            phase = image == null ? Phase.NEW : Phase.READY;
+            if (enrollment != null && image != null) {
+                if (!image.equals(recovered)) {
+                    file.replace(HostingCatalogCodec.encode(image));
+                }
+                enrollment.activate(image);
+            }
+        } catch (RuntimeException failure) {
+            if (enrollment != null) {
+                enrollment.close();
+            }
+            throw failure;
+        }
+    }
+
+    public synchronized Map<GroupId, HostingSeed> initialize(Map<GroupId, GroupMembership> configured) {
         return initialize(configured, Set.of());
     }
 
     /**
-     * Seeds first-creation Groups with their business StateMachine requirement.
+     * Imports static seeds only on first initialization and completes authorized tombstone cleanup.
+     *
+     * <p>Existing catalog records always supersede static configuration. Managed
+     * recovery finishes an already durable Destroy; it never admits a new action.
      */
     public synchronized Map<GroupId, HostingSeed> initialize(
-            Map<GroupId, Membership> configured, Set<GroupId> typedGroups) {
+            Map<GroupId, GroupMembership> configured, Set<GroupId> typedGroups) {
         Objects.requireNonNull(configured, "configured");
         Objects.requireNonNull(typedGroups, "typedGroups");
         if (!configured.keySet().containsAll(typedGroups)) {
-            throw new IllegalArgumentException("typed Group outside initial configuration");
+            throw new IllegalArgumentException("typed Group outside configuration");
         }
-        if (entries == null) {
-            Map<GroupId, Entry> initial = new HashMap<>();
+        if (phase == Phase.NEW) {
+            Map<GroupId, HostingCatalogRecord> initial = new HashMap<>();
             configured.forEach((group, membership) -> {
-                Objects.requireNonNull(group, "groupId");
-                Objects.requireNonNull(membership, "membership");
-                if (!membership.contains(local)) {
-                    throw new IllegalArgumentException("configured Group does not host local Node");
+                Objects.requireNonNull(group);
+                Objects.requireNonNull(membership);
+                if (!(membership.configuration() instanceof StableMembership stable)) {
+                    throw new IllegalArgumentException("bootstrap membership must be Stable");
                 }
-                initial.put(group,
-                        new Entry(true, typedGroups.contains(group),
-                                new HostingSeed(new GroupMembershipConfig(
-                                membership.asGroupMembership().configuration().voters(),
-                                membership.asGroupMembership().configuration().learners()),
-                                membership.configurationLogIndex())));
+                initial.put(group, new HostingCatalogRecord(true, typedGroups.contains(group),
+                        stable.members(),
+                        membership.configurationLogIndex(), null,
+                        enrollment != null && membership.configurationLogIndex() == 0, -1));
             });
-            publish(initial);
+            var first = enrollment == null
+                    ? new HostingCatalogImage(1, null, local, null, initial) : enrollment.initial(initial);
+            publish(first);
+            if (enrollment != null) {
+                try {
+                    enrollment.activate(first);
+                } catch (RuntimeException failure) {
+                    phase = Phase.FAILED;
+                    throw failure;
+                }
+            }
+        }
+        requireReady();
+        if (enrollment != null) {
+            for (var entry : image.records().entrySet()) {
+                if (!entry.getValue().active()) {
+                    purgeRemoved(entry.getKey());
+                }
+            }
         }
         return hosted();
     }
 
-    /**
-     * Returns active local hosting seeds, not an effective Membership view.
-     */
     public synchronized Map<GroupId, HostingSeed> hosted() {
-        if (entries == null) {
-            throw new IllegalStateException("hosting catalog not initialized");
-        }
+        requireReady();
         Map<GroupId, HostingSeed> active = new LinkedHashMap<>();
-        entries.forEach((group, entry) -> {
-            if (entry.active()) {
-                active.put(group, entry.seed());
+        image.records().forEach((group, record) -> {
+            if (record.active()) {
+                active.put(group, new HostingSeed(record.seed(), record.configurationLogIndex(),
+                        record.admissionAfterConfigurationIndex()));
             }
         });
         return Map.copyOf(active);
     }
 
-    /**
-     * Durably authorizes a new local Learner before constructing its Replica.
-     *
-     * <p>Repeated calls for an active Group keep its original seed; callers
-     * must derive subsequent truth from its recovered Raft state.
-     */
     public synchronized boolean ensure(GroupId groupId, GroupMembershipConfig seed) {
         return ensure(groupId, seed, false);
     }
 
     /**
-     * Persists the business StateMachine requirement with the hosting seed.
+     * Preserves the v1 embedded API only for unmanaged catalogs.
      */
-    public synchronized boolean ensure(GroupId groupId, GroupMembershipConfig seed,
-                                       boolean typed) {
-        requireInitialized();
-        Objects.requireNonNull(groupId, "groupId");
-        Objects.requireNonNull(seed, "seed");
-        if (!seed.learners().contains(local) || seed.voters().contains(local)) {
-            throw new IllegalArgumentException("new local Replica must start as Learner");
-        }
-        Entry existing = entries.get(groupId);
+    public synchronized boolean ensure(GroupId groupId, GroupMembershipConfig seed, boolean typed) {
+        requireLegacy();
+        learner(seed);
+        var existing = image.records().get(groupId);
         if (existing != null && existing.active()) {
             return false;
         }
         if (existing != null) {
             purgeRemoved(groupId);
         }
-        Map<GroupId, Entry> next = new HashMap<>(entries);
-        next.put(groupId, new Entry(true, typed, new HostingSeed(seed, 0)));
-        publish(next);
+        replace(groupId, new HostingCatalogRecord(true, typed, seed, 0, null));
+        return true;
+    }
+
+    public synchronized boolean tombstone(GroupId groupId) {
+        requireLegacy();
+        var record = image.records().get(groupId);
+        if (record == null || !record.active()) {
+            return false;
+        }
+        replace(groupId, new HostingCatalogRecord(false, record.typed(),
+                record.seed(), record.configurationLogIndex(), null,
+                record.genesisVerified(), record.admissionAfterConfigurationIndex()));
         return true;
     }
 
     /**
-     * Durably withdraws local hosting after actual stable Membership removal.
+     * Reserves exact publication size before the owner accepts an action.
      *
-     * <p>The caller stops the Replica and cleans old Group storage only after
-     * this tombstone is forced. A crash cannot restore it from old config.
+     * <p>No file or hosting change occurs. Start must repeat these checks because
+     * another Group's accepted hosting change advances the same catalog revision.
      */
-    public synchronized boolean tombstone(GroupId groupId) {
-        requireInitialized();
-        Entry existing = entries.get(groupId);
-        if (existing == null || !existing.active()) {
-            return false;
+    public synchronized void validatePreparation(AdminStepIntent intent, boolean typed) {
+        AdminStepTicket capacityTicket = AdminStepTicket.issued(intent, Long.MAX_VALUE);
+        requireGoverned(intent, capacityTicket);
+        HostingCatalogCodec.encode(proposed(intent, capacityTicket, typed));
+    }
+
+    /**
+     * Forces HOSTED and its step attribution before Replica construction may begin.
+     */
+    public synchronized void ensureGoverned(AdminStepIntent intent, AdminStepTicket ticket, boolean typed) {
+        requireGoverned(intent, ticket);
+        if (!(intent.actionInput() instanceof AdminStepInput.Ensure)) {
+            throw new IllegalArgumentException("Ensure input required");
         }
-        Map<GroupId, Entry> next = new HashMap<>(entries);
-        next.put(groupId, new Entry(false, existing.typed(), existing.seed()));
+        var next = proposed(intent, ticket, typed);
+        if (removed(intent.groupId())) {
+            purgeRemoved(intent.groupId());
+            requireGoverned(intent, ticket);
+        }
         publish(next);
-        return true;
+    }
+
+    /**
+     * Forces TOMBSTONED and attribution before Replica detach or directory deletion.
+     */
+    public synchronized void tombstoneGoverned(AdminStepIntent intent, AdminStepTicket ticket) {
+        requireGoverned(intent, ticket);
+        if (!(intent.actionInput() instanceof AdminStepInput.Destroy)) {
+            throw new IllegalArgumentException("Destroy input required");
+        }
+        publish(proposed(intent, ticket, false));
+    }
+
+    public synchronized HostingView observe(GroupId group) {
+        requireReady();
+        var record = image.records().get(group);
+        HostingState state = record == null ? HostingState.ABSENT : record.state();
+        return new HostingView(image.version(), state, record == null ? null : record.lastMutation(),
+                state != HostingState.HOSTED && Files.exists(directory.replica(group).path()));
+    }
+
+    /**
+     * Returns only an attested index-zero replay seed, never a current configuration guess.
+     */
+    public synchronized GroupMembershipConfig genesis(GroupId group) {
+        requireReady();
+        var record = image.records().get(group);
+        return record != null && record.active() && record.genesisVerified() ? record.seed() : null;
+    }
+
+    public boolean governed() {
+        return enrollment != null;
     }
 
     public synchronized boolean removed(GroupId groupId) {
-        requireInitialized();
-        Entry entry = entries.get(groupId);
-        return entry != null && !entry.active();
+        requireReady();
+        var record = image.records().get(groupId);
+        return record != null && !record.active();
     }
 
-    /**
-     * Returns whether one active Group requires a business StateMachine.
-     */
     public synchronized boolean typed(GroupId groupId) {
-        requireInitialized();
-        Entry entry = entries.get(groupId);
-        if (entry == null || !entry.active()) {
+        requireReady();
+        var record = image.records().get(groupId);
+        if (record == null || !record.active()) {
             throw new IllegalArgumentException("Group is not locally hosted");
         }
-        return entry.typed();
+        return record.typed();
     }
 
     /**
-     * Deletes stale Group data only while a durable tombstone prevents restart.
+     * Completes authorized cleanup, then forces CLEANED with original Destroy provenance.
      *
-     * <p>The Server must stop and withdraw the Replica before calling this.
-     * An interrupted purge can be retried because the tombstone remains.
+     * <p>The caller must already have detached the Replica. Failure retains its
+     * durable tombstone; normal startup may finish cleanup before opening admission.
      */
     public synchronized void purgeRemoved(GroupId groupId) {
-        requireInitialized();
-        if (!removed(groupId)) {
+        requireReady();
+        var record = image.records().get(groupId);
+        if (record == null || record.active()) {
             throw new IllegalStateException("Group is not durably tombstoned");
         }
         Path group = directory.replica(groupId).path();
-        if (!Files.exists(group)) {
-            return;
-        }
         try {
-            Files.walkFileTree(group, new SimpleFileVisitor<>() {
-                @Override
-                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes)
-                        throws IOException {
-                    Files.delete(file);
-                    return FileVisitResult.CONTINUE;
-                }
-
-                @Override
-                public FileVisitResult postVisitDirectory(Path path, IOException failure)
-                        throws IOException {
-                    if (failure != null) {
-                        throw failure;
+            if (Files.exists(group)) {
+                Files.walkFileTree(group, new SimpleFileVisitor<>() {
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                        Files.delete(file);
+                        return FileVisitResult.CONTINUE;
                     }
-                    Files.delete(path);
-                    return FileVisitResult.CONTINUE;
-                }
-            });
+
+                    @Override
+                    public FileVisitResult postVisitDirectory(Path path, IOException failure) throws IOException {
+                        if (failure != null) {
+                            throw failure;
+                        }
+                        Files.delete(path);
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            }
             try (FileChannel node = FileChannel.open(directory.path(), StandardOpenOption.READ)) {
                 node.force(true);
             }
         } catch (IOException failure) {
+            phase = Phase.FAILED;
             throw new StorageIoFailure("unable to purge removed Replica " + groupId, failure);
         }
-    }
-
-    private void requireInitialized() {
-        if (entries == null) {
-            throw new IllegalStateException("hosting catalog not initialized");
+        if (record.lastMutation() != null && record.lastMutation().effect() != HostingMutation.Effect.CLEANED) {
+            long revision = image.version().next().catalogRevision();
+            replace(groupId, new HostingCatalogRecord(false, record.typed(), record.seed(),
+                    record.configurationLogIndex(), record.lastMutation().cleaned(revision),
+                    record.genesisVerified(), record.admissionAfterConfigurationIndex()));
         }
     }
 
-    private void publish(Map<GroupId, Entry> next) {
-        file.replace(encode(next));
-        entries = Map.copyOf(next);
-    }
-
-    private byte[] encode(Map<GroupId, Entry> source) {
-        if (source.size() > MAX_GROUPS) {
-            throw new IllegalArgumentException("too many hosted Group records");
-        }
-        TreeMap<String, Entry> ordered = new TreeMap<>();
-        source.forEach((group, entry) -> ordered.put(group.value(), entry));
-        int size = 12 + 4;
-        for (var item : ordered.entrySet()) {
-            size = Math.addExact(size, textSize(item.getKey()) + 2 + 8 + 8);
-            for (NodeId node : item.getValue().seed().membership().voters()) {
-                size = Math.addExact(size, textSize(node.value()));
+    private HostingCatalogImage proposed(AdminStepIntent intent, AdminStepTicket ticket, boolean typed) {
+        var nextVersion = image.version().next();
+        var records = new HashMap<>(image.records());
+        var existing = records.get(intent.groupId());
+        HostingCatalogRecord next;
+        if (intent.actionInput() instanceof AdminStepInput.Ensure ensure) {
+            if (existing != null && (existing.active() || existing.lastMutation() != null
+                    && existing.lastMutation().effect() != HostingMutation.Effect.CLEANED)) {
+                throw new HostingCatalogFailure(HostingCatalogFailure.Reason.PRECONDITION_CHANGED);
             }
-            for (NodeId node : item.getValue().seed().membership().learners()) {
-                size = Math.addExact(size, textSize(node.value()));
+            next = new HostingCatalogRecord(true, typed, ensure.seed(), 0,
+                    HostingMutation.of(ticket, HostingMutation.Effect.HOSTED, nextVersion.catalogRevision()),
+                    true, ensure.admissionAfterConfigurationIndex());
+        } else if (intent.actionInput() instanceof AdminStepInput.Destroy) {
+            if (existing == null || !existing.active()) {
+                throw new HostingCatalogFailure(HostingCatalogFailure.Reason.PRECONDITION_CHANGED);
             }
+            next = new HostingCatalogRecord(false, existing.typed(), existing.seed(),
+                    existing.configurationLogIndex(), HostingMutation.of(ticket,
+                    HostingMutation.Effect.TOMBSTONED, nextVersion.catalogRevision()),
+                    existing.genesisVerified(), existing.admissionAfterConfigurationIndex());
+        } else {
+            throw new IllegalArgumentException("hosting action required");
         }
-        if (size > MAX_BYTES) {
-            throw new IllegalArgumentException("hosting catalog size limit exceeded");
-        }
-        ByteBuffer bytes = ByteBuffer.allocate(size);
-        bytes.putInt(MAGIC).putInt(VERSION).putInt(ordered.size());
-        for (var item : ordered.entrySet()) {
-            putText(bytes, item.getKey());
-            Entry entry = item.getValue();
-            bytes.put((byte) (entry.active() ? 1 : 0));
-            bytes.put((byte) (entry.typed() ? 1 : 0));
-            bytes.putLong(entry.seed().configurationLogIndex());
-            putNodes(bytes, entry.seed().membership().voters());
-            putNodes(bytes, entry.seed().membership().learners());
-        }
-        CRC32C checksum = new CRC32C();
-        checksum.update(bytes.array(), 0, bytes.position());
-        bytes.putInt((int) checksum.getValue());
-        return bytes.array();
+        records.put(intent.groupId(), next);
+        return new HostingCatalogImage(2, image.clusterId(), local, nextVersion, records);
     }
 
-    private Map<GroupId, Entry> decode(byte[] image) {
-        if (image.length < 16 || image.length > MAX_BYTES) {
-            throw new IllegalStateException("hosting catalog length invalid");
+    private void requireGoverned(AdminStepIntent intent, AdminStepTicket ticket) {
+        requireReady();
+        if (enrollment == null) {
+            throw new HostingCatalogFailure(HostingCatalogFailure.Reason.GOVERNANCE_NOT_ENABLED);
         }
-        CRC32C checksum = new CRC32C();
-        checksum.update(image, 0, image.length - 4);
-        ByteBuffer bytes = ByteBuffer.wrap(image);
-        if (bytes.getInt() != MAGIC || bytes.getInt() != VERSION) {
-            throw new IllegalStateException("hosting catalog header invalid");
+        enrollment.authorize(intent, ticket);
+        var actual = observe(intent.groupId());
+        if (!(ticket.expectedVersions() instanceof AdminStepVersions.Hosting expected)
+                || !expected.version().equals(actual.version()) || expected.state() != actual.state()
+                || actual.state() == HostingState.ABSENT && actual.cleanupPending()) {
+            throw new HostingCatalogFailure(HostingCatalogFailure.Reason.PRECONDITION_CHANGED);
         }
-        int count = bytes.getInt();
-        if (count < 0 || count > MAX_GROUPS
-                || (int) checksum.getValue() != ByteBuffer.wrap(image, image.length - 4, 4)
-                        .getInt()) {
-            throw new IllegalStateException("hosting catalog count or checksum invalid");
+    }
+
+    private void learner(GroupMembershipConfig seed) {
+        if (!seed.learners().contains(local) || seed.voters().contains(local)) {
+            throw new IllegalArgumentException("new local Replica must start as Learner");
         }
-        Map<GroupId, Entry> recovered = new HashMap<>();
+    }
+
+    private void replace(GroupId group, HostingCatalogRecord record) {
+        var records = new HashMap<>(image.records());
+        records.put(group, record);
+        publish(new HostingCatalogImage(image.formatVersion(), image.clusterId(), local,
+                image.version() == null ? null : image.version().next(), records));
+    }
+
+    private void publish(HostingCatalogImage next) {
+        byte[] encoded = HostingCatalogCodec.encode(next);
         try {
-            for (int index = 0; index < count; index++) {
-                GroupId group = new GroupId(readText(bytes));
-                int active = Byte.toUnsignedInt(bytes.get());
-                int typed = Byte.toUnsignedInt(bytes.get());
-                if (active > 1 || typed > 1) {
-                    throw new IllegalStateException("hosting catalog state invalid");
-                }
-                long seedIndex = bytes.getLong();
-                GroupMembershipConfig seed = new GroupMembershipConfig(
-                        readNodes(bytes), readNodes(bytes));
-                if (!seed.participants().contains(local)
-                        || recovered.put(group,
-                                new Entry(active == 1, typed == 1,
-                                        new HostingSeed(seed, seedIndex))) != null) {
-                    throw new IllegalStateException("hosting catalog record invalid");
-                }
-            }
+            file.replace(encoded);
         } catch (RuntimeException failure) {
-            throw new IllegalStateException("hosting catalog corrupt", failure);
+            phase = Phase.FAILED;
+            throw failure;
         }
-        if (bytes.position() != image.length - 4) {
-            throw new IllegalStateException("hosting catalog trailing bytes");
-        }
-        return Map.copyOf(recovered);
+        image = next;
+        phase = Phase.READY;
     }
 
-    private static int textSize(String text) {
-        int length = text.getBytes(StandardCharsets.UTF_8).length;
-        if (length < 1 || length > MAX_TEXT_BYTES) {
-            throw new IllegalArgumentException("hosting catalog identity length invalid");
+    private void requireLegacy() {
+        requireReady();
+        if (enrollment != null) {
+            throw new HostingCatalogFailure(HostingCatalogFailure.Reason.GOVERNANCE_NOT_ENABLED);
         }
-        return 4 + length;
     }
 
-    private static void putText(ByteBuffer bytes, String text) {
-        byte[] encoded = text.getBytes(StandardCharsets.UTF_8);
-        textSize(text);
-        bytes.putInt(encoded.length).put(encoded);
-    }
-
-    private static String readText(ByteBuffer bytes) {
-        int length = bytes.getInt();
-        if (length < 1 || length > MAX_TEXT_BYTES || length > bytes.remaining()) {
-            throw new IllegalStateException("hosting catalog identity invalid");
+    private void requireReady() {
+        if (phase != Phase.READY) {
+            throw new HostingCatalogFailure(HostingCatalogFailure.Reason.STORAGE_UNAVAILABLE);
         }
-        byte[] encoded = new byte[length];
-        bytes.get(encoded);
-        return new String(encoded, StandardCharsets.UTF_8);
     }
 
-    private static void putNodes(ByteBuffer bytes, Set<NodeId> nodes) {
-        bytes.putInt(nodes.size());
-        nodes.stream().map(NodeId::value).sorted().forEach(node -> putText(bytes, node));
-    }
-
-    private static Set<NodeId> readNodes(ByteBuffer bytes) {
-        int count = bytes.getInt();
-        if (count < 0 || count > MAX_GROUPS) {
-            throw new IllegalStateException("hosting catalog Node count invalid");
-        }
-        java.util.HashSet<NodeId> nodes = new java.util.HashSet<>();
-        for (int index = 0; index < count; index++) {
-            if (!nodes.add(new NodeId(readText(bytes)))) {
-                throw new IllegalStateException("duplicate hosting catalog Node");
+    @Override
+    public synchronized void close() {
+        if (phase != Phase.CLOSED) {
+            phase = Phase.CLOSED;
+            if (enrollment != null) {
+                enrollment.close();
             }
         }
-        return Set.copyOf(nodes);
     }
+
+    /**
+     * Local hosting facts; a null version means an unmanaged v1 catalog.
+     */
+    public record HostingView(HostingVersion version, HostingState state,
+                              HostingMutation lastMutation, boolean cleanupPending) {}
 
     /**
      * Bootstrap-only local seed retained for recovery of the Group's own log.
      */
-    public record HostingSeed(GroupMembershipConfig membership,
-                              long configurationLogIndex) {
+    public record HostingSeed(GroupMembershipConfig membership, long configurationLogIndex,
+                              long admissionAfterConfigurationIndex) {
+        public HostingSeed(GroupMembershipConfig membership, long configurationLogIndex) {
+            this(membership, configurationLogIndex, -1);
+        }
         public HostingSeed {
             Objects.requireNonNull(membership, "membership");
-            if (configurationLogIndex < 0) {
+            if (configurationLogIndex < 0 || admissionAfterConfigurationIndex < -1) {
                 throw new IllegalArgumentException("configurationLogIndex");
             }
         }
 
         /**
-         * Converts the local recovery seed into the legacy bootstrap value.
-         *
-         * <p>The recovered log or Snapshot may replace this seed before the
-         * Replica starts serving protocol traffic.
+         * Converts the local seed; recovered Raft log or Snapshot supersedes it.
          */
-        public Membership bootstrap() {
-            java.util.HashSet<Member> members = new java.util.HashSet<>();
-            membership.voters().forEach(id ->
-                    members.add(new Member(id, MembershipRole.VOTER)));
-            membership.learners().forEach(id ->
-                    members.add(new Member(id, MembershipRole.LEARNER)));
-            return Membership.stable(configurationLogIndex, members);
+        public GroupMembership bootstrap() {
+            return new GroupMembership(new StableMembership(membership), configurationLogIndex);
         }
     }
-
-    private record Entry(boolean active, boolean typed, HostingSeed seed) {}
 }

@@ -16,8 +16,10 @@ a design sketch alone is not permission to implement a future capability.
 | Business Codec alternatives and SBE evaluation | [Codec configuration](03-Configuration/12-Application-Codec.md), [SBE application codecs](05-Code-Level-Design/06-Transport/04-SBE-Application-Codecs.md), [Codec comparison and SBE design](engineering/Codec-Alternatives-and-SBE-Design.md) |
 | Ordering, completion and failures | [Core flows](06-Core-Flows/00-README.md) |
 | Observability boundaries and approved exceptions | [Observability acceptance](observability/07-Acceptance-Status.md) |
-| Latest executed technical evidence | [Local continuation](engineering/Local-Continuation-2026-10-15.md), [Gate results](testing/gate-results.md) |
-| Documentation reconciliation and remaining decisions | [Alignment report](engineering/Documentation-Alignment-2026-10-15.md) |
+| Group creation and cross-Cluster migration design (NEEDS_REVIEW) | [Lifecycle review and decisions](05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md) |
+| Future multi-AZ / Region protection and development order (R3 IN_REVIEW) | [Multi-AZ architecture](01-System-Architecture/10-Multi-AZ-And-DR.md), [Topology vocabulary](02-Domain-Model/06-Topology-And-Protection.md), [Capability review queue](05-Code-Level-Design/12-Control-Plane/14-Capability-Review-Queue.md) |
+| Current architecture review and executed acceptance | [Mainline review](engineering/v1.0-Architecture-Review.md), [Closeout acceptance](engineering/v1.0-Acceptance-2026-10-17.md), [Gate results](testing/gate-results.md) |
+| Earlier reconciliation and continuation evidence | [Alignment report](engineering/Documentation-Alignment-2026-10-15.md), [Local continuation](engineering/Local-Continuation-2026-10-15.md) |
 
 The current Client returns typed business results directly. It does not use
 the older receipt-only API or the proposed generic ConnectionManager/RpcClient

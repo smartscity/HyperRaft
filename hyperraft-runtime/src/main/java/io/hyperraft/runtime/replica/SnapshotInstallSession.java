@@ -7,10 +7,16 @@ import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import io.hyperraft.observability.metric.SnapshotObservation.InstallMeasurement;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * One follower's temporary transfer and ordered activation state.
+ * Owns one follower's transfer, prepared image and ordered activation state.
+ *
+ * <p>The Replica owner advances phases. Its serialized storage task installs
+ * the receiver and prepared image before publishing completion. Cleanup waits
+ * for that task and any submitted State work; it never races with their use
+ * of these resources.
  */
 final class SnapshotInstallSession implements AutoCloseable {
     enum Phase {
@@ -72,8 +78,26 @@ final class SnapshotInstallSession implements AutoCloseable {
         phase = Phase.PREPARING;
     }
 
-    void restoring(SnapshotImage prepared, CompletableFuture<Void> future) {
-        image = prepared;
+    /**
+     * Takes ownership on the storage worker before its completion callback.
+     *
+     * <p>Even shutdown before the owner callback must release this image.
+     */
+    void prepared(SnapshotImage prepared) {
+        if (phase != Phase.PREPARING || image != null) {
+            throw new IllegalStateException("Snapshot image preparation out of order");
+        }
+        image = Objects.requireNonNull(prepared, "prepared Snapshot image");
+    }
+
+    SnapshotImage image() {
+        return image;
+    }
+
+    void restoring(CompletableFuture<Void> future) {
+        if (phase != Phase.PREPARING || image == null) {
+            throw new IllegalStateException("Snapshot restore without prepared image");
+        }
         operation = future;
         phase = Phase.RESTORING;
     }

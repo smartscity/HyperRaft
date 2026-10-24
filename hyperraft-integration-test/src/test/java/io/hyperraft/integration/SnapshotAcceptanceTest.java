@@ -32,6 +32,38 @@ class SnapshotAcceptanceTest {
     private static final Duration WAIT = Duration.ofSeconds(20);
 
     @Test
+    void sameGroupReplicasCaptureDifferentIndexesAndRecoverTheirOwnCheckpoint(@TempDir Path root)
+            throws Exception {
+        try (RaftClusterHarness cluster = new RaftClusterHarness(root, 3)) {
+            cluster.startCluster();
+            int leader = cluster.awaitLeader();
+            int follower = cluster.followers().getFirst();
+            cluster.connectClient(leader);
+            cluster.write(1);
+            cluster.awaitConverged(1, List.of(1L));
+            var earlier = cluster.captureSnapshot(follower);
+            cluster.write(2);
+            cluster.awaitConverged(3, List.of(1L, 2L));
+            var later = cluster.captureSnapshot(leader);
+            assertTrue(later.snapshot().lastIncludedIndex() > earlier.snapshot().lastIncludedIndex());
+            assertEquals(earlier.membership(), later.membership());
+            assertTrue(earlier.membership().isVoter(cluster.nodeView(follower).nodeId()));
+            var storedFollower = new FileSnapshotStorage(root.resolve("storage"),
+                    cluster.nodeView(follower).nodeId(), RaftClusterHarness.GROUP);
+            var storedLeader = new FileSnapshotStorage(root.resolve("storage"),
+                    cluster.nodeView(leader).nodeId(), RaftClusterHarness.GROUP);
+            assertEquals(earlier, storedFollower.latest().orElseThrow());
+            assertEquals(later, storedLeader.latest().orElseThrow());
+            cluster.restartNode(follower);
+            assertEquals(3, cluster.counter(follower).observedValue());
+            assertEquals(List.of(1L, 2L), cluster.counter(follower).appliedAmounts());
+            assertTrue(cluster.applyView(follower).appliedIndex() <= cluster.nodeView(follower).commitIndex());
+            cluster.write(3);
+            cluster.awaitConverged(6, List.of(1L, 2L, 3L));
+        }
+    }
+
+    @Test
     void localSnapshotCompactsAndRestartReplaysOnlyCommittedTail(@TempDir Path root)
             throws Exception {
         try (RaftClusterHarness cluster = new RaftClusterHarness(root, 3)) {

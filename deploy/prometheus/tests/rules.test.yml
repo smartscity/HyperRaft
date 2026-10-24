@@ -1,0 +1,130 @@
+# Run from the repository root: promtool test rules deploy/prometheus/tests/rules.test.yml
+rule_files:
+  - ../rules/hyperraft-recording-rules.yml
+  - ../rules/hyperraft-alerts.yml
+evaluation_interval: 1m
+tests:
+  - name: idle traffic has no availability value
+    interval: 1m
+    input_series:
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="WRITE",result="SUCCESS"}
+        values: 0x10
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="QUERY_LOCAL",result="SUCCESS"}
+        values: 0x10
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="QUERY_LINEARIZABLE",result="SUCCESS"}
+        values: 0x10
+    promql_expr_test:
+      - expr: hyperraft:write_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples: []
+      - expr: hyperraft:local_read_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples: []
+      - expr: hyperraft:linearizable_read_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples: []
+  - name: all failed traffic is zero even before a success series exists
+    interval: 1m
+    input_series:
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="WRITE",result="UNKNOWN_OUTCOME"}
+        values: 0+10x10
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="QUERY_LOCAL",result="TIMEOUT"}
+        values: 0+10x10
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="QUERY_LINEARIZABLE",result="TIMEOUT"}
+        values: 0+10x10
+    promql_expr_test:
+      - expr: hyperraft:write_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples:
+          - labels: hyperraft:write_availability:ratio_rate5m{cluster_id="c",node_id="n"}
+            value: 0
+      - expr: hyperraft:local_read_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples:
+          - labels: hyperraft:local_read_availability:ratio_rate5m{cluster_id="c",node_id="n"}
+            value: 0
+      - expr: hyperraft:linearizable_read_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples:
+          - labels: hyperraft:linearizable_read_availability:ratio_rate5m{cluster_id="c",node_id="n"}
+            value: 0
+  - name: successful and failed writes retain their real ratio
+    interval: 1m
+    input_series:
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="WRITE",result="SUCCESS"}
+        values: 0+80x10
+      - series: hyperraft_client_requests_total{cluster_id="c",node_id="n",operation="WRITE",result="UNKNOWN_OUTCOME"}
+        values: 0+20x10
+    promql_expr_test:
+      - expr: hyperraft:write_availability:ratio_rate5m
+        eval_time: 5m
+        exp_samples:
+          - labels: hyperraft:write_availability:ratio_rate5m{cluster_id="c",node_id="n"}
+            value: 0.8
+  - name: sustained degraded group alerts after two minutes then clears
+    interval: 1m
+    input_series:
+      - series: hyperraft_group_health{cluster_id="c",node_id="n",group_id="g"}
+        values: 1x3 2x4
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HyperRaftNoLeader
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: HyperRaftNoLeader
+        exp_alerts:
+          - exp_labels:
+              cluster_id: c
+              node_id: n
+              group_id: g
+              severity: warning
+            exp_annotations:
+              summary: Group g has no observed leader
+              description: A sustained election gap is visible on node n. Confirm the actual quorum and published Group diagnostics.
+              runbook_url: docs/observability/06-Operations.md#runbooks
+      - eval_time: 4m
+        alertname: HyperRaftNoLeader
+        exp_alerts: []
+  - name: sustained queue storage and transport alerts honor their hold periods
+    interval: 1m
+    input_series:
+      - series: hyperraft_runtime_queue_depth{cluster_id="c",node_id="n",queue="peer_outbound"}
+        values: 90x15
+      - series: hyperraft_runtime_queue_capacity{cluster_id="c",node_id="n",queue="peer_outbound"}
+        values: 100x15
+      - series: hyperraft_aeron_errors_total{cluster_id="c",node_id="n"}
+        values: 0+1x15
+      - series: hyperraft_storage_write_duration_seconds_bucket{cluster_id="c",node_id="n",le="1"}
+        values: 0+10x15
+      - series: hyperraft_storage_write_duration_seconds_bucket{cluster_id="c",node_id="n",le="+Inf"}
+        values: 0+10x15
+    promql_expr_test:
+      - expr: hyperraft:queue_utilization:ratio
+        eval_time: 1m
+        exp_samples:
+          - labels: hyperraft:queue_utilization:ratio{cluster_id="c",node_id="n",queue="peer_outbound"}
+            value: 0.9
+      - expr: count(ALERTS{alertname="HyperRaftQueuePressure",alertstate="firing"})
+        eval_time: 4m
+        exp_samples: []
+      - expr: count(ALERTS{alertname="HyperRaftQueuePressure",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(ALERTS{alertname="HyperRaftAeronErrors",alertstate="firing"})
+        eval_time: 4m
+        exp_samples: []
+      - expr: count(ALERTS{alertname="HyperRaftAeronErrors",alertstate="firing"})
+        eval_time: 7m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(ALERTS{alertname="HyperRaftStorageWriteLatency",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+      - expr: count(ALERTS{alertname="HyperRaftStorageWriteLatency",alertstate="firing"})
+        eval_time: 12m
+        exp_samples:
+          - labels: '{}'
+            value: 1

@@ -37,6 +37,26 @@ actual `StateMachine.query` call on its State stripe, including throwing
 invocations; it excludes the ReadIndex barrier, queue wait, codec work, and
 transport transit. Slow-query counts use the configured threshold.
 
+`hyperraft_state_queue_wait_seconds` measures admission to execution on the
+existing State stripe for Apply, Query, Snapshot and progress work. Work
+discarded at shutdown contributes no sample; a cancelled query consumed by a
+running stripe still contributes its queue residence. The timestamp travels
+with the owning work item, and the node histogram is bound once. It excludes
+business callback duration and does not add per-Group labels.
+
+`hyperraft_storage_queue_wait_seconds` measures ReplicaStorage submission to
+execution on its shared worker, separately from append/force duration. Rejected
+or never-started work has no sample. It covers ReplicaStorage reads and
+mutations, not independent SnapshotService or startup replay submissions.
+Disabled observation avoids queue-timing clock reads and storage wrappers.
+
+These two node-level histograms add no label dimensions and leave the eight
+per-Group gauges unchanged. End-to-end encoding, RPC transit and per-request
+quorum-commit timing are not inferred by subtracting unrelated histogram
+quantiles. Commit-to-apply index lag and per-Group progress are available from
+the existing gauges; elapsed-time fairness and allocation attribution require
+a separate bounded profiling/Benchmark run.
+
 `SnapshotService` records completed manual capture, failure reason,
 duration, and latest successful payload size. The follower install session
 owns a terminal measurement from first accepted chunk through activation,

@@ -1,0 +1,16 @@
+{
+  "removed_types": {
+    "Member": true,
+    "MembershipRole": true,
+    "Membership": true
+  },
+  "remaining_legacy_code_refs": [],
+  "remaining_legacy_doc_definitions": [],
+  "retained_distinct_views": [
+    "AdminStepInput.Membership",
+    "AdminStepVersions.Membership",
+    "AdminStepEffect.Membership",
+    "AdminReplicaState.Membership"
+  ],
+  "status": "PASS"
+}

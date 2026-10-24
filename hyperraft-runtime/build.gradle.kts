@@ -12,4 +12,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    inputs.file(rootProject.file("docs/04-Module-Architecture/13-Package-Map.md"))
+    inputs.file(rootProject.file("settings.gradle.kts"))
+    inputs.files(rootProject.subprojects.map { it.buildFile })
 }

@@ -5,9 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.observability.metric.NodeQueueObservation;
@@ -223,8 +222,7 @@ final class ReadIndexCoordinatorTest {
         try (PrometheusObservationRegistry registry =
                      new PrometheusObservationRegistry("c", "n", false)) {
             var queue = NodeQueueObservation.bind(registry).readBatch(2);
-            var membership = Membership.stable(0,
-                    Set.of(new Member(A, MembershipRole.VOTER))).asGroupMembership();
+            var membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A)));
             var settings = new ReadSettings(2, Duration.ofNanos(250_000), 2,
                     Duration.ofSeconds(5), Duration.ofMillis(100));
             var index = new ReadIndexCoordinator(A, () -> membership, settings,
@@ -246,9 +244,8 @@ final class ReadIndexCoordinatorTest {
 
     private static ReadIndexCoordinator coordinator(int voters, int batchSize, List<Sent> sent) {
         List<NodeId> nodes = List.of(A, B, C, D, E).subList(0, voters);
-        Set<Member> members =
+        Set<NodeId> members =
                 nodes.stream()
-                        .map(id -> new Member(id, MembershipRole.VOTER))
                         .collect(java.util.stream.Collectors.toSet());
         AtomicLong ids = new AtomicLong();
         ReadSettings settings =
@@ -260,7 +257,7 @@ final class ReadIndexCoordinatorTest {
                         Duration.ofMillis(100));
         return new ReadIndexCoordinator(
                 A,
-                Membership.stable(0, members),
+                GroupMembership.bootstrap(GroupMembershipConfig.voters(members)),
                 settings,
                 ids::incrementAndGet,
                 (peer, requestId, term, commitIndex) -> sent.add(new Sent(peer, requestId)));

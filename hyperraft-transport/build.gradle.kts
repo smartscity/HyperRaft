@@ -7,6 +7,7 @@ val sbeGenerator by configurations.creating
 dependencies {
     implementation(project(":hyperraft-tools"))
     api(project(":hyperraft-core"))
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.7")
     api("org.agrona:agrona:2.5.0")
     sbeGenerator("uk.co.real-logic:sbe-tool:1.39.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")

@@ -15,10 +15,14 @@ final class ReplicaLifecycle {
     private volatile State state = new State(Status.NEW, null);
 
     void start() {
-        if (running()) {
-            throw new IllegalStateException("replica already running");
-        }
+        requireNew();
         state = new State(Status.RUNNING, null);
+    }
+
+    void requireNew() {
+        if (state.status() != Status.NEW) {
+            throw new IllegalStateException("a replica lifetime cannot restart; assemble a new instance");
+        }
     }
 
     void fail(Throwable cause) {

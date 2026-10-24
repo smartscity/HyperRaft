@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
 
 /**
  * Deployment input for a standalone, single-Cluster Control process.
@@ -21,7 +22,9 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
                                          AeronSpec aeron, EndpointSpec reply,
                                          EndpointSpec listen, TlsSpec tls,
                                          String metadataDirectory,
-                                         List<KeyGrantSpec> keys) {
+                                         List<KeyGrantSpec> keys,
+                                         Map<String, String> telemetryOrigins,
+                                         io.hyperraft.control.api.GovernanceConfig governance) {
     private static final int MAX_CONFIG_BYTES = 128 * 1024;
 
     public ControlLaunchConfiguration {
@@ -34,10 +37,35 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
         Objects.requireNonNull(tls, "tls");
         Objects.requireNonNull(metadataDirectory, "metadataDirectory");
         keys = List.copyOf(Objects.requireNonNull(keys, "keys"));
+        telemetryOrigins = telemetryOrigins == null ? Map.of() : Map.copyOf(telemetryOrigins);
+        if (!nodes.stream().map(NodeSpec::id).collect(java.util.stream.Collectors.toSet())
+                .containsAll(telemetryOrigins.keySet())) {
+            throw new IllegalArgumentException("unknown telemetry Node");
+        }
         if (nodes.isEmpty() || nodes.size() > 10_000 || groups.isEmpty()
                 || groups.size() > 10_000 || keys.isEmpty() || keys.size() > 256) {
             throw new IllegalArgumentException("Control inventory bound");
         }
+    }
+
+    /**
+     * Preserves the original deployment constructor with no exporter endpoints.
+     */
+    public ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes, List<String> groups,
+                                      boolean completeGroupInventory, AeronSpec aeron,
+                                      EndpointSpec reply, EndpointSpec listen, TlsSpec tls,
+                                      String metadataDirectory, List<KeyGrantSpec> keys) {
+        this(clusterId, nodes, groups, completeGroupInventory, aeron, reply, listen,
+                tls, metadataDirectory, keys, Map.of(), null);
+    }
+
+    public ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes, List<String> groups,
+                                      boolean completeGroupInventory, AeronSpec aeron,
+                                      EndpointSpec reply, EndpointSpec listen, TlsSpec tls,
+                                      String metadataDirectory, List<KeyGrantSpec> keys,
+                                      Map<String, String> telemetryOrigins) {
+        this(clusterId, nodes, groups, completeGroupInventory, aeron, reply, listen,
+                tls, metadataDirectory, keys, telemetryOrigins, null);
     }
 
     public static ControlLaunchConfiguration load(Path path) throws IOException {

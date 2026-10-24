@@ -1,0 +1,31 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes UP-TO-DATE
+> Task :hyperraft-consensus:compileTestJava
+> Task :hyperraft-consensus:processTestResources NO-SOURCE
+> Task :hyperraft-consensus:testClasses
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+
+> Task :hyperraft-consensus:test FAILED
+
+QuorumTest > learnersCannotRaiseTheVoterMajorityOrSupplyVotes() FAILED
+    org.opentest4j.AssertionFailedError at QuorumTest.java:25
+
+1 test completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-consensus:test'.
+> There were failing tests. See the report at: file:///Users/liyunlong/git/smartscity/smartscity-hyper-raft/hyperraft-consensus/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 13s
+5 actionable tasks: 2 executed, 3 up-to-date

@@ -6,9 +6,8 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.observability.ObservationSettings;
 import io.hyperraft.observability.ServerObservability;
@@ -128,8 +127,7 @@ class ServerReplicaFactoryTest {
     private static final class PreparationFixture implements AutoCloseable {
         private final Path root;
         private final NodeId node = new NodeId("node");
-        private final Membership membership = Membership.stable(
-                0, Set.of(new Member(node, MembershipRole.VOTER)));
+        private final GroupMembership membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(node)));
         private final ManagedExecutor worker;
         private final ApplyCoordinator apply;
         private final ServerObservability observation;

@@ -10,6 +10,10 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * One Leader term's bounded, single-inflight transfer to one follower.
+ *
+ * <p>The storage worker transfers reader ownership before selection completes.
+ * All later progress belongs to the Replica owner. Shutdown waits for accepted
+ * storage work before closing the reader, including a late selection result.
  */
 final class SnapshotTransferSession implements AutoCloseable {
     enum Phase {
@@ -80,12 +84,15 @@ final class SnapshotTransferSession implements AutoCloseable {
         return phase == Phase.WAITING && failure != null && failure.id() == requestId;
     }
 
-    void selected(SnapshotDescriptor selected, SnapshotReader opened) {
+    /**
+     * Owns the pinned reader as soon as selection returns on the storage worker.
+     */
+    void selected(SnapshotReader opened) {
         if (phase != Phase.SELECTING) {
             throw new IllegalStateException("Snapshot already selected");
         }
-        descriptor = selected;
-        reader = opened;
+        reader = java.util.Objects.requireNonNull(opened, "Snapshot reader");
+        descriptor = reader.descriptor();
         phase = Phase.READY;
     }
 

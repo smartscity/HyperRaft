@@ -47,13 +47,36 @@ public final class OperationCoordinator implements AutoCloseable {
                                 ControlAuditSink audit, int parallelism,
                                 int queueCapacity, int historyCapacity,
                                 OperationAdmissionStore store) {
+        this(authorization, audit, parallelism, queueCapacity, historyCapacity, store,
+                new GovernanceReservations());
+    }
+
+    public OperationCoordinator(AuthorizationPolicy authorization,
+                                ControlAuditSink audit, int parallelism,
+                                int queueCapacity, int historyCapacity,
+                                OperationAdmissionStore store, GovernanceReservations reservations) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.registry = new OperationRegistry(parallelism + queueCapacity,
-                historyCapacity, store);
+                historyCapacity, store, reservations);
         this.workers = BoundedExecutorFactory.INSTANCE.create(new ExecutorSpec(
                 "hyperraft-control", parallelism, queueCapacity,
                 ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
+    }
+
+    /**
+     * Runs a durably admitted capability task on the existing bounded Control lane.
+     *
+     * <p>The capability owns its state, audit, and proof-based reservation release.
+     * This path deliberately has no automatic complete/release finally block.
+     */
+    public void executeGoverned(Runnable action) {
+        Objects.requireNonNull(action);
+        try {
+            workers.executor().execute(action);
+        } catch (RejectedExecutionException full) {
+            throw new ControlFailure(ControlFailure.Code.BACKPRESSURE);
+        }
     }
 
     /**
@@ -102,6 +125,14 @@ public final class OperationCoordinator implements AutoCloseable {
         OperationView view = registry.get(id);
         authorization.require(principal, Permission.OPERATION_READ, view.resource());
         return view;
+    }
+
+    /**
+     * Returns bounded diagnostic history after the same scoped read check as detail.
+     */
+    public OperationHistory history(ControlPrincipal principal, OperationId id) {
+        get(principal, id);
+        return registry.history(id);
     }
 
     public List<OperationView> list(ControlPrincipal principal,

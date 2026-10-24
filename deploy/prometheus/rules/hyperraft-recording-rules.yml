@@ -4,17 +4,20 @@ groups:
     rules:
       - record: hyperraft:write_availability:ratio_rate5m
         expr: |
-          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE",result="SUCCESS"}[5m]))
+          (sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE",result="SUCCESS"}[5m]))
+          or on (cluster_id, node_id) 0 * sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE"}[5m])))
           / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE"}[5m]))
           and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="WRITE"}[5m])) > 0
       - record: hyperraft:linearizable_read_availability:ratio_rate5m
         expr: |
-          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE",result="SUCCESS"}[5m]))
+          (sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE",result="SUCCESS"}[5m]))
+          or on (cluster_id, node_id) 0 * sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE"}[5m])))
           / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE"}[5m]))
           and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LINEARIZABLE"}[5m])) > 0
       - record: hyperraft:local_read_availability:ratio_rate5m
         expr: |
-          sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL",result="SUCCESS"}[5m]))
+          (sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL",result="SUCCESS"}[5m]))
+          or on (cluster_id, node_id) 0 * sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL"}[5m])))
           / sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL"}[5m]))
           and on (cluster_id, node_id) sum by (cluster_id, node_id) (rate(hyperraft_client_requests_total{operation="QUERY_LOCAL"}[5m])) > 0
       - record: hyperraft:write_latency_seconds:p95_rate5m

@@ -85,7 +85,7 @@ sequenceDiagram
     C->>RPC: request(Request<Query>, timeout)
     RPC->>CC: send(encoded Request byte[])
     CC->>SC: transport delivers complete message
-    SC-->>SRPC: receive() Request byte[]; decode
+    SC-->>SRPC: receive() Request byte[], decode
     SRPC->>G: handle read Request
     G->>RF: execute(query, LINEARIZABLE)
 
@@ -131,7 +131,7 @@ sequenceDiagram
     C->>RPC: request(Request<Query>, timeout)
     RPC->>CC: send(encoded Request byte[])
     CC->>SC: transport delivers complete message
-    SC-->>SRPC: receive() Request byte[]; decode
+    SC-->>SRPC: receive() Request byte[], decode
     SRPC->>F: handle read Request
     alt current Node does not host Group Replica
         F-->>SRPC: GROUP_NOT_HOSTED
@@ -155,7 +155,7 @@ sequenceDiagram
 - `ReadFlow` selects the read path according to `ReadConsistency`.
 - `ReadIndexService` establishes the safe ReadIndex required by `LINEARIZABLE` reads.
 - `StateExecutor` executes the query against the local `StateMachine`.
-- `StateMachine` owns the business state and returns the actual query result.
+- `StateMachine` manages isolated business state and returns the actual query result; the application defines state-resource lifecycle.
 
 ## Key Invariants
 

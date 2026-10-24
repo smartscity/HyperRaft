@@ -88,7 +88,7 @@ def escape(value: str) -> str:
     return value.replace("|", "\\|").replace("\n", " ")
 
 
-def render(build: str, reports_root: Path) -> str:
+def render(build: str, reports_root: Path, benchmark: str = "NOT RUN") -> str:
     rows = inventory_rows()
     review = json.loads(REVIEW.read_text())
     current = [row for row in rows if row["type"] in CURRENT_TYPES]
@@ -132,7 +132,7 @@ def render(build: str, reports_root: Path) -> str:
         "# Current Gate results",
         "",
         f"Generated {generated} by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.",
-        f"Final-tree build: {build}. Benchmark: NOT RUN.",
+        f"Final-tree build: {build}. Benchmark: {benchmark}.",
         f"Current Gate totals: {len(current)}; PASS={counts['PASS']}; FAIL={counts['FAIL']}; MISSING_TEST={counts['MISSING_TEST']}; MISCLASSIFIED={counts['MISCLASSIFIED']}.",
         "A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.",
         "Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.",
@@ -150,9 +150,25 @@ def main() -> None:
     parser.add_argument("--build", required=True, help="Verified final-tree clean build result")
     parser.add_argument("--reports-root", type=Path, default=ROOT,
                         help="Root containing module build/test-results directories")
+    parser.add_argument("--benchmark", default="NOT RUN",
+                        help="Actually executed Benchmark scope; defaults to NOT RUN")
+    parser.add_argument("--require-pass", action="store_true",
+                        help="Exit unsuccessfully if any current gate is not PASS")
     args = parser.parse_args()
-    OUTPUT.write_text(render(args.build, args.reports_root))
+    result = render(args.build, args.reports_root, args.benchmark)
+    OUTPUT.write_text(result)
     print(OUTPUT)
+    if args.require_pass:
+        require_pass(result)
+
+
+def require_pass(result: str) -> None:
+    """Reject missing evidence as well as failed or misclassified gates in CI."""
+    totals = re.search(r"^Current Gate totals: (\d+); PASS=(\d+); FAIL=(\d+); "
+                       r"MISSING_TEST=(\d+); MISCLASSIFIED=(\d+)\.", result, re.M)
+    if not totals or int(totals[1]) == 0 or totals[1] != totals[2] or any(
+            int(totals[i]) != 0 for i in (3, 4, 5)):
+        raise SystemExit("Current gates are not all PASS; inspect the generated report")
 
 
 if __name__ == "__main__":

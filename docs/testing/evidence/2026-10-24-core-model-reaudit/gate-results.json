@@ -1,0 +1,17 @@
+{
+  "base": "d5a99c1b0e5b9f3dabcc772c77a498c254b1432f",
+  "reports_root": "/private/tmp/hyperraft-reaudit-final-h19014z6",
+  "ACTIVE_GATE": {
+    "passed": 131,
+    "total": 131
+  },
+  "ARCHITECTURE_GATE": {
+    "passed": 22,
+    "total": 22
+  },
+  "MISSING_TEST": 0,
+  "FAIL": 0,
+  "MISCLASSIFIED": 0,
+  "new_regressions_mapped": 9,
+  "strengthened_regressions_mapped": 1
+}

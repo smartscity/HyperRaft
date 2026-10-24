@@ -156,7 +156,7 @@ describes the logical GroupIds known to the deployment/domain.
 
 It does not mean the current Node manually hosts every listed Group.
 
-Placement proposes the initial Cluster and Replica Nodes for a brand-new Group. Effective Membership determines actual hosting after creation.
+Placement proposes the initial Cluster and Replica Nodes for a brand-new Group. The durable hosting catalog determines local Replica lifecycles; recovered effective membership and admission determine protocol eligibility, including the fence on prepared joiners.
 
 The example is a one-Cluster local deployment. For multiple Clusters, `GroupManagement` needs complete topology and the common placement policy to calculate desired assignments; the local `cluster.id` does not describe other Clusters. The Starter binds stable inputs but neither calculates global assignments independently nor passes desired Placement into Core or `ServerConfig`. Existing Groups recover their effective Membership from storage.
 

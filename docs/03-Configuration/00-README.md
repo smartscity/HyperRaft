@@ -15,6 +15,10 @@ owns Java signatures. [Control Plane](10-Control-Plane.md) and [MGT](11-MGT.md)
 have separate deployment inputs. Desired placement remains distinct from Raft
 membership and Leader election.
 
+[Future topology and protection](13-Topology-And-Protection.md) describes R3
+Region/AZ/Host inputs and per-Group protection semantics. It is IN_REVIEW and
+unimplemented; it introduces no usable current configuration keys.
+
 ## Retained earlier design text
 
 The material below is preserved for traceability. Where it differs from the

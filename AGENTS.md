@@ -4,11 +4,34 @@
 >
 > Keep this file short, stable, and enforceable. Detailed engineering rules live in `docs/engineering/`; detailed design facts live in their owning design documents.
 
-## Current Scope: Observability Subsystem
+## Current Scope: Frozen v1.0 Architecture including S1/S2
 
-The user explicitly resumed Observability development for the current phase. Implement the requested typed, bounded metrics, diagnostics, health, export, rules, and dashboards under the owning design and engineering gates. The earlier production instrumentation was removed; introduce observation only through the reviewed subsystem boundaries, without benchmark-only probes in production components.
+On 2026-10-20 the user approved the current S1/S2 detailed design and authorized
+consistency review, sequential implementation, actual validation and local
+commits. The delivered scope includes S1 replica-state display, S1 one-attempt
+manual leadership transfer/recovery, and S2 bound Rebalance plans and durable governed execution.
+Handoff and progress:
+`docs/05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md`.
+This approval supersedes historical IN_REVIEW/no-code markers only for S1/S2.
+New Group creation, multi-AZ/DR implementation, approval workflow and Control
+multi-instance HA remain deferred. Preserve the Apple-like theme and Raft ownership. Service
+release remains manual; DR traffic handoff does not authorize deployment.
+On 2026-10-23 the user explicitly approved Architecture Freeze for code baseline
+`f346f0e`, as recorded in
+`docs/engineering/v1.0-Architecture-Freeze-Review.md` (FROZEN).
+Preserve its F-01 through F-09 scope, C-01 through C-06 compatibility commitments
+and R-01 through R-09 limits. Breaking contract changes require a documented
+DESIGN_CHANGE_REQUIRED review and explicit approval; compatible fixes/refactors
+remain subject to the engineering and validation gates below. Pushes, tags,
+releases and deployment are not authorized by this freeze.
 
 The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
+
+The 2026-10-24 follow-up authorizes reviewing and completing the uncommitted
+continuous Benchmark platform, correctness tests, a separate commit and GitHub
+Actions testing on a test branch. Timed Benchmark execution remains NOT RUN;
+the request does not authorize merge, tag, release or deployment. Scope:
+`docs/engineering/Benchmark-Platform.md`.
 
 ---
 

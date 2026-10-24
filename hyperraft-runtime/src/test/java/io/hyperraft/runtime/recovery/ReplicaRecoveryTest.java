@@ -2,11 +2,17 @@ package io.hyperraft.runtime.recovery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.membership.model.StableMembership;
+import io.hyperraft.core.membership.model.JointMembership;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.core.command.Command;
 import io.hyperraft.core.query.Query;
 import io.hyperraft.core.snapshot.SnapshotImage;
@@ -19,6 +25,7 @@ import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 import io.hyperraft.storage.file.StorageIoFailure;
 import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 
@@ -31,6 +38,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -38,6 +46,71 @@ import org.junit.jupiter.api.io.TempDir;
 class ReplicaRecoveryTest {
     private static final NodeId NODE = new NodeId("node-a");
     private static final GroupId GROUP = new GroupId("counter");
+
+    @Test
+    void legacySnapshotCannotEraseARetainedConfiguration(@TempDir Path root) {
+        assertConflictingSnapshotRejectedBeforeCompaction(root, null);
+    }
+
+    @Test
+    void snapshotMembershipMustMatchRetainedConfiguration(@TempDir Path root) {
+        var wrong = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(NODE)));
+        assertConflictingSnapshotRejectedBeforeCompaction(root, wrong);
+    }
+
+    @Test
+    void matchingJointSnapshotRetainsUncommittedStableSuffixAndCanRollItBack(@TempDir Path root) {
+        var before = GroupMembershipConfig.voters(Set.of(NODE, new NodeId("b")));
+        var after = GroupMembershipConfig.voters(Set.of(NODE, new NodeId("c")));
+        var joint = new GroupMembership(new JointMembership(before, after), 1);
+        var codec = new ConfigurationCodec();
+        var log = new FileLogStorage(root, NODE, GROUP);
+        log.append(new LogEntry(1, 1, LogEntryKind.CONFIGURATION, codec.encode(joint.configuration())));
+        log.append(entry(2, 7));
+        log.commit(2);
+        log.append(new LogEntry(3, 2, LogEntryKind.CONFIGURATION, codec.encode(new StableMembership(after))));
+        metadata(root).save(new ElectionMetadata(2, null));
+        var snapshots = new FileSnapshotStorage(root, NODE, GROUP);
+        snapshots.save(2, 1, new ValueImage(7), joint);
+        var state = new SnapshotCounter();
+
+        var recovered = ReplicaRecovery.recover(metadata(root), log,
+                entry -> state.value += entry.payload()[0], snapshots, state);
+        var membership = MembershipLog.recover(log, snapshots, GroupMembership.bootstrap(before));
+        assertEquals(7, state.value);
+        assertEquals(2, recovered.appliedIndex());
+        assertEquals(2, recovered.commitIndex());
+        assertEquals(3, recovered.lastIndex());
+        assertEquals(new GroupMembership(new StableMembership(after), 3), membership.current());
+        log.truncateSuffix(2);
+        assertEquals(joint, membership.refresh());
+        assertEquals(joint, MembershipLog.recover(
+                new FileLogStorage(root, NODE, GROUP), snapshots,
+                GroupMembership.bootstrap(before)).current());
+    }
+
+    private static void assertConflictingSnapshotRejectedBeforeCompaction(
+            Path root, GroupMembership snapshotMembership) {
+        var log = new FileLogStorage(root, NODE, GROUP);
+        var members = new StableMembership(new GroupMembershipConfig(
+                Set.of(NODE), Set.of(new NodeId("learner"))));
+        log.append(new LogEntry(1, 1, LogEntryKind.CONFIGURATION,
+                new ConfigurationCodec().encode(members)));
+        log.append(entry(2, 2));
+        log.commit(2);
+        metadata(root).save(new ElectionMetadata(1, null));
+        var snapshots = new FileSnapshotStorage(root, NODE, GROUP);
+        snapshots.save(2, 1, new ValueImage(2), snapshotMembership);
+        var state = new SnapshotCounter();
+
+        RecoveryFailure failure = assertThrows(RecoveryFailure.class,
+                () -> ReplicaRecovery.recover(metadata(root), log,
+                        entry -> state.value += entry.payload()[0], snapshots, state));
+        assertEquals(Reason.MEMBERSHIP_CORRUPTION, failure.reason());
+        assertEquals(0, log.boundaryIndex());
+        assertTrue(log.entry(1).isPresent(), "validation must retain the configuration evidence");
+        assertEquals(0, state.value, "invalid metadata must not restore application state");
+    }
 
     @Test
     void publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail(

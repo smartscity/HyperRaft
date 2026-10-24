@@ -67,11 +67,9 @@ public final class GroupControl {
     public OperationView transferLeadership(ControlPrincipal principal, GroupId groupId,
                                             NodeId target, String idempotencyKey) {
         Objects.requireNonNull(target, "target");
-        ControlResource.Group resource = resource(groupId);
-        return operations.submit(principal, Permission.LEADERSHIP_TRANSFER,
-                OperationType.LEADERSHIP_TRANSFER, resource, Set.of(resource),
-                idempotencyKey, target.value(), operation ->
-                        reconcileLeadership(groupId, target, operation));
+        authorization.require(principal, Permission.LEADERSHIP_TRANSFER, resource(groupId));
+        throw new io.hyperraft.control.leadership.TransferControlFailure(
+                io.hyperraft.control.leadership.TransferReason.TRANSFER_API_UPGRADE_REQUIRED);
     }
 
     private void reconcileMembership(GroupId groupId,
@@ -99,41 +97,6 @@ public final class GroupControl {
                 }
             }
             observeUntil(groupId, actual -> MembershipGoal.satisfied(actual, request));
-            return;
-        }
-        throw new ControlFailure(ControlFailure.Code.INDETERMINATE);
-    }
-
-    private void reconcileLeadership(GroupId groupId, NodeId target,
-                                     ControlOperation operation) {
-        for (int attempt = 0; attempt < 3; attempt++) {
-            GroupView before = view(administration.observe(groupId));
-            if (target.equals(before.leader())) {
-                return;
-            }
-            if (!before.membership().isVoter(target)
-                    || !before.hostedNodes().contains(target)) {
-                throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
-            }
-            var candidate = before.replicas().get(target);
-            if (candidate != null && (!candidate.available()
-                    || candidate.matchIndex() < before.commitIndex())) {
-                throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
-            }
-            if (operation.cancellationRequested()) {
-                return;
-            }
-            try {
-                administration.transferLeadership(groupId, target);
-            } catch (ControlFailure failure) {
-                if (failure.code() == ControlFailure.Code.NOT_LEADER) {
-                    continue;
-                }
-                if (!ambiguous(failure.code())) {
-                    throw failure;
-                }
-            }
-            observeUntil(groupId, actual -> target.equals(actual.leader()));
             return;
         }
         throw new ControlFailure(ControlFailure.Code.INDETERMINATE);

@@ -8,9 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -27,11 +25,32 @@ final class FileReplicaHostingCatalogTest {
     private static final GroupId GROUP = new GroupId("group-a");
 
     @Test
+    void canonicalSeedPreservesLearnerIdentityAndIndexAcrossRestart(@TempDir Path root) {
+        var members = new GroupMembershipConfig(Set.of(PEER), Set.of(LOCAL));
+        var configured = new GroupMembership(
+                new io.hyperraft.core.membership.model.StableMembership(members), 7);
+        var catalog = new FileReplicaHostingCatalog(root, LOCAL);
+        assertEquals(configured, catalog.initialize(Map.of(GROUP, configured)).get(GROUP).bootstrap());
+        var restarted = new FileReplicaHostingCatalog(root, LOCAL);
+        assertEquals(configured, restarted.initialize(Map.of()).get(GROUP).bootstrap());
+    }
+
+    @Test
+    void jointInputCannotBeFlattenedIntoAStableHostingSeed(@TempDir Path root) {
+        var joint = new GroupMembership(new io.hyperraft.core.membership.model.JointMembership(
+                GroupMembershipConfig.voters(Set.of(LOCAL, PEER)),
+                new GroupMembershipConfig(Set.of(PEER), Set.of(LOCAL))), 7);
+        var catalog = new FileReplicaHostingCatalog(root, LOCAL);
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.initialize(Map.of(GROUP, joint)));
+        assertTrue(catalog.initialize(Map.of()).isEmpty());
+    }
+
+    @Test
     void tombstoneOverridesStaleConfigAndRehostPurgesOldReplicaData(@TempDir Path root)
             throws Exception {
-        Membership configured = Membership.stable(0,
-                Set.of(new Member(LOCAL, MembershipRole.VOTER),
-                        new Member(PEER, MembershipRole.VOTER)));
+        GroupMembership configured = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(LOCAL,
+                        PEER)));
         FileReplicaHostingCatalog catalog = new FileReplicaHostingCatalog(root, LOCAL);
         assertEquals(Set.of(GROUP), catalog.initialize(Map.of(GROUP, configured)).keySet());
         assertTrue(catalog.tombstone(GROUP));

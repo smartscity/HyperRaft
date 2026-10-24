@@ -2,12 +2,8 @@
 
 ```text
 io.hyperraft.replication
-├── Replication
-├── ReplicationResult
-├── leader
-├── follower
-├── progress
-└── conflict
+├── leader    # LeaderReplication, ReplicationProgress/Tracker, ReplicationBatch
+└── follower  # FollowerReplication and immutable validation Decision
 ```
 
 Protocol usage:
@@ -19,4 +15,7 @@ Response<ReplicationResult>
 
 `Replication` carries `leaderId`; its request header carries `clusterId` and a non-null `groupId` for the Group identity.
 
-Replication progress identifies peers by Core `NodeId`. Runtime uses `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` to obtain `Node.endpoint()` before handing the address to Transport; the Replication module imports neither Client nor Discovery.
+Replication protocol values belong to Core. Progress identifies peers by Core
+`NodeId`. Server assembly supplies topology to Runtime `ReplicaTopology`, which
+resolves peer endpoints before handing them to Transport. Replication imports
+neither Client nor Discovery and never owns a network connection.

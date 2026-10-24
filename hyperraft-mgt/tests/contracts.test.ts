@@ -56,3 +56,29 @@ describe("MGT contracts", () => {
 		expect(paths).not.toContain("/api/v1/storage");
 	});
 });
+
+it("maps inventory filtering and sorting to a bounded server query", async () => {
+	const { inventoryParams } = await import("../src/services/pagination");
+	expect(
+		inventoryParams(
+			{
+				current: 2,
+				pageSize: 50,
+				search: "node",
+				state: "",
+				health: "UNKNOWN",
+			},
+			{ leaderCount: "descend" },
+		),
+	).toEqual({
+		offset: 50,
+		limit: 50,
+		search: "node",
+		health: "UNKNOWN",
+		sortField: "leaderCount",
+		sortOrder: "desc",
+	});
+	expect(
+		inventoryParams({ membership: undefined, leader: "" }, { groupId: null }),
+	).toEqual({ offset: 0, limit: 20 });
+});

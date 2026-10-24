@@ -96,7 +96,8 @@ public final class ApplyCoordinator implements AutoCloseable {
                             stripeGroups.size(),
                             maxQueuedQueriesPerGroup,
                             Math.max(stripeGroups.size(), maxHostedGroups),
-                            failure -> stripeGroups.forEach(group -> group.failExecutor(failure)));
+                            failure -> stripeGroups.forEach(group -> group.failExecutor(failure)),
+                            observation);
             assembledStripes.add(stripe);
             roster.attach(index, stripe);
         }
@@ -218,6 +219,13 @@ public final class ApplyCoordinator implements AutoCloseable {
 
     public ApplyView view(GroupId groupId) {
         return roster.active(groupId).view();
+    }
+
+    /**
+     * Returns the last immutable progress published by this Group's State owner.
+     */
+    public io.hyperraft.transport.rpc.AdminReplicaState.Apply progress(GroupId groupId) {
+        return roster.require(groupId).progress();
     }
 
     public int stripeCount() {

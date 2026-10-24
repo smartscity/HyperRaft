@@ -21,6 +21,13 @@ public final class ServerResources implements AutoCloseable, ExecutorQueueSource
     private final ManagedExecutor administration;
 
     public ServerResources(NodeId nodeId, int stateStripes) {
+        this(nodeId, stateStripes, false);
+    }
+
+    /**
+     * Keeps the storage lease held until accepted protocol I/O has actually exited.
+     */
+    public ServerResources(NodeId nodeId, int stateStripes, boolean governed) {
         if (stateStripes < 1) {
             throw new IllegalArgumentException("stateStripes");
         }
@@ -31,7 +38,7 @@ public final class ServerResources implements AutoCloseable, ExecutorQueueSource
                                 "hyperraft-" + nodeId.value(),
                                 4,
                                 4096,
-                                ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
+                                governed ? ShutdownPolicy.DRAIN : ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
         state =
                 factory.create(
                         new ExecutorSpec(

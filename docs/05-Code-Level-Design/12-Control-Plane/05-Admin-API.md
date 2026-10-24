@@ -26,7 +26,12 @@ and obtains its key from `HYPERRAFT_ADMIN_KEY`.
 | Method | Path | Permission | Result |
 | --- | --- | --- | --- |
 | GET | `/health` | `CLUSTER_READ` | Control listener readiness |
-| GET | `/cluster` | `CLUSTER_READ` | Cluster ID and bounded counts; health is `UNKNOWN` until a separate health source exists |
+| GET | `/cluster` | `CLUSTER_READ` | Cluster ID and bounded counts; legacy health remains `UNKNOWN`; sampled health is exposed separately under `/inventory` |
+| GET | `/inventory/summary` | `CLUSTER_READ` | Sampled counts, advisory health and coverage |
+| GET | `/inventory/nodes` | `NODE_READ` on Cluster | Filtered/sorted/paged Node summaries and coverage |
+| GET | `/inventory/nodes/{nodeId}` | `NODE_READ` on Node | One sampled Node summary and coverage |
+| GET | `/inventory/groups` | `GROUP_READ` on Cluster | Filtered/sorted/paged Group summaries and sample timestamps |
+| GET | `/inventory/nodes/{nodeId}/telemetry` | `NODE_READ` and `DIAGNOSTICS_READ` on Node | Paged local Group diagnostics or scalar metrics from a configured exporter |
 | GET | `/nodes?offset=&limit=` | `NODE_READ` on Cluster | Paginated Node IDs |
 | GET | `/nodes/{nodeId}` | `NODE_READ` on Node | Endpoint, durable operational intent, observed hosted Groups and role counts |
 | POST | `/nodes/{nodeId}/drain` | `NODE_DRAIN` | Node drain OperationId |
@@ -40,6 +45,7 @@ and obtains its key from `HYPERRAFT_ADMIN_KEY`.
 | GET | `/groups/{groupId}/rebalance` | `GROUP_READ` | Executor diagnostic status if one exists |
 | POST | `/groups/{groupId}/rebalance` | `REBALANCE_EXECUTE` | Rebalance OperationId for a fresh Planner target |
 | GET | `/operations?offset=&limit=&nodeId=&groupId=&type=&status=` | `OPERATION_READ` on selected scope | Paginated operation views |
+| GET | `/operations/{operationId}/events` | `OPERATION_READ` on resource | Bounded typed timeline with recovery and truncation metadata |
 | GET | `/operations/{operationId}` | `OPERATION_READ` on resource | One operation view |
 | DELETE | `/operations/{operationId}` | `OPERATION_CANCEL` on resource | Cooperative cancellation request |
 | GET | `/diagnostics/groups/{groupId}` | `DIAGNOSTICS_READ` and `GROUP_READ` on Group | Bounded safe actual Group summary and Replica availability |
@@ -54,6 +60,27 @@ Node aggregation read actual state; they can fail when the Client observation
 cannot reach every configured Node. They do not substitute Control intent for
 Raft state. Snapshot metadata is queried through the Admin RPC Snapshot
 command and never contains payload bytes.
+
+## Sampled read queries
+
+Inventory list routes accept `offset`, `limit`, `search` (case-insensitive ID
+substring), `health` (HEALTHY/DEGRADED/UNHEALTHY/UNKNOWN), `sortField` and
+`sortOrder` (asc/desc). Nodes additionally accept `state`
+(ACTIVE/DRAINING/UNAVAILABLE); Groups accept `membership`
+(STABLE/JOINT/UNKNOWN) and an exact `leader` Node ID. Node sort fields are
+nodeId/groupCount/voterCount/learnerCount/leaderCount; Group sort fields are
+groupId/term/commitIndex/appliedIndex/voterCount/learnerCount. Sorting precedes
+paging, null sorts last in either direction, and ID breaks ties. Unknown query
+fields or invalid values return 400. Values are bounded to 256 characters.
+
+Node telemetry accepts `section=groups|metrics`, `prefix=all|storage|queue|snapshot|recovery|client|raft|replication`,
+`offset` and `limit`. Missing telemetry is a successful read with typed
+`availability` and UNKNOWN health, empty samples and no fabricated values.
+The history route has at most 128 events, preserving the first and latest
+127, and exposes `discardedEvents` and `recovered`. These new routes do not
+change legacy ID lists, strict mutation reconciliation, wire schemas or
+persistent records. Detailed semantics and bounds belong to the
+[management read model](06-Management-Read-Model.md).
 
 ## Mutation contract
 
@@ -109,7 +136,50 @@ receipts and never establish Raft state.
 ## Known unavailable capability
 
 Group creation has no reviewed bootstrap contract through existing Replica
-Lifecycle and Membership. Routing and Release have no owned desired-state or
-persistence contract. Their mutation routes are absent. Control metrics
-export remains paused by `AGENTS.md`; `/health` reports only process readiness
+Lifecycle and Membership. Routing has no owned desired-state or persistence contract. Their mutation
+routes are absent. Service deployment/Release is explicitly excluded; deployments
+remain manual. An independent Control
+metrics exporter is outside the approved [Observability boundary](../../observability/07-Acceptance-Status.md);
+Server-local export is implemented. `/health` reports only process readiness
 and must not be interpreted as Raft quorum health.
+
+
+## R2 lifecycle API proposal — IN_REVIEW, not implemented
+
+The current POST Rebalance route above recomputes a fresh target. The
+[S2.1 Rebalance contract](03-Rebalance.md) requires an immutable preview plan
+and matching execution digest/revision; this is an explicit future API
+compatibility change, not current behavior. Bootstrap, standby, switchover,
+disaster promotion and resume are proposals in the [review entry](07-Deferred-Lifecycle-Contracts.md).
+Raw diagnostic roles also remain current; the derived role view is proposed
+in the [domain contract](../../02-Domain-Model/05-Replica-Roles-And-DR.md).
+No OpenAPI or endpoint implementation changes occur in this revision.
+
+## R3-S1 state and transfer — approved implementation
+
+[Replica state API](16-Replica-State-API.md) defines the new role/progress view,
+including CANDIDATE displayed as “选举中”, and the capabilities route.
+[Transfer operations](17-Leadership-Transfer-Operations.md) defines separate
+prepare/execute routes, operation-bound recovery, persisted send intent and
+retirement evidence. Its terminal historical outcome and current retry
+admission are deliberately separate. Recovered transfers must not use a new
+key to resend the original mutation.
+
+S1 rejects the existing one-step leadership POST with
+TRANSFER_API_UPGRADE_REQUIRED; the historical route table above is superseded
+for this mutation by Control 17. HTTP/CLI/MGT use persisted preparation and one
+operation-bound execute. Recovery GET is read-only; manual term revalidation
+requires its separate permission and a matching operation revision.
+Current acceptance is recorded in [22](22-S1-S2-Implementation.md).
+
+## R3-S2.2 plan API proposal — IN_REVIEW, not implemented
+
+S2.1 behavior is approved; the detailed [plan API](19-Rebalance-Plan-API.md)
+owns new plan creation/read/execute and operation-bound recovery routes,
+canonical digests, idempotency, scoped permissions and error semantics.
+[Plan persistence](20-Rebalance-Plan-Persistence.md) owns atomic admission and
+restart reconstruction. S2 operations do not use new-key replay of old receipts.
+Activation rejects the old unbound Rebalance POST instead of silently replanning;
+governed cancellation requires an operation revision and idempotency key.
+These are proposed compatibility changes only. The route tables above still
+describe current code; no OpenAPI or endpoint implementation has been changed.
