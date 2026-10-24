@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.smartscity</groupId>
+    <artifactId>hyperraft-parent</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>hyperraft-observability</artifactId>
+  <name>HyperRaft Observability</name>
+  <description>Metrics and read-only diagnostics adapters.</description>
+  <dependencies>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-tools</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.21.7</version>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-core</artifactId>
+      <version>1.16.0</version>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
+      <version>1.16.0</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,73 @@
+name: Build and publication checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maven:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Temurin 21.0.12.1+1
+          cache: maven
+      - name: Publication policy tests and dependency parity
+        run: |
+          python3 -B -m unittest discover -s scripts/release -p 'test_*.py' -v
+          python3 -B scripts/release/preflight.py metadata
+      - name: Compile and test every non-benchmark Java module
+        run: ./mvnw -B -ntp clean verify
+      - name: Require complete test and architecture evidence
+        run: python3 -B scripts/release/preflight.py tests
+
+  gradle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Temurin 21.0.12.1+1
+          cache: gradle
+      - name: Preserve the existing Gradle correctness build
+        run: ./gradlew clean build -PincludeBenchmark=false --no-daemon --console=plain
+
+  release-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS' # Temurin 21.0.12.1+1
+          cache: maven
+      - name: Generate a disposable test key and verify a signed offline bundle
+        run: python3 -B scripts/release/rehearse.py
+      - name: Retain only rehearsal results (never the disposable key or bundle)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/release-rehearsal/
+          if-no-files-found: error
+          retention-days: 14

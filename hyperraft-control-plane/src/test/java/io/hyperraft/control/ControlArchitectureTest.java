@@ -1,5 +1,6 @@
 package io.hyperraft.control;
 
+import io.hyperraft.control.placement.PlacementPlanner;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ControlArchitectureTest {
     @Test
     void productionControlDoesNotLinkRuntimeServerAeronOrSpring() throws Exception {
-        Path classes = Path.of("build/classes/java/main");
+        Path classes = compiledControlClasses();
         try (var files = Files.walk(classes)) {
             var bytecode = files.filter(path -> path.toString().endsWith(".class"))
                     .toList();
@@ -33,7 +34,7 @@ class ControlArchitectureTest {
 
     @Test
     void purePlannerDoesNotLinkClientOrInfrastructure() throws Exception {
-        Path placement = Path.of("build/classes/java/main/io/hyperraft/control/placement");
+        Path placement = compiledControlClasses().resolve("io/hyperraft/control/placement");
         assertTrue(Files.isDirectory(placement));
         try (var files = Files.walk(placement)) {
             for (Path file : files.filter(path -> path.toString()
@@ -46,5 +47,13 @@ class ControlArchitectureTest {
                         file.toString());
             }
         }
+    }
+
+    /**
+     * Locates the actual production bytecode for either supported build tool.
+     */
+    private static Path compiledControlClasses() throws Exception {
+        return Path.of(PlacementPlanner.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI());
     }
 }
