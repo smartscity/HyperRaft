@@ -68,6 +68,10 @@ evidence before log reconciliation can compact it; inconsistent or missing Snaps
 membership fails closed. A configuration index naming a retained non-configuration entry
 is also rejected. Compacted or unknown remote history is not invented from topology.
 Install restores the validated baseline and scans any matching retained suffix before admission.
+This includes shutdown after publication but before live activation: restart uses the
+published checkpoint, not the abandoned transfer's term or volatile phase. A Joint
+checkpoint with a matching uncommitted Stable suffix recovers Stable as effective;
+subsequent truncation of that suffix reconstructs Joint and its two-majority rule.
 Transient membership-operation state is never required for recovery.
 
 ## Invariants

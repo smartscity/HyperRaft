@@ -49,6 +49,13 @@ A higher term invalidates an unpublished RECEIVING session. After its pending st
 operation drains, the shared storage worker closes the temporary generation and the
 Replica owner releases the session, allowing the new Leader's ordinary replication.
 Published activation continues through restore; it cannot abandon a frozen State stripe.
+Normal replacement, retry and terminal cleanup run on the shared storage worker.
+Shutdown waits for accepted I/O and submitted State work before releasing resources;
+an image prepared after shutdown begins is still owned and released by the session.
+Likewise, the Leader transfer session owns its pinned reader as soon as selection
+returns, even if shutdown has already detached that transfer. Accepted chunk reads
+drain before reader release; old-term ACKs cannot advance replication progress.
+Shutdown can leave a published generation for startup recovery without sending success.
 
 Removing a hosted Replica stops admission, drains accepted capture/install work,
 releases readers/images and lets the hosting owner purge its local Group directory.

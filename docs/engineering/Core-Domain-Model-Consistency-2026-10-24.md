@@ -1,7 +1,8 @@
 # HyperRaft 代码与设计文档一致性检查报告
 
 > 历史交付记录：对应 `d5a99c1` 当时执行的范围。作为当前完成状态已 **Deprecated**；
-> 后续复审发现并修复的边界缺口见[复审报告](Core-Domain-Model-Reaudit-2026-10-24.md)。
+> 最新修复和验收见[Snapshot 生命周期复审](Snapshot-Lifecycle-Reaudit-2026-10-24.md)；
+> 上一轮问题与证据见[领域模型复审](Core-Domain-Model-Reaudit-2026-10-24.md)。
 > 保留原测试计数和证据，不将历史通过冒充后续修复的验证。
 
 日期：2026-10-24（Asia/Singapore）。代码起点：`272c289`。

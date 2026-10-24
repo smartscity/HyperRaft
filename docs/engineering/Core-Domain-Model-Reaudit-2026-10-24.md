@@ -1,5 +1,8 @@
 # HyperRaft 核心领域模型复审与一致性检查报告
 
+> **Deprecated as current acceptance evidence**：本报告保留 `f8ac9ae` 的历史验证。
+> 后续 Snapshot 生命周期修复与当前门禁见[Snapshot 生命周期复审](Snapshot-Lifecycle-Reaudit-2026-10-24.md)。
+
 复审基线：`d5a99c1`。日期：2026-10-24（Asia/Singapore）。
 状态：**代码、测试、设计文档、UML 四项门禁通过**。交付包含本地提交，未授权推送。
 本报告接续[历史交付记录](Core-Domain-Model-Consistency-2026-10-24.md)，历史计数不作为本次修复证据。

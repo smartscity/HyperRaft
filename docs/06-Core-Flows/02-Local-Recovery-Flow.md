@@ -58,6 +58,7 @@ owns the exact bytes and durability order. The flow-level outcomes are:
 | Append durable but commit metadata unchanged | Keep the uncommitted suffix without applying it. |
 | Commit metadata replacement interrupted | Use the old or new atomically published commit boundary, never a partial value. |
 | Snapshot published before log compaction | Check matching retained membership evidence first, then reconcile and retain a matching suffix. Missing or inconsistent configuration metadata fails with MEMBERSHIP_CORRUPTION before deleting the evidence. |
+| Shutdown drains publication but skips live activation | Restore the published image into a fresh StateMachine; reconstruct membership from the checkpoint plus retained configurations. A Joint baseline and uncommitted Stable suffix remain distinct; truncating the latter restores Joint. |
 | Prefix boundary published before deletion | Ignore/delete whole obsolete segments; preserve boundary term. |
 | Suffix bound published before physical cleanup | Trim records above the durable last index. |
 | Crash during replay | Discard the process-local StateMachine and replay into a fresh instance. |

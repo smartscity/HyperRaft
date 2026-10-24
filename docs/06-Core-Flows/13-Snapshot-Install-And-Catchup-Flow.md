@@ -57,6 +57,8 @@ sequenceDiagram
 
     LR->>LT: nextIndex <= log boundary
     LT->>IO: pin latest validated Snapshot reader
+    IO-->>LT: transfer session owns reader before completion callback
+    Note over LT,IO: Shutdown drains selection and reads before reader close
     loop one bounded chunk in flight
         IO-->>LT: sequential chunk read
         LT->>PS: InstallSnapshot(chunk, offset, identity)
@@ -76,9 +78,11 @@ sequenceDiagram
     IO->>LS: retain matching suffix or discard conflicting uncommitted suffix
     IO->>ML: install baseline and reconstruct retained configurations
     IO->>SS: open verified payload
-    IO-->>FI: readSnapshot completes with prepared image
+    IO-->>FI: session owns prepared image before completion callback
     FI->>AS: restore StateMachine and appliedIndex
     AS-->>FI: complete
+    FI->>IO: close session receiver and image
+    IO-->>FI: cleanup complete and release session
     FI-->>LT: INSTALLED after durable activation
     LT->>LR: advance follower progress to Snapshot boundary
     LR->>PS: resume AppendEntries from boundary + 1
@@ -91,11 +95,23 @@ its pending storage work, closes its temporary generation on the storage worker,
 and releases the session before accepting ordinary replication from the new Leader.
 An already published activation completes freeze/reconcile/restore instead of
 abandoning the State stripe halfway through installation.
+The new term does not cancel FREEZING or RESTORING work; the eventual response
+carries the current term. Replacement and failed receive also wait for storage-worker
+cleanup before accepting the next transfer or sending RETRY.
 Duplicate chunks must match already staged bytes. A stale term or older
 Snapshot cannot roll back the follower. Temporary bytes have no recovery
 authority; a published Snapshot is restored during startup if installation was
 interrupted before the success ACK. A Leader step-down discards its transfer
 session and cannot advance replication progress from an old ACK.
+Reader ownership begins on the selection worker, so shutdown before the Replica
+callback cannot lose a reader that was opened by already-accepted I/O.
+
+Shutdown stops admission and detaches the install session, then drains actual I/O
+and any submitted State operation before release. It suppresses late callbacks and
+ACKs. A published generation can remain unactivated in the stopped process and is
+reconciled by [local recovery](02-Local-Recovery-Flow.md).
+The precise resource handoff and shutdown ordering belong to the
+[Runtime lifecycle](../05-Code-Level-Design/08-Runtime/04-Snapshot-Sink-Recovery.md).
 
 
 ## 当前 S1 观察与后续追赶保护边界

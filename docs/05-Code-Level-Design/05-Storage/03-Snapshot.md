@@ -44,6 +44,10 @@ retained membership evidence: matching suffix is retained;
 conflicting uncommitted suffix is removed; conflicting committed evidence fails
 recovery. This ordering covers a crash after snapshot publication and before
 log compaction or installation reconciliation.
+Graceful shutdown can leave the same boundary when publication finishes after
+Replica admission stops. Runtime drains that I/O before releasing resources;
+it neither deletes the published checkpoint nor treats a missing live ACK as
+evidence that publication did not happen. Recovery uses the same reconciliation.
 
 The namespace is `ReplicaStorageDirectory.at(root, nodeId, groupId)/snapshots`.
 Publishing one Replica's checkpoint never replaces another Replica's current pointer.

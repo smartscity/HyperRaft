@@ -41,6 +41,13 @@ failure after activation begins fails the Replica. A successful terminal ACK
 advances the Leader's follower progress to the snapshot boundary, then ordinary
 replication resumes.
 
+The Leader's `SnapshotTransferSession` takes ownership of the reader on the storage
+worker immediately after `openLatest` returns, before the Replica callback can start
+chunk reads. Shutdown detaches transfers and waits for actual pending I/O before
+closing their readers. An early storage failure callback cannot release an in-use
+reader or forget a reader opened after shutdown began. Higher-term cancellation at
+the Replica owner occurs after pending I/O; old correlated ACKs cannot advance progress.
+
 On a higher term, `FollowerSnapshotFlow.tick` discards only an obsolete RECEIVING
 session after preceding storage work completes. Cleanup runs through `ReplicaStorage`,
 and its owner callback releases the session before ordinary replication resumes.
@@ -48,6 +55,49 @@ Cleanup rejection or I/O failure follows the fatal `ReplicaStorage` path so acce
 resources are not silently abandoned. Already published FREEZING/PREPARING/RESTORING
 sessions finish activation, preserving
 the freeze/restore lifecycle. No new term-owned state or independent cleanup worker exists.
+
+`SnapshotInstallSession` also owns a prepared business image from the instant
+`readSnapshot` returns on the storage worker, including before the Replica completion
+callback runs. Replacement, cancellation, failed staging and completed activation
+release session resources through the existing storage operation. The Replica owner
+releases the session only after that cleanup completes. This keeps filesystem cleanup
+and application image disposal off the protocol hot path.
+
+Shutdown detaches the session, waits for the actual pending storage task (not its
+early failure callback) and any already-submitted freeze/restore work, then performs
+idempotent session cleanup, releasing each owned receiver/image once. Shutdown need
+not submit a new activation: a published
+generation remains restart authority. It must neither close an image while restore
+uses it nor lose an image produced after shutdown began. A late storage completion
+cannot send an ACK or enqueue restore after session detachment.
+Shutdown release may execute inline on the drain completion thread; it does not
+require submitting new work to an executor that is already stopping. Routine
+protocol cleanup uses the storage worker. A cleanup submission rejection fails
+the Replica and its shutdown drain retains resource responsibility.
+
+```mermaid
+sequenceDiagram
+    participant R as Replica owner
+    participant F as FollowerSnapshotFlow
+    participant S as SnapshotInstallSession
+    participant IO as Accepted storage task
+    participant AS as Submitted State work
+
+    R->>F: stop(actual pending I/O completion)
+    F->>F: detach session and suppress late callbacks
+    Note over F,IO: Early storage failure callback is not I/O completion
+    opt preparation already accepted
+        IO->>S: prepared(readSnapshot image)
+        Note over IO,S: Session owns image even after detach
+    end
+    IO-->>F: actual task finishes or fails
+    opt freeze or restore already submitted
+        AS-->>F: State operation finishes or fails
+    end
+    F->>S: close receiver and prepared image
+    F-->>R: drain completes without ACK
+    Note over R,S: Published Snapshot survives for restart reconciliation
+```
 
 `ReplicaStorageDirectory` isolates physical Snapshot/log state by NodeId and GroupId.
 Same-Group replicas can capture at different indexes. Startup validates the Snapshot
