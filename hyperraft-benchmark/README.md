@@ -1,28 +1,29 @@
 # HyperRaft Benchmark Baseline
 
-Current status: the framework, `clean build`, and `benchmarkQuick` pass. The full
-formal baseline is pending: the latest run was stopped after 57 of 97 planned
-iterations at the user's request. Its raw results are diagnostic only; no
-`benchmark-baseline.json` or sustainable TPS has been established. The matrix
-alone requires at least four hours of timed warmup/measurement, plus a 30-minute
-soak, cluster startup, and verification. Do not treat an interrupted summary as
-a completed baseline.
+Current scope: the [continuous Benchmark platform](../docs/engineering/Benchmark-Platform.md)
+adds persisted case plans, Actions scheduling, raw evidence and compatible-result
+reports. Current validation is recorded in the
+[completion report](../docs/engineering/Benchmark-Platform-Acceptance-2026-10-24.md).
+
+Historical baseline evidence is **Deprecated as current acceptance evidence**:
+a prior full run stopped after 57 of 97 iterations. No completed formal baseline
+or sustainable TPS has been established. Timed Smoke and formal Benchmark are
+NOT RUN for the current delivery; framework tests provide correctness evidence.
 
 This module drives the public `HyperRaftClient.execute` API through the real Aeron write and peer transports, Raft replication, `FileLogStorage`, commit, Apply Pipeline, and a deterministic Counter StateMachine. Every iteration creates new three or five node server instances in one JVM, with distinct disk directories and Group state. The embedded Aeron MediaDriver uses UDP publications and subscriptions. There are no fake Raft components.
 
-The user supplied Benchmark Baseline plan is this module's phase construction plan. The relevant repository design is [Client](../docs/05-Code-Level-Design/09-Client/01-Client.md), [Write Flow](../docs/06-Core-Flows/07-Write-Flow.md), [Replication and Durability](../docs/06-Core-Flows/06-Log-Replication-And-Durability-Flow.md), and [Runtime](../docs/04-Module-Architecture/08-Runtime.md). The root `docs/00-README.md` mentioned by `AGENTS.md` does not currently exist.
+The user supplied Benchmark Baseline plan is this module's phase construction plan. The relevant repository design is [Client](../docs/05-Code-Level-Design/09-Client/01-Client.md), [Write Flow](../docs/06-Core-Flows/07-Write-Flow.md), [Replication and Durability](../docs/06-Core-Flows/06-Log-Replication-And-Durability-Flow.md), and [Runtime](../docs/04-Module-Architecture/08-Runtime.md). Module ownership follows the [package map](../docs/04-Module-Architecture/13-Package-Map.md).
 
 ## Commands
 
 The benchmark module is excluded from the default Gradle project graph. Normal
 `./gradlew clean build` builds business modules without compiling or testing the
-benchmark module. Benchmark work remains paused; when intentionally resuming it,
-opt in with `-PincludeBenchmark=true`:
+benchmark module. This task validates framework correctness only. Timed commands
+below require separate authorization. Opt in with `-PincludeBenchmark=true`:
 
 ```bash
 ./gradlew clean build
 ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:benchmarkQuick
-./gradlew -PincludeBenchmark=true :hyperraft-benchmark:benchmarkBaseline
 ```
 
 Normal `build` does not run timed benchmarks. With the module enabled, `build`
@@ -48,4 +49,31 @@ The report also splits every measurement into three equal windows. A 30-minute s
 
 Reports are written under `benchmark-results/<UTC timestamp>-<mode>/` with `environment.json`, `summary.json`, `summary.md`, and one raw JSON file per iteration. A completed formal run writes `benchmark-baseline.json` in this module, marking any excluded overload iterations. The baseline keeps a median only when all planned iterations of that scenario are valid. Reminder thresholds are TPS down 10%, P99 up 15%, CPU up 15%, allocation up 20%; they are advisory and do not gate `build`.
 
-The normal storage policy is unchanged: `FileLogStorage` rewrites its atomic log file and calls `force(true)` on the file and directory for append and commit. There is no `sync=false` benchmark mode. JVM GC notifications measure the maximum individual pause; standard GC MXBeans supply counts and total pause time. The report uses its own request results and public state views; it does not add transport or replication metrics to production components.
+The normal storage policy is unchanged: `FileLogStorage` uses a segmented WAL with force and atomic durable metadata; exact ordering belongs to the [storage design](../docs/05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md). There is no `sync=false` benchmark mode. JVM GC notifications measure the maximum individual pause; standard GC MXBeans supply counts and total pause time. The report uses its own request results and public state views; it does not add transport or replication metrics to production components.
+
+## Continuous platform commands
+
+The `run` command below executes a timed Benchmark and requires separate approval;
+planning and correctness tests do not start that measurement.
+
+```bash
+python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test :hyperraft-benchmark:installDist
+python3 -B scripts/benchmark/benchmark.py plan --suite hyperraft-benchmark/config/quick.json --output benchmark-results/quick/plan.json
+python3 -B scripts/benchmark/benchmark.py run --suite hyperraft-benchmark/config/quick.json --output benchmark-results/quick --data-root /tmp/hyperraft-benchmark-data --budget-seconds 900
+python3 -B scripts/benchmark/benchmark.py merge --inputs benchmark-results/quick --output benchmark-results/report --smoke
+```
+
+Each attempt persists its case, source fingerprint, process log, raw histogram,
+environment and checksummed receipt. `--resume` requires matching source, plan
+and known environment. A missing/failed iteration remains incomplete; mixed
+environments cannot produce valid medians. Baseline comparison requires both
+`--baseline` and the exact `--baseline-commit`. History is available through
+`benchmark.py history`; Markdown/HTML are descriptive, with UNKNOWN retained.
+
+The quick Actions workflow runs full correctness/framework verification on pull
+requests. The bounded Smoke and measurement report jobs run only on an explicitly
+authorized manual dispatch with `run_benchmark=true`. Nightly uses six scenarios;
+release uses 32 scenarios. Both lab profiles require `BENCHMARK_LAB_ENABLED=true`,
+a labelled self-hosted runner, physical environment/storage IDs and a data root.
+They are opt-in scheduling capabilities, not executed formal baseline evidence.

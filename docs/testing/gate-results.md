@@ -1,7 +1,7 @@
 # Current Gate results
 
-Generated 2026-10-24 12:11 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: BUILD SUCCESSFUL in 18m 22s; isolated f8ac9ae plus Snapshot lifecycle audit changes; 606 tests, 185 integration tests. Benchmark: NOT RUN.
+Generated 2026-10-24 12:56 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: PASS: opt-in clean build 628 tests; final adapter and package-map follow-up 7 tests PASS. Benchmark: NOT RUN (framework correctness tests only).
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.

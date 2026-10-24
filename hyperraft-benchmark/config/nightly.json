@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "nightly",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 32, "clients": 4,
+    "inflight": 8, "mode": "CLOSED", "targetTps": 0, "hotPercent": 0,
+    "stripes": 2, "warmupSeconds": 30, "measureSeconds": 120, "iterations": 3
+  },
+  "scenarios": [
+    {"name": "latency", "clients": 1, "inflight": 1},
+    {"name": "throughput-c4"},
+    {"name": "throughput-c8", "clients": 8, "inflight": 32},
+    {"name": "payload-1024", "payloadBytes": 1024},
+    {"name": "groups-10", "groups": 10},
+    {"name": "open-100", "mode": "OPEN", "targetTps": 100, "inflight": 128}
+  ]
+}

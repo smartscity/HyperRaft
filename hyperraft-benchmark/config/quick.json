@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "quick",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 32, "clients": 4,
+    "inflight": 8, "mode": "CLOSED", "targetTps": 0, "hotPercent": 0,
+    "stripes": 2, "warmupSeconds": 10, "measureSeconds": 20, "iterations": 1
+  },
+  "scenarios": [{"name": "quick"}]
+}

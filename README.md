@@ -180,6 +180,8 @@ bootstrap and cross-Cluster ownership migration require separate reviewed contra
 
 The [test gates](docs/testing/README.md) and
 [observability acceptance status](docs/observability/07-Acceptance-Status.md)
-record evidence and open work. Benchmarks are deferred and are not run in the
-current phase. This README makes no measured performance claim against JRaft or
-Aeron.
+record evidence and open work. The separate [continuous Benchmark platform](docs/engineering/Benchmark-Platform.md)
+supports framework correctness tests and separately authorized measurements;
+timed Benchmark is NOT RUN in this delivery and normal builds exclude that module.
+A formal performance baseline remains
+unestablished. This README makes no measured performance claim against JRaft or Aeron.

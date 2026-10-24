@@ -27,6 +27,12 @@ releases and deployment are not authorized by this freeze.
 
 The phase explicitly forbids running benchmarks. Do not infer permission to add unrelated future capabilities from the Observability design.
 
+The 2026-10-24 follow-up authorizes reviewing and completing the uncommitted
+continuous Benchmark platform, correctness tests, a separate commit and GitHub
+Actions testing on a test branch. Timed Benchmark execution remains NOT RUN;
+the request does not authorize merge, tag, release or deployment. Scope:
+`docs/engineering/Benchmark-Platform.md`.
+
 ---
 
 ## 1. Mandatory Reading

@@ -1,0 +1,412 @@
+{
+  "renderer": "Mermaid 11.12.0 / Chromium",
+  "total": 45,
+  "passed": 45,
+  "results": [
+    {
+      "file": "docs/01-System-Architecture/01-Domain-Architecture.md",
+      "line": 35,
+      "svg": "001.svg",
+      "width": 1584,
+      "height": 888.25,
+      "status": "PASS",
+      "sourceSha256": "db143edf8eefa3c1128965fa696a0ab1c10d82bd6acb8154245d0460750c145e"
+    },
+    {
+      "file": "docs/01-System-Architecture/01-Domain-Architecture.md",
+      "line": 108,
+      "svg": "002.svg",
+      "width": 1584,
+      "height": 202.21875,
+      "status": "PASS",
+      "sourceSha256": "e7ac45b6d1be9dc8ff983d320baab062bf4682246e60e2681bef6a8d1dd4ce1e"
+    },
+    {
+      "file": "docs/02-Domain-Model/02-HyperRaft-Core-Domain-Model.md",
+      "line": 27,
+      "svg": "003.svg",
+      "width": 766.796875,
+      "height": 731.984375,
+      "status": "PASS",
+      "sourceSha256": "4afe5ab59f154ea5f5316909169abf70a0bea70291e9b1b9f545088d32aa999e"
+    },
+    {
+      "file": "docs/02-Domain-Model/03-HyperRaft-Detailed-Domain-Model.md",
+      "line": 9,
+      "svg": "004.svg",
+      "width": 1245.390625,
+      "height": 1652,
+      "status": "PASS",
+      "sourceSha256": "88e454e90a33a3bd7c2a11cd3f4ea959a32c360ee4b143cec6c2322a5a92e31d"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/03-Consensus/01-Election.md",
+      "line": 44,
+      "svg": "005.svg",
+      "width": 524.90625,
+      "height": 457.984375,
+      "status": "PASS",
+      "sourceSha256": "7c946cabd3f7aa15a754b5f0032ba446348be7009c1dc08a8d1e20796b7055d6"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/03-Consensus/02-Leadership.md",
+      "line": 27,
+      "svg": "006.svg",
+      "width": 372.140625,
+      "height": 347.984375,
+      "status": "PASS",
+      "sourceSha256": "15859b7c376190cf4008f11cf11b424b8bb84185bfae1451a916e6a4274e09be"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md",
+      "line": 105,
+      "svg": "007.svg",
+      "width": 1584,
+      "height": 606.65625,
+      "status": "PASS",
+      "sourceSha256": "0db11b01d878276873ee925e9509d17e64da7c5d28bd3de82b4a2f9a336a2ded"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/08-Runtime/04-Snapshot-Sink-Recovery.md",
+      "line": 78,
+      "svg": "008.svg",
+      "width": 1321,
+      "height": 780,
+      "status": "PASS",
+      "sourceSha256": "af5afa422b2d14d67987759fed2fa78cc0bda737302bec6fae21fccb14b2ded9"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/09-Client/01-Client.md",
+      "line": 214,
+      "svg": "009.svg",
+      "width": 905.203125,
+      "height": 959.984375,
+      "status": "PASS",
+      "sourceSha256": "dc795e473d23fecb8f34fdfc5fc8a0e093814bd863419ddac468471da4573c7a"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 7,
+      "svg": "010.svg",
+      "width": 1584,
+      "height": 490.9375,
+      "status": "PASS",
+      "sourceSha256": "004f2918a3c2ac3e4df906fb4c4b6158351853546c3863dc98ae0aa963ef0f77"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 72,
+      "svg": "011.svg",
+      "width": 1584,
+      "height": 340.375,
+      "status": "PASS",
+      "sourceSha256": "9417667226a6889212897ad22f43c7728937dc68e8450fabc462d657b2e679df"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 97,
+      "svg": "012.svg",
+      "width": 697,
+      "height": 339,
+      "status": "PASS",
+      "sourceSha256": "e62740498cc9ca3cdac2221f6f116dd2eadaea3cdb25ad5439e4ce35afc3dab0"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 116,
+      "svg": "013.svg",
+      "width": 494,
+      "height": 547,
+      "status": "PASS",
+      "sourceSha256": "fe071c7824f2ef7a55dfc916bec8bb7baf929515710c30930b94f46c66b6ebcd"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 147,
+      "svg": "014.svg",
+      "width": 526,
+      "height": 339,
+      "status": "PASS",
+      "sourceSha256": "f654e458c1c47186be0fa5811b596edd5389a5b757e721708cb68694b0ca8c62"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 169,
+      "svg": "015.svg",
+      "width": 1364,
+      "height": 700,
+      "status": "PASS",
+      "sourceSha256": "cbe5c5922a17c20cf7e62780d48a747a6a8db3018e40d5e6a6d220ac264f5d5a"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 205,
+      "svg": "016.svg",
+      "width": 999,
+      "height": 585,
+      "status": "PASS",
+      "sourceSha256": "0428c8483ebb5a1ccfb92a5d21af18cb65288d0ac14d2ba1eafcee15d8b41fb8"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 242,
+      "svg": "017.svg",
+      "width": 307,
+      "height": 323,
+      "status": "PASS",
+      "sourceSha256": "76e95f89c937cd423fabd35e31d76ded8c97047b8617123544dc74fcdd8b3c46"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 255,
+      "svg": "018.svg",
+      "width": 912,
+      "height": 415,
+      "status": "PASS",
+      "sourceSha256": "c55eb20f965095e3b100bd65e6ba02e34407a06751da9cb0e5aa9591d49dccb6"
+    },
+    {
+      "file": "docs/06-Core-Flows/02-Local-Recovery-Flow.md",
+      "line": 9,
+      "svg": "019.svg",
+      "width": 1584,
+      "height": 714.046875,
+      "status": "PASS",
+      "sourceSha256": "47c7e3cd7b3f3722f4de607010dc89f5ddb4b6f0556b47b18479ac44b2efe3be"
+    },
+    {
+      "file": "docs/06-Core-Flows/03-Discovery-And-Group-Join-Flow.md",
+      "line": 7,
+      "svg": "020.svg",
+      "width": 938.625,
+      "height": 202,
+      "status": "PASS",
+      "sourceSha256": "bc493bd838c80f5a1db7d880937a3fdc6d5ef4a0a09f3bb37e2cf72c12e84ab6"
+    },
+    {
+      "file": "docs/06-Core-Flows/03-Discovery-And-Group-Join-Flow.md",
+      "line": 16,
+      "svg": "021.svg",
+      "width": 1384,
+      "height": 548,
+      "status": "PASS",
+      "sourceSha256": "1458edc5bc357e51e75f9e519febc7c72b76e7caba95e142dd7367dbddd05f56"
+    },
+    {
+      "file": "docs/06-Core-Flows/04-Election-Flow.md",
+      "line": 7,
+      "svg": "022.svg",
+      "width": 1584,
+      "height": 2050.140625,
+      "status": "PASS",
+      "sourceSha256": "7afd4b07ba6456e7d058b0c1344acdb9ed62fe8fc9105174a53f039b14c1dc61"
+    },
+    {
+      "file": "docs/06-Core-Flows/05-Heartbeat-And-Leadership-Flow.md",
+      "line": 7,
+      "svg": "023.svg",
+      "width": 1392.5,
+      "height": 1069,
+      "status": "PASS",
+      "sourceSha256": "df06957f6b29ab04ca5f77e2411cdfc49c86854f099d7592ee097a7a78759db7"
+    },
+    {
+      "file": "docs/06-Core-Flows/05-Heartbeat-And-Leadership-Flow.md",
+      "line": 41,
+      "svg": "024.svg",
+      "width": 658.5,
+      "height": 507,
+      "status": "PASS",
+      "sourceSha256": "366ed4f4ccb3ba5a3ed242ae2ca353b1e0be5edbc47bcee06014a42253795cf3"
+    },
+    {
+      "file": "docs/06-Core-Flows/06-Log-Replication-And-Durability-Flow.md",
+      "line": 10,
+      "svg": "025.svg",
+      "width": 1584,
+      "height": 834.0625,
+      "status": "PASS",
+      "sourceSha256": "fd3c17c5539da44f810dea0e84fbdeb1620d9d541ebdda71ca8cbdd0f5f3d090"
+    },
+    {
+      "file": "docs/06-Core-Flows/07-Write-Flow.md",
+      "line": 7,
+      "svg": "026.svg",
+      "width": 1584,
+      "height": 652.109375,
+      "status": "PASS",
+      "sourceSha256": "4a6c051b22226c3febcc83f8d443075e0d899485be0d1686bade338dc6b5e001"
+    },
+    {
+      "file": "docs/06-Core-Flows/07-Write-Flow.md",
+      "line": 66,
+      "svg": "027.svg",
+      "width": 1584,
+      "height": 663.1875,
+      "status": "PASS",
+      "sourceSha256": "3d8045cded5b1a5403772f3a6b05f073e33d30af622f347432a69d26dae40951"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 9,
+      "svg": "028.svg",
+      "width": 1384.5,
+      "height": 691,
+      "status": "PASS",
+      "sourceSha256": "d9fc25de485dcac0ad7e88b7f233a30249e374424328302f3135bd5466b3998c"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 64,
+      "svg": "029.svg",
+      "width": 1584,
+      "height": 652.25,
+      "status": "PASS",
+      "sourceSha256": "0b95b85b60760e63011deebee7a4c5e362d4bdb04cab3f5d2aed65c8d8b5928d"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 111,
+      "svg": "030.svg",
+      "width": 1584,
+      "height": 769.25,
+      "status": "PASS",
+      "sourceSha256": "efce22ed396929916e7fafb8e2c31982f8839d4e259c2c15259f02ae3fa3639f"
+    },
+    {
+      "file": "docs/06-Core-Flows/09-Leader-Failover-Flow.md",
+      "line": 7,
+      "svg": "031.svg",
+      "width": 1584,
+      "height": 760.21875,
+      "status": "PASS",
+      "sourceSha256": "a57eb2df9ee61f187e3bd66b3f5897ba6854ecc6053e4099bdd27eca76e15ac0"
+    },
+    {
+      "file": "docs/06-Core-Flows/10-Server-Shutdown-Flow.md",
+      "line": 7,
+      "svg": "032.svg",
+      "width": 1584,
+      "height": 566.28125,
+      "status": "PASS",
+      "sourceSha256": "ed439ff33af3f077f1eeefba6abb0afbff67f4bf38c02f53f863dba23342fde1"
+    },
+    {
+      "file": "docs/06-Core-Flows/11-Membership-Change-Flow.md",
+      "line": 15,
+      "svg": "033.svg",
+      "width": 1006,
+      "height": 683,
+      "status": "PASS",
+      "sourceSha256": "6153c31f70e8fbba523b0a56d689ea70cd7eb11bc1f1b78522e424de491e621a"
+    },
+    {
+      "file": "docs/06-Core-Flows/12-Snapshot-Capture-Flow.md",
+      "line": 9,
+      "svg": "034.svg",
+      "width": 1584,
+      "height": 614.5,
+      "status": "PASS",
+      "sourceSha256": "c76fa3f936ff710bf3c9d5b519a27e30c3a054bee95ce78b0a1b65ece92ba6b5"
+    },
+    {
+      "file": "docs/06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md",
+      "line": 46,
+      "svg": "035.svg",
+      "width": 1584,
+      "height": 904.890625,
+      "status": "PASS",
+      "sourceSha256": "277485e8c08e4385c321b200eb897dd24cae6c0402d3c9a41ad63a3272e963d9"
+    },
+    {
+      "file": "docs/06-Core-Flows/14-Sink-Delivery-And-Replay-Flow.md",
+      "line": 11,
+      "svg": "036.svg",
+      "width": 1209,
+      "height": 523,
+      "status": "PASS",
+      "sourceSha256": "2937d09b9f480b73c9331d2ee6db64859250525b1a12abcadc44aeecb5e5f723"
+    },
+    {
+      "file": "docs/06-Core-Flows/14-Sink-Delivery-And-Replay-Flow.md",
+      "line": 30,
+      "svg": "037.svg",
+      "width": 515.984375,
+      "height": 198,
+      "status": "PASS",
+      "sourceSha256": "3bbd17478902c4ff627b670214c22f2c3e8baf016079901c1d0976b1ecf12904"
+    },
+    {
+      "file": "docs/06-Core-Flows/15-Control-Plane-Operation-Flow.md",
+      "line": 7,
+      "svg": "038.svg",
+      "width": 1252,
+      "height": 585,
+      "status": "PASS",
+      "sourceSha256": "216c57af0f6a3b6a08f2cee3642ffc404233e810a42fb91f927e427fe5d9d092"
+    },
+    {
+      "file": "docs/06-Core-Flows/16-Group-Placement-Flow.md",
+      "line": 3,
+      "svg": "039.svg",
+      "width": 1158.21875,
+      "height": 374,
+      "status": "PASS",
+      "sourceSha256": "a09a7721887cb6ab67e54af48fc1275336207becf7a9c358d4a58c3aad266596"
+    },
+    {
+      "file": "docs/06-Core-Flows/17-Client-Startup-And-Routing-Flow.md",
+      "line": 11,
+      "svg": "040.svg",
+      "width": 1584,
+      "height": 940.34375,
+      "status": "PASS",
+      "sourceSha256": "57b2196e6f2d6178c2fc11e5c05b101f1b06fdc8e5f21bedf2965d10d4837494"
+    },
+    {
+      "file": "docs/06-Core-Flows/17-Client-Startup-And-Routing-Flow.md",
+      "line": 50,
+      "svg": "041.svg",
+      "width": 1584,
+      "height": 734.53125,
+      "status": "PASS",
+      "sourceSha256": "aa56e3306c4e4f4697fa319bb15f5eee01ea53f80d35c03748b54af8d7e63f72"
+    },
+    {
+      "file": "docs/06-Core-Flows/18-Rebalance-Convergence-Flow.md",
+      "line": 7,
+      "svg": "042.svg",
+      "width": 1538,
+      "height": 1107,
+      "status": "PASS",
+      "sourceSha256": "5144b2546d6e64ce61a94e4eaed0027157a41eebde79f52c69ef28edcfc47e34"
+    },
+    {
+      "file": "docs/engineering/Benchmark-Platform.md",
+      "line": 60,
+      "svg": "043.svg",
+      "width": 1170.625,
+      "height": 755.984375,
+      "status": "PASS",
+      "sourceSha256": "3f51c8475a9e430c55bb5f8dd437eba56baed5b438bbc9b270aae1c6b7bae9bb"
+    },
+    {
+      "file": "docs/engineering/Benchmark-Platform.md",
+      "line": 172,
+      "svg": "044.svg",
+      "width": 1584,
+      "height": 192.578125,
+      "status": "PASS",
+      "sourceSha256": "00c19156f1a2971f1757bf02ddc5591946a17c79eef9df6ea0289e38c8136a5f"
+    },
+    {
+      "file": "docs/engineering/Codec-Alternatives-and-SBE-Design.md",
+      "line": 25,
+      "svg": "045.svg",
+      "width": 1296.75,
+      "height": 202,
+      "status": "PASS",
+      "sourceSha256": "3a50cdd3c3a9afb5d8612165bfb143f50bc1b05454928f614d51e58f436d92b6"
+    }
+  ]
+}

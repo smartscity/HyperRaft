@@ -1,0 +1,8 @@
+[
+  ".github/workflows/benchmark-quick.yml",
+  "scripts/benchmark/execution.py",
+  "scripts/benchmark/test_platform.py",
+  "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkCase.java",
+  "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/BenchmarkPlatformTest.java",
+  "docs/04-Module-Architecture/13-Package-Map.md"
+]

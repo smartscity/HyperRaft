@@ -1,0 +1,26 @@
+{
+  "classes": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkPlatformTest.xml",
+      "sha256": "2bec6aebe2782c7ba975f4ccbcfafab683547d6b6381368dc0048b7bd97b89bc",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml",
+      "sha256": "2f936a0b08a41e99b3fc5464655676e309e591525716c471c7dec9cec2fc6aa0",
+      "skipped": 0,
+      "tests": 1
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 7
+  }
+}
