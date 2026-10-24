@@ -129,6 +129,9 @@ final class MembershipChangeFlow {
     /**
      * Moves an operation only when its preceding entry is committed or the
      * fixed catch-up barrier is replicated to the candidate voter.
+     *
+     * <p>An inherited Joint first requires a committed entry from this Leader's
+     * term under the Joint rule before its final Stable entry can be appended.
      */
     boolean tick() {
         if (election.role() != ReplicaRole.LEADER) {
@@ -146,6 +149,9 @@ final class MembershipChangeFlow {
         }
         if (active == null && membership.current().configuration()
                 instanceof JointMembership joint) {
+            if (storage.log().term(storage.log().commitIndex()) != election.currentTerm()) {
+                return false;
+            }
             active = MembershipChangeOperation.reconcile(joint.next(),
                     membership.current().configurationLogIndex());
             jointTimer = observation.jointStarted();

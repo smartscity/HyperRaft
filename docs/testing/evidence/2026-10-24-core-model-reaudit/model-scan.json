@@ -1,0 +1,42 @@
+{
+  "base": "d5a99c1",
+  "scope": "Current task source and current authoritative Markdown; historical migration explanations are not active definitions.",
+  "legacy_core_membership_type_references": [],
+  "canonical_types": {
+    "GroupMembership": "hyperraft-core/src/main/java/io/hyperraft/core/membership/model/GroupMembership.java",
+    "MembershipConfiguration": "hyperraft-core/src/main/java/io/hyperraft/core/membership/model/MembershipConfiguration.java",
+    "StableMembership": "hyperraft-core/src/main/java/io/hyperraft/core/membership/model/StableMembership.java",
+    "JointMembership": "hyperraft-core/src/main/java/io/hyperraft/core/membership/model/JointMembership.java",
+    "GroupMembershipConfig": "hyperraft-core/src/main/java/io/hyperraft/core/membership/model/GroupMembershipConfig.java",
+    "Snapshot": "hyperraft-core/src/main/java/io/hyperraft/core/snapshot/Snapshot.java",
+    "ReplicaRole": "hyperraft-consensus/src/main/java/io/hyperraft/consensus/leadership/ReplicaRole.java"
+  },
+  "distinct_projections_retained": [
+    "AdminReplicaState.Membership",
+    "AdminStepInput.Membership",
+    "AdminStepEffect.Membership",
+    "AdminStepVersions.Membership",
+    "ReplicaDiagnostics.Snapshot",
+    "ApplyProgressPublication.Snapshot",
+    "SnapshotView"
+  ],
+  "inspected_consumers": [
+    "JointMembership.hasQuorum",
+    "ElectionRound",
+    "ReplicaElection",
+    "ElectionFlow",
+    "LeaderReplication.committableIndex",
+    "ReadIndexCoordinator",
+    "MembershipChangeFlow",
+    "MembershipLog",
+    "ReplicaRecovery",
+    "FollowerSnapshotFlow"
+  ],
+  "result": "PASS",
+  "legacy_markdown_type_definitions": [],
+  "removed_types": {
+    "Member": true,
+    "Membership": true,
+    "MembershipRole": true
+  }
+}

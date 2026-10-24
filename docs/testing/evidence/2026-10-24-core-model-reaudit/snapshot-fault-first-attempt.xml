@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.SnapshotFaultAcceptanceTest" tests="7" skipped="0" failures="1" errors="0" timestamp="2026-10-24T08:40:56.907Z" hostname="LideMacBook-Pro-2.local" time="43.649">
+  <properties/>
+  <testcase name="matchingLogRejectsWrongSnapshotMembershipBeforePublicationThenRetries(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="4.258"/>
+  <testcase name="corruptedTransferRetriesWithoutFailingFollower(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="2.565"/>
+  <testcase name="leaderChangeInvalidatesOldSnapshotTransfer(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="22.788">
+    <failure message="java.lang.AssertionError: condition timed out; views=[]" type="java.lang.AssertionError">java.lang.AssertionError: condition timed out; views=[]
+	at io.hyperraft.integration.ClusterHarness.await(ClusterHarness.java:578)
+	at io.hyperraft.integration.SnapshotFaultAcceptanceTest$Fixture.write(SnapshotFaultAcceptanceTest.java:395)
+	at io.hyperraft.integration.SnapshotFaultAcceptanceTest.leaderChangeInvalidatesOldSnapshotTransfer(SnapshotFaultAcceptanceTest.java:225)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="duplicateChunksAndResultsActivateOnce(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="3.496"/>
+  <testcase name="transientSendBackpressureRetriesSnapshotChunk(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="2.988"/>
+  <testcase name="delayedFirstChunkAndPartitionRetryRemainSafe(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="4.715"/>
+  <testcase name="followerRestartDuringTransferDiscardsPartialImage(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="2.836"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

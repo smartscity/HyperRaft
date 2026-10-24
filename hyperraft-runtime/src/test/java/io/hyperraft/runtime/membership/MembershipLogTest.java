@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.membership;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +18,7 @@ import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
+import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,62 @@ class MembershipLogTest {
     private static final NodeId B = new NodeId("B");
     private static final NodeId C = new NodeId("C");
     private static final NodeId D = new NodeId("D");
+
+    @Test
+    void installChecksCompactedMembershipBeforePublicationAndCanRetry(@TempDir Path root) {
+        GroupId group = new GroupId("install-membership-boundary");
+        var bootstrap = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A, B, C)));
+        var log = new FileLogStorage(root, A, group);
+        append(log, 1, new StableMembership(new GroupMembershipConfig(Set.of(A, B, C), Set.of(D))));
+        log.commit(1);
+        var membership = new MembershipLog(log, bootstrap);
+        var checkpoint = membership.current();
+        var local = new FileSnapshotStorage(root, A, group);
+        var previous = local.save(1, 1, out -> out.write(1), checkpoint);
+        membership.snapshotBaseline(checkpoint, 1);
+        log.compactPrefix(1, 1);
+        log.append(new LogEntry(2, 1, new byte[] {2}));
+        var donor = new FileSnapshotStorage(root, B, group);
+        var correct = donor.save(2, 1, out -> out.write(2), checkpoint);
+        var wrong = new SnapshotDescriptor(correct.snapshot(), correct.payloadLength(), bootstrap);
+
+        try (var incoming = local.beginInstall(wrong)) {
+            incoming.append(0, new byte[] {2});
+            assertThrows(IllegalStateException.class, () -> membership.validateSnapshot(wrong));
+        }
+        assertEquals(previous, local.latest().orElseThrow());
+        assertEquals(1, log.boundaryIndex());
+        assertEquals(checkpoint, membership.current());
+        assertThrows(IllegalStateException.class, () -> membership.validateSnapshot(
+                new SnapshotDescriptor(correct.snapshot(), correct.payloadLength())));
+
+        try (var incoming = local.beginInstall(correct)) {
+            incoming.append(0, new byte[] {2});
+            membership.validateSnapshot(correct);
+            incoming.finish();
+        }
+        log.installSnapshot(2, 1);
+        membership.installedBaseline(checkpoint, 2);
+        assertEquals(correct, local.latest().orElseThrow());
+        assertEquals(checkpoint, MembershipLog.recover(
+                new FileLogStorage(root, A, group), local, bootstrap).current());
+    }
+
+    @Test
+    void checkpointCannotClaimDataIndexButUnknownRemoteHistoryRemainsInstallable(@TempDir Path root) {
+        GroupId group = new GroupId("snapshot-evidence");
+        var bootstrap = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A, B, C)));
+        var log = new FileLogStorage(root, A, group);
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        var snapshots = new FileSnapshotStorage(root, B, group);
+        var invented = new GroupMembership(bootstrap.configuration(), 1);
+        var descriptor = snapshots.save(1, 1, out -> out.write(1), invented);
+        assertThrows(IllegalStateException.class,
+                () -> MembershipLog.validateRetainedSnapshot(log, descriptor));
+        var remote = snapshots.save(2, 2, out -> out.write(2), invented);
+        assertDoesNotThrow(() -> MembershipLog.validateRetainedSnapshot(log, remote));
+        assertDoesNotThrow(() -> new MembershipLog(log, bootstrap).validateSnapshot(remote));
+    }
 
     @Test
     void jointActivationTruncationAndSnapshotBoundary(@TempDir Path root) {

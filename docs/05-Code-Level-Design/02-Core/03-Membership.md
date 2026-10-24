@@ -54,13 +54,20 @@ A voter change appends Joint, waits for its commitment, then appends Stable(next
 The latter is effective on append; operation completion waits for its commitment.
 Learner-only changes append Stable without changing voters. A new Leader reconstructs
 uncommitted configuration entries and completes an inherited Joint transition only
-after a current-term entry commits under Joint quorum.
+after a current-term entry commits under Joint quorum. This barrier also applies when
+the inherited Joint itself was already committed; `MembershipChangeFlow` checks the
+term at the durable commit index before admitting reconciliation.
 
 Suffix replacement/truncation rebuilds the view from the verified Snapshot and retained
 configuration entries before protocol acknowledgement. Capture stores the configuration
 at its included **applied** index, which can precede the current uncommitted rule.
 The Snapshot retains `configurationLogIndex` even when that entry is compacted away.
-Install restores this baseline and scans any matching retained suffix before admission.
+Before install publication, `MembershipLog` compares a matching checkpoint with the
+known local configuration and index. Startup checks any matching retained configuration
+evidence before log reconciliation can compact it; inconsistent or missing Snapshot
+membership fails closed. A configuration index naming a retained non-configuration entry
+is also rejected. Compacted or unknown remote history is not invented from topology.
+Install restores the validated baseline and scans any matching retained suffix before admission.
 Transient membership-operation state is never required for recovery.
 
 ## Invariants

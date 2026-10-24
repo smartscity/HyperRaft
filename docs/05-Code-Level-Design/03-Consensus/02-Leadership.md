@@ -13,7 +13,9 @@ is introduced. Role ordinal values are not a wire or storage format.
 PreVote does not change the durable term and remains FOLLOWER. Formal election stages
 a new term and self-vote; before successful persistence its public role remains
 FOLLOWER. `ElectionFlow` publishes CANDIDATE after persistence, before sending formal
-requests. A current effective quorum changes it to LEADER. Same-term leader contact,
+requests. `ReplicaElection.becomeLeader()` itself requires the durable self-vote and
+a current effective quorum, including a single-voter Group. Flow callback ordering
+is an additional guard, not a substitute for this owner invariant. Same-term leader contact,
 higher-term step-down, restart or a new PreVote round clears candidacy. Timed-out
 candidates may retry through the existing election deadline; no new timer is added.
 
@@ -25,9 +27,9 @@ Lifecycle and synchronization phase do not belong in `ReplicaRole`.
 ```mermaid
 stateDiagram-v2
     [*] --> FOLLOWER
-    FOLLOWER --> CANDIDATE: formal term and self-vote durable
-    CANDIDATE --> LEADER: effective quorum wins
-    CANDIDATE --> FOLLOWER: leader contact or higher term or retry
+    FOLLOWER --> CANDIDATE: formal vote durable
+    CANDIDATE --> LEADER: durable vote and quorum
+    CANDIDATE --> FOLLOWER: round cancelled
     LEADER --> FOLLOWER: step-down
 ```
 

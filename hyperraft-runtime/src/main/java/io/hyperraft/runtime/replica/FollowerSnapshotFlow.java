@@ -119,6 +119,7 @@ final class FollowerSnapshotFlow {
                     offset.set(incoming.append(chunk.offset(), chunk.data()));
                     active.measurement().receivedBytes(chunk.data().length);
                     if (chunk.done()) {
+                        membership.validateSnapshot(descriptor);
                         incoming.finish();
                     }
                 },
@@ -142,8 +143,24 @@ final class FollowerSnapshotFlow {
                 });
     }
 
+    /**
+     * Advances activation or releases an obsolete, unpublished transfer.
+     *
+     * <p>The Replica owner calls this after preceding storage work completes.
+     * Higher terms cancel RECEIVING on the shared storage worker; published
+     * activation must finish so a frozen State stripe is never abandoned.
+     */
     boolean tick() {
         SnapshotInstallSession active = session;
+        if (active != null && active.phase() == SnapshotInstallSession.Phase.RECEIVING
+                && active.leaderTerm() < election.currentTerm()) {
+            storage.submit(active::close, () -> {
+                if (session == active) {
+                    session = null;
+                }
+            }, ignored -> {});
+            return true;
+        }
         if (active == null || active.operation() == null || !active.operation().isDone()) {
             return false;
         }

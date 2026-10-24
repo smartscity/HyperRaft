@@ -54,6 +54,34 @@ class ReplicaElectionTest {
     private static final NodeId OUTSIDER = new NodeId("outsider");
 
     @Test
+    void singleVoterCannotBecomeLeaderBeforeItsSelfVoteIsDurable() {
+        var election = election(1);
+        election.restore(0, null);
+        election.beginPreVote();
+        assertTrue(election.beginFormalElection());
+        assertFalse(election.becomeLeader());
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+        election.votePersisted();
+        assertEquals(ReplicaRole.CANDIDATE, election.role());
+        assertTrue(election.becomeLeader());
+    }
+
+    @Test
+    void peerQuorumCannotBypassSelfVotePersistence() {
+        var election = election(3);
+        election.restore(0, null);
+        election.beginPreVote();
+        election.track(B, 1);
+        assertTrue(election.record(B, 1, new VoteResult(0, true)));
+        assertTrue(election.beginFormalElection());
+        election.track(B, 2);
+        assertTrue(election.record(B, 2, new VoteResult(1, true)));
+        assertFalse(election.becomeLeader());
+        election.votePersisted();
+        assertTrue(election.becomeLeader());
+    }
+
+    @Test
     void durableCandidateBecomesLeaderAndHigherTermStepsItDown() {
         var election = election(3);
         election.restore(2, null);
@@ -174,6 +202,7 @@ class ReplicaElectionTest {
         assertFalse(election.record(B, 11, new VoteResult(4, true)));
         assertFalse(election.record(B, 11, new VoteResult(6, true)));
         assertTrue(election.record(B, 11, new VoteResult(5, true)));
+        election.votePersisted();
         assertTrue(election.becomeLeader());
         assertEquals(ReplicaRole.LEADER, election.role());
         assertEquals(A, election.leaderId());
@@ -293,6 +322,7 @@ class ReplicaElectionTest {
         assertTrue(election.hasQuorum());
         assertFalse(election.becomeLeader());
         assertTrue(election.beginFormalElection());
+        election.votePersisted();
         assertTrue(election.becomeLeader());
         assertFalse(election.expired(Long.MAX_VALUE));
         assertTrue(election.advanceTerm(2));

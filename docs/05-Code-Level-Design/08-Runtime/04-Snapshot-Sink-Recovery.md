@@ -33,16 +33,27 @@ Replica.
 session pins a validated reader, sends one bounded chunk at a time, correlates
 ACKs, and retries on timeout or send failure. `FollowerSnapshotFlow` owns one
 `SnapshotInstallSession`: it stages ordered chunks, validates and publishes the
-Snapshot, freezes apply and local queries on the State stripe, reconciles the
+Snapshot only after `MembershipLog.validateSnapshot` checks the known matching
+checkpoint, freezes apply and local queries on the State stripe, reconciles the
 log boundary, prepares the business image, and restores it on the stripe before
 sending terminal success. Transfer failure leaves the old StateMachine intact;
 failure after activation begins fails the Replica. A successful terminal ACK
 advances the Leader's follower progress to the snapshot boundary, then ordinary
 replication resumes.
 
+On a higher term, `FollowerSnapshotFlow.tick` discards only an obsolete RECEIVING
+session after preceding storage work completes. Cleanup runs through `ReplicaStorage`,
+and its owner callback releases the session before ordinary replication resumes.
+Cleanup rejection or I/O failure follows the fatal `ReplicaStorage` path so accepted
+resources are not silently abandoned. Already published FREEZING/PREPARING/RESTORING
+sessions finish activation, preserving
+the freeze/restore lifecycle. No new term-owned state or independent cleanup worker exists.
+
 `ReplicaStorageDirectory` isolates physical Snapshot/log state by NodeId and GroupId.
 Same-Group replicas can capture at different indexes. Startup validates the Snapshot
-and reconciles the durable log before `MembershipLog.recover` scans the configuration
+and calls `MembershipLog.validateRetainedSnapshot` before reconciliation can erase
+matching configuration evidence. It then reconciles the durable log before
+`MembershipLog.recover` scans the configuration
 baseline and retained suffix; only committed DATA entries reach business replay.
 The recovered applied boundary cannot exceed the local committed boundary.
 

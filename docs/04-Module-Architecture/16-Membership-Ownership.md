@@ -10,7 +10,7 @@ Consensus, and Runtime.
 | Storage | Versioned configuration log and Snapshot metadata encoding, integrity checks, and durable publication. |
 | Consensus | Election and commit decisions that consume Core's effective membership; no separate membership state or transition package. |
 | Replication | Bounded per-peer progress for effective voters and learners; commit decisions use Core's quorum rule. |
-| Runtime | `MembershipLog` reconstructs effective membership from Snapshot and log; `MembershipChangeOperation` owns one transient Leader transition; Replica flows apply the rule to election, replication, ReadIndex, and Snapshot installation. |
+| Runtime | `MembershipLog` reconstructs effective membership and validates Snapshot/configuration evidence before publication or compaction; `MembershipChangeOperation` owns one transient Leader transition; Replica flows apply the rule to election, replication, ReadIndex, and Snapshot installation. |
 | Server | Preprovisioned Group bootstrap and the bounded Leader-owned administration facade. |
 | Discovery and Transport | Endpoint lookup and bounded delivery; neither decides voter eligibility or quorum. |
 

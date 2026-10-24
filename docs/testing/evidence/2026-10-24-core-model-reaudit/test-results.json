@@ -1,0 +1,155 @@
+{
+  "base": "d5a99c1b0e5b9f3dabcc772c77a498c254b1432f",
+  "snapshot": "/private/tmp/hyperraft-reaudit-final-h19014z6",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/current ./gradlew clean build --offline --no-daemon --console=plain",
+  "status": "PASS",
+  "duration": "16m 29s",
+  "totals": {
+    "tests": 591,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "integration_tests": 185,
+  "modules": {
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-consensus": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-plane": {
+      "tests": 111,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test": {
+      "tests": 185,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-runtime": {
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-storage": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "new_test_methods": {
+    "ReplicaElectionTest.singleVoterCannotBecomeLeaderBeforeItsSelfVoteIsDurable": "PASS",
+    "ReplicaElectionTest.peerQuorumCannotBypassSelfVotePersistence": "PASS",
+    "ReplicaElectionPersistenceTest.inheritedCommittedJointWaitsForCurrentTermCommitBeforeStable": "PASS",
+    "ReplicaRecoveryTest.legacySnapshotCannotEraseARetainedConfiguration": "PASS",
+    "ReplicaRecoveryTest.snapshotMembershipMustMatchRetainedConfiguration": "PASS",
+    "ReplicaRecoveryTest.matchingJointSnapshotRetainsUncommittedStableSuffixAndCanRollItBack": "PASS",
+    "MembershipLogTest.installChecksCompactedMembershipBeforePublicationAndCanRetry": "PASS",
+    "MembershipLogTest.checkpointCannotClaimDataIndexButUnknownRemoteHistoryRemainsInstallable": "PASS",
+    "SnapshotFaultAcceptanceTest.matchingLogRejectsWrongSnapshotMembershipBeforePublicationThenRetries": "PASS"
+  },
+  "targeted_runtime": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_aeron": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "baseline_negative_regressions": {
+    "tests": 5,
+    "expected_failures": 5
+  },
+  "benchmark": "NOT_RUN",
+  "source_fingerprint_verified": true,
+  "snapshot_fault_suite": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "strengthened_test_methods": {
+    "SnapshotFaultAcceptanceTest.leaderChangeInvalidatesOldSnapshotTransfer": "PASS"
+  },
+  "first_attempt": {
+    "status": "FAIL",
+    "duration": "14m 59s",
+    "integration_tests": 185,
+    "integration_failures": 1,
+    "failing_test": "SnapshotFaultAcceptanceTest.leaderChangeInvalidatesOldSnapshotTransfer",
+    "before_correction_sha256": {
+      "hyperraft-integration-test/src/test/java/io/hyperraft/integration/SnapshotFaultAcceptanceTest.java": "83c4c919b966607c3baa7e3a1f5b1949354ad0eb8be62ade9e3cafdb53117499",
+      "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerSnapshotFlow.java": "f8b8a6e89244dabf7869da332e78685211625e1c0ab54fda235f0c1a5826be5e"
+    }
+  }
+}

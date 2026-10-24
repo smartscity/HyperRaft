@@ -172,9 +172,15 @@ public final class ReplicaElection {
         return isVoter(localNode) && round != null && round.uses(membership.get()) && round.hasQuorum();
     }
 
+    /**
+     * Promotes only the current configuration's quorum after the self-vote is durable.
+     *
+     * <p>The owner enforces this boundary independently of the persistence flow's
+     * callback ordering, including elections with a single voter.
+     */
     public boolean becomeLeader() {
         if (!isVoter(localNode) || phase() != VotePhase.ELECTION || !round.uses(membership.get())
-                || !round.hasQuorum()) {
+                || !round.durable() || !round.hasQuorum()) {
             return false;
         }
         role = ReplicaRole.LEADER;

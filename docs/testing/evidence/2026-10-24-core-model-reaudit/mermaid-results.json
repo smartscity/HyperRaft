@@ -1,0 +1,344 @@
+{
+  "renderer": "Mermaid 11.12.0 / Chromium",
+  "total": 42,
+  "passed": 42,
+  "results": [
+    {
+      "file": "docs/01-System-Architecture/01-Domain-Architecture.md",
+      "line": 35,
+      "svg": "001.svg",
+      "width": 1584,
+      "height": 888.25,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/01-System-Architecture/01-Domain-Architecture.md",
+      "line": 108,
+      "svg": "002.svg",
+      "width": 1584,
+      "height": 202.21875,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/02-Domain-Model/02-HyperRaft-Core-Domain-Model.md",
+      "line": 27,
+      "svg": "003.svg",
+      "width": 766.796875,
+      "height": 731.984375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/02-Domain-Model/03-HyperRaft-Detailed-Domain-Model.md",
+      "line": 9,
+      "svg": "004.svg",
+      "width": 1245.390625,
+      "height": 1652,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/03-Consensus/01-Election.md",
+      "line": 44,
+      "svg": "005.svg",
+      "width": 524.90625,
+      "height": 457.984375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/03-Consensus/02-Leadership.md",
+      "line": 27,
+      "svg": "006.svg",
+      "width": 372.140625,
+      "height": 347.984375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/06-Transport/03-Message-Codec-Handler.md",
+      "line": 105,
+      "svg": "007.svg",
+      "width": 1584,
+      "height": 606.65625,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/05-Code-Level-Design/09-Client/01-Client.md",
+      "line": 214,
+      "svg": "008.svg",
+      "width": 905.203125,
+      "height": 959.984375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 7,
+      "svg": "009.svg",
+      "width": 1584,
+      "height": 490.9375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 72,
+      "svg": "010.svg",
+      "width": 1584,
+      "height": 340.375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 97,
+      "svg": "011.svg",
+      "width": 697,
+      "height": 339,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 116,
+      "svg": "012.svg",
+      "width": 494,
+      "height": 547,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 147,
+      "svg": "013.svg",
+      "width": 526,
+      "height": 339,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 169,
+      "svg": "014.svg",
+      "width": 1364,
+      "height": 700,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 205,
+      "svg": "015.svg",
+      "width": 999,
+      "height": 585,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 242,
+      "svg": "016.svg",
+      "width": 307,
+      "height": 323,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/01-Server-Startup-Flow.md",
+      "line": 255,
+      "svg": "017.svg",
+      "width": 912,
+      "height": 415,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/02-Local-Recovery-Flow.md",
+      "line": 9,
+      "svg": "018.svg",
+      "width": 1584,
+      "height": 714.046875,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/03-Discovery-And-Group-Join-Flow.md",
+      "line": 7,
+      "svg": "019.svg",
+      "width": 938.625,
+      "height": 202,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/03-Discovery-And-Group-Join-Flow.md",
+      "line": 16,
+      "svg": "020.svg",
+      "width": 1384,
+      "height": 548,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/04-Election-Flow.md",
+      "line": 7,
+      "svg": "021.svg",
+      "width": 1584,
+      "height": 2050.140625,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/05-Heartbeat-And-Leadership-Flow.md",
+      "line": 7,
+      "svg": "022.svg",
+      "width": 1392.5,
+      "height": 1069,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/05-Heartbeat-And-Leadership-Flow.md",
+      "line": 41,
+      "svg": "023.svg",
+      "width": 658.5,
+      "height": 507,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/06-Log-Replication-And-Durability-Flow.md",
+      "line": 10,
+      "svg": "024.svg",
+      "width": 1584,
+      "height": 834.0625,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/07-Write-Flow.md",
+      "line": 7,
+      "svg": "025.svg",
+      "width": 1584,
+      "height": 652.109375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/07-Write-Flow.md",
+      "line": 66,
+      "svg": "026.svg",
+      "width": 1584,
+      "height": 663.1875,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 9,
+      "svg": "027.svg",
+      "width": 1384.5,
+      "height": 691,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 64,
+      "svg": "028.svg",
+      "width": 1584,
+      "height": 652.25,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/08-Read-Flow.md",
+      "line": 111,
+      "svg": "029.svg",
+      "width": 1584,
+      "height": 769.25,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/09-Leader-Failover-Flow.md",
+      "line": 7,
+      "svg": "030.svg",
+      "width": 1584,
+      "height": 760.21875,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/10-Server-Shutdown-Flow.md",
+      "line": 7,
+      "svg": "031.svg",
+      "width": 1584,
+      "height": 566.28125,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/11-Membership-Change-Flow.md",
+      "line": 15,
+      "svg": "032.svg",
+      "width": 1006,
+      "height": 683,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/12-Snapshot-Capture-Flow.md",
+      "line": 9,
+      "svg": "033.svg",
+      "width": 1584,
+      "height": 614.5,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md",
+      "line": 46,
+      "svg": "034.svg",
+      "width": 1584,
+      "height": 806.78125,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/14-Sink-Delivery-And-Replay-Flow.md",
+      "line": 11,
+      "svg": "035.svg",
+      "width": 1209,
+      "height": 523,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/14-Sink-Delivery-And-Replay-Flow.md",
+      "line": 30,
+      "svg": "036.svg",
+      "width": 515.984375,
+      "height": 198,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/15-Control-Plane-Operation-Flow.md",
+      "line": 7,
+      "svg": "037.svg",
+      "width": 1252,
+      "height": 585,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/16-Group-Placement-Flow.md",
+      "line": 3,
+      "svg": "038.svg",
+      "width": 1158.21875,
+      "height": 374,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/17-Client-Startup-And-Routing-Flow.md",
+      "line": 11,
+      "svg": "039.svg",
+      "width": 1584,
+      "height": 940.34375,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/17-Client-Startup-And-Routing-Flow.md",
+      "line": 50,
+      "svg": "040.svg",
+      "width": 1584,
+      "height": 734.53125,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/06-Core-Flows/18-Rebalance-Convergence-Flow.md",
+      "line": 7,
+      "svg": "041.svg",
+      "width": 1538,
+      "height": 1107,
+      "status": "PASS"
+    },
+    {
+      "file": "docs/engineering/Codec-Alternatives-and-SBE-Design.md",
+      "line": 25,
+      "svg": "042.svg",
+      "width": 1296.75,
+      "height": 202,
+      "status": "PASS"
+    }
+  ],
+  "input_sha256": "02db002fe96abf8515b0c41c2bcb02ef87fe9f85847b4fa961ee8b2bdf1a055c"
+}

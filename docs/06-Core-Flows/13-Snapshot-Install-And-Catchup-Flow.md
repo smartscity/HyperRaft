@@ -51,6 +51,7 @@ sequenceDiagram
     participant FI as FollowerSnapshotFlow / install session
     participant IO as Shared storage worker
     participant SS as SnapshotStorage
+    participant ML as MembershipLog
     participant LS as LogStorage
     participant AS as ApplyCoordinator / State stripe
 
@@ -61,14 +62,21 @@ sequenceDiagram
         LT->>PS: InstallSnapshot(chunk, offset, identity)
         PS->>FI: deliver ordered chunk
         FI->>IO: append temporary bytes at expected offset
-        IO-->>FI: verified next offset
-        FI-->>LT: CONTINUE or RETRY
+        opt successful nonterminal chunk
+            IO-->>FI: verified next offset
+            FI-->>LT: CONTINUE
+        end
     end
+    Note over FI,IO: New term cancels old RECEIVING<br/>Cleanup runs on storage worker
+    IO->>ML: validate membership at a matching local checkpoint
+    Note over IO,ML: mismatch rejects staging before publication
     IO->>SS: validate complete payload and publish Snapshot
     FI->>AS: freeze apply and reject local queries
     FI->>IO: reconcile log boundary and prepare business image
     IO->>LS: retain matching suffix or discard conflicting uncommitted suffix
-    IO->>FI: restore MembershipLog baseline and replay retained configurations
+    IO->>ML: install baseline and reconstruct retained configurations
+    IO->>SS: open verified payload
+    IO-->>FI: readSnapshot completes with prepared image
     FI->>AS: restore StateMachine and appliedIndex
     AS-->>FI: complete
     FI-->>LT: INSTALLED after durable activation
@@ -78,6 +86,11 @@ sequenceDiagram
 
 The Leader keeps one chunk in flight per follower and retries on timeout or
 transport failure without advancing its offset on an unacknowledged send.
+If a higher term supersedes an incomplete RECEIVING session, the follower drains
+its pending storage work, closes its temporary generation on the storage worker,
+and releases the session before accepting ordinary replication from the new Leader.
+An already published activation completes freeze/reconcile/restore instead of
+abandoning the State stripe halfway through installation.
 Duplicate chunks must match already staged bytes. A stale term or older
 Snapshot cannot roll back the follower. Temporary bytes have no recovery
 authority; a published Snapshot is restored during startup if installation was

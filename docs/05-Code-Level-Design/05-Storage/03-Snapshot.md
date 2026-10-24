@@ -21,7 +21,10 @@ Version 2 retains these fields and appends `configurationLogIndex`, a bounded
 configuration payload length and `ConfigurationCodec` bytes before the manifest
 CRC. It preserves Stable/Joint voter and learner sets at the included index.
 The current reader supports v1/v2; new captures with membership write v2. Legacy
-v1 has no membership field and cannot override newer authoritative configuration.
+v1 has no membership field. Runtime rejects it before reconciliation when matching
+retained configuration entries would otherwise be lost; live installation also checks
+the complete known local baseline. Storage validates bytes, while Runtime owns this
+Snapshot/log semantic comparison.
 No byte layout or version changes in this refactor.
 
 ## Lifecycle and invariants
@@ -36,7 +39,8 @@ to a temporary generation in offset order; complete validation and publication
 precede StateMachine activation and success ACK.
 
 Durable log metadata owns its own compacted index/term boundary. A published snapshot
-with an older log boundary is reconciled on restart: matching suffix is retained;
+with an older log boundary is reconciled on restart after Runtime validates matching
+retained membership evidence: matching suffix is retained;
 conflicting uncommitted suffix is removed; conflicting committed evidence fails
 recovery. This ordering covers a crash after snapshot publication and before
 log compaction or installation reconciliation.

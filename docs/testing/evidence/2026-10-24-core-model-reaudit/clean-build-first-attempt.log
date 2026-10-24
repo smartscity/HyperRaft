@@ -1,0 +1,156 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-client:clean UP-TO-DATE
+> Task :hyperraft-consensus:clean UP-TO-DATE
+> Task :hyperraft-control-app:clean UP-TO-DATE
+> Task :hyperraft-control-plane:clean UP-TO-DATE
+> Task :hyperraft-core:clean UP-TO-DATE
+> Task :hyperraft-discovery:clean UP-TO-DATE
+> Task :hyperraft-integration-test:clean UP-TO-DATE
+> Task :hyperraft-observability:clean UP-TO-DATE
+> Task :hyperraft-replication:clean UP-TO-DATE
+> Task :hyperraft-runtime:clean UP-TO-DATE
+> Task :hyperraft-server:clean UP-TO-DATE
+> Task :hyperraft-spring-boot-starter:clean UP-TO-DATE
+> Task :hyperraft-storage:clean UP-TO-DATE
+> Task :hyperraft-tools:clean UP-TO-DATE
+> Task :hyperraft-transport:clean UP-TO-DATE
+> Task :hyperraft-transport-aeron:clean UP-TO-DATE
+> Task :hyperraft-core:compileJava
+> Task :hyperraft-discovery:compileJava
+> Task :hyperraft-tools:compileJava
+> Task :hyperraft-observability:compileJava
+> Task :hyperraft-transport:compileJava
+> Task :hyperraft-transport-aeron:compileJava
+> Task :hyperraft-client:compileJava
+> Task :hyperraft-client:processResources NO-SOURCE
+> Task :hyperraft-client:classes
+> Task :hyperraft-client:jar
+> Task :hyperraft-client:assemble
+> Task :hyperraft-client:compileTestJava
+> Task :hyperraft-client:processTestResources NO-SOURCE
+> Task :hyperraft-client:testClasses
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes
+> Task :hyperraft-core:jar
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes
+> Task :hyperraft-discovery:jar
+> Task :hyperraft-observability:processResources
+> Task :hyperraft-observability:classes
+> Task :hyperraft-observability:jar
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes
+> Task :hyperraft-tools:jar
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes
+> Task :hyperraft-transport:jar
+> Task :hyperraft-transport-aeron:processResources
+> Task :hyperraft-transport-aeron:classes
+> Task :hyperraft-transport-aeron:jar
+> Task :hyperraft-client:test
+> Task :hyperraft-client:check
+> Task :hyperraft-client:build
+> Task :hyperraft-consensus:compileJava
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes
+> Task :hyperraft-consensus:jar
+> Task :hyperraft-consensus:assemble
+> Task :hyperraft-consensus:compileTestJava
+> Task :hyperraft-consensus:processTestResources NO-SOURCE
+> Task :hyperraft-consensus:testClasses
+> Task :hyperraft-consensus:test
+> Task :hyperraft-consensus:check
+> Task :hyperraft-consensus:build
+> Task :hyperraft-control-plane:compileJava
+> Task :hyperraft-control-app:compileJava
+> Task :hyperraft-control-app:processResources NO-SOURCE
+> Task :hyperraft-control-app:classes
+> Task :hyperraft-control-app:jar
+> Task :hyperraft-control-plane:processResources
+> Task :hyperraft-control-plane:classes
+> Task :hyperraft-control-plane:jar
+> Task :hyperraft-control-app:startScripts
+> Task :hyperraft-control-app:distTar
+> Task :hyperraft-control-app:distZip
+> Task :hyperraft-control-app:assemble
+> Task :hyperraft-control-app:compileTestJava
+> Task :hyperraft-control-app:processTestResources NO-SOURCE
+> Task :hyperraft-control-app:testClasses
+> Task :hyperraft-control-app:test
+> Task :hyperraft-control-app:check
+> Task :hyperraft-control-app:build
+> Task :hyperraft-control-plane:assemble
+> Task :hyperraft-control-plane:compileTestJava
+> Task :hyperraft-control-plane:processTestResources NO-SOURCE
+> Task :hyperraft-control-plane:testClasses
+> Task :hyperraft-control-plane:test
+> Task :hyperraft-control-plane:check
+> Task :hyperraft-control-plane:build
+> Task :hyperraft-core:assemble
+> Task :hyperraft-core:compileTestJava
+> Task :hyperraft-core:processTestResources NO-SOURCE
+> Task :hyperraft-core:testClasses
+> Task :hyperraft-core:test
+> Task :hyperraft-core:check
+> Task :hyperraft-core:build
+> Task :hyperraft-discovery:assemble
+> Task :hyperraft-discovery:compileTestJava NO-SOURCE
+> Task :hyperraft-discovery:processTestResources NO-SOURCE
+> Task :hyperraft-discovery:testClasses UP-TO-DATE
+> Task :hyperraft-discovery:test NO-SOURCE
+> Task :hyperraft-discovery:check UP-TO-DATE
+> Task :hyperraft-discovery:build
+> Task :hyperraft-integration-test:compileJava NO-SOURCE
+> Task :hyperraft-integration-test:processResources NO-SOURCE
+> Task :hyperraft-integration-test:classes UP-TO-DATE
+> Task :hyperraft-integration-test:jar
+> Task :hyperraft-integration-test:assemble
+> Task :hyperraft-storage:compileJava
+> Task :hyperraft-replication:compileJava
+> Task :hyperraft-runtime:compileJava
+> Task :hyperraft-server:compileJava
+> Task :hyperraft-spring-boot-starter:compileJava
+> Task :hyperraft-transport:generateSbeFixtures
+> Task :hyperraft-transport:compileTestFixturesJava
+> Task :hyperraft-integration-test:compileTestJava
+> Task :hyperraft-integration-test:processTestResources
+> Task :hyperraft-integration-test:testClasses
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes
+> Task :hyperraft-replication:jar
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes
+> Task :hyperraft-runtime:jar
+> Task :hyperraft-server:processResources NO-SOURCE
+> Task :hyperraft-server:classes
+> Task :hyperraft-server:jar
+> Task :hyperraft-spring-boot-starter:processResources
+> Task :hyperraft-spring-boot-starter:classes
+> Task :hyperraft-spring-boot-starter:jar
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes
+> Task :hyperraft-storage:jar
+> Task :hyperraft-transport:processTestFixturesResources
+> Task :hyperraft-transport:testFixturesClasses
+> Task :hyperraft-transport:testFixturesJar
+> Task :hyperraft-integration-test:test
+
+SnapshotFaultAcceptanceTest > leaderChangeInvalidatesOldSnapshotTransfer(Path) FAILED
+    java.lang.AssertionError at SnapshotFaultAcceptanceTest.java:225
+
+185 tests completed, 1 failed
+
+> Task :hyperraft-integration-test:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-integration-test:test'.
+> There were failing tests. See the report at: file:///private/tmp/hyperraft-reaudit-final-h19014z6/hyperraft-integration-test/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 14m 59s
+71 actionable tasks: 55 executed, 16 up-to-date

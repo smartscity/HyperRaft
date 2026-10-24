@@ -1,0 +1,202 @@
+{
+  "base": "d5a99c1",
+  "count": 49,
+  "files": [
+    {
+      "path": "docs/04-Module-Architecture/16-Membership-Ownership.md",
+      "result": "明确 Runtime 的配置语义验证归属；模型／链接检查 PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/02-Core/03-Membership.md",
+      "result": "补齐继承 Joint 屏障和 Snapshot 对比约束；模型／链接检查 PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/02-Core/07-Snapshot.md",
+      "result": "发布前配置校验与 legacy 禁止丢失配置；模型／链接检查 PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/03-Consensus/01-Election.md",
+      "result": "明确 owner durable 自投票守卫；模型／链接／Mermaid PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/03-Consensus/02-Leadership.md",
+      "result": "同步三态转换约束，修正图标签重叠；模型／链接／渲染／视觉检查 PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/05-Storage/03-Snapshot.md",
+      "result": "区分字节完整性与 Runtime 语义校验，说明 legacy 边界；PASS"
+    },
+    {
+      "path": "docs/05-Code-Level-Design/08-Runtime/04-Snapshot-Sink-Recovery.md",
+      "result": "同步启动压缩前及安装发布前验证；PASS"
+    },
+    {
+      "path": "docs/06-Core-Flows/02-Local-Recovery-Flow.md",
+      "result": "修正恢复时序和 MEMBERSHIP_CORRUPTION 失败表；链接／渲染／视觉检查 PASS"
+    },
+    {
+      "path": "docs/06-Core-Flows/11-Membership-Change-Flow.md",
+      "result": "已提交 Joint 也必须等本任期提交；链接／渲染 PASS"
+    },
+    {
+      "path": "docs/06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md",
+      "result": "时序图加入 MembershipLog 发布前校验；链接／渲染／视觉检查 PASS"
+    },
+    {
+      "path": "docs/engineering/Core-Domain-Model-Consistency-2026-10-24.md",
+      "result": "历史报告标记 Deprecated 并指向本报告；链接 PASS"
+    },
+    {
+      "path": "docs/engineering/Core-Domain-Model-Reaudit-2026-10-24.md",
+      "result": "本次发现、验证、文件清单和证据边界；一致性／链接 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/README.md",
+      "result": "执行命令、环境、证据边界与图像索引；链接 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/clean-build-first-attempt.log",
+      "result": "首轮完整构建 FAIL；保留触发 R-04 的失败，不作为最终通过证据"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/clean-build.log",
+      "result": "本次完整 clean build PASS，16m 29s"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/gate-parser.log",
+      "result": "Gate parser 5 tests PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/gate-results.json",
+      "result": "153 gates PASS，缺失映射 0"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/links.json",
+      "result": "拟提交快照的 Markdown 内部目标／锚点检查 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/local-recovery.png",
+      "result": "恢复时序 PNG，视觉 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/local-recovery.svg",
+      "result": "恢复时序 SVG，渲染／视觉 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/mermaid-results.json",
+      "result": "42/42 Mermaid 图实际渲染 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/model-scan.json",
+      "result": "旧领域类型／定义扫描和独立 DTO 分类 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/regressions-before.log",
+      "result": "5 个负向回归在修复前全部失败；预期 RED 证据"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/replica-role.png",
+      "result": "最终角色图 PNG，标签无重叠"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/replica-role.svg",
+      "result": "最终角色图 SVG，渲染／视觉 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/snapshot-aeron.log",
+      "result": "新增 Aeron 安装回归 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/snapshot-fault-first-attempt.xml",
+      "result": "首轮原用例超时堆栈；后续补齐明确 Group 视图诊断"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/snapshot-install.png",
+      "result": "安装时序 PNG，视觉 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/snapshot-install.svg",
+      "result": "安装时序 SVG，渲染／视觉 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/snapshot-suite.log",
+      "result": "R-04 修复后完整 Snapshot 故障类 7/7 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/source-snapshot.json",
+      "result": "849 个源／资源／构建文件 SHA-256，构建副本和待提交源代码核对 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/stale-session-before.log",
+      "result": "强化部分传输条件后、R-04 修复前确定性失败；预期 RED"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/stale-session-before.xml",
+      "result": "R-04 失败时的真实节点状态及堆栈；已核验"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/targeted-runtime.log",
+      "result": "44 个定向 Runtime 测试 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/task-files.json",
+      "result": "所有本次修改文件逐项列出，不含无关工作区修改"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/test-results.json",
+      "result": "591 个 JUnit 结果、模块计数及 9 个新增测试均核对 PASS"
+    },
+    {
+      "path": "docs/testing/evidence/2026-10-24-core-model-reaudit/workspace-links.json",
+      "result": "整个工作区（含无关未提交 Markdown）的内部链接检查 PASS"
+    },
+    {
+      "path": "docs/testing/gate-results.md",
+      "result": "使用隔离 clean build XML 重生成；131 ACTIVE + 22 ARCHITECTURE PASS"
+    },
+    {
+      "path": "docs/testing/reference-test-inventory.md",
+      "result": "9 个新增及 1 个强化回归接入 4 个现有门禁，保留原映射；153 个门禁 PASS"
+    },
+    {
+      "path": "hyperraft-integration-test/src/test/java/io/hyperraft/integration/SnapshotFaultAcceptanceTest.java",
+      "result": "新增错误 Membership 拒绝／重试测试，强化部分 Snapshot 的 Leader 切换及超时诊断；7 个故障测试 PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/main/java/io/hyperraft/runtime/membership/MembershipLog.java",
+      "result": "统一 checkpoint 配置比对与日志重建；恢复、截断、安装回归 PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/main/java/io/hyperraft/runtime/recovery/ReplicaRecovery.java",
+      "result": "压缩前验证，保留类型化失败；文件恢复测试 PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerSnapshotFlow.java",
+      "result": "发布前语义验证；高任期清理旧 RECEIVING 会话；三节点 Aeron 拒绝／重试／Leader 切换 PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/MembershipChangeFlow.java",
+      "result": "继承 Joint 先等本任期提交；时序及集成回归 PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/election/ReplicaElection.java",
+      "result": "晋升 Leader 要求 durable self-vote；Runtime 回归与 full build PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/test/java/io/hyperraft/runtime/membership/MembershipLogTest.java",
+      "result": "新增已压缩基线拒绝／重试、伪造配置索引与未知历史测试；PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/test/java/io/hyperraft/runtime/recovery/ReplicaRecoveryTest.java",
+      "result": "新增 2 个负向恢复及 1 个合法 Joint 后缀回滚测试；PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaElectionPersistenceTest.java",
+      "result": "新增已提交 Joint 的本任期屏障测试；PASS"
+    },
+    {
+      "path": "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/election/ReplicaElectionTest.java",
+      "result": "新增 2 个持久化守卫测试，修正 2 个成功选举测试的持久化前提；PASS"
+    }
+  ]
+}
