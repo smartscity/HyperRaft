@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 import urllib.error
 
-from portal import NoRedirect, PortalClient, PortalError
+from portal import NoRedirect, PortalClient, PortalError, normalized_purls
 from preflight import ROOT
 from qualification import FINGERPRINT
 from release_model import ReleaseProject
@@ -105,3 +105,17 @@ class PortalTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Staged bytes differ"):
                 verify_deployment(client, project, audit, Path(directory))
             signature.assert_not_called()
+
+
+class PortalCoordinateTest(unittest.TestCase):
+    def test_parent_pom_qualifier_and_duplicate_identity_are_supported(self):
+        base = "pkg:maven/com.smartscity/hyperraft-parent@0.1.0"
+        self.assertEqual({base}, normalized_purls([base, base + "?type=pom"]))
+
+    def test_other_qualifiers_versions_and_artifacts_are_not_discarded(self):
+        base = "pkg:maven/com.smartscity/hyperraft-parent@0.1.0"
+        for value in (base + "?type=jar", base + "?type=pom&classifier=wrong",
+                      "pkg:maven/com.smartscity/hyperraft-client@0.1.0?type=pom",
+                      "pkg:maven/com.smartscity/hyperraft-parent@0.1.1?type=pom"):
+            with self.subTest(value=value):
+                self.assertNotEqual({base}, normalized_purls([value]))

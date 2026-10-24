@@ -27,6 +27,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def normalized_purls(values):
+    """Accept Sonatype's parent-POM packaging qualifier without ignoring other qualifiers."""
+    result = set()
+    for value in values:
+        require(isinstance(value, str), "Invalid Portal coordinate")
+        if value.endswith("?type=pom") and re.fullmatch(
+                r"pkg:maven/com\.smartscity/hyperraft-parent@[0-9]+\.[0-9]+\.[0-9]+\?type=pom", value):
+            value = value.removesuffix("?type=pom")
+        result.add(value)
+    return result
+
+
 def deployment_id(value):
     require(isinstance(value, str) and str(uuid.UUID(value)) == value, "Invalid deployment ID")
     return value
@@ -80,7 +92,7 @@ class PortalClient:
             status = self.status(identifier)
             state = status.get("deploymentState")
             if state == "VALIDATED":
-                require(set(status.get("purls", [])) == set(expected_purls), "Portal coordinate set mismatch")
+                require(normalized_purls(status.get("purls", [])) == set(expected_purls), "Portal coordinate set mismatch")
                 return status
             require(state in ("PENDING", "VALIDATING"), f"Portal state is {state}; stopping before Publish")
             require(time.monotonic() < deadline, "Portal validation timed out; inspect this deployment, do not reupload")

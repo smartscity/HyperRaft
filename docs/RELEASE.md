@@ -576,3 +576,25 @@ production Java source changes in this PR.
 References: [Central Maven plugin](https://central.sonatype.org/publish/publish-portal-maven/),
 [Maven GPG guidance](https://maven.apache.org/plugins/maven-gpg-plugin/usage.html),
 [GitHub Environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+
+### 0.1.0 staging reconciliation
+
+Formal tag `v0.1.0` was corrected once to
+`3a72355442eb4840d26264b0d7e8bcce4a067756`; the archived tag retains its original
+annotated object. Formal run
+[40111938808](https://github.com/smartscity/HyperRaft/actions/runs/40111938808)
+built successfully: 606 tests, including 185 integration tests, zero failures,
+errors or skips; 57 signatures checked. Its single upload created deployment
+`31ff129d-13a2-4970-a4a1-4765896ed93f`, confirmed `VALIDATED` through Portal.
+The run stopped because the parent POM's `?type=pom` purl qualifier was compared
+as a different coordinate. Only that exact parent packaging qualifier is now
+normalized; other qualifiers and coordinate changes remain failures.
+
+`verify-staged.yml` resumes read-only acceptance of this existing deployment.
+The immutable `v0.1.0-verify.N` tags identify verification tooling only, do not
+publish versions, and use the existing Environment tag rule without expanding
+secret access. The formal tag and artifacts remain at `3a72355`. The recovery
+pins the original source/run/artifact/deployment/bundle hash, checks that only
+verification tooling changed, and downloads/verifies/consumes the same staged
+bytes. It has no build, signing, upload or Publish step. Independent consumer
+acceptance is still pending until its qualification artifact reports PASS.

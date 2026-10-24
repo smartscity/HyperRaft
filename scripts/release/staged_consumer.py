@@ -101,6 +101,11 @@ def main():
     expected = dict(commit=os.environ["GITHUB_SHA"], tag=os.environ["RELEASE_TAG"], version=project.version,
                     run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"])
     require(all(audit.get(key) == value for key, value in expected.items()), "Staged audit source/run mismatch")
+    qualify(project, audit, args.output)
+
+
+def qualify(project, audit, output):
+    """Verify the existing deployment; never rebuild, sign, upload or publish."""
     client = PortalClient()
     with tempfile.TemporaryDirectory(prefix="hyperraft-staged-consumer-", dir=os.environ["RUNNER_TEMP"]) as directory:
         work = Path(directory)
@@ -116,8 +121,8 @@ def main():
               "signature_checks": len(project.payload_files()), "verified_remote_files": len(audit["files"]),
               "sonatype_validation": status["deploymentState"], "publicly_published": "NOT_REQUESTED",
               "scenario": "three embedded Aeron servers, write/read value 42, all replicas applied, clean shutdown"}
-    args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "qualification.json").write_text(json.dumps(result, indent=2) + "\n")
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "qualification.json").write_text(json.dumps(result, indent=2) + "\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         summary.write(f"### Staged release qualification PASS\n\nDeployment: `{identifier}`\n\n"
                       f"Source: `{audit['commit']}`; tag: `{audit['tag']}`; version: `{project.version}`.\n\n"
