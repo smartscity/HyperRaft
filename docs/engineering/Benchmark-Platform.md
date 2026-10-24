@@ -82,6 +82,48 @@ unchanged. No per-Group workers or metrics fields are introduced in Core.
 
 ## Staged remaining implementation
 
+### Hosted Concurrency / Inflight diagnostic (2026-10-24)
+
+The user authorized analysis of run 40079102079 and an actual Actions gradient,
+with unchanged durability/consistency and no merge. Original evidence and
+limits are in [the hosted analysis](../../hyperraft-benchmark/evidence/hosted-smoke-analysis.md).
+This adds an opt-in diagnostic recipe, not a replacement load framework.
+
+`process-gradient.json` owns the six C/I points (1/1, 1/8, 1/32, 2/8, 4/8,
+4/32), crossed with 3/5 Servers. `gradient.py` adapts that standard suite into
+two complete reversed-order blocks and delegates to `execute_processes` and
+the existing raw-evidence validator. Each fresh Actions allocation runs all
+24 cases serially. The second allocation starts in the opposite order. Each
+case has 10 s warmup and 20 s measurement; existing warmup inflight cap 8 remains
+recorded. Expected duration is 20–30 minutes per allocation; launcher budget
+3300 s, job timeout 65 minutes, with original per-case cleanup reservations.
+Budget exhaustion/failure preserves evidence and is not a successful point.
+
+`HostTelemetry` owns a bounded JSONL sink, next-sample deadline and sample count.
+The existing launcher polling loop calls it at 1 Hz: no new thread, executor,
+JVM field or protocol-path I/O. Local Linux `/proc` CPU/pressure and visible
+cgroup-root counters are observations only; absent metrics remain UNKNOWN.
+The sampler records real host CPU count/affinity separately from JVM ergonomics.
+Offline analysis selects samples inside the Client's existing wall-clock phase
+markers and reports coverage; clock/window edges are approximate. SSH is rejected
+for this sampler because controller CPU cannot describe remote Servers.
+
+| Change boundary | Pattern decision | Reason |
+| --- | --- | --- |
+| Experiment ordering | Reuse persisted-plan Pipeline | No new workload scheduler or Raft state |
+| Linux observations | Adapter with one owned sampling lifecycle | Isolate platform files; bounded and caller-driven |
+| Diagnostic aggregation | Reuse evidence Policy; group by allocation | No failed-request TPS or hardware-pooled conclusion |
+
+No core responsibility, mutable state, API, wire/storage format or Java workload
+changes. State/Factory/Observer bus hierarchies were rejected because there is
+one bounded optional sampler and no new object family or async lifecycle.
+Each point requires both repetitions valid before metrics are shown. Raw host
+samples are included in the original receipt checksum manifest. Reports retain
+each allocation, iteration, invalid outcome, observed inflight, histogram mean
+bounds, JVM CPU cores, host CPU/pressure and GC. Formal comparison stays
+NOT_COMPARABLE: these controlled-within-allocation observations do not isolate
+shared hypervisor contention, persistence force cost or dedicated-host capacity.
+
 ### Phase 2 execution scope (2026-10-24)
 
 The follow-up explicitly authorizes an independent Client plus 3/5 Server JVMs,

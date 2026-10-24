@@ -19,6 +19,7 @@ from process_evidence import validate_process_evidence
 from deployment import inventory as read_inventory, package
 from ssh_process import SshProcess
 from reporting import result_problems
+from host_telemetry import HostTelemetry
 
 
 def local_endpoints(count):
@@ -63,8 +64,10 @@ def deployment_for(case, run_id, inventory=None):
     return values
 
 
-def wait_until(predicate, processes, deadline, label):
+def wait_until(predicate, processes, deadline, label, observer=None):
     while time.monotonic() < deadline:
+        if observer:
+            observer.sample(label)
         if any(process.poll() is not None for process in processes):
             raise ValueError(f"a server exited during {label}")
         if predicate():
@@ -73,13 +76,15 @@ def wait_until(predicate, processes, deadline, label):
     raise TimeoutError(f"deadline exceeded during {label}")
 
 
-def run_case(case, attempt, executable, data_root, inventory=None, bundle=None, provenance=None):
+def run_case(case, attempt, executable, data_root, inventory=None, bundle=None, provenance=None,
+             host_telemetry=False):
     run_id = uuid.uuid4().hex
     deployment = deployment_for(case, run_id, inventory)
     write_json(attempt / "deployment.json", {k: v for k, v in deployment.items() if k != "token"})
     if inventory:
         write_json(attempt / "inventory.json", inventory)
     processes = []
+    observer = HostTelemetry(attempt) if host_telemetry else None
     deadline = time.monotonic() + case["timeoutSeconds"]
     error = None
     code = None
@@ -98,12 +103,12 @@ def run_case(case, attempt, executable, data_root, inventory=None, bundle=None, 
             processes.append(process)
             process.start()
         wait_until(lambda: all(process.ready() for process in processes), processes,
-                   min(deadline, time.monotonic() + 180), "server startup")
+                   min(deadline, time.monotonic() + 180), "server startup", observer)
         client = create("client", 0, case["properties"])
         servers = list(processes)
         processes.append(client)
         client.start()
-        wait_until(lambda: client.poll() is not None, servers, deadline, "client measurement")
+        wait_until(lambda: client.poll() is not None, servers, deadline, "client lifecycle", observer)
         code = client.poll()
     except (ValueError, OSError, TimeoutError, subprocess.SubprocessError, KeyboardInterrupt) as failure:
         error = type(failure).__name__ + ": " + str(failure)
@@ -128,6 +133,8 @@ def run_case(case, attempt, executable, data_root, inventory=None, bundle=None, 
         if run_root.exists() and not any(run_root.iterdir()):
             run_root.rmdir()
         write_json(attempt / "cleanup.json", cleanup)
+        if observer:
+            observer.sample("after cleanup", force=True)
     if any(not row.get("processReaped") or not row.get("dataRemoved") or row.get("forced")
            or row.get("exitCode") != 0 for row in cleanup):
         error = error or "process failure or incomplete graceful cleanup"
@@ -135,9 +142,11 @@ def run_case(case, attempt, executable, data_root, inventory=None, bundle=None, 
 
 
 def execute_processes(plan, output, executable, data_root, shard=0, budget_seconds=1800,
-                      inventory_path=None, dry_run=False):
+                      inventory_path=None, dry_run=False, host_telemetry=False):
     output, executable, data_root = (Path(path).resolve() for path in (output, executable, data_root))
     inventory = read_inventory(inventory_path) if inventory_path else None
+    if inventory and host_telemetry:
+        raise ValueError("host telemetry currently covers local processes only")
     if inventory and any(c["properties"]["nodes"] > len(inventory["servers"]) for c in selected_cases(plan, shard)):
         raise ValueError("suite exceeds inventory server count")
     if dry_run:
@@ -176,7 +185,7 @@ def execute_processes(plan, output, executable, data_root, shard=0, budget_secon
             write_json(attempt / "receipt.json", receipt)
             print(f'PROCESS RUN {case["id"]}', flush=True)
             code, error = run_case(case, attempt, executable, data_root, inventory, bundle,
-                                   {"build": build, "source": source})
+                                   {"build": build, "source": source}, host_telemetry)
             receipt |= {"exitCode": code, "finishedAt": now(), "status": "FAILED", "error": error}
             results = list(attempt.glob("processes/client/report/*/raw/*.json"))
             environments = list(attempt.glob("processes/client/report/*/environment.json"))

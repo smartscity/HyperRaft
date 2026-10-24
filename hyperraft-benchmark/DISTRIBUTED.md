@@ -8,8 +8,11 @@ No durability, write-completion, retry or consistency setting is weakened.
 The same-JVM topology and commands remain available.
 
 Local macOS execution is validated by the [phase-2 evidence](evidence/phase2/README.md).
-GitHub Actions execution, Linux CPU binding, SSH deployment, multiple physical
-machines and independent devices are **NOT_VERIFIED** in this delivery. The
+GitHub-hosted independent-process Smoke passed in
+[run 40079102079](https://github.com/smartscity/HyperRaft/actions/runs/40079102079);
+see the [raw-data analysis](evidence/hosted-smoke-analysis.md).
+Linux CPU binding, SSH deployment, multiple physical
+machines and independent devices remain **NOT_VERIFIED**. The
 user confirmed no lab machines are available. JRaft is deferred. A deployment
 plan, source review or synthetic test is not a successful remote experiment.
 
@@ -60,8 +63,36 @@ For fixed hardware or multi-machine experiments, Actions can be the scheduler
 for a dedicated self-hosted controller and its SSH-connected lab machines.
 See [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 and [self-hosted runners](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners).
-No workflow was pushed or dispatched by this change, and no remote performance
-results are claimed. Nightly/release still use the phase-1 same-JVM profiles.
+This hosted run validates Smoke, not a remote multi-machine performance baseline.
+Nightly/release still use the phase-1 same-JVM profiles.
+
+## Concurrency / Inflight diagnostic
+
+Opt in through `workflow_dispatch` input `process_gradient=true`, or the PR
+label `benchmark-gradient` (opened/synchronize/reopened/labeled events). Remove
+the label after the experiment to keep later PR updates lightweight. Each of
+two fresh runner allocations executes the whole 3/5-Server gradient serially;
+the jobs are not cluster members. The full recipe and budget are owned by
+[Benchmark-Platform](../docs/engineering/Benchmark-Platform.md#hosted-concurrency--inflight-diagnostic-2026-10-24).
+
+```bash
+python3 -B scripts/benchmark/gradient.py run --order forward \
+  --output benchmark-results/gradient-forward \
+  --data-root /tmp/hyperraft-gradient --budget-seconds 3300
+python3 -B scripts/benchmark/gradient.py report \
+  --inputs benchmark-results/gradient-forward --output benchmark-results/gradient-report
+```
+
+Repeat with `--order reverse` on another allocation. All six C/I points run on
+each host, with 10 s warmup + 20 s measurement and two reversed-order blocks.
+Concurrency means submitter threads; inflight is the **total** async window.
+Reports keep allocations separate and include per-point ranges, raw histogram
+mean bounds, observed inflight, JVM CPU and 1 Hz Linux host observations.
+Visible cgroup-root counters are labelled by scope and are not assumed to
+describe every parent/nested quota. Missing Linux metrics stay UNKNOWN on macOS.
+Formal comparisons remain NOT_COMPARABLE; no dedicated machine or network
+experiment has been performed by this recipe. Original success/cleanup checks
+and server durability, apply and consistency settings are unchanged.
 
 ## Multi-machine inventory and deployment
 

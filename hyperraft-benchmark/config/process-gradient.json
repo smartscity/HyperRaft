@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "process-gradient",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 32,
+    "clients": 1, "inflight": 1, "mode": "CLOSED", "targetTps": 0,
+    "hotPercent": 0, "stripes": 2,
+    "warmupSeconds": 10, "measureSeconds": 20, "iterations": 2
+  },
+  "scenarios": [
+    {"name": "n3-c1-i1", "nodes": 3},
+    {"name": "n5-c1-i1", "nodes": 5},
+    {"name": "n3-c1-i8", "nodes": 3, "inflight": 8},
+    {"name": "n5-c1-i8", "nodes": 5, "inflight": 8},
+    {"name": "n3-c1-i32", "nodes": 3, "inflight": 32},
+    {"name": "n5-c1-i32", "nodes": 5, "inflight": 32},
+    {"name": "n3-c2-i8", "nodes": 3, "clients": 2, "inflight": 8},
+    {"name": "n5-c2-i8", "nodes": 5, "clients": 2, "inflight": 8},
+    {"name": "n3-c4-i8", "nodes": 3, "clients": 4, "inflight": 8},
+    {"name": "n5-c4-i8", "nodes": 5, "clients": 4, "inflight": 8},
+    {"name": "n3-c4-i32", "nodes": 3, "clients": 4, "inflight": 32},
+    {"name": "n5-c4-i32", "nodes": 5, "clients": 4, "inflight": 32}
+  ]
+}
