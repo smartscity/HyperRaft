@@ -30,7 +30,7 @@
     <connection>scm:git:https://github.com/smartscity/HyperRaft.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/smartscity/HyperRaft.git</developerConnection>
     <url>https://github.com/smartscity/HyperRaft</url>
-    <tag>HEAD</tag>
+    <tag>v${project.version}</tag>
   </scm>
   <modules>
     <module>hyperraft-tools</module>

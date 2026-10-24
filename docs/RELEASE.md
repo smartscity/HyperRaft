@@ -180,7 +180,8 @@ python3 -B scripts/release/preflight.py metadata
 Replace `X.Y.Z` with the intended version. Do not infer a first release number
 from the architecture's `v1.0` label. The maintainer selected `0.1.0` for the
 initial publication candidate, with exact tag `v0.1.0`. The root POM owns the version; every child parent version
-must match, and Gradle reads the root POM. Preflight rejects mismatched tags,
+must match, and Gradle reads the root POM. Maven SCM metadata also derives its
+tag from that version as `v${project.version}`. Preflight rejects mismatched tags,
 independent module versions and SNAPSHOT releases before accessing credentials.
 Preparing this version does not mean it is publicly available on Central.
 
