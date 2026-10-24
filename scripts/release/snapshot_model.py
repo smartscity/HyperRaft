@@ -48,13 +48,7 @@ class SnapshotIdentity:
 
 def expected_files(project):
     require(project.version.endswith("-SNAPSHOT"), "Only SNAPSHOT artifacts are accepted")
-    expected = []
-    for artifact in project.artifacts:
-        pom = project.artifact_path(artifact)
-        expected.append(pom)
-        if artifact != "hyperraft-parent":
-            expected.extend(pom[:-4] + suffix for suffix in (".jar", "-sources.jar", "-javadoc.jar"))
-    return tuple(expected)
+    return project.payload_files()
 
 
 def verify_signature(path, fingerprint):

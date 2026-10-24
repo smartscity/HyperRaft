@@ -69,6 +69,16 @@ class ReleaseProject:
         require(artifact in self.artifacts, "Unknown publication artifact")
         return f"com/smartscity/{artifact}/{self.version}/{artifact}-{self.version}.{extension}"
 
+    def payload_files(self):
+        """Return the exact POM, binary, sources and Javadoc publication set."""
+        files = []
+        for artifact in self.artifacts:
+            pom = self.artifact_path(artifact)
+            files.append(pom)
+            if artifact != "hyperraft-parent":
+                files.extend(pom[:-4] + suffix for suffix in (".jar", "-sources.jar", "-javadoc.jar"))
+        return tuple(files)
+
     def check_gradle_parity(self):
         """Compare direct declared edges; Maven compile covers Gradle api/implementation."""
         settings = (self.root / "settings.gradle.kts").read_text()

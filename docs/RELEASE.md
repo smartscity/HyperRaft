@@ -65,20 +65,22 @@ release candidate's source, dependencies and publication configuration; an old
 green run for another commit or an arbitrary uploaded JSON file is insufficient.
 Only reviewed version/SCM and reproducible-build timestamp changes may differ
 between qualification and release preparation. Source, dependency or publication
-logic changes require new qualification. The final release still runs its full
+logic changes require new qualification except the explicit 0.1.0 engineering-only
+exception below. The final release still runs its full
 checks and staged-consumer validation because its bytes differ from a SNAPSHOT.
 
 ### Current rollout and the existing `v0.1.0`
 
 The separate `snapshot.yml` pipeline implements validation, signed offline
-staging, one upload and an independent consumer job. The formal `release.yml`
-workflow is disabled in GitHub and its updated source has an explicit failing
-hold before credentials. Passing SNAPSHOT qualification does not automatically
-remove this hold or publish a formal version. Real upload and consumer results
-must be recorded from their workflow run before qualification is claimed.
+staging, one upload and an independent consumer job. Formal staging is now an
+explicit `workflow_dispatch` on an existing release tag, with a required
+`snapshot_run_id`. Tag pushes cannot trigger formal staging. The workflow remains
+disabled operationally until the approved candidate qualification and tag correction
+are complete. Passing SNAPSHOT qualification never publishes a formal version.
 
-`v0.1.0` already points to `e450c4a59b1ae4375daa3606a320aca2ea2c48db`. Keep it
-immutable. The first [staging run](https://github.com/smartscity/HyperRaft/actions/runs/40096501951)
+`v0.1.0` initially points to `e450c4a59b1ae4375daa3606a320aca2ea2c48db`. The
+explicit first-release exception below supersedes the previous instruction to
+keep this unqualified tag immutable; it is not permission to move other tags. The first [staging run](https://github.com/smartscity/HyperRaft/actions/runs/40096501951)
 passed validation and local signed-bundle checks but failed in the upload step.
 Its audit reports `UNKNOWN_OUTCOME`, validation `UNKNOWN` and public publication
 `NOT_REQUESTED`, without a deployment ID. These values do not establish that no
@@ -102,15 +104,90 @@ public API. Record the actual source SHA and version/SCM substitutions.
 The old `v0.1.0` predates those source changes. Qualification of the new SNAPSHOT
 **does not qualify that old tag**, and rerunning the old workflow would still
 lack the new gate. Its future formal execution path/version needs a separately
-reviewed decision. Never move `v0.1.0`, silently claim it contains newer fixes,
-or publish it merely to test credentials.
+reviewed decision. The maintainer has now explicitly approved the bounded exception
+below. Never silently claim the old tag contains newer fixes or publish merely to
+test credentials.
 
-The upload adapter retains only safe diagnostics such as
+The SNAPSHOT upload adapter retains only safe diagnostics such as
 Maven exit code, a bounded failure category and HTTP status when available. Do not
 retain raw credential-bearing logs or guess that `UNKNOWN_OUTCOME` means an
 authentication failure. Reconcile release requests against Portal; reconcile SNAPSHOT requests against
 the separate repository metadata and exact files before retrying. SNAPSHOTs do
 not appear as ordinary release deployments.
+
+### Approved first-release exception and formal staging boundary
+
+The maintainer retained version `0.1.0` and then explicitly cancelled the extra
+SNAPSHOT.2/local rehearsal cycle. Reuse successful SNAPSHOT.1 run
+[`40104204959`](https://github.com/smartscity/HyperRaft/actions/runs/40104204959)
+at `e9a1b9871f1f2998f67258b5ab0ec37d219bc981`. The release may differ only in
+14 explicitly listed release-engineering/documentation files in
+`qualification.py`; all Java sources, POMs, dependencies, build scripts, consumer
+template and signing key must be identical. This is a one-version exception,
+not a general exemption from qualification. The final release is built/tested
+once in Actions and independently consumed from Sonatype before Publish.
+After proving that bounded delta:
+
+1. Preserve the original annotated tag object
+   `fa7bc51597b4d0cc4aef7bbac2a582a58386c5dc` as
+   `refs/tags/archive/v0.1.0-original` (its commit is
+   `e450c4a59b1ae4375daa3606a320aca2ea2c48db`).
+2. Reconcile Central coordinates, Portal deployments and GitHub Release assets.
+   A Central 404 alone does not prove no pending deployment exists.
+3. Correct `v0.1.0` once to the exact qualified candidate, using an expected-old-ref
+   lease. Do not move any SNAPSHOT tag; freeze the corrected release tag permanently.
+4. Enable and dispatch formal staging on `v0.1.0`, providing the successful
+   SNAPSHOT run ID. Stop at `VALIDATED` plus staged-consumer PASS.
+5. Obtain the maintainer's separate confirmation before formal Publish. This
+   workflow implements no Publish request or GitHub Release announcement.
+
+This approval covers the release engineering, commit/PR/mainline integration,
+SNAPSHOT publication, one-time archived tag correction and formal staging. It does
+not authorize new business changes, Benchmark measurement or public release.
+
+Qualification is owned by `Qualification`: GitHub API provenance, workflow path,
+successful validate/publish/consume jobs, authenticated source SHA and immutable SNAPSHOT
+tag, run attempt, non-expired artifact ID, version, signing identity and complete
+remote manifest must all agree. Download the report from that authenticated run;
+an arbitrary local JSON is not qualification. Both validation and credentialed
+staging repeat the gate. Exact source identity is the default; only the pinned
+0.1.0 run/source and explicit file allowlist may use the exception above. The
+source-equivalence audit records both commits and every changed path.
+
+`PortalClient` owns bounded, single-origin authenticated requests. It uploads the
+already verified ZIP exactly once with `publishingType=USER_MANAGED`, records the
+returned deployment ID before polling, and accepts only `VALIDATED` with the exact
+15-coordinate set. Upload timeouts retain `UNKNOWN_OUTCOME`; do not auto-retry an
+upload. Read-only validation polling is bounded to 30 minutes. Redirects never
+forward authorization, and raw service responses/logs are not exported.
+
+`StagedRepository` selects the deployment-specific download endpoint, not the
+account-wide latest-deployment endpoint. The staged consumer downloads and checks
+every bundle file, verifies 57 signatures against the pinned public key, then
+uses separate Maven/Gradle projects with empty caches to download directly from
+that deployment and run the three embedded Aeron replica scenario. Consumer-cache
+hashes must match the upload manifest. The final check requires the deployment
+still be `VALIDATED` and all public release coordinates still absent.
+
+Patterns: immutable identity/policy for qualification; Adapter for GitHub and
+Sonatype; a shared Pipeline for independent consumers. Portal states remain a
+bounded centralized polling policy, rather than separate classes for each state.
+No Raft production class, public API, persistence format or protocol changes are
+part of this release engineering.
+
+All Central/GPG credentials remain in the `maven-central` Environment. The staged
+consumer has no private signing key; its authenticated repository uses an
+ephemeral environment header. Settings contain only an environment reference,
+raw authenticated build logs stay in temporary private storage, and qualification
+artifacts contain only public coordinates, hashes, source/run IDs and outcomes.
+
+Acceptance before tag correction: Python failure-path checks, workflow lint,
+source-delta verification and the existing successful SNAPSHOT.1 upload/consumer
+evidence. Additional local full builds and SNAPSHOT.2 were cancelled by the maintainer. Acceptance before stopping for Publish confirmation: full
+formal build/tests, exact bundle/signature checks, Sonatype `VALIDATED`, remote
+staged-file verification and both independent consumers PASS. Record actual run
+IDs, source SHA, deployment ID and final statuses after execution; these are not
+claimed by the design itself.
 
 ### Running SNAPSHOT qualification
 
@@ -235,7 +312,9 @@ and tags**, add only a **Tag** rule `v*.*.*`, and allow no branches. The workflo
 additionally requires exact `vX.Y.Z`, the event SHA, the peeled tag SHA and a
 commit reachable from `origin/main`. Manual runs must also select a tag ref.
 Restrict who may create/update release tags using the repository's rulesets.
-Never move or recreate a release tag to point at different bytes.
+Never move or recreate a release tag to point at different bytes, except for the
+explicitly approved, archived first-release correction described above. After
+that correction, `v0.1.0` is permanently immutable.
 
 Enable required reviewers and prevent self-review where the GitHub plan permits
 it. For private repositories, GitHub's plan can limit reviewer protection; do not
@@ -253,12 +332,16 @@ token has been accepted or that namespace access has been verified.
 Normal CI runs on push/PR with `contents: read`, no Environment and no publishing
 secrets. Its separate signed rehearsal generates a disposable test key and
 version `0.0.0` in a temporary checkout, exercises the release profile with
-upload disabled, verifies signatures and deletes the test key/bundle. No real
+upload disabled, verifies signatures, serves the bundle through an authenticated
+loopback-only HTTP test repository, runs isolated Maven/Gradle consumers, and
+deletes the test key/bundle. This local test uses a disposable fake header and
+does not access Sonatype or satisfy the actual remote staging acceptance. No real
 release key is imported into PR jobs. The release workflow has no PR or
 `pull_request_target` trigger, uses SHA-pinned official Actions, keeps checkout
 credentials out of Git config, and serializes staging without cancellation.
-Only each workflow's upload job references the protected Environment; the
-SNAPSHOT consumer has no publishing credentials. Input refs enter
+The upload jobs and authenticated staged-release consumer reference the protected
+Environment. The staged consumer receives only the Central token, never the GPG
+private key; the public SNAPSHOT consumer has no publishing credentials. Input refs enter
 Python through environment variables, never interpolation into shell commands.
 
 ## Secrets and safe rotation
@@ -382,44 +465,42 @@ jobs. Never turn `autoPublish` on without a separately reviewed policy change.
 
 ## Tag and Actions procedure
 
-The formal workflow remains paused. The following is the reviewed procedure to
-apply only after a follow-up explicitly restores the formal execution path;
-rerunning the existing `v0.1.0` workflow does not include the new SNAPSHOT gate.
+1. Complete real, source-bound SNAPSHOT upload and independent consumer acceptance
+   for the exact candidate SHA, or the explicit 0.1.0 engineering-only exception.
+   Review the source identity and retained acceptance results.
+2. Keep all POM versions and Gradle's shared version synchronized. Any source,
+   dependency or publication-logic change outside the explicit exception invalidates
+   the old qualification.
+3. Create the exact annotated `vX.Y.Z` tag only under maintainer authorization.
+   For the initial `0.1.0`, follow the approved archive/correction exception above.
+   Do not publish a GitHub Release as an upload trigger.
+4. Enable the workflow after qualification and explicitly dispatch the release
+   tag, supplying the successful SNAPSHOT run ID:
+   `gh workflow run release.yml --repo smartscity/HyperRaft --ref vX.Y.Z -f snapshot_run_id=RUN_ID`.
+   The workflow must exist on the default branch. Branch dispatches fail before
+   secrets; tag pushes do not stage. The run ID is validated as an integer.
+5. Validation authenticates the SNAPSHOT workflow/run/artifact provenance and
+   candidate source equivalence, then checks every intended coordinate on Central.
+   Only HTTP 404 means absent; timeout, denied or rate-limited requests abort.
+   The stage job repeats eligibility; no duplicate full build runs in validation.
+6. The pinned Maven plugin runs the full build/tests once and signs the complete
+   bundle locally with upload disabled and no Central credentials. After `clean`, eligibility evidence is reverified and copied
+   into the new audit directory. Every artifact/checksum/signature is checked.
+7. The Portal adapter uploads that exact ZIP once as `USER_MANAGED`, records its
+   returned deployment UUID, and waits for `VALIDATED`. There is no upload-time
+   rebuild or re-signing, and no Publish API call. Unknown outcomes are not retried.
+8. A separate authenticated consumer job downloads from that one deployment,
+   checks all remote files/signatures, and independently builds/runs Maven and
+   Gradle consumers with empty caches. Both consumer caches must match the
+   uploaded manifest. Recheck `VALIDATED` and public coordinate absence, retain
+   `staged-qualification-<run>-<attempt>`, and stop for maintainer confirmation.
 
-1. Complete stages 1 through 4 of the mandatory publication order. Require a
-   real, source-bound SNAPSHOT upload and clean consumer acceptance before
-   beginning this procedure; the local signed rehearsal alone is insufficient.
-2. In a reviewed follow-up commit, choose the release version and update all
-   POMs. Verify qualification still applies to the source/configuration, run the
-   commands above and inspect the 15-artifact publication plan.
-3. After explicit release authorization, create and push the annotated tag
-   `vX.Y.Z` for that exact mainline commit. Tag creation/push is intentionally not
-   included in the setup commands. Do not create a publicly released GitHub
-   Release as an upload trigger; keep release notes in draft until Central is public.
-4. A tag push triggers `.github/workflows/release.yml`. Alternatively dispatch
-   an existing tag with `gh workflow run release.yml --repo smartscity/HyperRaft
-   --ref vX.Y.Z`. The workflow must already exist on the default branch for
-   manual dispatch. Branch dispatches fail before reaching secrets.
-5. Validation checks every intended POM coordinate on Maven Central. Only HTTP
-   404 means absent; timeout, denied or rate-limited requests abort. Build/test
-   runs without secrets. The staging job rechecks identity and availability.
-6. Staging generates Sources/Javadoc, signs, creates an offline bundle and
-   validates every artifact/checksum/signature before upload. The pinned
-   `central-publishing-maven-plugin:0.12.0` then builds and uploads one reactor
-   bundle, with `autoPublish=false`, `ignorePublishedComponents=false` and
-   `waitUntil=validated`. It never releases individual modules independently.
-7. The audit compares every rebuilt POM/JAR payload hash with preflight, verifies
-   every signature again, and records the final bundle hash. OpenPGP signature
-   creation timestamps may change on re-signing. If original payload bytes
-   differ, inspect/drop that Portal deployment; do not Publish.
-
-The upload step's temporary settings file contains only environment references
-for server ID `central`. Raw Maven output from the credential-bearing step is
-kept in a private temporary file and deleted; only explicit audit fields are
-retained. Key files, raw upload logs and settings are never CI artifacts. Audit
-records include commit, tag, version, artifacts, bundle SHA-256, test/gate results,
-Portal link and any deployment UUID emitted by the plugin. If no UUID can be
-extracted, locate `HyperRaft-X.Y.Z` in the Portal; do not fabricate an ID.
+Audit records contain commit, tag, version, SNAPSHOT run/attempt, artifact names,
+bundle/file hashes, test/gate results, Portal deployment UUID and explicit
+unpublished status. Temporary signing material and raw authenticated consumer
+logs are never artifacts. Portal requests keep credentials only in memory and
+never follow authenticated redirects. A missing upload response means
+`UNKNOWN_OUTCOME`: reconcile the unique deployment name in Portal before retrying.
 
 ## Portal validation, manual Publish and public release
 
@@ -462,7 +543,7 @@ Do not automatically retry upload calls. A failed/cancelled workflow can leave a
 pending deployment. If nothing is public, inspect/drop failed or duplicate
 unpublished Portal deployments before explicitly retrying the same immutable
 tag. A partial public release requires a new unified version, not republishing
-only missing modules. Central checks plus `ignorePublishedComponents=false`
+only missing modules. Central preflight and Portal validation
 reject any already-published coordinate, and concurrency prevents overlapping
 uploads from this workflow. Pending deployment cleanup remains a maintainer
 responsibility; public availability and successful upload are separate facts.
@@ -475,8 +556,9 @@ dependencies. `ReleaseProject` owns immutable coordinates and parity rules;
 POM preparation. Snapshot artifact policy owns exact files and signer identity;
 the consumer adapter owns bounded public downloads, remote metadata stability
 and empty-cache process lifecycles. Preflight owns read-only eligibility and
-artifact checks; the upload adapter
-owns its temporary log/settings lifecycle and audit outcomes. Actions composes
+artifact checks; the formal Portal adapter owns bounded authenticated requests
+and the release upload pipeline owns single-upload audit outcomes. The SNAPSHOT
+upload adapter owns its temporary Maven log/settings lifecycle. Actions composes
 the ordered pipeline. This uses Pipeline, Policy/Value Object and Adapter
 boundaries without adding Java core state, threads, protocols or abstractions.
 State/Strategy/Factory/Builder, Abstract Factory, Facade, Command, Chain of

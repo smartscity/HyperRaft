@@ -140,8 +140,12 @@ def verify_bundle(project, path, verify_signatures):
                     signature_file = Path(directory) / "artifact.asc"
                     artifact_file.write_bytes(data)
                     signature_file.write_bytes(bundle.read(name + ".asc"))
-                    subprocess.run(["gpg", "--batch", "--verify", str(signature_file), str(artifact_file)],
-                                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    if os.environ.get("SIGNING_FINGERPRINT"):
+                        from snapshot_model import verify_signature
+                        verify_signature(artifact_file, os.environ["SIGNING_FINGERPRINT"])
+                    else:
+                        subprocess.run(["gpg", "--batch", "--verify", str(signature_file), str(artifact_file)],
+                                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     return {"bundle_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "payload_sha256": hashlib.sha256(json.dumps(payload_hashes, sort_keys=True).encode()).hexdigest(),
             "artifacts": list(project.artifacts), "signed_files": len(required) // 2}

@@ -1,13 +1,17 @@
 name: Maven Central staging
 
 on:
-  push:
-    tags: ['v*.*.*', '!v*-SNAPSHOT.*']
-  # Select an existing release tag as the ref; branch dispatches fail validation.
+  # Explicit dispatch on an existing release TAG; tag pushes cannot stage or publish.
   workflow_dispatch:
+    inputs:
+      snapshot_run_id:
+        description: Successful SNAPSHOT qualification run (0.1.0 approved run 40104204959)
+        required: true
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: maven-central
@@ -15,6 +19,8 @@ concurrency:
 
 env:
   RELEASE_TAG: ${{ github.ref_name }}
+  SNAPSHOT_RUN_ID: ${{ inputs.snapshot_run_id }}
+  SIGNING_FINGERPRINT: 72E658F844C6E10E426E9ADE56538764408137DC
 
 jobs:
   validate:
@@ -22,10 +28,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Hold formal staging pending SNAPSHOT qualification and maintainer review
-        run: |
-          echo '::error::Formal staging remains paused. Complete and review the SNAPSHOT qualification before enabling a new release execution path. Existing v0.1.0 must not be retargeted.'
-          exit 1
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.sha }}
@@ -36,14 +38,26 @@ jobs:
           distribution: temurin
           java-version: '21.0.12+101.0.LTS' # Temurin 21.0.12.1+1
           cache: maven
+      - name: Inspect authenticated SNAPSHOT run and immutable source identity
+        id: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release/qualification.py inspect
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ steps.qualification.outputs.artifact_id }}
+          merge-multiple: true
+          run-id: ${{ inputs.snapshot_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/snapshot-qualification
+      - name: Require complete remote artifact and consumer evidence for this source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release/qualification.py verify --report "$RUNNER_TEMP/snapshot-qualification/qualification.json"
       - name: Validate tag, commit, metadata, dependencies and unpublished coordinates
         run: |
           python3 -B -m unittest discover -s scripts/release -p 'test_*.py' -v
           python3 -B scripts/release/preflight.py validate --check-central
-      - name: Build and run all unit and real integration tests without credentials
-        run: ./mvnw -B -ntp clean verify
-      - name: Verify test and gate evidence
-        run: python3 -B scripts/release/preflight.py tests
 
   stage:
     needs: validate
@@ -65,6 +79,22 @@ jobs:
           cache: maven
       - name: Recheck immutable release identity
         run: python3 -B scripts/release/preflight.py validate --check-central
+      - name: Inspect authenticated SNAPSHOT run and immutable source identity
+        id: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release/qualification.py inspect
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ steps.qualification.outputs.artifact_id }}
+          merge-multiple: true
+          run-id: ${{ inputs.snapshot_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/snapshot-qualification
+      - name: Require complete remote artifact and consumer evidence for this source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release/qualification.py verify --report "$RUNNER_TEMP/snapshot-qualification/qualification.json"
       - name: Import release signing key into an isolated keyring
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
@@ -82,15 +112,18 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: ./mvnw -B -ntp -Prelease -Dcentral.skipUpload=true clean deploy
       - name: Verify every artifact, checksum, signature and required test
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          python3 -B scripts/release/qualification.py verify --report "$RUNNER_TEMP/snapshot-qualification/qualification.json"
           python3 -B scripts/release/preflight.py validate
           python3 -B scripts/release/preflight.py tests
           python3 -B scripts/release/preflight.py bundle --verify-signatures --bundle target/central-publishing/central-bundle.zip
-      - name: Upload once and wait for Sonatype validation (manual Publish)
+      - name: Upload the verified bundle once as USER_MANAGED and stop at VALIDATED
         env:
+          GH_TOKEN: ${{ github.token }}
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: python3 -B scripts/release/upload.py
       - name: Retain only credential-free release audit
         if: always()
@@ -100,10 +133,53 @@ jobs:
           path: |
             target/release-audit/*.json
             target/release-audit/*.md
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
       - name: Destroy temporary signing material
         if: always()
         run: |
           GNUPGHOME="$RUNNER_TEMP/hyperraft-signing" gpgconf --kill all || true
           rm -rf -- "$RUNNER_TEMP/hyperraft-signing"
+
+  consume-staged:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/publishing/deployments
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: central-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staging-audit
+      - name: Import only the public verification key
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/staging-public-key"
+          mkdir -m 700 "$GNUPGHOME"
+          printf 'GNUPGHOME=%s\n' "$GNUPGHOME" >> "$GITHUB_ENV"
+          gpg --batch --import scripts/release/signing-public.asc
+      - name: Download this deployment and run isolated Maven and Gradle consumers
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          python3 -B scripts/release/staged_consumer.py \
+            --audit "$RUNNER_TEMP/staging-audit/deployment.json" \
+            --output "$RUNNER_TEMP/staged-qualification"
+      - name: Retain the unpublished release qualification
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: staged-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staged-qualification/qualification.json
+          if-no-files-found: error
+          retention-days: 90
