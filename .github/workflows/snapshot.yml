@@ -1,0 +1,138 @@
+name: SNAPSHOT publication and consumer qualification
+
+on:
+  push:
+    tags: ['v*-SNAPSHOT.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central
+  cancel-in-progress: false
+
+env:
+  SIGNING_FINGERPRINT: 72E658F844C6E10E426E9ADE56538764408137DC
+
+jobs:
+  validate:
+    if: github.repository == 'smartscity/HyperRaft'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS'
+          cache: maven
+      - name: Validate immutable snapshot tag, main ancestry and publication policy
+        run: |
+          python3 -B -m unittest discover -s scripts/release -p 'test_*.py' -v
+          python3 -B scripts/release/snapshot.py validate --output "$RUNNER_TEMP/snapshot-audit"
+      - name: Build and test without publishing credentials
+        run: |
+          ./mvnw -B -ntp clean verify
+          python3 -B scripts/release/preflight.py tests
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/publishing/namespaces
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS'
+          cache: maven
+      - name: Derive snapshot POMs from the exact tagged source
+        run: python3 -B scripts/release/snapshot.py prepare --output "$RUNNER_TEMP/snapshot-audit"
+      - name: Import the Environment signing key into an isolated keyring
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$GPG_PRIVATE_KEY"
+          export GNUPGHOME="$RUNNER_TEMP/hyperraft-snapshot-signing"
+          mkdir -m 700 "$GNUPGHOME"
+          printf 'GNUPGHOME=%s\n' "$GNUPGHOME" >> "$GITHUB_ENV"
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          test "$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "sec" {n++} END {print n+0}')" = 1
+      - name: Build, test, sign and stage every artifact without Central credentials
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: ./mvnw -B -ntp -Psnapshot -Dcentral.skipUpload=true -Dmaven.install.skip=true clean deploy
+      - name: Verify exact artifacts, signatures, tests and gates before upload
+        run: python3 -B scripts/release/snapshot.py verify --output "$RUNNER_TEMP/snapshot-audit"
+      - name: Upload the SNAPSHOT once with credential-free diagnostics
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: python3 -B scripts/release/snapshot.py upload --output "$RUNNER_TEMP/snapshot-audit"
+      - name: Retain only public-coordinate and test audit data
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: snapshot-upload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/snapshot-audit/*.json
+            ${{ runner.temp }}/snapshot-audit/*.md
+          if-no-files-found: error
+          retention-days: 90
+      - name: Destroy signing material
+        if: always()
+        run: |
+          GNUPGHOME="$RUNNER_TEMP/hyperraft-snapshot-signing" gpgconf --kill all || true
+          rm -rf -- "$RUNNER_TEMP/hyperraft-snapshot-signing"
+
+  consume:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Deliberately no Environment or publishing secrets in this job.
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21.0.12+101.0.LTS'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: snapshot-upload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/snapshot-upload-audit
+      - name: Import only the public verification key
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/snapshot-public-key"
+          mkdir -m 700 "$GNUPGHOME"
+          printf 'GNUPGHOME=%s\n' "$GNUPGHOME" >> "$GITHUB_ENV"
+          gpg --batch --import scripts/release/signing-public.asc
+      - name: Verify remote bytes and run independent Maven and Gradle consumers
+        run: |
+          python3 -B scripts/release/snapshot_consumer.py \
+            --audit "$RUNNER_TEMP/snapshot-upload-audit/upload.json" \
+            --output "$RUNNER_TEMP/snapshot-qualification"
+      - name: Retain source-bound qualification evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: snapshot-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/snapshot-qualification/qualification.json
+          if-no-files-found: error
+          retention-days: 90

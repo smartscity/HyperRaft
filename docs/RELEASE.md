@@ -9,6 +9,167 @@ of this publishing work. The license is Apache-2.0, explicitly selected by the
 maintainer on 2026-10-24. Developer metadata is the authenticated GitHub maintainer
 `lyl2008dsg` (profile display name `smartscity`), not an invented developer list.
 
+## Mandatory publication order
+
+The maintainer required a successful real SNAPSHOT publication before any further
+release upload on 2026-10-24. Apply this order to the first release and subsequent
+versions. A local signing rehearsal or a green build does not satisfy the
+SNAPSHOT gate.
+
+| Stage | Required evidence before advancing |
+| --- | --- |
+| 1. Account and namespace | Correct Portal account can publish `com.smartscity`; SNAPSHOT publishing is enabled; Environment secrets and signing identity are configured |
+| 2. Build and offline rehearsal | Maven and Gradle checks pass, required tests/gates pass, and all 15 artifacts, sources, Javadoc, signatures and dependency edges are verified without upload |
+| 3. Publish `X.Y.Z-SNAPSHOT` | Actions uploads the complete publication set to the Sonatype SNAPSHOT repository and records the source commit, workflow run and resolved timestamped coordinates |
+| 4. Consume that SNAPSHOT | A separate job/project with empty Maven/Gradle caches downloads the published artifacts, verifies their hashes/signatures and resolves internal dependencies; client, server and starter consumers compile and run a bounded smoke check |
+| 5. Prepare `X.Y.Z` / `vX.Y.Z` | Qualification evidence is bound to the candidate source; all POMs agree, the final tag points at the tested commit, and the release build/test/bundle checks pass again |
+| 6. Stage the release | Upload once with `autoPublish=false`; Sonatype reports `VALIDATED`; inspect all artifacts and test the staged release before approving Publish |
+| 7. Publish and verify Central | Maintainer explicitly selects Publish; Portal reports `PUBLISHED` and a clean external consumer can resolve the complete release from Maven Central |
+| 8. Announce | Publish GitHub Release notes for the exact tag and update README dependency examples only after stage 7 |
+
+Any failure stops advancement. Build success, upload success, consumer acceptance,
+Portal validation and public availability are distinct audit outcomes. Release
+qualification does not imply Raft correctness proof or replace the repository's
+broader acceptance requirements. Benchmark remains outside this publishing scope.
+
+### SNAPSHOT qualification contract
+
+Use `https://central.sonatype.com/repository/maven-snapshots/` for SNAPSHOTs.
+Keep the regular release workflow restricted to exact `vX.Y.Z` / `X.Y.Z` pairs;
+do not weaken its SNAPSHOT rejection to obtain a test upload. Use a separate
+SNAPSHOT workflow/profile with a trusted mainline source commit, the same
+15-artifact publication set and signing checks, and an Environment restricted to
+that workflow's trusted refs. PR and fork jobs must never obtain those secrets.
+Do not broaden the existing release Environment's tag rule for SNAPSHOT builds.
+Credentials remain in Environment Secrets, never in the repository.
+
+[Sonatype's SNAPSHOT documentation](https://central.sonatype.org/publish/publish-portal-snapshots/)
+explains that SNAPSHOTs use a separate repository, can be overwritten, are
+currently retained for 90 days, and do not receive the release Portal's component
+validation. Consequently a successful SNAPSHOT cannot replace release staging or
+Sonatype validation. SNAPSHOT publication makes test artifacts available to
+consumers; `autoPublish=false` is not a manual approval boundary for this path.
+
+The SNAPSHOT consumer must run after upload without reactor outputs, `mvn install`
+results, Gradle composite builds, or a pre-populated local cache. Verify the parent
+POM and all 14 library coordinates, including sources/Javadoc and signatures.
+Resolve and retain each artifact's timestamp/build number and SHA-256 so a later
+overwrite of the moving `-SNAPSHOT` alias cannot silently change the evidence.
+Limit SNAPSHOT repository lookup to the HyperRaft group and disable release
+resolution there. A download or dependency-resolution failure is a failed gate,
+not an advisory warning.
+
+Record the repository, source SHA, workflow identity, run ID/attempt, base version,
+artifact manifest, signing fingerprint and consumer results. Bind evidence to the
+release candidate's source, dependencies and publication configuration; an old
+green run for another commit or an arbitrary uploaded JSON file is insufficient.
+Only reviewed version/SCM and reproducible-build timestamp changes may differ
+between qualification and release preparation. Source, dependency or publication
+logic changes require new qualification. The final release still runs its full
+checks and staged-consumer validation because its bytes differ from a SNAPSHOT.
+
+### Current rollout and the existing `v0.1.0`
+
+The separate `snapshot.yml` pipeline implements validation, signed offline
+staging, one upload and an independent consumer job. The formal `release.yml`
+workflow is disabled in GitHub and its updated source has an explicit failing
+hold before credentials. Passing SNAPSHOT qualification does not automatically
+remove this hold or publish a formal version. Real upload and consumer results
+must be recorded from their workflow run before qualification is claimed.
+
+`v0.1.0` already points to `e450c4a59b1ae4375daa3606a320aca2ea2c48db`. Keep it
+immutable. The first [staging run](https://github.com/smartscity/HyperRaft/actions/runs/40096501951)
+passed validation and local signed-bundle checks but failed in the upload step.
+Its audit reports `UNKNOWN_OUTCOME`, validation `UNKNOWN` and public publication
+`NOT_REQUESTED`, without a deployment ID. These values do not establish that no
+upload occurred. Inspect the deployment list under the actual token/namespace
+owner before deciding whether any retry is safe.
+
+A subsequent read-only query using the maintainer-provided session returned
+`com.smartscity` / `VERIFIED`, initially `snapshotPublishing=false`, and zero deployments
+for that namespace. This is a point-in-time reconciliation result, not evidence
+of the original Maven error or proof that the configured token belongs to the
+same account. The maintainer then authorized enabling SNAPSHOT publishing; the
+namespace API confirmed `snapshotPublishing=true`. Never substitute the unrelated
+GitHub-login namespace.
+
+Qualify `0.1.0-SNAPSHOT` from the reviewed current `main` source plus this
+publication change. Another session merged public API and runtime changes into
+`main` during this rollout; those already-upstream changes are not reverted or
+introduced anew by the publication PR. The independent consumer uses that current
+public API. Record the actual source SHA and version/SCM substitutions.
+
+The old `v0.1.0` predates those source changes. Qualification of the new SNAPSHOT
+**does not qualify that old tag**, and rerunning the old workflow would still
+lack the new gate. Its future formal execution path/version needs a separately
+reviewed decision. Never move `v0.1.0`, silently claim it contains newer fixes,
+or publish it merely to test credentials.
+
+The upload adapter retains only safe diagnostics such as
+Maven exit code, a bounded failure category and HTTP status when available. Do not
+retain raw credential-bearing logs or guess that `UNKNOWN_OUTCOME` means an
+authentication failure. Reconcile release requests against Portal; reconcile SNAPSHOT requests against
+the separate repository metadata and exact files before retrying. SNAPSHOTs do
+not appear as ordinary release deployments.
+
+### Running SNAPSHOT qualification
+
+Use the existing `maven-central` Environment and its unchanged Tag rule
+`v*.*.*`; no branch access or secret copies are needed. The SNAPSHOT workflow
+accepts only `vX.Y.Z-SNAPSHOT.N`, where `N` is a positive attempt number. For
+`0.1.0`, the first tag is `v0.1.0-SNAPSHOT.1`. Tags are immutable. The tag's
+commit must be reachable from `origin/main`, match the event/checkout SHA, and
+have the base version `0.1.0` in all POMs. A feature commit merged into main is
+eligible; this does not require the tag to include unrelated later changes.
+
+The prepare step changes all 17 POM versions to `0.1.0-SNAPSHOT` only in the
+runner checkout and records its exact source SHA in the root SCM tag. It checks
+that every tracked change is precisely this version/SCM substitution. The base
+POMs in Git remain `0.1.0`; `v0.1.0` is never moved. The formal workflow excludes
+SNAPSHOT tags in addition to its explicit pause.
+
+1. Review and merge the publishing commit, with Maven/Gradle correctness checks
+   and both disposable-key release/SNAPSHOT rehearsals passing.
+2. Create the annotated `v0.1.0-SNAPSHOT.1` tag on the reviewed source and push
+   that tag. This triggers **SNAPSHOT publication and consumer qualification**.
+3. `validate` checks trusted source identity, metadata, tests and gates without
+   the Environment. `publish` prepares the version, signs/stages all 15
+   coordinates, verifies 57 payloads/signatures, and uploads once using only
+   Environment Secrets. No test skips are permitted.
+4. `consume`, with no Environment or publishing secrets, verifies all remote
+   bytes and signatures and runs a separate project from an empty Maven cache
+   and an empty Gradle user home. Both builds use the published JARs for three
+   embedded Aeron servers, a client write of `42`, a linearizable read of `42`,
+   replication to all three state machines, Spring configuration metadata and
+   shutdown. This is a bounded one-JVM integration smoke check, not a multi-host
+   acceptance result or Benchmark.
+5. Retain the upload audit and `snapshot-qualification-<run>-<attempt>` artifact.
+   The qualification JSON binds the source SHA, immutable tag, workflow run and
+   attempt, signing fingerprint, 114 file hashes and timestamped remote paths.
+   Missing files, changed remote metadata or a consumer failure stop acceptance.
+
+For local offline testing, run `python3 -B scripts/release/rehearse.py --snapshot`.
+It uses disposable version `0.0.0-SNAPSHOT`, a disposable signing key and locally
+staged artifacts for the consumer. It never uploads, and its local consumer does
+not satisfy the real remote qualification gate. CI runs both rehearsal profiles.
+
+Consumers need the separate repository in addition to Maven Central:
+
+```xml
+<repository>
+  <id>central-snapshots</id>
+  <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+  <releases><enabled>false</enabled></releases>
+  <snapshots><enabled>true</enabled></snapshots>
+</repository>
+```
+
+Use `com.smartscity:hyperraft-client:0.1.0-SNAPSHOT`,
+`com.smartscity:hyperraft-server:0.1.0-SNAPSHOT` or
+`com.smartscity:hyperraft-spring-boot-starter:0.1.0-SNAPSHOT` as needed. This is a
+moving test version. The retained qualification manifest identifies the exact
+bytes tested; it must not be treated as an immutable production dependency.
+
 ## Publication plan and build ownership
 
 The existing project is Gradle 8.14.5 / Java 21, not a pre-existing Maven project.
@@ -83,9 +244,11 @@ repository was private when inspected, and its Environment UI offered tag
 restrictions and secrets but no required-reviewer control. Do not change its
 visibility to work around this. Sonatype manual Publish remains mandatory.
 
-The implementation created this environment and saved its tag restriction.
-It did not populate secrets. Check current settings before first use; this
-paragraph is a configuration-time record, not a live security assertion.
+The release setup created this environment and saved its tag restriction; all
+four Environment secret names were subsequently configured. The first staging
+run imported the signing key and generated verified signatures. Check current
+settings before use; these are setup/run records, not a claim that the Central
+token has been accepted or that namespace access has been verified.
 
 Normal CI runs on push/PR with `contents: read`, no Environment and no publishing
 secrets. Its separate signed rehearsal generates a disposable test key and
@@ -94,7 +257,8 @@ upload disabled, verifies signatures and deletes the test key/bundle. No real
 release key is imported into PR jobs. The release workflow has no PR or
 `pull_request_target` trigger, uses SHA-pinned official Actions, keeps checkout
 credentials out of Git config, and serializes staging without cancellation.
-Only the staging job references the protected Environment. Input refs enter
+Only each workflow's upload job references the protected Environment; the
+SNAPSHOT consumer has no publishing credentials. Input refs enter
 Python through environment variables, never interpolation into shell commands.
 
 ## Secrets and safe rotation
@@ -218,10 +382,16 @@ jobs. Never turn `autoPublish` on without a separately reviewed policy change.
 
 ## Tag and Actions procedure
 
-1. Merge the reviewed publishing PR and complete Environment, namespace and GPG
-   setup. Run CI on the merged code. This initial task does not merge it for you.
+The formal workflow remains paused. The following is the reviewed procedure to
+apply only after a follow-up explicitly restores the formal execution path;
+rerunning the existing `v0.1.0` workflow does not include the new SNAPSHOT gate.
+
+1. Complete stages 1 through 4 of the mandatory publication order. Require a
+   real, source-bound SNAPSHOT upload and clean consumer acceptance before
+   beginning this procedure; the local signed rehearsal alone is insufficient.
 2. In a reviewed follow-up commit, choose the release version and update all
-   POMs. Run the commands above and inspect the 15-artifact publication plan.
+   POMs. Verify qualification still applies to the source/configuration, run the
+   commands above and inspect the 15-artifact publication plan.
 3. After explicit release authorization, create and push the annotated tag
    `vX.Y.Z` for that exact mainline commit. Tag creation/push is intentionally not
    included in the setup commands. Do not create a publicly released GitHub
@@ -301,13 +471,21 @@ responsibility; public availability and successful upload are separate facts.
 
 Parent POM owns common build/publication policy; child POMs own direct
 dependencies. `ReleaseProject` owns immutable coordinates and parity rules;
-preflight owns read-only eligibility and artifact checks; the upload adapter
+`SnapshotIdentity` owns the strict tag/version/source relationship and runner-only
+POM preparation. Snapshot artifact policy owns exact files and signer identity;
+the consumer adapter owns bounded public downloads, remote metadata stability
+and empty-cache process lifecycles. Preflight owns read-only eligibility and
+artifact checks; the upload adapter
 owns its temporary log/settings lifecycle and audit outcomes. Actions composes
 the ordered pipeline. This uses Pipeline, Policy/Value Object and Adapter
 boundaries without adding Java core state, threads, protocols or abstractions.
 State/Strategy/Factory/Builder, Abstract Factory, Facade, Command, Chain of
 Responsibility, Decorator, Composite and Observer add no useful runtime variation
-here; validation rules are kept together rather than made into an object graph.
+here; validation rules use a single policy rather than a Specification object
+graph. The shared offline rehearsal uses a two-profile pipeline rather than an
+inheritance-based Template Method. The consumer reuses the public Client Builder
+and Server factory; its temporary counter owns only the replicated value.
+No existing Java core class gains fields, responsibilities, threads or branches.
 The existing Control bytecode boundary test locates the compiled production
 classes through their code source instead of a Gradle-only path; all original
 assertions remain intact. Architecture and pattern review must confirm no
