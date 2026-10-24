@@ -15,7 +15,7 @@ from consumer_project import consume
 from portal import BASE, PortalClient, deployment_id
 from preflight import ROOT, central_absent, validate_ref
 from qualification import FINGERPRINT
-from release_model import NS, ReleaseProject, require
+from release_model import NS, VERSION, ReleaseProject, require
 from snapshot_model import verify_signature
 
 
@@ -49,6 +49,14 @@ class StagedRepository:
                 }
                 authentication { create<org.gradle.authentication.http.HttpHeaderAuthentication>("header") }''')
         gradle.write_text(text)
+        version = pom.findtext("m:dependencies/m:dependency/m:version", namespaces=NS)
+        require(VERSION.fullmatch(version or ""), "Consumer requires an exact release version")
+        source = project_dir / "src/main/java/example/SnapshotConsumer.java"
+        text = source.read_text()
+        snapshot_guard = '!source.contains("SNAPSHOT")'
+        require(text.count(snapshot_guard) == 1, "Consumer artifact guard changed")
+        text = text.replace(snapshot_guard, '!source.endsWith("-' + version + '.jar")')
+        source.write_text(text.replace("Not a SNAPSHOT JAR: ", "Not the requested release JAR: "))
 
     def configure_settings(self, settings):
         settings.write_text('''<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
@@ -110,6 +118,7 @@ def qualify(project, audit, output):
     with tempfile.TemporaryDirectory(prefix="hyperraft-staged-consumer-", dir=os.environ["RUNNER_TEMP"]) as directory:
         work = Path(directory)
         identifier, purls = verify_deployment(client, project, audit, work / "downloaded")
+        print(f"REMOTE_FILES_PASS: {len(audit['files'])} files, {len(project.payload_files())} signatures", flush=True)
         os.environ.update(client.consumer_environment())
         try:
             consume(project, audit, work, StagedRepository(identifier))

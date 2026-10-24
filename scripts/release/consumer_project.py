@@ -2,11 +2,30 @@
 
 import hashlib
 import os
+import re
+from urllib.parse import quote
 import shutil
 import subprocess
 
 from preflight import ROOT
 from release_model import require
+
+
+def failure_summary(text, environment):
+    """Emit only bounded error lines after removing every known credential variant."""
+    values = [environment.get(key, "") for key in (
+        "CENTRAL_USERNAME", "CENTRAL_PASSWORD", "CENTRAL_BEARER", "GH_TOKEN", "GITHUB_TOKEN",
+        "GPG_PRIVATE_KEY", "GPG_PASSPHRASE", "MAVEN_GPG_PASSPHRASE")]
+    values += [value.removeprefix("Bearer ") for value in values if value.startswith("Bearer ")]
+    for value in sorted(filter(None, values), key=len, reverse=True):
+        text = text.replace(value, "[REDACTED]").replace(quote(value, safe=""), "[REDACTED]")
+    lines = []
+    for line in text.splitlines():
+        if "Authorization" in line or "Bearer " in line:
+            continue
+        if any(marker in line for marker in ("[ERROR]", "Caused by:", "* What went wrong:", "> Could not", "Exception")):
+            lines.append(re.sub(r"https?://[^ ]+", "[repository URL]", line)[:700])
+    return "\n".join(lines[-20:])
 
 
 def verify_maven_cache(project, cache, expected):
@@ -68,8 +87,10 @@ def consume(project, audit, work, repository=None):
             with log.open("w") as output:
                 result = subprocess.run(command, cwd=project_dir, env=environment, stdout=output,
                                         stderr=subprocess.STDOUT, timeout=900)
+            if result.returncode != 0:
+                print(failure_summary(log.read_text(), dict(os.environ)), flush=True)
             require(result.returncode == 0, f"Staged consumer {number} failed with exit {result.returncode}; private log not exported")
             require("SNAPSHOT_CONSUMER_PASS:" in log.read_text(), "Missing executable consumer result")
-            print(("Maven" if number == 0 else "Gradle") + " staged consumer PASS: 3 replicas, write/read 42, clean shutdown")
+            print(("Maven" if number == 0 else "Gradle") + " staged consumer PASS: 3 replicas, write/read 42, clean shutdown", flush=True)
     verify_maven_cache(project, maven_cache, audit["files"])
     verify_gradle_cache(project, gradle_cache, audit["files"])

@@ -598,3 +598,10 @@ pins the original source/run/artifact/deployment/bundle hash, checks that only
 verification tooling changed, and downloads/verifies/consumes the same staged
 bytes. It has no build, signing, upload or Publish step. Independent consumer
 acceptance is still pending until its qualification artifact reports PASS.
+
+The first read-only verification downloaded all staged files and verified their
+signatures, then failed in Maven consumption. Inspection found the reused sample
+still required a SNAPSHOT JAR filename. Staging configuration now substitutes only
+that identity assertion with the exact requested release JAR suffix; the three
+replica scenario is unchanged. Verification emits a bounded, credential-redacted
+failure excerpt; raw authenticated logs are still destroyed, never archived.

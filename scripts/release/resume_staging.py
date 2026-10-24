@@ -20,6 +20,7 @@ ARTIFACT = 12567585950
 DEPLOYMENT = "31ff129d-13a2-4970-a4a1-4765896ed93f"
 BUNDLE = "71e6695e2cfcee5aad2f89add48fcfd0d0f9636b0b72fb8cebd813594088d2f1"
 ALLOWED = {"scripts/release/portal.py", "scripts/release/test_portal.py",
+           "scripts/release/consumer_project.py",
            "scripts/release/staged_consumer.py", "scripts/release/resume_staging.py",
            "scripts/release/test_resume_staging.py",
            ".github/workflows/verify-staged.yml", "docs/RELEASE.md"}

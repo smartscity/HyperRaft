@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -69,16 +70,22 @@ class PortalTest(unittest.TestCase):
         repository = StagedRepository(ID)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            shutil.copytree(ROOT / "scripts/release/consumer", root, dirs_exist_ok=True)
             for name in ("pom.xml", "build.gradle.kts"):
-                (root / name).write_text((ROOT / "scripts/release/consumer" / name).read_text())
+                path = root / name
+                path.write_text(path.read_text().replace("SNAPSHOT_VERSION", "0.1.0"))
             repository.configure(root)
             repository.configure_settings(root / "settings.xml")
-            text = "".join(path.read_text() for path in root.iterdir())
+            text = "".join(path.read_text() for path in root.iterdir() if path.is_file())
             self.assertIn("${env.CENTRAL_BEARER}", text)
             self.assertIn('System.getenv("CENTRAL_BEARER")', text)
             self.assertIn(repository.url, text)
             self.assertNotIn("test-secret", text)
             self.assertNotIn("snapshotsOnly", text)
+            java = (root / "src/main/java/example/SnapshotConsumer.java").read_text()
+            self.assertIn('!source.endsWith("-0.1.0.jar")', java)
+            self.assertNotIn('!source.contains("SNAPSHOT")', java)
+            self.assertIn('SNAPSHOT_CONSUMER_PASS:', java)
 
     def test_staged_manifest_must_be_complete_before_network(self):
         client = Mock()
@@ -119,3 +126,19 @@ class PortalCoordinateTest(unittest.TestCase):
                       "pkg:maven/com.smartscity/hyperraft-parent@0.1.1?type=pom"):
             with self.subTest(value=value):
                 self.assertNotEqual({base}, normalized_purls([value]))
+
+
+class ConsumerDiagnosticTest(unittest.TestCase):
+    def test_failure_excerpt_removes_secrets_headers_and_urls(self):
+        from consumer_project import failure_summary
+        environment = dict(CENTRAL_PASSWORD="private-secret", CENTRAL_BEARER="Bearer encoded-token")
+        text = "\n".join(("[ERROR] resolution failed private-secret encoded-token",
+                         "[ERROR] Authorization: Bearer encoded-token",
+                         "[ERROR] https://example.invalid/auth?token=private-secret",
+                         "[ERROR] Not the requested release JAR"))
+        result = failure_summary(text, environment)
+        self.assertNotIn("private-secret", result)
+        self.assertNotIn("encoded-token", result)
+        self.assertNotIn("Authorization", result)
+        self.assertNotIn("https://", result)
+        self.assertIn("Not the requested release JAR", result)
