@@ -36,8 +36,10 @@ class ReleaseProject:
         require(value(pom, "packaging") == "pom", "Parent must be a POM")
         version = value(pom, "version")
         require(bool(version), "Missing version")
-        require(value(pom, "scm/tag") == "v${project.version}",
-                "SCM tag must derive from the shared project version")
+        scm = value(pom, "scm/tag")
+        snapshot_scm = version.endswith("-SNAPSHOT") and re.fullmatch(r"[0-9a-f]{40}", scm or "")
+        require(scm == "v${project.version}" or snapshot_scm,
+                "SCM tag must derive from the shared project version or identify the prepared SNAPSHOT commit")
         modules = tuple(m.text for m in pom.findall("m:modules/m:module", NS))
         require(len(modules) == len(set(modules)), "Duplicate reactor module")
         require(BUILD_ONLY <= set(modules), "Missing build-only acceptance modules")

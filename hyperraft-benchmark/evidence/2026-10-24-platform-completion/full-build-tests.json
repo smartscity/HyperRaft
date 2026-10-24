@@ -1,0 +1,1163 @@
+{
+  "classes": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkFrameworkTest.xml",
+      "sha256": "0722f08661e75861016f4c9839116199010ddcdca9c47a638cba717c87910807",
+      "skipped": 0,
+      "tests": 16
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkPlatformTest.xml",
+      "sha256": "8fef4184758d0b295d924cf18bb75d19e0c5a4743be654087e93a71d79d197a5",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.CodecConfigurationTest.xml",
+      "sha256": "eb6ee06fd1a02a81d01dbf4401a7b7bdfab4fed527a71f107ad8edb581080be1",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.request.ClientRequestsTest.xml",
+      "sha256": "55b7481dc5fc8b4ccd06bc2eb0329aa9d1e087ac692f1a4b92b178c38262652d",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.request.WriteExchangeTest.xml",
+      "sha256": "aeb68a7aa6260acdb633d51bb2b43ca4a76e9f4a860f89ee0fb3bbf2f9a933c7",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.routing.ClientRouterTest.xml",
+      "sha256": "319dc65f529f8d3b430aa0ebc1f8042e4146fa97b55980295d95d55833d7b8a8",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-consensus/build/test-results/test/TEST-io.hyperraft.consensus.commit.QuorumTest.xml",
+      "sha256": "2e11ed18492b29ffa7bb01c1fd6f049b3cc8fb18a80fd58644557bb688d17374",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-app/build/test-results/test/TEST-io.hyperraft.control.app.ControlLaunchConfigurationTest.xml",
+      "sha256": "37ca0a1fde3d671ec18ef47cbb66ae19e084d22e9b978d46433caa1c1d1b7d19",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.ControlArchitectureTest.xml",
+      "sha256": "21531d6cdd864bc75fc35968742d7c68acc78c970cbc670fea6de5653df8ce1c",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.api.AdminApiHandlerTest.xml",
+      "sha256": "5ea2d00e42a91e016778595ccf2ada07d87afef8c571337e2ebe35bd5b5ed1ac",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.api.OperationCatalogTest.xml",
+      "sha256": "01b5c583cb266c8f705e531e23e630bee0c578c9d90a78934bf86b96923a7555",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.cli.HyperRaftCliTest.xml",
+      "sha256": "0f2077151f3227ce74e2a98e42ae288a03017236bba479b558354b6b9f557f44",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.cluster.PlacementControlTest.xml",
+      "sha256": "b8513830ed3a330514323430df695f8dd3a9f193c2f9c81c4ddac6db3e338561",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.group.GroupControlTest.xml",
+      "sha256": "c4dcc9b84509981c4acee5e83d656319fe00e204fb5b399605d1c9f90b1b055c",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipControlTest.xml",
+      "sha256": "19d885f71d6ed3d43f750e6a4fb8ae02c08de74cd47b4173fd6456d336f5ee56",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipTransferJournalTest.xml",
+      "sha256": "d6405fa42d65583abf7b7b444202c0a983db287fc79fd1f1a037e3b4363c059d",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipWorkTest.xml",
+      "sha256": "34048fb27ea56d2538e3edb94c33c32f9d3f1587bc587ec23d4d421721663263",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.node.FileNodeIntentStoreTest.xml",
+      "sha256": "aab6529ed6c70e0e0061263b505dad1a53e068bf9f5ab6a4e362bffbcde1a6ba",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.GroupReplicaStateTest.xml",
+      "sha256": "ea79d05d0003e9d32e124597c6febdd6673f1b770f0b805058a110de5659049f",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.InventorySnapshotTest.xml",
+      "sha256": "abc7d4b0a5fc2e17046fb8a1553dbd2129bc87e3fd0f60f1b345b504ff0b6e02",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.NodeTelemetryTest.xml",
+      "sha256": "a086714382be43d8f5168c12d40e5d0b7c7f1c494561923e0e9067aadf65cd7e",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.FileControlAuditSinkTest.xml",
+      "sha256": "00abeb4e0c395b5ab06982fb421978956f534ca4fb34532f5232e9a8ba38b61e",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.FileOperationAdmissionStoreTest.xml",
+      "sha256": "cc70317d4a3eacc5a8e5202505c7136f75c212c9033dab488588b5b208a2449a",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.GovernanceReservationsTest.xml",
+      "sha256": "33ea84e61d7f06e94d957616d51a6b4189e2c916e9e337e7cebbec9abf36e02a",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.OperationCoordinatorTest.xml",
+      "sha256": "933d52463e0b03e14584b49946e73008d15ee9226927af287a21e52eab8f12fe",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.OperationTimelineTest.xml",
+      "sha256": "fe540eccd319d9e4d00432d495df22418746fa252bca29a139517baf1a17d513",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementArchitectureTest.xml",
+      "sha256": "c39a2b886a557a6bb8f104de6be5b11e51813e52a54e3ee28332325c31036900",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementPlannerTest.xml",
+      "sha256": "c042d6fd7acb44a2e6d725099c1078acae22bf013274437d75b2cf4305998a9e",
+      "skipped": 0,
+      "tests": 16
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementScaleTest.xml",
+      "sha256": "c7183b9a9135edf6020c04cbb249c85d4c9464b9a061729baf2b581259775711",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.RebalanceExecutorTest.xml",
+      "sha256": "71cfbe8c2051b6c3eb0f9fc8142625198a6839478a97add9a34ea6c99687a47e",
+      "skipped": 0,
+      "tests": 12
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.RebalancePlannerTest.xml",
+      "sha256": "e076e665d9f813519b64b06815a4f644ddfc4ef7601a839478a9c7248a080b6a",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest.xml",
+      "sha256": "8bd802afaf60775d87b3207c387db661e1125551c72634f4c2f6ee215fd68159",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest.xml",
+      "sha256": "7846154afa81d649796676897825def65e64164c4181ad5c21d618130f2648db",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.security.AuthorizationPolicyTest.xml",
+      "sha256": "745d58808822df46d9d8175486795dad5c59512a9325692074221cf0f303f1b4",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.governance.GovernanceIdentityTest.xml",
+      "sha256": "838248aaae8fbb99cb46a2c32714349967799cd1aa442a75c045b3ba7389af7e",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.membership.model.GroupMembershipTest.xml",
+      "sha256": "fef3144b1ee0c50c32ed51cac302b67d316879459c48e5573aab114918637b80",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.membership.model.MembershipDigestTest.xml",
+      "sha256": "62f64b1e3b3045c58db1ef38dc5c0550c33b7d79a142a6cfd940ac2476715b43",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.AeronDisciplineAcceptanceTest.xml",
+      "sha256": "05182f72c7ea5966b0a72fb6d8a96d2057c631af1963b1e7cb527d12078ca3b7",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ApplyPipelineIntegrationTest.xml",
+      "sha256": "a2c4ac26dfc4bc8d9672fa58d4096e2f64b21e87135f863f35320cfa1d26614e",
+      "skipped": 0,
+      "tests": 19
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ControlAdminAeronAcceptanceTest.xml",
+      "sha256": "e3b619537eebddbf8587130f4a18aa04bfe8a287b0f981c78e2e91a629fdec58",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.CounterHistoryTest.xml",
+      "sha256": "8a5b3778311ba4318c97485651c99f9859c5125517bc4ad8d5f184a4ae808656",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest.xml",
+      "sha256": "a76b25168f24969963f5fdca991b2429189c7d8bb8f4baf3348005b13d7ae8f2",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ElectionSafetyIntegrationTest.xml",
+      "sha256": "8cf1a5473d2532f848f33c1fbe8f049cef8e99155a25d1be4f622397a797aece",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.FaultNetworkTest.xml",
+      "sha256": "9c5ff24fca3b2c65bae85cda957d7be98788025d82496cba19201b30b1b7a74a",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.FaultRaftAcceptanceTest.xml",
+      "sha256": "031505257946aea96ee18530b7fcb8fefb0c4cb16290a3d4dcd7c531825a1134",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.GovernedStepAeronTest.xml",
+      "sha256": "36b9112146aba899df556840c5d9afae35bec5adbc4fbc982b6e945c6b19c382",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LeadershipControlAeronTest.xml",
+      "sha256": "dee8e9027ba1a931b550dd5c6320fd0c5f49df6593be43ab0111c4824cfc7805",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LeadershipControlProcessAcceptanceTest.xml",
+      "sha256": "1f94be7316628fe72f7c52eb03f5e4285ab504e663f4c4ab462b9ff68e1cc8cf",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LinearizableHistoryAcceptanceTest.xml",
+      "sha256": "01de95603f8e0512739dbcb22c1e351e68cedde7c0fa832ce5375e67185698f8",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LogReplicationIntegrationTest.xml",
+      "sha256": "7f5adc960193e3ac1762ecf0621fa37bd0c686171b1dd6021708102870224f92",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipAcceptanceTest.xml",
+      "sha256": "8561b4d76bb6ea16a4732630ea1f711e764627961b3b41a38e7972c9cd6db3bb",
+      "skipped": 0,
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipFaultAcceptanceTest.xml",
+      "sha256": "a785ff07a7d4540ab628f1f32afd1d64c52d83de2979cb0fdf108a0f314ef541",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipSnapshotAcceptanceTest.xml",
+      "sha256": "e5d5a43fc0ef63bad3f2a8648a7be9f5b63b10433870761e5397aa99c906f26e",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MultiGroupIntegrationTest.xml",
+      "sha256": "91f8bf621b89fb87c161094bbf3ee56ba47c6bdbbbc0a8df337e6258393df24a",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ObservabilityAeronAcceptanceTest.xml",
+      "sha256": "80fa4d5409b49419f9c691909a7a86639725ad325bb4a00a27700e96bff07626",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.PeerTransportIntegrationTest.xml",
+      "sha256": "d3c9aef2e6df6d061aaea20753f39a4348c451fc0b55d2c62953a266961cff58",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.QueryIntegrationTest.xml",
+      "sha256": "e994da8c485a66fb297e860e273e42f345c7708093cdeca53e4b8b28b9407c6f",
+      "skipped": 0,
+      "tests": 13
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RaftElectionIntegrationTest.xml",
+      "sha256": "243da78a14dc36834db0c10d2c9095f7536f4260b1c14b666cedcc85ee712f52",
+      "skipped": 0,
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RaftSemanticAcceptanceTest.xml",
+      "sha256": "09f780274a8446c562ba53672be3e08a66f9b2cda910c9476977aa719f1d7a97",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalanceAeronAcceptanceTest.xml",
+      "sha256": "7500a2c3d20fecf1d283c346cfa3bfb1f8faea23b61c101a6528db3da3e9d203",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalanceControlProcessAcceptanceTest.xml",
+      "sha256": "83229a59299e026a59b1387de9210148f8b0f3eace9ae67129daf87df8d162cc",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanExecutionAeronTest.xml",
+      "sha256": "e001254071d0d5a8ff2107d7ccea8c0668cde936763a397db549320767f36643",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanPreviewAeronTest.xml",
+      "sha256": "bc9409ffb468667a78c73473b5ddbbf117d615d05b8c5f1534856bbcf630477f",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanRecoveryAeronTest.xml",
+      "sha256": "2c0efd1ec16c3478393b8bc3463eb89df6ffd58dc1861ad6fa8065374531e90d",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RecoveryAcceptanceTest.xml",
+      "sha256": "6904d2486ecfa3d0c9a422889432a4c6a9fd9f62d75efd6a45cbe51d2cc9a430",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ReplicaStateProcessAcceptanceTest.xml",
+      "sha256": "f3d973d6740d2d075088ced44e3c420d8b398a0a199cfcfab84ed2445581c29e",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ResourceOwnershipAcceptanceTest.xml",
+      "sha256": "fb9cba8f02d10bab1a2569efa327c6ab5fd8ccf1dd6472a6a81297eebe4f9fb6",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SbeCodecIntegrationTest.xml",
+      "sha256": "8f417c250e59d8c37cc6acb3cc8737169e1c84c659c8b629649173cc8bf38eed",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotAcceptanceTest.xml",
+      "sha256": "176fee101e2c052b3a1ce63eff438be07cdd9063c20067150de1cd57c363d34e",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotFaultAcceptanceTest.xml",
+      "sha256": "04734a04f4de10225a56b0405906702eb53342495237e04c7dadf283d2824f9e",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotReadIndexIntegrationTest.xml",
+      "sha256": "6dc428b012c50a251023c8ad36d8842f2ae38d59ffb967d510f0a4af4b16845d",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TicketedLeadershipTransferTest.xml",
+      "sha256": "2081aaa39c39c21819104935ba5d6c092a56c2f375cec3331552ffef4d120a37",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TransferAdminAeronTest.xml",
+      "sha256": "acb0f68a4a30b11caf77e360e316171cf24e61330c41875a11665bada0891057",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TypedBusinessResultIntegrationTest.xml",
+      "sha256": "4f139c0e14a76b2edaf0cdcb6826b851205e52c8b8ee655e861e109ab324802e",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TypedWriteIntegrationTest.xml",
+      "sha256": "71dedeeca65c4cbccd87af2299c44a6f9b8f320f178f22c851ccd8bfd68f3ce7",
+      "skipped": 0,
+      "tests": 34
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.diagnostic.DiagnosticRegistryTest.xml",
+      "sha256": "7c8e61353d78985ac353b5bc10b9121d15ae5ef6c111d832c836af249a3f7006",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.export.PrometheusHttpServerTest.xml",
+      "sha256": "bc657e8302257b4983df2c1c2de5afbe1ec37322732d681a07f9c67729d433d5",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.AeronCounterPublisherTest.xml",
+      "sha256": "c365a4cab93721af8f7fc470301b15545a9b3b5e849b54703febfeb81f0f7a3f",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.AgentObservationTest.xml",
+      "sha256": "6d605fad5e0a09156f929e8c96b6f01986519e33be517065015b633c93ed6fda",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ClientObservationTest.xml",
+      "sha256": "2f42ae2b5f13eb493d228675946c99247e42f512fa9ba6aa98a1158fd5181ce4",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ExecutorQueueObservationTest.xml",
+      "sha256": "870bac057df7a6c50306792a360ebb8e622195ba8b039eb24f587f4f07ae5745",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.NodeQueueObservationTest.xml",
+      "sha256": "2385222d6792dc8e7440b5a16cd009e8f98e738fe7b27e5201e0ffaac7fe557d",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ObservationConcurrencyTest.xml",
+      "sha256": "2a729f43cbbe6bd072c204c43eec619f91171a41881c3b43a7fcf4511ae14879",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.PrometheusObservationRegistryTest.xml",
+      "sha256": "faf6c1f7cce5cedf27823d11f65b5cade47352831ae3d9bbfb4eece78b276316",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.SnapshotObservationTest.xml",
+      "sha256": "8fc41b0a14a56121e293d07bc51b6f28c35ce2d57ce5114897a0aabb2d5bd9bb",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StateObservationTest.xml",
+      "sha256": "5571ae4df26d08193f392a491f834940d18669b28b486fc909dcb0a10e6eba92",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StorageQueueObservationTest.xml",
+      "sha256": "6c25ea376822a0a2a45caee56bffbb37d42a4af4be3f0cd0fe40257692c66131",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StorageSegmentObservationTest.xml",
+      "sha256": "b7551361c8344117040a5cb108fbb1e1e719cd90e439e55aa1a461c479ac84f3",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.CommitSearchTest.xml",
+      "sha256": "a83714740291424dec93049e12c16947d32365206eddb58e34a82f48adc69126",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.MembershipCommitTest.xml",
+      "sha256": "371269c65744c4e513e2836baecd8b5970dde50a2593dbf7e81964316068a74a",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.ReplicationSafetyTest.xml",
+      "sha256": "ddd7748954b922db1568051eaef771ba8dd8ff8325b78619b2e86c08bc893e27",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml",
+      "sha256": "b1f4f3ef05b28e6725f2d27d90da064477131ca6b79a627f33a1133aef2147ae",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml",
+      "sha256": "30f4b7a31569b3deca38c8f7e59250f21c71f7855613cdd7d52b8f6b0f1c6a36",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml",
+      "sha256": "5e3ac9fb0e9b9d42e199eb530a004dc0f1e8d833ff6e1dc470f9bee39ea7d9bf",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml",
+      "sha256": "b8ce4a42e4c406f42fd800e9fce91f8cd217c3e1df613b09b6385f3c2931e344",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml",
+      "sha256": "647391a81b367328c8a317cbe9485e4856a8935b5f3924bb982610fe3a265246",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml",
+      "sha256": "3f14e97826f7b681f0d0d9fae8f8b040dc7b75e5362c2548211f1a37b04cbe3b",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml",
+      "sha256": "9bc80ecf5b906ef0940a525633950462df3d79330f05a86d9ac9be8bed16a3a2",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml",
+      "sha256": "016b3ccd41ab70a3d0787f78f6409f26a995803ea272a80c90b493920221b90f",
+      "skipped": 0,
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml",
+      "sha256": "86e4014132d78853757360e43c86306e4e18f4fe3e383ae9679cf22fe30e0ad3",
+      "skipped": 0,
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml",
+      "sha256": "a4fa08962c0117cb746c65e09311ecab0974bc0479fc3563104c2a275557392c",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml",
+      "sha256": "b48537ddd707bad9ebf12de153f355617eed23c34e84ebf1aabb7087bec4d1b6",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml",
+      "sha256": "21eabe3733e6105753f40c9d95dd7ced96aaa188d5425fadbb8f765989725e8d",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "sha256": "89a064183f2646866349488ef42138c0a2237dd6ff000b725adf1fb525bd063e",
+      "skipped": 0,
+      "tests": 12
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml",
+      "sha256": "d642a465545db1f1411be29ea4e77cc0fe56dd77ec676dcc63481f5dccdd7cbc",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "sha256": "f0cd17151c6c347cfe2beecf0a3fbcedf58864de497ee9a44bb5520eb421ddfa",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml",
+      "sha256": "3f6bbceba1b688a172d88771ed0e7745d51391473ed9e7bb00d36552c134aac3",
+      "skipped": 0,
+      "tests": 16
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml",
+      "sha256": "0b4f5b00254238d18b3cecb55ecc2a15225a5bab63ab42af9a30f0f6460e647b",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml",
+      "sha256": "bce6644d050848be2dec2888ed049f7400ad1dcccd267f8945d032199efb530f",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml",
+      "sha256": "a3da82bfaf673a1a3d3ebb72a25a44257abeb07de688d8527aa884f289bc45a7",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml",
+      "sha256": "58378061e80d795c33438239b868a8352a7fbe8258c0073c624cdbcbf66846e2",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml",
+      "sha256": "574faa306fd764b0fa2de6e21830d183dc8841fe39936b51179927b9bb79af8c",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml",
+      "sha256": "4fbb29868abd19367eba1c21d836c13a8da1ac1ea3e4d5f3828df30e580749cc",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml",
+      "sha256": "78129e425ff126acf11a9aa5effed17c12bd161716b8f9ff3529431b27129846",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeTest.xml",
+      "sha256": "d920a03f676d556f6b0306aa9a36a4ca5f28fc246993b211fe25e138430a6ae1",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.ObservedLogStorageTest.xml",
+      "sha256": "f990bff820a0de74e92a416a98837bb8f55ce494e6cacaef7db2b804ba4637ff",
+      "skipped": 0,
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.ServerReplicaFactoryTest.xml",
+      "sha256": "d0f70d5407dac79abb91f88f5189c89d083bfd5effb03e0f6aaeb48c465a7b26",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.query.QueryExecutionTest.xml",
+      "sha256": "8b43c7d0781cc3604c4c2e10c1dac325fb8f0c2b831bc5c060bf56551d85d0a4",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-spring-boot-starter/build/test-results/test/TEST-io.hyperraft.spring.boot.CodecConfigurationTest.xml",
+      "sha256": "f7cccdb71472e8404c1f629b495d2d2e65c866fa07dc3df81b72957518345121",
+      "skipped": 0,
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-spring-boot-starter/build/test-results/test/TEST-io.hyperraft.spring.boot.HyperRaftStarterSmokeTest.xml",
+      "sha256": "c7915a8eab7b6b1028f4b40650c95af8a33fdc7abbb77d3b44253ec0edc082f3",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.election.ElectionMetadataCodecTest.xml",
+      "sha256": "51a21c134b34f14946520cb19c014e2e3e0ddb65dc8b3b841a7a7b1c90062c89",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.file.FileReplicaHostingCatalogTest.xml",
+      "sha256": "27d32ff033b5c0706ce2a330960002beae968dd7ad041b5fbb4a7d7334ca5b1d",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.file.GovernedHostingCatalogTest.xml",
+      "sha256": "871467eecf4c80fffe46a0484dbc7000faebff49d8cd2a31032d2dbb007e0d8e",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.ConfigurationCodecTest.xml",
+      "sha256": "a780889b27ae6f8c93e5321f0f965cf7e9976f82a164aa2f9b168581ddcdcc9c",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.FileLogStorageTest.xml",
+      "sha256": "883c04c171ef3c980cd75e36a5ce78318fa2d159e3e3f975efea2fd64371c874",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+      "sha256": "b0176b9e53721e00e7fa5f33b5376a1c2b7adf2342bf101d7090c336341b1690",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml",
+      "sha256": "c6fe975f84f3b6b105ff75b75c3c00f8a425bce451c0456199593d2df7b6d338",
+      "skipped": 0,
+      "tests": 17
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml",
+      "sha256": "3583db5a6adc609e57f39b5e8b03f521617b0390d1b91cc4212890aa35fb8883",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.snapshot.FileSnapshotStorageTest.xml",
+      "sha256": "ac50d81aba5d8797853cd2a05d5d40a215b0c08dd13faceebc9bf53325a40186",
+      "skipped": 0,
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.binary.BinaryFramingTest.xml",
+      "sha256": "e0aa3e535b3413c163456b6cd21b35793e99be51b01a6e9109f699df89fd43b9",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.concurrent.ExecutorFactoryTest.xml",
+      "sha256": "e2b89773635b92158d87360b1322751afc55fd449473aee3077698555f55892a",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest.xml",
+      "sha256": "aa3b2d5c4bb31eb040699b09334582b1e0b26217296d98f48a93a00f112f20a9",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.ApplicationCodecsTest.xml",
+      "sha256": "7ace737d6064464fca7591972f8a137113b724aca483fdcf22fc3ca08be29dc0",
+      "skipped": 0,
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.DefaultQueryCodecTest.xml",
+      "sha256": "2bb69137c0664080a627e115c36d8353b1c893457329b7fe1d3194277d3054d7",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest.xml",
+      "sha256": "6c432cc8bfb82c3c56aa7f27bd2efa46c48f1c938753f402158c2d7d00f1908d",
+      "skipped": 0,
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.RecordCodecCompatibilityTest.xml",
+      "sha256": "07b1cbbc7559e027079fe12b657a5bd9f31117045666ee8db2028184ba0fc2dd",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.sbe.SbeCodecsTest.xml",
+      "sha256": "9b6d48f4f7fead0faaf1814f849105b8be44723969e0fd0f9f2f92423a400196",
+      "skipped": 0,
+      "tests": 17
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminGovernanceCodecTest.xml",
+      "sha256": "04bb7e0a2cdba6e9b01c9f73889dc4c24a36b9881e0bed991f379945cb772e34",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminRpcCodecTest.xml",
+      "sha256": "16a6bc3f82ecfee1d0988b17a6e06d0be545fd59ef75f8be417176a8d532d5b9",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminTransferCodecTest.xml",
+      "sha256": "31fdc0a16a962ec323775bfa0c03b4974a6cf9240f7fa336849e8516e88d206e",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.QueryRpcCodecTest.xml",
+      "sha256": "1b8ae8aa90da011d521b2c1f9bb4042928dbfc04afa9346f51cc5b857176c0e9",
+      "skipped": 0,
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.ReplicaStateCodecTest.xml",
+      "sha256": "27cdd30b765f4a74e03a844a8652bde0564c1e327ba5b52c0bae82edc99c3a21",
+      "skipped": 0,
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest.xml",
+      "sha256": "4ac2ba151ba14522622e176786168ba196b043b7e946ea524e32ed606221a433",
+      "skipped": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "file": "hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.rpc.RpcOutboundTest.xml",
+      "sha256": "c9bbda1fd2363d63262f50fa3d11d69d14a38a1af55eba347b14b855a57d0680",
+      "skipped": 0,
+      "tests": 5
+    }
+  ],
+  "integrationTests": 185,
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 628
+  }
+}

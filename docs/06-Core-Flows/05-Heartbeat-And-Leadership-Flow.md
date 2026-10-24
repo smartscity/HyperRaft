@@ -55,7 +55,7 @@ sequenceDiagram
 ## Key Invariants
 
 - Heartbeat is not a separate wire protocol message; it reuses `Replication` with empty `entries`.
-- Heartbeat targets only effective Member Replicas of this Group; it never targets a Node merely because desired Placement selected it. LEARNER Replicas receive replication but do not vote.
+- Heartbeat targets only effective participant Replicas of this Group; it never targets a Node merely because desired Placement selected it. LEARNER Replicas receive replication but do not vote.
 - The Leader sends heartbeat replication periodically while its Replica role is `LEADER`.
 - Heartbeat may carry `leaderCommit`.
 - A valid heartbeat refreshes the Follower's Leader state and resets its election timeout.

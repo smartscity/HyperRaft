@@ -193,8 +193,19 @@ Aeron transport, segmented persistence, snapshots, ReadIndex, membership operati
 and observability have implementations and acceptance coverage. Coverage and
 operational readiness still have gaps; the end goal above is a development target.
 
+Direct typed business results and configurable Record/SBE application codecs
+are implemented. The current [architecture review](docs/engineering/v1.0-Architecture-Review.md)
+and [acceptance closeout](docs/engineering/v1.0-Acceptance-2026-10-17.md) describe
+the combined mainline baseline. Architecture Freeze and release approval remain
+separate decisions. The subsequent [Control/MGT completion](docs/engineering/Control-MGT-Acceptance-2026-10-17.md)
+adds sampled inventory summaries, server-side queries, bounded operation timelines,
+and Server diagnostic/metric views. Service publishing remains manual; Group
+bootstrap and cross-Cluster ownership migration require separate reviewed contracts.
+
 The [test gates](docs/testing/README.md) and
 [observability acceptance status](docs/observability/07-Acceptance-Status.md)
-record evidence and open work. Benchmarks are deferred and are not run in the
-current phase. This README makes no measured performance claim against JRaft or
-Aeron.
+record evidence and open work. The separate [continuous Benchmark platform](docs/engineering/Benchmark-Platform.md)
+supports framework correctness tests and separately authorized measurements;
+timed Benchmark is NOT RUN in this delivery and normal builds exclude that module.
+A formal performance baseline remains
+unestablished. This README makes no measured performance claim against JRaft or Aeron.

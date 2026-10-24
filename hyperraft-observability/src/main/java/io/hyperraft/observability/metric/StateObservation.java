@@ -16,23 +16,25 @@ public final class StateObservation {
     private static final StateObservation DISABLED = new StateObservation(
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, HistogramHandle.DISABLED,
-            HistogramHandle.DISABLED);
+            HistogramHandle.DISABLED, HistogramHandle.DISABLED);
 
     private final CounterHandle applied;
     private final CounterHandle failed;
     private final CounterHandle slow;
     private final HistogramHandle duration;
     private final HistogramHandle batchSize;
+    private final HistogramHandle queueWait;
 
     private StateObservation(CounterHandle applied, CounterHandle failed,
                              CounterHandle slow,
                              HistogramHandle duration,
-                             HistogramHandle batchSize) {
+                             HistogramHandle batchSize, HistogramHandle queueWait) {
         this.applied = applied;
         this.failed = failed;
         this.slow = slow;
         this.duration = duration;
         this.batchSize = batchSize;
+        this.queueWait = queueWait;
     }
 
     public static StateObservation disabled() {
@@ -45,7 +47,24 @@ public final class StateObservation {
                 registry.counter(MetricId.STATE_APPLY_FAILURES, Map.of("reason", "INTERNAL")),
                 registry.counter(MetricId.STATE_SLOW_APPLY, Map.of()),
                 registry.histogram(MetricId.STATE_APPLY_DURATION, Map.of()),
-                registry.histogram(MetricId.STATE_APPLY_BATCH_SIZE, Map.of()));
+                registry.histogram(MetricId.STATE_APPLY_BATCH_SIZE, Map.of()),
+                registry.histogram(MetricId.STATE_QUEUE_WAIT, Map.of()));
+    }
+
+    /**
+     * Captures queue admission time only while observation is enabled.
+     */
+    public long queuedAt() {
+        return this == DISABLED ? 0 : System.nanoTime();
+    }
+
+    /**
+     * Records wait at execution start, independently of business callback time.
+     */
+    public void dequeued(long queuedAt) {
+        if (this != DISABLED) {
+            queueWait.record(Math.max(0, System.nanoTime() - queuedAt) / 1_000_000_000.0);
+        }
     }
 
     public void completed(long elapsedNanos) {

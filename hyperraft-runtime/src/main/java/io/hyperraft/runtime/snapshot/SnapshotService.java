@@ -22,7 +22,7 @@ import java.util.function.BiConsumer;
 /**
  * Server-composed manual Snapshot admission over shared bounded storage workers.
  *
- * <p>Each Group owns at most one pending capture. Shutdown stops admission and
+ * <p>Each local Replica, keyed by GroupId within this Node, owns at most one pending capture. Shutdown stops admission and
  * waits for accepted captures before State stripes and the I/O pool close.
  */
 public final class SnapshotService implements AutoCloseable {

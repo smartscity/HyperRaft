@@ -15,7 +15,7 @@ public final class StorageIoObservation {
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
-            HistogramHandle.DISABLED);
+            HistogramHandle.DISABLED, HistogramHandle.DISABLED);
 
     private final CounterHandle bytesWritten;
     private final CounterHandle forceCount;
@@ -24,11 +24,12 @@ public final class StorageIoObservation {
     private final CounterHandle corruption;
     private final CounterHandle backpressure;
     private final HistogramHandle forceDuration;
+    private final HistogramHandle queueWait;
 
     private StorageIoObservation(CounterHandle bytesWritten, CounterHandle forceCount,
                                  CounterHandle rotations, CounterHandle truncatedBytes,
                                  CounterHandle corruption, CounterHandle backpressure,
-                                 HistogramHandle forceDuration) {
+                                 HistogramHandle forceDuration, HistogramHandle queueWait) {
         this.bytesWritten = bytesWritten;
         this.forceCount = forceCount;
         this.rotations = rotations;
@@ -36,6 +37,7 @@ public final class StorageIoObservation {
         this.corruption = corruption;
         this.backpressure = backpressure;
         this.forceDuration = forceDuration;
+        this.queueWait = queueWait;
     }
 
     public static StorageIoObservation disabled() {
@@ -51,7 +53,26 @@ public final class StorageIoObservation {
                 registry.counter(MetricId.STORAGE_CORRUPTION,
                         Map.of("reason", "CORRUPTION")),
                 registry.counter(MetricId.STORAGE_BACKPRESSURE, Map.of()),
-                registry.histogram(MetricId.STORAGE_FORCE_DURATION, Map.of()));
+                registry.histogram(MetricId.STORAGE_FORCE_DURATION, Map.of()),
+                registry.histogram(MetricId.STORAGE_QUEUE_WAIT, Map.of()));
+    }
+
+    /**
+     * Times accepted Replica I/O until its shared worker starts running it.
+     *
+     * <p>Rejected or never-started work contributes no sample. Disabled
+     * observation returns the original command without a clock read or wrapper.
+     * The delegate's failure is propagated unchanged.
+     */
+    public Runnable queued(Runnable operation) {
+        if (this == DISABLED) {
+            return operation;
+        }
+        long queued = System.nanoTime();
+        return () -> {
+            queueWait.record(Math.max(0, System.nanoTime() - queued) / 1_000_000_000.0);
+            operation.run();
+        };
     }
 
     public void forced(long durationNanos) {

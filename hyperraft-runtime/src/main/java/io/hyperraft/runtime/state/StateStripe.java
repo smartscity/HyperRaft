@@ -3,6 +3,7 @@ package io.hyperraft.runtime.state;
 import io.hyperraft.tools.concurrent.mailbox.BatchMailbox;
 import io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxFactory;
 import io.hyperraft.tools.concurrent.mailbox.MailboxSpec;
+import io.hyperraft.observability.metric.StateObservation;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -32,6 +33,8 @@ final class StateStripe {
 
     private final BatchMailbox<StateWork> queue;
     private final Semaphore queryCredits;
+    private final Semaphore auxiliaryCredits;
+    private final StateObservation observation;
     private final int maxGroups;
     private final int maxQueriesPerGroup;
     private final Consumer<Throwable> onFailure;
@@ -47,23 +50,32 @@ final class StateStripe {
 
     StateStripe(int stripeId, int groupCount, int maxQueriesPerGroup,
                 int maxGroups, Consumer<Throwable> onFailure) {
+        this(stripeId, groupCount, maxQueriesPerGroup, maxGroups, onFailure,
+                StateObservation.disabled());
+    }
+
+    StateStripe(int stripeId, int groupCount, int maxQueriesPerGroup,
+                int maxGroups, Consumer<Throwable> onFailure, StateObservation observation) {
         if (groupCount < 0 || maxGroups < Math.max(1, groupCount)
                 || maxQueriesPerGroup < 1) {
             throw new IllegalArgumentException("invalid State stripe Group capacity");
         }
         int queries = Math.multiplyExact(groupCount, maxQueriesPerGroup);
+        int auxiliaryCapacity = Math.multiplyExact(maxGroups, 2);
         queue =
                 DisruptorMailboxFactory.INSTANCE.create(
                         new MailboxSpec(
                                 "state-stripe-" + stripeId,
-                                Math.addExact(maxGroups,
+                                Math.addExact(Math.addExact(maxGroups, auxiliaryCapacity),
                                         Math.multiplyExact(maxGroups, maxQueriesPerGroup)),
                                 64));
         queryCredits = new Semaphore(queries);
+        auxiliaryCredits = new Semaphore(auxiliaryCapacity);
         this.maxGroups = maxGroups;
         this.maxQueriesPerGroup = maxQueriesPerGroup;
         registeredGroups = groupCount;
         this.onFailure = onFailure;
+        this.observation = observation;
     }
 
     /**
@@ -96,6 +108,26 @@ final class StateStripe {
     }
 
     boolean offer(StateWork work) {
+        if (!running() || !auxiliaryCredits.tryAcquire()) {
+            rejectedWork.incrementAndGet();
+            return false;
+        }
+        if (!queue.tryPublish(new AuxiliaryStateWork(work, auxiliaryCredits,
+                observation, observation.queuedAt()))) {
+            auxiliaryCredits.release();
+            rejectedWork.incrementAndGet();
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Uses the reserved slot of one Group's coalesced apply command.
+     *
+     * <p>Auxiliary work and queries have separate credits and cannot consume
+     * these slots. CommittedApply owns the at-most-one pending invariant.
+     */
+    boolean offerApply(CommittedApply work) {
         boolean admitted = running() && queue.tryPublish(work);
         if (!admitted) {
             rejectedWork.incrementAndGet();
@@ -129,6 +161,14 @@ final class StateStripe {
 
     void releaseQueryCredit() {
         queryCredits.release();
+    }
+
+    long queuedAt() {
+        return observation.queuedAt();
+    }
+
+    void dequeued(long queuedAt) {
+        observation.dequeued(queuedAt);
     }
 
     boolean running() {

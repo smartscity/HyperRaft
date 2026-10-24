@@ -29,16 +29,27 @@ import java.util.Set;
  * any Server administration handler sees decoded data.
  */
 public final class AdminRpcCodec {
-    public static final byte VERSION = 5;
+    public static final byte VERSION = 7;
     private static final int MAX_FRAME_BYTES = 64 * 1024;
     private static final int MAX_MEMBERS = 256;
 
     private AdminRpcCodec() {}
 
+    /**
+     * Recognizes every supported Admin envelope before multiplexed RPC decoding.
+     */
+    public static boolean supportsVersion(byte version) {
+        return version == 5 || version == 6 || version == VERSION;
+    }
+
     public static byte[] encodeRequest(AdminRequest request) {
         ByteBuffer out = ByteBuffer.allocate(MAX_FRAME_BYTES);
         try {
-            out.put(VERSION).putLong(request.requestId());
+            byte version = request.command() instanceof AdminGovernanceCommand ? VERSION
+                    : request.command() instanceof AdminCommand.Capabilities
+                    || request.command() instanceof AdminCommand.ObserveReplicaState
+                    || request.command() instanceof AdminTransferCommand ? (byte) 6 : 5;
+            out.put(version).putLong(request.requestId());
             putText(out, request.clusterId().value());
             putText(out, request.groupId().value());
             putText(out, request.replyEndpoint().host());
@@ -53,12 +64,12 @@ public final class AdminRpcCodec {
     public static AdminRequest decodeRequest(byte[] encoded) {
         ByteBuffer in = source(encoded);
         try {
-            version(in);
+            int version = version(in);
             long id = in.getLong();
             ClusterId cluster = new ClusterId(ProtocolText.read(in));
             GroupId group = new GroupId(ProtocolText.read(in));
             Endpoint reply = new Endpoint(ProtocolText.read(in), in.getInt());
-            AdminCommand command = readCommand(in);
+            AdminCommand command = readCommand(in, version, cluster, group);
             BinaryReader.requireEnd(in);
             return new AdminRequest(id, cluster, group, reply, command);
         } catch (BufferUnderflowException failure) {
@@ -69,7 +80,10 @@ public final class AdminRpcCodec {
     public static byte[] encodeResponse(AdminResponse response) {
         ByteBuffer out = ByteBuffer.allocate(MAX_FRAME_BYTES);
         try {
-            out.put(VERSION).put((byte) response.status().code())
+            out.put(response.payload() instanceof AdminGovernancePayload ? VERSION
+                    : response.reason() != null ? response.reason().wireVersion()
+                    : response.payload() == null ? (byte) 5 : (byte) 6)
+                    .put((byte) response.status().code())
                     .putLong(response.requestId());
             putNullableNode(out, response.leaderHint());
             if (response.nodeView() != null) {
@@ -81,8 +95,19 @@ public final class AdminRpcCodec {
             } else if (response.snapshotView() != null) {
                 out.put((byte) 3);
                 putSnapshot(out, response.snapshotView());
+            } else if (response.payload() instanceof AdminGovernancePayload governance) {
+                AdminGovernanceCodec.writeResult(out, governance);
+            } else if (response.payload() instanceof AdminTransferPayload transfer) {
+                AdminTransferCodec.writeResult(out, transfer);
+            } else if (response.payload() != null) {
+                out.put(response.payload() instanceof AdminCapabilities ? (byte) 4 : (byte) 5);
+                AdminObservationCodec.write(out, response.payload());
             } else {
                 out.put((byte) 0);
+            }
+            if (response.reason() != null) {
+                out.put((byte) 1);
+                putText(out, response.reason().name());
             }
             return exact(out);
         } catch (BufferOverflowException failure) {
@@ -93,18 +118,39 @@ public final class AdminRpcCodec {
     public static AdminResponse decodeResponse(byte[] encoded) {
         ByteBuffer in = source(encoded);
         try {
-            version(in);
+            int version = version(in);
             AdminStatus status = AdminStatus.fromCode(Byte.toUnsignedInt(in.get()));
             long id = in.getLong();
             NodeId hint = readNullableNode(in);
             int kind = Byte.toUnsignedInt(in.get());
+            if (version < 6 && kind > 3) {
+                throw new IllegalArgumentException("result requires Admin v6");
+            }
+            if (version < 7 && kind > 9) {
+                throw new IllegalArgumentException("result requires Admin v7");
+            }
             AdminResponse response = switch (kind) {
                 case 0 -> new AdminResponse(id, status, hint, null, null, null);
                 case 1 -> new AdminResponse(id, status, hint, readView(in), null, null);
                 case 2 -> new AdminResponse(id, status, hint, null, readRemoval(in), null);
                 case 3 -> new AdminResponse(id, status, hint, null, null, readSnapshot(in));
+                case 4 -> new AdminResponse(id, status, hint, null, null, null,
+                        AdminObservationCodec.read(in, AdminCapabilities.class));
+                case 5 -> new AdminResponse(id, status, hint, null, null, null,
+                        AdminObservationCodec.read(in, AdminReplicaState.class));
+                case 6, 7, 8, 9 -> new AdminResponse(id, status, hint, null, null, null,
+                        AdminTransferCodec.readResult(in, kind));
+                case 10, 11, 12, 13 -> new AdminResponse(id, status, hint, null, null, null,
+                        AdminGovernanceCodec.readResult(in, kind));
                 default -> throw new IllegalArgumentException("Admin result type");
             };
+            if (version >= 6 && kind == 0 && status != AdminStatus.SUCCESS && in.hasRemaining()) {
+                if (in.get() != 1) {
+                    throw new IllegalArgumentException("unsupported Admin rejection schema");
+                }
+                response = new AdminResponse(id, status, hint, null, null, null, null,
+                        AdminReason.valueOf(ProtocolText.read(in)));
+            }
             BinaryReader.requireEnd(in);
             return response;
         } catch (BufferUnderflowException failure) {
@@ -113,7 +159,11 @@ public final class AdminRpcCodec {
     }
 
     private static void putCommand(ByteBuffer out, AdminCommand command) {
-        if (command instanceof AdminCommand.Observe) {
+        if (command instanceof AdminGovernanceCommand governance) {
+            AdminGovernanceCodec.write(out, governance);
+        } else if (command instanceof AdminTransferCommand transfer) {
+            AdminTransferCodec.write(out, transfer);
+        } else if (command instanceof AdminCommand.Observe) {
             out.put((byte) 1);
         } else if (command instanceof AdminCommand.EnsureReplica ensure) {
             out.put((byte) 2);
@@ -137,13 +187,25 @@ public final class AdminRpcCodec {
             out.put((byte) 7);
         } else if (command instanceof AdminCommand.ObserveSnapshot) {
             out.put((byte) 8);
+        } else if (command instanceof AdminCommand.Capabilities) {
+            out.put((byte) 9);
+        } else if (command instanceof AdminCommand.ObserveReplicaState state) {
+            out.put((byte) 10);
+            putNullableNode(out, state.target());
         } else {
             throw new IllegalArgumentException("unknown Admin command");
         }
     }
 
-    private static AdminCommand readCommand(ByteBuffer in) {
-        return switch (Byte.toUnsignedInt(in.get())) {
+    private static AdminCommand readCommand(ByteBuffer in, int version, ClusterId cluster, GroupId group) {
+        int kind = Byte.toUnsignedInt(in.get());
+        if (version < 6 && kind > 8) {
+            throw new IllegalArgumentException("command requires Admin v6");
+        }
+        if (version < 7 && kind > 19) {
+            throw new IllegalArgumentException("command requires Admin v7");
+        }
+        return switch (kind) {
             case 1 -> new AdminCommand.Observe();
             case 2 -> new AdminCommand.EnsureReplica(readConfig(in));
             case 3 -> new AdminCommand.DestroyReplica(readRemoval(in));
@@ -155,11 +217,15 @@ public final class AdminRpcCodec {
                     in.getLong());
             case 7 -> new AdminCommand.CaptureSnapshot();
             case 8 -> new AdminCommand.ObserveSnapshot();
+            case 9 -> new AdminCommand.Capabilities();
+            case 10 -> new AdminCommand.ObserveReplicaState(readNullableNode(in));
+            case 11, 12, 13, 14, 15, 16, 17, 18, 19 -> AdminTransferCodec.read(in, kind);
+            case 20, 21, 22, 23, 24 -> AdminGovernanceCodec.read(in, kind, cluster, group);
             default -> throw new IllegalArgumentException("unknown Admin command type");
         };
     }
 
-    private static byte actionCode(AdminCommand.ChangeMembership.Action action) {
+    static byte actionCode(AdminCommand.ChangeMembership.Action action) {
         return switch (action) {
             case ADD_LEARNER -> 1;
             case REMOVE_LEARNER -> 2;
@@ -170,7 +236,7 @@ public final class AdminRpcCodec {
         };
     }
 
-    private static AdminCommand.ChangeMembership.Action readAction(byte code) {
+    static AdminCommand.ChangeMembership.Action readAction(byte code) {
         return switch (Byte.toUnsignedInt(code)) {
             case 1 -> AdminCommand.ChangeMembership.Action.ADD_LEARNER;
             case 2 -> AdminCommand.ChangeMembership.Action.REMOVE_LEARNER;
@@ -235,7 +301,7 @@ public final class AdminRpcCodec {
                 term, commit, applied, changing, progress);
     }
 
-    private static void putRemoval(ByteBuffer out, CommittedRemoval removal) {
+    static void putRemoval(ByteBuffer out, CommittedRemoval removal) {
         putText(out, removal.groupId().value());
         putText(out, removal.removedNode().value());
         putMembership(out, removal.membership());
@@ -244,7 +310,7 @@ public final class AdminRpcCodec {
         out.putLong(removal.leaderTerm());
     }
 
-    private static CommittedRemoval readRemoval(ByteBuffer in) {
+    static CommittedRemoval readRemoval(ByteBuffer in) {
         return new CommittedRemoval(new GroupId(ProtocolText.read(in)),
                 new NodeId(ProtocolText.read(in)), readMembership(in),
                 in.getLong(), new NodeId(ProtocolText.read(in)), in.getLong());
@@ -286,12 +352,12 @@ public final class AdminRpcCodec {
         return new GroupMembership(configuration, index);
     }
 
-    private static void putConfig(ByteBuffer out, GroupMembershipConfig config) {
+    static void putConfig(ByteBuffer out, GroupMembershipConfig config) {
         putNodes(out, config.voters());
         putNodes(out, config.learners());
     }
 
-    private static GroupMembershipConfig readConfig(ByteBuffer in) {
+    static GroupMembershipConfig readConfig(ByteBuffer in) {
         return new GroupMembershipConfig(readNodes(in), readNodes(in));
     }
 
@@ -346,10 +412,12 @@ public final class AdminRpcCodec {
         return BinaryReader.wrap(encoded, MAX_FRAME_BYTES);
     }
 
-    private static void version(ByteBuffer in) {
-        if (in.get() != VERSION) {
+    private static int version(ByteBuffer in) {
+        int version = Byte.toUnsignedInt(in.get());
+        if (!supportsVersion((byte) version)) {
             throw new IllegalArgumentException("Admin RPC version");
         }
+        return version;
     }
 
     private static byte[] exact(ByteBuffer out) {

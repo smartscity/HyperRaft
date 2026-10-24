@@ -1,0 +1,12 @@
+{
+  "active": {
+    "passed": 131,
+    "total": 131
+  },
+  "architecture": {
+    "passed": 22,
+    "total": 22
+  },
+  "missing_test": 0,
+  "reports_root": "Only XML from test tasks actually executed by the final clean build; stale optional Benchmark reports excluded."
+}

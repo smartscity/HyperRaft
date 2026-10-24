@@ -227,12 +227,16 @@ final class MembershipAcceptanceTest {
             int leader = awaitConverged(cluster, 3);
             int target = java.util.stream.IntStream.range(0, 3)
                     .filter(index -> index != leader).findFirst().orElseThrow();
-            var transferred = cluster.server(leader).transferLeadership(GROUP,
-                    cluster.node(target));
-            assertEquals(cluster.node(target), transferred.get(10, TimeUnit.SECONDS));
+            var ticket = prepareTransfer(cluster, leader, target, Duration.ofSeconds(5));
+            cluster.server(leader).replica(GROUP).transfers()
+                    .start(ticket, Duration.ofSeconds(5).toNanos()).get(10, TimeUnit.SECONDS);
             cluster.await("target elected after transfer", GROUP,
                     () -> cluster.leader(GROUP) == target);
             cluster.write(GROUP, new byte[] {42});
+            var proof = cluster.server(target).replica(GROUP).transfers()
+                    .confirm(java.util.UUID.randomUUID(), ticket.sourceTerm(), null, null,
+                            Duration.ofSeconds(3).toNanos()).get(5, TimeUnit.SECONDS);
+            assertTrue(proof.fences(ticket));
         }
     }
 
@@ -244,24 +248,44 @@ final class MembershipAcceptanceTest {
             cluster.start();
             int leader = awaitConverged(cluster, 3);
             var learnerFailure = assertThrows(ExecutionException.class,
-                    () -> cluster.server(leader).transferLeadership(GROUP,
-                            cluster.node(3)).get(5, TimeUnit.SECONDS));
-            assertEquals(RuntimeFailure.Reason.INVALID_TRANSFER_TARGET,
-                    ((RuntimeFailure) learnerFailure.getCause()).reason());
+                    () -> prepareTransfer(cluster, leader, 3, Duration.ofSeconds(5)));
+            assertEquals(io.hyperraft.runtime.replica.transfer.TransferFailure.Reason.PRECONDITION_CHANGED,
+                    ((io.hyperraft.runtime.replica.transfer.TransferFailure) learnerFailure.getCause()).reason());
 
             int target = java.util.stream.IntStream.range(0, 3)
                     .filter(index -> index != leader).findFirst().orElseThrow();
+            var ticket = prepareTransfer(cluster, leader, target, Duration.ofSeconds(2));
             cluster.isolate(target);
             cluster.write(GROUP, new byte[] {11});
-            var transfer = cluster.server(leader).transferLeadership(GROUP,
-                    cluster.node(target));
-            var timeout = assertThrows(ExecutionException.class,
-                    () -> transfer.get(10, TimeUnit.SECONDS));
-            assertEquals(RuntimeFailure.Reason.TIMEOUT,
-                    ((RuntimeFailure) timeout.getCause()).reason());
+            var transfer = cluster.server(leader).replica(GROUP).transfers();
+            transfer.start(ticket, Duration.ofSeconds(2).toNanos()).get(5, TimeUnit.SECONDS);
+            cluster.await("uncaught-up transfer expires without election trigger", GROUP, () -> {
+                try {
+                    return transfer.inspect(ticket).get(3, TimeUnit.SECONDS).phase()
+                            == io.hyperraft.core.leadership.TransferObservation.Phase.CLOSED;
+                } catch (Exception unavailable) {
+                    return false;
+                }
+            });
+            assertEquals(io.hyperraft.core.leadership.TransferReceipt.Kind.SOURCE_CLOSED_NO_TRIGGER,
+                    transfer.retireSource(ticket, java.util.UUID.randomUUID(), java.util.UUID.randomUUID())
+                            .get(5, TimeUnit.SECONDS).kind());
             assertFalse(cluster.view(target, GROUP).role()
                     == io.hyperraft.consensus.leadership.ReplicaRole.LEADER);
         }
+    }
+
+    private static io.hyperraft.core.leadership.TransferTicket prepareTransfer(
+            FaultClusterHarness cluster, int source, int target, Duration budget) throws Exception {
+        var sourceServer = cluster.server(source);
+        var incarnation = cluster.server(target).replica(GROUP).stateSample().incarnation();
+        var intent = new io.hyperraft.core.leadership.TransferIntent(java.util.UUID.randomUUID(),
+                cluster.node(target), new io.hyperraft.core.leadership.ReplicaIncarnation(incarnation),
+                io.hyperraft.core.leadership.TransferIntent.digest(sourceServer.config().clusterId(), GROUP,
+                        cluster.node(target), io.hyperraft.core.leadership.TransferPurpose.TRANSFER),
+                io.hyperraft.core.leadership.TransferPurpose.TRANSFER, null);
+        return sourceServer.replica(GROUP).transfers().prepare(intent, budget.toNanos())
+                .get(5, TimeUnit.SECONDS);
     }
 
     private static GroupMembership await(FaultClusterHarness cluster,

@@ -6,8 +6,6 @@ import io.hyperraft.core.protocol.InstallSnapshotChunk;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
-import io.hyperraft.storage.snapshot.SnapshotDescriptor;
-import io.hyperraft.storage.snapshot.SnapshotReader;
 import io.hyperraft.storage.snapshot.SnapshotStorage;
 
 import java.util.HashMap;
@@ -19,8 +17,9 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * Selects, reads, and sends one bounded Snapshot chunk per follower at a time.
  *
- * <p>Session mutations occur on the Replica owner. Blocking file selection
- * and chunk reads run through the shared storage executor.
+ * <p>The Replica owner advances transfer progress. Blocking file selection
+ * and chunk reads run through the shared storage executor, which hands the
+ * pinned reader to its session before publishing selection completion.
  */
 final class LeaderSnapshotFlow {
     private final ReplicaElection election;
@@ -64,36 +63,15 @@ final class LeaderSnapshotFlow {
     }
 
     private void select(SnapshotTransferSession session) {
-        AtomicReference<SnapshotDescriptor> descriptor = new AtomicReference<>();
-        AtomicReference<SnapshotReader> reader = new AtomicReference<>();
-        storage.submit(() -> {
-                    SnapshotReader selected = snapshots.openLatest();
-                    descriptor.set(selected.descriptor());
-                    reader.set(selected);
-                },
+        storage.submit(() -> session.selected(snapshots.openLatest()),
                 () -> {
                     if (!current(session)) {
-                        try {
-                            reader.get().close();
-                        } catch (java.io.IOException ignored) {
-                            // The stale session cannot affect replication progress.
-                        }
+                        session.close();
                         return;
                     }
-                    session.selected(descriptor.get(), reader.get());
                     read(session);
                 },
-                ignored -> {
-                    SnapshotReader opened = reader.get();
-                    if (opened != null) {
-                        try {
-                            opened.close();
-                        } catch (java.io.IOException closeFailure) {
-                            // The transfer is already abandoned.
-                        }
-                    }
-                    discard(session.peer());
-                });
+                ignored -> discard(session.peer()));
     }
 
     private void read(SnapshotTransferSession session) {
@@ -177,11 +155,13 @@ final class LeaderSnapshotFlow {
         sessions.clear();
     }
 
-    void stop(CompletionStage<Void> pendingIo) {
+    CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
         List<SnapshotTransferSession> abandoned = List.copyOf(sessions.values());
         sessions.clear();
-        pendingIo.whenComplete((ignored, failure) ->
-                abandoned.forEach(SnapshotTransferSession::close));
+        return pendingIo.handle((ignored, failure) -> {
+            abandoned.forEach(SnapshotTransferSession::close);
+            return null;
+        });
     }
 
     private boolean current(SnapshotTransferSession session) {

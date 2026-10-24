@@ -22,9 +22,11 @@ final class StateQuery<R> implements StateWork {
     private final long deadlineNanos;
     private final CompletableFuture<R> result = new CompletableFuture<>();
     private boolean queued;
+    private long queuedAt;
 
     void queued() {
         queued = true;
+        queuedAt = stripe.queuedAt();
     }
 
     boolean ready() {
@@ -40,6 +42,7 @@ final class StateQuery<R> implements StateWork {
     @Override
     public void execute() {
         releaseCredit();
+        stripe.dequeued(queuedAt);
         if (result.isDone()) {
             return;
         }

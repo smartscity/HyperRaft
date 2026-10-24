@@ -1,0 +1,50 @@
+1792834715473 Exception:
+`io.aeron.exceptions.AeronException: ERROR - unexpected close of heartbeat timestamp counter: 89
+at io.aeron.ClientConductor.checkLiveness(ClientConductor.java:1933)
+at io.aeron.ClientConductor.checkTimeouts(ClientConductor.java:1861)
+at io.aeron.ClientConductor.service(ClientConductor.java:1766)
+at io.aeron.ClientConductor.doWork(ClientConductor.java:236)
+at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:312)
+at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+at java.base/java.lang.Thread.run(Thread.java:1583)
+1792834716125 Exception:
+io.aeron.exceptions.DriverTimeoutException: FATAL - MediaDriver (/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/junit-16273586391860680931/aeron) keepalive: age=63030ms > timeout=10000ms
+at io.aeron.ClientConductor.checkLiveness(ClientConductor.java:1898)
+at io.aeron.ClientConductor.checkTimeouts(ClientConductor.java:1861)
+at io.aeron.ClientConductor.service(ClientConductor.java:1766)
+at io.aeron.ClientConductor.doWork(ClientConductor.java:236)
+at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:312)
+at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+at java.base/java.lang.Thread.run(Thread.java:1583)
+1792834716133 Exception:
+io.aeron.exceptions.DriverTimeoutException: FATAL - MediaDriver (/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/junit-16273586391860680931/aeron) keepalive: age=63030ms > timeout=10000ms
+at io.aeron.ClientConductor.checkLiveness(ClientConductor.java:1898)
+at io.aeron.ClientConductor.checkTimeouts(ClientConductor.java:1861)
+at io.aeron.ClientConductor.service(ClientConductor.java:1766)
+at io.aeron.ClientConductor.doWork(ClientConductor.java:236)
+at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:312)
+at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+at java.base/java.lang.Thread.run(Thread.java:1583)
+1792834716134 Exception:
+io.aeron.exceptions.DriverTimeoutException: FATAL - MediaDriver (/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/junit-16273586391860680931/aeron) keepalive: age=63030ms > timeout=10000ms
+at io.aeron.ClientConductor.checkLiveness(ClientConductor.java:1898)
+at io.aeron.ClientConductor.checkTimeouts(ClientConductor.java:1861)
+at io.aeron.ClientConductor.service(ClientConductor.java:1766)
+at io.aeron.ClientConductor.doWork(ClientConductor.java:236)
+at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:312)
+at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+at java.base/java.lang.Thread.run(Thread.java:1583)
+<*** Media Driver timeout - is it running? exiting client...
+<*** Media Driver timeout - is it running? exiting client...
+<*** Media Driver timeout - is it running? exiting client...
+1792834716164 Exception:
+0org.agrona.concurrent.AgentTerminationException
+at io.aeron.ClientConductor.doWork(ClientConductor.java:233)
+at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:312)
+at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+at java.base/java.lang.Thread.run(Thread.java:1583)

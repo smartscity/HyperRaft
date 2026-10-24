@@ -1,0 +1,11 @@
+{
+  "scope": "Snapshot/Membership/Candidate model definitions on tested source snapshot",
+  "production_java_files": 577,
+  "old_name_search_hits": [
+    "hyperraft-transport/src/main/java/io/hyperraft/transport/rpc/AdminReplicaState.java:89:    public record Membership(String kind, long configurationLogIndex,",
+    "hyperraft-core/src/main/java/io/hyperraft/core/governance/AdminStepVersions.java:19:    record Membership(long term, long configurationLogIndex, String membershipDigest,",
+    "hyperraft-core/src/main/java/io/hyperraft/core/governance/AdminStepEffect.java:16:    record Membership(GroupMembershipConfig members, long configurationLogIndex,",
+    "hyperraft-core/src/main/java/io/hyperraft/core/governance/AdminStepInput.java:22:    record Membership(Change change, NodeId target, NodeId source,"
+  ],
+  "assessment": "Only existing nested admin input/effect/version and diagnostic Membership projections matched. They do not redefine GroupMembership or quorum authority. No old Member/MemberRole/MembershipManager model found. SnapshotInstallSession retains four phases; no public API/wire/persistence change."
+}

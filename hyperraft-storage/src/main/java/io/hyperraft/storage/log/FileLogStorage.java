@@ -20,6 +20,11 @@ import java.util.Optional;
  * synchronous methods on the shared storage executor.
  */
 public final class FileLogStorage implements LogStorage {
+    @Override
+    public io.hyperraft.core.log.LogDurability durability() {
+        return io.hyperraft.core.log.LogDurability.SYNC_CONFIRMED;
+    }
+
     /**
      * Read-only inventory of locally opened durable segments.
      */
@@ -241,8 +246,18 @@ public final class FileLogStorage implements LogStorage {
         }
         validateReplacement(lastIndexKept, replacement);
         truncateSuffix(lastIndexKept);
-        append(replacement);
-        commit(newCommitIndex);
+        if (replacement.isEmpty()) {
+            commit(newCommitIndex);
+            return;
+        }
+        try {
+            segments.append(replacement);
+            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                    replacement.getLast().index(), newCommitIndex));
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
     @Override

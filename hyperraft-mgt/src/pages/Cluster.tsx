@@ -5,7 +5,8 @@ import {
 } from "@ant-design/pro-components";
 import { useIntl } from "@umijs/max";
 import { useQuery } from "@tanstack/react-query";
-import ApiState, { ApiGap } from "@/components/ApiState";
+import ApiState from "@/components/ApiState";
+import InventoryCoverage from "@/components/InventoryCoverage";
 import ResourceId from "@/components/ResourceId";
 import StatusTag from "@/components/StatusTag";
 import { admin } from "@/services/admin";
@@ -14,8 +15,8 @@ export default function Cluster() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
 	const query = useQuery({
-		queryKey: ["cluster"],
-		queryFn: admin.cluster,
+		queryKey: ["inventory-summary"],
+		queryFn: admin.summary,
 		refetchInterval: 10_000,
 	});
 	return (
@@ -42,10 +43,13 @@ export default function Cluster() {
 								dataIndex: "health",
 								render: (_, row) => <StatusTag value={row.health} />,
 							},
-							{ title: t("common.operation"), dataIndex: "operations" },
+							{ title: t("overview.leaders"), dataIndex: "leaderCount" },
+							{ title: t("overview.voters"), dataIndex: "voterCount" },
+							{ title: t("overview.learners"), dataIndex: "learnerCount" },
+							{ title: t("inventory.unknown"), dataIndex: "unknownGroups" },
 						]}
 					/>
-					<ApiGap />
+					<InventoryCoverage data={query.data} />
 				</ProCard>
 			</ApiState>
 		</PageContainer>

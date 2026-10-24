@@ -5,7 +5,7 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -36,13 +36,13 @@ final class ServerConfigurationMapper {
         Registry registry =
                 peers.map(properties, clusterId, properties.getTransport().getProvider());
         HyperRaftDiscovery discovery = () -> registry;
-        Map<GroupId, Membership> groups = memberships.map(properties, registry.nodes().keySet());
+        Map<GroupId, GroupMembership> groups = memberships.map(properties, registry.nodes().keySet());
         ElectionConfig election =
                 new ElectionConfig(
                         properties.getElection().getTimeoutMin(),
                         properties.getElection().getTimeoutMax(),
                         properties.getElection().getHeartbeatInterval());
-        return new ServerConfig(
+        ServerConfig config = new ServerConfig(
                 clusterId,
                 new Node(localId, localEndpoint),
                 groups,
@@ -52,5 +52,14 @@ final class ServerConfigurationMapper {
                 new StorageConfig(Path.of(properties.getStorage().getDirectory()),
                         properties.getStorage().getSegmentBytes()))
                 .withCodec(properties.getCodec());
+        var governance = properties.getGovernance();
+        if (governance.getAuthorityId() == null) {
+            if (governance.isInitialize()) {
+                throw new IllegalArgumentException("governance initialization requires authority-id");
+            }
+            return config;
+        }
+        return config.withGovernance(new io.hyperraft.server.config.GovernanceSettings(
+                governance.getAuthorityId(), governance.isInitialize()));
     }
 }

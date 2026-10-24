@@ -2,7 +2,6 @@ package io.hyperraft.runtime.replica.readindex;
 
 import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.failure.RuntimeFailure.Reason;

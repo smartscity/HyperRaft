@@ -1,7 +1,7 @@
 # Election
 
 ```java
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 
 public enum VotePhase {
     PRE_VOTE,
@@ -21,8 +21,8 @@ public record VoteResult(
         boolean granted
 ) {}
 
-public interface ElectionPolicy {
-    boolean evaluate(Vote vote, ElectionState state, Membership membership);
+public final class ElectionPolicy {
+    boolean evaluate(Vote vote, ElectionState state, GroupMembership membership);
 }
 
 public record ElectionState(
@@ -46,8 +46,7 @@ classDiagram
     class Vote
     class VoteResult
     class ElectionPolicy {
-        <<interface>>
-        +evaluate(Vote, ElectionState, Membership) boolean
+        +evaluate(Vote, ElectionState, GroupMembership) boolean
     }
     ElectionPolicy ..> Vote : evaluates
     Vote --> VoteResult : paired protocol response
@@ -59,4 +58,4 @@ classDiagram
 
 For a formal Vote request, the responder processes any required term transition before constructing `VoteResult`, including on rejection. PreVote does not advance the responder's current term.
 
-Only an effective `MembershipRole.VOTER` may start or win an election, and only an effective VOTER may grant a vote. Consensus derives peer eligibility and quorum from effective Group Membership, not desired Placement or Discovery. PreVote and formal candidacy are phases; while collecting votes the Replica retains `ReplicaRole.FOLLOWER` with `formalElectionInProgress = true` after the term/vote is durably updated. Reaching the effective (joint, when applicable) quorum changes the role to `LEADER`. A higher term cancels candidacy. Cluster placement policy belongs to the Control Plane as described in [Group Placement](../../03-Configuration/04-Group-Placement.md).
+Only an effective voter NodeId may start or win an election, and only an effective VOTER may grant a vote. Consensus derives peer eligibility and quorum from effective Group Membership, not desired Placement or Discovery. PreVote and formal candidacy are phases owned by `ElectionRound`. `ReplicaElection.role()` derives `CANDIDATE` from the durable formal round; PreVote and pending self-vote persistence remain `FOLLOWER`. `ElectionState.formalElectionInProgress` is a read snapshot of that same round, not independent state. `ReplicaElection.becomeLeader()` requires both a durable self-vote and the effective (joint, when applicable) quorum before changing the role to `LEADER`. A higher term cancels candidacy. Cluster placement policy belongs to the Control Plane as described in [Group Placement](../../03-Configuration/04-Group-Placement.md).

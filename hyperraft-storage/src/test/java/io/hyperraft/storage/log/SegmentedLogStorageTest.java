@@ -28,6 +28,33 @@ class SegmentedLogStorageTest {
     private static final int SEGMENT_BYTES = 64 * 1024;
 
     @Test
+    void followerAppendPublishesLastAndCommitTogetherAfterRecordForce(@TempDir Path root) {
+        java.util.concurrent.atomic.AtomicInteger forces = new java.util.concurrent.atomic.AtomicInteger();
+        List<Long> writes = new ArrayList<>();
+        var log = new FileLogStorage(root, NODE, GROUP, SEGMENT_BYTES, new LogIoObserver() {
+            @Override
+            public void forced(long durationNanos) {
+                forces.incrementAndGet();
+            }
+
+            @Override
+            public void wrote(long bytes) {
+                writes.add(bytes);
+            }
+        });
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        forces.set(0);
+        writes.clear();
+        log.replaceSuffix(1, List.of(new LogEntry(2, 2, new byte[] {2})), 2);
+        assertEquals(List.of(34L, 44L), writes);
+        assertEquals(3, forces.get(), "record force, metadata force, directory force");
+        FileLogStorage recovered = log(root);
+        assertEquals(2, recovered.lastIndex());
+        assertEquals(2, recovered.commitIndex());
+        assertEquals(2, recovered.entry(2).orElseThrow().term());
+    }
+
+    @Test
     void physicalIoObserverReportsRealForcesAndCannotChangeDurability(@TempDir Path root) {
         class RecordingObserver implements LogIoObserver {
             long forces;

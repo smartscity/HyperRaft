@@ -7,9 +7,13 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.InstallSnapshotChunk;
+import io.hyperraft.core.protocol.InstallSnapshotResult;
+import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.SnapshotPeerCodec;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import io.hyperraft.storage.snapshot.SnapshotDescriptor;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -22,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,6 +34,86 @@ import org.junit.jupiter.api.io.TempDir;
 class SnapshotFaultAcceptanceTest {
     private static final GroupId GROUP = new GroupId("snapshot-fault");
     private static final Duration WAIT = Duration.ofSeconds(20);
+
+    @Test
+    void matchingLogRejectsWrongSnapshotMembershipBeforePublicationThenRetries(@TempDir Path root)
+            throws Exception {
+        try (Fixture fixture = new Fixture(root)) {
+            fixture.start();
+            int leader = fixture.leader();
+            int follower = (leader + 1) % 3;
+            fixture.write(leader, 1);
+            fixture.awaitConverged(1, List.of(1L));
+            long frozenCommit = fixture.cluster.server(follower).view(GROUP).commitIndex();
+            NodeId followerId = fixture.cluster.id(follower);
+            // Keep real replication progressing while withholding its newer commit notification.
+            fixture.network.mutate(envelope -> envelope.target().equals(followerId)
+                            && envelope.message().type() == MessageType.REPLICATION,
+                    message -> {
+                        var original = RaftPeerCodec.replication(message.payload());
+                        var frozen = new Replication(original.term(), original.leaderId(),
+                                original.prevLogIndex(), original.prevLogTerm(), frozenCommit,
+                                original.entries());
+                        return new PeerMessage(message.type(), message.requestId(), message.clusterId(),
+                                message.groupId(), message.sourceNodeId(), RaftPeerCodec.encode(frozen));
+                    });
+            fixture.write(leader, 2);
+            SnapshotDescriptor snapshot = fixture.capture(leader);
+            long index = snapshot.snapshot().lastIncludedIndex();
+            fixture.cluster.await(() -> fixture.cluster.server(follower).view(GROUP).lastLogIndex()
+                    >= index, WAIT);
+            assertTrue(fixture.cluster.server(follower).applyView(GROUP).appliedIndex() < index);
+            var source = new FileSnapshotStorage(root.resolve("storage"), fixture.cluster.id(leader), GROUP);
+            byte[] bytes;
+            try (var reader = source.open(snapshot); var input = reader.stream()) {
+                bytes = input.readAllBytes();
+            }
+            var wrong = new GroupMembership(snapshot.membership().configuration(), 1);
+            var allowRetry = new AtomicBoolean();
+            var rejected = new AtomicBoolean();
+            var installed = new AtomicBoolean();
+            var offset = new AtomicLong();
+            // Deliver complete encoded chunks and their replies over the existing real Aeron link.
+            fixture.network.mutate(envelope -> (envelope.target().equals(followerId)
+                            && envelope.message().type() == MessageType.REPLICATION)
+                            || (envelope.source().equals(followerId)
+                            && envelope.message().type() == MessageType.INSTALL_SNAPSHOT_RESULT),
+                    message -> {
+                        if (message.type() == MessageType.INSTALL_SNAPSHOT_RESULT) {
+                            var result = SnapshotPeerCodec.result(message.payload());
+                            offset.set(result.expectedOffset());
+                            if (result.status() == InstallSnapshotResult.Status.RETRY) {
+                                rejected.set(true);
+                            } else if (result.status() == InstallSnapshotResult.Status.INSTALLED) {
+                                installed.set(true);
+                            }
+                            return message;
+                        }
+                        int start = (int) Math.min(offset.get(), bytes.length);
+                        int end = Math.min(bytes.length, start + InstallSnapshotChunk.MAX_DATA_BYTES);
+                        var original = RaftPeerCodec.replication(message.payload());
+                        var chunk = new InstallSnapshotChunk(original.term(), original.leaderId(),
+                                snapshot.snapshot(), bytes.length, start,
+                                java.util.Arrays.copyOfRange(bytes, start, end), end == bytes.length,
+                                allowRetry.get() ? snapshot.membership() : wrong);
+                        return new PeerMessage(MessageType.INSTALL_SNAPSHOT, message.requestId(),
+                                message.clusterId(), message.groupId(), message.sourceNodeId(),
+                                SnapshotPeerCodec.encode(chunk));
+                    });
+            fixture.cluster.await(rejected::get, WAIT);
+            var target = new FileSnapshotStorage(root.resolve("storage"), followerId, GROUP);
+            assertTrue(target.latest().isEmpty(), "wrong metadata must not publish a current pointer");
+            assertEquals(0, fixture.cluster.server(follower).queryMembership(GROUP).configurationLogIndex());
+            assertEquals(1, fixture.counter(follower).observedValue());
+            allowRetry.set(true);
+            fixture.cluster.await(installed::get, WAIT);
+            fixture.network.clearRules();
+            fixture.awaitConverged(3, List.of(1L, 2L));
+            assertEquals(snapshot, target.latest().orElseThrow());
+            fixture.write(leader, 3);
+            fixture.awaitConverged(6, List.of(1L, 2L, 3L));
+        }
+    }
 
     @Test
     void duplicateChunksAndResultsActivateOnce(@TempDir Path root) throws Exception {
@@ -107,19 +192,27 @@ class SnapshotFaultAcceptanceTest {
             int lagging = (oldLeader + 1) % 3;
             int successor = (oldLeader + 2) % 3;
             fixture.write(oldLeader, 1);
+            fixture.network.partition(fixture.cluster.id(lagging), fixture.cluster.id(oldLeader));
+            fixture.network.partition(fixture.cluster.id(lagging), fixture.cluster.id(successor));
             fixture.stop(lagging);
             for (long amount = 2; amount <= 5; amount++) {
                 fixture.write(oldLeader, amount);
             }
             fixture.capture(oldLeader);
-            AtomicBoolean first = new AtomicBoolean();
+            // Admit the first chunk, then hold the rest so the follower owns a partial install.
             fixture.network.delay(envelope -> envelope.message().groupId().equals(GROUP)
                     && envelope.source().equals(fixture.cluster.id(oldLeader))
                     && envelope.target().equals(fixture.cluster.id(lagging))
                     && envelope.message().type() == MessageType.INSTALL_SNAPSHOT
-                    && first.compareAndSet(false, true));
+                    && SnapshotPeerCodec.chunk(envelope.message().payload()).offset() > 0);
             fixture.start(lagging);
-            fixture.cluster.await(() -> fixture.network.delayedCount() == 1, WAIT);
+            fixture.network.heal();
+            try {
+                fixture.cluster.await(() -> fixture.network.delayedCount() >= 1, WAIT);
+            } catch (AssertionError failure) {
+                throw new AssertionError("Snapshot first chunk was not acknowledged: "
+                        + fixture.describe(), failure);
+            }
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(lagging));
             fixture.network.partition(fixture.cluster.id(oldLeader), fixture.cluster.id(successor));
             long oldTerm = fixture.cluster.server(oldLeader).view(GROUP).currentTerm();
@@ -307,8 +400,20 @@ class SnapshotFaultAcceptanceTest {
             byte[] encoded = new DefaultCommandCodec().encode(new CounterStateMachine.Add(amount));
             LogEntry entry = cluster.server(leader).append(GROUP, encoded)
                     .get(WAIT.toSeconds(), TimeUnit.SECONDS);
-            cluster.await(() -> cluster.server(leader).view(GROUP).commitIndex() >= entry.index()
-                    && cluster.server(leader).applyView(GROUP).appliedIndex() >= entry.index(), WAIT);
+            try {
+                cluster.await(() -> cluster.server(leader).view(GROUP).commitIndex() >= entry.index()
+                        && cluster.server(leader).applyView(GROUP).appliedIndex() >= entry.index(), WAIT);
+            } catch (AssertionError failure) {
+                throw new AssertionError("Snapshot write index=" + entry.index() + " leader=" + leader
+                        + "; " + describe(), failure);
+            }
+        }
+
+        String describe() {
+            return "views=" + java.util.stream.IntStream.range(0, 3)
+                    .mapToObj(index -> cluster.server(index) == null ? "stopped"
+                            : cluster.server(index).view(GROUP).toString())
+                    .toList() + "; faults=" + network.describe();
         }
 
         SnapshotDescriptor capture(int leader) throws Exception {

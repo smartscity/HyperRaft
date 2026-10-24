@@ -1,7 +1,7 @@
 package io.hyperraft.spring.boot;
 
 import io.hyperraft.core.identity.GroupId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.server.HyperRaftServer;
@@ -34,7 +34,7 @@ public class HyperRaftAutoConfiguration {
             ObjectProvider<CommandCodec> commandCodec,
             ObjectProvider<QueryCodec> queryCodec) {
         ServerConfig config = new ServerConfigurationMapper().map(properties);
-        Map<GroupId, Membership> groups = config.groups();
+        Map<GroupId, GroupMembership> groups = config.groups();
         StateMachine machine = stateMachine.getIfAvailable();
         StateMachineFactory factory = stateMachineFactory.getIfAvailable();
         if (machine != null && factory != null) {

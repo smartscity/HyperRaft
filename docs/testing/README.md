@@ -18,3 +18,31 @@ report generation. Missing, failed and skipped mapped tests cannot become PASS.
 Verify this evidence boundary with
 `python3 -B -m unittest discover -s scripts -p test_generate_gate_results.py -v`.
 Gate totals and the full build's test totals remain separate measures.
+
+The module graph guard is included in HR-ARCH-005. It reads the canonical
+Package Map and Gradle declarations, including test fixture edges. Those
+files are declared test inputs so an incremental build cannot silently reuse
+a pass after their change.
+
+## Operations acceptance
+
+The normal Java suite exercises the production TLS Control listener with an
+ephemeral localhost certificate and explicit trust. For the separate full
+MGT proxy path, first build the Console, then run:
+
+```sh
+./gradlew :hyperraft-integration-test:operationsAcceptance -PmgtNode=/absolute/path/to/node --offline --no-daemon -PincludeBenchmark=false
+python3 deploy/grafana/validate_dashboards.py --promtool /path/to/promtool
+promtool check config deploy/prometheus/prometheus.yml.example
+promtool test rules deploy/prometheus/tests/rules.test.yml
+```
+
+The separate task requires Node, keeps its JUnit results in
+`hyperraft-integration-test/build/test-results/operationsAcceptance`, and
+retains six actual scrape samples in that module's `build/operations-acceptance`.
+It does not replace or overwrite ordinary test evidence. The scenario covers
+authenticated HTTPS, MGT deep links, leadership, membership, Snapshot,
+drain/rebalance and observation withdrawal; it closes its child process and
+all temporary Cluster/Control resources. This is finite correctness acceptance,
+not a benchmark or a browser rendering/load test. The
+[closeout report](../engineering/v1.0-Acceptance-2026-10-17.md) records results.

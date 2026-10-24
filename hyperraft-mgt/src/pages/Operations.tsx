@@ -108,7 +108,8 @@ export default function Operations() {
 								<Progress
 									size="small"
 									percent={Math.round(
-										(100 * (row.groupsCompleted || 0)) / row.groupsTotal,
+										(100 * Number(row.groupsCompleted || 0)) /
+											Number(row.groupsTotal),
 									)}
 								/>
 							) : (

@@ -70,11 +70,12 @@ checks and staged-consumer validation because its bytes differ from a SNAPSHOT.
 
 ### Current rollout and the existing `v0.1.0`
 
-This section defines the required sequence; SNAPSHOT upload, consumer acceptance
-and automatic enforcement of their prerequisite are **not yet implemented** in
-the current release workflow. Until that work is verified, maintainers must not
-create another release tag or dispatch/retry the release upload. Do not describe
-this document change as a working automated gate.
+The separate `snapshot.yml` pipeline implements validation, signed offline
+staging, one upload and an independent consumer job. The formal `release.yml`
+workflow is disabled in GitHub and its updated source has an explicit failing
+hold before credentials. Passing SNAPSHOT qualification does not automatically
+remove this hold or publish a formal version. Real upload and consumer results
+must be recorded from their workflow run before qualification is claimed.
 
 `v0.1.0` already points to `e450c4a59b1ae4375daa3606a320aca2ea2c48db`. Keep it
 immutable. The first [staging run](https://github.com/smartscity/HyperRaft/actions/runs/40096501951)
@@ -85,27 +86,89 @@ upload occurred. Inspect the deployment list under the actual token/namespace
 owner before deciding whether any retry is safe.
 
 A subsequent read-only query using the maintainer-provided session returned
-`com.smartscity` / `VERIFIED`, `snapshotPublishing=false`, and zero deployments
+`com.smartscity` / `VERIFIED`, initially `snapshotPublishing=false`, and zero deployments
 for that namespace. This is a point-in-time reconciliation result, not evidence
 of the original Maven error or proof that the configured token belongs to the
-same account. Enable SNAPSHOT publishing under this account before its first
-SNAPSHOT upload; never substitute the unrelated GitHub-login namespace.
+same account. The maintainer then authorized enabling SNAPSHOT publishing; the
+namespace API confirmed `snapshotPublishing=true`. Never substitute the unrelated
+GitHub-login namespace.
 
-First qualify `0.1.0-SNAPSHOT` from that exact source baseline, with the version
-and SCM substitutions explicitly recorded. Do not substitute the independent
-local development branch. A separate successful SNAPSHOT can qualify the existing
-tag's source, but a new workflow commit does not change the workflow stored in
-that old tag: rerunning the old job would still lack the new automatic gate.
-Resume this candidate only through a reviewed execution path that consumes the
-qualification evidence while preserving the tag, or explicitly choose a new
-version if release-source changes are necessary. Never move `v0.1.0`, silently
-claim it contains newer fixes, or publish it merely to test credentials.
+Qualify `0.1.0-SNAPSHOT` from the reviewed current `main` source plus this
+publication change. Another session merged public API and runtime changes into
+`main` during this rollout; those already-upstream changes are not reverted or
+introduced anew by the publication PR. The independent consumer uses that current
+public API. Record the actual source SHA and version/SCM substitutions.
 
-Before implementation is complete, also retain safe upload diagnostics such as
+The old `v0.1.0` predates those source changes. Qualification of the new SNAPSHOT
+**does not qualify that old tag**, and rerunning the old workflow would still
+lack the new gate. Its future formal execution path/version needs a separately
+reviewed decision. Never move `v0.1.0`, silently claim it contains newer fixes,
+or publish it merely to test credentials.
+
+The upload adapter retains only safe diagnostics such as
 Maven exit code, a bounded failure category and HTTP status when available. Do not
 retain raw credential-bearing logs or guess that `UNKNOWN_OUTCOME` means an
-authentication failure. A failed request must still trigger Portal reconciliation
-before retrying.
+authentication failure. Reconcile release requests against Portal; reconcile SNAPSHOT requests against
+the separate repository metadata and exact files before retrying. SNAPSHOTs do
+not appear as ordinary release deployments.
+
+### Running SNAPSHOT qualification
+
+Use the existing `maven-central` Environment and its unchanged Tag rule
+`v*.*.*`; no branch access or secret copies are needed. The SNAPSHOT workflow
+accepts only `vX.Y.Z-SNAPSHOT.N`, where `N` is a positive attempt number. For
+`0.1.0`, the first tag is `v0.1.0-SNAPSHOT.1`. Tags are immutable. The tag's
+commit must be reachable from `origin/main`, match the event/checkout SHA, and
+have the base version `0.1.0` in all POMs. A feature commit merged into main is
+eligible; this does not require the tag to include unrelated later changes.
+
+The prepare step changes all 17 POM versions to `0.1.0-SNAPSHOT` only in the
+runner checkout and records its exact source SHA in the root SCM tag. It checks
+that every tracked change is precisely this version/SCM substitution. The base
+POMs in Git remain `0.1.0`; `v0.1.0` is never moved. The formal workflow excludes
+SNAPSHOT tags in addition to its explicit pause.
+
+1. Review and merge the publishing commit, with Maven/Gradle correctness checks
+   and both disposable-key release/SNAPSHOT rehearsals passing.
+2. Create the annotated `v0.1.0-SNAPSHOT.1` tag on the reviewed source and push
+   that tag. This triggers **SNAPSHOT publication and consumer qualification**.
+3. `validate` checks trusted source identity, metadata, tests and gates without
+   the Environment. `publish` prepares the version, signs/stages all 15
+   coordinates, verifies 57 payloads/signatures, and uploads once using only
+   Environment Secrets. No test skips are permitted.
+4. `consume`, with no Environment or publishing secrets, verifies all remote
+   bytes and signatures and runs a separate project from an empty Maven cache
+   and an empty Gradle user home. Both builds use the published JARs for three
+   embedded Aeron servers, a client write of `42`, a linearizable read of `42`,
+   replication to all three state machines, Spring configuration metadata and
+   shutdown. This is a bounded one-JVM integration smoke check, not a multi-host
+   acceptance result or Benchmark.
+5. Retain the upload audit and `snapshot-qualification-<run>-<attempt>` artifact.
+   The qualification JSON binds the source SHA, immutable tag, workflow run and
+   attempt, signing fingerprint, 114 file hashes and timestamped remote paths.
+   Missing files, changed remote metadata or a consumer failure stop acceptance.
+
+For local offline testing, run `python3 -B scripts/release/rehearse.py --snapshot`.
+It uses disposable version `0.0.0-SNAPSHOT`, a disposable signing key and locally
+staged artifacts for the consumer. It never uploads, and its local consumer does
+not satisfy the real remote qualification gate. CI runs both rehearsal profiles.
+
+Consumers need the separate repository in addition to Maven Central:
+
+```xml
+<repository>
+  <id>central-snapshots</id>
+  <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+  <releases><enabled>false</enabled></releases>
+  <snapshots><enabled>true</enabled></snapshots>
+</repository>
+```
+
+Use `com.smartscity:hyperraft-client:0.1.0-SNAPSHOT`,
+`com.smartscity:hyperraft-server:0.1.0-SNAPSHOT` or
+`com.smartscity:hyperraft-spring-boot-starter:0.1.0-SNAPSHOT` as needed. This is a
+moving test version. The retained qualification manifest identifies the exact
+bytes tested; it must not be treated as an immutable production dependency.
 
 ## Publication plan and build ownership
 
@@ -157,6 +220,13 @@ nearest dependency resolution with the existing Gradle selection. Keep changes
 to dependency versions synchronized and run both builds. Module/API ownership
 remains in [the package map](04-Module-Architecture/13-Package-Map.md).
 
+When integrating the current domain/control baseline, retain Transport's direct
+Jackson Databind dependency and Integration Test's test-only Control App edge.
+These match Gradle: Admin observation/governance codecs need Jackson, and process-crash
+acceptance launches the real Control App. They add no published artifact or
+release permission. The separate Benchmark quick workflow verifies its opt-in
+framework; timed measurement still requires separate authorization.
+
 ## Environment and repository controls
 
 Configure [the repository environment](https://github.com/smartscity/HyperRaft/settings/environments)
@@ -187,7 +257,8 @@ upload disabled, verifies signatures and deletes the test key/bundle. No real
 release key is imported into PR jobs. The release workflow has no PR or
 `pull_request_target` trigger, uses SHA-pinned official Actions, keeps checkout
 credentials out of Git config, and serializes staging without cancellation.
-Only the staging job references the protected Environment. Input refs enter
+Only each workflow's upload job references the protected Environment; the
+SNAPSHOT consumer has no publishing credentials. Input refs enter
 Python through environment variables, never interpolation into shell commands.
 
 ## Secrets and safe rotation
@@ -311,6 +382,10 @@ jobs. Never turn `autoPublish` on without a separately reviewed policy change.
 
 ## Tag and Actions procedure
 
+The formal workflow remains paused. The following is the reviewed procedure to
+apply only after a follow-up explicitly restores the formal execution path;
+rerunning the existing `v0.1.0` workflow does not include the new SNAPSHOT gate.
+
 1. Complete stages 1 through 4 of the mandatory publication order. Require a
    real, source-bound SNAPSHOT upload and clean consumer acceptance before
    beginning this procedure; the local signed rehearsal alone is insufficient.
@@ -396,13 +471,21 @@ responsibility; public availability and successful upload are separate facts.
 
 Parent POM owns common build/publication policy; child POMs own direct
 dependencies. `ReleaseProject` owns immutable coordinates and parity rules;
-preflight owns read-only eligibility and artifact checks; the upload adapter
+`SnapshotIdentity` owns the strict tag/version/source relationship and runner-only
+POM preparation. Snapshot artifact policy owns exact files and signer identity;
+the consumer adapter owns bounded public downloads, remote metadata stability
+and empty-cache process lifecycles. Preflight owns read-only eligibility and
+artifact checks; the upload adapter
 owns its temporary log/settings lifecycle and audit outcomes. Actions composes
 the ordered pipeline. This uses Pipeline, Policy/Value Object and Adapter
 boundaries without adding Java core state, threads, protocols or abstractions.
 State/Strategy/Factory/Builder, Abstract Factory, Facade, Command, Chain of
 Responsibility, Decorator, Composite and Observer add no useful runtime variation
-here; validation rules are kept together rather than made into an object graph.
+here; validation rules use a single policy rather than a Specification object
+graph. The shared offline rehearsal uses a two-profile pipeline rather than an
+inheritance-based Template Method. The consumer reuses the public Client Builder
+and Server factory; its temporary counter owns only the replicated value.
+No existing Java core class gains fields, responsibilities, threads or branches.
 The existing Control bytecode boundary test locates the compiled production
 classes through their code source instead of a Gradle-only path; all original
 assertions remain intact. Architecture and pattern review must confirm no

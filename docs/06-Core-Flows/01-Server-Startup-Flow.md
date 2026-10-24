@@ -35,8 +35,9 @@ sequenceDiagram
 
 `ServerConfig` carries the local Node, configured bootstrap Group map,
 Discovery registry, Election settings, Transport, Storage and Observability.
-Durable effective Membership controls recovered hosting; Registry topology
-cannot reconstruct or change Raft membership. Typed assembly accepts a map of
+The durable hosting catalog selects local Replica lifecycles, including prepared
+joiners. Recovered effective membership and admission govern protocol participation;
+Registry topology cannot reconstruct or change Raft membership. Typed assembly accepts a map of
 Group StateMachines or a Core factory. A factory is called once for each
 hosted typed Group, and identity reuse is rejected. Recovery completes before
 normal peer and Client traffic begins.
@@ -51,7 +52,10 @@ of the start sequence. No worker or
 exporter is created per Group. The current Spring adapter selects Raft-only
 or typed assembly from the available Beans; it does not compute Placement.
 
-## Retained earlier design text
+## Deprecated historical design
+
+> **Deprecated** as current design. See [current owning design](../05-Code-Level-Design/10-Server/01-Server.md);
+> historical API sketches below do not define runtime or membership behavior.
 
 The material below is preserved for traceability. Where it differs from the
 current implementation described above, it is historical or proposed design,
@@ -59,7 +63,7 @@ not the current API or evidence of implementation approval. This alignment
 does not approve a future design or Architecture Freeze.
 
 <details>
-<summary>Earlier design text (preserved verbatim)</summary>
+<summary>Deprecated historical sketch; current contracts are linked above</summary>
 
 # Server Startup Flow
 
@@ -78,7 +82,7 @@ sequenceDiagram
     S->>C: 2. validate Cluster/Node, Discovery, Transport, Storage
 
     S->>SMF: 3. retain shared factory
-    S->>PC: validate codec type IDs and Java types; combine with Raft codecs and built-in Core codecs
+    S->>PC: validate codec type IDs and Java types, combine with Raft codecs and built-in Core codecs
 ```
 
 Configured GroupIds describe the logical deployment, not this Node's
@@ -176,7 +180,7 @@ sequenceDiagram
         S->>SMF: create(groupId) once
         SMF-->>S: fresh, isolated StateMachine
         S->>RC: recover(metadata, log, business applier, Snapshot store, machine)
-        RC->>RC: restore valid Snapshot; reconcile log boundary
+        RC->>RC: restore valid Snapshot, reconcile log boundary
         RC->>RC: replay committed tail only
         RC-->>S: RecoveryResult or typed failure
         S->>AG: install actual replayed appliedIndex

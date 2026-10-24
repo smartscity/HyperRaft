@@ -7,7 +7,6 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.membership.model.GroupMembership;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.observability.metric.AeronCounterSource;
@@ -59,23 +58,24 @@ final class ServerAssembler {
 
     static HyperRaftServer create(ServerConfig config) {
         requireUntypedCodec(config);
-        HostingPlan hosting = hosting(config, Set.of());
-        Map<GroupId, CommittedEntryApplier> noOp = new LinkedHashMap<>();
-        for (GroupId groupId : hosting.groups().keySet()) {
-            noOp.put(groupId, entry -> {});
+        try (HostingPlan hosting = hosting(config, Set.of())) {
+            Map<GroupId, CommittedEntryApplier> noOp = new LinkedHashMap<>();
+            for (GroupId groupId : hosting.groups().keySet()) {
+                noOp.put(groupId, entry -> {});
+            }
+            return assemble(
+                    config,
+                    hosting,
+                    noOp,
+                    TypedWriteSettings.defaults(),
+                    Set.of(),
+                    Map.of(),
+                    new DefaultQueryCodec(),
+                    ReadSettings.defaults(),
+                    null,
+                    null,
+                    true);
         }
-        return assemble(
-                config,
-                hosting,
-                noOp,
-                TypedWriteSettings.defaults(),
-                Set.of(),
-                Map.of(),
-                new DefaultQueryCodec(),
-                ReadSettings.defaults(),
-                null,
-                null,
-                true);
     }
 
     /**
@@ -85,27 +85,28 @@ final class ServerAssembler {
     static HyperRaftServer create(
             ServerConfig config, Map<GroupId, CommittedEntryApplier> appliers, int stateStripes) {
         requireUntypedCodec(config);
-        HostingPlan hosting = hosting(config, Set.of());
-        if (!appliers.keySet().equals(hosting.groups().keySet())) {
-            throw new IllegalArgumentException("Apply Group configuration mismatch");
+        try (HostingPlan hosting = hosting(config, Set.of())) {
+            if (!appliers.keySet().equals(hosting.groups().keySet())) {
+                throw new IllegalArgumentException("Apply Group configuration mismatch");
+            }
+            TypedWriteSettings defaults = TypedWriteSettings.defaults();
+            return assemble(
+                    config,
+                    hosting,
+                    appliers,
+                    new TypedWriteSettings(
+                            stateStripes,
+                            defaults.maxEntriesPerDrain(),
+                            defaults.maxPendingWrites(),
+                            defaults.pendingTimeout()),
+                    Set.of(),
+                    Map.of(),
+                    new DefaultQueryCodec(),
+                    ReadSettings.defaults(),
+                    null,
+                    null,
+                    true);
         }
-        TypedWriteSettings defaults = TypedWriteSettings.defaults();
-        return assemble(
-                config,
-                hosting,
-                appliers,
-                new TypedWriteSettings(
-                        stateStripes,
-                        defaults.maxEntriesPerDrain(),
-                        defaults.maxPendingWrites(),
-                        defaults.pendingTimeout()),
-                Set.of(),
-                Map.of(),
-                new DefaultQueryCodec(),
-                ReadSettings.defaults(),
-                null,
-                null,
-                true);
     }
 
     static HyperRaftServer createTyped(
@@ -144,34 +145,35 @@ final class ServerAssembler {
                 || !config.groups().keySet().containsAll(stateMachines.keySet())) {
             throw new IllegalArgumentException("typed Group configuration mismatch");
         }
-        HostingPlan hosting = hosting(config, stateMachines.keySet());
-        IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
-        for (StateMachine machine : stateMachines.values()) {
-            if (identities.put(Objects.requireNonNull(machine, "StateMachine"), true) != null) {
-                throw new IllegalArgumentException("StateMachine instance shared by Groups");
+        try (HostingPlan hosting = hosting(config, stateMachines.keySet())) {
+            IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
+            for (StateMachine machine : stateMachines.values()) {
+                if (identities.put(Objects.requireNonNull(machine, "StateMachine"), true) != null) {
+                    throw new IllegalArgumentException("StateMachine instance shared by Groups");
+                }
             }
+            Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
+            for (GroupId groupId : hosting.groups().keySet()) {
+                StateMachine machine = stateMachines.get(groupId);
+                appliers.put(
+                        groupId,
+                        machine == null ? entry -> {} : new TypedStateMachineApplier(machine, codecs.commands()));
+            }
+            return assemble(
+                    config,
+                    hosting,
+                    appliers,
+                    settings,
+                    stateMachines.keySet().stream()
+                            .filter(hosting.groups()::containsKey)
+                            .collect(java.util.stream.Collectors.toUnmodifiableSet()),
+                    stateMachines,
+                    codecs.queries(),
+                    readSettings,
+                    null,
+                    null,
+                    false);
         }
-        Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
-        for (GroupId groupId : hosting.groups().keySet()) {
-            StateMachine machine = stateMachines.get(groupId);
-            appliers.put(
-                    groupId,
-                    machine == null ? entry -> {} : new TypedStateMachineApplier(machine, codecs.commands()));
-        }
-        return assemble(
-                config,
-                hosting,
-                appliers,
-                settings,
-                stateMachines.keySet().stream()
-                        .filter(hosting.groups()::containsKey)
-                        .collect(java.util.stream.Collectors.toUnmodifiableSet()),
-                stateMachines,
-                codecs.queries(),
-                readSettings,
-                null,
-                null,
-                false);
     }
 
     /**
@@ -189,26 +191,27 @@ final class ServerAssembler {
         var codecs = ApplicationCodecs.resolve(config.codec(), codec, queryCodec);
         Objects.requireNonNull(settings, "settings");
         Objects.requireNonNull(readSettings, "readSettings");
-        HostingPlan hosting = hosting(config, config.groups().keySet(), true);
-        Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
-        IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
-        for (GroupId group : hosting.groups().keySet()) {
-            if (hosting.catalog().typed(group)) {
-                StateMachine machine = Objects.requireNonNull(factory.create(group), "StateMachine");
-                if (identities.put(machine, true) != null) {
-                    throw new IllegalArgumentException("StateMachine instance shared by Groups");
+        try (HostingPlan hosting = hosting(config, config.groups().keySet(), true)) {
+            Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
+            IdentityHashMap<StateMachine, Boolean> identities = new IdentityHashMap<>();
+            for (GroupId group : hosting.groups().keySet()) {
+                if (hosting.catalog().typed(group)) {
+                    StateMachine machine = Objects.requireNonNull(factory.create(group), "StateMachine");
+                    if (identities.put(machine, true) != null) {
+                        throw new IllegalArgumentException("StateMachine instance shared by Groups");
+                    }
+                    machines.put(group, machine);
                 }
-                machines.put(group, machine);
             }
+            Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
+            hosting.groups().keySet().forEach(group -> {
+                StateMachine machine = machines.get(group);
+                appliers.put(group, machine == null ? entry -> {}
+                        : new TypedStateMachineApplier(machine, codecs.commands()));
+            });
+            return assemble(config, hosting, appliers, settings, machines.keySet(),
+                    machines, codecs.queries(), readSettings, factory, codecs.commands(), true);
         }
-        Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
-        hosting.groups().keySet().forEach(group -> {
-            StateMachine machine = machines.get(group);
-            appliers.put(group, machine == null ? entry -> {}
-                    : new TypedStateMachineApplier(machine, codecs.commands()));
-        });
-        return assemble(config, hosting, appliers, settings, machines.keySet(),
-                machines, codecs.queries(), readSettings, factory, codecs.commands(), true);
     }
 
     private static void requireUntypedCodec(ServerConfig config) {
@@ -275,9 +278,9 @@ final class ServerAssembler {
                         observability.state());
         Map<GroupId, GroupMembership> bootstraps = new LinkedHashMap<>();
         hosting.groups().forEach((group, membership) -> bootstraps.put(group,
-                membership.asGroupMembership()));
+                membership));
         HostedReplicas replicas = assembleReplicas(
-                config, hosting.groups(), logs, stores, capable, transport, apply, readSettings,
+                config, hosting.groups(), hosting.catalog(), logs, stores, capable, transport, apply, readSettings,
                 observability);
         replicas.view().forEach((group, replica) -> observability.register(
                 group, new ReplicaDiagnosticContributor(replica)));
@@ -305,17 +308,22 @@ final class ServerAssembler {
                         dynamicMachines, dynamicCodec, activeMachines, observability),
                 allowDynamic, observability);
         PeerService peers = new PeerService(config.clusterId(), replicas, transport);
+        var governance = new GovernedHostingStep(config, hosting.catalog(), replicas, replicaLifecycle);
         ServerLifecycle lifecycle =
                 new ServerLifecycle(
-                        () -> new ServerResources(config.node().nodeId(), settings.stateStripes()),
+                        () -> new ServerResources(config.node().nodeId(), settings.stateStripes(),
+                                config.governance() != null),
                         apply,
                         snapshots,
                         peers,
                         clients,
-                        observability);
+                        observability,
+                        governance,
+                        hosting.catalog());
         HyperRaftServer server = new HyperRaftServer(config, replicas, apply, snapshots,
-                clients, peers, lifecycle, replicaLifecycle);
+                clients, peers, lifecycle, replicaLifecycle, governance);
         clients.bindAdministration(new ServerAdminRouter(server)::handle);
+        hosting.transferOwnership();
         return server;
     }
 
@@ -357,7 +365,8 @@ final class ServerAssembler {
 
     private static HostedReplicas assembleReplicas(
             ServerConfig config,
-            Map<GroupId, Membership> groups,
+            Map<GroupId, GroupMembership> groups,
+            FileReplicaHostingCatalog catalog,
             Map<GroupId, LogStorage> logs,
             Map<GroupId, SnapshotStorage> stores,
             Map<GroupId, SnapshotStateMachine> machines,
@@ -393,7 +402,8 @@ final class ServerAssembler {
                             reads,
                             stores.get(id),
                             machines.get(id),
-                            observation));
+                            observation, config.governance() == null ? null : config.governance().authorityId(),
+                            catalog.hosted().get(id).admissionAfterConfigurationIndex()));
             } catch (RuntimeException failure) {
                 observation.close();
                 throw failure;
@@ -408,21 +418,55 @@ final class ServerAssembler {
 
     private static HostingPlan hosting(ServerConfig config, Set<GroupId> typed,
                                        boolean supportsDynamicTyped) {
-        FileReplicaHostingCatalog catalog = new FileReplicaHostingCatalog(
-                config.storage().directory(), config.node().nodeId());
-        Map<GroupId, FileReplicaHostingCatalog.HostingSeed> seeds =
-                catalog.initialize(config.groups(), typed);
-        Map<GroupId, Membership> groups = new LinkedHashMap<>();
-        seeds.forEach((group, seed) -> {
-            if (catalog.typed(group) != typed.contains(group)
-                    && (!supportsDynamicTyped || config.groups().containsKey(group))) {
-                throw new IllegalArgumentException("typed Group hosting mismatch");
+        FileReplicaHostingCatalog catalog = config.governance() == null
+                ? new FileReplicaHostingCatalog(config.storage().directory(), config.node().nodeId())
+                : new FileReplicaHostingCatalog(config.storage().directory(), config.clusterId(),
+                        config.node().nodeId(), config.governance().authorityId(), config.governance().initialize());
+        try {
+            Map<GroupId, FileReplicaHostingCatalog.HostingSeed> seeds =
+                    catalog.initialize(config.groups(), typed);
+            Map<GroupId, GroupMembership> groups = new LinkedHashMap<>();
+            seeds.forEach((group, seed) -> {
+                if (catalog.typed(group) != typed.contains(group)
+                        && (!supportsDynamicTyped || config.groups().containsKey(group))) {
+                    throw new IllegalArgumentException("typed Group hosting mismatch");
+                }
+                groups.put(group, seed.bootstrap());
+            });
+            return new HostingPlan(catalog, Map.copyOf(groups));
+        } catch (RuntimeException | Error failure) {
+            try {
+                catalog.close();
+            } catch (RuntimeException cleanup) {
+                failure.addSuppressed(cleanup);
             }
-            groups.put(group, seed.bootstrap());
-        });
-        return new HostingPlan(catalog, Map.copyOf(groups));
+            throw failure;
+        }
     }
 
-    private record HostingPlan(FileReplicaHostingCatalog catalog,
-                               Map<GroupId, Membership> groups) {}
+    /**
+     * Holds the enrollment lease until assembly transfers it to ServerLifecycle.
+     */
+    @lombok.RequiredArgsConstructor
+    private static final class HostingPlan implements AutoCloseable {
+        private enum Ownership { ASSEMBLY, SERVER }
+        @lombok.Getter(lombok.AccessLevel.PACKAGE)
+        @lombok.experimental.Accessors(fluent = true)
+        private final FileReplicaHostingCatalog catalog;
+        @lombok.Getter(lombok.AccessLevel.PACKAGE)
+        @lombok.experimental.Accessors(fluent = true)
+        private final Map<GroupId, GroupMembership> groups;
+        private Ownership ownership = Ownership.ASSEMBLY;
+
+        void transferOwnership() {
+            ownership = Ownership.SERVER;
+        }
+
+        @Override
+        public void close() {
+            if (ownership == Ownership.ASSEMBLY) {
+                catalog.close();
+            }
+        }
+    }
 }

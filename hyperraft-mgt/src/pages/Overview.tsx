@@ -6,7 +6,8 @@ import {
 	PageContainer,
 } from "@ant-design/pro-components";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Space } from "antd";
+import { Space } from "antd";
+import InventoryCoverage from "@/components/InventoryCoverage";
 import ApiState from "@/components/ApiState";
 import StatusTag from "@/components/StatusTag";
 import { admin } from "@/services/admin";
@@ -15,9 +16,9 @@ export default function Overview() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
 	const cluster = useQuery({
-		queryKey: ["cluster"],
-		queryFn: admin.cluster,
-		refetchInterval: 10_000,
+		queryKey: ["inventory-summary"],
+		queryFn: admin.summary,
+		refetchInterval: 5_000,
 	});
 	const running = useQuery({
 		queryKey: ["running-count"],
@@ -55,19 +56,31 @@ export default function Overview() {
 							}}
 						/>
 						<StatisticCard
-							statistic={{ title: t("overview.leaders"), value: "—" }}
+							statistic={{
+								title: t("overview.leaders"),
+								value: cluster.data?.leaderCount ?? "—",
+							}}
 						/>
 						<StatisticCard
-							statistic={{ title: t("overview.voters"), value: "—" }}
+							statistic={{
+								title: t("overview.voters"),
+								value: cluster.data?.voterCount ?? "—",
+							}}
 						/>
 						<StatisticCard
-							statistic={{ title: t("overview.learners"), value: "—" }}
+							statistic={{
+								title: t("overview.learners"),
+								value: cluster.data?.learnerCount ?? "—",
+							}}
 						/>
 						<StatisticCard
-							statistic={{ title: t("overview.unhealthy"), value: "—" }}
+							statistic={{
+								title: t("overview.unhealthy"),
+								value: cluster.data?.unhealthyGroups ?? "—",
+							}}
 						/>
 					</div>
-					<Alert type="info" showIcon message={t("overview.healthNote")} />
+					<InventoryCoverage data={cluster.data} />
 					<ProCard title={t("overview.recent")}>
 						<ProTable<API.Operation>
 							scroll={{ x: 680 }}

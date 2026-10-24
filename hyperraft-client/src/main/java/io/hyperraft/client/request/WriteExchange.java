@@ -15,13 +15,16 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Owns one write's finite bootstrap probe and its unresolved successful-offer
- * state.
+ * Owns one write's finite bootstrap probe and unresolved delivery state.
+ *
+ * <p>Submission becomes ambiguous before entering the channel: a successful
+ * offer can precede its completion callback. Only an explicit no-offer failure
+ * or pre-append NOT_LEADER response permits another attempt.
  */
 final class WriteExchange<R> extends ClientExchange<R> {
     private enum Delivery {
         UNSENT,
-        SENT_UNRESOLVED
+        OFFER_UNRESOLVED
     }
 
     private final Command<R> command;
@@ -65,10 +68,12 @@ final class WriteExchange<R> extends ClientExchange<R> {
         }
         attempted.add(selection.nodeId());
         lastTarget = selection.nodeId();
+        delivery = Delivery.OFFER_UNRESOLVED;
         try {
             channel.send(selection.endpoint(), request, deadline())
                     .whenComplete((ignored, failure) -> offered(failure));
         } catch (RuntimeException failure) {
+            delivery = Delivery.UNSENT;
             start(); // The send boundary threw before a successful offer.
         }
     }
@@ -77,9 +82,8 @@ final class WriteExchange<R> extends ClientExchange<R> {
         if (done()) {
             return;
         }
-        if (failure == null) {
-            delivery = Delivery.SENT_UNRESOLVED;
-        } else {
+        if (failure != null) {
+            delivery = Delivery.UNSENT;
             start(); // Exceptional send completion proves no offer succeeded.
         }
     }
@@ -112,7 +116,7 @@ final class WriteExchange<R> extends ClientExchange<R> {
     synchronized void timedOut() {
         fail(
                 new WriteFailure(
-                        delivery == Delivery.SENT_UNRESOLVED
+                        delivery == Delivery.OFFER_UNRESOLVED
                                 ? WriteStatus.UNKNOWN_OUTCOME
                                 : WriteStatus.NOT_LEADER));
     }
@@ -121,7 +125,7 @@ final class WriteExchange<R> extends ClientExchange<R> {
     synchronized void transportFailed() {
         fail(
                 new WriteFailure(
-                        delivery == Delivery.SENT_UNRESOLVED
+                        delivery == Delivery.OFFER_UNRESOLVED
                                 ? WriteStatus.UNKNOWN_OUTCOME
                                 : WriteStatus.SERVER_STOPPED));
     }

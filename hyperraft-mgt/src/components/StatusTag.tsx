@@ -3,6 +3,15 @@ import { Tag } from "antd";
 
 const colors: Record<string, string> = {
 	ACTIVE: "green",
+	HEALTHY: "success",
+	DEGRADED: "warning",
+	UNHEALTHY: "error",
+	FRESH: "success",
+	STALE: "warning",
+	AVAILABLE: "success",
+	REFRESHING: "processing",
+	INVALID_RESPONSE: "error",
+	TOO_LARGE: "warning",
 	RUNNING: "processing",
 	PENDING: "default",
 	SUCCEEDED: "success",
@@ -19,7 +28,7 @@ const colors: Record<string, string> = {
 	LEARNER: "cyan",
 	LEADER: "blue",
 	FOLLOWER: "default",
-	CANDIDATE: "warning",
+	CANDIDATE: "processing",
 };
 
 export default function StatusTag({ value }: { value?: string | null }) {

@@ -14,15 +14,15 @@ Leader hint, term, commit index, and Leader replication progress.
 `RebalanceClientAdministration` observes every configured Node and delegates
 Replica Lifecycle, Membership, and Leadership commands. `PlacementPlanner`
 computes immutable targets; `RebalanceExecutor` owns one-action convergence
-and bounded shared workers. `HyperRaftServer.captureSnapshot` is the existing
-Snapshot entry point but is not yet an Admin RPC command.
+and bounded shared workers. Snapshot capture and inspection are implemented
+Admin RPC v5 commands delegating to the Server's existing Snapshot entry points.
 
 No previous document defined a Control authentication mechanism, durable
 Control metadata store, Routing desired-state protocol, Release state model,
 or production observability provider. This MVP defines a deployment-supplied
-`AdminAuthenticator` with an optional in-process API key adapter. Routing and
-Release still require separate owning designs; no endpoint claims to manage
-them merely because their names occur in the product architecture.
+`AdminAuthenticator` with an optional in-process API key adapter. Routing
+requires a separate owning design. Service deployment/Release is explicitly
+excluded; naming it in the product architecture does not authorize an endpoint.
 
 ## Target object model
 
@@ -124,14 +124,18 @@ catalog should replace the manual attestation.
 
 ## Design blockers and limits
 
-Routing and Release have no owned desired-state, persistence, or mutation
-contract in the repository. They remain unavailable until those designs exist.
-Production metrics/export are paused by `AGENTS.md`; the Admin health endpoint
-reports process readiness only. Group creation still lacks a documented
+Routing has no owned desired-state, persistence, or mutation contract in the
+repository and remains unavailable until that design exists. Service deployment
+and Release are explicitly excluded; deployment remains manual.
+Server-local metrics/export are implemented. The independent Control exporter
+is outside the approved Observability scope; the Admin health endpoint reports
+process readiness only. Group creation still lacks a documented
 bootstrap contract through the existing Lifecycle API. The current Rebalance
 observation requires every configured Node to respond; Group/Node inspection
 therefore reports unavailable when any Node is unreachable, even if a Raft
-quorum remains healthy. Large inventory scans need a future bounded batch
+quorum remains healthy. Additive sampled `/inventory` reads now tolerate partial
+coverage for presentation; they never feed mutation reconciliation. See the
+[management read model](06-Management-Read-Model.md). Large inventory scans need a future bounded batch
 observation API before they can serve the 10,000-Group scale target.
 
 Internal Admin RPC wire version 5 adds Snapshot commands and applied index.

@@ -1,0 +1,10 @@
+// Validation-only repository filter: prefer cached Gradle JUnit module metadata.
+allprojects {
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach {
+        if (name == "MavenLocal") {
+            content {
+                excludeGroupByRegex("org\\.junit.*")
+            }
+        }
+    }
+}

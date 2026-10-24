@@ -13,6 +13,7 @@ sequenceDiagram
     participant SG as SegmentCatalog
     participant RC as ReplicaRecovery
     participant SS as SnapshotStorage
+    participant ML as MembershipLog
     participant SM as Fresh StateMachine
     participant RR as ReplicaRuntime
 
@@ -21,13 +22,17 @@ sequenceDiagram
     SG-->>LS: rebuild offset and term index
     LS-->>SA: durable boundary and commitIndex
     SA->>RC: recover(metadata, log, applier, snapshots)
-    RC->>SS: read and restore latest verified Snapshot
+    RC->>SS: read latest verified Snapshot descriptor
+    RC->>ML: validate matching retained membership before compaction
     RC->>LS: reconcile Snapshot boundary if necessary
+    RC->>SS: open verified payload
+    RC->>SM: readSnapshot then restore
     loop retained entries through committed boundary
         RC->>LS: entry(index)
         RC->>SM: decode and apply DATA
     end
     RC-->>SA: RecoveryResult with appliedIndex
+    SA->>ML: recover effective membership from Snapshot and retained suffix
     SA->>RR: assemble recovered Replica before admission
 ```
 
@@ -52,7 +57,8 @@ owns the exact bytes and durability order. The flow-level outcomes are:
 | Missing or damaged record at/below durable `lastIndex` | Fail closed before protocol startup. |
 | Append durable but commit metadata unchanged | Keep the uncommitted suffix without applying it. |
 | Commit metadata replacement interrupted | Use the old or new atomically published commit boundary, never a partial value. |
-| Snapshot published before log compaction | Reconcile the verified Snapshot and retain a matching suffix. |
+| Snapshot published before log compaction | Check matching retained membership evidence first, then reconcile and retain a matching suffix. Missing or inconsistent configuration metadata fails with MEMBERSHIP_CORRUPTION before deleting the evidence. |
+| Shutdown drains publication but skips live activation | Restore the published image into a fresh StateMachine; reconstruct membership from the checkpoint plus retained configurations. A Joint baseline and uncommitted Stable suffix remain distinct; truncating the latter restores Joint. |
 | Prefix boundary published before deletion | Ignore/delete whole obsolete segments; preserve boundary term. |
 | Suffix bound published before physical cleanup | Trim records above the durable last index. |
 | Crash during replay | Discard the process-local StateMachine and replay into a fresh instance. |

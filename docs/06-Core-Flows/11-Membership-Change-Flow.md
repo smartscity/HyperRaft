@@ -5,7 +5,7 @@ accepts one bounded Leader-owned operation at a time. The operation records
 transient progress; `MembershipLog` reconstructs the effective
 `GroupMembership` from a verified Snapshot and durable configuration entries.
 
-`MembershipRole` denotes voting qualification. A change never makes a Learner
+`GroupMembershipConfig.voters` and `.learners` define membership qualification. A change never makes a Learner
 eligible for an election until the effective configuration promotes it to
 Voter. Members stay inside the Group's assigned Cluster; cross-Cluster
 migration needs a separately reviewed Control Plane protocol.
@@ -52,6 +52,8 @@ log compaction; InstallSnapshot restores it before normal protocol resumes.
 
 After failover, a new Leader with an effective Joint entry commits a
 current-term entry under Joint quorum, then appends the final Stable entry.
+Even an already committed inherited Joint waits for this current-term barrier;
+a persisted but uncommitted NO_OP does not satisfy it.
 The old Leader's operation object is never needed for recovery. Requests that
 time out have an ambiguous outcome; `queryMembership` reports the authoritative
 effective rule for reconciliation.

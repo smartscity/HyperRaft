@@ -6,7 +6,6 @@ import {
 } from "@ant-design/pro-components";
 import {
 	getIntl,
-	getLocale,
 	setLocale,
 	type RequestConfig,
 	type RunTimeLayoutConfig,
@@ -24,7 +23,7 @@ const queryClient = new QueryClient({
 });
 
 export function rootContainer(container: ReactNode) {
-	const chinese = getLocale() === "zh-CN";
+	const chinese = getIntl().locale === "zh-CN";
 	return (
 		<ConfigProvider locale={chinese ? zhCN : enUS}>
 			<ProConfigProvider intl={chinese ? zhCNIntl : enUSIntl}>
@@ -84,9 +83,11 @@ export const layout: RunTimeLayoutConfig = () => ({
 			icon={<GlobalOutlined />}
 			type="text"
 			aria-label="Switch language / 切换语言"
-			onClick={() => setLocale(getLocale() === "en-US" ? "zh-CN" : "en-US")}
+			onClick={() =>
+				setLocale(getIntl().locale === "en-US" ? "zh-CN" : "en-US")
+			}
 		>
-			{getLocale() === "en-US" ? "中文" : "EN"}
+			{getIntl().locale === "en-US" ? "中文" : "EN"}
 		</Button>,
 	],
 });

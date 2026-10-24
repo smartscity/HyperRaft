@@ -1,5 +1,11 @@
 # Documentation alignment: 2026-10-15
 
+Historical continuation record. The combined mainline is now reviewed in the
+[2026-10-17 architecture review](v1.0-Architecture-Review.md); subsequent
+corrections and executed checks are in the
+[closeout acceptance](v1.0-Acceptance-2026-10-17.md). Counts and worktree state
+below belong to this earlier continuation.
+
 ## Scope and source precedence
 
 Compared main's local working tree after the validated Client hook cleanup

@@ -15,6 +15,7 @@ import java.nio.ByteBuffer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PeerProtocolCodec {
     private static final byte VERSION = 1;
+    private static final byte TICKET_VERSION = 2;
     public static final int MAX_PAYLOAD_BYTES = 64 * 1024;
     private static final int MAX_FRAME_BYTES = MAX_PAYLOAD_BYTES + 3 * ProtocolText.MAX_BYTES + 26;
 
@@ -35,7 +36,8 @@ public final class PeerProtocolCodec {
                                 + group.length
                                 + source.length
                                 + payload.length);
-        bytes.put(VERSION).put((byte) message.type().code()).putLong(message.requestId());
+        bytes.put(message.type() == MessageType.TIMEOUT_NOW ? TICKET_VERSION : VERSION)
+                .put((byte) message.type().code()).putLong(message.requestId());
         BinaryWriter.putBytes(bytes, cluster);
         BinaryWriter.putBytes(bytes, group);
         BinaryWriter.putBytes(bytes, source);
@@ -49,10 +51,14 @@ public final class PeerProtocolCodec {
         }
         try {
             ByteBuffer bytes = BinaryReader.wrap(encoded, MAX_FRAME_BYTES);
-            if (bytes.get() != VERSION) {
+            byte version = bytes.get();
+            if (version != VERSION && version != TICKET_VERSION) {
                 throw new IllegalArgumentException("peer protocol version");
             }
             MessageType type = MessageType.fromCode(Byte.toUnsignedInt(bytes.get()));
+            if (version == VERSION && type == MessageType.TIMEOUT_NOW) {
+                throw new IllegalArgumentException("unbound TimeoutNow requires protocol upgrade");
+            }
             long requestId = bytes.getLong();
             ClusterId clusterId = new ClusterId(ProtocolText.read(bytes));
             GroupId groupId = new GroupId(ProtocolText.read(bytes));

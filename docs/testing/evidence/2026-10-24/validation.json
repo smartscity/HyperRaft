@@ -1,0 +1,132 @@
+{
+  "baseline": "c71bf11",
+  "captured_at": "2026-10-24T07:34:51.873569+00:00",
+  "system": "macOS-26.5.1-x86_64-i386-64bit-Mach-O",
+  "java_home": "/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew clean build --offline --no-daemon --console=plain -PincludeBenchmark=false",
+  "result": "PASS",
+  "benchmark": "NOT_RUN",
+  "source_files_verified": 759,
+  "source_drift": [],
+  "aggregate": {
+    "tests": 567,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-plane": {
+      "tests": 111,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-core": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test": {
+      "tests": 183,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-runtime": {
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-storage": {
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "selected_raw_reports": [
+    "junit/TEST-io.hyperraft.client.request.WriteExchangeTest.xml",
+    "junit/TEST-io.hyperraft.integration.CounterHistoryTest.xml",
+    "junit/TEST-io.hyperraft.integration.LinearizableHistoryAcceptanceTest.xml",
+    "junit/TEST-io.hyperraft.integration.ReplicaStateProcessAcceptanceTest.xml",
+    "junit/TEST-io.hyperraft.observability.metric.StorageQueueObservationTest.xml",
+    "junit/TEST-io.hyperraft.replication.CommitSearchTest.xml",
+    "junit/TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml",
+    "junit/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+    "junit/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml",
+    "junit/TEST-io.hyperraft.transport.aeron.rpc.RpcOutboundTest.xml"
+  ],
+  "gate_parser_tests": {
+    "tests": 5,
+    "failures": 0
+  },
+  "gates": {
+    "active_pass": 131,
+    "active_total": 131,
+    "architecture_pass": 22,
+    "architecture_total": 22,
+    "missing_test": 0,
+    "failed": 0,
+    "misclassified": 0
+  },
+  "added_junit_methods": 16,
+  "crash_test_child_jvms_after_build": 0,
+  "build_log_normalization": "Trailing whitespace removed; all Gradle messages retained.",
+  "original_build_log_sha256": "fb01d080c9f7a95fff7e0c0dfd01724a8eb29fe9cef7685e0aac567f92939ffd"
+}

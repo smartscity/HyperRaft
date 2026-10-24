@@ -28,7 +28,7 @@ import java.util.HexFormat;
 import java.util.Optional;
 
 /**
- * Group-local streaming Snapshot adapter with checksum-checked atomic publication.
+ * Replica-local streaming Snapshot adapter with checksum-checked atomic publication.
  *
  * <p>A checksummed pointer selects exactly one fully forced generation. Staging
  * directories have no authority after a crash. Call file methods on a shared

@@ -21,6 +21,7 @@ public class HyperRaftProperties {
     private final Election election = new Election();
     private final Transport transport = new Transport();
     private final Storage storage = new Storage();
+    private final Governance governance = new Governance();
     private CodecFormat codec = CodecFormat.RECORD;
     private String groupId;
     private List<Group> groups = new ArrayList<>();
@@ -70,5 +71,15 @@ public class HyperRaftProperties {
     public static class Storage {
         private String directory = "./data";
         private int segmentBytes = 16 * 1024 * 1024;
+    }
+
+    /**
+     * Optional explicit enrollment; absent authority preserves unmanaged startup.
+     */
+    @Getter
+    @Setter
+    public static class Governance {
+        private java.util.UUID authorityId;
+        private boolean initialize;
     }
 }

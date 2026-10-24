@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.SnapshotFaultAcceptanceTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-10-24T08:51:32.282Z" hostname="LideMacBook-Pro-2.local" time="24.098">
+  <properties/>
+  <testcase name="leaderChangeInvalidatesOldSnapshotTransfer(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="24.098">
+    <failure message="java.lang.AssertionError: Snapshot write index=8 leader=2; views=[ReplicaView[nodeId=NodeId[value=node-1], groupId=GroupId[value=snapshot-fault], role=LEADER, currentTerm=1, leaderId=NodeId[value=node-1], votedFor=NodeId[value=node-1], electionRound=1, lastLogIndex=6, lastLogTerm=1, commitIndex=6, running=true, failure=null], ReplicaView[nodeId=NodeId[value=node-2], groupId=GroupId[value=snapshot-fault], role=FOLLOWER, currentTerm=2, leaderId=NodeId[value=node-3], votedFor=NodeId[value=node-3], electionRound=1, lastLogIndex=2, lastLogTerm=1, commitIndex=2, running=true, failure=null], ReplicaView[nodeId=NodeId[value=node-3], groupId=GroupId[value=snapshot-fault], role=LEADER, currentTerm=2, leaderId=NodeId[value=node-3], votedFor=NodeId[value=node-3], electionRound=1, lastLogIndex=8, lastLogTerm=2, commitIndex=6, running=true, failure=null]]; faults=partitions=[Link[first=NodeId[value=node-1], second=NodeId[value=node-2], group=null], Link[first=NodeId[value=node-1], second=NodeId[value=node-3], group=null]], delayed=1, dropped=376, duplicated=0, released=0, backpressured=0, mutated=0" type="java.lang.AssertionError">java.lang.AssertionError: Snapshot write index=8 leader=2; views=[ReplicaView[nodeId=NodeId[value=node-1], groupId=GroupId[value=snapshot-fault], role=LEADER, currentTerm=1, leaderId=NodeId[value=node-1], votedFor=NodeId[value=node-1], electionRound=1, lastLogIndex=6, lastLogTerm=1, commitIndex=6, running=true, failure=null], ReplicaView[nodeId=NodeId[value=node-2], groupId=GroupId[value=snapshot-fault], role=FOLLOWER, currentTerm=2, leaderId=NodeId[value=node-3], votedFor=NodeId[value=node-3], electionRound=1, lastLogIndex=2, lastLogTerm=1, commitIndex=2, running=true, failure=null], ReplicaView[nodeId=NodeId[value=node-3], groupId=GroupId[value=snapshot-fault], role=LEADER, currentTerm=2, leaderId=NodeId[value=node-3], votedFor=NodeId[value=node-3], electionRound=1, lastLogIndex=8, lastLogTerm=2, commitIndex=6, running=true, failure=null]]; faults=partitions=[Link[first=NodeId[value=node-1], second=NodeId[value=node-2], group=null], Link[first=NodeId[value=node-1], second=NodeId[value=node-3], group=null]], delayed=1, dropped=376, duplicated=0, released=0, backpressured=0, mutated=0
+	at io.hyperraft.integration.SnapshotFaultAcceptanceTest$Fixture.write(SnapshotFaultAcceptanceTest.java:408)
+	at io.hyperraft.integration.SnapshotFaultAcceptanceTest.leaderChangeInvalidatesOldSnapshotTransfer(SnapshotFaultAcceptanceTest.java:233)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.AssertionError: condition timed out; views=[]
+	at io.hyperraft.integration.ClusterHarness.await(ClusterHarness.java:578)
+	at io.hyperraft.integration.SnapshotFaultAcceptanceTest$Fixture.write(SnapshotFaultAcceptanceTest.java:404)
+	... 4 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,5 +1,6 @@
 package io.hyperraft.control.group;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import io.hyperraft.control.operation.OperationCoordinator;
 import io.hyperraft.control.operation.OperationStatus;
 import io.hyperraft.control.operation.OperationView;
@@ -73,42 +74,28 @@ class GroupControlTest {
     }
 
     @Test
-    void lostLeadershipReplyReconcilesObservedLeader() throws Exception {
+    void oldUnboundLeadershipEntryRequiresUpgradeWithoutSending() {
         FakeAdministration backend = new FakeAdministration();
-        CountDownLatch audited = new CountDownLatch(1);
         try (OperationCoordinator operations = new OperationCoordinator(
-                new AuthorizationPolicy(), event -> {
-                    if (event.outcome().terminal()) {
-                        audited.countDown();
-                    }
-                }, 1, 2, 8)) {
-            OperationView accepted = control(operations, backend)
-                    .transferLeadership(ADMIN, GROUP, B, "transfer-b");
-            assertTrue(audited.await(5, TimeUnit.SECONDS));
-            assertEquals(OperationStatus.SUCCEEDED,
-                    operations.get(ADMIN, accepted.id()).status());
-            assertEquals(B, backend.leader);
+                new AuthorizationPolicy(), event -> {}, 1, 2, 8)) {
+            var failure = assertThrows(io.hyperraft.control.leadership.TransferControlFailure.class,
+                    () -> control(operations, backend).transferLeadership(ADMIN, GROUP, B, "transfer-b"));
+            assertEquals(io.hyperraft.control.leadership.TransferReason.TRANSFER_API_UPGRADE_REQUIRED,
+                    failure.reason());
+            assertEquals(0, backend.transferCalls.get());
         }
     }
 
     @Test
-    void explicitNotLeaderReobservesBeforeRetryingTransfer() throws Exception {
+    void oldEntryCannotReviveImplicitNotLeaderRetries() {
         FakeAdministration backend = new FakeAdministration();
         backend.rejectTransferOnce = true;
-        CountDownLatch audited = new CountDownLatch(1);
         try (OperationCoordinator operations = new OperationCoordinator(
-                new AuthorizationPolicy(), event -> {
-                    if (event.outcome().terminal()) {
-                        audited.countDown();
-                    }
-                }, 1, 2, 8)) {
-            OperationView accepted = control(operations, backend)
-                    .transferLeadership(ADMIN, GROUP, B, "transfer-after-election");
-            assertTrue(audited.await(5, TimeUnit.SECONDS));
-            assertEquals(OperationStatus.SUCCEEDED,
-                    operations.get(ADMIN, accepted.id()).status());
-            assertEquals(2, backend.transferCalls.get());
-            assertEquals(B, backend.leader);
+                new AuthorizationPolicy(), event -> {}, 1, 2, 8)) {
+            assertThrows(io.hyperraft.control.leadership.TransferControlFailure.class,
+                    () -> control(operations, backend)
+                            .transferLeadership(ADMIN, GROUP, B, "transfer-after-election"));
+            assertEquals(0, backend.transferCalls.get());
         }
     }
 

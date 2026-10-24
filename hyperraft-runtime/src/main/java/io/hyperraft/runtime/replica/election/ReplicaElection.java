@@ -7,7 +7,6 @@ import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -25,10 +24,9 @@ public final class ReplicaElection {
     private final NodeId localNode;
     private final Supplier<GroupMembership> membership;
     private final ElectionDeadline deadline;
+    private final java.util.function.BooleanSupplier admitted;
     private final ElectionPolicy policy = new ElectionPolicy();
 
-    @Getter
-    @Accessors(fluent = true)
     private ReplicaRole role = ReplicaRole.FOLLOWER;
 
     @Getter
@@ -49,8 +47,19 @@ public final class ReplicaElection {
 
     private ElectionRound round;
 
-    public ReplicaElection(NodeId localNode, Membership membership, ElectionConfig config) {
-        this(localNode, () -> membership.asGroupMembership(), config);
+    /**
+     * Projects candidacy from the existing durable formal election round.
+     *
+     * <p>PreVote and an unpersisted self-vote remain FOLLOWER. The round owns
+     * candidacy, so no second mutable candidate flag or role transition is
+     * needed. The dispatcher publishes this view after persistence completes.
+     */
+    public ReplicaRole role() {
+        return candidateVotePersisted() ? ReplicaRole.CANDIDATE : role;
+    }
+
+    public ReplicaElection(NodeId localNode, GroupMembership membership, ElectionConfig config) {
+        this(localNode, () -> membership, config);
     }
 
     /**
@@ -58,6 +67,15 @@ public final class ReplicaElection {
      */
     public ReplicaElection(NodeId localNode, Supplier<GroupMembership> membership,
                            ElectionConfig config) {
+        this(localNode, membership, config, () -> true);
+    }
+
+    /**
+     * Applies a lifecycle-owned joining fence before any local voting or campaign.
+     */
+    public ReplicaElection(NodeId localNode, Supplier<GroupMembership> membership,
+                           ElectionConfig config, java.util.function.BooleanSupplier admitted) {
+        this.admitted = Objects.requireNonNull(admitted, "admitted");
         this.localNode = localNode;
         this.membership = Objects.requireNonNull(membership, "membership");
         this.deadline = new ElectionDeadline(config);
@@ -84,7 +102,7 @@ public final class ReplicaElection {
     }
 
     public boolean beginFormalElection() {
-        if (phase() != VotePhase.PRE_VOTE || !round.uses(membership.get())
+        if (!isVoter(localNode) || phase() != VotePhase.PRE_VOTE || !round.uses(membership.get())
                 || !round.hasQuorum() || round.term() <= currentTerm) {
             return false;
         }
@@ -108,7 +126,7 @@ public final class ReplicaElection {
                 && source.equals(leaderId) && term == currentTerm
                 && actual.configuration() instanceof StableMembership
                 && actual.configurationLogIndex() <= committedIndex
-                && actual.isVoter(source) && actual.isVoter(localNode);
+                && actual.isVoter(source) && isVoter(localNode);
     }
 
     /**
@@ -145,18 +163,24 @@ public final class ReplicaElection {
     }
 
     public boolean record(NodeId peer, long requestId, VoteResult result) {
-        return round != null && round.uses(membership.get())
+        return isVoter(localNode) && round != null && round.uses(membership.get())
                 && round.record(peer, requestId, result, currentTerm)
                 && round.hasQuorum();
     }
 
     public boolean hasQuorum() {
-        return round != null && round.uses(membership.get()) && round.hasQuorum();
+        return isVoter(localNode) && round != null && round.uses(membership.get()) && round.hasQuorum();
     }
 
+    /**
+     * Promotes only the current configuration's quorum after the self-vote is durable.
+     *
+     * <p>The owner enforces this boundary independently of the persistence flow's
+     * callback ordering, including elections with a single voter.
+     */
     public boolean becomeLeader() {
-        if (phase() != VotePhase.ELECTION || !round.uses(membership.get())
-                || !round.hasQuorum()) {
+        if (!isVoter(localNode) || phase() != VotePhase.ELECTION || !round.uses(membership.get())
+                || !round.durable() || !round.hasQuorum()) {
             return false;
         }
         role = ReplicaRole.LEADER;
@@ -218,6 +242,25 @@ public final class ReplicaElection {
             throw new IllegalStateException("no vote was persisted");
         }
         deadline.reset();
+        if (round != null && round.phase() == VotePhase.ELECTION
+                && round.term() == currentTerm && localNode.equals(votedFor)) {
+            round.selfVotePersisted();
+        }
+    }
+
+    /**
+     * Reports the current round's durable self-vote boundary for read-only projection.
+     */
+    public boolean candidateVotePersisted() {
+        return round != null && round.phase() == VotePhase.ELECTION
+                && round.term() == currentTerm && round.durable();
+    }
+
+    /**
+     * Returns the local elapsed time of the active round, without a cross-node clock.
+     */
+    public Long roundElapsedMillis() {
+        return round == null ? null : round.elapsedMillis();
     }
 
     /**
@@ -244,7 +287,14 @@ public final class ReplicaElection {
         return round == null ? null : round.phase();
     }
 
+    /**
+     * Exposes the admission fence independently of historical membership for state projection.
+     */
+    public boolean joining() {
+        return !admitted.getAsBoolean();
+    }
+
     public boolean isVoter(NodeId node) {
-        return membership.get().isVoter(node);
+        return (!localNode.equals(node) || admitted.getAsBoolean()) && membership.get().isVoter(node);
     }
 }

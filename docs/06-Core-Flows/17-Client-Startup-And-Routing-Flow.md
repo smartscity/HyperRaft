@@ -20,7 +20,7 @@ sequenceDiagram
     participant RPC as RpcClient
 
     A->>C: create(discovery, transportConfig, applicationPayloadCodecs)
-    C->>C: assemble business codecs with built-in Core codecs; validate IDs
+    C->>C: assemble business codecs with built-in Core codecs, validate IDs
     C->>P: select provider by transportConfig.provider()
     P-->>C: createClient(transportConfig)
     A->>C: start()
@@ -39,7 +39,7 @@ sequenceDiagram
         C-->>A: Client ready
     else connection failed
         CM->>CN: close acquired connections
-        C-->>A: start failed; Client unavailable
+        C-->>A: start failed, Client unavailable
     end
 ```
 

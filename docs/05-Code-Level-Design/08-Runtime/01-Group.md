@@ -1,61 +1,20 @@
 # Group Runtime
 
-```java
-import io.hyperraft.core.membership.command.MembershipChange;
+> **Deprecated — historical GroupRuntime API sketch.** It did not describe an
+> implemented facade. The current APIs are [ReplicaRuntime](02-Replica.md) and
+> [HyperRaftServer](../10-Server/01-Server.md); the
+> [detailed domain model](../../02-Domain-Model/03-HyperRaft-Detailed-Domain-Model.md)
+> owns Group/Node/Replica relationships. The obsolete declarations were removed
+> so they cannot coexist with the current membership or Snapshot model.
 
-public final class GroupRuntime {
+A Group is a logical consensus boundary; each hosted Node has its own Replica,
+log, effective membership view, application state and Snapshot lifecycle. A
+Node-local facade may use GroupId as the lookup key because it hosts at most one
+Replica of that Group. It does not own snapshots across all replicas.
 
-    public GroupId groupId();
-
-    public CompletionStage<WriteResult> write(
-            Command command);
-
-    public <R> CompletionStage<R> read(
-            Query<R> query,
-            ReadConsistency consistency);
-
-    public CompletionStage<Void> changeMembership(
-            MembershipChange change);
-
-    public CompletionStage<Snapshot> snapshot();
-}
-
-interface WriteFlow {
-
-    CompletionStage<WriteResult> execute(
-            Command command);
-}
-
-interface ReadFlow {
-
-    <R> CompletionStage<R> execute(
-            Query<R> query,
-            ReadConsistency consistency);
-}
-
-interface MembershipChangeFlow {
-
-    CompletionStage<Void> execute(
-            MembershipChange change);
-}
-
-```
-
-`GroupRuntime` delegates Group-level behavior to:
-
-```text
-WriteFlow
-ReadFlow
-MembershipChangeFlow
-SnapshotCoordinator
-```
-
-For `LINEARIZABLE` reads, `ReadFlow` uses the internal [ReadIndexService](06-Read-Index.md) to batch compatible quorum confirmations, then waits for StateAgent apply progress. `LOCAL` reads bypass that barrier.
-
-`LINEARIZABLE` represents linearizable reads.
-
-`LOCAL` reads the StateMachine of a Replica hosted by the current Node and may return stale state. An unhosted Group returns `GROUP_NOT_HOSTED`; this path does not create a Replica or query another Node.
-
-`ReadConsistency` is imported from `io.hyperraft.core.query`; `MembershipChange` is imported from `io.hyperraft.core.membership.command`. Runtime does not define either shared API type.
-
-`GroupRuntimeContext`, `LinearizableReadFlow`, `FollowerReadFlow`, and `SnapshotFlow` are not retained.
+Writes, reads, membership changes and captures delegate to existing owners.
+[ReadIndex](06-Read-Index.md) confirms the current effective quorum and waits for
+local apply. LOCAL reads may be stale; an unhosted Group returns GROUP_NOT_HOSTED.
+No business read creates a Replica. [Membership flow](../../06-Core-Flows/11-Membership-Change-Flow.md)
+uses the canonical Stable/Joint configurations; [capture](../../06-Core-Flows/12-Snapshot-Capture-Flow.md)
+operates on the requested local Replica.

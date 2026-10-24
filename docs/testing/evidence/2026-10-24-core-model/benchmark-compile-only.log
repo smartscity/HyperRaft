@@ -1,0 +1,18 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-discovery:compileJava
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-observability:compileJava UP-TO-DATE
+> Task :hyperraft-transport:compileJava UP-TO-DATE
+> Task :hyperraft-transport-aeron:compileJava UP-TO-DATE
+> Task :hyperraft-client:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:compileJava UP-TO-DATE
+> Task :hyperraft-storage:compileJava UP-TO-DATE
+> Task :hyperraft-replication:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:compileJava UP-TO-DATE
+> Task :hyperraft-server:compileJava UP-TO-DATE
+> Task :hyperraft-benchmark:compileJava
+
+BUILD SUCCESSFUL in 14s
+13 actionable tasks: 2 executed, 11 up-to-date

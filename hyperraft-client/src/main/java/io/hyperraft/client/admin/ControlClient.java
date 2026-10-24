@@ -108,9 +108,9 @@ public final class ControlClient implements AutoCloseable {
             return result;
         }
         Endpoint target = registry.nodes().get(node).endpoint();
-        AdminRequest request = new AdminRequest(id, clusterId, group,
-                transport.replyEndpoint(), command);
         try {
+            AdminRequest request = new AdminRequest(id, clusterId, group,
+                    transport.replyEndpoint(), command);
             transport.send(target, request, deadline).whenComplete((ignored, failure) -> {
                 if (failure != null) {
                     complete(id, null, new ControlClientFailure(

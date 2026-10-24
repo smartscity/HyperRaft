@@ -9,6 +9,7 @@ import io.hyperraft.observability.metric.RecoveryObservation.Failure;
 import io.hyperraft.runtime.recovery.RecoveryFailure.Reason;
 import io.hyperraft.runtime.state.CommandDecodeFailure;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
+import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.file.StorageIoFailure;
@@ -167,6 +168,13 @@ public final class ReplicaRecovery {
         long term = descriptor.snapshot().lastIncludedTerm();
         if (machine == null) {
             throw new RecoveryFailure(Reason.SNAPSHOT_RESTORE_FAILURE, index);
+        }
+        try {
+            MembershipLog.validateRetainedSnapshot(log, descriptor);
+        } catch (StorageIoFailure failure) {
+            throw new RecoveryFailure(Reason.STORAGE_IO_FAILURE, index, failure);
+        } catch (RuntimeException failure) {
+            throw new RecoveryFailure(Reason.MEMBERSHIP_CORRUPTION, index, failure);
         }
         try {
             if (log.boundaryIndex() > index

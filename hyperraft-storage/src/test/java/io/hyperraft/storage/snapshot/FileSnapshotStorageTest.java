@@ -30,6 +30,57 @@ class FileSnapshotStorageTest {
     private static final NodeId NODE = new NodeId("snapshot-node");
 
     @Test
+    void replicasKeepIndependentPositionsAndGroupsUnderTheSameRoot(@TempDir Path root)
+            throws Exception {
+        NodeId peer = new NodeId("snapshot-peer");
+        GroupId otherGroup = new GroupId("other-group");
+        var local = new FileSnapshotStorage(root, NODE, GROUP);
+        var remote = new FileSnapshotStorage(root, peer, GROUP);
+        var other = new FileSnapshotStorage(root, NODE, otherGroup);
+        var membership = GroupMembership.bootstrap(
+                new GroupMembershipConfig(Set.of(NODE), Set.of(peer)));
+        var first = local.save(12, 3, out -> out.write(12), membership);
+        var second = remote.save(8, 2, out -> out.write(8), membership);
+        var third = other.save(4, 1, out -> out.write(4), membership);
+        var pinned = local.open(first);
+        try (pinned) {
+            local.save(13, 3, out -> out.write(13), membership);
+            assertArrayEquals(new byte[] {12}, pinned.readChunk(0, 1));
+        }
+        assertEquals(13, new FileSnapshotStorage(root, NODE, GROUP)
+                .latest().orElseThrow().snapshot().lastIncludedIndex());
+        assertEquals(second, new FileSnapshotStorage(root, peer, GROUP).latest().orElseThrow());
+        assertEquals(third, new FileSnapshotStorage(root, NODE, otherGroup).latest().orElseThrow());
+        assertThrows(SnapshotFailure.class, () -> other.beginInstall(first));
+    }
+
+    @Test
+    void corruptInstallCleansStagingAndRetryKeepsMembership(@TempDir Path root) throws Exception {
+        var membership = GroupMembership.bootstrap(
+                new GroupMembershipConfig(Set.of(NODE), Set.of(new NodeId("learner"))));
+        var source = new FileSnapshotStorage(root, NODE, GROUP);
+        var descriptor = source.save(9, 2, out -> out.write(new byte[] {1, 2}), membership);
+        NodeId targetId = new NodeId("target");
+        var target = new FileSnapshotStorage(root, targetId, GROUP);
+        var old = target.save(3, 1, out -> out.write(3), membership);
+        try (var incoming = target.beginInstall(descriptor)) {
+            incoming.append(0, new byte[] {9, 9});
+            assertThrows(SnapshotFailure.class, incoming::finish);
+        }
+        assertEquals(old, target.latest().orElseThrow());
+        Path directory = ReplicaStorageDirectory.at(root, targetId, GROUP).path().resolve("snapshots");
+        try (var files = Files.list(directory)) {
+            assertTrue(files.noneMatch(path -> path.getFileName().toString().startsWith("pending-")));
+        }
+        try (var incoming = target.beginInstall(descriptor)) {
+            incoming.append(0, new byte[] {1, 2});
+            assertEquals(descriptor, incoming.finish());
+        }
+        assertEquals(membership, new FileSnapshotStorage(root, targetId, GROUP)
+                .latest().orElseThrow().membership());
+    }
+
+    @Test
     void savesAndReadsVerifiedChunks(@TempDir Path root) throws Exception {
         byte[] expected = new byte[70_000];
         Arrays.fill(expected, (byte) 7);

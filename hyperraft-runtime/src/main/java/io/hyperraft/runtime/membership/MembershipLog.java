@@ -16,13 +16,13 @@ import java.util.Objects;
  * Owns the effective configuration derived from one Group's durable Raft log.
  *
  * <p>The bootstrap value is used only before persisted membership exists.
- * Refresh runs on the Replica owner after an accepted log mutation becomes
- * durable. Snapshot capture may ask for the configuration at an applied index.
+ * Refresh runs in the Replica's serialized storage operation after an accepted
+ * log mutation becomes durable. Baseline mutation and checkpoint queries are
+ * synchronized with local capture; protocol readers use the immutable volatile view.
  * No volatile membership-change operation is needed for recovery.
  */
 public final class MembershipLog {
     private final LogStorage log;
-    private final ConfigurationCodec codec = new ConfigurationCodec();
     private GroupMembership baseline;
     private long baselineIndex;
     private volatile GroupMembership effective;
@@ -84,14 +84,70 @@ public final class MembershipLog {
                 || baselineIndex < log.boundaryIndex()) {
             throw new IllegalStateException("membership boundary outside retained log");
         }
+        return reconstruct(log, baseline,
+                Math.max(log.firstRetainedIndex(), baselineIndex + 1), index);
+    }
+
+    /**
+     * Validates a matching checkpoint against still-retained configuration evidence.
+     *
+     * <p>Startup calls this before Snapshot reconciliation can compact that evidence.
+     * A different or unknown local history cannot disprove a remote checkpoint.
+     * Call on the startup or shared storage worker, never the protocol hot path.
+     */
+    public static void validateRetainedSnapshot(LogStorage log, SnapshotDescriptor snapshot) {
+        long index = snapshot.snapshot().lastIncludedIndex();
+        if (!matches(log, snapshot)) {
+            return;
+        }
+        GroupMembership retained = reconstruct(log, null, log.firstRetainedIndex(), index);
+        if (retained != null && !retained.equals(snapshot.membership())) {
+            throw new IllegalStateException("Snapshot membership conflicts with retained configuration");
+        }
+        if (retained == null && snapshot.membership() != null
+                && snapshot.membership().configurationLogIndex() >= log.firstRetainedIndex()) {
+            throw new IllegalStateException("Snapshot configuration index is not a configuration entry");
+        }
+    }
+
+    /**
+     * Checks an incoming checkpoint against the full known local membership baseline.
+     *
+     * <p>The install storage worker calls this before publishing the generation.
+     * A legacy checkpoint is allowed only when no configuration has yet taken effect
+     * at that matching position. Unknown or conflicting uncommitted history is left
+     * to the existing Snapshot/log reconciliation rules.
+     */
+    public synchronized void validateSnapshot(SnapshotDescriptor snapshot) {
+        long index = snapshot.snapshot().lastIncludedIndex();
+        if (index < baselineIndex || !matches(log, snapshot)) {
+            return;
+        }
+        GroupMembership expected = at(index);
+        if (snapshot.membership() == null ? expected.configurationLogIndex() != 0
+                : !expected.equals(snapshot.membership())) {
+            throw new IllegalStateException("Snapshot membership conflicts with local checkpoint");
+        }
+    }
+
+    private static boolean matches(LogStorage log, SnapshotDescriptor snapshot) {
+        long index = snapshot.snapshot().lastIncludedIndex();
+        return index >= log.boundaryIndex() && index <= log.lastIndex()
+                && log.term(index) == snapshot.snapshot().lastIncludedTerm();
+    }
+
+    private static GroupMembership reconstruct(LogStorage log, GroupMembership baseline,
+                                               long first, long index) {
         GroupMembership result = baseline;
-        for (long position = Math.max(log.firstRetainedIndex(), baselineIndex + 1);
-                position <= index; position++) {
+        ConfigurationCodec codec = new ConfigurationCodec();
+        for (long position = first; position <= index; position++) {
             LogEntry entry = log.entry(position).orElseThrow(
                     () -> new IllegalStateException("missing configuration scan entry"));
             if (entry.kind() == LogEntryKind.CONFIGURATION) {
                 MembershipConfiguration next = codec.decode(entry.payload());
-                validateTransition(result.configuration(), next);
+                if (result != null) {
+                    validateTransition(result.configuration(), next);
+                }
                 result = new GroupMembership(next, position);
             }
         }

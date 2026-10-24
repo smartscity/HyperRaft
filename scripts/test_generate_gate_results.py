@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate_gate_results import reports
+from generate_gate_results import reports, require_pass
 
 
 class GateReportEvidenceTest(unittest.TestCase):
@@ -49,6 +49,16 @@ class GateReportEvidenceTest(unittest.TestCase):
     def test_missing_mapped_test_remains_absent(self):
         self.write_cases('<testcase classname="example.UnmappedTest" name="required()"/>')
         self.assertEqual({}, reports(self.root, self.required))
+
+    def test_ci_rejects_missing_failed_and_inconsistent_gate_totals(self):
+        require_pass('Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.')
+        for totals in ('', '0; PASS=0; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.',
+                       '153; PASS=152; FAIL=1; MISSING_TEST=0; MISCLASSIFIED=0.',
+                       '153; PASS=152; FAIL=0; MISSING_TEST=1; MISCLASSIFIED=0.',
+                       '153; PASS=152; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=1.',
+                       '153; PASS=152; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.'):
+            with self.subTest(totals=totals), self.assertRaises(SystemExit):
+                require_pass('Current Gate totals: ' + totals)
 
 
 if __name__ == "__main__":

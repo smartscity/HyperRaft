@@ -1,0 +1,99 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-client:clean UP-TO-DATE
+> Task :hyperraft-consensus:clean
+> Task :hyperraft-control-app:clean UP-TO-DATE
+> Task :hyperraft-control-plane:clean UP-TO-DATE
+> Task :hyperraft-core:clean
+> Task :hyperraft-discovery:clean UP-TO-DATE
+> Task :hyperraft-integration-test:clean UP-TO-DATE
+> Task :hyperraft-observability:clean
+> Task :hyperraft-replication:clean
+> Task :hyperraft-runtime:clean
+> Task :hyperraft-server:clean UP-TO-DATE
+> Task :hyperraft-spring-boot-starter:clean UP-TO-DATE
+> Task :hyperraft-storage:clean
+> Task :hyperraft-tools:clean
+> Task :hyperraft-transport:clean
+> Task :hyperraft-transport-aeron:clean UP-TO-DATE
+> Task :hyperraft-core:compileJava
+> Task :hyperraft-discovery:compileJava
+> Task :hyperraft-tools:compileJava
+> Task :hyperraft-observability:compileJava
+> Task :hyperraft-transport:compileJava
+> Task :hyperraft-transport-aeron:compileJava
+> Task :hyperraft-client:compileJava
+> Task :hyperraft-client:processResources NO-SOURCE
+> Task :hyperraft-client:classes
+> Task :hyperraft-client:jar
+> Task :hyperraft-client:assemble
+> Task :hyperraft-client:compileTestJava
+> Task :hyperraft-client:processTestResources NO-SOURCE
+> Task :hyperraft-client:testClasses
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes
+> Task :hyperraft-core:jar
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes
+> Task :hyperraft-discovery:jar
+> Task :hyperraft-observability:processResources
+> Task :hyperraft-observability:classes
+> Task :hyperraft-observability:jar
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes
+> Task :hyperraft-tools:jar
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes
+> Task :hyperraft-transport:jar
+> Task :hyperraft-transport-aeron:processResources
+> Task :hyperraft-transport-aeron:classes
+> Task :hyperraft-transport-aeron:jar
+> Task :hyperraft-client:test
+> Task :hyperraft-client:check
+> Task :hyperraft-client:build
+> Task :hyperraft-consensus:compileJava
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes
+> Task :hyperraft-consensus:jar
+> Task :hyperraft-consensus:assemble
+> Task :hyperraft-consensus:compileTestJava
+> Task :hyperraft-consensus:processTestResources NO-SOURCE
+> Task :hyperraft-consensus:testClasses
+> Task :hyperraft-consensus:test
+> Task :hyperraft-consensus:check
+> Task :hyperraft-consensus:build
+> Task :hyperraft-control-plane:compileJava
+> Task :hyperraft-control-app:compileJava
+> Task :hyperraft-control-app:processResources NO-SOURCE
+> Task :hyperraft-control-app:classes
+> Task :hyperraft-control-app:jar
+> Task :hyperraft-control-plane:processResources
+> Task :hyperraft-control-plane:classes
+> Task :hyperraft-control-plane:jar
+> Task :hyperraft-control-app:startScripts
+> Task :hyperraft-control-app:distTar
+> Task :hyperraft-control-app:distZip
+> Task :hyperraft-control-app:assemble
+> Task :hyperraft-control-app:compileTestJava
+> Task :hyperraft-control-app:processTestResources NO-SOURCE
+> Task :hyperraft-control-app:testClasses
+> Task :hyperraft-control-app:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-control-app:test'.
+> Could not resolve all files for configuration ':hyperraft-control-app:testRuntimeClasspath'.
+   > Could not resolve org.junit.platform:junit-platform-launcher.
+     Required by:
+         project :hyperraft-control-app
+      > No cached version of org.junit.platform:junit-platform-launcher: available for offline mode.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 24s
+48 actionable tasks: 40 executed, 8 up-to-date

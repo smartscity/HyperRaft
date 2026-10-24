@@ -9,6 +9,13 @@ import java.util.Optional;
  * executor.
  */
 public interface LogStorage {
+    /**
+     * Reports the append durability contract; unclassified adapters remain unknown.
+     */
+    default io.hyperraft.core.log.LogDurability durability() {
+        return io.hyperraft.core.log.LogDurability.UNKNOWN;
+    }
+
     void append(LogEntry entry);
     void append(List<LogEntry> entries);
     Optional<LogEntry> entry(long index);

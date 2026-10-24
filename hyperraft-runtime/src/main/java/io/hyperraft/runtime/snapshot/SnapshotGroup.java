@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
 import java.util.Optional;
 
 /**
- * One Group's at-most-one local capture, durable save, and subsequent compaction.
+ * One local Replica's at-most-one capture, durable save, and subsequent compaction.
  */
 final class SnapshotGroup {
     private final GroupId groupId;

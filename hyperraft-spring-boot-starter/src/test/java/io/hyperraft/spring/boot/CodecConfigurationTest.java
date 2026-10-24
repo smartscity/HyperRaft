@@ -71,6 +71,25 @@ class CodecConfigurationTest {
     }
 
     @Test
+    void governanceEnrollmentSurvivesRestartAndRejectsMissingAuthority(@TempDir Path root) throws Exception {
+        var authority = java.util.UUID.randomUUID();
+        try (var context = application(root, TypedApplication.class).run(
+                "--hyperraft.governance.authority-id=" + authority, "--hyperraft.governance.initialize=true")) {
+            var server = context.getBean(HyperRaftServer.class);
+            awaitLeader(server);
+            assertEquals(authority, server.config().governance().authorityId());
+            assertEquals(authority, server.governance().observe(GROUP, java.util.UUID.randomUUID(), null).authorityId());
+            assertThrows(Exception.class, () -> server.addLearner(GROUP,
+                    server.config().node().nodeId()).get(5, TimeUnit.SECONDS));
+        }
+        try (var context = application(root, TypedApplication.class).run(
+                "--hyperraft.governance.authority-id=" + authority)) {
+            assertEquals(authority, context.getBean(HyperRaftServer.class).config().governance().authorityId());
+        }
+        assertThrows(RuntimeException.class, () -> application(root, TypedApplication.class).run());
+    }
+
+    @Test
     void invalidValueFailsBeforeOpeningStorage(@TempDir Path root) throws Exception {
         assertThrows(RuntimeException.class,
                 () -> application(root, TypedApplication.class).run("--hyperraft.codec=typo"));

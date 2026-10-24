@@ -82,7 +82,7 @@ final class HostedReplicas {
         ReplicaRuntime replica = replicas.remove(groupId);
         if (replica != null) {
             dispatcher.remove(replica);
-            replica.stop();
+            replica.stopAndDrain().toCompletableFuture().join();
         }
     }
 

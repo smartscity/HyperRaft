@@ -1,0 +1,63 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :hyperraft-core:compileJava
+> Task :hyperraft-consensus:compileJava
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes
+> Task :hyperraft-consensus:jar
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes
+> Task :hyperraft-core:jar
+> Task :hyperraft-tools:compileJava
+> Task :hyperraft-observability:compileJava
+> Task :hyperraft-observability:processResources
+> Task :hyperraft-observability:classes
+> Task :hyperraft-observability:jar
+> Task :hyperraft-storage:compileJava
+> Task :hyperraft-replication:compileJava
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes
+> Task :hyperraft-replication:jar
+> Task :hyperraft-transport:compileJava
+> Task :hyperraft-runtime:compileJava
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes
+> Task :hyperraft-runtime:compileTestJava
+> Task :hyperraft-runtime:processTestResources NO-SOURCE
+> Task :hyperraft-runtime:testClasses
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes
+> Task :hyperraft-storage:jar
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes
+> Task :hyperraft-tools:jar
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes
+> Task :hyperraft-transport:jar
+
+> Task :hyperraft-runtime:test
+
+FollowerSnapshotLifecycleTest > higherTermReplacementClosesTemporaryReceiverOnStorageWorker(Path) FAILED
+    org.opentest4j.AssertionFailedError at FollowerSnapshotLifecycleTest.java:103
+
+FollowerSnapshotLifecycleTest > failedStagingAndSuccessfulActivationReleaseOnStorageWorker(Path) FAILED
+    org.opentest4j.AssertionFailedError at FollowerSnapshotLifecycleTest.java:136
+
+FollowerSnapshotLifecycleTest > shutdownBeforePreparationRunsClosesTheLateImage(Path) FAILED
+    org.opentest4j.AssertionFailedError at FollowerSnapshotLifecycleTest.java:75
+
+8 tests completed, 3 failed
+
+> Task :hyperraft-runtime:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-runtime:test'.
+> There were failing tests. See the report at: file:///private/tmp/hyperraft-snapshot-audit-6skbrgag/hyperraft-runtime/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 29s
+18 actionable tasks: 18 executed

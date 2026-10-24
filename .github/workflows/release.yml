@@ -2,7 +2,7 @@ name: Maven Central staging
 
 on:
   push:
-    tags: ['v*.*.*']
+    tags: ['v*.*.*', '!v*-SNAPSHOT.*']
   # Select an existing release tag as the ref; branch dispatches fail validation.
   workflow_dispatch:
 
@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Hold formal staging pending SNAPSHOT qualification and maintainer review
+        run: |
+          echo '::error::Formal staging remains paused. Complete and review the SNAPSHOT qualification before enabling a new release execution path. Existing v0.1.0 must not be retargeted.'
+          exit 1
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.sha }}

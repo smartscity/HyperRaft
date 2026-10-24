@@ -43,7 +43,11 @@ does not cancel committed business apply. Result encoding failure is distinct
 from apply failure. See the [typed-result review](../engineering/Typed-Write-Result-Review.md). No Sink delivery
 runs in this baseline.
 
-## Retained earlier design text
+## Deprecated historical design
+
+> **Deprecated** as current design. See [current write ordering](#write-flow) and
+> [current commit ownership](../05-Code-Level-Design/03-Consensus/03-Commit.md).
+> The historical policy sketch below does not define a current API.
 
 The material below is preserved for traceability. Where it differs from the
 current implementation described above, it is historical or proposed design,
@@ -51,7 +55,7 @@ not the current API or evidence of implementation approval. This alignment
 does not approve a future design or Architecture Freeze.
 
 <details>
-<summary>Earlier design text (preserved verbatim)</summary>
+<summary>Deprecated historical sketch; current contracts are linked above</summary>
 
 # Write Flow
 
@@ -100,7 +104,7 @@ sequenceDiagram
     ST-->>G: local append completion
     G->>RP: replicate to effective peers
     RP-->>G: eligible peer append ACKs at configured boundary
-    G->>CP: evaluate(currentTerm, commitIndex, matches, Membership)
+    G->>CP: evaluate(currentTerm, commitIndex, matches, GroupMembership)
     CP-->>G: CommitDecision
 
     G->>SE: apply(stateMachine, command)
