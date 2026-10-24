@@ -21,6 +21,7 @@ remain outside this delivery.
 | B-06 | Direct Java case invocation bypassed Python Phase 1 resource caps | BenchmarkCase enforces the same bounds before creating servers; invalid-file regression includes 1000 Groups and excessive request budgets |
 | B-07 | Budget exhaustion marked previously completed cases as failed | Only remaining cases are marked; a synthetic child-process regression verifies the successful receipt and directory cleanup |
 | B-08 | Automatic PR measurement conflicted with the existing no-Benchmark constraint | PR runs correctness verification only; timed measurement requires explicit manual opt-in |
+| B-09 | A failed CI build could upload a previously checked-in PASS gate report | Upload only the run-specific copy created after this run's build, gates and document checks succeed |
 
 ## Ownership and architecture review
 
@@ -108,6 +109,11 @@ this local report does not claim CI passed before it ran.
 
 Quick's `verify` job executes the full final source tree, Python tests, required
 gates and document links. `measure` and `report` are skipped for pull requests.
+The gate artifact is copied into ignored run output only after verification;
+an early failure cannot publish the previous checked-in PASS report as new evidence.
+This CI-only follow-up to `aa42b7f` changes the workflow and this report; the retained
+864 input fingerprints describe the verified implementation commit. The follow-up
+passed YAML/ordering/artifact-path checks and is validated by the final PR run.
 Nightly/release lab execution, timed quick Smoke, formal baseline, multi-machine
 isolation, JRaft comparison, release and deployment remain **NOT RUN** or outside
 Phase 1. The delivered code and correctness evidence do not claim full platform

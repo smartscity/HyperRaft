@@ -51,6 +51,7 @@ jobs:
           python3 scripts/test_generate_gate_results.py
           python3 scripts/generate_gate_results.py --build 'GitHub Actions clean build' --benchmark 'Framework correctness tests RUN; timed Benchmark is disabled unless explicitly requested' --require-pass
           python3 scripts/validate_design_docs.py --output benchmark-results/docs
+          cp docs/testing/gate-results.md benchmark-results/gate-results.md
       - name: Retain test reports and gate results
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,7 +60,7 @@ jobs:
           path: |
             **/build/test-results/test/*.xml
             **/build/reports/tests/test/
-            docs/testing/gate-results.md
+            benchmark-results/gate-results.md
             benchmark-results/docs/
           retention-days: 30
           if-no-files-found: warn
