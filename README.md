@@ -164,6 +164,29 @@ separately scoped performance phase.
 
 ## Current stage
 
+Maven Central publication is being prepared under `com.smartscity`. The current
+`0.1.0-SNAPSHOT` is **not a published Maven Central release**. The coordinates
+below refer to the configured client/server modules; `RELEASE_VERSION` is a
+placeholder that must be replaced only after a version is publicly available.
+
+```xml
+<dependency>
+  <groupId>com.smartscity</groupId>
+  <artifactId>hyperraft-client</artifactId>
+  <version>RELEASE_VERSION</version>
+</dependency>
+```
+
+```kotlin
+implementation("com.smartscity:hyperraft-client:RELEASE_VERSION")
+implementation("com.smartscity:hyperraft-server:RELEASE_VERSION")
+// Spring Boot applications may use hyperraft-spring-boot-starter instead.
+```
+
+Java 21 is required. See the [publication module plan and release procedure](docs/RELEASE.md)
+for the complete coordinates, protected staging workflow and manual Central
+Publish step. HyperRaft is licensed under [Apache-2.0](LICENSE).
+
 HyperRaft is under active development at `0.1.0-SNAPSHOT`. Multi-group execution,
 Aeron transport, segmented persistence, snapshots, ReadIndex, membership operations,
 and observability have implementations and acceptance coverage. Coverage and

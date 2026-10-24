@@ -1,6 +1,11 @@
+val releasePom = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+    .newDocumentBuilder().parse(rootProject.file("pom.xml"))
+val releaseVersion = releasePom.documentElement.getElementsByTagName("version").item(0).textContent
+val junitVersion = releasePom.documentElement.getElementsByTagName("junit.version").item(0).textContent
+
 allprojects {
-    group = "io.hyperraft"
-    version = "0.1.0-SNAPSHOT"
+    group = "com.smartscity"
+    version = releaseVersion
 
     repositories {
         mavenLocal()
@@ -12,6 +17,7 @@ subprojects {
     apply(plugin = "java-library")
 
     dependencies {
+        "testImplementation"(platform("org.junit:junit-bom:$junitVersion"))
         "compileOnly"("org.projectlombok:lombok:1.18.48")
         "annotationProcessor"("org.projectlombok:lombok:1.18.48")
         "testCompileOnly"("org.projectlombok:lombok:1.18.48")
