@@ -46,6 +46,14 @@ Apply coalescing, query admission credits, and per-Group serial execution retain
 Runtime ownership. The stripe stops publication before terminal draining and
 never interrupts a business callback merely to close the mailbox.
 
+Mailbox capacity reserves one coalesced Apply slot per maximum hosted Group,
+the configured Query capacity, and two auxiliary slots per maximum hosted
+Group. Snapshot and progress-sampling commands share the bounded auxiliary
+quota; a consumed auxiliary command releases its credit before its callback.
+All lanes publish to the same FIFO and execute on the same stripe. Auxiliary
+saturation returns backpressure and cannot steal Apply or Query reservations.
+These are queue bounds, not preemption of a blocking business callback.
+
 Snapshot capture is a `StateWork` command that reads the Group's actual
 `appliedIndex`, looks up its log term, and asks the optional
 `SnapshotStateMachine` for an immutable image on the same stripe as apply.

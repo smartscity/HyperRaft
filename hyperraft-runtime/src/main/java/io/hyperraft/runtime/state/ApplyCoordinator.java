@@ -96,7 +96,8 @@ public final class ApplyCoordinator implements AutoCloseable {
                             stripeGroups.size(),
                             maxQueuedQueriesPerGroup,
                             Math.max(stripeGroups.size(), maxHostedGroups),
-                            failure -> stripeGroups.forEach(group -> group.failExecutor(failure)));
+                            failure -> stripeGroups.forEach(group -> group.failExecutor(failure)),
+                            observation);
             assembledStripes.add(stripe);
             roster.attach(index, stripe);
         }

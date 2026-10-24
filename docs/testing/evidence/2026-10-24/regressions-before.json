@@ -1,0 +1,36 @@
+{
+  "baseline": "c71bf11",
+  "production_changes": false,
+  "failures": [
+    {
+      "class": "io.hyperraft.transport.aeron.rpc.RpcOutboundTest",
+      "method": "backpressuredPassDoesNotReportProgressAndYieldsAfterBoundedOffers()",
+      "message": "org.opentest4j.AssertionFailedError: expected: <0> but was: <129>"
+    },
+    {
+      "class": "io.hyperraft.client.request.WriteExchangeTest",
+      "method": "shutdownBeforeOfferCompletionCannotClaimTheWriteWasUnsent()",
+      "message": "org.opentest4j.AssertionFailedError: expected: <UNKNOWN_OUTCOME> but was: <SERVER_STOPPED>"
+    },
+    {
+      "class": "io.hyperraft.client.request.WriteExchangeTest",
+      "method": "timeoutBeforeOfferCompletionRemainsUnknownAndDoesNotRetry()",
+      "message": "org.opentest4j.AssertionFailedError: expected: <UNKNOWN_OUTCOME> but was: <NOT_LEADER>"
+    },
+    {
+      "class": "io.hyperraft.storage.log.SegmentedLogStorageTest",
+      "method": "followerAppendPublishesLastAndCommitTogetherAfterRecordForce(Path)",
+      "message": "org.opentest4j.AssertionFailedError: expected: <[34, 44]> but was: <[34, 44, 44]>"
+    },
+    {
+      "class": "io.hyperraft.runtime.state.StateStripeAdmissionTest",
+      "method": "auxiliarySaturationPreservesApplyAndQueryReservations(Path)",
+      "message": "org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.IllegalStateException: bounded apply queue invariant violated"
+    },
+    {
+      "class": "io.hyperraft.replication.CommitSearchTest",
+      "method": "uncommittedTailDoesNotRequireOneTermLookupPerEntry()",
+      "message": "org.opentest4j.AssertionFailedError: term lookups=4096 ==> expected: <true> but was: <false>"
+    }
+  ]
+}

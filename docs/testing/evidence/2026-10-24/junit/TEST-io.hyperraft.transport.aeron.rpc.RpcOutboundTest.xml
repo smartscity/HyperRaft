@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-24T07:34:17.396Z" hostname="LideMacBook-Pro-2.local" time="0.248">
+  <properties/>
+  <testcase name="expiryNeverInvokesThePublication()" classname="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" time="0.004"/>
+  <testcase name="concurrentCloseCannotReportFailureAfterAnOfferSucceeded()" classname="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" time="0.017"/>
+  <testcase name="failedOfferRetainsCapacityAndShutdownCompletesAllAcceptedSends()" classname="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" time="0.002"/>
+  <testcase name="backpressuredPassDoesNotReportProgressAndYieldsAfterBoundedOffers()" classname="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" time="0.005"/>
+  <testcase name="queueMetricsPreserveBackpressureAndShutdownTruth()" classname="io.hyperraft.transport.aeron.rpc.RpcOutboundTest" time="0.215"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

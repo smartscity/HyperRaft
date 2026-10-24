@@ -1,5 +1,12 @@
 # Client / Server
 
+The current `RpcOutbound` owner limits each poll cycle to 64 offer attempts.
+Backpressured/disconnected offers retain their admission and rotate to the
+tail. Only successful or terminal offers count as progress for the poller's
+idle decision, so retries alone do not force a busy loop. A successful offer
+still completes outside the queue monitor; callers must treat a pending send
+as potentially delivered. This changes neither RPC framing nor success semantics.
+
 The Typed Write MVP uses the existing Aeron provider with a dedicated bounded write RPC request/response stream pair. Its logical request carries requestId, clusterId, groupId, and opaque Command payload; an outer transport frame carries the reply Endpoint. A response carries requestId, status, optional Leader hint, and successful log index/term. The generic connection interfaces below remain the later transport design.
 
 ```java

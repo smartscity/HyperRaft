@@ -21,12 +21,14 @@ final class CommittedApply implements StateWork {
     private final int maxEntries;
     private final AtomicBoolean pending = new AtomicBoolean();
     private final AtomicBoolean progressPending = new AtomicBoolean();
+    private long queuedAt;
 
     void request() {
         if (!stripe.running() || !group.hasCommittedWork() || !pending.compareAndSet(false, true)) {
             return;
         }
-        if (!stripe.offer(this)) {
+        queuedAt = stripe.queuedAt();
+        if (!stripe.offerApply(this)) {
             release();
             if (stripe.running()) {
                 throw new IllegalStateException("bounded apply queue invariant violated");
@@ -37,6 +39,7 @@ final class CommittedApply implements StateWork {
     @Override
     public void execute() {
         try {
+            stripe.dequeued(queuedAt);
             group.applyCommitted(stripe::running, maxEntries);
         } finally {
             release();

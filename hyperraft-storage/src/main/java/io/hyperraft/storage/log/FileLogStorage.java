@@ -246,8 +246,18 @@ public final class FileLogStorage implements LogStorage {
         }
         validateReplacement(lastIndexKept, replacement);
         truncateSuffix(lastIndexKept);
-        append(replacement);
-        commit(newCommitIndex);
+        if (replacement.isEmpty()) {
+            commit(newCommitIndex);
+            return;
+        }
+        try {
+            segments.append(replacement);
+            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                    replacement.getLast().index(), newCommitIndex));
+        } catch (RuntimeException failure) {
+            poisoned = true;
+            throw failure;
+        }
     }
 
     @Override

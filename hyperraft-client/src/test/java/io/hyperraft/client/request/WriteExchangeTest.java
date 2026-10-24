@@ -32,6 +32,39 @@ final class WriteExchangeTest {
     private static final NodeId SECOND = new NodeId("second");
 
     @Test
+    void shutdownBeforeOfferCompletionCannotClaimTheWriteWasUnsent() {
+        CompletableFuture<Void> offered = new CompletableFuture<>();
+        FakeChannel channel = new FakeChannel(false, offered);
+        AtomicInteger releases = new AtomicInteger();
+        var exchange = exchange(channel, releases);
+        exchange.start();
+        // An offer may have succeeded while its completion is still outside the outbound lock.
+        exchange.transportFailed();
+        offered.complete(null);
+        assertEquals(WriteStatus.UNKNOWN_OUTCOME, assertInstanceOf(WriteFailure.class,
+                assertThrows(CompletionException.class, () -> exchange.result().join())
+                        .getCause()).status());
+        assertEquals(1, channel.sends);
+        assertEquals(1, releases.get());
+    }
+
+    @Test
+    void timeoutBeforeOfferCompletionRemainsUnknownAndDoesNotRetry() {
+        CompletableFuture<Void> offered = new CompletableFuture<>();
+        FakeChannel channel = new FakeChannel(false, offered);
+        AtomicInteger releases = new AtomicInteger();
+        var exchange = exchange(channel, releases);
+        exchange.start();
+        exchange.timedOut();
+        offered.completeExceptionally(new IllegalStateException("late no-offer proof"));
+        assertEquals(WriteStatus.UNKNOWN_OUTCOME, assertInstanceOf(WriteFailure.class,
+                assertThrows(CompletionException.class, () -> exchange.result().join())
+                        .getCause()).status());
+        assertEquals(1, channel.sends);
+        assertEquals(1, releases.get());
+    }
+
+    @Test
     void successfulOfferWithLostResponseNeverResendsTheCommand() {
         FakeChannel channel = new FakeChannel(false);
         AtomicInteger releases = new AtomicInteger();
@@ -142,10 +175,16 @@ final class WriteExchangeTest {
 
     private static final class FakeChannel implements ClientChannel {
         private final boolean failFirst;
+        private final CompletionStage<Void> completion;
         private int sends;
 
         private FakeChannel(boolean failFirst) {
+            this(failFirst, CompletableFuture.completedFuture(null));
+        }
+
+        private FakeChannel(boolean failFirst, CompletionStage<Void> completion) {
             this.failFirst = failFirst;
+            this.completion = completion;
         }
 
         @Override
@@ -158,7 +197,7 @@ final class WriteExchangeTest {
             sends++;
             return failFirst && sends == 1
                     ? CompletableFuture.failedFuture(new IllegalStateException("no offer"))
-                    : CompletableFuture.completedFuture(null);
+                    : completion;
         }
 
         @Override

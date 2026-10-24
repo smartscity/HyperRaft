@@ -1,34 +1,16 @@
-# Progress / Conflict
+# Progress, conflict and catch-up
 
-```java
-public record ReplicationProgress(
-        NodeId nodeId,
-        long nextIndex,
-        long matchIndex
-) {}
+`ReplicationProgress(NodeId, nextIndex, matchIndex)` is an immutable peer
+position. Acknowledgement is monotonic and bounded by the Leader log; rewind
+never crosses `matchIndex + 1`. `ReplicationProgressTracker` owns the effective
+peer map, retains positions for surviving members and removes obsolete peers.
 
-public final class ReplicationProgressTracker {
+Current `ReplicationResult` carries term, success, matchIndex and conflictIndex.
+Runtime correlates it with the active request and caps progress at that
+request's sent-through index. `FollowerReplication` supplies the first local
+index of a conflicting term, or a retained-prefix/short-log hint. There is no
+separate current `LogConflict` or `ConflictResolver` abstraction.
 
-    public ReplicationProgress progress(NodeId nodeId);
-
-    public void advance(
-            NodeId nodeId,
-            long matchIndex);
-
-    public void rewind(
-            NodeId nodeId,
-            long nextIndex);
-}
-
-public record LogConflict(
-        long conflictIndex,
-        long conflictTerm
-) {}
-
-public interface ConflictResolver {
-
-    long nextIndex(
-            LogConflict conflict,
-            Log log);
-}
-```
+When nextIndex reaches or crosses the compacted boundary, Runtime's existing
+Snapshot transfer flow must complete before ordinary catch-up resumes. Peer
+progress itself owns neither network sessions nor Snapshot file handles.

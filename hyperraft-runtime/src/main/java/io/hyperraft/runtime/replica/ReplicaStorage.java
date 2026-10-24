@@ -77,7 +77,7 @@ final class ReplicaStorage {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
-            pending = new Operation(CompletableFuture.runAsync(io, executor),
+            pending = new Operation(CompletableFuture.runAsync(observation.queued(io), executor),
                     after, failed, fatal);
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
