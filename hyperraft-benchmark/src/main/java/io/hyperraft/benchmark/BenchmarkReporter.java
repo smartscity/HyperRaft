@@ -5,6 +5,7 @@ import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -145,6 +146,24 @@ public final class BenchmarkReporter {
 
     static void write(Path path, Object value) throws IOException {
         Files.writeString(path, json(value) + "\n", StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Publishes complete JSON to concurrent readers using a same-directory rename.
+     *
+     * <p>The calling lifecycle thread owns the temporary file and removes it on
+     * failure. Unsupported atomic moves fail startup instead of exposing partial
+     * readiness evidence. This visibility guarantee does not imply disk durability.
+     */
+    static void writeAtomically(Path path, Object value) throws IOException {
+        Path temporary = Files.createTempFile(path.toAbsolutePath().getParent(),
+                "." + path.getFileName(), ".tmp");
+        try {
+            write(temporary, value);
+            Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     static String json(Object value) {

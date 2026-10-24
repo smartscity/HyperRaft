@@ -192,6 +192,15 @@ Raft traffic uses production Aeron UDP. Tokens are private transient files and
 are excluded from collected artifacts. The HTTP adapter exposes no mutation
 or shutdown API; owned process stop files and bounded lifetimes control exit.
 
+The Server lifecycle publishes `ready.json` through BenchmarkReporter's
+same-directory temporary file and atomic rename. A visible readiness file must
+already be complete; unsupported atomic moves fail startup. This is a visibility
+contract for the launcher, not a WAL/durability change. The caller owns temporary
+file cleanup; no new thread, protocol state or public API is introduced.
+Launchers retain strict run/PID/authentication checks. Actions run 40082029620
+exposed the previous direct-write race before Client startup; the successful
+48-case gradient on run 40080295650 remains evidence for its recorded snapshot.
+
 The original stage boundaries below remain the acceptance roadmap. Phase 2 has
 implemented the process/SSH adapters in item 1 and verified local 3/5-Server and
 two-Group open-loop Smoke; real multi-machine acceptance remains NOT_VERIFIED.

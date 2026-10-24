@@ -126,10 +126,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21.0.12+101.0.LTS' # Adoptium SemVer for JDK 21.0.12.1+1
-      - name: Build the shared BenchmarkRunner and process adapters
+      - name: Test and build the shared BenchmarkRunner and process adapters
         run: |
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
-          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test \
+            --tests io.hyperraft.benchmark.BenchmarkPublicationTest \
+            :hyperraft-benchmark:installDist --no-daemon --console=plain
       - name: Run separate Client and 3 or 5 Server JVMs over Aeron UDP
         env:
           SHARD: ${{ matrix.shard }}

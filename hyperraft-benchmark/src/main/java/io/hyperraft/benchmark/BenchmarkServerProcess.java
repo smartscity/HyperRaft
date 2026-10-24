@@ -57,7 +57,7 @@ final class BenchmarkServerProcess {
                              256, Duration.ofSeconds(30)))) {
             server.start();
             try (var diagnostics = new BenchmarkDiagnostics(deployment, server, counters)) {
-                BenchmarkReporter.write(root.resolve("ready.json"), Map.of(
+                BenchmarkReporter.writeAtomically(root.resolve("ready.json"), Map.of(
                         "runId", deployment.runId(), "pid", ProcessHandle.current().pid(),
                         "node", local.node().nodeId().value(), "udpEndpoint", local.node().endpoint(),
                         "diagnosticsPort", local.controlPort(), "startedAt", Instant.now().toString()));
