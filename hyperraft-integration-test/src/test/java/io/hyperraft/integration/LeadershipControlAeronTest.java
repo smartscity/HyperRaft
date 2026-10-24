@@ -50,7 +50,18 @@ class LeadershipControlAeronTest {
         try (var cluster = new ClusterHarness(directory, 3, config);
              var endpoints = new ReservedEndpoints()) {
             cluster.startAll();
-            cluster.await(() -> cluster.leaderIndex(ClusterHarness.GROUP) >= 0, Duration.ofSeconds(20));
+            // Control routes through the published Admin sample, which may lag
+            // the live role. Wait for that read-only surface before creating an intent.
+            cluster.await(() -> {
+                int elected = cluster.leaderIndex(ClusterHarness.GROUP);
+                if (elected < 0) {
+                    return false;
+                }
+                var server = cluster.server(elected);
+                var sample = server.replica(ClusterHarness.GROUP).stateSample();
+                return sample != null && sample.role() == AdminReplicaState.Role.LEADER
+                        && sample.term() == server.view(ClusterHarness.GROUP).currentTerm();
+            }, Duration.ofSeconds(20));
             int source = cluster.leaderIndex(ClusterHarness.GROUP);
             int target = (source + 1) % 3;
             var controlId = new NodeId("leadership-control-test");

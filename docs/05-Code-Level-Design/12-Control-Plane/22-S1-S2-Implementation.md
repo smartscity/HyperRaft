@@ -7,6 +7,15 @@
 
 ## 有效范围
 
+2026-10-24 CI 用例修正：`LeadershipControlAeronTest` 的健康集群前置条件同时等待
+实时 Leader 与同任期的 Admin Leader 采样。两者并非同步发布；只等待实时角色会让
+唯一一次 Prepare 落在尚未发布 Leader 样本的窗口，正确返回 `NO_QUORUM_EVIDENCE`。
+该等待只读取既有样本，不重试 Prepare/Start、不放宽协议超时或 quorum 门槛。
+准备和完成仍由实际 Control → Aeron → Runtime 新鲜 quorum 确认，保留正常回复／
+丢回复两种参数、单次 Start、目标 Leader、任期增长和持久 resolution 断言。
+采样与 mutation 的边界仍由 [16](16-Replica-State-API.md) 和
+[17](17-Leadership-Transfer-Operations.md) 拥有。
+
 | 批次 | 批准的 owning 契约 | 实施 / 验收状态 |
 | --- | --- | --- |
 | S1 状态展示 | [Control 16](16-Replica-State-API.md)、[领域 05](../../02-Domain-Model/05-Replica-Roles-And-DR.md)的本地角色部分、[S1 wire](../06-Transport/05-S1-Admin-And-Transfer-Wire.md)的状态部分 | IMPLEMENTED / 验证通过（下述范围） |

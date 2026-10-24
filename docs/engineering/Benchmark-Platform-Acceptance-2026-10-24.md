@@ -23,6 +23,7 @@ remain outside this delivery.
 | B-08 | Automatic PR measurement conflicted with the existing no-Benchmark constraint | PR runs correctness verification only; timed measurement requires explicit manual opt-in |
 | B-09 | A failed CI build could upload a previously checked-in PASS gate report | Upload only the run-specific copy created after this run's build, gates and document checks succeed |
 | B-10 | Remote main added Maven/Gradle parity checks while this PR was running; its older POMs missed two current dependency edges | Integrate main `e450c4a` into the test branch, retain Transport Jackson compile scope and Integration Test Control App test scope; rerun publication-policy/parity checks and final CI |
+| B-11 | Healthy transfer test waited for the live Leader but raced the separately published Admin sample | Wait for the same-term Admin Leader sample before the sole Prepare; retain all real quorum, lost-reply, single-Start and outcome assertions without changing production behavior or timeouts |
 
 ## Ownership and architecture review
 
@@ -170,6 +171,8 @@ jobs, with their actual results linked in the delivery message and PR descriptio
 | [`hyperraft-transport/pom.xml`](../../hyperraft-transport/pom.xml) | Synchronize Jackson Databind compile dependency with the current Gradle contract; parity verification |
 | [`hyperraft-integration-test/pom.xml`](../../hyperraft-integration-test/pom.xml) | Synchronize Control App test dependency for actual process acceptance; parity verification |
 | [`docs/RELEASE.md`](../RELEASE.md) | Explain the two dependency edges and preserve offline rehearsal versus publication boundaries |
+| [`hyperraft-integration-test/src/test/java/io/hyperraft/integration/LeadershipControlAeronTest.java`](../../hyperraft-integration-test/src/test/java/io/hyperraft/integration/LeadershipControlAeronTest.java) | Readiness precondition uses the actual immutable Admin publication; original assertions and budgets retained |
+| [`docs/05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md`](../05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md) | Record the live-role/sample boundary and unchanged fresh-quorum semantics |
 
 ## Retained evidence
 
@@ -206,3 +209,22 @@ dependency parity passed. The final full merged-tree CI results remain separate.
 
 - [Integration checks and build-input hashes](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/upstream-integration-checks.json)
 - [Raw Maven compile/test and policy logs](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/upstream-integration-raw.zip)
+
+## CI sampling-readiness regression
+
+At `1817a19`, standalone Gradle, Maven and the offline signed rehearsal passed;
+Maven and rehearsal each executed 606 tests including 185 integration, with zero
+failures/errors/skips. The opt-in quick verification exposed two parameterized
+LeadershipControlAeronTest failures before PREPARED (`NO_QUORUM_EVIDENCE`, no
+Start). The test waited for a live role but not the asynchronously published
+Admin routing sample. The corrected setup awaits the same-term Leader sample
+before creating its sole intent; fresh quorum confirmation still occurs in the
+real Control/Runtime path. Production logic, deadlines and outcome assertions
+are unchanged. Both cases passed under Gradle and Maven after the fix.
+
+The failed quick artifact contained no previous gate report, validating B-09's
+failure-path isolation. Final whole-tree CI is rerun on the subsequent test fix;
+the prior failed run is retained, not relabelled as passing.
+
+- [Failure and targeted verification metadata](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/leadership-readiness-regression.json)
+- [Original failed XML and final Gradle/Maven test evidence](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/leadership-readiness-regression.zip)

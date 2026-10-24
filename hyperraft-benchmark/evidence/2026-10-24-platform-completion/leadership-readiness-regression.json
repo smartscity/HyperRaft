@@ -1,0 +1,24 @@
+{
+  "failedRun": 40097478672,
+  "failedHead": "1817a196f5130c730aebf524fbdc040e41034905",
+  "failedArtifactId": 12561587010,
+  "failedArtifactContainsStaleGateReport": false,
+  "failure": "NO_QUORUM_EVIDENCE before PREPARED; zero Start sends",
+  "fix": "Await same-term published Admin Leader before the single Prepare; no protocol/assertion/deadline changes",
+  "sourceSha256": "ec0964e75e881a125b1fcc58b75cf4c3675be80d9ad28c527f4bd0a4054c2343",
+  "targetedTests": {
+    "gradle": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "maven": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "finalFullCI": "PENDING"
+}
