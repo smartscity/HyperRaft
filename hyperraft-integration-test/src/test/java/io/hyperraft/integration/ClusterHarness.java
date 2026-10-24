@@ -7,9 +7,8 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
@@ -54,7 +53,7 @@ final class ClusterHarness implements AutoCloseable {
     private final Map<NodeId, TransportConfig> transportConfigs = new HashMap<>();
     private final ReservedEndpoints reservedEndpoints = new ReservedEndpoints();
     private final HyperRaftServer[] servers;
-    private final Map<GroupId, Membership> groups;
+    private final Map<GroupId, GroupMembership> groups;
     private final HyperRaftDiscovery discovery;
     private final HarnessServerFactory serverFactory;
     private final BiPredicate<NodeId, GroupId> hostsGroup;
@@ -411,7 +410,7 @@ final class ClusterHarness implements AutoCloseable {
                                 .threadingMode(ThreadingMode.SHARED)
                                 .dirDeleteOnShutdown(true));
         servers = new HyperRaftServer[size];
-        Set<Member> members = new HashSet<>();
+        Set<NodeId> members = new HashSet<>();
         Map<NodeId, String> providers = new HashMap<>();
         AeronTransportConfig aeron =
                 new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
@@ -423,12 +422,12 @@ final class ClusterHarness implements AutoCloseable {
             transportConfigs.put(id, transport);
             providers.put(id, transport.provider());
             if (index < initialVoters) {
-                members.add(new Member(id, MembershipRole.VOTER));
+                members.add(id);
             }
         }
-        Map<GroupId, Membership> configured = new HashMap<>();
+        Map<GroupId, GroupMembership> configured = new HashMap<>();
         for (GroupId groupId : groupIds) {
-            if (configured.putIfAbsent(groupId, Membership.stable(0, members)) != null) {
+            if (configured.putIfAbsent(groupId, GroupMembership.bootstrap(GroupMembershipConfig.voters(members))) != null) {
                 throw new IllegalArgumentException("duplicate Group: " + groupId);
             }
         }
@@ -455,15 +454,16 @@ final class ClusterHarness implements AutoCloseable {
             throw new IllegalStateException("already started");
         }
         NodeId id = id(index);
-        Map<GroupId, Membership> hosted = new HashMap<>();
+        Map<GroupId, GroupMembership> hosted = new HashMap<>();
         for (var group : groups.entrySet()) {
             if (hostsGroup.test(id, group.getKey())) {
                 if (index < initialVoters) {
                     hosted.put(group.getKey(), group.getValue());
                 } else {
-                    Set<Member> bootstrap = new HashSet<>(group.getValue().currentMembers());
-                    bootstrap.add(new Member(id, MembershipRole.LEARNER));
-                    hosted.put(group.getKey(), Membership.stable(0, bootstrap));
+                    Set<NodeId> learners = new HashSet<>(group.getValue().configuration().learners());
+                    learners.add(id);
+                    hosted.put(group.getKey(), GroupMembership.bootstrap(new GroupMembershipConfig(
+                            group.getValue().configuration().voters(), learners)));
                 }
             }
         }

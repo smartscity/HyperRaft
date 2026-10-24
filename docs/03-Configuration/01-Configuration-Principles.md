@@ -46,7 +46,11 @@ authorized initial Membership or reviewed MembershipChange
 effective Membership
 ```
 
-The current Node hosts a Group Replica only when effective Membership includes it. Recalculating desired Placement does not change that Membership.
+The durable local hosting catalog controls which Replicas are opened. A prepared
+joining Replica can exist before it is admitted to effective membership; admission
+and the recovered membership govern protocol participation. Recalculating desired
+Placement changes neither hosting nor membership by itself. See
+[hosting ownership](../05-Code-Level-Design/05-Storage/06-Replica-Hosting-Catalog.md).
 
 ## 3. Leader Is Group-Local Runtime State
 
@@ -61,9 +65,9 @@ Node-1
 
 There is no Node-global Leader role and no Cluster-global Leader.
 
-## 4. Group Membership Is Not User Configuration
+## 4. Bootstrap Configuration Is Not Effective Membership
 
-Brand-new Group Membership is derived from:
+Future online Group creation may derive its initial membership from:
 
 ```text
 Group Placement
@@ -75,7 +79,7 @@ Replica Policy
 
 Existing Group Membership is recovered from durable Raft state.
 
-Ordinary user configuration contains no per-Group initial Member list.
+The current preprovisioned Server API accepts a Stable `GroupMembership` per local Group; Spring accepts configured voter lists. These are bootstrap inputs only. Existing Snapshot/log state supersedes them, and a Control desired placement or live Node list cannot replace effective membership.
 
 ## 5. Existing Domain Types Are Reused
 
@@ -87,9 +91,11 @@ NodeId
 GroupId
 Node
 Endpoint
-Member
-MembershipRole
-Membership
+GroupMembership
+MembershipConfiguration
+StableMembership
+JointMembership
+GroupMembershipConfig
 ```
 
 Do not create duplicate configuration-domain wrappers for Groups or Membership.

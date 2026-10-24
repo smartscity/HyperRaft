@@ -14,7 +14,7 @@ Revision R3 — **IN_REVIEW，未来能力，未实现**。本页拥有拓扑术
 | Raft 实例 | 一个 Cluster 内某 Group 的共识历史，成员可以位于多个 AZ/Region | 不因跨 AZ 就拆成多个独立 Leader |
 | 业务 Group | 用户操作和保护策略的粒度；可以选择独立实例间主备 | 不自动获得跨 Group 事务或原子切换 |
 
-逻辑关系为 Cluster → Nodes、Raft 实例 → Member Nodes；物理关系为 Region → AZ → Host。
+逻辑关系为 Cluster → Nodes、Raft 实例 → configured Nodes；物理关系为 Region → AZ → Host。
 二者通过 Node 的位置关联，不把 Region 塞到 Cluster 之上作为新的逻辑管理层。一个 Cluster 可以跨物理 Region；一个 Region 可以承载多个 Cluster。
 每个 Raft 实例仍只有一个当选 Leader；跨独立 Cluster 的业务主备才有各自本地 Leader 和 ACTIVE/STANDBY。
 

@@ -234,7 +234,10 @@ class RaftElectionIntegrationTest {
     void fiveVotersKeepQuorumWithThreeAndCannotElectWithTwo(@TempDir Path temporary) {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 5, TIMING)) {
             cluster.startAll();
-            assertEquals(3, Quorum.majority(cluster.server(0).config().membership()));
+            assertFalse(Quorum.reached(cluster.server(0).config().membership(),
+                    java.util.Set.of(cluster.id(0), cluster.id(1))));
+            assertTrue(Quorum.reached(cluster.server(0).config().membership(),
+                    java.util.Set.of(cluster.id(0), cluster.id(1), cluster.id(2))));
             cluster.await(() -> converged(cluster, 5), WAIT);
             int leader = cluster.leaderIndex();
             List<Integer> followers = new ArrayList<>();

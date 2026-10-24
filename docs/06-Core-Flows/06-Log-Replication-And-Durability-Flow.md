@@ -30,10 +30,10 @@ sequenceDiagram
     LS-->>L: batch after I/O completion
     L->>LR: next(progress, leaderCommit, batch)
     LR-->>L: Replication
-    L->>D: registry().nodes().get(peer Member.nodeId)
+    L->>D: registry().nodes().get(peer NodeId)
     D-->>L: Node(endpoint)
     Note over L,CC: Peer Connection was established before replication traffic
-    L->>P: peer connection(peer Member.nodeId)
+    L->>P: peer connection(peer NodeId)
     P-->>L: RpcClient bound to existing Connection
     L->>RPC: request(Request<Replication>, timeout)
     RPC->>CC: send(encoded Request byte[])
@@ -84,4 +84,4 @@ shared storage executor rather than the Replica protocol owner.
 
 Runtime uses `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` for the peer address; Replication still owns progress and does not depend on Discovery. Peer connection establishment belongs to Runtime's join/recovery path through the peer connection owner, not the per-entry replication hot path. Aeron's internal `AeronPeerTransport` implements that side without a Runtime dependency on Aeron types.
 The peer connection owner also binds one `RpcClient` to each active `Connection`. RPC encodes and matches replication Request/Response; Transport moves complete `byte[]` messages and does not parse `Replication`.
-The peer `Member` comes from `io.hyperraft.core.membership.model`.
+Peer NodeIds come from `GroupMembership.configuration().participants()`; voter eligibility and quorum use that same effective configuration.

@@ -7,9 +7,8 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
@@ -32,9 +31,9 @@ final class ReplicaInboxBackpressureTest {
         GroupId groupId = new GroupId("owner-group");
         NodeId local = new NodeId("local");
         NodeId peer = new NodeId("peer");
-        Membership membership = Membership.stable(0, Set.of(
-                new Member(local, MembershipRole.VOTER),
-                new Member(peer, MembershipRole.VOTER)));
+        GroupMembership membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                local,
+                peer)));
         ReplicaTopology topology = new ReplicaTopology(clusterId, groupId, local,
                 membership, Map.of(local, new Endpoint("127.0.0.1", 20111),
                         peer, new Endpoint("127.0.0.1", 20112)));
@@ -72,12 +71,10 @@ final class ReplicaInboxBackpressureTest {
         GroupId groupId = new GroupId("group");
         NodeId local = new NodeId("local");
         NodeId peer = new NodeId("peer");
-        Membership membership =
-                Membership.stable(
-                        0,
-                        Set.of(
-                                new Member(local, MembershipRole.VOTER),
-                                new Member(peer, MembershipRole.VOTER)));
+        GroupMembership membership =
+                GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                                local,
+                                peer)));
         ReplicaTopology topology =
                 new ReplicaTopology(
                         clusterId,
@@ -128,9 +125,9 @@ final class ReplicaInboxBackpressureTest {
         NodeId local = new NodeId("local");
         NodeId oldPeer = new NodeId("old-peer");
         NodeId newLeader = new NodeId("new-leader");
-        Membership old = Membership.stable(0, Set.of(
-                new Member(local, MembershipRole.VOTER),
-                new Member(oldPeer, MembershipRole.VOTER)));
+        GroupMembership old = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                local,
+                oldPeer)));
         ReplicaTopology topology = new ReplicaTopology(cluster, group, local, old,
                 Map.of(local, new Endpoint("127.0.0.1", 20201),
                         oldPeer, new Endpoint("127.0.0.1", 20202),

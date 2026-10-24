@@ -1,54 +1,23 @@
 # Replica Runtime
 
-The following interface sketch is historical, not the current implemented API.
-Current election ownership and role semantics are described below and in
-[Leadership](../03-Consensus/02-Leadership.md); there is no implemented
-`ReplicaRole.LEARNER` or `RoleTransition.toLearner()` API.
+`ReplicaRuntime` is the public local-Replica facade over the existing owner objects.
+Its `role()` exposes FOLLOWER/CANDIDATE/LEADER using the single `ReplicaElection`
+state machine; [Leadership](../03-Consensus/02-Leadership.md) owns that contract.
+Bootstrap constructors accept the canonical `GroupMembership`. `ReplicaTopology`
+binds bootstrap identities to endpoints, while `MembershipLog` reconstructs actual
+membership from durable Snapshot/log history before admission.
 
-```java
-public final class ReplicaRuntime {
+Only an effective voter may campaign or lead. Learners remain FOLLOWER internally;
+Admin reports LEARNER from the membership sets. Lifecycle and synchronization phases
+remain separate. The obsolete role-transition and public apply-flow sketches have
+been removed; the implemented `RoleTransitionFlow` coordinates election, reads and
+leader replication without owning a second election state.
 
-    public Replica replica();
-    public ReplicaRole role();
-    public long currentTerm();
-    public long commitIndex();
-    public long appliedIndex();
-}
-
-interface ApplyCommittedFlow {
-
-    void apply(long commitIndex);
-}
-
-interface FollowerAppendFlow {
-
-    ReplicationResult execute(
-            Replication replication);
-}
-
-interface RoleTransition {
-
-    void toFollower(long term, NodeId leaderId);
-
-    void toLeader();
-
-    void toLearner();
-}
-```
-
-`ApplyCommittedFlow.apply(...)` applies committed log entries up to `commitIndex`.
-
-`FollowerAppendFlow` orchestrates follower-side replication handling.
-
-`RoleTransition` owns Replica role transitions.
-
-Only a current `MembershipRole.VOTER` may become Leader or campaign. A current LEARNER Member follows replication internally as FOLLOWER but cannot vote or campaign; formal candidacy remains an election phase tracked separately from `ReplicaRole`. The proposed read view labels the nonvoting member LEARNER and a durable formal candidate CANDIDATE.
-
-For each local Group/Replica, Server assembly calls the shared `StateMachineFactory.create(groupId)` once before recovery and passes the returned `StateMachine` to Runtime. Runtime retains that instance for the Group alone and does not import the Server-owned factory type. Each instance owns independent `ApplicationState`/MemoryDB; the factory may be reused across Groups.
+For each local Group/Replica, Server assembly calls the shared `StateMachineFactory.create(groupId)` once before recovery and passes the returned `StateMachine` to Runtime. Runtime retains that instance for the Group alone and does not import the Core factory contract. Each instance manages isolated mutable application state with application-defined resource lifecycle; the factory may be reused across Groups.
 
 Transport envelopes are handled outside these flows; Runtime operates on protocol payloads.
 
-For outbound replication, Runtime resolves each effective `Member.nodeId` through `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` and passes the resulting Core `Node.endpoint()` to the peer connection owner, which calls `TransportClient.connect(endpoint)` before replication traffic and retains the returned `Connection` with one associated `RpcClient`. Replication requests use that RPC client; the Connection moves only encoded bytes. Missing topology blocks that peer connection; it does not change Membership. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.
+For outbound replication, Runtime resolves each effective participant `NodeId` through `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` and passes the resulting Core `Node.endpoint()` to the peer connection owner, which calls `TransportClient.connect(endpoint)` before replication traffic and retains the returned `Connection` with one associated `RpcClient`. Replication requests use that RPC client; the Connection moves only encoded bytes. Missing topology blocks that peer connection; it does not change Membership. The Replication module keeps peer progress by Core `NodeId` and does not import Client or Discovery.
 
 
 ## Current MVP collaboration boundaries

@@ -8,6 +8,11 @@ The catalog stores each Group's active/tombstoned state, typed StateMachine
 requirement, and bootstrap Membership seed. Replayed Raft state supersedes
 that seed before protocol admission.
 
+The Java seed path uses `GroupMembership` with `StableMembership` and immutable
+voter/learner sets. `HostingSeed.bootstrap()` preserves `configurationLogIndex`.
+Joint startup input is rejected rather than flattened. This model refactor changes
+no catalog bytes, format versions, enrollment rules or admission floors.
+
 The version 1 `replica-hosting.data` image is located in the Node storage
 directory. It begins with a four-byte magic, version, and record count. Each
 sorted Group record contains its UTF-8 identifier, one-byte active and typed

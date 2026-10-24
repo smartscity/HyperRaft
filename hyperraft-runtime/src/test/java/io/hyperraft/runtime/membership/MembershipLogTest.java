@@ -16,6 +16,7 @@ import io.hyperraft.core.membership.model.MembershipConfiguration;
 import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.snapshot.FileSnapshotStorage;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -87,6 +88,54 @@ class MembershipLogTest {
         assertFalse(recovered.current().hasQuorum(Set.of(A, B)));
         assertFalse(recovered.current().hasQuorum(Set.of(C, D)));
         assertTrue(recovered.current().hasQuorum(Set.of(B, C)));
+    }
+
+    @Test
+    void compactedConfigurationRecoversWithUncommittedSuffixAndConflictReplay(@TempDir Path root) {
+        GroupId group = new GroupId("snapshot-membership-replay");
+        var original = GroupMembershipConfig.voters(Set.of(A, B, C));
+        var withLearner = new GroupMembershipConfig(Set.of(A, B, C), Set.of(D));
+        var next = new GroupMembershipConfig(Set.of(A, B, D), Set.of(C));
+        var bootstrap = GroupMembership.bootstrap(original);
+        var snapshots = new FileSnapshotStorage(root, A, group);
+        {
+            var log = new FileLogStorage(root, A, group);
+            append(log, 1, new StableMembership(withLearner));
+            log.append(new LogEntry(2, 1, new byte[] {2}));
+            log.commit(2);
+            var owner = new MembershipLog(log, bootstrap);
+            var baseline = owner.at(2);
+            snapshots.save(2, 1, out -> out.write(2), baseline);
+            owner.snapshotBaseline(baseline, 2);
+            log.compactPrefix(2, 1);
+            append(log, 3, new JointMembership(withLearner, next));
+            assertEquals(3, owner.refresh().configurationLogIndex());
+            assertEquals(2, log.commitIndex());
+        }
+        {
+            var log = new FileLogStorage(root, A, group);
+            var owner = MembershipLog.recover(log, snapshots, bootstrap);
+            assertTrue(owner.current().configuration() instanceof JointMembership);
+            assertEquals(3, owner.current().configurationLogIndex());
+            // A new Leader replaces the conflicting uncommitted configuration.
+            log.truncateSuffix(2);
+            var restored = owner.refresh();
+            assertEquals(1, restored.configurationLogIndex());
+            assertTrue(restored.isLearner(D));
+            assertFalse(restored.isVoter(D));
+            log.append(new LogEntry(3, 2, LogEntryKind.CONFIGURATION,
+                    new ConfigurationCodec().encode(new StableMembership(original))));
+            log.commit(3);
+            assertEquals(GroupMembership.bootstrap(original).configuration(),
+                    owner.refresh().configuration());
+        }
+        {
+            var log = new FileLogStorage(root, A, group);
+            var recovered = MembershipLog.recover(log, snapshots, bootstrap).current();
+            assertEquals(3, recovered.configurationLogIndex());
+            assertFalse(recovered.contains(D));
+            assertEquals(3, log.commitIndex());
+        }
     }
 
     private static void append(FileLogStorage log, long index,

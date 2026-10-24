@@ -5,7 +5,7 @@ accepts one bounded Leader-owned operation at a time. The operation records
 transient progress; `MembershipLog` reconstructs the effective
 `GroupMembership` from a verified Snapshot and durable configuration entries.
 
-`MembershipRole` denotes voting qualification. A change never makes a Learner
+`GroupMembershipConfig.voters` and `.learners` define membership qualification. A change never makes a Learner
 eligible for an election until the effective configuration promotes it to
 Voter. Members stay inside the Group's assigned Cluster; cross-Cluster
 migration needs a separately reviewed Control Plane protocol.

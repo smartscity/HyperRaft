@@ -22,9 +22,9 @@ admission. `ReplicaRuntime.start()` retains only execution and protocol startup 
 
 ## Current Snapshot lifecycle
 
-`SnapshotService` admits one manual capture per Group. `ApplyCoordinator` captures
+`SnapshotService` is Node-local and admits one manual capture per hosted Replica, keyed by GroupId. `ApplyCoordinator` captures
 the image and its actual applied index and log term on the Group's State stripe.
-`SnapshotGroup` saves that immutable image on a shared bounded Snapshot worker,
+`SnapshotGroup` is that local Replica's capture owner; it saves the immutable image on a shared bounded Snapshot worker,
 waits for durable publication, and only then compacts the log prefix. Save
 failure completes the caller's future exceptionally without stopping a healthy
 Replica.
@@ -39,6 +39,12 @@ sending terminal success. Transfer failure leaves the old StateMachine intact;
 failure after activation begins fails the Replica. A successful terminal ACK
 advances the Leader's follower progress to the snapshot boundary, then ordinary
 replication resumes.
+
+`ReplicaStorageDirectory` isolates physical Snapshot/log state by NodeId and GroupId.
+Same-Group replicas can capture at different indexes. Startup validates the Snapshot
+and reconciles the durable log before `MembershipLog.recover` scans the configuration
+baseline and retained suffix; only committed DATA entries reach business replay.
+The recovered applied boundary cannot exceed the local committed boundary.
 
 ## Future Sink capability
 

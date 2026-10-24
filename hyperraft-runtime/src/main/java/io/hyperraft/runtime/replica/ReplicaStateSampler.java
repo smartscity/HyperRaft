@@ -141,7 +141,7 @@ final class ReplicaStateSampler {
         if (election.role() == ReplicaRole.LEADER) {
             return AdminReplicaState.Role.LEADER;
         }
-        return election.candidateVotePersisted()
+        return election.role() == ReplicaRole.CANDIDATE
                 ? AdminReplicaState.Role.CANDIDATE : AdminReplicaState.Role.FOLLOWER;
     }
 

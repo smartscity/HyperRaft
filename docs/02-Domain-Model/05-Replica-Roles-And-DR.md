@@ -1,6 +1,9 @@
 # Replica 角色与跨 Cluster 容灾领域模型
 
-Revision R3 / S1.3 — **IN_REVIEW，提案未实现**。LC-09 统一角色方向已获用户认可；Learner 不能投票、不能竞选，用户进一步明确“CANDIDATE 保留，控制台显示‘选举中’”。这些既定方向不重开；具体接口、采样与恢复方案待审，未获实现授权。[审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)。
+当前单 Cluster 角色模型以[领域关系](03-HyperRaft-Detailed-Domain-Model.md)、
+[Leadership](../05-Code-Level-Design/03-Consensus/02-Leadership.md)和
+[S1 状态接口](../05-Code-Level-Design/12-Control-Plane/16-Replica-State-API.md)为准。
+本页后半的独立 Cluster DR 仍是 IN_REVIEW / DEFERRED 提案，未实现。
 
 ## 三种身份不能混用
 
@@ -8,11 +11,13 @@ Revision R3 / S1.3 — **IN_REVIEW，提案未实现**。LC-09 统一角色方�
 - 成员资格回答“有没有选举和投票资格”；选举状态回答“此刻在跟随、竞选还是领导”。Voter 可以是 Leader，也可以是 Follower；Learner 不能成为 Leader。
 - 跨集群业务角色回答“哪一边拥有外部业务写权限”。STANDBY 集群仍有自己的本地 Raft Leader，它只接收复制流和本地治理，不接收外部业务写入。
 
-当前代码：MembershipRole 为 VOTER/LEARNER；ReplicaRole 为 FOLLOWER/LEADER；PreVote/正式竞选由 ElectionRound/VotePhase 表达。Learner 内部处于 FOLLOWER，但投票、竞选、计入 quorum 均被成员规则禁止。不存在 ReplicaRole.LEARNER；原文档此处已纠正。
+当前代码：成员身份由 `GroupMembershipConfig.voters/learners` 唯一表达；`ReplicaRole`
+为 FOLLOWER/CANDIDATE/LEADER。CANDIDATE 从已持久化的正式 ElectionRound 派生，
+PreVote 和持久化等待仍为 FOLLOWER。Learner 不竞选、不投票、不计入 quorum。
 
 ## 统一角色视图：一个清楚的显示值，而非第二套可变协议状态
 
-提议 `ReplicaParticipationView` 从同一 owner 版本的有效 GroupMembership、ReplicaRole 和 ElectionRound 派生：
+已实现的 `ReplicaStateSampler` 从同一 owner 的有效 GroupMembership、ReplicaRole 和 ElectionRound 发布只读 `AdminReplicaState`：
 
 | 对外 role | 内部有效资格 | 运行/选举事实 | 投票/竞选资格 |
 | --- | --- | --- | --- |
@@ -33,9 +38,9 @@ CAUGHT_UP 只表示在所标注的 Leader term、成员配置版本与采样时�
 appliedIndex 单独展示；日志追平不等于状态机已应用，也不等于业务已可服务。快照/日志进度的来源与持久化条件由 [catch-up flow](../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md)拥有。
 落后的 Voter Follower 仍是 Voter；已追平的 Learner 仍是 Learner。晋升是成员变更，不是进度条到 100% 的副作用。
 
-不直接把 MembershipRole 与 ReplicaRole 合并成一个持久枚举：离线成员仍计入配置，选举会反复改变运行状态，二者生命周期不同。
+成员集合与 ReplicaRole 不合并成一个持久枚举：离线成员仍计入配置，选举会反复改变运行状态，二者生命周期不同。
 可集中在资格验证/投影 owner 中禁止非法组合，而不是让每个调用者自行拼接判断。
-原始诊断字段如保留，须命名为 membershipEligibility / electionPhase 等明确语义；新增统一视图与能力协商在 API owner 设计，当前代码不变。
+协议状态、成员摘要与采样依据由现有 API owner 定义；本次仅统一底层 ReplicaRole，不改变 Admin wire 字段。
 该接口的字段、采样与兼容规则现由 [S1 状态接口](../05-Code-Level-Design/12-Control-Plane/16-Replica-State-API.md)拥有。CANDIDATE 中文显示“选举中”；投票资格不等于同一任期还能改投，已自投票的 Candidate 不能给另一候选者重复投票。
 
 ## 独立 Cluster 容灾：业务主备与本地选主

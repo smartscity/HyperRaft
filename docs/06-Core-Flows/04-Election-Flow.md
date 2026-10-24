@@ -2,7 +2,7 @@
 
 ## Goal
 
-Validate a Group VOTER Replica moving through FOLLOWER, PreVote, formal candidacy, and LEADER. Candidacy is tracked by election state, not a fourth `ReplicaRole` value.
+Validate a Group VOTER Replica moving through FOLLOWER, PreVote, formal candidacy, and LEADER. The three `ReplicaRole` values are FOLLOWER, CANDIDATE and LEADER. CANDIDATE is derived from the durable formal election round.
 
 ```mermaid
 sequenceDiagram
@@ -27,34 +27,34 @@ sequenceDiagram
 
     par PreVote A
         R->>F1: Request<Vote phase=PRE_VOTE>
-        F1->>EP: evaluate(Vote, ElectionState, Membership)
+        F1->>EP: evaluate(Vote, ElectionState, GroupMembership)
         EP-->>F1: boolean granted
         F1-->>R: Response<VoteResult(term, granted)>
     and PreVote B
         R->>F2: Request<Vote phase=PRE_VOTE>
-        F2->>EP: evaluate(Vote, ElectionState, Membership)
+        F2->>EP: evaluate(Vote, ElectionState, GroupMembership)
         EP-->>F2: boolean granted
         F2-->>R: Response<VoteResult(term, granted)>
     end
 
     alt any response term exceeds currentTerm
         R->>MS: persist higher term and clear stale vote
-        R->>R: cancel candidacy; remain FOLLOWER
+        R->>R: cancel candidacy, remain FOLLOWER
     else pre-vote quorum reached from granted responses
         R->>R: term++
         R->>MS: save(currentTerm, votedFor=self)
-        R->>R: formalElectionInProgress = true; role remains FOLLOWER
+        R->>R: durable formal round, publish role CANDIDATE
         R->>R: requestVote()
 
         par Vote A
             R->>F1: Request<Vote phase=ELECTION>
-            F1->>EP: evaluate(Vote, ElectionState, Membership)
+            F1->>EP: evaluate(Vote, ElectionState, GroupMembership)
             EP-->>F1: boolean granted
             F1->>MS: persist vote if granted
             F1-->>R: Response<VoteResult(term, granted)>
         and Vote B
             R->>F2: Request<Vote phase=ELECTION>
-            F2->>EP: evaluate(Vote, ElectionState, Membership)
+            F2->>EP: evaluate(Vote, ElectionState, GroupMembership)
             EP-->>F2: boolean granted
             F2->>MS: persist vote if granted
             F2-->>R: Response<VoteResult(term, granted)>
@@ -62,7 +62,7 @@ sequenceDiagram
 
         alt any response term exceeds currentTerm
             R->>MS: persist higher term and clear stale vote
-            R->>R: cancel candidacy; remain FOLLOWER
+            R->>R: cancel candidacy, remain FOLLOWER
         else vote quorum reached from granted responses in current term
             R->>R: role = LEADER
         else vote quorum not reached
@@ -77,7 +77,7 @@ sequenceDiagram
 
 PreVote uses the same `Vote` and `VoteResult` protocol types as a formal election; `Vote.phase` distinguishes the phases.
 
-Election uses the [Vote / VoteResult and VotePhase](../05-Code-Level-Design/03-Consensus/01-Election.md) protocol model. Formal candidacy is tracked in election state, while `ReplicaRole` remains FOLLOWER until quorum makes the Replica LEADER.
+Election uses the [Vote / VoteResult and VotePhase](../05-Code-Level-Design/03-Consensus/01-Election.md) protocol model. Formal candidacy is owned by ElectionRound. The durable formal round projects `ReplicaRole.CANDIDATE`; effective quorum then produces LEADER.
 
 The election implementation may expose intention-revealing methods such as:
 
@@ -100,7 +100,7 @@ void handleVoteResult(VoteResult result);
 - PreVote does not create another Replica role.
 - PreVote evaluates whether the candidate would be eligible to receive a vote for the proposed next term.
 - Formal election starts only after the PreVote phase reaches quorum.
-- Entering formal election increments `currentTerm`, persists `votedFor=self`, and marks `formalElectionInProgress`; the runtime role remains FOLLOWER.
+- Entering formal election increments `currentTerm`, persists `votedFor=self`, and marks `formalElectionInProgress`; the public role becomes CANDIDATE only after successful self-vote persistence.
 - A granted formal vote must be persisted before its successful `VoteResult` is returned.
 - `VoteResult.term` is the responder's current term. Only `granted = true` from a distinct effective VOTER for the active request/phase counts toward quorum; a formal grant must report the candidate's current election term. A PreVote reply may report a lower current term than the proposed next term.
 - If any response carries a term higher than `currentTerm`, persist the higher term, cancel candidacy, and step down to FOLLOWER before counting grants. Rejection reasons are internal diagnostics only.

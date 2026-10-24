@@ -46,12 +46,12 @@ final class ReplicaInbox {
     private boolean preferAppend;
 
     ReplicaInbox(ReplicaTopology topology) {
-        this(topology, topology.membership()::asGroupMembership, 4096,
+        this(topology, topology::membership, 4096,
                 InboxObservation.disabled());
     }
 
     ReplicaInbox(ReplicaTopology topology, int peerCapacity) {
-        this(topology, topology.membership()::asGroupMembership, peerCapacity,
+        this(topology, topology::membership, peerCapacity,
                 InboxObservation.disabled());
     }
 

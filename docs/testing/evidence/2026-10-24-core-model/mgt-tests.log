@@ -1,0 +1,14 @@
+
+ RUN  v3.2.7 /Users/liyunlong/git/smartscity/smartscity-hyper-raft/hyperraft-mgt
+
+ ✓ tests/leadership.test.ts (2 tests) 17ms
+ ✓ tests/service.test.ts (2 tests) 14ms
+ ✓ tests/contracts.test.ts (5 tests) 15ms
+ ✓ tests/rebalance.test.ts (4 tests) 14ms
+ ✓ tests/status-tag.test.tsx (1 test) 57ms
+ ✓ tests/locale.test.tsx (1 test) 55ms
+
+ Test Files  6 passed (6)
+      Tests  15 passed (15)
+   Start at  15:56:13
+   Duration  7.61s (transform 1.61s, setup 0ms, collect 12.72s, tests 173ms, environment 2ms, prepare 1.46s)

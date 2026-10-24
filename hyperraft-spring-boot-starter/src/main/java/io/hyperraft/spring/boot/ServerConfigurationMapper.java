@@ -5,7 +5,7 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -36,7 +36,7 @@ final class ServerConfigurationMapper {
         Registry registry =
                 peers.map(properties, clusterId, properties.getTransport().getProvider());
         HyperRaftDiscovery discovery = () -> registry;
-        Map<GroupId, Membership> groups = memberships.map(properties, registry.nodes().keySet());
+        Map<GroupId, GroupMembership> groups = memberships.map(properties, registry.nodes().keySet());
         ElectionConfig election =
                 new ElectionConfig(
                         properties.getElection().getTimeoutMin(),

@@ -3,7 +3,8 @@ package io.hyperraft.server.config;
 import io.hyperraft.core.cluster.Node;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.observability.ObservationSettings;
@@ -18,7 +19,7 @@ import java.util.Objects;
 public record ServerConfig(
         ClusterId clusterId,
         Node node,
-        Map<GroupId, Membership> groups,
+        Map<GroupId, GroupMembership> groups,
         HyperRaftDiscovery discovery,
         ElectionConfig election,
         TransportConfig transport,
@@ -47,25 +48,27 @@ public record ServerConfig(
         }
         for (var group : groups.entrySet()) {
             Objects.requireNonNull(group.getKey(), "groupId");
-            Membership membership = Objects.requireNonNull(group.getValue(), "membership");
+            GroupMembership membership = Objects.requireNonNull(group.getValue(), "membership");
+            if (!(membership.configuration() instanceof StableMembership)) {
+                throw new IllegalArgumentException("bootstrap membership must be Stable");
+            }
             if (!membership.contains(node.nodeId())) {
                 throw new IllegalArgumentException("local node is not a participant of " + group.getKey());
             }
             if (!registry.clusterNodes().getOrDefault(clusterId, java.util.Set.of())
-                    .containsAll(membership.currentMembers().stream()
-                            .map(member -> member.nodeId()).toList())) {
+                    .containsAll(membership.configuration().participants())) {
                 throw new IllegalArgumentException("Group voters must belong to the Cluster");
             }
-            for (var member : membership.currentMembers()) {
+            for (var member : membership.configuration().participants()) {
                 if (!transport.provider().equals(
-                        registry.transportProviders().get(member.nodeId()))) {
+                        registry.transportProviders().get(member))) {
                     throw new IllegalArgumentException("voter transport provider mismatch");
                 }
             }
         }
     }
 
-    public ServerConfig(ClusterId clusterId, Node node, Map<GroupId, Membership> groups,
+    public ServerConfig(ClusterId clusterId, Node node, Map<GroupId, GroupMembership> groups,
                         HyperRaftDiscovery discovery, ElectionConfig election,
                         TransportConfig transport, StorageConfig storage,
                         ObservationSettings observability, CodecFormat codec) {
@@ -73,7 +76,7 @@ public record ServerConfig(
     }
 
     public ServerConfig(ClusterId clusterId, Node node,
-                        Map<GroupId, Membership> groups,
+                        Map<GroupId, GroupMembership> groups,
                         HyperRaftDiscovery discovery, ElectionConfig election,
                         TransportConfig transport, StorageConfig storage,
                         ObservationSettings observability) {
@@ -100,7 +103,7 @@ public record ServerConfig(
     }
 
     public ServerConfig(ClusterId clusterId, Node node,
-                        Map<GroupId, Membership> groups,
+                        Map<GroupId, GroupMembership> groups,
                         HyperRaftDiscovery discovery, ElectionConfig election,
                         TransportConfig transport, StorageConfig storage) {
         this(clusterId, node, groups, discovery, election, transport, storage,
@@ -108,7 +111,7 @@ public record ServerConfig(
     }
 
     public ServerConfig(ClusterId clusterId, Node node, GroupId groupId,
-                        Membership membership, HyperRaftDiscovery discovery,
+                        GroupMembership membership, HyperRaftDiscovery discovery,
                         ElectionConfig election, TransportConfig transport,
                         StorageConfig storage) {
         this(clusterId, node, Map.of(groupId, membership), discovery,
@@ -120,7 +123,7 @@ public record ServerConfig(
         return groups.keySet().iterator().next();
     }
 
-    public Membership membership() {
+    public GroupMembership membership() {
         requireSingleGroup();
         return groups.values().iterator().next();
     }

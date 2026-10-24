@@ -3,7 +3,7 @@ package io.hyperraft.server;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
+import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
@@ -72,11 +72,11 @@ final class ServerReplicaFactory {
         return config.node().nodeId();
     }
 
-    synchronized PreparedReplica prepare(GroupId groupId, Membership seed) {
+    synchronized PreparedReplica prepare(GroupId groupId, GroupMembership seed) {
         return prepare(groupId, seed, -1);
     }
 
-    synchronized PreparedReplica prepare(GroupId groupId, Membership seed, long admissionFloor) {
+    synchronized PreparedReplica prepare(GroupId groupId, GroupMembership seed, long admissionFloor) {
         StateMachine machine = machines == null ? null
                 : Objects.requireNonNull(machines.create(groupId), "StateMachine");
         if (machine != null && machineOwners.containsKey(machine)) {

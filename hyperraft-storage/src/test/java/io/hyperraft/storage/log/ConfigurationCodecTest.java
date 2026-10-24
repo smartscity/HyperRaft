@@ -44,4 +44,34 @@ class ConfigurationCodecTest {
         version[0] = 2;
         assertThrows(IllegalArgumentException.class, () -> codec.decode(version));
     }
+
+    @Test
+    void checksummedDuplicateCrossRoleAndZeroVoterInputsFailClosed() throws Exception {
+        assertThrows(IllegalArgumentException.class,
+                () -> codec.decode(stableBytes(java.util.List.of("A", "A"), java.util.List.of())));
+        assertThrows(IllegalArgumentException.class,
+                () -> codec.decode(stableBytes(java.util.List.of("A"), java.util.List.of("A"))));
+        assertThrows(IllegalArgumentException.class,
+                () -> codec.decode(stableBytes(java.util.List.of(), java.util.List.of("A"))));
+    }
+
+    private static byte[] stableBytes(java.util.List<String> voters, java.util.List<String> learners)
+            throws java.io.IOException {
+        var bytes = new java.io.ByteArrayOutputStream();
+        var output = new java.io.DataOutputStream(bytes);
+        output.writeByte(1);
+        output.writeByte(1);
+        for (var identities : java.util.List.of(voters, learners)) {
+            output.writeShort(identities.size());
+            for (String identity : identities) {
+                byte[] value = identity.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                output.writeShort(value.length);
+                output.write(value);
+            }
+        }
+        var checksum = new java.util.zip.CRC32();
+        checksum.update(bytes.toByteArray());
+        output.writeInt((int) checksum.getValue());
+        return bytes.toByteArray();
+    }
 }

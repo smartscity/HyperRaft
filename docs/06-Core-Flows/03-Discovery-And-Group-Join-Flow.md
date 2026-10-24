@@ -6,7 +6,7 @@ Resolve peer Nodes and establish local Group participation.
 
 ```mermaid
 flowchart LR
-    M[Membership<br/>Member.NodeId] --> D[hyperraft-discovery.Registry.nodes]
+    M[GroupMembership<br/>participant NodeId] --> D[hyperraft-discovery.Registry.nodes]
     D --> N[Node<br/>NodeId + Endpoint]
     N --> T[Transport]
     G[Group] --> R[Replica]
@@ -22,8 +22,8 @@ sequenceDiagram
     participant T as TransportClient
     participant RPC as RpcClient
 
-    RT->>M: currentMembers()
-    loop each Member
+    RT->>M: configuration().participants()
+    loop each participant NodeId
         RT->>D: registry().nodes().get(member.nodeId)
         D-->>RT: Node(endpoint)
         RT->>P: establish peer connection(endpoint)

@@ -85,7 +85,7 @@ final class ServerReplicaLifecycle {
         try {
             if (prepared.machine() instanceof SnapshotStateMachine machine) {
                 snapshots.register(groupId, machine, prepared.store(), prepared.log(),
-                        hostingSeed.bootstrap().asGroupMembership(),
+                        hostingSeed.bootstrap(),
                         prepared.replica()::snapshotBaseline);
                 snapshotRegistered = true;
             }

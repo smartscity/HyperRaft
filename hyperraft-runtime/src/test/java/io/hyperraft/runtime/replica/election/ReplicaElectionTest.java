@@ -11,9 +11,8 @@ import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.runtime.config.ElectionConfig;
 
 import org.junit.jupiter.api.Test;
@@ -28,15 +27,19 @@ class ReplicaElectionTest {
         ReplicaElection election = election(3);
         election.restore(4, C);
         election.beginPreVote();
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
         assertFalse(election.candidateVotePersisted());
         election.track(B, 100);
         assertTrue(election.record(B, 100, new VoteResult(4, true)));
         assertTrue(election.beginFormalElection());
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
         assertFalse(election.candidateVotePersisted());
         election.votePersisted();
+        assertEquals(ReplicaRole.CANDIDATE, election.role());
         assertTrue(election.candidateVotePersisted());
         assertTrue(election.roundElapsedMillis() >= 0);
         election.advanceTerm(8);
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
         assertFalse(election.candidateVotePersisted());
         assertNull(election.roundElapsedMillis());
         election.restore(9, A);
@@ -49,6 +52,102 @@ class ReplicaElectionTest {
     private static final NodeId D = new NodeId("d");
     private static final NodeId E = new NodeId("e");
     private static final NodeId OUTSIDER = new NodeId("outsider");
+
+    @Test
+    void durableCandidateBecomesLeaderAndHigherTermStepsItDown() {
+        var election = election(3);
+        election.restore(2, null);
+        election.beginPreVote();
+        election.track(B, 1);
+        assertTrue(election.record(B, 1, new VoteResult(2, true)));
+        assertTrue(election.beginFormalElection());
+        election.votePersisted();
+        assertEquals(ReplicaRole.CANDIDATE, election.role());
+        election.track(B, 2);
+        assertTrue(election.record(B, 2, new VoteResult(3, true)));
+        assertTrue(election.becomeLeader());
+        assertEquals(ReplicaRole.LEADER, election.role());
+        assertTrue(election.advanceTerm(4));
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+        assertNull(election.votedFor());
+    }
+
+    @Test
+    void transferCandidacyCanFollowSameTermLeaderOrRetryPreVote() {
+        var election = election(3);
+        election.restore(2, null);
+        election.follow(B);
+        election.beginTransferElection();
+        election.votePersisted();
+        assertEquals(ReplicaRole.CANDIDATE, election.role());
+        assertTrue(election.expired(Long.MAX_VALUE));
+        election.beginPreVote();
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+        assertEquals(3, election.currentTerm());
+        assertEquals(A, election.votedFor());
+        election.follow(B);
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+        assertNull(election.phase());
+    }
+
+    @Test
+    void learnerCannotCampaignVoteOrBecomeCandidate() {
+        var membership = GroupMembership.bootstrap(
+                new GroupMembershipConfig(java.util.Set.of(B, C), java.util.Set.of(A)));
+        var election = new ReplicaElection(A, membership,
+                new ElectionConfig(Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1)));
+        election.restore(2, null);
+        assertThrows(IllegalStateException.class, election::beginPreVote);
+        assertThrows(IllegalStateException.class, election::beginTransferElection);
+        assertFalse(election.beginFormalElection());
+        assertFalse(election.becomeLeader());
+        assertFalse(election.expired(Long.MAX_VALUE));
+        assertFalse(election.evaluate(new Vote(2, B, 0, 0, VotePhase.ELECTION), 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> election.grant(B));
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+    }
+
+    @Test
+    void jointElectionRequiresBothMajoritiesInPreVoteAndFormalRounds() {
+        var membership = new GroupMembership(new io.hyperraft.core.membership.model.JointMembership(
+                GroupMembershipConfig.voters(java.util.Set.of(A, B, C)),
+                GroupMembershipConfig.voters(java.util.Set.of(C, D, E))), 4);
+        var election = new ReplicaElection(C, membership,
+                new ElectionConfig(Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1)));
+        election.restore(2, null);
+        election.beginPreVote();
+        election.track(A, 1);
+        election.track(B, 2);
+        election.track(D, 3);
+        assertFalse(election.record(A, 1, new VoteResult(2, true)));
+        assertFalse(election.record(B, 2, new VoteResult(2, true)));
+        assertFalse(election.beginFormalElection(), "three of five is not both majorities");
+        assertTrue(election.record(D, 3, new VoteResult(2, true)));
+        assertTrue(election.beginFormalElection());
+        election.votePersisted();
+        election.track(A, 4);
+        election.track(B, 5);
+        election.track(D, 6);
+        assertFalse(election.record(A, 4, new VoteResult(3, true)));
+        assertFalse(election.record(B, 5, new VoteResult(3, true)));
+        assertFalse(election.becomeLeader());
+        assertTrue(election.record(D, 6, new VoteResult(3, true)));
+        assertTrue(election.becomeLeader());
+    }
+
+    @Test
+    void sameTermLeaderContactClearsDurableCandidateWithoutChangingSelfVote() {
+        var election = election(3);
+        election.restore(2, null);
+        election.beginTransferElection();
+        election.votePersisted();
+        assertEquals(ReplicaRole.CANDIDATE, election.role());
+        election.follow(B);
+        assertEquals(ReplicaRole.FOLLOWER, election.role());
+        assertEquals(3, election.currentTerm());
+        assertEquals(A, election.votedFor());
+        assertFalse(election.candidateVotePersisted());
+    }
 
     @Test
     void preVoteDoesNotChangeDurableStateAndFormalElectionRequiresItsOwnQuorum() {
@@ -202,12 +301,9 @@ class ReplicaElectionTest {
     }
 
     private static ReplicaElection election(int voters) {
-        Membership membership =
-                Membership.stable(
-                        0,
-                        List.of(A, B, C, D, E).subList(0, voters).stream()
-                                .map(id -> new Member(id, MembershipRole.VOTER))
-                                .collect(Collectors.toSet()));
+        GroupMembership membership =
+                GroupMembership.bootstrap(GroupMembershipConfig.voters(List.of(A, B, C, D, E).subList(0, voters).stream()
+                                .collect(Collectors.toSet())));
         return new ReplicaElection(
                 A,
                 membership,

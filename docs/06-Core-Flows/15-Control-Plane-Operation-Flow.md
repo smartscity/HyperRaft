@@ -34,4 +34,4 @@ Snapshot operation
 Diagnostics
 ```
 
-Existing `ClusterManagement` supplies Cluster topology and `GroupManagement` computes desired Group-to-Cluster and Replica-Node placement. Reconciliation compares it with effective `Membership` and requests `MembershipChange` through Joint Consensus. Desired changes do not overwrite recovered Membership or move live Replicas by themselves; cross-Cluster migration remains a separate reviewed workflow.
+Existing `ClusterManagement` supplies Cluster topology and `GroupManagement` computes desired Group-to-Cluster and Replica-Node placement. Reconciliation compares it with effective `GroupMembership` and requests `MembershipChange` through Joint Consensus. Desired changes do not overwrite recovered Membership or move live Replicas by themselves; cross-Cluster migration remains a separate reviewed workflow.

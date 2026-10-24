@@ -54,7 +54,7 @@ final class ReplicaAssembler {
                 ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()),
                         snapshots, snapshotMachine, observation.recovery());
         apply.restore(topology.groupId(), recovered.appliedIndex());
-        GroupMembership bootstrap = topology.membership().asGroupMembership();
+        GroupMembership bootstrap = topology.membership();
         MembershipLog membership;
         try {
             membership = MembershipLog.recover(log, snapshots, bootstrap);

@@ -11,9 +11,8 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.StableMembership;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.FileVisitResult;
@@ -34,7 +33,7 @@ import java.util.UUID;
  *
  * <p>The lifecycle owner calls this catalog off the Raft dispatcher. Entire
  * images are encoded, forced and atomically replaced before memory changes.
- * An ambiguous storage failure closes further publication. Actual Membership
+ * An ambiguous storage failure closes further publication. Actual GroupMembership
  * and Replica readiness remain owned by their Raft and lifecycle components.
  */
 public final class FileReplicaHostingCatalog implements AutoCloseable {
@@ -87,7 +86,7 @@ public final class FileReplicaHostingCatalog implements AutoCloseable {
         }
     }
 
-    public synchronized Map<GroupId, HostingSeed> initialize(Map<GroupId, Membership> configured) {
+    public synchronized Map<GroupId, HostingSeed> initialize(Map<GroupId, GroupMembership> configured) {
         return initialize(configured, Set.of());
     }
 
@@ -98,7 +97,7 @@ public final class FileReplicaHostingCatalog implements AutoCloseable {
      * recovery finishes an already durable Destroy; it never admits a new action.
      */
     public synchronized Map<GroupId, HostingSeed> initialize(
-            Map<GroupId, Membership> configured, Set<GroupId> typedGroups) {
+            Map<GroupId, GroupMembership> configured, Set<GroupId> typedGroups) {
         Objects.requireNonNull(configured, "configured");
         Objects.requireNonNull(typedGroups, "typedGroups");
         if (!configured.keySet().containsAll(typedGroups)) {
@@ -109,9 +108,11 @@ public final class FileReplicaHostingCatalog implements AutoCloseable {
             configured.forEach((group, membership) -> {
                 Objects.requireNonNull(group);
                 Objects.requireNonNull(membership);
+                if (!(membership.configuration() instanceof StableMembership stable)) {
+                    throw new IllegalArgumentException("bootstrap membership must be Stable");
+                }
                 initial.put(group, new HostingCatalogRecord(true, typedGroups.contains(group),
-                        new GroupMembershipConfig(membership.asGroupMembership().configuration().voters(),
-                                membership.asGroupMembership().configuration().learners()),
+                        stable.members(),
                         membership.configurationLogIndex(), null,
                         enrollment != null && membership.configurationLogIndex() == 0, -1));
             });
@@ -419,11 +420,8 @@ public final class FileReplicaHostingCatalog implements AutoCloseable {
         /**
          * Converts the local seed; recovered Raft log or Snapshot supersedes it.
          */
-        public Membership bootstrap() {
-            Set<Member> members = new java.util.HashSet<>();
-            membership.voters().forEach(id -> members.add(new Member(id, MembershipRole.VOTER)));
-            membership.learners().forEach(id -> members.add(new Member(id, MembershipRole.LEARNER)));
-            return Membership.stable(configurationLogIndex, members);
+        public GroupMembership bootstrap() {
+            return new GroupMembership(new StableMembership(membership), configurationLogIndex);
         }
     }
 }

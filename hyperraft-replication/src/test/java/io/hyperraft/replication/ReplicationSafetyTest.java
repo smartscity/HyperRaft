@@ -6,9 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.replication.leader.LeaderReplication;
@@ -47,13 +46,11 @@ class ReplicationSafetyTest {
     void majorityOfOldTermEntryCannotCommitUntilCurrentTermEntryDoes(@TempDir Path root) {
         FileLogStorage log = new FileLogStorage(root, LOCAL, new GroupId("group"));
         log.append(new LogEntry(1, 1, new byte[] {1}));
-        Membership membership =
-                Membership.stable(
-                        0,
-                        Set.of(
-                                new Member(LOCAL, MembershipRole.VOTER),
-                                new Member(PEER, MembershipRole.VOTER),
-                                new Member(THIRD, MembershipRole.VOTER)));
+        GroupMembership membership =
+                GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                                LOCAL,
+                                PEER,
+                                THIRD)));
         LeaderReplication leader = new LeaderReplication(LOCAL, membership, log);
         leader.start();
         leader.advance(PEER, 1);

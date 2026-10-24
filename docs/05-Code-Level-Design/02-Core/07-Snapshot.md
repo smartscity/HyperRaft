@@ -1,21 +1,66 @@
 # Snapshot
 
-`Snapshot` is the immutable Raft checkpoint position: `SnapshotId`, `GroupId`,
-`lastIncludedIndex`, and `lastIncludedTerm`. The index is a completed business
-apply position, never merely a committed log position. The term is the log term
-at that index. `SnapshotId` is the lowercase SHA-256 digest of the payload bytes.
-The storage manifest adds a format version, payload length, payload digest, and
-manifest checksum; its schema is owned by [Snapshot Storage](../05-Storage/03-Snapshot.md).
+## Purpose
 
-`SnapshotStateMachine` is an optional capability separate from the base
-`StateMachine` API. On the Group's State stripe, `capture()` returns an immutable
-point-in-time `SnapshotImage`. The image writes its bytes to a stream on shared
-storage execution, so the stripe does no file I/O. `readSnapshot(InputStream)`
-prepares an image off the stripe; `restore(SnapshotImage)` atomically installs it
-on the stripe. Applications own the encoding and the immutable image. HyperRaft
-does not serialize arbitrary Java objects or materialize the payload as one
-`byte[]`.
+`Snapshot` identifies a Group consistency checkpoint at a completed apply position.
+It is the existing immutable Core metadata object, not a storage resource or a
+second copy of application state.
 
-An image must remain stable until persistence completes. Capture and restore
-are serialized with apply and query. A restore failure makes that Group's apply
-owner unavailable; startup restore failure prevents protocol admission.
+## Ownership
+
+A physical checkpoint belongs to a local Replica on one Node. GroupId identifies
+the logical state domain; it does not make Group a physical Snapshot owner.
+`SnapshotService` assembles Node-local capture entries; `SnapshotGroup` owns one
+local Replica's pending capture. `SnapshotStorage` uses the NodeId/GroupId directory.
+No new Snapshot manager or domain entity is required.
+
+## Data structure and usage
+
+| Value | Fields / meaning |
+|---|---|
+| Core `Snapshot` | `SnapshotId`, `GroupId`, `lastIncludedIndex`, `lastIncludedTerm` |
+| Storage `SnapshotDescriptor` | Snapshot, payload length, `GroupMembership` at the included index |
+| Application `SnapshotImage` | Immutable, streamable application-owned checkpoint bytes |
+
+SnapshotId is the lowercase SHA-256 payload digest. It is not a globally unique
+Replica identifier: different replicas with identical bytes may have the same digest.
+Physical ownership and isolation come from the Node/Group storage namespace.
+`lastIncludedIndex` is completed apply, never merely commit; its term is the log term
+there. `configurationLogIndex` may be older because configuration entries can already
+be compacted. Manifest versions and validation belong to
+[Snapshot Storage](../05-Storage/03-Snapshot.md).
+
+## Lifecycle
+
+`SnapshotStateMachine.capture()` runs on the Replica's assigned shared State stripe
+and returns an immutable image. A bounded shared storage worker writes/forces/verifies
+it, publishes the Snapshot, updates the local membership baseline, then compacts the
+log. The image closes on success, save failure or worker rejection.
+
+Install stages ordered bounded chunks into a temporary local generation. Complete
+verification and publication precede freeze, log-boundary reconciliation and business
+restore. `readSnapshot` prepares an image off the stripe; `restore` installs it on the
+stripe, serialized with apply/query. Transfer failures clean temporary resources and
+can retry. Failures after activation begins fail the Replica; restart uses durable
+Snapshot/log evidence. Terminal success follows activation, then tail replication resumes.
+
+Removing a hosted Replica stops admission, drains accepted capture/install work,
+releases readers/images and lets the hosting owner purge its local Group directory.
+Published generations survive process restart until superseded or explicitly purged.
+
+## Invariants
+
+- Node/Group namespaces isolate same-Group replicas and multiple Groups on a Node.
+- Membership at the checkpoint is preserved; its configuration index cannot exceed included index.
+- Publication precedes compaction. These are ordered durable operations, not one filesystem transaction.
+- Restart reconciles a published Snapshot with the log; matching suffix survives and committed conflict fails closed.
+- After recovery/install, local `appliedIndex <= commitIndex <= lastIndex`; apply resumes after the included index.
+- Capture/restore never mix mutable application state across replicas, even on shared threads.
+- Legacy manifest compatibility and existing durability/ACK rules are unchanged.
+
+## Related Flow
+
+[Capture](../../06-Core-Flows/12-Snapshot-Capture-Flow.md),
+[install and catch-up](../../06-Core-Flows/13-Snapshot-Install-And-Catchup-Flow.md),
+[local recovery](../../06-Core-Flows/02-Local-Recovery-Flow.md),
+[Runtime ownership](../08-Runtime/04-Snapshot-Sink-Recovery.md).

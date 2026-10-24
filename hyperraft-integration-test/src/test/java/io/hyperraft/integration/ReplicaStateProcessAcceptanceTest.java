@@ -11,9 +11,8 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.server.HyperRaftServer;
@@ -312,13 +311,10 @@ class ReplicaStateProcessAcceptanceTest {
         public static void main(String[] args) throws Exception {
             Registry registry = registry(args[2]);
             NodeId local = new NodeId("n" + args[3]);
-            Set<Member> members = new HashSet<>();
-            for (int index = 1; index <= 4; index++) {
-                members.add(new Member(new NodeId("n" + index),
-                        index <= 3 ? MembershipRole.VOTER : MembershipRole.LEARNER));
-            }
+            Set<NodeId> voters = Set.of(new NodeId("n1"), new NodeId("n2"), new NodeId("n3"));
+            Set<NodeId> learners = Set.of(new NodeId("n4"));
             var config = new ServerConfig(CLUSTER, registry.nodes().get(local),
-                    Map.of(GROUP, Membership.stable(0, members)), () -> registry,
+                    Map.of(GROUP, GroupMembership.bootstrap(new GroupMembershipConfig(voters, learners))), () -> registry,
                     new ElectionConfig(Duration.ofMillis(600), Duration.ofMillis(1200),
                             Duration.ofMillis(100)), transport(args[1]), new StorageConfig(Path.of(args[0])));
             try (var server = HyperRaftServer.createTyped(config, Map.of(GROUP, new CounterStateMachine()));

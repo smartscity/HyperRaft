@@ -47,7 +47,7 @@ class HyperRaftStarterSmokeTest {
             assertTrue(server.running());
             assertTrue(server.replica().running());
             assertEquals(ReplicaRole.FOLLOWER, server.replica().role());
-            assertEquals(3, server.config().membership().currentMembers().size());
+            assertEquals(3, server.config().membership().configuration().participants().size());
         }
         assertFalse(server.running());
     }
@@ -82,8 +82,8 @@ class HyperRaftStarterSmokeTest {
             assertEquals(2, server.replicas().size());
             assertTrue(server.replica(a).running());
             assertTrue(server.replica(b).running());
-            assertEquals(3, server.config().groups().get(a).currentMembers().size());
-            assertEquals(2, server.config().groups().get(b).currentMembers().size());
+            assertEquals(3, server.config().groups().get(a).configuration().participants().size());
+            assertEquals(2, server.config().groups().get(b).configuration().participants().size());
         }
         assertFalse(server.running());
         assertFalse(server.replica(a).running());

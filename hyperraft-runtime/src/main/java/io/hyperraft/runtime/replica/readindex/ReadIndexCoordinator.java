@@ -1,7 +1,6 @@
 package io.hyperraft.runtime.replica.readindex;
 
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.observability.metric.ReadIndexObservation;
@@ -46,11 +45,11 @@ public final class ReadIndexCoordinator {
 
     public ReadIndexCoordinator(
             NodeId localNode,
-            Membership membership,
+            GroupMembership membership,
             ReadSettings settings,
             LongSupplier requestIds,
             PeerSender sender) {
-        this(localNode, () -> membership.asGroupMembership(), settings, requestIds, sender);
+        this(localNode, () -> membership, settings, requestIds, sender);
     }
 
     /**

@@ -152,6 +152,7 @@ final class ElectionFlow {
                 return;
             }
             election.votePersisted();
+            publish.run();
             if (election.hasQuorum()) {
                 transitions.elected();
             } else {

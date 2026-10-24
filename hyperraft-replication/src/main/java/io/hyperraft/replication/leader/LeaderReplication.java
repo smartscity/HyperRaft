@@ -3,7 +3,6 @@ package io.hyperraft.replication.leader;
 import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.storage.log.LogStorage;
@@ -24,8 +23,8 @@ public final class LeaderReplication {
     private final ReplicationBatch batches = new ReplicationBatch();
     private GroupMembership configured;
 
-    public LeaderReplication(NodeId localNode, Membership membership, LogStorage log) {
-        this(localNode, () -> membership.asGroupMembership(), log);
+    public LeaderReplication(NodeId localNode, GroupMembership membership, LogStorage log) {
+        this(localNode, () -> membership, log);
     }
 
     /**

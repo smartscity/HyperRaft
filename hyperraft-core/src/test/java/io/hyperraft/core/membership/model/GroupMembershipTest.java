@@ -1,6 +1,7 @@
 package io.hyperraft.core.membership.model;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,8 +24,46 @@ class GroupMembershipTest {
         assertTrue(membership.hasQuorum(Set.of(A, B)));
         assertFalse(membership.hasQuorum(Set.of(A, D)));
         assertFalse(membership.isVoter(D));
+        assertTrue(membership.isLearner(D));
+        assertTrue(membership.contains(D));
+        assertFalse(membership.contains(E));
         assertThrows(IllegalArgumentException.class,
                 () -> new GroupMembershipConfig(Set.of(A, B), Set.of(B)));
+    }
+
+    @Test
+    void inputsAndEveryExposedSetAreImmutableAndZeroVotersAreRejected() {
+        var voters = new java.util.HashSet<>(Set.of(A, B));
+        var learners = new java.util.HashSet<>(Set.of(C));
+        var config = new GroupMembershipConfig(voters, learners);
+        voters.clear();
+        learners.clear();
+        assertEquals(Set.of(A, B), config.voters());
+        assertEquals(Set.of(C), config.learners());
+        assertThrows(UnsupportedOperationException.class, () -> config.voters().add(D));
+        assertThrows(UnsupportedOperationException.class, () -> config.learners().clear());
+        assertThrows(UnsupportedOperationException.class, () -> config.participants().remove(A));
+        assertThrows(IllegalArgumentException.class,
+                () -> new GroupMembershipConfig(Set.of(), Set.of(A)));
+    }
+
+    @Test
+    void promotionAndDemotionUseBothConfigurationsWithoutDuplicateIdentity() {
+        var before = new GroupMembershipConfig(Set.of(A, B, C), Set.of(D));
+        var after = new GroupMembershipConfig(Set.of(A, B, D), Set.of(C));
+        var joint = new GroupMembership(new JointMembership(before, after), 7);
+        assertTrue(joint.isVoter(C));
+        assertTrue(joint.isVoter(D));
+        assertFalse(joint.isLearner(C));
+        assertFalse(joint.isLearner(D));
+        assertThrows(UnsupportedOperationException.class,
+                () -> joint.configuration().voters().clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> joint.configuration().learners().add(E));
+        var stable = new GroupMembership(new StableMembership(after), 8);
+        assertFalse(stable.isVoter(C));
+        assertTrue(stable.isLearner(C));
+        assertTrue(stable.isVoter(D));
     }
 
     @Test

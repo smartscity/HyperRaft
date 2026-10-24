@@ -14,9 +14,8 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
@@ -195,8 +194,10 @@ class ReplicaElectionPersistenceTest {
                             RaftPeerCodec.encode(new VoteResult(0, true))));
             fixture.replica.step();
             Thread.sleep(250); // The formal request cannot be sent before the self-vote is durable.
+            assertEquals(ReplicaRole.FOLLOWER, fixture.replica.role());
             fixture.executor.completeNext();
             fixture.replica.step();
+            assertEquals(ReplicaRole.CANDIDATE, fixture.replica.role());
             PeerMessage formal =
                     fixture.transport.toB.stream()
                             .filter(
@@ -366,13 +367,11 @@ class ReplicaElectionPersistenceTest {
                 metadata.durable = new ElectionMetadata(initialTerm, null);
             }
             apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
-            Membership membership =
-                    Membership.stable(
-                            0,
-                            Set.of(
-                                    new Member(A, MembershipRole.VOTER),
-                                    new Member(B, MembershipRole.VOTER),
-                                    new Member(C, MembershipRole.VOTER)));
+            GroupMembership membership =
+                    GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
+                                    A,
+                                    B,
+                                    C)));
             replica =
                     new ReplicaRuntime(
                             CLUSTER,

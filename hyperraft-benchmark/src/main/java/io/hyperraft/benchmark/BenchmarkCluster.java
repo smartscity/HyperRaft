@@ -10,9 +10,8 @@ import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Member;
-import io.hyperraft.core.membership.model.Membership;
-import io.hyperraft.core.membership.model.MembershipRole;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.discovery.HyperRaftDiscovery;
 import io.hyperraft.discovery.Registry;
@@ -60,13 +59,13 @@ public final class BenchmarkCluster implements AutoCloseable {
         this.stripes = stripes;
         Map<NodeId, Node> nodes = new LinkedHashMap<>();
         Map<NodeId, String> providers = new HashMap<>();
-        Set<Member> members = new HashSet<>();
+        Set<NodeId> members = new HashSet<>();
         for (int i = 0; i < nodeCount; i++) {
             NodeId id = new NodeId("node-" + (i + 1));
             nodeIds.add(id);
             nodes.put(id, new Node(id, new Endpoint("127.0.0.1", freePort())));
             providers.put(id, "aeron");
-            members.add(new Member(id, MembershipRole.VOTER));
+            members.add(id);
         }
         for (int i = 0; i < groupCount; i++) {
             groupIds.add(new GroupId("group-" + (i + 1)));
@@ -78,8 +77,8 @@ public final class BenchmarkCluster implements AutoCloseable {
                 .aeronDirectoryName(aeronDirectory)
                 .threadingMode(ThreadingMode.SHARED).dirDeleteOnShutdown(true));
         transport = new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
-        Map<GroupId, Membership> groups = new LinkedHashMap<>();
-        for (GroupId id : groupIds) groups.put(id, Membership.stable(0, members));
+        Map<GroupId, GroupMembership> groups = new LinkedHashMap<>();
+        for (GroupId id : groupIds) groups.put(id, GroupMembership.bootstrap(GroupMembershipConfig.voters(members)));
         try {
             for (NodeId id : nodeIds) {
                 Map<GroupId, StateMachine> machines = new LinkedHashMap<>();

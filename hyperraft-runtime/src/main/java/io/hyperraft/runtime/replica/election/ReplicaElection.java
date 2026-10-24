@@ -7,7 +7,6 @@ import io.hyperraft.consensus.election.VotePhase;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.runtime.config.ElectionConfig;
@@ -28,8 +27,6 @@ public final class ReplicaElection {
     private final java.util.function.BooleanSupplier admitted;
     private final ElectionPolicy policy = new ElectionPolicy();
 
-    @Getter
-    @Accessors(fluent = true)
     private ReplicaRole role = ReplicaRole.FOLLOWER;
 
     @Getter
@@ -50,8 +47,19 @@ public final class ReplicaElection {
 
     private ElectionRound round;
 
-    public ReplicaElection(NodeId localNode, Membership membership, ElectionConfig config) {
-        this(localNode, () -> membership.asGroupMembership(), config);
+    /**
+     * Projects candidacy from the existing durable formal election round.
+     *
+     * <p>PreVote and an unpersisted self-vote remain FOLLOWER. The round owns
+     * candidacy, so no second mutable candidate flag or role transition is
+     * needed. The dispatcher publishes this view after persistence completes.
+     */
+    public ReplicaRole role() {
+        return candidateVotePersisted() ? ReplicaRole.CANDIDATE : role;
+    }
+
+    public ReplicaElection(NodeId localNode, GroupMembership membership, ElectionConfig config) {
+        this(localNode, () -> membership, config);
     }
 
     /**

@@ -7,7 +7,6 @@ import io.hyperraft.core.state.StateMachine;
 import io.hyperraft.core.state.StateMachineFactory;
 import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.core.membership.model.GroupMembership;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.observability.metric.AeronCounterSource;
@@ -279,7 +278,7 @@ final class ServerAssembler {
                         observability.state());
         Map<GroupId, GroupMembership> bootstraps = new LinkedHashMap<>();
         hosting.groups().forEach((group, membership) -> bootstraps.put(group,
-                membership.asGroupMembership()));
+                membership));
         HostedReplicas replicas = assembleReplicas(
                 config, hosting.groups(), hosting.catalog(), logs, stores, capable, transport, apply, readSettings,
                 observability);
@@ -366,7 +365,7 @@ final class ServerAssembler {
 
     private static HostedReplicas assembleReplicas(
             ServerConfig config,
-            Map<GroupId, Membership> groups,
+            Map<GroupId, GroupMembership> groups,
             FileReplicaHostingCatalog catalog,
             Map<GroupId, LogStorage> logs,
             Map<GroupId, SnapshotStorage> stores,
@@ -426,7 +425,7 @@ final class ServerAssembler {
         try {
             Map<GroupId, FileReplicaHostingCatalog.HostingSeed> seeds =
                     catalog.initialize(config.groups(), typed);
-            Map<GroupId, Membership> groups = new LinkedHashMap<>();
+            Map<GroupId, GroupMembership> groups = new LinkedHashMap<>();
             seeds.forEach((group, seed) -> {
                 if (catalog.typed(group) != typed.contains(group)
                         && (!supportsDynamicTyped || config.groups().containsKey(group))) {
@@ -456,7 +455,7 @@ final class ServerAssembler {
         private final FileReplicaHostingCatalog catalog;
         @lombok.Getter(lombok.AccessLevel.PACKAGE)
         @lombok.experimental.Accessors(fluent = true)
-        private final Map<GroupId, Membership> groups;
+        private final Map<GroupId, GroupMembership> groups;
         private Ownership ownership = Ownership.ASSEMBLY;
 
         void transferOwnership() {

@@ -7,7 +7,6 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.Membership;
 import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.observability.metric.ReplicaObservation;
 import io.hyperraft.runtime.membership.MembershipView;
@@ -40,7 +39,7 @@ public final class ReplicaRuntime implements AutoCloseable {
             ClusterId clusterId,
             GroupId groupId,
             NodeId nodeId,
-            Membership membership,
+            GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints,
             ElectionConfig config,
             ElectionMetadataStorage metadataStorage,
@@ -65,7 +64,7 @@ public final class ReplicaRuntime implements AutoCloseable {
             ClusterId clusterId,
             GroupId groupId,
             NodeId nodeId,
-            Membership membership,
+            GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints,
             ElectionConfig config,
             ElectionMetadataStorage metadataStorage,
@@ -84,7 +83,7 @@ public final class ReplicaRuntime implements AutoCloseable {
             ClusterId clusterId,
             GroupId groupId,
             NodeId nodeId,
-            Membership membership,
+            GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints,
             ElectionConfig config,
             ElectionMetadataStorage metadataStorage,
@@ -106,7 +105,7 @@ public final class ReplicaRuntime implements AutoCloseable {
             ClusterId clusterId,
             GroupId groupId,
             NodeId nodeId,
-            Membership membership,
+            GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints,
             ElectionConfig config,
             ElectionMetadataStorage metadataStorage,
@@ -128,7 +127,7 @@ public final class ReplicaRuntime implements AutoCloseable {
      * disables bare membership mutations; normal Raft reconciliation is unchanged.
      */
     public ReplicaRuntime(
-            ClusterId clusterId, GroupId groupId, NodeId nodeId, Membership membership,
+            ClusterId clusterId, GroupId groupId, NodeId nodeId, GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints, ElectionConfig config,
             ElectionMetadataStorage metadataStorage, LogStorage log, PeerTransport transport,
             ApplyCoordinator applyCoordinator, ReadSettings readSettings,
@@ -143,7 +142,7 @@ public final class ReplicaRuntime implements AutoCloseable {
      * Restores a catalog-owned joining fence before opening any election admission.
      */
     public ReplicaRuntime(
-            ClusterId clusterId, GroupId groupId, NodeId nodeId, Membership membership,
+            ClusterId clusterId, GroupId groupId, NodeId nodeId, GroupMembership membership,
             Map<NodeId, Endpoint> peerEndpoints, ElectionConfig config,
             ElectionMetadataStorage metadataStorage, LogStorage log, PeerTransport transport,
             ApplyCoordinator applyCoordinator, ReadSettings readSettings,

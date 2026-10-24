@@ -68,6 +68,7 @@ sequenceDiagram
     FI->>AS: freeze apply and reject local queries
     FI->>IO: reconcile log boundary and prepare business image
     IO->>LS: retain matching suffix or discard conflicting uncommitted suffix
+    IO->>FI: restore MembershipLog baseline and replay retained configurations
     FI->>AS: restore StateMachine and appliedIndex
     AS-->>FI: complete
     FI-->>LT: INSTALLED after durable activation
@@ -84,15 +85,15 @@ interrupted before the success ACK. A Leader step-down discards its transfer
 session and cannot advance replication progress from an old ACK.
 
 
-## R3 / S1 治理可观察性与追赶保护（提案，未实现）
+## 当前 S1 观察与后续追赶保护边界
 
-视图把 SNAPSHOT_INSTALLING、LOG_CATCHING_UP、CAUGHT_UP 与角色分开，附基线、目标 barrier、连续确认/应用位置及采样时间；没有阶段证据时为 UNKNOWN。
+当前视图把 SNAPSHOT_INSTALLING、LOG_CATCHING_UP、CAUGHT_UP 与角色分开，附基线、目标 barrier、连续确认/应用位置及采样时间；没有阶段证据时为 UNKNOWN。
 SNAPSHOT_INSTALLING 来自真实安装会话，不能仅靠 matchIndex 小推断；LOG_CATCHING_UP 来自当前复制会话；CAUGHT_UP 绑定本次固定 barrier。
 Leader term 或成员配置版本改变后，旧 barrier 只保留为历史证据，重新观察才能报告当前追赶状态。UI 不自行用两次混合版本采样计算“追平”。
 这里的“版本”是 Leader 任期、有效成员配置与副本启动身份，不是软件发行版本；不能用任期 42 的 match 配任期 43 的目标。各分量不是同一毫秒采集，必须标明来源与采样依据。
 “日志落后”也不是一个快照安装事件：相同的落后量可能是补日志、等待网络或安装快照。只有实际安装会话报告该阶段，才能显示“正在安装快照”；来源没有提供阶段时显示“同步阶段未知”，仍可单独展示有依据的进度数字。
 快照 S 必须来自已应用的一致性状态；捕获后的字节不可变。传输期间保留 S 之后可追赶的日志，源继续服务。
-快照 reader、日志保留区与目标暂存区由各自 Storage owner 持有有界 pin，不能无限抑制压缩或占满磁盘。
+当前快照 reader 由传输会话持有并释放，目标临时文件由安装会话清理。面向未来 DR 的日志保留 pin/预算治理尚未交付；现有本地 Raft 在后续日志已压缩时重新发送更新快照。不得把这段设计当作已实现的磁盘容量保证。
 若保留窗口丢失则明确重新种备/换更新快照；在执行预算内处理，不能不停重拍大快照掩盖无法追上。
 
 catch-up 以确定 barrier 的持久进度为协议条件；切主/业务接管另检查 apply 与健康，不能把“已收到”“已落盘”“已应用”合为一个百分比。
