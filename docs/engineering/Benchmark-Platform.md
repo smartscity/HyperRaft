@@ -124,6 +124,12 @@ bounds, JVM CPU cores, host CPU/pressure and GC. Formal comparison stays
 NOT_COMPARABLE: these controlled-within-allocation observations do not isolate
 shared hypervisor contention, persistence force cost or dedicated-host capacity.
 
+Actual acceptance: [Actions gradient evidence](../../hyperraft-benchmark/evidence/hosted-gradient-2026-10-24/README.md)
+records all 48 cases valid, 279,456 successes and zero failure/backpressure/
+UNKNOWN_OUTCOME. Offline reconstruction matched the uploaded report. The
+same-allocation inflight effect is measurable; CPU/I/O contention and allocation
+sensitivity are observed, while external-host attribution remains unverified.
+
 ### Phase 2 execution scope (2026-10-24)
 
 The follow-up explicitly authorizes an independent Client plus 3/5 Server JVMs,

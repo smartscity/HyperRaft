@@ -1,0 +1,682 @@
+{
+  "workflow": {
+    "workflow_runs": [
+      {
+        "id": 40080295650,
+        "name": "Benchmark quick",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 3,
+        "jobs_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/runs/40080295650/jobs",
+        "logs_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/runs/40080295650/logs",
+        "workflow_id": 394950244
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 120832252611,
+        "name": "measure",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Validate scheduler and build existing harness",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Persist plan and budget",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run existing BenchmarkRunner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Retain raw evidence even on failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 120832252710,
+        "name": "Process gradient (reverse)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Validate policy and build the unchanged workload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run the complete gradient serially on this allocation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain every raw attempt and host sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 120832252718,
+        "name": "Independent process Smoke (shard 0)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Build the shared BenchmarkRunner and process adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run separate Client and 3 or 5 Server JVMs over Aeron UDP",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain process evidence even on failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 120832252743,
+        "name": "Independent process Smoke (shard 1)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Build the shared BenchmarkRunner and process adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run separate Client and 3 or 5 Server JVMs over Aeron UDP",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain process evidence even on failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 120832252821,
+        "name": "Process gradient (forward)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Validate policy and build the unchanged workload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run the complete gradient serially on this allocation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain every raw attempt and host sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 120832675857,
+        "name": "report",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Download pinned baseline",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4
+          },
+          {
+            "name": "Merge and compare compatible evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Add report to run summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Retain reports and history",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 120832700111,
+        "name": "process-report",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Reconcile all replicas and generate process reports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Add process report to run summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain process reports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 120836031509,
+        "name": "gradient-report",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40080295650,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Validate raw evidence and keep runner allocations separate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Add diagnostic to run summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain diagnostic reports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 12555890474,
+        "name": "benchmark-gradient-raw-forward-1",
+        "size_in_bytes": 1260101,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555890474",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555890474/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:20:29Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:20:29Z",
+        "digest": "sha256:07fe046355463c8129cefad8ea0736df4bf65ed134921609957e41f6c7f4d65a",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12555631177,
+        "name": "benchmark-gradient-raw-reverse-1",
+        "size_in_bytes": 1321536,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555631177",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555631177/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:18:53Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:18:53Z",
+        "digest": "sha256:9777dc9cea567ee5ff8b5775120fb0d703190796563a5f4431ad3ed298b3d081",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12555215347,
+        "name": "benchmark-process-raw-1-1",
+        "size_in_bytes": 45781,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555215347",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555215347/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:03:29Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:03:29Z",
+        "digest": "sha256:e6e4c1a41a66ded8a0273fbb453bbde87ea614d8a08fc513098cfbe9c9a98315",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12555078992,
+        "name": "benchmark-gradient-report-1",
+        "size_in_bytes": 567438,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555078992",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555078992/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:20:45Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:20:45Z",
+        "digest": "sha256:ef00c5b57478d3962d5ddc7506221a0ffda991986178c44f10fb804af74a1553",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12555022226,
+        "name": "benchmark-raw-0-1",
+        "size_in_bytes": 23661,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555022226",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12555022226/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:03:21Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:03:21Z",
+        "digest": "sha256:44fd3fe1754f0842e6f1677f25bd1513789efbb3b47568234fc721cc9fb445de",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12554957699,
+        "name": "benchmark-process-report-1",
+        "size_in_bytes": 21983,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554957699",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554957699/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:03:39Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:03:39Z",
+        "digest": "sha256:6b3eb5d707aa8e783b685d550cf276806d845e1063909b156d3815338c2e039b",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12554617673,
+        "name": "benchmark-process-raw-0-1",
+        "size_in_bytes": 36029,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554617673",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554617673/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:03:02Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:03:02Z",
+        "digest": "sha256:cffb2f20f6cce5403504d56fc3a56263318c717d21f04e7b889351facbae394d",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      },
+      {
+        "id": 12554228673,
+        "name": "benchmark-report-1",
+        "size_in_bytes": 13215,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554228673",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12554228673/zip",
+        "expired": false,
+        "created_at": "2026-10-24T09:03:32Z",
+        "expires_at": "2027-01-22T09:01:15Z",
+        "updated_at": "2026-10-24T09:03:32Z",
+        "digest": "sha256:563d3fdd18cdc2dae3d6684b8099bc91c93a6160fdc91b6aa619fce559ffafdf",
+        "workflow_run": {
+          "id": 40080295650,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-platform",
+          "head_sha": "75ae3bfdeed2fe09dff5c49d6682bbe7f63d7d57"
+        }
+      }
+    ]
+  }
+}

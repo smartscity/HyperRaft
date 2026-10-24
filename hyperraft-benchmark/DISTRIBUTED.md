@@ -68,6 +68,11 @@ Nightly/release still use the phase-1 same-JVM profiles.
 
 ## Concurrency / Inflight diagnostic
 
+Actual hosted execution: [48-case result and analysis](evidence/hosted-gradient-2026-10-24/README.md),
+with 279,456 successful requests and zero failure/backpressure/UNKNOWN_OUTCOME.
+The load-window gains and CPU/I/O contention are descriptive evidence, not
+dedicated-hardware capacity or a formal baseline.
+
 Opt in through `workflow_dispatch` input `process_gradient=true`, or the PR
 label `benchmark-gradient` (opened/synchronize/reopened/labeled events). Remove
 the label after the experiment to keep later PR updates lightweight. Each of

@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from gradient import CONTRACT_KEYS, gradient_plan, latency_mean_bounds, stats
+from gradient import CONTRACT_KEYS, diagnostic_report, gradient_plan, latency_mean_bounds, stats
 from host_telemetry import HostTelemetry, host_snapshot, interval_metrics, measurement_host_metrics
-from plan import digest
+from plan import digest, write_json
 
 
 def sample(nanos, ticks, pressure=0):
@@ -17,6 +17,27 @@ def sample(nanos, ticks, pressure=0):
 
 
 class GradientTest(unittest.TestCase):
+    def test_failed_and_missing_cases_still_produce_an_incomplete_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / 'raw'
+            plan = gradient_plan('forward')
+            write_json(root / 'plan.json', plan)
+            write_json(root / 'experiment.json', {'allocationId': 'a' * 32, 'order': 'forward',
+                       'planDigest': plan['planDigest'], 'label': 'synthetic-failure-fixture'})
+            write_json(root / 'attempts/failed/receipt.json', {'planDigest': plan['planDigest'],
+                       'case': plan['cases'][0], 'source': {}, 'attemptId': 'failed',
+                       'startedAt': '2026-10-24T00:00:00Z', 'status': 'FAILED',
+                       'error': 'synthetic startup failure', 'files': {}})
+            output = Path(temp) / 'report'
+            self.assertEqual(1, diagnostic_report([root], output))
+            report = json.loads((output / 'diagnostic.json').read_text())
+            self.assertEqual('NOT_COMPARABLE', report['formalComparison'])
+            allocation = report['allocations'][0]
+            self.assertEqual('INCOMPLETE', allocation['status'])
+            self.assertTrue(all(row['metrics']['successfulTps'] == 'UNKNOWN' for row in allocation['rows']))
+            self.assertIn('synthetic startup failure', allocation['rows'][0]['invalidReasons'])
+            self.assertTrue((output / 'report.html').is_file())
+
     def test_balanced_blocks_and_same_matrix_on_each_allocation(self):
         forward, reverse = gradient_plan('forward'), gradient_plan('reverse')
         self.assertEqual(24, len(forward['cases']))
