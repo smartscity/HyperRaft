@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.smartscity</groupId>
+    <artifactId>hyperraft-parent</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>hyperraft-client</artifactId>
+  <name>HyperRaft Client</name>
+  <description>Typed HyperRaft application client.</description>
+  <dependencies>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-tools</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-discovery</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-transport</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.smartscity</groupId>
+      <artifactId>hyperraft-transport-aeron</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</project>

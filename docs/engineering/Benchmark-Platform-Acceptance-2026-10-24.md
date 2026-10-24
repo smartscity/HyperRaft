@@ -22,6 +22,7 @@ remain outside this delivery.
 | B-07 | Budget exhaustion marked previously completed cases as failed | Only remaining cases are marked; a synthetic child-process regression verifies the successful receipt and directory cleanup |
 | B-08 | Automatic PR measurement conflicted with the existing no-Benchmark constraint | PR runs correctness verification only; timed measurement requires explicit manual opt-in |
 | B-09 | A failed CI build could upload a previously checked-in PASS gate report | Upload only the run-specific copy created after this run's build, gates and document checks succeed |
+| B-10 | Remote main added Maven/Gradle parity checks while this PR was running; its older POMs missed two current dependency edges | Integrate main `e450c4a` into the test branch, retain Transport Jackson compile scope and Integration Test Control App test scope; rerun publication-policy/parity checks and final CI |
 
 ## Ownership and architecture review
 
@@ -119,6 +120,14 @@ isolation, JRaft comparison, release and deployment remain **NOT RUN** or outsid
 Phase 1. The delivered code and correctness evidence do not claim full platform
 measurement acceptance or prove protocol correctness.
 
+During remote validation, main advanced to `e450c4a` with Maven publication build
+support. The PR merge build exposed two POM/Gradle mismatches. The test branch
+integrates that upstream history and corrects only those dependency declarations;
+it does not merge the PR into main or authorize publication. The retained local
+628-test proof predates this build-system integration. Final merged-tree proof is
+provided by the PR's Gradle, Maven, offline signed-rehearsal and quick verification
+jobs, with their actual results linked in the delivery message and PR description.
+
 ## Per-file code and design consistency review
 
 
@@ -158,6 +167,9 @@ measurement acceptance or prove protocol correctness.
 | [`scripts/generate_gate_results.py`](../../scripts/generate_gate_results.py) | Gate evidence and fail-closed exit; 6 parser tests PASS |
 | [`scripts/test_generate_gate_results.py`](../../scripts/test_generate_gate_results.py) | Gate evidence and fail-closed exit; 6 parser tests PASS |
 | [`docs/testing/gate-results.md`](../testing/gate-results.md) | Regenerated from verified full and final targeted XML; 153 current gates PASS |
+| [`hyperraft-transport/pom.xml`](../../hyperraft-transport/pom.xml) | Synchronize Jackson Databind compile dependency with the current Gradle contract; parity verification |
+| [`hyperraft-integration-test/pom.xml`](../../hyperraft-integration-test/pom.xml) | Synchronize Control App test dependency for actual process acceptance; parity verification |
+| [`docs/RELEASE.md`](../RELEASE.md) | Explain the two dependency edges and preserve offline rehearsal versus publication boundaries |
 
 ## Retained evidence
 
@@ -183,3 +195,14 @@ retained individually; `artifact-sha256.json` records their content hashes.
 - [`python-tests.log`](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/python-tests.log)
 - [Document links](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/docs-links.json)
 - [Artifact checksums](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/artifact-sha256.json)
+
+## Upstream build compatibility verification
+
+After integrating main `e450c4a`, `./mvnw -B -ntp test-compile` passed for all
+17 reactor entries (including the parent). This compiles tests; it is not a full
+test execution. Maven then executed `ControlArchitectureTest`: 2 tests, no
+failures/errors/skips. Publication policy tests passed 14/14 and metadata/direct
+dependency parity passed. The final full merged-tree CI results remain separate.
+
+- [Integration checks and build-input hashes](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/upstream-integration-checks.json)
+- [Raw Maven compile/test and policy logs](../../hyperraft-benchmark/evidence/2026-10-24-platform-completion/upstream-integration-raw.zip)

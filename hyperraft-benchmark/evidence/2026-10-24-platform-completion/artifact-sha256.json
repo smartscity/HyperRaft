@@ -1,6 +1,6 @@
 {
   "cli-environment.json": "e82f212fb4a4c51b08960a06c3b4dc2ae2fbaffb63a2d3f64c3f4bf675ccfb2d",
-  "docs-links.json": "4de713209465d8bda403d04317ce73fbb3b8937b62b826e929f54d99483e42c6",
+  "docs-links.json": "0fa627a4e2df0926fc957005f8a3275b19475a55667ab6b591da2297d52fe067",
   "final-platform-tests-raw.zip": "87d121ace73183afd63687011c47cd3aa866ba1fe9cafc31f8e298f15207bd18",
   "final-platform-tests.json": "c9c88c3b6695045fb6405639eb018b60f0d1a894c57458bc8b0a67d335132bbc",
   "final-validation-inputs.json": "8c30f26f0621f5480aa96f256702a29977b5d65ba496cabc3e2dd95d3577596b",
@@ -15,5 +15,7 @@
   "plan-release.json": "58aecea58567595455808d095351d968605eafaca91582306954b6a7c5e294d9",
   "platform-043.svg": "f2b0dbf14e685ff5d85e39d63436272febf7f3a38247d54a50bcd6f281f597dc",
   "platform-044.svg": "6c77835f5d38aee82e4403e73073ad827ae5ba2306bc3ff64c11133241ff95a1",
-  "python-tests.log": "12c905cbe47194a60503e01cbe4f9b579d58f88b2b9782a5d3cac7da87a889eb"
+  "python-tests.log": "12c905cbe47194a60503e01cbe4f9b579d58f88b2b9782a5d3cac7da87a889eb",
+  "upstream-integration-checks.json": "bf7f3f4a778ff97f17dc5126fd440ba6523c9060759382df7f5d5caf28943eb3",
+  "upstream-integration-raw.zip": "99cc9f041e4285c934ec17f5ac3b228b54d41b9bd805567cbe916c07a0daae24"
 }
