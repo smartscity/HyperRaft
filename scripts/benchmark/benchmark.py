@@ -61,6 +61,7 @@ def main():
             sub.add_argument("--resume", type=Path)
             sub.add_argument("--data-root", type=Path, required=True)
             sub.add_argument("--dedicated", action="store_true")
+            sub.add_argument("--engine", choices=("hyperraft", "jraft"), default="hyperraft")
             sub.add_argument("--budget-seconds", type=int, default=21600)
             sub.add_argument("--executable", type=Path, default=ROOT / "hyperraft-benchmark/build/install/hyperraft-benchmark/bin/hyperraft-benchmark")
     merge = commands.add_parser("merge")
@@ -80,7 +81,7 @@ def main():
             write_json(args.output, plan)
             return 0
         return execute(plan, args.output, args.executable, args.data_root, args.shard,
-                       args.resume, args.dedicated, args.budget_seconds)
+                       args.resume, args.dedicated, args.budget_seconds, args.engine)
     if args.command == "history":
         history(args.inputs, args.output)
         return 0

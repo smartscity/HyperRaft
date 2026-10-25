@@ -95,11 +95,17 @@ def resume_candidate(case, plan, source, environment, receipts):
     return latest
 
 
-def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated=False, budget_seconds=21600):
+def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated=False,
+            budget_seconds=21600, engine="hyperraft"):
     output, executable, data_root = (Path(p).resolve() for p in (output, executable, data_root))
     if not executable.is_file():
         raise ValueError("installDist executable missing; build it before scheduling")
     cases = selected_cases(plan, shard)
+    if engine not in ("hyperraft", "jraft"):
+        raise ValueError("unsupported benchmark engine")
+    if engine == "jraft" and any(c["properties"]["nodes"] != 3
+                                or c["properties"]["groups"] != 1 for c in cases):
+        raise ValueError("JRaft smoke supports only three replicas and one Group")
     output.mkdir(parents=True, exist_ok=True)
     if (output / "plan.json").exists() and read_json(output / "plan.json") != plan:
         raise ValueError("output directory already belongs to another plan")
@@ -111,7 +117,8 @@ def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated
         raise ValueError("dedicated comparison runs require a clean source tree")
     probe = output / "probe"
     probe.mkdir(exist_ok=True)
-    code, error = run_process([str(executable), "environment", str(probe), str(data_root)],
+    engine_args = [engine] if engine != "hyperraft" else []
+    code, error = run_process([str(executable), "environment", str(probe), str(data_root)] + engine_args,
                               probe / "process.log", 60)
     environments = sorted(probe.glob("*/environment.json"), key=lambda p: p.stat().st_mtime_ns)
     if code != 0 or error or not environments:
@@ -149,7 +156,7 @@ def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated
         properties.write_text("".join(f"{key}={value}\n" for key, value in case["properties"].items()))
         print(f'RUN {case["id"]} (timeout {case["timeoutSeconds"]}s)', flush=True)
         with tempfile.TemporaryDirectory(prefix="hyperraft-ci-", dir=data_root) as data:
-            code, error = run_process([str(executable), "case", str(properties), str(attempt / "raw-run"), data],
+            code, error = run_process([str(executable), "case", str(properties), str(attempt / "raw-run"), data] + engine_args,
                                       attempt / "process.log", case["timeoutSeconds"])
         receipt |= {"exitCode": code, "finishedAt": now(), "status": error or "FAILED"}
         results = list(attempt.glob("raw-run/*/raw/*.json"))

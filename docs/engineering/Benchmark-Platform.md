@@ -36,6 +36,37 @@ features or integration tests do not count as performance experiments.
 
 ## Ownership and patterns
 
+### Minimal JRaft quick comparison (2026-10-25)
+
+The user authorized adding a simple SOFA JRaft comparison after the hosted
+HyperRaft quick run. This increment is limited to a three-replica, one-Group
+Counter write smoke. It reuses the existing load driver, accounting, histogram,
+raw results and isolated process scheduler. It does not authorize a formal
+capacity verdict or the distributed/fault matrix below.
+
+Benchmark-only Target and Client ports isolate engine lifecycle, native request
+transport and observations (Adapter). Each adapter owns its servers, clients,
+bounded workers and cleanup; the Runner owns workload and measurement. Shared
+Counter state and payload encoding keep business input identical. Production
+Core/Runtime/Server contracts are unchanged. No generic consensus abstraction or
+new module is required. Engine selection uses a small factory (Strategy/Factory),
+and Actions schedules independent JVMs sequentially on the same runner (Pipeline).
+
+SOFA JRaft is pinned to 1.4.1, with native Bolt TCP, RocksDB log storage,
+`sync=true`, `syncMeta=true`, and success only after state-machine application.
+HyperRaft retains native Aeron UDP and its existing durable WAL. Both cases use
+the same 32-byte encoded Counter input, 4 clients, 8 inflight requests, 10-second
+warmup and 20-second measurement. All replica counters must converge. Native
+metrics without equivalent evidence remain UNKNOWN. Transport/storage differences
+are explicit; the report is a paired smoke observation, not a speedup/SLA verdict.
+
+Acceptance covers actual native RPC, apply-before-success, all-replica agreement,
+bounded admission/failure handling, shutdown, unchanged HyperRaft framework tests,
+artifact integrity and a paired quick run. Failed/missing samples cannot yield a
+successful comparison. Timed results are recorded only after actual execution.
+Local paired execution and review evidence are recorded in the
+[2026-10-25 acceptance](Benchmark-JRaft-Quick-Acceptance-2026-10-25.md).
+
 | Owner | State, lifecycle and invariant | Pattern decision |
 | --- | --- | --- |
 | BenchmarkCase | immutable Properties-to-Scenario adapter; one iteration identity | Adapter/Value Object; preserves existing Runner |
@@ -62,7 +93,11 @@ classDiagram
     BenchmarkMain ..> BenchmarkCase : parse immutable case
     BenchmarkCase *-- BenchmarkScenario
     BenchmarkMain ..> BenchmarkExecution : run one iteration
-    BenchmarkExecution ..> BenchmarkCluster : create and close
+    BenchmarkExecution ..> BenchmarkTarget : create and close
+    BenchmarkTarget <|.. BenchmarkCluster
+    BenchmarkTarget <|.. JraftBenchmarkCluster
+    BenchmarkRunner ..> BenchmarkWriteClient : shared load
+    JraftBenchmarkCluster *-- JraftBenchmarkReplica : native lifecycle
     BenchmarkExecution ..> BenchmarkRunner : execute public Client writes
     BenchmarkExecution ..> BenchmarkReporter : persist result
     BenchmarkReporter ..> BenchmarkEnvironment : capture actual data root

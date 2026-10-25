@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.LongAdder;
 import java.util.concurrent.locks.LockSupport;
 
 /** One real Aeron cluster per iteration; every Group has distinct replica state. */
-public final class BenchmarkCluster implements AutoCloseable {
+public final class BenchmarkCluster implements BenchmarkTarget {
     public static final ClusterId CLUSTER = new ClusterId("benchmark-cluster");
     private final Path root;
     private final MediaDriver driver;
@@ -132,6 +132,67 @@ public final class BenchmarkCluster implements AutoCloseable {
                 .commandCodec(new CounterCodec())
                 .maxInflightRequests(maxInflight)
                 .defaultTimeout(Duration.ofSeconds(30)).build();
+    }
+
+    /**
+     * Adapts the native public client without changing its completion semantics.
+     */
+    @Override
+    public BenchmarkWriteClient writeClient(int maxInflight) {
+        HyperRaftClient client = client(maxInflight);
+        return new BenchmarkWriteClient() {
+            @Override
+            public java.util.concurrent.CompletionStage<Long> execute(
+                    GroupId group, IncrementCommand command) {
+                return client.execute(group, command);
+            }
+
+            @Override
+            public int inflightCount() {
+                return client.inflightCount();
+            }
+
+            @Override
+            public void close() {
+                client.close();
+            }
+        };
+    }
+
+    /**
+     * Samples native diagnostics without moving their state into the load driver.
+     */
+    @Override
+    public BenchmarkObservation observe() {
+        long committed = 0;
+        long applied = 0;
+        long elections = 0;
+        int pending = 0;
+        int backlog = 0;
+        int queued = 0;
+        String failure = null;
+        for (GroupId group : groupIds) {
+            NodeId leader = leader(group);
+            for (HyperRaftServer server : servers) {
+                ReplicaView view = server.view(group);
+                var apply = server.applyView(group);
+                elections += view.electionRound();
+                if (view.failure() != null) {
+                    failure = view.failure();
+                }
+                if (view.nodeId().equals(leader)) {
+                    committed += view.commitIndex();
+                    applied += apply.appliedIndex();
+                }
+                pending += server.pendingWrites(group);
+                backlog += Math.max(0, apply.commitIndex() - apply.appliedIndex());
+                if (apply.pendingApply()) {
+                    queued++;
+                }
+            }
+        }
+        return new BenchmarkObservation(committed, applied, elections,
+                pending, backlog, queued, failure);
     }
 
     public void awaitLeaders(Duration timeout) {
@@ -249,19 +310,18 @@ public final class BenchmarkCluster implements AutoCloseable {
     public record IncrementCommand(long delta, byte[] padding) implements Command<Long> { }
 
     public static final class CounterStateMachine implements StateMachine {
-        private volatile long value;
+        private final CounterValue counter = new CounterValue();
         @Override
         @SuppressWarnings("unchecked")
         public <R> R apply(Command<R> command) {
             if (!(command instanceof IncrementCommand increment)) {
                 throw new IllegalArgumentException("unsupported counter command");
             }
-            value += increment.delta();
-            return (R) Long.valueOf(value);
+            return (R) Long.valueOf(counter.increment(increment.delta()));
         }
         @Override public <R> R query(io.hyperraft.core.query.Query<R> query) {
             throw new UnsupportedOperationException("benchmark does not issue Queries");
         }
-        public long value() { return value; }
+        public long value() { return counter.value(); }
     }
 }

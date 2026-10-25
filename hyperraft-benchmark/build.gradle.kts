@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":hyperraft-server"))
     implementation(project(":hyperraft-transport-aeron"))
     implementation("io.aeron:aeron-driver:1.51.0")
+    implementation("com.alipay.sofa:jraft-core:1.4.1")
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.4")
 }

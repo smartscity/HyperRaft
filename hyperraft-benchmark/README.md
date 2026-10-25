@@ -7,8 +7,9 @@ reports. Current validation is recorded in the
 
 Historical baseline evidence is **Deprecated as current acceptance evidence**:
 a prior full run stopped after 57 of 97 iterations. No completed formal baseline
-or sustainable TPS has been established. Timed Smoke and formal Benchmark are
-NOT RUN for the current delivery; framework tests provide correctness evidence.
+or sustainable TPS has been established. The
+[2026-10-25 hosted quick run](https://github.com/smartscity/HyperRaft/actions/runs/40171201983)
+completed with valid raw evidence; formal Benchmark remains NOT RUN.
 
 This module drives the public `HyperRaftClient.execute` API through the real Aeron write and peer transports, Raft replication, `FileLogStorage`, commit, Apply Pipeline, and a deterministic Counter StateMachine. Every iteration creates new three or five node server instances in one JVM, with distinct disk directories and Group state. The embedded Aeron MediaDriver uses UDP publications and subscriptions. There are no fake Raft components.
 
@@ -77,3 +78,31 @@ authorized manual dispatch with `run_benchmark=true`. Nightly uses six scenarios
 release uses 32 scenarios. Both lab profiles require `BENCHMARK_LAB_ENABLED=true`,
 a labelled self-hosted runner, physical environment/storage IDs and a data root.
 They are opt-in scheduling capabilities, not executed formal baseline evidence.
+
+## Minimal SOFA JRaft comparison
+
+Local implementation and actual paired quick evidence are recorded in the
+[2026-10-25 acceptance](../docs/engineering/Benchmark-JRaft-Quick-Acceptance-2026-10-25.md).
+
+`Benchmark HyperRaft vs JRaft quick` is a separate manually dispatched Actions
+workflow. Clicking **Run workflow** explicitly starts timed measurement; it does
+not require the older quick workflow's checkbox. It runs the adapters sequentially
+on one runner, each in a fresh JVM and isolated data directories. The shared
+Counter codec, load driver and histogram use three replicas, one Group, 32-byte
+input, four clients, eight inflight writes, 10-second warmup and 20-second
+measurement, once per engine.
+
+```bash
+./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test :hyperraft-benchmark:installDist
+python3 -B scripts/benchmark/compare_quick.py --output benchmark-results/comparison --data-root /tmp/hyperraft-jraft-comparison
+```
+
+SOFA JRaft is pinned to 1.4.1. Native Bolt TCP and RocksDB sync log/metadata are
+preserved; HyperRaft retains Aeron UDP and its existing durable WAL. Both return
+success after application and verify all replica counters. Unknown native metrics
+remain UNKNOWN. No automatic write retry, durability relaxation, performance
+threshold or speedup verdict is introduced. `comparison.md` and `comparison.json`
+show paired smoke observations; per-engine artifacts retain raw histograms,
+checksums, source fingerprints, environment and process logs. A failed or partial
+engine makes the pair invalid. This is not the dedicated/multi-machine or
+restart/failover performance comparison described in the longer-term design.

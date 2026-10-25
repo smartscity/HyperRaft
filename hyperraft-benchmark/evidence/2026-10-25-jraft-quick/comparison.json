@@ -1,0 +1,309 @@
+{
+  "environments": {
+    "hyperraft": {
+      "aeronVersion": "1.51.0",
+      "architecture": "x86_64",
+      "businessStateMachine": "counter-increment-v1",
+      "clientTransport": "native-aeron-udp",
+      "consistency": "majority-durable-commit-and-leader-apply",
+      "cpuCores": 12,
+      "cpuModel": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+      "dataDirectory": "/private/tmp/hyperraft-jraft-data-20261025/hyperraft/hyperraft-ci-nw9hdcg1",
+      "disk": "/dev/disk1s1",
+      "diskTotalBytes": 499963174912,
+      "diskUsableBytes": 267146948608,
+      "electionTimeoutPolicy": "3-6s below 100 Groups;30-60s otherwise;heartbeat=100ms",
+      "engine": "hyperraft",
+      "engineVersion": "source-commit",
+      "environmentFingerprint": "Mac OS X 26.5.1/Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz/12/17179869184/21.0.12.1+1-LTS/apfs",
+      "environmentId": "UNKNOWN",
+      "filesystem": "apfs",
+      "gitCommit": "e9343b0a23027d757d02d89d1fea55d6e59ac111",
+      "gitDirty": true,
+      "gradleVersion": "8.14.5",
+      "hardwareId": "UNKNOWN",
+      "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+      "isolation": "shared-client-server-cpu",
+      "jdkVendor": "Eclipse Adoptium",
+      "jdkVersion": "21.0.12.1+1-LTS",
+      "jvmArguments": [
+        "-Xms1g",
+        "-Xmx1g",
+        "-Dbenchmark.gradleVersion=8.14.5",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+      ],
+      "latencyPolicy": "success-only;open=intended-send;closed=execute;drain-in-TPS",
+      "measurementVersion": "counter-native-rpc-v3",
+      "memoryBytes": 17179869184,
+      "os": "Mac OS X 26.5.1",
+      "readMode": "NO_READS",
+      "runnerClass": "UNKNOWN",
+      "segmentBytes": 16777216,
+      "storageId": "UNKNOWN",
+      "storageSyncMode": "segmented-wal-force-and-atomic-durable-metadata-v1",
+      "timestamp": "2026-10-25T07:45:47.271459Z",
+      "topology": "same-jvm-loopback-udp",
+      "typedWriteSettings": "applyStripes=scenario;batch=64;pending=256;timeout=30s",
+      "warmupPolicy": "inflight<=8;openTarget<=4TPS;route-priming-excluded"
+    },
+    "jraft": {
+      "aeronVersion": "NOT_APPLICABLE",
+      "architecture": "x86_64",
+      "businessStateMachine": "counter-increment-v1",
+      "clientTransport": "native-bolt-tcp",
+      "consistency": "majority-durable-commit-and-leader-apply",
+      "cpuCores": 12,
+      "cpuModel": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+      "dataDirectory": "/private/tmp/hyperraft-jraft-data-20261025/jraft/hyperraft-ci-_amsoovj",
+      "disk": "/dev/disk1s1",
+      "diskTotalBytes": 499963174912,
+      "diskUsableBytes": 267214532608,
+      "electionTimeoutPolicy": "native-jraft-electionTimeoutMs=3000",
+      "engine": "jraft",
+      "engineVersion": "1.4.1",
+      "environmentFingerprint": "Mac OS X 26.5.1/Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz/12/17179869184/21.0.12.1+1-LTS/apfs",
+      "environmentId": "UNKNOWN",
+      "filesystem": "apfs",
+      "gitCommit": "e9343b0a23027d757d02d89d1fea55d6e59ac111",
+      "gitDirty": true,
+      "gradleVersion": "8.14.5",
+      "hardwareId": "UNKNOWN",
+      "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+      "isolation": "shared-client-server-cpu",
+      "jdkVendor": "Eclipse Adoptium",
+      "jdkVersion": "21.0.12.1+1-LTS",
+      "jvmArguments": [
+        "-Xms1g",
+        "-Xmx1g",
+        "-Dbenchmark.gradleVersion=8.14.5",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+      ],
+      "latencyPolicy": "success-only;open=intended-send;closed=execute;drain-in-TPS",
+      "measurementVersion": "counter-native-rpc-v3",
+      "memoryBytes": 17179869184,
+      "os": "Mac OS X 26.5.1",
+      "readMode": "NO_READS",
+      "runnerClass": "UNKNOWN",
+      "segmentBytes": "NOT_APPLICABLE",
+      "storageId": "UNKNOWN",
+      "storageSyncMode": "rocksdb-sync-log-and-sync-meta",
+      "timestamp": "2026-10-25T07:46:25.772804Z",
+      "topology": "same-jvm-loopback-tcp",
+      "typedWriteSettings": "native-fsm;disruptor=1024;timeout=30s",
+      "warmupPolicy": "inflight<=8;openTarget<=4TPS;route-priming-excluded"
+    }
+  },
+  "formalComparison": "NOT_COMPARABLE",
+  "problems": [],
+  "scenarios": [
+    {
+      "counts": {
+        "backpressured": 0,
+        "failed": 0,
+        "otherFailures": 0,
+        "submitted": 169,
+        "succeeded": 169,
+        "unknownOutcomes": 0
+      },
+      "engine": "hyperraft",
+      "expectedSamples": 1,
+      "invalidReasons": [],
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 3666671.1845998215,
+          "median": 3666671.1845998215,
+          "min": 3666671.1845998215
+        },
+        "gcCount": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "gcPauseMaxMillis": {
+          "max": 1,
+          "median": 1,
+          "min": 1
+        },
+        "gcPauseMillis": {
+          "max": 2,
+          "median": 2,
+          "min": 2
+        },
+        "maxApplyBacklog": {
+          "max": 12,
+          "median": 12,
+          "min": 12
+        },
+        "maxNanos": {
+          "max": 1443732125,
+          "median": 1443732125,
+          "min": 1443732125
+        },
+        "p50Nanos": {
+          "max": 947912704,
+          "median": 947912704,
+          "min": 947912704
+        },
+        "p90Nanos": {
+          "max": 1283457024,
+          "median": 1283457024,
+          "min": 1283457024
+        },
+        "p95Nanos": {
+          "max": 1300234240,
+          "median": 1300234240,
+          "min": 1300234240
+        },
+        "p999Nanos": {
+          "max": 1442840576,
+          "median": 1442840576,
+          "min": 1442840576
+        },
+        "p99Nanos": {
+          "max": 1358954496,
+          "median": 1358954496,
+          "min": 1358954496
+        },
+        "processCpuPercent": {
+          "max": 6.098190455143553,
+          "median": 6.098190455143553,
+          "min": 6.098190455143553
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 8.340313752759835,
+          "median": 8.340313752759835,
+          "min": 8.340313752759835
+        }
+      },
+      "name": "quick",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iterations": 1,
+        "measureSeconds": 20,
+        "mode": "CLOSED",
+        "name": "quick",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 10
+      },
+      "samples": 1,
+      "status": "VALID"
+    },
+    {
+      "counts": {
+        "backpressured": 0,
+        "failed": 0,
+        "otherFailures": 0,
+        "submitted": 882,
+        "succeeded": 882,
+        "unknownOutcomes": 0
+      },
+      "engine": "jraft",
+      "expectedSamples": 1,
+      "invalidReasons": [],
+      "metrics": {
+        "allocationBytesPerSecond": {
+          "max": 1430580.307594129,
+          "median": 1430580.307594129,
+          "min": 1430580.307594129
+        },
+        "gcCount": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMaxMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "gcPauseMillis": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxApplyBacklog": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "maxNanos": {
+          "max": 264659149,
+          "median": 264659149,
+          "min": 264659149
+        },
+        "p50Nanos": {
+          "max": 186646528,
+          "median": 186646528,
+          "min": 186646528
+        },
+        "p90Nanos": {
+          "max": 205520896,
+          "median": 205520896,
+          "min": 205520896
+        },
+        "p95Nanos": {
+          "max": 211812352,
+          "median": 211812352,
+          "min": 211812352
+        },
+        "p999Nanos": {
+          "max": 264241152,
+          "median": 264241152,
+          "min": 264241152
+        },
+        "p99Nanos": {
+          "max": 244318208,
+          "median": 244318208,
+          "min": 244318208
+        },
+        "processCpuPercent": {
+          "max": 1.7741412548797795,
+          "median": 1.7741412548797795,
+          "min": 1.7741412548797795
+        },
+        "queueWaitTimeNanos": "UNKNOWN",
+        "storageForceLatencyNanos": "UNKNOWN",
+        "successfulTps": {
+          "max": 43.7649001444996,
+          "median": 43.7649001444996,
+          "min": 43.7649001444996
+        }
+      },
+      "name": "quick",
+      "properties": {
+        "clients": 4,
+        "groups": 1,
+        "hotPercent": 0,
+        "inflight": 8,
+        "iterations": 1,
+        "measureSeconds": 20,
+        "mode": "CLOSED",
+        "name": "quick",
+        "nodes": 3,
+        "payloadBytes": 32,
+        "stripes": 2,
+        "targetTps": 0,
+        "warmupSeconds": 10
+      },
+      "samples": 1,
+      "status": "VALID"
+    }
+  ],
+  "schemaVersion": 1,
+  "source": {
+    "commit": "e9343b0a23027d757d02d89d1fea55d6e59ac111",
+    "dirty": true,
+    "treeSha256": "71a1eee37ab487744df02af3a7fffca165f907b865e610d33dffca0bb9b5a306"
+  },
+  "status": "SMOKE_VALID"
+}

@@ -33,6 +33,12 @@ Actions testing on a test branch. Timed Benchmark execution remains NOT RUN;
 the request does not authorize merge, tag, release or deployment. Scope:
 `docs/engineering/Benchmark-Platform.md`.
 
+The 2026-10-25 follow-up explicitly authorizes the hosted quick timed Benchmark
+and a minimal SOFA JRaft Counter comparison using the existing benchmark harness.
+This supersedes the earlier no-Benchmark restriction only for these bounded quick
+checks and adapter validation. Formal capacity, long soak and distributed/fault
+comparison remain deferred. Do not reinterpret a smoke result as a performance SLA.
+
 ---
 
 ## 1. Mandatory Reading

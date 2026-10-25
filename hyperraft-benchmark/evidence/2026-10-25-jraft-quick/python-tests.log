@@ -1,0 +1,30 @@
+test_different_host_or_source_or_load_is_rejected (test_compare_quick.PairedSmokeTest.test_different_host_or_source_or_load_is_rejected) ... ok
+test_matched_native_pair_never_claims_formal_comparability (test_compare_quick.PairedSmokeTest.test_matched_native_pair_never_claims_formal_comparability) ... ok
+test_missing_invalid_or_mislabelled_measurements_are_rejected (test_compare_quick.PairedSmokeTest.test_missing_invalid_or_mislabelled_measurements_are_rejected) ... ok
+test_budget_exhaustion_does_not_mark_completed_cases_failed (test_platform.ComparisonTest.test_budget_exhaustion_does_not_mark_completed_cases_failed) ... RUN quick-r1 (timeout 450s)
+COMPLETE quick-r1
+BUDGET_EXHAUSTED before quick-r2
+ok
+test_dirty_or_different_load_cannot_compare (test_platform.ComparisonTest.test_dirty_or_different_load_cannot_compare) ... ok
+test_hardware_contract_and_unknowns_invalidate_comparison (test_platform.ComparisonTest.test_hardware_contract_and_unknowns_invalidate_comparison) ... ok
+test_matching_repeated_runs_yield_only_advisory (test_platform.ComparisonTest.test_matching_repeated_runs_yield_only_advisory) ... ok
+test_reports_escape_untrusted_values (test_platform.ComparisonTest.test_reports_escape_untrusted_values) ... ok
+test_resume_requires_matching_source_and_known_environment (test_platform.ComparisonTest.test_resume_requires_matching_source_and_known_environment) ... ok
+test_single_iteration_is_only_a_hosted_hint (test_platform.ComparisonTest.test_single_iteration_is_only_a_hosted_hint) ... ok
+test_timeout_retains_log_and_terminates_owned_child (test_platform.ComparisonTest.test_timeout_retains_log_and_terminates_owned_child) ... ok
+test_accounting_and_histogram_are_recomputed (test_platform.EvidenceTest.test_accounting_and_histogram_are_recomputed) ... ok
+test_failure_never_appears_as_improvement (test_platform.EvidenceTest.test_failure_never_appears_as_improvement) ... ok
+test_latest_failed_attempt_wins_not_best_success (test_platform.EvidenceTest.test_latest_failed_attempt_wins_not_best_success) ... ok
+test_medians_are_per_metric (test_platform.EvidenceTest.test_medians_are_per_metric) ... ok
+test_merge_rejects_mixed_source_and_conflicting_duplicate (test_platform.EvidenceTest.test_merge_rejects_mixed_source_and_conflicting_duplicate) ... ok
+test_missing_repetitions_prevent_a_median (test_platform.EvidenceTest.test_missing_repetitions_prevent_a_median) ... ok
+test_mixed_environments_never_produce_valid_medians (test_platform.EvidenceTest.test_mixed_environments_never_produce_valid_medians) ... ok
+test_raw_checksum_and_embedded_copy_are_verified (test_platform.EvidenceTest.test_raw_checksum_and_embedded_copy_are_verified) ... ok
+test_traversal_in_artifact_manifest_is_rejected (test_platform.EvidenceTest.test_traversal_in_artifact_manifest_is_rejected) ... ok
+test_partition_is_exhaustive_and_repetitions_stay_together (test_platform.PlanTest.test_partition_is_exhaustive_and_repetitions_stay_together) ... ok
+test_unimplemented_scale_and_unknown_settings_fail_closed (test_platform.PlanTest.test_unimplemented_scale_and_unknown_settings_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.271s
+
+OK

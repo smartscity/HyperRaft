@@ -53,7 +53,10 @@ The opt-in `hyperraft-benchmark` module directly uses Tools, Client, Server, and
 Transport-Aeron; it is outside the normal build. Its framework correctness tests and
 Actions verification are covered by the separate
 [continuous Benchmark task](../engineering/Benchmark-Platform.md).
-Timed Benchmark remains NOT RUN; the task and production architecture closeout
+The 2026-10-25 hosted quick Benchmark has run; formal capacity remains NOT RUN.
+Benchmark-only Target/Client adapters now support the minimal SOFA JRaft Counter
+smoke, with shared workload/measurement and native transport/storage boundaries.
+The task and production architecture closeout
 do not authorize performance runs.
 The independent `hyperraft-mgt` frontend is not a Gradle module. It consumes
 the versioned Control Admin API through its proxy; no Java module depends on

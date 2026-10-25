@@ -22,8 +22,12 @@ final class BenchmarkEnvironment {
     }
 
     static Map<String, Object> capture(Path dataRoot) {
+        return capture(dataRoot, BenchmarkEngine.HYPERRAFT);
+    }
+
+    static Map<String, Object> capture(Path dataRoot, BenchmarkEngine engine) {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("measurementVersion", "hyperraft-counter-v2");
+        data.put("measurementVersion", "counter-native-rpc-v3");
         data.put("timestamp", Instant.now().toString());
         data.put("gitCommit", command("git", "rev-parse", "HEAD"));
         String status = command("git", "status", "--porcelain");
@@ -69,6 +73,7 @@ final class BenchmarkEnvironment {
         data.put("warmupPolicy", "inflight<=8;openTarget<=4TPS;route-priming-excluded");
         data.put("latencyPolicy", "success-only;open=intended-send;closed=execute;drain-in-TPS");
         data.put("histogramPolicy", "log2-128-bins;lower-bound;exact-max;v2");
+        data.putAll(engine.metadata());
         data.put("environmentFingerprint", data.get("os") + "/" + data.get("cpuModel")
                 + "/" + data.get("cpuCores") + "/" + data.get("memoryBytes") + "/"
                 + data.get("jdkVersion") + "/" + data.get("filesystem"));

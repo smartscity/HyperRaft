@@ -16,10 +16,20 @@ final class BenchmarkExecution {
 
     static BenchmarkResult run(BenchmarkRunner runner, BenchmarkReporter reporter,
                                BenchmarkScenario scenario, int iteration) throws IOException {
+        return run(runner, reporter, scenario, iteration, root -> new BenchmarkCluster(
+                root, scenario.nodes(), scenario.groups(), scenario.stripes()));
+    }
+
+    /**
+     * Runs the same workload against an iteration-owned native adapter.
+     */
+    static BenchmarkResult run(BenchmarkRunner runner, BenchmarkReporter reporter,
+                               BenchmarkScenario scenario, int iteration,
+                               java.util.function.Function<Path, BenchmarkTarget> factory)
+            throws IOException {
         Path root = Files.createTempDirectory(reporter.dataDirectory(), "iteration-");
         BenchmarkResult result;
-        try (BenchmarkCluster cluster = new BenchmarkCluster(root,
-                scenario.nodes(), scenario.groups(), scenario.stripes())) {
+        try (BenchmarkTarget cluster = factory.apply(root)) {
             result = runner.run(cluster, scenario, iteration);
         } catch (Exception failure) {
             result = BenchmarkResult.invalid(scenario, iteration, describe(failure));

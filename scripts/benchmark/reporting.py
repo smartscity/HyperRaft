@@ -10,6 +10,7 @@ from pathlib import Path
 from plan import digest, read_json, write_json
 
 ENVIRONMENT_KEYS = (
+    "engine", "engineVersion", "clientTransport",
     "measurementVersion", "jdkVersion", "jdkVendor", "jvmArguments", "os", "architecture",
     "cpuModel", "cpuCores", "memoryBytes", "filesystem", "disk", "diskTotalBytes",
     "hardwareId", "environmentId", "storageId", "runnerClass", "aeronVersion", "gradleVersion",
@@ -254,9 +255,11 @@ def render(summary, output, comparison=None):
     write_json(output / "summary.json", summary)
     if comparison is not None:
         write_json(output / "comparison.json", comparison)
-    lines = ["# HyperRaft Benchmark", "", f'Dataset: **{summary["status"]}**; samples: **{summary["performanceStatus"]}**.',
+    lines = ["# Counter Benchmark", "", f'Dataset: **{summary["status"]}**; samples: **{summary["performanceStatus"]}**.',
              "", f'Source: `{summary["source"].get("commit", "UNKNOWN")}`; dirty: `{summary["source"].get("dirty", "UNKNOWN")}`.',
-             "", "Same JVM / shared client-server CPU / real loopback Aeron UDP. Descriptive evidence only.",
+             "", f"Engine: {summary['environment'].get('engine', 'UNKNOWN')}; "
+             f"transport: {summary['environment'].get('clientTransport', 'UNKNOWN')}; "
+             "same JVM / shared client-server CPU. Descriptive evidence only.",
              "", "| Scenario | Status | Repetitions | Success TPS median [min,max] | P99 ms | P99.9 ms | Failure | Backpressure | Unknown outcome |",
              "|---|---|---:|---|---:|---:|---:|---:|---:|"]
     def display(value, scale=1):

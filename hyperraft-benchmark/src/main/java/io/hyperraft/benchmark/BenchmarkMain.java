@@ -18,22 +18,26 @@ public final class BenchmarkMain {
     public static void main(String[] args) throws Exception {
         String mode = args.length == 0 ? "quick" : args[0];
         if (mode.equals("environment")) {
-            if (args.length != 3) {
-                throw new IllegalArgumentException("environment <output> <data-directory>");
+            if (args.length != 3 && args.length != 4) {
+                throw new IllegalArgumentException("environment <output> <data-directory> [engine]");
             }
-            new BenchmarkReporter(Path.of(args[1]), "environment", Path.of(args[2]));
+            new BenchmarkReporter(Path.of(args[1]), "environment", Path.of(args[2]),
+                    args.length == 4 ? BenchmarkEngine.parse(args[3]) : BenchmarkEngine.HYPERRAFT);
             return;
         }
         if (mode.equals("case")) {
-            if (args.length != 4) {
-                throw new IllegalArgumentException("case <properties> <output> <data-directory>");
+            if (args.length != 4 && args.length != 5) {
+                throw new IllegalArgumentException("case <properties> <output> <data-directory> [engine]");
             }
             BenchmarkCase invocation = BenchmarkCase.read(Path.of(args[1]));
+            BenchmarkEngine engine = args.length == 5
+                    ? BenchmarkEngine.parse(args[4]) : BenchmarkEngine.HYPERRAFT;
             BenchmarkReporter reporter = new BenchmarkReporter(Path.of(args[2]), "case",
-                    Path.of(args[3]));
+                    Path.of(args[3]), engine);
             BenchmarkResult result = BenchmarkExecution.run(
                     new BenchmarkRunner(Duration.ofSeconds(45)), reporter,
-                    invocation.scenario(), invocation.iteration());
+                    invocation.scenario(), invocation.iteration(),
+                    root -> engine.open(root, invocation.scenario()));
             if (!result.valid() && !expectedOverload(result)) {
                 throw new IllegalStateException("invalid iteration; see " + reporter.directory());
             }

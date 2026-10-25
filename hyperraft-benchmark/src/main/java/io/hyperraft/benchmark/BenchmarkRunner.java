@@ -3,12 +3,9 @@ package io.hyperraft.benchmark;
 import com.sun.management.OperatingSystemMXBean;
 import com.sun.management.ThreadMXBean;
 import com.sun.management.GarbageCollectionNotificationInfo;
-import io.hyperraft.client.HyperRaftClient;
 import io.hyperraft.client.WriteFailure;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
-import io.hyperraft.runtime.replica.ReplicaView;
-import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.transport.rpc.WriteStatus;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -38,14 +35,14 @@ public final class BenchmarkRunner {
         this.settleTimeout = settleTimeout;
     }
 
-    public BenchmarkResult run(BenchmarkCluster cluster, BenchmarkScenario scenario,
+    public BenchmarkResult run(BenchmarkTarget cluster, BenchmarkScenario scenario,
                                int iteration) {
         cluster.awaitLeaders(Duration.ofSeconds(scenario.groups() >= 100 ? 180 : 90));
         Map<GroupId, Long> expected = new HashMap<>();
         for (GroupId group : cluster.groups()) expected.put(group, 0L);
         BenchmarkCluster.IncrementCommand command =
                 new CounterCodec().command(scenario.payloadBytes());
-        HyperRaftClient client = cluster.client(Math.max(scenario.inflight(), 1));
+        BenchmarkWriteClient client = cluster.writeClient(Math.max(scenario.inflight(), 1));
         try (client) {
             // A priming write establishes the Client's route before either timed phase.
             for (GroupId group : cluster.groups()) {
@@ -148,7 +145,8 @@ public final class BenchmarkRunner {
                     measured.coldLatency.percentile(99),
                     (after.commitIndex - before.commitIndex) / Math.max(1, (long) seconds),
                     (after.appliedIndex - before.appliedIndex) / Math.max(1, (long) seconds),
-                    Math.max(0, after.electionRounds - before.electionRounds),
+                    after.electionRounds < 0 || before.electionRounds < 0 ? -1
+                            : Math.max(0, after.electionRounds - before.electionRounds),
                     termChanges,
                     measured.maxInflight.get(), measured.maxPending.get(),
                     measured.maxApplyBacklog.get(), measured.maxApplyQueueDepth.get(),
@@ -180,7 +178,7 @@ public final class BenchmarkRunner {
         actual.forEach((group, count) -> expected.merge(group, count.sum(), Long::sum));
     }
 
-    private Phase drive(BenchmarkCluster cluster, HyperRaftClient client,
+    private Phase drive(BenchmarkTarget cluster, BenchmarkWriteClient client,
                         BenchmarkScenario scenario,
                         BenchmarkCluster.IncrementCommand command,
                         Duration duration, boolean sample) throws Exception {
@@ -258,7 +256,7 @@ public final class BenchmarkRunner {
                 + (product % 1_000_000_000L == 0 ? 0 : 1);
     }
 
-    private void produceOpenLoop(Phase phase, HyperRaftClient client,
+    private void produceOpenLoop(Phase phase, BenchmarkWriteClient client,
                                  BenchmarkScenario scenario,
                                  BenchmarkCluster.IncrementCommand command,
                                  long start, long deadline,
@@ -278,7 +276,7 @@ public final class BenchmarkRunner {
         }
     }
 
-    private void closedTask(Phase phase, HyperRaftClient client,
+    private void closedTask(Phase phase, BenchmarkWriteClient client,
                             BenchmarkScenario scenario,
                             BenchmarkCluster.IncrementCommand command,
                             long deadline, ExecutorService executor, boolean sample) {
@@ -296,7 +294,7 @@ public final class BenchmarkRunner {
         });
     }
 
-    private void send(Phase phase, HyperRaftClient client,
+    private void send(Phase phase, BenchmarkWriteClient client,
                       BenchmarkScenario scenario,
                       BenchmarkCluster.IncrementCommand command,
                       long intended, boolean sample) {
@@ -365,25 +363,18 @@ public final class BenchmarkRunner {
         }
     }
 
-    private static void sample(Phase phase, BenchmarkCluster cluster,
-                               HyperRaftClient client) {
+    private static void sample(Phase phase, BenchmarkTarget cluster,
+                               BenchmarkWriteClient client) {
         phase.maxInflight.accumulateAndGet(client.inflightCount(), Math::max);
         phase.maxThreads.accumulateAndGet(
                 ManagementFactory.getThreadMXBean().getThreadCount(), Math::max);
-        int pending = 0;
-        int backlog = 0;
-        int queueDepth = 0;
-        for (HyperRaftServer server : cluster.servers()) {
-            for (GroupId group : cluster.groups()) {
-                pending += server.pendingWrites(group);
-                var apply = server.applyView(group);
-                backlog += Math.max(0, apply.commitIndex() - apply.appliedIndex());
-                if (apply.pendingApply()) queueDepth++;
-            }
-        }
-        phase.maxPending.accumulateAndGet(pending, Math::max);
-        phase.maxApplyBacklog.accumulateAndGet(backlog, Math::max);
-        phase.maxApplyQueueDepth.accumulateAndGet(queueDepth, Math::max);
+        BenchmarkObservation observation = cluster.observe();
+        int pending = observation.pending();
+        int backlog = observation.backlog();
+        int queueDepth = observation.queueDepth();
+        phase.maxPending.accumulateAndGet(pending, BenchmarkRunner::maximumKnown);
+        phase.maxApplyBacklog.accumulateAndGet(backlog, BenchmarkRunner::maximumKnown);
+        phase.maxApplyQueueDepth.accumulateAndGet(queueDepth, BenchmarkRunner::maximumKnown);
         long gcCount = 0;
         for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {
             gcCount += Math.max(0, bean.getCollectionCount());
@@ -392,12 +383,16 @@ public final class BenchmarkRunner {
                 ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed(),
                 pending, backlog, queueDepth, gcCount);
         if (System.nanoTime() < phase.midpointNanos) {
-            phase.firstHalfPendingMax.accumulateAndGet(pending, Math::max);
-            phase.firstHalfBacklogMax.accumulateAndGet(backlog, Math::max);
+            phase.firstHalfPendingMax.accumulateAndGet(pending, BenchmarkRunner::maximumKnown);
+            phase.firstHalfBacklogMax.accumulateAndGet(backlog, BenchmarkRunner::maximumKnown);
         } else {
-            phase.secondHalfPendingMax.accumulateAndGet(pending, Math::max);
-            phase.secondHalfBacklogMax.accumulateAndGet(backlog, Math::max);
+            phase.secondHalfPendingMax.accumulateAndGet(pending, BenchmarkRunner::maximumKnown);
+            phase.secondHalfBacklogMax.accumulateAndGet(backlog, BenchmarkRunner::maximumKnown);
         }
+    }
+
+    private static int maximumKnown(int previous, int sample) {
+        return previous < 0 || sample < 0 ? -1 : Math.max(previous, sample);
     }
 
     static final class Phase {
@@ -486,9 +481,9 @@ public final class BenchmarkRunner {
             heapPeak.accumulateAndGet(heap, Math::max);
             gcStart.compareAndSet(-1, gc);
             gcEnd.set(gc);
-            pendingMax.accumulateAndGet(pending, Math::max);
-            backlogMax.accumulateAndGet(backlog, Math::max);
-            queueMax.accumulateAndGet(queueDepth, Math::max);
+            pendingMax.accumulateAndGet(pending, BenchmarkRunner::maximumKnown);
+            backlogMax.accumulateAndGet(backlog, BenchmarkRunner::maximumKnown);
+            queueMax.accumulateAndGet(queueDepth, BenchmarkRunner::maximumKnown);
         }
     }
 
@@ -497,21 +492,8 @@ public final class BenchmarkRunner {
                             long heapUsed, long gcCount, long youngGcCount,
                             long oldGcCount, long gcMillis,
                             long allocatedBytes, String replicaFailure) {
-        static Snapshot capture(BenchmarkCluster cluster) {
-            long committed = 0, applied = 0, rounds = 0;
-            String failure = null;
-            for (GroupId group : cluster.groups()) {
-                NodeId leader = cluster.leader(group);
-                for (HyperRaftServer server : cluster.servers()) {
-                    ReplicaView view = server.view(group);
-                    rounds += view.electionRound();
-                    if (view.failure() != null) failure = view.failure();
-                    if (view.nodeId().equals(leader)) {
-                        committed += view.commitIndex();
-                        applied += server.applyView(group).appliedIndex();
-                    }
-                }
-            }
+        static Snapshot capture(BenchmarkTarget cluster) {
+            BenchmarkObservation observation = cluster.observe();
             long gcCount = 0, young = 0, old = 0, gcMillis = 0;
             for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {
                 long count = Math.max(0, bean.getCollectionCount());
@@ -531,9 +513,10 @@ public final class BenchmarkRunner {
             }
             long cpu = ManagementFactory.getOperatingSystemMXBean()
                     instanceof OperatingSystemMXBean os ? os.getProcessCpuTime() : -1;
-            return new Snapshot(System.nanoTime(), cpu, committed, applied, rounds,
+            return new Snapshot(System.nanoTime(), cpu, observation.committed(),
+                    observation.applied(), observation.elections(),
                     ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed(),
-                    gcCount, young, old, gcMillis, allocation, failure);
+                    gcCount, young, old, gcMillis, allocation, observation.failure());
         }
 
         double cpuPercentSince(Snapshot before) {

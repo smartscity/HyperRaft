@@ -27,12 +27,17 @@ public final class BenchmarkReporter {
     }
 
     public BenchmarkReporter(Path base, String mode, Path dataDirectory) throws IOException {
+        this(base, mode, dataDirectory, BenchmarkEngine.HYPERRAFT);
+    }
+
+    BenchmarkReporter(Path base, String mode, Path dataDirectory, BenchmarkEngine engine)
+            throws IOException {
         this.dataDirectory = dataDirectory.toAbsolutePath();
         Files.createDirectories(this.dataDirectory);
         directory = base.resolve(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
                 .withZone(java.time.ZoneOffset.UTC).format(Instant.now()) + "-" + mode + "-" + java.util.UUID.randomUUID());
         Files.createDirectories(directory.resolve("raw"));
-        environment = BenchmarkEnvironment.capture(this.dataDirectory);
+        environment = BenchmarkEnvironment.capture(this.dataDirectory, engine);
         write(directory.resolve("environment.json"), environment);
     }
 
@@ -68,7 +73,8 @@ public final class BenchmarkReporter {
                 "p99IncreasePercent", 15, "cpuIncreasePercent", 15,
                 "allocationIncreasePercent", 20));
         write(directory.resolve("summary.json"), summary);
-        StringBuilder markdown = new StringBuilder("# HyperRaft Baseline\n\n")
+        StringBuilder markdown = new StringBuilder("# Counter Benchmark\n\n")
+                .append("Engine: ").append(environment.get("engine")).append("\n\n")
                 .append("Environment: `").append(environment.get("environmentFingerprint"))
                 .append("`\n\n")
                 .append("| Scenario | Nodes | Groups | Payload | Clients | Inflight | TPS | P50 µs | P95 µs | P99 µs | P99.9 µs | Valid |\n")
@@ -85,7 +91,8 @@ public final class BenchmarkReporter {
                     .append('|').append(r.p999Nanos() / 1000)
                     .append('|').append(r.valid()).append("|\n");
         }
-        markdown.append("\nStorage: segmented WAL force and atomic durable metadata; majority quorum; success after apply.\n")
+        markdown.append("\nStorage: ").append(environment.get("storageSyncMode"))
+                .append("; majority quorum; success after apply.\n")
                 .append("Diagnostic stage latency and Aeron byte counters: UNKNOWN (not instrumented).\n")
                 .append("Sustainable TPS: ").append(sustainable > 0 ? sustainable : "UNKNOWN")
                 .append(". The capacity point must satisfy all three stability checks.\n");
@@ -171,11 +178,7 @@ public final class BenchmarkReporter {
             for (RecordComponent component : value.getClass().getRecordComponents()) {
                 try {
                     Object field = component.getAccessor().invoke(value);
-                    if (field instanceof Number number && number.doubleValue() == -1
-                            && (component.getName().equals("gcPauseMaxMillis")
-                            || component.getName().equals("processCpuPercent")
-                            || component.getName().equals("allocatedBytes")
-                            || component.getName().equals("allocationBytesPerSecond"))) {
+                    if (field instanceof Number number && number.doubleValue() == -1) {
                         field = "UNKNOWN";
                     }
                     fields.put(component.getName(), field);

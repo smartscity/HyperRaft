@@ -1,0 +1,66 @@
+{
+  "measurementSource": {
+    "commit": "e9343b0a23027d757d02d89d1fea55d6e59ac111",
+    "dirty": true,
+    "treeSha256": "71a1eee37ab487744df02af3a7fffca165f907b865e610d33dffca0bb9b5a306"
+  },
+  "files": {
+    ".github/workflows/benchmark-compare.yml": "44a72abd925f7ca982992e4475681f14c55bd079b2ace3da00e91fa0141c6f09",
+    "hyperraft-benchmark/build.gradle.kts": "3eb1b415ea2874662d6d773bb619f66f8f560758a02755640169a4d4c7c448d0",
+    "hyperraft-benchmark/config/quick.json": "b77f6f632cb7ba5065e36fcbdc3ca28cfe8694037309a67b0ebd5ce4d06d8d73",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkCase.java": "b4697b9891eb5b9727bd3c94fce9c973b04242535d0649931bf4b40edfa1cb5d",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkCluster.java": "f80a91b535448050ff02630a901c054dd16a25a69d1fbee21cf4ed2f4306c80f",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkEngine.java": "5059f8ba0277818c68931cf29321b6b7dba8cc39ac5f5bc21a9fbac2b63b25d2",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkEnvironment.java": "c1dcd9b5e8d772d3aed38428136ebe2864b747eb58763b77640cbfec9fb9318e",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkExecution.java": "8e62aace4892684defcfa1b1b52f735ba3aea7aeec060b73e5514e31a2cc4755",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkExecutors.java": "c4c18934996cb68b4a56950314cbd16eee3908e366e924d68655ab03d04103c8",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkMain.java": "8c659eada3c461677acb71f233dc9ebf10be40dacfc39e9962d5d8f47b43a4e4",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkObservation.java": "25ee039a0e8d8a962d36cddeb9986fcf5d6ed81b51d300444c2b85a3d95ac2f1",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkReporter.java": "013ba2bedbd439ed9da0be2eea12de48d71f56caffeae7fc2c9cff0fbe82fb73",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkResult.java": "862afe1cb3224a998e26680fdf142527220efdb8d3a499268854dd06e697f1d6",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkRunner.java": "dbd0dd64ffbd048e1312ddc5d91cc593f64d87cd6630ca560a1566e78ebd9955",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkScenario.java": "1ee65af2f5bceaadd9ab01d5982aea566bb95bde95e8c2115bc8269b158ad004",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkTarget.java": "43e8b500adf69e10c14be66e55b85c667b7d8ec51360997c2faef6909d906670",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkWriteClient.java": "3821c51d98833dc3c9c0e84df12241609092c2a6d81c363ebaca25b51c1f9031",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/CounterCodec.java": "182e8ca8448ab920122ae825af4047d0fc28b890b98a73a2d07148dbc341414c",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/CounterValue.java": "c3dfcc546c790d2d8a53028319b76d24961005cc189a44d127932d816bb1bd9f",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftBenchmarkClient.java": "3ce02006081666b0ec79305c7bed4a7ec83e0e9bf6e3d9a3b55f3e5809a0ee92",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftBenchmarkCluster.java": "46a8514618e995b09e2985e3fa9af9c1800374a5d2267674f54a21084cdf74e4",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftBenchmarkReplica.java": "eb3f31a5267c809fb0cc0f275bde4b08626926025f0fd7791fc2aca94b9c0007",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftBenchmarkWorkers.java": "79642ad2cfcbc17d06ce108399358386d9dbf5086b17bac1abf79d4c148a4b92",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftCounterRpc.java": "7d96ef411d49b5df8871727a869f4a8e6b81d2a79dcc8808d6b7482c29c58156",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftCounterStateMachine.java": "06b54d91e154cc1545c4956877eb34d3c5d5d7bea18e3ecdad84c73f7a2d648d",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/LatencyHistogram.java": "afeb8c1d2a590bddddc359907ef23b11648d284eb83bb7062ada6fc9070101e4",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/BenchmarkFrameworkTest.java": "778b83ec3e0d18c698d3c95d23e9e2c1bd6b7894d9291ba9ee998b6077577498",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/BenchmarkPlatformTest.java": "b5063bc24fb83e0661d46c14a18faa4e407eec72fc74fc67facd21f6ae917f36",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/JraftBenchmarkTest.java": "7fef9e9198f366241c3c5b97351f4d09cf369c9798491ea21d39d309d4278d1d",
+    "scripts/benchmark/baseline_ref.py": "0b613ab9be30726183fdffd932e5701ddd4495a42665e941238f873eb3fbe884",
+    "scripts/benchmark/benchmark.py": "fbefc69afdf842f385e39a762b56434e5158247c771ab8f34f9b71351f61b3ab",
+    "scripts/benchmark/compare_quick.py": "a70046308b5edae90b6014139c90ee43afe0531da3b24dfc5c76cef7ac3f3e79",
+    "scripts/benchmark/execution.py": "c8092a6b72ebbeafd63b7d32fc0253014f4472eb81dd93cf78bf598a3295688c",
+    "scripts/benchmark/plan.py": "e1701e15b6218c2a3db24828e08dcdccafb34285e38ec453e59485db20741fce",
+    "scripts/benchmark/reporting.py": "a6d8d9303aa4680078f31be4f1ceb71290d970d3adba5ce14fbd2b4b325eb115",
+    "scripts/benchmark/test_compare_quick.py": "1ff0c6583a942b6a388ff3e9163dbb2918452f2e92dea58dfd7b22152ab9fd16",
+    "scripts/benchmark/test_platform.py": "234f4f246b2628d47b1882db9163a21ac388fc3a9e88ac17a337c80167bcc136"
+  },
+  "benchmarkTests": {
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "moduleCleanBuild": "PASS: 5m 24s; :hyperraft-benchmark:clean :hyperraft-benchmark:test :hyperraft-benchmark:installDist",
+  "fullRepositoryBuild": "NOT_RUN for this change",
+  "remoteWorkflow": "NOT_RUN for this change",
+  "moduleGraphTest": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pythonTests": {
+    "tests": 22,
+    "failures": 0
+  },
+  "archivedEvidenceRecomputed": "SMOKE_VALID: exact report match"
+}
