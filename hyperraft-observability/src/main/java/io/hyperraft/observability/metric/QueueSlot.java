@@ -16,6 +16,11 @@ public interface QueueSlot extends AutoCloseable {
         @Override public void close() {}
     };
 
+    /**
+     * Adjusts a pre-start queue bound without adding another observation identity.
+     */
+    default void capacity(int bound) {}
+
     void admitted();
 
     void drained();

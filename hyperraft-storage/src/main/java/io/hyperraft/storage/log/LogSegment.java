@@ -2,6 +2,7 @@ package io.hyperraft.storage.log;
 
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.storage.file.StorageIoFailure;
+import io.hyperraft.storage.file.DurableFileIo;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -19,6 +20,7 @@ import java.util.List;
  * The caller serializes writes; read channels never own a shared cursor.
  */
 final class LogSegment {
+    private final DurableFileIo io;
     private final Path path;
     private final long baseIndex;
     private final LogIoObserver observer;
@@ -32,6 +34,11 @@ final class LogSegment {
     }
 
     LogSegment(Path path, long baseIndex, LogIoObserver observer) {
+        this(path, baseIndex, observer, DurableFileIo.SYSTEM);
+    }
+
+    LogSegment(Path path, long baseIndex, LogIoObserver observer, DurableFileIo io) {
+        this.io = io;
         this.path = path;
         this.baseIndex = baseIndex;
         this.observer = observer;
@@ -43,16 +50,22 @@ final class LogSegment {
 
     static LogSegment create(Path path, long baseIndex, LogRecordCodec codec,
                              LogIoObserver observer) {
+        return create(path, baseIndex, codec, observer, DurableFileIo.SYSTEM);
+    }
+
+    static LogSegment create(Path path, long baseIndex, LogRecordCodec codec,
+                             LogIoObserver observer, DurableFileIo io) {
         try {
             Files.createDirectories(path.getParent());
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE)) {
-                writeFully(channel, codec.header(baseIndex));
+                io.write(channel, codec.header(baseIndex));
                 observer.wrote(LogRecordCodec.HEADER_BYTES);
-                force(channel, true, observer);
+                force(channel, true, observer, io);
             }
-            forceDirectory(path.getParent(), observer);
-            return new LogSegment(path, baseIndex, observer);
+            forceDirectory(path.getParent(), observer, io);
+            observer.created();
+            return new LogSegment(path, baseIndex, observer, io);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to create log segment " + path, failure);
         }
@@ -63,17 +76,32 @@ final class LogSegment {
     }
 
     static void forceDirectory(Path directory, LogIoObserver observer) throws IOException {
+        forceDirectory(directory, observer, DurableFileIo.SYSTEM);
+    }
+
+    static void forceDirectory(Path directory, LogIoObserver observer, DurableFileIo io) throws IOException {
         try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
-            force(channel, true, observer);
+            force(channel, true, observer, LogIoObserver.ForceTarget.DIRECTORY, io);
         }
     }
 
     static void force(FileChannel channel, boolean metadata,
                       LogIoObserver observer) throws IOException {
+        force(channel, metadata, observer, DurableFileIo.SYSTEM);
+    }
+
+    static void force(FileChannel channel, boolean metadata,
+                      LogIoObserver observer, DurableFileIo io) throws IOException {
+        force(channel, metadata, observer, LogIoObserver.ForceTarget.DATA, io);
+    }
+
+    private static void force(FileChannel channel, boolean metadata,
+                              LogIoObserver observer, LogIoObserver.ForceTarget target,
+                              DurableFileIo io) throws IOException {
         long started = observer == LogIoObserver.DISABLED ? 0 : System.nanoTime();
-        channel.force(metadata);
+        io.force(channel, metadata);
         if (observer != LogIoObserver.DISABLED) {
-            observer.forced(System.nanoTime() - started);
+            observer.forced(target, System.nanoTime() - started);
         }
     }
 
@@ -146,10 +174,10 @@ final class LogSegment {
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.position(logicalEnd);
             for (ByteBuffer record : encoded) {
-                writeFully(channel, record);
+                io.write(channel, record);
             }
             observer.wrote(writtenBytes);
-            force(channel, false, observer);
+            force(channel, false, observer, io);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to append log segment " + path, failure);
         }
@@ -210,7 +238,7 @@ final class LogSegment {
                 : retained == 0 ? LogRecordCodec.HEADER_BYTES : offsets[retained];
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.truncate(length);
-            force(channel, true, observer);
+            force(channel, true, observer, io);
             observer.truncated(logicalEnd - length);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to truncate log segment " + path, failure);

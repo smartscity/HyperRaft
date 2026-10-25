@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "timedBenchmark": "FINAL_CODE_NOT_RUN_USER_OWNED",
+  "aggregation": "Single final clean build; no per-case overlays",
+  "sourceSha256": "19d010c285d7fd690616b4e45396dcd2d044e042ec7ef058862e0c1a742624cd",
+  "totals": {
+    "tests": 655,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "hyperraft-benchmark": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-consensus": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-plane": {
+      "tests": 111,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test": {
+      "tests": 185,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-runtime": {
+      "tests": 129,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-storage": {
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [],
+  "python": {
+    "tests": 22,
+    "failures": 0,
+    "evidence": "verified-python-tests.log"
+  },
+  "sharedWal": "NOT_IMPLEMENTED",
+  "powerLoss": "NOT_VERIFIED",
+  "finalBuild": {
+    "status": "PASS",
+    "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew clean build :hyperraft-benchmark:installDist -PincludeBenchmark=true --max-workers=2 --no-daemon --console=plain -I /private/tmp/hyperraft-write-batching-20261025/full-exceptions.gradle",
+    "elapsed": "21m 18s",
+    "log": "verified-clean-build.log"
+  },
+  "finalPackage": {
+    "status": "PASS",
+    "execution": "Same final clean build",
+    "files": 58
+  },
+  "commit": "Authorized local commit follows verification; see containing Git revision",
+  "gateTotals": {
+    "ACTIVE_GATE": {
+      "pass": 131,
+      "total": 131
+    },
+    "ARCHITECTURE_GATE": {
+      "pass": 22,
+      "total": 22
+    },
+    "MISSING_TEST": 0
+  },
+  "documentation": {
+    "markdown_files": 203,
+    "local_links_checked": 1063,
+    "mermaid_blocks": 45,
+    "errors": []
+  },
+  "diffCheck": "PASS"
+}

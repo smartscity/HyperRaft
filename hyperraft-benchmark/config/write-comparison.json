@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "write-comparison",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 32, "clients": 4,
+    "inflight": 8, "mode": "CLOSED", "targetTps": 0, "hotPercent": 0,
+    "stripes": 2, "warmupSeconds": 10, "measureSeconds": 30, "iterations": 3
+  },
+  "scenarios": [
+    {"name": "latency", "clients": 1, "inflight": 1},
+    {"name": "concurrent-8"},
+    {"name": "concurrent-32", "inflight": 32}
+  ]
+}

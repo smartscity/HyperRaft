@@ -32,12 +32,21 @@ public final class BenchmarkReporter {
 
     BenchmarkReporter(Path base, String mode, Path dataDirectory, BenchmarkEngine engine)
             throws IOException {
+        this(base, mode, dataDirectory, engine, Map.of());
+    }
+
+    /**
+     * Captures the actual workload contract before writing environment evidence.
+     */
+    BenchmarkReporter(Path base, String mode, Path dataDirectory, BenchmarkEngine engine,
+                      Map<String, Object> workload) throws IOException {
         this.dataDirectory = dataDirectory.toAbsolutePath();
         Files.createDirectories(this.dataDirectory);
         directory = base.resolve(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
                 .withZone(java.time.ZoneOffset.UTC).format(Instant.now()) + "-" + mode + "-" + java.util.UUID.randomUUID());
         Files.createDirectories(directory.resolve("raw"));
         environment = BenchmarkEnvironment.capture(this.dataDirectory, engine);
+        environment.putAll(workload);
         write(directory.resolve("environment.json"), environment);
     }
 
@@ -47,6 +56,16 @@ public final class BenchmarkReporter {
 
     public Path dataDirectory() {
         return dataDirectory;
+    }
+
+    /**
+     * Persists a workload-specific artifact beside the shared environment evidence.
+     */
+    public void artifact(String name, Object value) throws IOException {
+        if (!name.matches("[A-Za-z0-9_-]+\\.json")) {
+            throw new IllegalArgumentException("artifact name");
+        }
+        write(directory.resolve(name), value);
     }
 
     public void add(BenchmarkResult result) throws IOException {

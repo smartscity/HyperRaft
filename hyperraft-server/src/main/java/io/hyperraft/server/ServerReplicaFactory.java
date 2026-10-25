@@ -43,6 +43,7 @@ final class ServerReplicaFactory {
     private final StateMachineFactory machines;
     private final CommandCodec codec;
     private final ServerObservability observability;
+    private final io.hyperraft.runtime.config.AppendSettings appends;
     private final IdentityHashMap<StateMachine, GroupId> machineOwners = new IdentityHashMap<>();
 
     ServerReplicaFactory(ServerConfig config, PeerTransport transport,
@@ -50,6 +51,17 @@ final class ServerReplicaFactory {
                          StateMachineFactory machines, CommandCodec codec,
                          Map<GroupId, StateMachine> activeMachines,
                          ServerObservability observability) {
+        this(config, transport, apply, reads, machines, codec, activeMachines, observability,
+                io.hyperraft.runtime.config.AppendSettings.defaults());
+    }
+
+    ServerReplicaFactory(ServerConfig config, PeerTransport transport,
+                         ApplyCoordinator apply, ReadSettings reads,
+                         StateMachineFactory machines, CommandCodec codec,
+                         Map<GroupId, StateMachine> activeMachines,
+                         ServerObservability observability,
+                         io.hyperraft.runtime.config.AppendSettings appends) {
+        this.appends = Objects.requireNonNull(appends, "appends");
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
         this.apply = Objects.requireNonNull(apply, "apply");
@@ -95,6 +107,7 @@ final class ServerReplicaFactory {
         CommittedEntryApplier applier = machine == null ? entry -> {}
                 : new TypedStateMachineApplier(machine,
                         Objects.requireNonNull(codec, "CommandCodec"));
+        applier = new TracedCommittedEntryApplier(applier, config.node().nodeId().value(), groupId.value());
         if (observability.enabled()) {
             applier = new ObservedCommittedEntryApplier(applier, observability.state());
         }
@@ -113,7 +126,8 @@ final class ServerReplicaFactory {
                             config.node().nodeId(), groupId),
                     log, transport, apply, reads, store,
                     machine instanceof SnapshotStateMachine snapshot ? snapshot : null,
-                    observation, config.governance() == null ? null : config.governance().authorityId(), admissionFloor);
+                    observation, config.governance() == null ? null : config.governance().authorityId(), admissionFloor)
+                    .configureAppends(appends);
             if (machine != null) {
                 machineOwners.put(machine, groupId);
             }

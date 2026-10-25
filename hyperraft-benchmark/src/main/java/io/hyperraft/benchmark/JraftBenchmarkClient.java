@@ -25,15 +25,21 @@ final class JraftBenchmarkClient implements BenchmarkWriteClient {
     private final RpcClient rpc;
     private final Endpoint endpoint;
     private final int maximum;
+    private final GroupId groupId;
     private final ManagedExecutor callbacks;
     private final Set<CompletableFuture<Long>> pending = new HashSet<>();
     private boolean closed;
 
     JraftBenchmarkClient(Endpoint endpoint, int maximum) {
+        this(endpoint, maximum, JraftBenchmarkCluster.GROUP);
+    }
+
+    JraftBenchmarkClient(Endpoint endpoint, int maximum, GroupId groupId) {
         if (maximum < 1 || maximum > 512) {
             throw new IllegalArgumentException("inflight outside bounds");
         }
         this.endpoint = endpoint.copy();
+        this.groupId = java.util.Objects.requireNonNull(groupId, "groupId");
         this.maximum = maximum;
         callbacks = JraftBenchmarkWorkers.open("jraft-benchmark-callback");
         try {
@@ -59,7 +65,7 @@ final class JraftBenchmarkClient implements BenchmarkWriteClient {
     @Override
     public synchronized CompletionStage<Long> execute(
             GroupId group, BenchmarkCluster.IncrementCommand command) {
-        if (closed || !group.equals(JraftBenchmarkCluster.GROUP)) {
+        if (closed || !group.equals(groupId)) {
             return CompletableFuture.failedFuture(new IllegalStateException("client closed or wrong Group"));
         }
         if (pending.size() >= maximum) {

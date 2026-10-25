@@ -82,6 +82,89 @@ final class LogPublicationCrashTest {
     }
 
     @Test
+    void processDeathAtEveryBatchPublicationBoundaryNeverAcceptsAPartialBatch(@TempDir Path root)
+            throws Exception {
+        for (int boundary = 0; boundary <= 5; boundary++) {
+            Path trial = root.resolve("batch-" + boundary);
+            FileLogStorage log = open(trial);
+            log.append(entry(1, 1));
+            log.commit(1);
+            Path signal = trial.resolve("ready");
+            Path output = trial.resolve("child.log");
+            Process child = new ProcessBuilder(
+                    Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                    "-cp", System.getProperty("hyperraft.test.classpath"),
+                    BatchCrashWriter.class.getName(), trial.toString(), Integer.toString(boundary))
+                    .redirectErrorStream(true).redirectOutput(output.toFile()).start();
+            try {
+                long deadline = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+                while (!Files.exists(signal) && child.isAlive() && System.nanoTime() < deadline) {
+                    Thread.sleep(10);
+                }
+                assertTrue(Files.exists(signal), () -> readOutput(output));
+                child.destroyForcibly();
+                assertTrue(child.waitFor(10, TimeUnit.SECONDS));
+                FileLogStorage recovered = open(trial);
+                assertEquals(boundary < 3 ? 1 : 9, recovered.lastIndex());
+                assertEquals(boundary < 5 ? 1 : 9, recovered.commitIndex());
+                for (long index = 1; index <= recovered.lastIndex(); index++) {
+                    assertEquals(entry(index, 1), recovered.entry(index).orElseThrow());
+                }
+            } finally {
+                if (child.isAlive()) {
+                    child.destroyForcibly();
+                    assertTrue(child.waitFor(10, TimeUnit.SECONDS));
+                }
+            }
+        }
+    }
+
+    /**
+     * Boundary zero is after record writes but before force; 1..5 cover append
+     * data, metadata and directory force, then commit metadata and directory force.
+     */
+    public static final class BatchCrashWriter {
+        public static void main(String[] args) {
+            Path root = Path.of(args[0]);
+            int boundary = Integer.parseInt(args[1]);
+            var log = new FileLogStorage(root, NODE, GROUP, FileLogStorage.DEFAULT_SEGMENT_BYTES,
+                    new LogIoObserver() {
+                        private int forces;
+
+                        @Override
+                        public void wrote(long bytes) {
+                            if (boundary == 0) {
+                                pause();
+                            }
+                        }
+
+                        @Override
+                        public void forced(long nanos) {
+                            if (++forces == boundary) {
+                                pause();
+                            }
+                        }
+
+                        private void pause() {
+                            try {
+                                Files.writeString(root.resolve("ready"), "ready");
+                                new CountDownLatch(1).await();
+                            } catch (Exception failure) {
+                                throw new AssertionError(failure);
+                            }
+                        }
+                    });
+            var entries = new java.util.ArrayList<LogEntry>();
+            for (int index = 2; index <= 9; index++) {
+                entries.add(entry(index, 1));
+            }
+            log.append(entries);
+            log.commit(9);
+            throw new AssertionError("batch crash boundary not reached");
+        }
+    }
+
+    @Test
     void failedMetadataPublicationPoisonsLiveAdapterAndTrimsUnpublishedBytes(@TempDir Path root)
             throws Exception {
         FileLogStorage log = open(root);

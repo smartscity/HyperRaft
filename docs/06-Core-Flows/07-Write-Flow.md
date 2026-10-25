@@ -19,9 +19,14 @@ sequenceDiagram
     Client->>Rpc: bounded WriteRequest offer
     Rpc->>Server: decoded request
     Server->>Server: reserve receipt and local result credit
-    Server->>Replica: bind exact LogEntry before durable append
-    Replica->>Log: durable local append
-    Replica->>Replica: replicate and advance commit by quorum
+    Server->>Replica: admit into bounded append mailbox
+    Replica->>Replica: seal count/byte/time bounded batch; bind each result slot
+    par Local durability
+        Replica->>Log: append(List) and publish durable batch boundary
+    and Eligible caught-up peers
+        Replica->>Replica: send immutable reserved batch
+    end
+    Replica->>Replica: consume ACK after local durability; advance commit by quorum
     Replica->>State: submit committed index
     State->>Machine: apply committed Command in log order
     Machine-->>State: stable business R
@@ -32,8 +37,11 @@ sequenceDiagram
     Client-->>App: business R
 ```
 
-The local append is asynchronous relative to the Replica Agent; replication
-and commit obey the current-term quorum rule. A follower rejects a write with
+The local append is asynchronous relative to the Replica Agent. One in-flight
+storage batch owns its reserved indices; durable `lastIndex` remains the recovery
+and local-voter boundary. Replication to caught-up peers can overlap that append,
+but the owner processes ACKs only after storage completion. Term/vote persistence
+precedes write admission. Replication and commit obey the current-term quorum rule. A follower rejects a write with
 a Leader hint and does not append it. The bounded Server receipt remains
 until success, typed failure, timeout, leadership loss, or shutdown; each
 terminal path releases its credit. A sent write whose response is lost is
@@ -42,6 +50,34 @@ deadline; NONE permits one target attempt. An expired or ineligible local waiter
 does not cancel committed business apply. Result encoding failure is distinct
 from apply failure. See the [typed-result review](../engineering/Typed-Write-Result-Review.md). No Sink delivery
 runs in this baseline.
+
+## Batching and optional result replication
+
+Ordinary commands share storage batches without requiring business changes. The
+Disruptor-backed append mailbox drains available backlog into at most 32 entries
+and 48 KiB including record envelopes. The default adds zero intentional wait.
+`AppendSettings.maxWait` uses monotonic admission time when explicitly configured.
+One list crosses Runtime and Storage; per-entry result slots preserve the correct
+business result. A shared storage force does not create cross-entry atomicity.
+
+A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
+performs ordered COW business preparation, produces one result command per business
+batch and returns individual results after committed apply. Business batching,
+replication batching and storage batching are separate boundaries. Neither this
+extension nor the historical Deprecated label removes the batching objective.
+
+The original durable metadata format is retained. A normal same-segment append
+batch forces data once, publishes metadata once and forces its directory once.
+A later commit publication needs its own metadata and directory forces. Rotation,
+conflict truncation and snapshots have additional ordered operations. These costs
+are not repeated per entry in the ordinary append batch. See the owning
+[storage format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
+
+Replication timeouts retransmit the same immutable request and correlation ID.
+One pending batch is retained per effective peer until ACK, conflict response,
+snapshot progress or leadership loss. A retry cannot discard a delayed durable
+ACK merely by replacing its ID. Success remains capped by the request's sent
+boundary and local durable log; stale responses cannot rewind newer progress.
 
 ## Deprecated historical design
 

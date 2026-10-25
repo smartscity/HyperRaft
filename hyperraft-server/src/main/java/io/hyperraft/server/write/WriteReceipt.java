@@ -66,6 +66,9 @@ final class WriteReceipt implements AutoCloseable {
                             replica.leaderId());
                 }
                 if (application.state() == io.hyperraft.runtime.state.WriteApplication.State.READY) {
+                    io.hyperraft.observability.WriteTimeline.record(replica.nodeId().value(),
+                            request.groupId().value(), io.hyperraft.observability.WriteTimeline.Stage.RESPONSE,
+                            entry.index(), entry.index(), 1, 0, now - startedNanos);
                     return new WriteResponse(request.requestId(), WriteStatus.SUCCESS,
                             replica.nodeId(), entry.index(), entry.term(), application.bytes());
                 }

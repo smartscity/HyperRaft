@@ -10,6 +10,7 @@ import com.alipay.sofa.jraft.rpc.RpcServer;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Executor;
+import io.hyperraft.core.identity.GroupId;
 
 /**
  * Assembles and owns one native JRaft replica and its loopback Bolt listener.
@@ -23,6 +24,10 @@ final class JraftBenchmarkReplica implements AutoCloseable {
     private final RaftGroupService service;
 
     JraftBenchmarkReplica(Path root, PeerId peer, List<PeerId> peers, Executor requests) {
+        this(root, peer, peers, requests, JraftBenchmarkCluster.GROUP);
+    }
+
+    JraftBenchmarkReplica(Path root, PeerId peer, List<PeerId> peers, Executor requests, GroupId groupId) {
         NodeOptions options = new NodeOptions();
         options.setFsm(machine);
         options.setInitialConf(new Configuration(peers));
@@ -41,7 +46,7 @@ final class JraftBenchmarkReplica implements AutoCloseable {
         options.setSharedStepDownTimer(true);
         options.setSharedSnapshotTimer(true);
         rpc = RaftRpcServerFactory.createRaftRpcServer(peer.getEndpoint());
-        service = new RaftGroupService(JraftBenchmarkCluster.GROUP.value(), peer,
+        service = new RaftGroupService(groupId.value(), peer,
                 options, rpc, true);
         try {
             Node node = service.start(false);

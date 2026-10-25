@@ -90,9 +90,10 @@ final class ReplicaAssembler {
                         lifecycle, observation.reads(), observation.queues().readIngress());
         Runnable committed = () -> apply.request(topology.groupId());
         var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
+        var timeline = new ReplicaWriteTimeline(topology.nodeId().value(), topology.groupId().value());
         var leader = new LeaderReplicationFlow(
                 election, storage, peers, session, transfer, committed,
-                observation.replication(), observation.queues().peerOutbound());
+                observation.replication(), observation.queues().peerOutbound(), timeline);
         var transitions = new RoleTransitionFlow(election, storage, leader, reads,
                 diagnostics, observation.raft());
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics,
@@ -102,14 +103,15 @@ final class ReplicaAssembler {
                 observation.snapshots());
         var follower = new FollowerAppendFlow(
                 election, storage, peers, transitions, committed, install::installing,
-                membership, observation.replication());
+                membership, observation.replication(), timeline, observation.queues().inbox().bytes());
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
         var appends =
                 new LeaderAppendFlow(
                         election,
                         storage,
                         leader,
-                        () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+                        () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED, timeline,
+                        observation.queues().inbox().bytes());
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
         var preconditions = new TransferPreconditions(identity, election, membership,

@@ -52,7 +52,12 @@
       "CREATE",
       "LOAD",
       "INSTALL",
-      "CAPTURE"
+      "CAPTURE",
+      "DATA",
+      "METADATA",
+      "DIRECTORY",
+      "QUEUED",
+      "INFLIGHT"
     ],
     "direction": [
       "INBOUND",
@@ -1391,6 +1396,70 @@
       "tier": "A",
       "labels": [],
       "help": "Aeron mapped bytes"
+    },
+    {
+      "id": "STORAGE_FORCE_BY_TARGET",
+      "name": "hyperraft_storage_force_by_target_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Completed log force by physical target"
+    },
+    {
+      "id": "STORAGE_FORCE_TARGET_DURATION",
+      "name": "hyperraft_storage_force_by_target_duration_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Completed log force duration by physical target",
+      "bucketPolicy": "STORAGE_IO"
+    },
+    {
+      "id": "APPEND_QUEUE_WAIT",
+      "name": "hyperraft_append_queue_wait_seconds",
+      "kind": "HISTOGRAM",
+      "unit": "seconds",
+      "tier": "A",
+      "labels": [],
+      "help": "Request admission to storage batch handoff",
+      "bucketPolicy": "STORAGE_IO"
+    },
+    {
+      "id": "APPEND_BYTES",
+      "name": "hyperraft_append_bytes",
+      "kind": "GAUGE",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Logical queued or in-flight append bytes"
+    },
+    {
+      "id": "APPEND_BYTES_HIGH_WATERMARK",
+      "name": "hyperraft_append_bytes_high_watermark",
+      "kind": "GAUGE",
+      "unit": "bytes",
+      "tier": "A",
+      "labels": [
+        "operation"
+      ],
+      "help": "Peak logical append bytes since node start"
+    },
+    {
+      "id": "STORAGE_SEGMENT_CREATE",
+      "name": "hyperraft_storage_segment_create_total",
+      "kind": "COUNTER",
+      "unit": "events",
+      "tier": "A",
+      "labels": [],
+      "help": "Created and durably published segment headers"
     }
   ]
 }

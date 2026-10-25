@@ -12,6 +12,8 @@ import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 
 import java.util.Objects;
+import java.util.List;
+import io.hyperraft.runtime.config.AppendSettings;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -22,7 +24,12 @@ import java.util.function.Supplier;
  */
 final class ReplicaInbox {
     record Append(byte[] payload, CompletableFuture<LogEntry> result,
-                  io.hyperraft.runtime.state.WriteApplication application) {}
+                  io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
+        Append(byte[] payload, CompletableFuture<LogEntry> result,
+               io.hyperraft.runtime.state.WriteApplication application) {
+            this(payload, result, application, -1);
+        }
+    }
 
     enum MembershipAction {
         ADD_LEARNER, REMOVE_LEARNER, PROMOTE_LEARNER, ADD_VOTER, REMOVE_VOTER,
@@ -38,7 +45,7 @@ final class ReplicaInbox {
     private final ReplicaTopology topology;
     private final Supplier<GroupMembership> membership;
     private final ArrayBlockingQueue<PeerMessage> messages;
-    private final ArrayBlockingQueue<Append> appends = new ArrayBlockingQueue<>(4096);
+    private AppendMailbox appends = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
     private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
     private final ArrayBlockingQueue<Transfer> transfers = new ArrayBlockingQueue<>(32);
     private final InboxObservation observation;
@@ -70,6 +77,17 @@ final class ReplicaInbox {
         this.membership = Objects.requireNonNull(membership, "membership");
         this.messages = new ArrayBlockingQueue<>(peerCapacity);
         this.observation = Objects.requireNonNull(observation, "observation");
+        configureAppends(AppendSettings.defaults());
+    }
+
+    synchronized void configureAppends(AppendSettings settings) {
+        if (accepting) {
+            throw new IllegalStateException("append settings are immutable while running");
+        }
+        Objects.requireNonNull(settings, "settings");
+        observation.appends().capacity(settings.capacity());
+        appends = new AppendMailbox(settings, System::nanoTime,
+                nanos -> observation.appendWait().record(nanos / 1_000_000_000.0));
     }
 
     synchronized void start() {
@@ -112,6 +130,11 @@ final class ReplicaInbox {
 
     synchronized CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application) {
+        return append(payload, application, -1);
+    }
+
+    synchronized CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
         Objects.requireNonNull(payload, "payload");
         CompletableFuture<LogEntry> result = new CompletableFuture<>();
         if (payload.length > 32 * 1024) {
@@ -119,11 +142,12 @@ final class ReplicaInbox {
                     new IllegalArgumentException("LogEntry payload too large"));
         } else if (!accepting) {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
-        } else if (!appends.offer(new Append(payload.clone(), result, application))) {
+        } else if (!appends.offer(new Append(payload.clone(), result, application, expectedTerm))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
             observation.appends().rejected();
         } else {
             observation.appends().admitted();
+            observation.bytes().queued(payload.length + 33L);
         }
         return result;
     }
@@ -183,7 +207,7 @@ final class ReplicaInbox {
         return result;
     }
 
-    boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler,
+    synchronized boolean drainBatch(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
                   Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
         Change change = changes.poll();
         if (change != null) {
@@ -211,21 +235,24 @@ final class ReplicaInbox {
     }
 
     boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler) {
-        return drain(peerHandler, appendHandler, change -> {
+        return drainBatch(peerHandler, batch -> batch.forEach(appendHandler), change -> {
             throw new IllegalStateException("membership handler is required");
         }, transfer -> {
             throw new IllegalStateException("leadership handler is required");
         });
     }
 
-    private boolean drainAppend(Consumer<Append> handler) {
-        Append append = appends.poll();
-        if (append == null) {
+    private boolean drainAppend(Consumer<List<Append>> handler) {
+        List<Append> batch = appends.drain();
+        if (batch.isEmpty()) {
             return false;
         }
-        observation.appends().drained();
+        batch.forEach(request -> {
+            observation.appends().drained();
+            observation.bytes().queued(-request.payload().length - 33L);
+        });
         preferAppend = false;
-        handler.accept(append);
+        handler.accept(batch);
         return true;
     }
 
@@ -234,11 +261,11 @@ final class ReplicaInbox {
         while (messages.poll() != null) {
             observation.peers().drained();
         }
-        Append append;
-        while ((append = appends.poll()) != null) {
+        appends.discard(append -> {
             observation.appends().drained();
+            observation.bytes().queued(-append.payload().length - 33L);
             append.result().completeExceptionally(cause);
-        }
+        });
         Change change;
         while ((change = changes.poll()) != null) {
             observation.changes().drained();

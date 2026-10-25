@@ -12,7 +12,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * Benchmark-only native Bolt write endpoint for a single Counter Group.
  *
- * <p>The shared bounded RPC worker waits for application and sends the response.
+ * <p>The shared bounded RPC worker submits once and releases its thread. The
+ * apply result schedules response delivery on that same owned worker pool;
+ * neither the native RPC poller nor the FSM thread waits or sends a response.
  * Timeout is an unknown outcome and never cancels or retries an accepted task.
  */
 @RequiredArgsConstructor
@@ -32,7 +34,6 @@ final class JraftCounterRpc implements RpcProcessor<byte[]> {
 
     @Override
     public void handleRequest(RpcContext context, byte[] payload) {
-        long[] response;
         try {
             if (!node.isLeader() || payload.length < 12 || payload.length > 16384) {
                 throw new IllegalArgumentException("invalid Counter request or non-leader");
@@ -40,13 +41,11 @@ final class JraftCounterRpc implements RpcProcessor<byte[]> {
             new CounterCodec().decode(payload);
             var completion = new JraftCounterStateMachine.Completion();
             node.apply(new Task(ByteBuffer.wrap(payload), completion));
-            response = new long[] {0, completion.result().get(30, TimeUnit.SECONDS)};
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            response = new long[] {1, 0};
+            completion.result().orTimeout(30, TimeUnit.SECONDS)
+                    .whenCompleteAsync((value, failure) -> context.sendResponse(
+                            failure == null ? new long[] {0, value} : new long[] {1, 0}), worker);
         } catch (Exception failure) {
-            response = new long[] {1, 0};
+            context.sendResponse(new long[] {1, 0});
         }
-        context.sendResponse(response);
     }
 }

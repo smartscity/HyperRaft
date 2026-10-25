@@ -15,14 +15,18 @@ import java.util.function.LongConsumer;
  * directory.
  */
 public final class AtomicStorageFile {
+    private final DurableFileIo io;
     private final Path path;
     private final LongConsumer forceObserver;
     private final LongConsumer writeObserver;
+    private final LongConsumer directoryForceObserver;
 
     public AtomicStorageFile(Path path) {
         this.path = Objects.requireNonNull(path, "path");
         this.forceObserver = null;
         this.writeObserver = null;
+        this.directoryForceObserver = null;
+        this.io = DurableFileIo.SYSTEM;
     }
 
     /**
@@ -30,7 +34,25 @@ public final class AtomicStorageFile {
      */
     public AtomicStorageFile(Path path, LongConsumer forceObserver,
                              LongConsumer writeObserver) {
+        this(path, forceObserver, writeObserver, forceObserver);
+    }
+
+    /**
+     * Separates temporary-file force from directory publication observations.
+     */
+    public AtomicStorageFile(Path path, LongConsumer forceObserver,
+                             LongConsumer writeObserver, LongConsumer directoryForceObserver) {
+        this(path, forceObserver, writeObserver, directoryForceObserver, DurableFileIo.SYSTEM);
+    }
+
+    /**
+     * Supplies the channel adapter while retaining atomic rename/publication order.
+     */
+    public AtomicStorageFile(Path path, LongConsumer forceObserver, LongConsumer writeObserver,
+                             LongConsumer directoryForceObserver, DurableFileIo io) {
+        this.io = Objects.requireNonNull(io, "io");
         this.path = Objects.requireNonNull(path, "path");
+        this.directoryForceObserver = Objects.requireNonNull(directoryForceObserver, "directoryForceObserver");
         this.forceObserver = Objects.requireNonNull(forceObserver, "forceObserver");
         this.writeObserver = Objects.requireNonNull(writeObserver, "writeObserver");
     }
@@ -62,12 +84,10 @@ public final class AtomicStorageFile {
                             StandardOpenOption.TRUNCATE_EXISTING,
                             StandardOpenOption.WRITE)) {
                 ByteBuffer bytes = ByteBuffer.wrap(contents);
-                while (bytes.hasRemaining()) {
-                    channel.write(bytes);
-                }
+                io.write(channel, bytes);
                 observe(writeObserver, contents.length);
                 long started = forceObserver == null ? 0 : System.nanoTime();
-                channel.force(true);
+                io.force(channel, true);
                 if (forceObserver != null) {
                     observe(forceObserver, System.nanoTime() - started);
                 }
@@ -78,10 +98,10 @@ public final class AtomicStorageFile {
                     StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
             try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
-                long started = forceObserver == null ? 0 : System.nanoTime();
-                channel.force(true);
-                if (forceObserver != null) {
-                    observe(forceObserver, System.nanoTime() - started);
+                long started = directoryForceObserver == null ? 0 : System.nanoTime();
+                io.force(channel, true);
+                if (directoryForceObserver != null) {
+                    observe(directoryForceObserver, System.nanoTime() - started);
                 }
             }
         } catch (IOException failure) {

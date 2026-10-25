@@ -2,6 +2,7 @@ package io.hyperraft.storage.log;
 
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.storage.file.StorageIoFailure;
+import io.hyperraft.storage.file.DurableFileIo;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -21,6 +22,7 @@ import java.util.stream.Stream;
  */
 final class SegmentCatalog {
     private static final String SUFFIX = ".log";
+    private final DurableFileIo io;
     private final Path directory;
     private final int maxSegmentBytes;
     private final LogRecordCodec codec;
@@ -37,6 +39,12 @@ final class SegmentCatalog {
 
     SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
                    LogIoObserver observer) {
+        this(directory, maxSegmentBytes, codec, observer, DurableFileIo.SYSTEM);
+    }
+
+    SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
+                   LogIoObserver observer, DurableFileIo io) {
+        this.io = io;
         this.directory = directory;
         this.maxSegmentBytes = maxSegmentBytes;
         this.codec = codec;
@@ -91,7 +99,7 @@ final class SegmentCatalog {
                 }
             }
             if (orphanDeleted) {
-                LogSegment.forceDirectory(directory, observer);
+                LogSegment.forceDirectory(directory, observer, io);
             }
             if (metadata.lastIndex() > metadata.boundaryIndex()) {
                 if (segments.isEmpty() || segments.firstEntry().getKey() > metadata.boundaryIndex() + 1) {
@@ -135,7 +143,7 @@ final class SegmentCatalog {
     }
 
     private LogSegment scan(Path path, long base, long lastIndex) throws IOException {
-        LogSegment segment = new LogSegment(path, base, observer);
+        LogSegment segment = new LogSegment(path, base, observer, io);
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ,
                 StandardOpenOption.WRITE)) {
             ByteBuffer header = ByteBuffer.allocate(LogRecordCodec.HEADER_BYTES);
@@ -166,7 +174,7 @@ final class SegmentCatalog {
             }
             if (position < length) {
                 channel.truncate(position);
-                LogSegment.force(channel, true, observer);
+                LogSegment.force(channel, true, observer, io);
                 observer.truncated(length - position);
             }
         }
@@ -182,7 +190,7 @@ final class SegmentCatalog {
                             + entries.get(cursor).payloadLength() > maxSegmentBytes)) {
                 boolean rotated = active != null;
                 active = LogSegment.create(path(entries.get(cursor).index()),
-                        entries.get(cursor).index(), codec, observer);
+                        entries.get(cursor).index(), codec, observer, io);
                 segments.put(active.baseIndex(), active);
                 if (rotated) {
                     observer.rotated();
@@ -205,7 +213,7 @@ final class SegmentCatalog {
             }
             if (batch.isEmpty()) {
                 active = LogSegment.create(path(entries.get(cursor).index()),
-                        entries.get(cursor).index(), codec, observer);
+                        entries.get(cursor).index(), codec, observer, io);
                 segments.put(active.baseIndex(), active);
                 observer.rotated();
                 continue;
@@ -267,7 +275,7 @@ final class SegmentCatalog {
             return;
         }
         try {
-            LogSegment.forceDirectory(directory, observer);
+            LogSegment.forceDirectory(directory, observer, io);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to force log segment directory", failure);
         }
@@ -310,7 +318,7 @@ final class SegmentCatalog {
                         Files.delete(path);
                     }
                 }
-                LogSegment.forceDirectory(directory, observer);
+                LogSegment.forceDirectory(directory, observer, io);
             }
             segments.clear();
         } catch (IOException failure) {

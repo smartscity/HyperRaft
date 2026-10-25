@@ -263,10 +263,12 @@ final class ServerAssembler {
             observability.attachAeronSource(counters);
         }
         Map<GroupId, CommittedEntryApplier> observedAppliers = new LinkedHashMap<>();
-        appliers.forEach((group, applier) -> observedAppliers.put(group,
-                observability.enabled()
-                        ? new ObservedCommittedEntryApplier(applier, observability.state())
-                        : applier));
+        appliers.forEach((group, applier) -> {
+            CommittedEntryApplier traced = new TracedCommittedEntryApplier(applier,
+                    config.node().nodeId().value(), group.value());
+            observedAppliers.put(group, observability.enabled()
+                    ? new ObservedCommittedEntryApplier(traced, observability.state()) : traced);
+        });
         ApplyCoordinator apply =
                 new ApplyCoordinator(
                         logs,
@@ -282,6 +284,7 @@ final class ServerAssembler {
         HostedReplicas replicas = assembleReplicas(
                 config, hosting.groups(), hosting.catalog(), logs, stores, capable, transport, apply, readSettings,
                 observability);
+        replicas.view().values().forEach(replica -> replica.configureAppends(settings.appends()));
         replicas.view().forEach((group, replica) -> observability.register(
                 group, new ReplicaDiagnosticContributor(replica)));
         Map<GroupId, java.util.function.BiConsumer<GroupMembership, Long>> baselines =
@@ -305,7 +308,7 @@ final class ServerAssembler {
         ServerReplicaLifecycle replicaLifecycle = new ServerReplicaLifecycle(
                 hosting.catalog(), replicas, snapshots,
                 clients, new ServerReplicaFactory(config, transport, apply, readSettings,
-                        dynamicMachines, dynamicCodec, activeMachines, observability),
+                        dynamicMachines, dynamicCodec, activeMachines, observability, settings.appends()),
                 allowDynamic, observability);
         PeerService peers = new PeerService(config.clusterId(), replicas, transport);
         var governance = new GovernedHostingStep(config, hosting.catalog(), replicas, replicaLifecycle);

@@ -2,8 +2,10 @@
 import copy
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -244,10 +246,30 @@ class ComparisonTest(unittest.TestCase):
     def test_timeout_retains_log_and_terminates_owned_child(self):
         with tempfile.TemporaryDirectory() as temporary:
             log = Path(temporary) / 'process.log'
-            code, error = run_process([sys.executable, '-c', 'import time; print("started", flush=True); time.sleep(30)'], log, .2)
+            spawn = subprocess.Popen
+            children = []
+
+            def ready_child(*args, **kwargs):
+                child = spawn(*args, **kwargs)
+                children.append(child)
+                deadline = time.monotonic() + 10
+                while child.poll() is None and time.monotonic() < deadline:
+                    if 'started' in log.read_text():
+                        return child
+                    time.sleep(.01)
+                child.kill()
+                child.wait(timeout=5)
+                self.fail('test child did not reach its startup handshake')
+
+            # Test timeout/cleanup after actual startup, not interpreter startup
+            # speed on a contended host. The production deadline is unchanged.
+            with patch('execution.subprocess.Popen', side_effect=ready_child):
+                code, error = run_process([sys.executable, '-c',
+                    'import time; print("started", flush=True); time.sleep(30)'], log, .2)
             self.assertIsNone(code)
             self.assertEqual('TIMEOUT', error)
             self.assertIn('started', log.read_text())
+            self.assertTrue(all(child.poll() is not None for child in children))
 
 
 if __name__ == '__main__':

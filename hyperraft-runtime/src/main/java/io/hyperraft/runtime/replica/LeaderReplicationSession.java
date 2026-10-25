@@ -14,6 +14,11 @@ import io.hyperraft.core.log.LogEntry;
 /**
  * A leadership epoch owns at most one in-flight replication request per
  * effective peer.
+ *
+ * <p>Timeouts retransmit the same immutable request and correlation id. Slow
+ * persistence must not invalidate an acknowledgement merely because a retry
+ * was scheduled before the Replica owner consumed it. Retained payloads are
+ * bounded by one existing replication batch per effective peer.
  */
 final class LeaderReplicationSession {
     enum Acknowledgement {
@@ -66,6 +71,32 @@ final class LeaderReplicationSession {
         return pending == null || now >= pending.deadline();
     }
 
+    /**
+     * A data-bearing request may supersede an empty probe at the same next index.
+     * Late responses to the superseded request fail the normal request-id check.
+     */
+    boolean readyForAppend(NodeId peer, long now) {
+        Request pending = inflight.get(peer);
+        return pending == null || pending.sentThrough() == pending.previous();
+    }
+
+    /**
+     * Renews the retry deadline while preserving the original durable claim.
+     *
+     * <p>Called only by the Replica owner. The payload, term and correlation id
+     * remain unchanged until a response, snapshot or leadership transition
+     * releases this peer's single retained request.
+     */
+    Request retry(NodeId peer, long now) {
+        Request pending = inflight.get(peer);
+        if (pending == null || now < pending.deadline()) {
+            return null;
+        }
+        Request renewed = new Request(pending.id(), pending.replication(), now + requestTimeout);
+        inflight.put(peer, renewed);
+        return renewed;
+    }
+
     Replication next(NodeId peer, long term, long commitIndex) {
         return replication.next(peer, term, commitIndex);
     }
@@ -89,8 +120,11 @@ final class LeaderReplicationSession {
     }
 
     void track(NodeId peer, long id, Replication request, long now) {
-        inflight.put(peer, new Request(id, request.term(), request.prevLogIndex(),
-                request.prevLogIndex() + request.entries().size(), now + requestTimeout));
+        Request pending = inflight.get(peer);
+        if (pending != null && pending.sentThrough() != pending.previous()) {
+            throw new IllegalStateException("cannot replace an unacknowledged data batch");
+        }
+        inflight.put(peer, new Request(id, request, now + requestTimeout));
     }
 
     Acknowledgement acknowledge(PeerRequest<ReplicationResult> reply, long term) {
@@ -138,9 +172,17 @@ final class LeaderReplicationSession {
         snapshot = replication.progress();
     }
 
-    private record Request(long id, long term, long previous, long sentThrough, long deadline) {
+    record Request(long id, Replication replication, long deadline) {
+        long previous() {
+            return replication.prevLogIndex();
+        }
+
+        long sentThrough() {
+            return previous() + replication.entries().size();
+        }
+
         boolean matches(long requestId, long currentTerm) {
-            return id == requestId && term == currentTerm;
+            return id == requestId && replication.term() == currentTerm;
         }
     }
 }

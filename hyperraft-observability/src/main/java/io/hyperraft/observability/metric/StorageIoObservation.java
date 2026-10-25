@@ -15,7 +15,7 @@ public final class StorageIoObservation {
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
             CounterHandle.DISABLED, CounterHandle.DISABLED,
-            HistogramHandle.DISABLED, HistogramHandle.DISABLED);
+            HistogramHandle.DISABLED, HistogramHandle.DISABLED, CounterHandle.DISABLED, Map.of());
 
     private final CounterHandle bytesWritten;
     private final CounterHandle forceCount;
@@ -25,11 +25,18 @@ public final class StorageIoObservation {
     private final CounterHandle backpressure;
     private final HistogramHandle forceDuration;
     private final HistogramHandle queueWait;
+    private final Map<String, ForceObservation> physical;
+    private final CounterHandle created;
+
+    private record ForceObservation(CounterHandle count, HistogramHandle duration) {}
 
     private StorageIoObservation(CounterHandle bytesWritten, CounterHandle forceCount,
                                  CounterHandle rotations, CounterHandle truncatedBytes,
                                  CounterHandle corruption, CounterHandle backpressure,
-                                 HistogramHandle forceDuration, HistogramHandle queueWait) {
+                                 HistogramHandle forceDuration, HistogramHandle queueWait,
+                                 CounterHandle created, Map<String, ForceObservation> physical) {
+        this.created = created;
+        this.physical = Map.copyOf(physical);
         this.bytesWritten = bytesWritten;
         this.forceCount = forceCount;
         this.rotations = rotations;
@@ -45,6 +52,12 @@ public final class StorageIoObservation {
     }
 
     public static StorageIoObservation bind(ObservationRegistry registry) {
+        var physical = new java.util.LinkedHashMap<String, ForceObservation>();
+        for (String target : java.util.List.of("DATA", "METADATA", "DIRECTORY")) {
+            physical.put(target, new ForceObservation(
+                    registry.counter(MetricId.STORAGE_FORCE_BY_TARGET, Map.of("operation", target)),
+                    registry.histogram(MetricId.STORAGE_FORCE_TARGET_DURATION, Map.of("operation", target))));
+        }
         return new StorageIoObservation(
                 registry.counter(MetricId.STORAGE_BYTES_WRITTEN, Map.of()),
                 registry.counter(MetricId.STORAGE_FORCE, Map.of()),
@@ -54,7 +67,8 @@ public final class StorageIoObservation {
                         Map.of("reason", "CORRUPTION")),
                 registry.counter(MetricId.STORAGE_BACKPRESSURE, Map.of()),
                 registry.histogram(MetricId.STORAGE_FORCE_DURATION, Map.of()),
-                registry.histogram(MetricId.STORAGE_QUEUE_WAIT, Map.of()));
+                registry.histogram(MetricId.STORAGE_QUEUE_WAIT, Map.of()),
+                registry.counter(MetricId.STORAGE_SEGMENT_CREATE, Map.of()), physical);
     }
 
     /**
@@ -80,8 +94,24 @@ public final class StorageIoObservation {
         forceDuration.record(durationNanos / 1_000_000_000.0);
     }
 
+    /**
+     * Reports one force in both the compatible aggregate and finite target family.
+     */
+    public void forced(String target, long durationNanos) {
+        forced(durationNanos);
+        ForceObservation observation = physical.get(target);
+        if (observation != null) {
+            observation.count().increment();
+            observation.duration().record(durationNanos / 1_000_000_000.0);
+        }
+    }
+
     public void wrote(long bytes) {
         bytesWritten.add(bytes);
+    }
+
+    public void created() {
+        created.increment();
     }
 
     public void rotated() {

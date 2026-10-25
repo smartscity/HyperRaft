@@ -17,6 +17,10 @@ public final class BenchmarkMain {
 
     public static void main(String[] args) throws Exception {
         String mode = args.length == 0 ? "quick" : args[0];
+        if (mode.equals("account")) {
+            AccountBenchmark.run(args);
+            return;
+        }
         if (mode.equals("environment")) {
             if (args.length != 3 && args.length != 4) {
                 throw new IllegalArgumentException("environment <output> <data-directory> [engine]");

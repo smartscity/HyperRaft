@@ -67,6 +67,7 @@ public final class BenchmarkRunner {
             }
             cluster.verify(expected, settleTimeout);
             Map<GroupId, String> beforeLeaders = cluster.leadership();
+            cluster.captureDiagnostics("before");
             Snapshot before = Snapshot.capture(cluster);
             Phase measured;
             long maxGcPauseMillis;
@@ -76,6 +77,7 @@ public final class BenchmarkRunner {
                 maxGcPauseMillis = pauses.maximum.get();
             }
             Snapshot after = Snapshot.capture(cluster);
+            cluster.captureDiagnostics("after");
             Map<GroupId, String> afterLeaders = cluster.leadership();
             addExpected(expected, measured.successes);
             long scheduled = scenario.mode() == BenchmarkScenario.Mode.OPEN

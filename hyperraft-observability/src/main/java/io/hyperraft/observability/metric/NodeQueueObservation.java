@@ -14,6 +14,8 @@ import java.util.Map;
  * bound handles; scrape reads atomic gauges without acquiring this monitor.
  */
 public final class NodeQueueObservation {
+    private final AppendBytesObservation bytes;
+    private final HistogramHandle appendWait;
     private final QueueFamily peers;
     private final QueueFamily appends;
     private final QueueFamily control;
@@ -27,6 +29,8 @@ public final class NodeQueueObservation {
     private final QueueFamily transportOutbound;
 
     private NodeQueueObservation(ObservationRegistry registry) {
+        bytes = AppendBytesObservation.bind(registry);
+        appendWait = registry.histogram(MetricId.APPEND_QUEUE_WAIT, Map.of());
         peers = new QueueFamily(registry, "peer_ingress");
         appends = new QueueFamily(registry, "client_ingress");
         control = new QueueFamily(registry, "control");
@@ -51,7 +55,7 @@ public final class NodeQueueObservation {
                                   int changeCapacity, int transferCapacity) {
         return new InboxObservation(
                 peers.slot(peerCapacity), appends.slot(appendCapacity),
-                control.slot(changeCapacity), control.slot(transferCapacity));
+                control.slot(changeCapacity), control.slot(transferCapacity), appendWait, bytes);
     }
 
     /**
@@ -168,13 +172,27 @@ public final class NodeQueueObservation {
 
     private static final class BoundSlot implements QueueSlot {
         private final QueueFamily family;
-        private final int bound;
+        private int bound;
         private long depth;
         private boolean closed;
 
         private BoundSlot(QueueFamily family, int bound) {
             this.family = family;
             this.bound = bound;
+        }
+
+        @Override
+        public void capacity(int value) {
+            synchronized (family) {
+                if (value < 1 || value < depth) {
+                    throw new IllegalArgumentException("queue bound below occupied depth");
+                }
+                if (!closed) {
+                    family.capacity += value - bound;
+                    bound = value;
+                    family.capacityGauge.set(family.capacity);
+                }
+            }
         }
 
         @Override

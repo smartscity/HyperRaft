@@ -77,7 +77,7 @@ final class ReplicaProtocol {
         messages.accept(message);
     }
 
-    void append(ReplicaInbox.Append request) {
+    void append(java.util.List<ReplicaInbox.Append> request) {
         appends.append(request);
     }
 

@@ -48,6 +48,16 @@ public interface BenchmarkTarget extends AutoCloseable {
     void verifyAmbiguous(Map<GroupId, Long> expected,
                          Map<GroupId, LongAdder> ambiguous, Duration timeout);
     /**
+     * Captures optional engine diagnostics outside the timed load generation.
+     */
+    default void captureDiagnostics(String boundary) {}
+
+    /**
+     * Returns raw node-scoped diagnostics; absent capability stays empty.
+     */
+    default Map<String, String> diagnostics() { return Map.of(); }
+
+    /**
      * Stops and joins owned native resources before deleting isolated data.
      */
     @Override

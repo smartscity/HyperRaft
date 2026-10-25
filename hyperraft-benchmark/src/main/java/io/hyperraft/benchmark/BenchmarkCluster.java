@@ -41,8 +41,7 @@ import java.util.concurrent.locks.LockSupport;
 /** One real Aeron cluster per iteration; every Group has distinct replica state. */
 public final class BenchmarkCluster implements BenchmarkTarget {
     public static final ClusterId CLUSTER = new ClusterId("benchmark-cluster");
-    private final Path root;
-    private final MediaDriver driver;
+    private final BenchmarkNodeFleet fleet;
     private final List<NodeId> nodeIds = new ArrayList<>();
     private final List<GroupId> groupIds = new ArrayList<>();
     private final List<HyperRaftServer> servers = new ArrayList<>();
@@ -50,69 +49,47 @@ public final class BenchmarkCluster implements BenchmarkTarget {
     private final HyperRaftDiscovery discovery;
     private final AeronTransportConfig transport;
     private final int stripes;
+    private final Map<String, String> diagnostics = new LinkedHashMap<>();
 
     public BenchmarkCluster(Path root, int nodeCount, int groupCount, int stripes) {
-        if ((nodeCount != 3 && nodeCount != 5) || groupCount < 1 || stripes < 1) {
-            throw new IllegalArgumentException("invalid topology");
-        }
-        this.root = root;
         this.stripes = stripes;
-        Map<NodeId, Node> nodes = new LinkedHashMap<>();
-        Map<NodeId, String> providers = new HashMap<>();
-        Set<NodeId> members = new HashSet<>();
-        for (int i = 0; i < nodeCount; i++) {
-            NodeId id = new NodeId("node-" + (i + 1));
-            nodeIds.add(id);
-            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", freePort())));
-            providers.put(id, "aeron");
-            members.add(id);
+        fleet = new BenchmarkNodeFleet(root, nodeCount, groupCount, stripes, (node, group) -> {
+            CounterStateMachine machine = new CounterStateMachine();
+            counters.put(key(node, group), machine);
+            return machine;
+        }, new CounterCodec());
+        nodeIds.addAll(fleet.nodes());
+        groupIds.addAll(fleet.groups());
+        servers.addAll(fleet.servers());
+        discovery = fleet.discovery();
+        transport = fleet.transport();
+    }
+
+    @Override
+    public void captureDiagnostics(String boundary) {
+        if (!Boolean.getBoolean("benchmark.observe")) {
+            return;
         }
-        for (int i = 0; i < groupCount; i++) {
-            groupIds.add(new GroupId("group-" + (i + 1)));
-        }
-        Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodeIds)), nodes, providers);
-        discovery = () -> registry;
-        String aeronDirectory = root.resolve("aeron").toString();
-        driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
-                .aeronDirectoryName(aeronDirectory)
-                .threadingMode(ThreadingMode.SHARED).dirDeleteOnShutdown(true));
-        transport = new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
-        Map<GroupId, GroupMembership> groups = new LinkedHashMap<>();
-        for (GroupId id : groupIds) groups.put(id, GroupMembership.bootstrap(GroupMembershipConfig.voters(members)));
-        try {
-            for (NodeId id : nodeIds) {
-                Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
-                for (GroupId group : groupIds) {
-                    CounterStateMachine machine = new CounterStateMachine();
-                    counters.put(key(id, group), machine);
-                    machines.put(group, machine);
+        for (int i = 0; i < servers.size(); i++) {
+            var address = servers.get(i).metricsAddress();
+            try {
+                var connection = new java.net.URI("http://127.0.0.1:" + address.getPort()
+                        + "/metrics").toURL().openConnection();
+                connection.setConnectTimeout(2000);
+                connection.setReadTimeout(2000);
+                try (var input = connection.getInputStream()) {
+                    diagnostics.put(nodeIds.get(i).value() + "-" + boundary + ".prom",
+                            new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
                 }
-                Duration electionMin = groupCount >= 100
-                        ? Duration.ofSeconds(30) : Duration.ofSeconds(3);
-                Duration electionMax = groupCount >= 100
-                        ? Duration.ofSeconds(60) : Duration.ofSeconds(6);
-                ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), groups,
-                        discovery, new ElectionConfig(electionMin, electionMax,
-                        Duration.ofMillis(100)), transport,
-                        new StorageConfig(root.resolve("storage")));
-                HyperRaftServer server = HyperRaftServer.createTyped(config, machines,
-                        new CounterCodec(), new TypedWriteSettings(stripes, 64,
-                        256, Duration.ofSeconds(30)));
-                servers.add(server);
-                server.start();
+            } catch (Exception failure) {
+                throw new IllegalStateException("unable to capture node metrics", failure);
             }
-        } catch (RuntimeException failure) {
-            close();
-            throw failure;
         }
     }
 
-    private static int freePort() {
-        try (DatagramSocket socket = new DatagramSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException exception) {
-            throw new IllegalStateException(exception);
-        }
+    @Override
+    public Map<String, String> diagnostics() {
+        return Map.copyOf(diagnostics);
     }
 
     private static String key(NodeId node, GroupId group) {
@@ -296,15 +273,9 @@ public final class BenchmarkCluster implements BenchmarkTarget {
         return values;
     }
 
-    @Override public void close() {
-        for (HyperRaftServer server : servers) server.close();
-        driver.close();
-        // Iteration data is transient; reports are stored outside this root.
-        try (var files = Files.walk(root)) {
-            files.sorted((a, b) -> b.compareTo(a)).forEach(path -> {
-                try { Files.deleteIfExists(path); } catch (IOException ignored) { }
-            });
-        } catch (IOException ignored) { }
+    @Override
+    public void close() {
+        fleet.close();
     }
 
     public record IncrementCommand(long delta, byte[] padding) implements Command<Long> { }

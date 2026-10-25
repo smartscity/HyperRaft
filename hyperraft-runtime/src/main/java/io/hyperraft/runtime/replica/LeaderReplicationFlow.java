@@ -28,11 +28,13 @@ final class LeaderReplicationFlow {
     private final Runnable committed;
     private final ReplicationObservation observation;
     private final PeerSendQueue queuedPeers;
+    private final ReplicaWriteTimeline timeline;
 
     LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
                           ReplicaPeerChannel peers, LeaderReplicationSession session,
                           LeaderSnapshotFlow snapshots, Runnable committed,
-                          ReplicationObservation observation, QueueSlot peerOutbound) {
+                          ReplicationObservation observation, QueueSlot peerOutbound, ReplicaWriteTimeline timeline) {
+        this.timeline = timeline;
         this.election = election;
         this.storage = storage;
         this.peers = peers;
@@ -100,6 +102,48 @@ final class LeaderReplicationFlow {
         }
     }
 
+    /**
+     * Captures a sendable immutable batch while its prefix is already durable.
+     *
+     * <p>The Replica owner has completed term/vote persistence before admission.
+     * Lagging peers use the existing cold-read path after local completion.
+     */
+    AppendReplicationPlan prepareAppend(List<LogEntry> entries) {
+        session.reconfigure();
+        var offers = new java.util.ArrayList<AppendReplicationPlan.Offer>();
+        long now = System.nanoTime();
+        for (NodeId peer : peers.peers()) {
+            ReplicationProgress progress = session.progress(peer);
+            if (progress != null && progress.nextIndex() == entries.getFirst().index()
+                    && session.readyForAppend(peer, now) && !session.needsSnapshot(peer)) {
+                offers.add(new AppendReplicationPlan.Offer(peer,
+                        session.next(peer, election.currentTerm(), storage.log().commitIndex(), entries)));
+            }
+        }
+        return new AppendReplicationPlan(election.currentTerm(), offers);
+    }
+
+    /**
+     * Overlaps peer persistence with an already accepted local storage operation.
+     *
+     * <p>ReplicaAgent does not process peer ACKs while that operation is pending.
+     * A failed operation stops the lifetime and clears the session. A successful
+     * operation publishes durable lastIndex before ACKs can update matches.
+     */
+    void sendAppend(AppendReplicationPlan plan) {
+        if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
+            throw new IllegalStateException("append replication outside its storage epoch");
+        }
+        for (AppendReplicationPlan.Offer offer : plan.offers()) {
+            long id = peers.nextRequestId();
+            session.track(offer.peer(), id, offer.request(), System.nanoTime());
+            peers.replicate(offer.peer(), id, offer.request());
+            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, offer.request().entries());
+            observation.sent(offer.request().entries().size(), offer.request().entries().stream()
+                    .mapToLong(LogEntry::payloadLength).sum());
+        }
+    }
+
     private void send(NodeId peer) {
         queuedPeers.offer(peer);
     }
@@ -137,6 +181,11 @@ final class LeaderReplicationFlow {
             if (!session.ready(peer, now)) {
                 continue;
             }
+            var retry = session.retry(peer, now);
+            if (retry != null) {
+                transmit(peer, retry.id(), retry.replication());
+                continue;
+            }
             long nextIndex = progress.nextIndex();
             if (nextIndex > storage.log().lastIndex()) {
                 replicate(peer, List.of());
@@ -164,7 +213,13 @@ final class LeaderReplicationFlow {
                 entries);
         long id = peers.nextRequestId();
         session.track(peer, id, request, now);
+        transmit(peer, id, request);
+    }
+
+    private void transmit(NodeId peer, long id, io.hyperraft.core.protocol.Replication request) {
         peers.replicate(peer, id, request);
+        var entries = request.entries();
+        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, entries);
         long bytes = 0;
         for (LogEntry entry : entries) {
             bytes += entry.payloadLength();
@@ -175,6 +230,7 @@ final class LeaderReplicationFlow {
     void onResult(PeerRequest<ReplicationResult> reply) {
         var acknowledgement = session.acknowledge(reply, election.currentTerm());
         if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
+            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
             advanceCommit();
             if (session.behind(reply.source(), storage.log().lastIndex())) {
                 send(reply.source());
@@ -206,6 +262,7 @@ final class LeaderReplicationFlow {
             storage.submit(
                     () -> log.commit(candidate),
                     () -> {
+                        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMITTED, candidate);
                         committed.run();
                         sendAll();
                     },

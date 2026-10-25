@@ -36,6 +36,15 @@ final class ReplicaAgent {
     private final AgentObservation observation;
     private java.util.concurrent.CompletionStage<Void> termination;
 
+    CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
+        return inbox.append(payload, application, expectedTerm);
+    }
+
+    synchronized void configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+        inbox.configureAppends(settings);
+    }
+
     synchronized void start(ExecutorService executor) {
         lifecycle.requireNew();
         protocol.start(storage.start(executor));
@@ -78,7 +87,7 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
-            boolean inboundProgress = inbox.drain(protocol::receive, protocol::append,
+            boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
                     protocol::change, protocol::transferLeadership);
             if (storage.busy()) {
                 return true;

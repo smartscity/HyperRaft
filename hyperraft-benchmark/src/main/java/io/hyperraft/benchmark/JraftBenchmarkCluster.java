@@ -25,6 +25,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class JraftBenchmarkCluster implements BenchmarkTarget {
     static final GroupId GROUP = new GroupId("group-1");
+    private final GroupId groupId;
     private final Path root;
     private final List<PeerId> peers = new ArrayList<>();
     private final List<JraftBenchmarkReplica> replicas = new ArrayList<>();
@@ -32,6 +33,11 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
     private boolean closed;
 
     JraftBenchmarkCluster(Path root, BenchmarkScenario scenario) {
+        this(root, scenario, GROUP);
+    }
+
+    JraftBenchmarkCluster(Path root, BenchmarkScenario scenario, GroupId groupId) {
+        this.groupId = java.util.Objects.requireNonNull(groupId, "groupId");
         this.root = root;
         try {
             if (scenario.nodes() != 3 || scenario.groups() != 1) {
@@ -49,7 +55,7 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
             for (int i = 0; i < peers.size(); i++) {
                 Path directory = Files.createDirectories(root.resolve("node-" + (i + 1)));
                 replicas.add(new JraftBenchmarkReplica(directory, peers.get(i),
-                        peers, requests.executor()));
+                        peers, requests.executor(), groupId));
             }
         } catch (IOException | RuntimeException failure) {
             try {
@@ -63,7 +69,7 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
 
     @Override
     public List<GroupId> groups() {
-        return List.of(GROUP);
+        return List.of(groupId);
     }
 
     @Override
@@ -103,7 +109,7 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
         if (leader < 0 || observe().failure() != null) {
             throw new IllegalStateException("JRaft leadership unavailable");
         }
-        return Map.of(GROUP, nodes().get(leader).value() + ":"
+        return Map.of(groupId, nodes().get(leader).value() + ":"
                 + replicas.get(leader).machine().leaderTerm());
     }
 
@@ -113,7 +119,7 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
         if (leader < 0) {
             throw new IllegalStateException("JRaft leader unavailable");
         }
-        return new JraftBenchmarkClient(peers.get(leader).getEndpoint(), maxInflight);
+        return new JraftBenchmarkClient(peers.get(leader).getEndpoint(), maxInflight, groupId);
     }
 
     @Override
@@ -140,14 +146,14 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
 
     @Override
     public void verify(Map<GroupId, Long> expected, Duration timeout) {
-        verifyRange(expected.get(GROUP), expected.get(GROUP), timeout);
+        verifyRange(expected.get(groupId), expected.get(groupId), timeout);
     }
 
     @Override
     public void verifyAmbiguous(Map<GroupId, Long> expected,
                                 Map<GroupId, LongAdder> ambiguous, Duration timeout) {
-        long minimum = expected.get(GROUP);
-        verifyRange(minimum, Math.addExact(minimum, ambiguous.get(GROUP).sum()), timeout);
+        long minimum = expected.get(groupId);
+        verifyRange(minimum, Math.addExact(minimum, ambiguous.get(groupId).sum()), timeout);
     }
 
     private void verifyRange(long minimum, long maximum, Duration timeout) {

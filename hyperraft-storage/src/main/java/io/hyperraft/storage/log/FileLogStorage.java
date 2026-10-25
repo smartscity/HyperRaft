@@ -5,6 +5,7 @@ import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.storage.file.AtomicStorageFile;
+import io.hyperraft.storage.file.DurableFileIo;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 
 import java.nio.file.Path;
@@ -66,18 +67,25 @@ public final class FileLogStorage implements LogStorage {
      */
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes,
                           LogIoObserver observer) {
+        this(root, nodeId, groupId, segmentBytes, observer, DurableFileIo.SYSTEM);
+    }
+
+    FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes,
+                   LogIoObserver observer, DurableFileIo io) {
         Objects.requireNonNull(root, "root");
         if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
             throw new IllegalArgumentException("segment size outside supported bounds");
         }
         ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
         LogIoObserver safeObserver = LogIoObserver.safe(observer);
-        metadataFile = safeObserver == LogIoObserver.DISABLED
+        metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
                 ? directory.file("log.meta")
                 : new AtomicStorageFile(directory.path().resolve("log.meta"),
-                        safeObserver::forced, safeObserver::wrote);
+                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
+                        safeObserver::wrote,
+                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
         segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
-                new LogRecordCodec(), safeObserver);
+                new LogRecordCodec(), safeObserver, io);
         AtomicStorageFile legacy = directory.file("log.data");
         if (metadataFile.exists()) {
             metadata = DurableLogMetadata.load(metadataFile);

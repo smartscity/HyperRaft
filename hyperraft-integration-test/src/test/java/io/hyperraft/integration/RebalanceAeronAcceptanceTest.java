@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.CleanupMode;
 
 /**
  * Preserves migration, outage and partition acceptance through the saved-plan contract.
@@ -28,7 +29,7 @@ final class RebalanceAeronAcceptanceTest {
     private static final GroupId OTHER = new GroupId("rebalance-hosting-other");
     private static final ElectionConfig ELECTION = new ElectionConfig(
             Duration.ofMillis(400), Duration.ofMillis(800), Duration.ofMillis(80));
-    @TempDir Path temporary;
+    @TempDir(cleanup = CleanupMode.ON_SUCCESS) Path temporary;
 
     @Test
     void newVoterMigratesThroughSnapshotLearnerJointAndSafeCleanup() throws Exception {

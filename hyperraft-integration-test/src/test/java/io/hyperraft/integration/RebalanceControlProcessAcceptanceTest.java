@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.CleanupMode;
 
 /**
  * Exercises S2 through production TLS/HTTP and process death, with real six-node Aeron Raft.
@@ -23,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 class RebalanceControlProcessAcceptanceTest {
     private static final GroupId GROUP = new GroupId("process-rebalance");
     private static final GroupId OTHER = new GroupId("unselected");
-    @TempDir Path directory;
+    @TempDir(cleanup = CleanupMode.ON_SUCCESS) Path directory;
 
     @Test
     void persistedPlanSurvivesProcessDeathAndRetiresItsChildWithoutRepeatingTheElection() throws Exception {

@@ -165,6 +165,17 @@ public final class ReplicaRuntime implements AutoCloseable {
                         governanceAuthority, admissionAfterConfigurationIndex);
     }
 
+    /**
+     * Configures bounded append batching before starting this Replica lifetime.
+     *
+     * <p>The server composition root uses this before publication. Live changes
+     * are rejected so no accepted queue can be discarded by reconfiguration.
+     */
+    public synchronized ReplicaRuntime configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+        agent.configureAppends(settings);
+        return this;
+    }
+
     public synchronized void start(ExecutorService resources) {
         agent.start(resources);
     }
@@ -182,6 +193,20 @@ public final class ReplicaRuntime implements AutoCloseable {
     public CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application) {
         return agent.append(payload, application);
+    }
+
+    /**
+     * Admits a prepared result only in the leadership term that computed it.
+     *
+     * <p>The term fence is checked by the protocol owner before reserving indices,
+     * not merely against an ingress view. Completion still means local durability.
+     */
+    public CompletableFuture<LogEntry> append(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
+        if (expectedTerm < 0) {
+            throw new IllegalArgumentException("expectedTerm");
+        }
+        return agent.append(payload, application, expectedTerm);
     }
 
     public CompletableFuture<LogEntry> append(byte[] payload) {

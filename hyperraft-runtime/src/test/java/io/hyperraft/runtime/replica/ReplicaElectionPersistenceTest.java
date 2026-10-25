@@ -387,6 +387,94 @@ class ReplicaElectionPersistenceTest {
         }
     }
 
+    @Test
+    void batchedAppendOverlapsReplicationButCannotCommitBeforeLocalDurability(
+            @TempDir Path directory) throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long before = fixture.log.lastIndex();
+            var receipts = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < 8; i++) {
+                receipts.add(fixture.replica.append(new byte[] {(byte) i}));
+            }
+            fixture.replica.step();
+            PeerMessage sent = fixture.transport.toB.getLast();
+            Replication batch = RaftPeerCodec.replication(sent.payload());
+            assertEquals(8, batch.entries().size(), "real list crosses the replication boundary");
+            assertEquals(before, fixture.log.lastIndex(), "I/O has not run yet");
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    sent.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(batch.term(), true, before + 8, 0))));
+            fixture.replica.step();
+            assertEquals(before, fixture.log.commitIndex(), "early ACK must wait for durable local copy");
+            fixture.executor.completeNext();
+            assertEquals(before + 8, fixture.log.lastIndex());
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone),
+                    "only the Replica owner completes receipts");
+            fixture.replica.step();
+            for (int i = 0; i < 8; i++) {
+                LogEntry entry = receipts.get(i).join();
+                assertEquals(before + i + 1, entry.index());
+                assertEquals((byte) i, entry.payload()[0]);
+            }
+            for (int i = 0; i < 12; i++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(before + 8, fixture.log.commitIndex());
+            FileLogStorage reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(before + 8, reopened.commitIndex());
+            for (int i = 0; i < 8; i++) {
+                assertEquals((byte) i, reopened.entry(before + i + 1).orElseThrow().payload()[0]);
+            }
+        }
+    }
+
+    @Test
+    void stalePreparedTermCannotReserveOrAppendIntoNewLeadership(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long before = fixture.log.lastIndex();
+            var stale = fixture.replica.append(new byte[] {7}, null, 0);
+            var current = fixture.replica.append(new byte[] {8}, null, 1);
+            fixture.replica.step();
+            assertTrue(stale.isCompletedExceptionally());
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(before + 1, current.join().index());
+            assertEquals(before + 1, fixture.log.lastIndex());
+            assertEquals(8, fixture.log.entry(before + 1).orElseThrow().payload()[0]);
+        }
+    }
+
+    @Test
+    void stoppingPendingBatchRejectsEveryReceiptAndLateIoCannotResurrectThem(
+            @TempDir Path directory) throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long committed = fixture.log.commitIndex();
+            var receipts = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < 8; i++) {
+                receipts.add(fixture.replica.append(new byte[] {(byte) i}));
+            }
+            fixture.replica.step();
+            fixture.replica.stop();
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertEquals(committed, fixture.log.commitIndex());
+            assertEquals(committed, new FileLogStorage(directory, A, GROUP).commitIndex());
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         private final ManualStorageExecutor executor = new ManualStorageExecutor();
         private final ControlledMetadata metadata = new ControlledMetadata();
@@ -450,6 +538,31 @@ class ReplicaElectionPersistenceTest {
                             transport,
                             apply);
             replica.start(executor);
+        }
+
+        private void electAndCommitNoOp() throws InterruptedException {
+            Thread.sleep(250);
+            replica.step();
+            grantLatestVoteFromB(0);
+            replica.step();
+            executor.completeNext();
+            replica.step();
+            grantLatestVoteFromB(1);
+            replica.step();
+            for (int i = 0; i < 12; i++) {
+                stepWithIo();
+            }
+            PeerMessage request = transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> !RaftPeerCodec.replication(message.payload()).entries().isEmpty())
+                    .reduce((first, last) -> last).orElseThrow();
+            replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    request.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, log.lastIndex(), 0))));
+            for (int i = 0; i < 12; i++) {
+                stepWithIo();
+            }
+            assertEquals(1, log.commitIndex());
         }
 
         private void stepWithIo() {

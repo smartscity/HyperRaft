@@ -31,6 +31,11 @@ final class BenchmarkExecution {
         BenchmarkResult result;
         try (BenchmarkTarget cluster = factory.apply(root)) {
             result = runner.run(cluster, scenario, iteration);
+            for (var diagnostic : cluster.diagnostics().entrySet()) {
+                String filename = scenario.name().replaceAll("[^A-Za-z0-9_-]", "_")
+                        + "-" + iteration + "-" + diagnostic.getKey();
+                Files.writeString(reporter.directory().resolve(filename), diagnostic.getValue());
+            }
         } catch (Exception failure) {
             result = BenchmarkResult.invalid(scenario, iteration, describe(failure));
         }

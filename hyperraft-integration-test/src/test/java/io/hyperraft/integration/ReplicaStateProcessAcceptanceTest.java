@@ -37,6 +37,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.CleanupMode;
 
 /**
  * Reads production Admin state from four independent JVMs using real UDP and files.
@@ -48,7 +49,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ReplicaStateProcessAcceptanceTest {
     private static final ClusterId CLUSTER = new ClusterId("state-processes");
     private static final GroupId GROUP = new GroupId("state-group");
-    @TempDir Path temporary;
+    @TempDir(cleanup = CleanupMode.ON_SUCCESS) Path temporary;
 
     @Test
     void killedLeaderRecoversAcknowledgedBusinessHistoryAfterSuccessorWrites() throws Exception {
@@ -258,8 +259,10 @@ class ReplicaStateProcessAcceptanceTest {
             ControlClient client, UUID excludedLearner, long applied) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
         Map<String, AdminReplicaState> samples = new HashMap<>();
+        Map<String, String> unavailableNodes = new HashMap<>();
         while (System.nanoTime() < deadline) {
             samples.clear();
+            unavailableNodes.clear();
             for (int index = 1; index <= 4; index++) {
                 try {
                     var response = client.request(new NodeId("n" + index), GROUP,
@@ -268,9 +271,11 @@ class ReplicaStateProcessAcceptanceTest {
                     if (response.status() == AdminStatus.SUCCESS
                             && response.payload() instanceof AdminReplicaState state) {
                         samples.put(state.nodeId(), state);
+                    } else {
+                        unavailableNodes.put("n" + index, response.toString());
                     }
                 } catch (Exception unavailable) {
-                    // Each read is bounded; no mutation is retried.
+                    unavailableNodes.put("n" + index, unavailable.toString());
                 }
             }
             var learner = samples.get("n4");
@@ -285,7 +290,8 @@ class ReplicaStateProcessAcceptanceTest {
             }
             Thread.sleep(50);
         }
-        throw new AssertionError("Replica process observations did not converge: " + samples);
+        throw new AssertionError("Replica process observations did not converge: " + samples
+                + "; unavailable=" + unavailableNodes);
     }
 
     private static AeronTransportConfig transport(String directory) {

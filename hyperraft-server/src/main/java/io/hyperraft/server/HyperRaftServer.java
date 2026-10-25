@@ -257,6 +257,23 @@ public final class HyperRaftServer implements AutoCloseable {
     }
 
     /**
+     * Creates an optional caller-owned business lane for result replication.
+     *
+     * <p>The computation must capture the StateMachine registered for this Group;
+     * the codec must be the same application codec used by every replica. The
+     * caller drives all its lanes on shared business workers and closes them
+     * before stopping this server. No new pool or protocol thread is allocated.
+     */
+    public <C, S, R> io.hyperraft.runtime.precompute.PrecomputedLane<C, S, R> precomputedLane(
+            GroupId groupId, io.hyperraft.runtime.precompute.Precomputation<C, S, R> computation,
+            io.hyperraft.transport.codec.CommandCodec codec,
+            io.hyperraft.runtime.config.AppendSettings settings) {
+        return io.hyperraft.runtime.precompute.PrecomputedLane.<C, S, R>builder()
+                .replica(replica(groupId)).apply(applyCoordinator).computation(computation)
+                .codec(codec).settings(settings).build();
+    }
+
+    /**
      * Captures a durable local Snapshot of one complete applied Group state.
      *
      * <p>The returned stage completes after payload and metadata publication

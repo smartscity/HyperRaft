@@ -1,0 +1,24 @@
+package io.hyperraft.server;
+
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.observability.WriteTimeline;
+import io.hyperraft.runtime.state.CommittedEntryApplier;
+import io.hyperraft.runtime.state.WriteApplication;
+
+/**
+ * Emits optional apply-completion trace points without retaining protocol state.
+ */
+record TracedCommittedEntryApplier(CommittedEntryApplier delegate, String node, String group)
+        implements CommittedEntryApplier {
+    @Override
+    public void apply(LogEntry entry) throws Exception {
+        apply(entry, null);
+    }
+
+    @Override
+    public void apply(LogEntry entry, WriteApplication waiting) throws Exception {
+        delegate.apply(entry, waiting);
+        WriteTimeline.record(node, group, WriteTimeline.Stage.APPLIED, entry.index(),
+                entry.index(), 0, entry.payloadLength(), 0);
+    }
+}

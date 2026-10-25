@@ -21,8 +21,18 @@ final class ObservedLogIo implements LogIoObserver {
     }
 
     @Override
+    public void forced(ForceTarget target, long durationNanos) {
+        observation.forced(target.name(), durationNanos);
+    }
+
+    @Override
     public void wrote(long bytes) {
         observation.wrote(bytes);
+    }
+
+    @Override
+    public void created() {
+        observation.created();
     }
 
     @Override

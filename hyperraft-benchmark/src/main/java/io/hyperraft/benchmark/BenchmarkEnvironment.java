@@ -28,6 +28,9 @@ final class BenchmarkEnvironment {
     static Map<String, Object> capture(Path dataRoot, BenchmarkEngine engine) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("measurementVersion", "counter-native-rpc-v3");
+        data.put("appendBatchEntries", Integer.getInteger("benchmark.append.entries", 32));
+        data.put("appendBatchWaitNanos", Long.getLong("benchmark.append.waitNanos", 0L));
+        data.put("physicalObservation", Boolean.getBoolean("benchmark.observe"));
         data.put("timestamp", Instant.now().toString());
         data.put("gitCommit", command("git", "rev-parse", "HEAD"));
         String status = command("git", "status", "--porcelain");

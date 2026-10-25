@@ -26,6 +26,8 @@ final class FollowerAppendFlow {
     private final BooleanSupplier installingSnapshot;
     private final MembershipLog membership;
     private final ReplicationObservation observation;
+    private final ReplicaWriteTimeline timeline;
+    private final io.hyperraft.observability.metric.AppendBytesObservation bytes;
     private final FollowerReplication replication = new FollowerReplication();
 
     void onReplication(PeerRequest<Replication> request) {
@@ -56,18 +58,27 @@ final class FollowerAppendFlow {
         long beforeCommit = log.commitIndex();
         long configurationIndex = membership.current().configurationLogIndex();
         AtomicReference<FollowerReplication.Decision> inspected = new AtomicReference<>();
-        storage.submit(
+        Runnable release = bytes.pending(request.payload().entries().stream()
+                .mapToLong(entry -> entry.payloadLength() + 33L).sum());
+        try {
+            storage.submit(
                 () -> {
-                    FollowerReplication.Decision decision = replication.inspect(log, request.payload());
-                    inspected.set(decision);
-                    if (decision.accepted()) {
-                        log.replaceSuffix(decision.keepIndex(), decision.replacement(),
-                                decision.commitIndex());
-                        if (decision.keepIndex() < configurationIndex
-                                || decision.replacement().stream().anyMatch(
-                                        entry -> entry.kind() == LogEntryKind.CONFIGURATION)) {
-                            membership.refresh();
+                    try {
+                        FollowerReplication.Decision decision = replication.inspect(log, request.payload());
+                        inspected.set(decision);
+                        if (decision.accepted()) {
+                            log.replaceSuffix(decision.keepIndex(), decision.replacement(),
+                                    decision.commitIndex());
+                            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.DURABLE,
+                                    decision.replacement());
+                            if (decision.keepIndex() < configurationIndex
+                                    || decision.replacement().stream().anyMatch(
+                                            entry -> entry.kind() == LogEntryKind.CONFIGURATION)) {
+                                membership.refresh();
+                            }
                         }
+                    } finally {
+                        release.run();
                     }
                 },
                 () -> {
@@ -87,5 +98,9 @@ final class FollowerAppendFlow {
                                     decision.matchIndex(), 0));
                 },
                 ignored -> {});
+        } catch (RuntimeException failure) {
+            release.run();
+            throw failure;
+        }
     }
 }

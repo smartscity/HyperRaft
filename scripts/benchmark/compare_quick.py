@@ -51,16 +51,16 @@ def paired_report(runs, output):
              "Same runner, sequential independent JVMs, three replicas in each JVM, shared client/server CPU.",
              "Both use the same Counter payload and load, majority durable commit and success after apply.",
              "HyperRaft: Aeron UDP / segmented durable WAL. JRaft 1.4.1: Bolt TCP / RocksDB sync log and metadata.",
-             "One repetition per engine; fixed order; no speedup, regression, capacity or SLA verdict.", "",
-             "| Engine | Sample | Success TPS | P50 ms | P99 ms | P99.9 ms | Failed | Backpressure | Unknown |",
-             "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+             "Repetitions and load come from the persisted plan; fixed engine order; no formal capacity or SLA verdict.", "",
+             "| Engine | Scenario | Sample | Success TPS | P50 ms | P95 ms | P99 ms | P99.9 ms | Failed | Backpressure | Unknown |",
+             "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in rows:
         def metric(name, divisor=1):
             value = row["metrics"][name]
             return f"{value['median'] / divisor:.3f}" if isinstance(value, dict) else "UNKNOWN"
         counts = row["counts"]
-        lines.append(f"| {row['engine']} | {row['status']} | {metric('successfulTps')} | "
-                     f"{metric('p50Nanos', 1e6)} | {metric('p99Nanos', 1e6)} | "
+        lines.append(f"| {row['engine']} | {row['name']} | {row['status']} | {metric('successfulTps')} | "
+                     f"{metric('p50Nanos', 1e6)} | {metric('p95Nanos', 1e6)} | {metric('p99Nanos', 1e6)} | "
                      f"{metric('p999Nanos', 1e6)} | {counts['failed']} | "
                      f"{counts['backpressured']} | {counts['unknownOutcomes']} |")
     if problems:
@@ -73,15 +73,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--data-root", type=Path, required=True)
+    parser.add_argument("--suite", type=Path, default=ROOT / "hyperraft-benchmark/config/quick.json")
+    parser.add_argument("--budget-seconds", type=int, default=1800,
+                        help="wall-clock budget per engine, including startup and drain")
     args = parser.parse_args()
-    plan = make_plan(ROOT / "hyperraft-benchmark/config/quick.json")
+    plan = make_plan(args.suite)
     executable = ROOT / "hyperraft-benchmark/build/install/hyperraft-benchmark/bin/hyperraft-benchmark"
     runs = {}
     for engine in ("hyperraft", "jraft"):
         output = args.output / engine
-        # No unbounded retry: each engine gets one independent persisted attempt.
+        # Each planned case gets one persisted attempt; no hidden retries.
         execute(plan, output, executable, args.data_root / engine,
-                budget_seconds=900, engine=engine)
+                budget_seconds=args.budget_seconds, engine=engine)
         summary = summarize(plan, collect_receipts([output]))
         render(summary, output / "report", None)
         runs[engine] = summary

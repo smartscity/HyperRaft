@@ -142,3 +142,26 @@ The design uses a Port/Adapter (`LogStorage`/`FileLogStorage`), a codec for wire
 format ownership, and cohesive segment/catalog value owners. A separate WAL
 manager, async durability mode, preallocation pool, or mmap strategy has no
 present safety or correctness need.
+
+## 2026-10-25 runtime batch integration
+
+The ordinary Leader inbox now supplies the existing list append port with a real
+bounded storage batch. Followers retain list suffix replacement. The normal
+same-segment batch has one data force and one metadata/parent-directory publication;
+a subsequent commit update still requires its own metadata and directory forces.
+Header creation/rotation, truncation and snapshot publication add their documented
+operations. No data, metadata or directory force has been removed or made optional.
+
+`LogIoObserver.ForceTarget` distinguishes DATA, METADATA and DIRECTORY. Creation,
+rotation, append entry/byte histograms and queued/in-flight logical byte high-water
+marks are separately observable per node. Observer failures cannot alter durability.
+The internal `DurableFileIo` adapter allows deterministic partial-write/force failure
+injection; public FileLogStorage construction always uses the synchronous system
+adapter. No on-disk version or old-format recovery rule changes in this task.
+
+Storage remains Group-local. One I/O worker serving multiple Group files does not
+make their fsync a shared operation. The current owning design above explicitly
+retains this format and identifies no current shared-WAL manager requirement.
+A cross-Group WAL is not delivered by this integration; it would require a separate
+Group-tagged format, shared recovery/reclamation and failure-domain design. Multi-Group
+benchmarks measure aggregate scheduling over independent durable files.

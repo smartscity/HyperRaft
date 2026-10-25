@@ -33,6 +33,15 @@ Actions testing on a test branch. Timed Benchmark execution remains NOT RUN;
 the request does not authorize merge, tag, release or deployment. Scope:
 `docs/engineering/Benchmark-Platform.md`.
 
+The 2026-10-25 write-path follow-up explicitly authorizes bounded append batching,
+Leader/Follower bulk persistence, safe disk/replication overlap, optional COW result
+replication, an account example, fault tests, timed comparisons, documentation and
+local commits. Keep durability and commit/apply success semantics. Scope and evidence:
+`docs/engineering/Write-Batching-Implementation-2026-10-25.md`. This task authorization
+supersedes the historical benchmark exclusion above, not release/deployment gates.
+The latest handoff assigns timed Benchmark execution and reports to the user;
+the agent completes code, correctness tests and reproducible run commands.
+
 The 2026-10-25 follow-up explicitly authorizes the hosted quick timed Benchmark
 and a minimal SOFA JRaft Counter comparison using the existing benchmark harness.
 This supersedes the earlier no-Benchmark restriction only for these bounded quick
