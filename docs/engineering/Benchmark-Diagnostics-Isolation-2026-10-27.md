@@ -1,6 +1,9 @@
 # Bounded diagnostic and Multi-Group acceptance
 
-Status: IMPLEMENTED / LOCAL_VERIFIED; current remote verification and timed diagnostic NOT_RUN. The follow-up authorizes stage collection, Multi-Group
+Status: IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / BENCHMARK_VERIFIED (one
+hosted diagnostic). BASELINE_ESTABLISHED=false; dedicated measurements NOT_RUN.
+Final verified source: `0a2d232eda648287c1bfe500ba232209844aae32`.
+The follow-up authorizes stage collection, Multi-Group
 isolation/fault tests, a test-branch update and one additional diagnostic run
 within ten minutes. No merge/release or long benchmark is included.
 
@@ -91,8 +94,8 @@ zero failures/errors/skips. The final diagnostic-only rerun passed all four test
 in 1m 32s after strengthening the fixed-work fixture and disabling JFR environment
 inventories. Production protocol code did not change after the clean build.
 ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 passed; MISSING_TEST=0.
-Remote CI and the authorized timed diagnostic remain NOT_RUN for this new code
-until their actual run evidence is recorded.
+At this intermediate snapshot remote CI and the authorized timed diagnostic
+were NOT_RUN. Final remote evidence appears below.
 
 Two implementation-stage failures were fixed before the diagnostic: redundant
 `dump()` after destination-backed JFR `stop()` tried to dump an already closed
@@ -129,7 +132,8 @@ tests PASS (Gradle 1m 6s); Python benchmark 30 and release policy 46 PASS.
 Full prior c40abac remote Java correctness: 663 tests, zero failures/errors/skips.
 The first workflow failure was the subsequent offline correlation gate, not Java.
 See retained `initial-ci-failures.zip/json` and `followup-local.zip` in the
-2026-10-27 diagnostic evidence directory. New timed measurement still NOT_RUN.
+2026-10-27 diagnostic evidence directory. Timed measurement was still NOT_RUN
+at that intermediate snapshot.
 
 Second remote build (`40460035563`, source `fc2864f`) reproduced the HTTP 500
 in Maven. Retained stack now identifies `GovernedRpcFailure` from
@@ -152,4 +156,58 @@ code path; historical exact status remains unproven without its original field.
 
 Quorum correction local verification: Control 113 tests (including two new
 read-contention regressions) and two unchanged real process acceptance tests
-PASS; Gradle 1m 19s, zero failures/errors/skips. Full remote gates pending.
+PASS; Gradle 1m 19s, zero failures/errors/skips. Full remote gates were pending
+at that intermediate snapshot.
+
+## Final remote verification and architecture review
+
+Source `0a2d232` passed real Quick PR verification
+[40461393683](https://github.com/smartscity/HyperRaft/actions/runs/40461393683):
+Java 21 clean Gradle build, **665 tests / 186 integration / 0 failures, errors or
+skips**, ACTIVE_GATE 131/131, ARCHITECTURE_GATE 22/22, no missing/misclassified
+tests. Real fixed-operation diagnostic fixture correlated 64/64. Maven, Gradle,
+snapshot and release rehearsal all have successful executions in
+[40461393788](https://github.com/smartscity/HyperRaft/actions/runs/40461393788).
+Maven/snapshot/release each report 629 tests (Benchmark module excluded), zero
+failures/errors/skips on their successful attempts.
+
+Release attempt 1 had a different 35-second legacy-drain HTTP timeout before the
+concurrent-execute scenario; attempt 2 reran only that failed job and passed on
+the same source. The handler should immediately reject that request. Its original
+timeout cause remains UNKNOWN and intermittency is not claimed fixed. The earlier
+HTTP 500 path now has retained child stacks, narrow typed read-contention handling
+and regressions; historical exact remote status was unavailable. Original failures
+and cancelled workflow status are preserved in the acceptance ledger.
+
+The one authorized additional timed run
+[40511174314](https://github.com/smartscity/HyperRaft/actions/runs/40511174314)
+finished successfully in **3m 3s total**, 10s warmup + 20s measurement. Raw JFR,
+455,060 exported events, histograms, hardware/source fingerprints, report and
+diagram were generated remotely, downloaded and hash-verified. Correlation is
+COMPLETE for **11,812/11,812** successful requests with no truncation. Success
+TPS 590.026; P50/P95/P99/P99.9 12.452/20.578/31.982/55.312 ms; exact outer
+maximum 83.699315 ms. No additional timing was run. The historical 849 ms outlier
+is NOT_REPRODUCED / NOT_ATTRIBUTABLE, not declared fixed.
+
+Bounded Multi-Group tests verify 10/100-group hot/cold progress, same/different
+State-stripe blocking, shared storage-worker slow/failure isolation, and one
+Group's partition/old-term conflict/heal/restart while the other continues durable
+writes. Same-stripe blocking remains an explicit boundary; spare shared workers
+are necessary for storage progress. Injected I/O boundaries and fixture partitions
+do not establish physical fault performance or production capacity isolation.
+
+Final architecture review: no new protocol state, wire or persistence format,
+public transport API, per-Group pool, unbounded queue or weakened success/durability
+rule. Existing owners emit scalar diagnostics; Benchmark owns bounded recording
+and offline correlation. The Observer/Decorator, scoped lifecycle and semantic
+adapter patterns keep state with its owner. The read-contention correction uses
+the existing precondition budget and never retries mutation RPCs. A new scheduling
+Strategy or concurrency redesign was deliberately not introduced in this evidence
+phase. Tests passing do not constitute a proof of Raft correctness.
+
+See [complete remote acceptance and failed evidence](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md),
+[measured bottleneck and path](../benchmark/BOTTLENECKS.md), and
+[dedicated Runner requirements](../benchmark/DEDICATED-RUNNER-REMAINING.md).
+Hosted instrumented results are NOT_COMPARABLE with the earlier different-CPU,
+uninstrumented sample. Formal baseline, JRaft ABBA, multi-machine faults and soak
+remain NOT_RUN. No merge, tag, release or deployment occurred.

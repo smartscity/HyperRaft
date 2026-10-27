@@ -1,0 +1,161 @@
+{
+  "122035667158": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8328302592,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122035667408": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      1,
+      0,
+      0
+    ]
+  },
+  "122042170827": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      1,
+      0,
+      0
+    ]
+  },
+  "122042170294": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      1,
+      0,
+      0
+    ]
+  },
+  "122042170736": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      0,
+      0,
+      0
+    ]
+  },
+  "122042170695": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122035667648": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122035667445": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      0,
+      0,
+      0
+    ]
+  },
+  "122042169814": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122035667152": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      627,
+      0,
+      0,
+      0
+    ]
+  },
+  "122046650139": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122046616808": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      629,
+      0,
+      0,
+      0
+    ]
+  },
+  "122046616876": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      629,
+      0,
+      0,
+      0
+    ]
+  },
+  "122046616894": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null
+  },
+  "122046616582": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      629,
+      0,
+      1,
+      0
+    ]
+  },
+  "122212405400": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 8317935616,
+    "logicalCpus": 2,
+    "mavenCounts": [
+      629,
+      0,
+      0,
+      0
+    ]
+  },
+  "122213180587": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 8323969024,
+    "logicalCpus": 2,
+    "mavenCounts": null,
+    "source": "actual benchmark environment artifact; not job log"
+  },
+  "122214595214": {
+    "cpu": "NOT_CAPTURED_IN_LOG",
+    "memoryBytes": null,
+    "logicalCpus": null,
+    "mavenCounts": null
+  }
+}

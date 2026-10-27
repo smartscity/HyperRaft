@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1440" viewBox="0 0 1440 1440">
+<rect width="1440" height="1440" fill="#f3f5f8"/>
+<style>text{font-family:Arial,sans-serif;fill:#17243b}.small{font-size:15px}.label{font-size:18px}.title{font-size:28px;font-weight:bold}</style>
+<text x="50" y="55" class="title">HyperRaft 写入链路｜实测分段耗时</text>
+<text x="50" y="90" class="label">关联覆盖 COMPLETE: 11812/11812 | 最慢完整请求: 83.692 ms</text>
+<text x="50" y="120" class="small">中列：各段平均 / P99。右列：同一个最慢请求的实测耗时。橙色突出该请求最慢的一段。</text>
+<path d="M35 155 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="145" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="174" class="label">01  Client 准入与 Command 编码</text>
+<text x="610" y="174" class="small">平均 0.0321 / P99 0.5008 ms</text>
+<rect x="960" y="154" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="174" class="label">0.0122 ms</text>
+<path d="M35 209 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="199" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="228" class="label">02  RPC 请求编码</text>
+<text x="610" y="228" class="small">平均 0.0031 / P99 0.0221 ms</text>
+<rect x="960" y="208" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="228" class="label">0.0015 ms</text>
+<path d="M35 263 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="253" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="282" class="label">03  请求发送、UDP 与 Server 轮询</text>
+<text x="610" y="282" class="small">平均 0.9320 / P99 3.5147 ms</text>
+<rect x="960" y="262" width="2.2" height="28" fill="#f29d77"/>
+<text x="1230" y="282" class="label">0.6790 ms</text>
+<path d="M35 317 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="307" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="336" class="label">04  Leader 准入、Dispatcher 与批处理排队</text>
+<text x="610" y="336" class="small">平均 0.8229 / P99 5.3547 ms</text>
+<rect x="960" y="316" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="336" class="label">0.2034 ms</text>
+<path d="M35 371 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="361" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="390" class="label">05  准备副本复制</text>
+<text x="610" y="390" class="small">平均 0.0264 / P99 0.3995 ms</text>
+<rect x="960" y="370" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="390" class="label">0.0389 ms</text>
+<path d="M35 425 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="415" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="444" class="label">06  Append 存储线程排队</text>
+<text x="610" y="444" class="small">平均 0.1053 / P99 0.8025 ms</text>
+<rect x="960" y="424" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="444" class="label">0.0393 ms</text>
+<path d="M35 479 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="469" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="498" class="label">07  Leader Append 与持久化</text>
+<text x="610" y="498" class="small">平均 1.8338 / P99 4.6882 ms</text>
+<rect x="960" y="478" width="15.6" height="28" fill="#f29d77"/>
+<text x="1230" y="498" class="label">4.7341 ms</text>
+<path d="M35 533 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="523" width="1340" height="46" rx="7" fill="#ffe0d8"/>
+<text x="65" y="552" class="label">08  本地持久化后的 Quorum / Dispatcher 等待</text>
+<text x="610" y="552" class="small">平均 6.3532 / P99 17.0011 ms</text>
+<rect x="960" y="532" width="250.0" height="28" fill="#f29d77"/>
+<text x="1230" y="552" class="label">75.6312 ms</text>
+<path d="M35 587 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="577" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="606" class="label">09  Commit 存储线程排队</text>
+<text x="610" y="606" class="small">平均 0.0612 / P99 0.5853 ms</text>
+<rect x="960" y="586" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="606" class="label">0.0409 ms</text>
+<path d="M35 641 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="631" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="660" class="label">10  Commit 持久化至 State 开始读回</text>
+<text x="610" y="660" class="small">平均 2.0809 / P99 5.6664 ms</text>
+<rect x="960" y="640" width="4.4" height="28" fill="#f29d77"/>
+<text x="1230" y="660" class="label">1.3353 ms</text>
+<path d="M35 695 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="685" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="714" class="label">11  State 日志读回（含锁等待）</text>
+<text x="610" y="714" class="small">平均 0.1112 / P99 1.7084 ms</text>
+<rect x="960" y="694" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="714" class="label">0.1835 ms</text>
+<path d="M35 749 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="739" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="768" class="label">12  读回到业务 Apply</text>
+<text x="610" y="768" class="small">平均 0.0137 / P99 0.2332 ms</text>
+<rect x="960" y="748" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="768" class="label">0.0072 ms</text>
+<path d="M35 803 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="793" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="822" class="label">13  业务 Apply 与结果编码</text>
+<text x="610" y="822" class="small">平均 0.0067 / P99 0.0989 ms</text>
+<rect x="960" y="802" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="822" class="label">0.0019 ms</text>
+<path d="M35 857 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="847" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="876" class="label">14  Apply 完成到 Server 响应就绪</text>
+<text x="610" y="876" class="small">平均 0.2108 / P99 1.0982 ms</text>
+<rect x="960" y="856" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="876" class="label">0.1926 ms</text>
+<path d="M35 911 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="901" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="930" class="label">15  响应编码、UDP 与 Client 轮询</text>
+<text x="610" y="930" class="small">平均 0.7206 / P99 3.0082 ms</text>
+<rect x="960" y="910" width="1.8" height="28" fill="#f29d77"/>
+<text x="1230" y="930" class="label">0.5585 ms</text>
+<path d="M35 965 v40 l-4 -6 m4 6 l4 -6" stroke="#526e91" fill="none"/>
+<rect x="50" y="955" width="1340" height="46" rx="7" fill="#ffffff"/>
+<text x="65" y="984" class="label">16  Client 响应处理与 Future 完成</text>
+<text x="610" y="984" class="small">平均 0.0274 / P99 0.4078 ms</text>
+<rect x="960" y="964" width="1.0" height="28" fill="#f29d77"/>
+<text x="1230" y="984" class="label">0.0326 ms</text>
+<text x="50" y="1040" class="label">Commit 工作线程与完成分发（与 State 并行，不叠加到串行链路）</text>
+<text x="65" y="1070" class="small">commit_io: mean 1.0369 ms / P99 2.5552 ms / max 8.9738 ms</text>
+<text x="65" y="1100" class="small">commit_dispatch: mean 0.1686 ms / P99 0.6101 ms / max 1.9848 ms</text>
+<text x="50" y="1160" class="label">并行 Follower 分支（按批次采样，不与 Leader 链路直接相加）</text>
+<text x="65" y="1190" class="small">follower_queue: mean 0.1349 ms / P99 1.0441 ms / max 6.4614 ms</text>
+<text x="65" y="1220" class="small">follower_io: mean 2.1357 ms / P99 5.7791 ms / max 68.5273 ms</text>
+<text x="65" y="1250" class="small">follower_ack_dispatch: mean 0.2096 ms / P99 0.9242 ms / max 4.7314 ms</text>
+<text x="50" y="1310" class="small">Force、锁竞争、JVM 暂停与请求 ID 均保留在 diagnostic-analysis.json 和原始 JFR。</text>
+<text x="50" y="1340" class="small">证据类型：TIMED_DIAGNOSTIC。单 JVM 采集；非正式基线，历史 849.582162 ms 原因仍未获证实。</text>
+<text x="50" y="1370" class="small">只有同一个请求的串行耗时可以相加；各段 P99 不能相加得到端到端 P99。</text>
+</svg>

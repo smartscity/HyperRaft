@@ -1,0 +1,78 @@
+{
+  "actions-logs.zip": {
+    "bytes": 475097,
+    "sha256": "5219fcf0c9d1a5a82577688df690da05da368c269f86a9d720f5e7e15381d505"
+  },
+  "actions-success.png": {
+    "bytes": 34104,
+    "sha256": "fbdab474569b09ed5e4b486205e4235d2a1933d470bbdc70c32538bc290f94b3"
+  },
+  "cancelled-ci-verification.zip": {
+    "bytes": 817464,
+    "sha256": "d2240c5045d251cb00aa19a1ce7d139112692a9266a13262a8d175671aa3c091"
+  },
+  "ci-validation.json": {
+    "bytes": 2247,
+    "sha256": "a897ef1dd3255fa5425771353a41c0c614c1b1f76e6c5c9682fa6ecf7d390c40"
+  },
+  "ci-verification.zip": {
+    "bytes": 793307,
+    "sha256": "ce08567514980df38f84bc58d140d7067bf938d15c57a36970491ff5cf1db4dc"
+  },
+  "diagnostic-validation.json": {
+    "bytes": 988,
+    "sha256": "0cb7c844dcd256ef1259144e237a956537300987cf08f1537fe0100acecb8ce8"
+  },
+  "followup-local.zip": {
+    "bytes": 20937,
+    "sha256": "9b67ba1d7515ca222b26eb636bede66fbb2c4608ca96f5abdc5324e74f768a01"
+  },
+  "initial-ci-failures.json": {
+    "bytes": 518,
+    "sha256": "53ae3eb598689244643aca2e8720df7f13f15e797b90a0133da6ac1dad7548d3"
+  },
+  "initial-ci-failures.zip": {
+    "bytes": 733735,
+    "sha256": "ac2df2583c46b3be4708f3d8600e051086354a8e51d0a3d815c22f86bf30d571"
+  },
+  "job-hardware-tests.json": {
+    "bytes": 3120,
+    "sha256": "d6499493f7d1fdd1cbbc402675eca5a98f13d1f771f202413489a25f20e2ddd3"
+  },
+  "local-correctness.zip": {
+    "bytes": 159062,
+    "sha256": "a065e55df4539d6d4b422c9d120f725b82ce8c3f38ce167a7fbb8ed33236b50e"
+  },
+  "local-validation.json": {
+    "bytes": 5412,
+    "sha256": "8f10c8e1de1b85d0269c9a3f4eef6ebb4502fbcc4c6305066f6551c25c4fcb2f"
+  },
+  "quick-raw.zip": {
+    "bytes": 17490392,
+    "sha256": "b69fa607b9eceb683488a64bdb049b644c4b43986ff2b70304cc00ec4d3768d8"
+  },
+  "quick-report.zip": {
+    "bytes": 43677,
+    "sha256": "ea1c866c8c9457c973a9cd1096b48dfba7c1d18d06b1e7d5346b5b593f723636"
+  },
+  "quorum-fix-local.zip": {
+    "bytes": 21082,
+    "sha256": "78f53d3230bd9d702e50405f7d92564905088090958f136ff0c84f618b6aab88"
+  },
+  "release-retry.zip": {
+    "bytes": 438996,
+    "sha256": "e93a18c69c538177178e465d64409c3046cb3ffb0d3568d684df026c3ca4549c"
+  },
+  "second-ci-failures.zip": {
+    "bytes": 397780,
+    "sha256": "126cdd879529b6ca192eac89509e9e235d28f4fa9967b101132dec506e96f5e0"
+  },
+  "snapshot-rehearsal.zip": {
+    "bytes": 445916,
+    "sha256": "b4a8b214808b2f59873c0e501b789ddca53cb300feddc30788fa690b3c6f84bd"
+  },
+  "workflow-jobs.json": {
+    "bytes": 66593,
+    "sha256": "83635567963a5bd920a577ce42962efd1b5e0abeb1869ebb83213e6597c50fd8"
+  }
+}

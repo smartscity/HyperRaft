@@ -1,7 +1,8 @@
 # Current Gate results
 
-Generated 2026-10-27 05:53 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: Local Java 21 clean build PASS (663 tests); final diagnostic-only rerun PASS (4 tests, 64/64 correlated). Benchmark: NOT_RUN for this diagnostic follow-up; fixed-operation collector evidence only.
+Generated 2026-10-27 06:42 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: GitHub Actions clean build. Benchmark: Framework correctness tests RUN; timed Benchmark is disabled unless explicitly requested.
+Evidence snapshot: source `0a2d232eda648287c1bfe500ba232209844aae32`, [Quick PR verification 40461393683](https://github.com/smartscity/HyperRaft/actions/runs/40461393683). This retained gate report is correctness evidence; the separate authorized timed diagnostic is recorded in [Actions acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.

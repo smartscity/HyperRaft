@@ -1,0 +1,1979 @@
+[
+  {
+    "runId": 40457983486,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122035667158,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "failure",
+        "startedAt": "2026-10-27T05:54:34Z",
+        "completedAt": "2026-10-27T06:07:51Z",
+        "runnerName": "GitHub Actions 1000001211",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T05:54:35Z",
+            "completed_at": "2026-10-27T05:54:37Z"
+          },
+          {
+            "name": "Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T05:54:37Z",
+            "completed_at": "2026-10-27T05:54:39Z"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T05:54:39Z",
+            "completed_at": "2026-10-27T05:54:39Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T05:54:39Z",
+            "completed_at": "2026-10-27T05:54:39Z"
+          },
+          {
+            "name": "Test scheduler, all modules and benchmark framework",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5,
+            "started_at": "2026-10-27T05:54:39Z",
+            "completed_at": "2026-10-27T06:07:46Z"
+          },
+          {
+            "name": "Retain test reports and gate results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:07:46Z",
+            "completed_at": "2026-10-27T06:07:48Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:07:48Z",
+            "completed_at": "2026-10-27T06:07:48Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:07:48Z",
+            "completed_at": "2026-10-27T06:07:49Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:07:49Z",
+            "completed_at": "2026-10-27T06:07:49Z"
+          }
+        ]
+      },
+      {
+        "id": 122035668395,
+        "name": "measure",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T05:54:32Z",
+        "completedAt": "2026-10-27T05:54:32Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      },
+      {
+        "id": 122035669269,
+        "name": "report",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T05:54:32Z",
+        "completedAt": "2026-10-27T05:54:32Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      }
+    ]
+  },
+  {
+    "runId": 40457983527,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122035667152,
+        "name": "maven",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T05:54:34Z",
+        "completedAt": "2026-10-27T06:03:29Z",
+        "runnerName": "GitHub Actions 1000001212",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T05:54:35Z",
+            "completed_at": "2026-10-27T05:54:36Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T05:54:36Z",
+            "completed_at": "2026-10-27T05:54:38Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T05:54:38Z",
+            "completed_at": "2026-10-27T05:54:46Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T05:54:46Z",
+            "completed_at": "2026-10-27T05:54:46Z"
+          },
+          {
+            "name": "Publication policy tests and dependency parity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T05:54:46Z",
+            "completed_at": "2026-10-27T05:54:47Z"
+          },
+          {
+            "name": "Compile and test every non-benchmark Java module",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T05:54:47Z",
+            "completed_at": "2026-10-27T06:03:27Z"
+          },
+          {
+            "name": "Require complete test and architecture evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-10-27T06:03:27Z",
+            "completed_at": "2026-10-27T06:03:28Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:03:28Z",
+            "completed_at": "2026-10-27T06:03:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-10-27T06:03:28Z",
+            "completed_at": "2026-10-27T06:03:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-10-27T06:03:28Z",
+            "completed_at": "2026-10-27T06:03:28Z"
+          }
+        ]
+      },
+      {
+        "id": 122035667408,
+        "name": "release-rehearsal (release)",
+        "status": "completed",
+        "conclusion": "failure",
+        "startedAt": "2026-10-27T05:54:34Z",
+        "completedAt": "2026-10-27T06:04:15Z",
+        "runnerName": "GitHub Actions 1000001213",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T05:54:36Z",
+            "completed_at": "2026-10-27T05:54:37Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T05:54:37Z",
+            "completed_at": "2026-10-27T05:54:38Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T05:54:38Z",
+            "completed_at": "2026-10-27T05:54:46Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T05:54:46Z",
+            "completed_at": "2026-10-27T05:54:47Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5,
+            "started_at": "2026-10-27T05:54:47Z",
+            "completed_at": "2026-10-27T06:04:13Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-10-27T06:04:13Z",
+            "completed_at": "2026-10-27T06:04:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:04:13Z",
+            "completed_at": "2026-10-27T06:04:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:04:13Z",
+            "completed_at": "2026-10-27T06:04:14Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:04:14Z",
+            "completed_at": "2026-10-27T06:04:14Z"
+          }
+        ]
+      },
+      {
+        "id": 122035667445,
+        "name": "release-rehearsal (snapshot)",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T05:54:34Z",
+        "completedAt": "2026-10-27T06:04:16Z",
+        "runnerName": "GitHub Actions 1000001214",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T05:54:35Z",
+            "completed_at": "2026-10-27T05:54:37Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T05:54:37Z",
+            "completed_at": "2026-10-27T05:54:38Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T05:54:38Z",
+            "completed_at": "2026-10-27T05:54:48Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T05:54:48Z",
+            "completed_at": "2026-10-27T05:54:48Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T05:54:48Z",
+            "completed_at": "2026-10-27T06:04:12Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:04:12Z",
+            "completed_at": "2026-10-27T06:04:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:04:13Z",
+            "completed_at": "2026-10-27T06:04:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:04:13Z",
+            "completed_at": "2026-10-27T06:04:14Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:04:14Z",
+            "completed_at": "2026-10-27T06:04:14Z"
+          }
+        ]
+      },
+      {
+        "id": 122035667648,
+        "name": "gradle",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T05:54:35Z",
+        "completedAt": "2026-10-27T06:04:58Z",
+        "runnerName": "GitHub Actions 1000001215",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T05:54:36Z",
+            "completed_at": "2026-10-27T05:54:37Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T05:54:37Z",
+            "completed_at": "2026-10-27T05:54:39Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T05:54:39Z",
+            "completed_at": "2026-10-27T05:54:49Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T05:54:49Z",
+            "completed_at": "2026-10-27T05:54:50Z"
+          },
+          {
+            "name": "Preserve the existing Gradle correctness build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T05:54:50Z",
+            "completed_at": "2026-10-27T06:04:53Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-10-27T06:04:53Z",
+            "completed_at": "2026-10-27T06:04:56Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-10-27T06:04:56Z",
+            "completed_at": "2026-10-27T06:04:56Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:04:56Z",
+            "completed_at": "2026-10-27T06:04:56Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "runId": 40460035387,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122042169814,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "startedAt": "2026-10-27T06:15:39Z",
+        "completedAt": "2026-10-27T06:29:25Z",
+        "runnerName": "GitHub Actions 1000001236",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:15:40Z",
+            "completed_at": "2026-10-27T06:15:41Z"
+          },
+          {
+            "name": "Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:15:41Z",
+            "completed_at": "2026-10-27T06:15:42Z"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:15:42Z",
+            "completed_at": "2026-10-27T06:15:43Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:15:43Z",
+            "completed_at": "2026-10-27T06:15:44Z"
+          },
+          {
+            "name": "Test scheduler, all modules and benchmark framework",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:15:44Z",
+            "completed_at": "2026-10-27T06:29:21Z"
+          },
+          {
+            "name": "Retain test reports and gate results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:29:21Z",
+            "completed_at": "2026-10-27T06:29:23Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:23Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:24Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:29:24Z",
+            "completed_at": "2026-10-27T06:29:24Z"
+          }
+        ]
+      },
+      {
+        "id": 122042171252,
+        "name": "measure",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T06:15:36Z",
+        "completedAt": "2026-10-27T06:15:36Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      },
+      {
+        "id": 122042171637,
+        "name": "report",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T06:15:36Z",
+        "completedAt": "2026-10-27T06:15:36Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      }
+    ]
+  },
+  {
+    "runId": 40460035563,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122042170294,
+        "name": "release-rehearsal (snapshot)",
+        "status": "completed",
+        "conclusion": "failure",
+        "startedAt": "2026-10-27T06:15:39Z",
+        "completedAt": "2026-10-27T06:25:44Z",
+        "runnerName": "GitHub Actions 1000001237",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:15:40Z",
+            "completed_at": "2026-10-27T06:15:41Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:15:41Z",
+            "completed_at": "2026-10-27T06:15:43Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:15:43Z",
+            "completed_at": "2026-10-27T06:15:50Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:15:50Z",
+            "completed_at": "2026-10-27T06:15:51Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5,
+            "started_at": "2026-10-27T06:15:51Z",
+            "completed_at": "2026-10-27T06:25:40Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:25:40Z",
+            "completed_at": "2026-10-27T06:25:41Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:25:41Z",
+            "completed_at": "2026-10-27T06:25:41Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:25:41Z",
+            "completed_at": "2026-10-27T06:25:42Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:25:42Z",
+            "completed_at": "2026-10-27T06:25:42Z"
+          }
+        ]
+      },
+      {
+        "id": 122042170695,
+        "name": "gradle",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:15:39Z",
+        "completedAt": "2026-10-27T06:25:02Z",
+        "runnerName": "GitHub Actions 1000001238",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:15:40Z",
+            "completed_at": "2026-10-27T06:15:42Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:15:42Z",
+            "completed_at": "2026-10-27T06:15:44Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:15:44Z",
+            "completed_at": "2026-10-27T06:15:57Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:15:57Z",
+            "completed_at": "2026-10-27T06:15:58Z"
+          },
+          {
+            "name": "Preserve the existing Gradle correctness build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:15:58Z",
+            "completed_at": "2026-10-27T06:24:59Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-10-27T06:24:59Z",
+            "completed_at": "2026-10-27T06:24:59Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-10-27T06:24:59Z",
+            "completed_at": "2026-10-27T06:24:59Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:24:59Z",
+            "completed_at": "2026-10-27T06:24:59Z"
+          }
+        ]
+      },
+      {
+        "id": 122042170736,
+        "name": "release-rehearsal (release)",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:15:39Z",
+        "completedAt": "2026-10-27T06:25:31Z",
+        "runnerName": "GitHub Actions 1000001239",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:15:40Z",
+            "completed_at": "2026-10-27T06:15:41Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:15:41Z",
+            "completed_at": "2026-10-27T06:15:45Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:15:45Z",
+            "completed_at": "2026-10-27T06:15:52Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:15:52Z",
+            "completed_at": "2026-10-27T06:15:52Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:15:52Z",
+            "completed_at": "2026-10-27T06:25:27Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:25:27Z",
+            "completed_at": "2026-10-27T06:25:28Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:25:28Z",
+            "completed_at": "2026-10-27T06:25:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:25:28Z",
+            "completed_at": "2026-10-27T06:25:29Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:25:29Z",
+            "completed_at": "2026-10-27T06:25:29Z"
+          }
+        ]
+      },
+      {
+        "id": 122042170827,
+        "name": "maven",
+        "status": "completed",
+        "conclusion": "failure",
+        "startedAt": "2026-10-27T06:15:39Z",
+        "completedAt": "2026-10-27T06:24:20Z",
+        "runnerName": "GitHub Actions 1000001240",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:15:40Z",
+            "completed_at": "2026-10-27T06:15:41Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:15:41Z",
+            "completed_at": "2026-10-27T06:15:44Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:15:44Z",
+            "completed_at": "2026-10-27T06:16:01Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:16:01Z",
+            "completed_at": "2026-10-27T06:16:01Z"
+          },
+          {
+            "name": "Publication policy tests and dependency parity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:16:01Z",
+            "completed_at": "2026-10-27T06:16:01Z"
+          },
+          {
+            "name": "Compile and test every non-benchmark Java module",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6,
+            "started_at": "2026-10-27T06:16:01Z",
+            "completed_at": "2026-10-27T06:24:17Z"
+          },
+          {
+            "name": "Require complete test and architecture evidence",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7,
+            "started_at": "2026-10-27T06:24:17Z",
+            "completed_at": "2026-10-27T06:24:17Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:24:17Z",
+            "completed_at": "2026-10-27T06:24:17Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-10-27T06:24:17Z",
+            "completed_at": "2026-10-27T06:24:17Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-10-27T06:24:17Z",
+            "completed_at": "2026-10-27T06:24:17Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "runId": 40461393683,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122046650139,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:29Z",
+        "completedAt": "2026-10-27T06:42:50Z",
+        "runnerName": "GitHub Actions 1000001250",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:30Z",
+            "completed_at": "2026-10-27T06:29:32Z"
+          },
+          {
+            "name": "Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:32Z",
+            "completed_at": "2026-10-27T06:29:34Z"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:34Z",
+            "completed_at": "2026-10-27T06:29:35Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:35Z",
+            "completed_at": "2026-10-27T06:29:36Z"
+          },
+          {
+            "name": "Test scheduler, all modules and benchmark framework",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:36Z",
+            "completed_at": "2026-10-27T06:42:45Z"
+          },
+          {
+            "name": "Retain test reports and gate results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:42:45Z",
+            "completed_at": "2026-10-27T06:42:47Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:42:47Z",
+            "completed_at": "2026-10-27T06:42:47Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:42:47Z",
+            "completed_at": "2026-10-27T06:42:48Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:42:48Z",
+            "completed_at": "2026-10-27T06:42:48Z"
+          }
+        ]
+      },
+      {
+        "id": 122046651250,
+        "name": "measure",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T06:29:26Z",
+        "completedAt": "2026-10-27T06:29:26Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      },
+      {
+        "id": 122046651785,
+        "name": "report",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T06:29:26Z",
+        "completedAt": "2026-10-27T06:29:26Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      }
+    ]
+  },
+  {
+    "runId": 40461393788,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122046616582,
+        "name": "release-rehearsal (release)",
+        "status": "completed",
+        "conclusion": "failure",
+        "startedAt": "2026-10-27T06:29:22Z",
+        "completedAt": "2026-10-27T06:39:30Z",
+        "runnerName": "GitHub Actions 1000001246",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:24Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:24Z",
+            "completed_at": "2026-10-27T06:29:26Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:26Z",
+            "completed_at": "2026-10-27T06:29:33Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:33Z",
+            "completed_at": "2026-10-27T06:29:33Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:33Z",
+            "completed_at": "2026-10-27T06:39:26Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:39:26Z",
+            "completed_at": "2026-10-27T06:39:28Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:39:28Z",
+            "completed_at": "2026-10-27T06:39:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:39:28Z",
+            "completed_at": "2026-10-27T06:39:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:39:28Z",
+            "completed_at": "2026-10-27T06:39:28Z"
+          }
+        ]
+      },
+      {
+        "id": 122046616808,
+        "name": "maven",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:38:29Z",
+        "runnerName": "GitHub Actions 1000001247",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:25Z",
+            "completed_at": "2026-10-27T06:29:26Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:26Z",
+            "completed_at": "2026-10-27T06:29:28Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:28Z",
+            "completed_at": "2026-10-27T06:29:40Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:40Z",
+            "completed_at": "2026-10-27T06:29:40Z"
+          },
+          {
+            "name": "Publication policy tests and dependency parity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:40Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Compile and test every non-benchmark Java module",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Require complete test and architecture evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          }
+        ]
+      },
+      {
+        "id": 122046616876,
+        "name": "release-rehearsal (snapshot)",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:39:48Z",
+        "runnerName": "GitHub Actions 1000001248",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:25Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:25Z",
+            "completed_at": "2026-10-27T06:29:28Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:28Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:39:44Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:39:44Z",
+            "completed_at": "2026-10-27T06:39:45Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:39:45Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:39:46Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:39:46Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          }
+        ]
+      },
+      {
+        "id": 122046616894,
+        "name": "gradle",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:38:40Z",
+        "runnerName": "GitHub Actions 1000001249",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:24Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:24Z",
+            "completed_at": "2026-10-27T06:29:26Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:26Z",
+            "completed_at": "2026-10-27T06:29:34Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:34Z",
+            "completed_at": "2026-10-27T06:29:35Z"
+          },
+          {
+            "name": "Preserve the existing Gradle correctness build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:35Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "runId": 40461393788,
+    "attempt": 2,
+    "jobs": [
+      {
+        "id": 122212405400,
+        "name": "release-rehearsal (release)",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T13:19:03Z",
+        "completedAt": "2026-10-27T13:29:30Z",
+        "runnerName": "GitHub Actions 1000001251",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T13:19:04Z",
+            "completed_at": "2026-10-27T13:19:06Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T13:19:06Z",
+            "completed_at": "2026-10-27T13:19:08Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T13:19:08Z",
+            "completed_at": "2026-10-27T13:19:20Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T13:19:20Z",
+            "completed_at": "2026-10-27T13:19:20Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T13:19:20Z",
+            "completed_at": "2026-10-27T13:29:26Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T13:29:26Z",
+            "completed_at": "2026-10-27T13:29:27Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T13:29:27Z",
+            "completed_at": "2026-10-27T13:29:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T13:29:28Z",
+            "completed_at": "2026-10-27T13:29:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T13:29:28Z",
+            "completed_at": "2026-10-27T13:29:28Z"
+          }
+        ]
+      },
+      {
+        "id": 122212406978,
+        "name": "release-rehearsal (snapshot)",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:39:48Z",
+        "runnerName": "GitHub Actions 1000001248",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:25Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:25Z",
+            "completed_at": "2026-10-27T06:29:28Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:28Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Generate a disposable test key and verify a signed offline bundle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:39:44Z"
+          },
+          {
+            "name": "Retain only rehearsal results (never the disposable key or bundle)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:39:44Z",
+            "completed_at": "2026-10-27T06:39:45Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:39:45Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-10-27T06:39:46Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:39:46Z",
+            "completed_at": "2026-10-27T06:39:46Z"
+          }
+        ]
+      },
+      {
+        "id": 122212407907,
+        "name": "gradle",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:38:40Z",
+        "runnerName": "GitHub Actions 1000001249",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:23Z",
+            "completed_at": "2026-10-27T06:29:24Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:24Z",
+            "completed_at": "2026-10-27T06:29:26Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:26Z",
+            "completed_at": "2026-10-27T06:29:34Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:34Z",
+            "completed_at": "2026-10-27T06:29:35Z"
+          },
+          {
+            "name": "Preserve the existing Gradle correctness build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:35Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-10-27T06:38:38Z",
+            "completed_at": "2026-10-27T06:38:38Z"
+          }
+        ]
+      },
+      {
+        "id": 122212453063,
+        "name": "maven",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T06:29:23Z",
+        "completedAt": "2026-10-27T06:38:29Z",
+        "runnerName": "GitHub Actions 1000001247",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T06:29:25Z",
+            "completed_at": "2026-10-27T06:29:26Z"
+          },
+          {
+            "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T06:29:26Z",
+            "completed_at": "2026-10-27T06:29:28Z"
+          },
+          {
+            "name": "Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T06:29:28Z",
+            "completed_at": "2026-10-27T06:29:40Z"
+          },
+          {
+            "name": "Record verification runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T06:29:40Z",
+            "completed_at": "2026-10-27T06:29:40Z"
+          },
+          {
+            "name": "Publication policy tests and dependency parity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T06:29:40Z",
+            "completed_at": "2026-10-27T06:29:41Z"
+          },
+          {
+            "name": "Compile and test every non-benchmark Java module",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T06:29:41Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Require complete test and architecture evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-10-27T06:38:25Z",
+            "completed_at": "2026-10-27T06:38:25Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "runId": 40511174314,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 122213180587,
+        "name": "measure",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T13:20:34Z",
+        "completedAt": "2026-10-27T13:23:16Z",
+        "runnerName": "GitHub Actions 1000001252",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T13:20:36Z",
+            "completed_at": "2026-10-27T13:20:37Z"
+          },
+          {
+            "name": "Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T13:20:37Z",
+            "completed_at": "2026-10-27T13:20:39Z"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T13:20:39Z",
+            "completed_at": "2026-10-27T13:20:40Z"
+          },
+          {
+            "name": "Validate scheduler and build existing harness",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-10-27T13:20:40Z",
+            "completed_at": "2026-10-27T13:22:14Z"
+          },
+          {
+            "name": "Persist plan and budget",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T13:22:14Z",
+            "completed_at": "2026-10-27T13:22:14Z"
+          },
+          {
+            "name": "Capture source, installed binaries and runner hardware",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T13:22:14Z",
+            "completed_at": "2026-10-27T13:22:14Z"
+          },
+          {
+            "name": "Run existing BenchmarkRunner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-10-27T13:22:14Z",
+            "completed_at": "2026-10-27T13:22:59Z"
+          },
+          {
+            "name": "Correlate measured request stages",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-10-27T13:22:59Z",
+            "completed_at": "2026-10-27T13:23:09Z"
+          },
+          {
+            "name": "Retain raw evidence even on failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-10-27T13:23:09Z",
+            "completed_at": "2026-10-27T13:23:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-10-27T13:23:13Z",
+            "completed_at": "2026-10-27T13:23:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-10-27T13:23:13Z",
+            "completed_at": "2026-10-27T13:23:13Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-10-27T13:23:13Z",
+            "completed_at": "2026-10-27T13:23:13Z"
+          }
+        ]
+      },
+      {
+        "id": 122213182434,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "skipped",
+        "startedAt": "2026-10-27T13:20:31Z",
+        "completedAt": "2026-10-27T13:20:31Z",
+        "runnerName": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": []
+      },
+      {
+        "id": 122214595214,
+        "name": "report",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-10-27T13:23:18Z",
+        "completedAt": "2026-10-27T13:23:29Z",
+        "runnerName": "GitHub Actions 1000001253",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-10-27T13:23:19Z",
+            "completed_at": "2026-10-27T13:23:21Z"
+          },
+          {
+            "name": "Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-10-27T13:23:21Z",
+            "completed_at": "2026-10-27T13:23:23Z"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-10-27T13:23:23Z",
+            "completed_at": "2026-10-27T13:23:24Z"
+          },
+          {
+            "name": "Download pinned baseline",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-10-27T13:23:24Z",
+            "completed_at": "2026-10-27T13:23:24Z"
+          },
+          {
+            "name": "Merge and compare compatible evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-10-27T13:23:24Z",
+            "completed_at": "2026-10-27T13:23:25Z"
+          },
+          {
+            "name": "Include diagnostic report and measured path",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-10-27T13:23:25Z",
+            "completed_at": "2026-10-27T13:23:26Z"
+          },
+          {
+            "name": "Add report to run summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-10-27T13:23:26Z",
+            "completed_at": "2026-10-27T13:23:26Z"
+          },
+          {
+            "name": "Retain reports and history",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-10-27T13:23:26Z",
+            "completed_at": "2026-10-27T13:23:27Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-10-27T13:23:27Z",
+            "completed_at": "2026-10-27T13:23:27Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-10-27T13:23:27Z",
+            "completed_at": "2026-10-27T13:23:27Z"
+          }
+        ]
+      }
+    ]
+  }
+]

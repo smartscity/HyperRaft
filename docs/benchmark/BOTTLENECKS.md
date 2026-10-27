@@ -1,5 +1,104 @@
 # Quick TPS 与 849 ms 长尾分析
 
+## 后续实测：瓶颈已分段，历史 849 ms 未复现
+
+2026-10-27 的一次授权短诊断已经完成：
+[Actions 40511174314](https://github.com/smartscity/HyperRaft/actions/runs/40511174314)，
+源提交 `0a2d232eda648287c1bfe500ba232209844aae32`，总执行 **3 分 3 秒**，
+预热 10 秒、测量 20 秒。3 副本同 JVM、1 Group、32 B Counter、4 提交线程、
+8 个总 inflight；AMD EPYC 7763 / 2 vCPU / 8.32 GB / ext4，共享虚拟机与磁盘。
+开启 JFR 分段和物理观测，原始数据完整关联 **11,812 / 11,812** 次成功请求。
+本节是新诊断证据；后面的旧分析保留原来的证据边界。
+
+**主要等待在持久化、复制和 ACK 处理路径，Counter 业务执行不是主要耗时。**
+本次 590.026 TPS，P50 12.452 ms、P95 20.578 ms、P99 31.982 ms、
+P99.9 55.312 ms，外层 Benchmark 精确最大值 **83.699315 ms**，零失败。
+之前 1011.993 TPS 的 CPU 型号和采集配置不同，两次 **NOT_COMPARABLE**；
+不能据此宣称回退，也不能把差值当成 JFR 开销。
+
+### 一眼看慢点：每段实测耗时
+
+![本次实测写链路：均值、P99 与同一最慢请求](analysis/2026-10-27-diagnostic/diagnostic-path.png)
+
+[可缩放 SVG](analysis/2026-10-27-diagnostic/diagnostic-path.svg) ·
+[全部 16 段数据](analysis/2026-10-27-diagnostic/diagnostic-analysis.md) ·
+[原始分析 JSON](analysis/2026-10-27-diagnostic/diagnostic-analysis.json)。
+图中每个串行节点均标注均值 / P99 / 同一最慢请求耗时；并行分支单列。
+均值来自所有完整请求，最慢列来自请求 ID 13651，不能把各段 P99 相加。
+
+| 串行阶段 | 均值 ms | 占内层请求均值 | 最慢请求 ms |
+|---|---:|---:|---:|
+| Leader append 与 durable force | 1.833797 | 13.75% | 4.734083 |
+| 本地 durable 后等待 quorum / Dispatcher 处理 | **6.353154** | **47.62%** | **75.631175** |
+| Commit worker 开始到 State read 开始 | 2.080885 | 15.60% | 1.335251 |
+| State log read（含 monitor 等待） | 0.111204 | 0.83% | 0.183495 |
+| 业务 Apply 与结果编码 | **0.006653** | **0.05%** | **0.001933** |
+| 内层 CLIENT_EXECUTE 总计 | **13.341053** | 100% | **83.692021** |
+
+前三段约占均值 **76.97%**，是端到端依赖上的等待区间，**不是纯磁盘占比**。
+quorum 区间还包含发送资格、Follower 队列/存储、ACK 传输与 Leader 处理。
+独立的 Commit I/O 均值 1.036915 ms、P99 2.555245 ms；其 Dispatcher
+完成回调可以与 State 读/Apply 并行，不能强行串起来或再次相加。
+
+8 个闭环名额除以 13.341 ms 约为 600 TPS，与 590 TPS 相符。它描述此负载点的
+响应反馈约束，不是容量上限。Leader 3,934 个已预约批次的实测平均填充为
+**3.003 条、最大 8 条**；配置 cap 32 不代表实际每批 32 条。本次没有梯度或
+关闭诊断的对照，不能量化加大 inflight 或组批的收益。
+
+### 83.7 ms 请求到底在哪里等
+
+最慢内层请求：ID **13651**，`node-1/group-1`，log index **13652**，
+开始于 **13:22:45.832680 UTC**。以下偏移均相对这个请求，来自原始阶段事件，
+不是其他请求的 P99 拼接。[邻近批次时间线](analysis/2026-10-27-diagnostic/slowest-timeline.json)。
+
+| 相对时间 ms | 实际发生的动作 | 可确认的等待 |
+|---:|---|---|
+| 0.974 → 5.708 | Leader 持久化本批 13652–13654 | 4.734 ms |
+| 5.844 → 8.061 | Leader 处理前批 ACK，持久化前批 commit 并完成回调 | 当前复制仍受每 peer 单 inflight 和本地 I/O 推进约束 |
+| 8.698 / 8.969 | 本批分别发给两名 Follower | 不是在请求开始时立即发送 |
+| 10.624 → 79.152 | Follower node-3 append | **68.527 ms** |
+| 11.243 → 79.113 | Follower node-2 append | **67.870 ms**，与上一路重叠 |
+| 10.885 → 79.090 | Leader 持久化下一批 13655–13656 | **68.204 ms**，也同时变慢 |
+| 79.291 / 79.352 | 两名 Follower 发出 ACK | 均在各自 durable 后 |
+| 79.517 → 81.126 | Leader 再持久化批次 13657–13659 | 1.609 ms；busy 时 ReplicaAgent 暂不正常 drain ACK |
+| 81.334 | Leader 消费 ACK | 不把没有 peer 字段的事件冒充某个指定 Follower 的 ACK |
+| 81.380 → 82.221 | 当前请求所属 commit 持久化 | 0.841 ms |
+| 82.911 → 83.692 | 当前请求 Apply 完成 → Client 完成 | 0.781 ms |
+
+75.631 ms 的 quorum 区间占这个请求 **90.37%**。三份日志的慢 append 同时出现：
+Leader/node-2/node-3 的 DATA force 墙钟时长分别为 **23.011 / 22.349 / 23.110 ms**，
+紧随的 METADATA force 为 **44.752 / 44.906 / 44.868 ms**。因此可以确认
+该请求等待期间出现了共同的持久化墙钟停顿。三者共享同 VM `/dev/root`；
+这些是包含 OS/VM 调度影响的调用墙钟时长，不能进一步断言物理设备服务时间
+或宿主机抢占各占多少。force 事件的起点由 observer 回调减实测耗时定位，
+存在回调定位误差，append 起止则直接采集。
+
+代码与时间线一致：
+[LeaderReplicationSession](../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationSession.java)
+每个 peer 保持一个 inflight；
+[LeaderAppendFlow](../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java)
+只在已有发送条件满足时重叠复制；
+[ReplicaAgent](../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java)
+在 Storage busy 时先推进完成，暂不正常 drain inbox；
+[FileLogStorage](../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java)
+保持数据、元数据、目录持久化与同步访问边界。本轮没有修改这些协议/持久化约束。
+
+进程 CPU 为两核总能力的 **89.68%（约 1.794 核）**，说明诊断环境也有明显
+CPU 压力；不能排除调度影响，更不能把全部等待当成纯磁盘耗时。测量窗口 GC
+计数/时间为零；JFR 的两次暂停（18.676 ms、0.179 ms）分别在首个测量请求前
+约 322.572 ms、37.851 ms，均不覆盖此长尾。原始 JFR 保留 CPU/native stacks、
+锁/park/文件事件；采样数量不是精确 CPU 时间占比。
+
+### 849 ms 与剩余边界
+
+历史 **849.582162 ms：NOT_REPRODUCED / NOT_ATTRIBUTABLE**。旧原始数据仅有
+聚合直方图，没有请求 ID/阶段时间；本次 83.7 ms 的持久化等待证据不能倒填到旧请求。
+没有再次追加计时测量。本轮已完成分段采集、Multi-Group 有界正确性/故障验证、
+真实 Actions 与短诊断；专用机器上的正式 baseline、JRaft ABBA、持续容量/隔离、
+多机故障和长稳仍 **NOT_RUN**，见 [专用 Runner 清单](DEDICATED-RUNNER-REMAINING.md)。
+
+## 历史分析：原 1011.993 TPS / 849 ms 样本
+
 分析日期：2026-10-27。范围：只复核已保存的原始数据和对应代码，**没有运行新 Benchmark，也没有修改生产代码**。
 
 当前结论：**持久化及其串行等待是第一排查对象，Apply 读回/锁等待与轮询唤醒是第二排查对象；各阶段耗时占比和 849 ms 的具体根因仍为 NOT_VERIFIED。** 不是已定位的性能修复，也不是正式容量结论。

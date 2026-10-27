@@ -47,6 +47,9 @@ upload; the raw JFR is dumped before export and also uses JFR dump-on-exit.
 - Apply read includes monitor wait and file read. Append/commit spans include
   lock acquisition and durable file work. Physical `force` durations come from the
   existing Storage observer; CPU is UNKNOWN for these externally measured spans.
+  Force start is reconstructed at the observer callback from its measured duration;
+  callback delay limits exact placement. This is call wall time including possible
+  scheduling delay, not exclusive physical-device service time.
 - JFR JVM events use wall-clock timestamps calibrated to the same-JVM monotonic
   markers. Their overlap is supporting evidence, not proof of causality. Raw JFR
   retains stacks. The original 849.582162 ms event had no request trace and cannot
@@ -65,3 +68,9 @@ upload; the raw JFR is dumped before export and also uses JFR dump-on-exit.
 The recorder disables JFR's blanket environment-variable, system-property and
 process-command inventories. The explicit benchmark environment report supplies
 the required hardware/JDK/workload fields instead.
+
+The generic report's legacy `storageForceLatency` / `queueWait` aggregate fields
+remain UNKNOWN: the harness does not populate those fields. With diagnostics on,
+the separate `diagnostic-analysis.json` and raw JFR contain actual per-stage,
+per-node force and queue measurements. Do not erase or rewrite the original
+artifact to make those distinct reporting schemas appear interchangeable.
