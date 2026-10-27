@@ -1,12 +1,12 @@
 # Bottleneck attribution
 
-Status: **NOT_VERIFIED**. No new performance optimization is justified by the
-current task's measurements yet. Historical host contention and force cost are
+Status: **NOT_VERIFIED**. The single hosted Quick establishes end-to-end latency only; no new
+performance optimization is justified by stage attribution yet. Historical host contention and force cost are
 investigation leads, not proven exclusive causes on the current snapshot.
 
 | Stage | P50 | P99 | Max | Diagnosis |
 |---|---|---|---|---|
-| Client E2E | N/A | N/A | N/A | pending current Quick |
+| Client E2E | 7340.032 µs | 13172.736 µs | 849582.162 µs | one verified hosted Quick; cause unproven |
 | Admission/encoding | N/A | N/A | N/A | no current correlated sample |
 | Aeron offer/poll/response transit | N/A | N/A | N/A | no current correlated sample |
 | Dispatcher/Storage queue | N/A | N/A | N/A | existing metrics; not collected in current Quick |

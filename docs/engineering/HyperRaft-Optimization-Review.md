@@ -19,6 +19,8 @@ Remote acceptance is owned by [GITHUB-ACTIONS-ACCEPTANCE](../benchmark/GITHUB-AC
 | P1 reporting | Markdown exposed only P99/P99.9 in ms although raw data contained full percentiles | Human report omitted requested latency distribution | Render P50/P95/P99/P99.9 in µs without altering raw histogram |
 | P1 budget | Existing Quick jobs allowed 20 + 10 minutes and reran full correctness on dispatch | Unbounded relative to this user's ten-minute request | Existing measure/report jobs bounded to 8 + 2 minutes, Runner step 5 minutes; PR verify independent |
 
+Hosted Quick completed in 2m 22s: 1011.993 TPS, P99 13.173 ms, zero failed/backpressured/unknown writes. This is one short shared-VM result, not sustainable capacity.
+
 No production bottleneck, protocol defect or performance improvement was proven
 in this increment. Existing WriteExchange, commit search, storage publication,
 StateStripe and RpcOutbound changes were inspected as prior work, not reimplemented.
@@ -39,8 +41,8 @@ Raw evidence survives invalidation; no failure is converted to a success.
   expanded compatibility/report assertions; these synthetic fixtures are not measurements.
 - Minimal plan: 27 iterations, 4,050 timed seconds, 15,390 s timeout envelope;
   actual performance NOT_RUN because this exceeds the current budget.
-- Local Java benchmark framework rerun: pending completion; no cached count claimed.
-- Full clean build/integration/ACTIVE/ARCHITECTURE gates: pending remote PR execution.
+- Local Java benchmark framework: 32 tests PASS, zero failures/errors/skips; all 32 Gradle tasks executed in 5m 23s with Java 21.0.12.1+1-LTS.
+- Remote clean Gradle build PASS: 655 tests including 185 integration, zero failures/errors/skips; ACTIVE 131/131 and ARCHITECTURE 22/22 PASS, MISSING_TEST 0. Maven/rehearsal jobs also pass. Exact run/commit evidence is in Actions acceptance.
 - Documentation links and diff whitespace checked; no broken links reported.
 - Architecture/design-pattern review: scoped evidence-layer changes retain ownership;
   no correctness/durability semantics or assertion deadlines weakened.
@@ -51,7 +53,17 @@ This is a baseline-first increment, not completion of every phase in the origina
 optimization brief. Formal baseline, JRaft ABBA repetitions, critical-path/JFR
 attribution, per-Group full latency/queue distributions, 500 Groups, independent
 machine tests, expanded combined fault schedules and long lifecycle soak remain
-NOT_RUN or NOT_IMPLEMENTED as detailed in the benchmark reports. Repeated
-`concurrentClientsGetUniqueIndicesAndOrderedApply` with JFR/scheduler evidence is
-NOT_RUN; a single full-CI pass cannot explain its historical timeout.
+NOT_RUN or NOT_IMPLEMENTED as detailed in the benchmark reports. The historical `concurrentClientsGetUniqueIndicesAndOrderedApply` test passed
+three independent runs (2.851 / 2.253 / 2.827 seconds) with unchanged assertions
+and deadlines. Per-run JFR, CPU load/thermal state and logs are archived. This
+bounded sample did not reproduce the timeout; its root cause remains NOT_VERIFIED.
 No 9/10 maturity score or production capacity claim is supported by this work.
+
+## Final acceptance boundary
+
+IMPLEMENTED, LOCAL_VERIFIED, CI_VERIFIED and BENCHMARK_VERIFIED (one authorized
+Quick) are supported by current raw evidence. BASELINE_ESTABLISHED remains
+NOT_RUN: the prepared minimum formal matrix exceeds the user's ten-minute
+budget, and no dedicated runner is configured. No broad performance refactor
+was attempted ahead of this baseline. Remaining original-phase work is retained
+explicitly rather than represented by a maturity score.

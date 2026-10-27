@@ -1,5 +1,9 @@
 # HyperRaft Benchmark Baseline
 
+The [2026-10-27 baseline register](../docs/benchmark/BASELINE.md) and
+[real Actions acceptance](../docs/benchmark/GITHUB-ACTIONS-ACCEPTANCE.md) distinguish
+source candidates, current Quick evidence and the unexecuted dedicated baseline.
+
 Current scope: the [continuous Benchmark platform](../docs/engineering/Benchmark-Platform.md)
 adds persisted case plans, Actions scheduling, raw evidence and compatible-result
 reports. Current validation is recorded in the

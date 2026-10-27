@@ -37,3 +37,13 @@ been configured by this task. Current candidate environments are NOT_VERIFIED.
 
 See [methodology](METHODOLOGY.md), [results](RESULTS.md) and
 [remote acceptance](GITHUB-ACTIONS-ACCEPTANCE.md).
+
+## Executed smoke identity
+
+`HR-QUICK-20261027-f6ecd13-40450313597` identifies the completed short hosted run,
+not a formal baseline. Full source SHA `f6ecd132c130118c6af38c0f47a9f38c36614871`;
+source tree fingerprint `3753ab212c4f3371a11e38f5a0161fcdc6a8dfe3e9a9cc734ffc959699eea04f`;
+plan digest `67cd561c6052326ae26a6f528b00779c6c5cd64c83d56fd706ef144e40f1d5d3`.
+The source was clean. Raw/report archives and exact hardware/JVM information
+are retained in [Actions acceptance](GITHUB-ACTIONS-ACCEPTANCE.md). The original
+source candidates above remain unchanged. No cross-hardware median is calculated.

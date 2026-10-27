@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "source": {
+    "commit": "f6ecd132c130118c6af38c0f47a9f38c36614871",
+    "dirty": false,
+    "treeSha256": "3753ab212c4f3371a11e38f5a0161fcdc6a8dfe3e9a9cc734ffc959699eea04f"
+  },
+  "checks": [
+    "artifact SHA-256 matches GitHub",
+    "all receipt raw checksums",
+    "offline summary exact equality",
+    "independent histogram rank and sample count",
+    "independent successful TPS denominator",
+    "request/failure accounting",
+    "no leader/term changes",
+    "fresh build commit and clean marker"
+  ],
+  "rawPlanDigest": "67cd561c6052326ae26a6f528b00779c6c5cd64c83d56fd706ef144e40f1d5d3",
+  "formalBaseline": "NOT_ESTABLISHED",
+  "failureWorkflowInjection": "NOT_RUN"
+}

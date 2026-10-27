@@ -1,0 +1,12 @@
+{
+  "actions-jobs.json": "8bd7e4813f517cee40be244c7bcf8f27eeaf30636f822d989e70f0bd537cd849",
+  "actions-logs.zip": "66eda3bb63ca8fa663d7f88d8aae855d460c53720d6ba6e04b9331d32719314f",
+  "ci-release-artifact.zip": "3c8c9d1c345c8b97986864a3a15b750c273ec2b7dae96dfbc4f5c0dfa6a055e8",
+  "ci-verification.zip": "5acf5eb986bd1f3e82180545a4585c1432b381b4e336662e5b7b72e968aa03bc",
+  "local-evidence.zip": "22753028d2d6775207a09b7794819d1955ad4b8d75262f0a829b0db94884704c",
+  "quick-raw.zip": "49bcf05e71d80a0153f4e7c824fa20546c785bedb960972763263f8c3c0dadf1",
+  "quick-report.png": "734e7fc706647986340051a44a1b0dc638feac1f48eaedb7413c599a289ed58d",
+  "quick-report.zip": "e6d5e931dc77d42be3b1a6ac91495364523215a5180eef84cdb8086261d271cc",
+  "quick-validation.json": "0d8bb6ce445276b74d11935c8e9ad4e210ef0fc3cc935a104f7d30279fc10394",
+  "remote-test-counts.json": "95a449dd64e56df42311870701180ee4130309a5d80a62a9bb1448a5262fef55"
+}
