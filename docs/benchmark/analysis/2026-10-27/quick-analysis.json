@@ -1,0 +1,105 @@
+{
+  "sourceCommit": "f6ecd132c130118c6af38c0f47a9f38c36614871",
+  "runId": 40450313597,
+  "artifactSha256": "49bcf05e71d80a0153f4e7c824fa20546c785bedb960972763263f8c3c0dadf1",
+  "rawPath": "attempts/quick-r1-5eae1337827b4d669ddd79d0b74b7e86/raw-run/20261027-043413-case-dafa3a99-6b54-419b-8adb-2f95e676a1fe/raw/quick-1.json",
+  "analysisOnly": true,
+  "newBenchmarkRun": false,
+  "upperBoundsExclusive": true,
+  "requests": 20286,
+  "elapsedSeconds": 20.045583859,
+  "tps": 1011.9934716140511,
+  "meanLatencyMsBounds": [
+    7.84820817825101,
+    7.886960869170856
+  ],
+  "meanTimedRequestsInFlightBounds": [
+    7.942335440258029,
+    7.98155291047639
+  ],
+  "eightSlotsDividedByTpsMs": 7.9051893360938585,
+  "tailAtLeast25ms": {
+    "count": 12,
+    "percentOfRequests": 0.059154096421177166,
+    "sumRequestSecondsBounds": [
+      6.845104128,
+      6.87865856
+    ],
+    "percentOfSummedLatencyBounds": [
+      4.279224214440559,
+      4.3196175393510226
+    ],
+    "buckets": [
+      {
+        "lowerMs": 331.350016,
+        "upperMsExclusive": 333.447168,
+        "count": 4
+      },
+      {
+        "lowerMs": 532.676608,
+        "upperMsExclusive": 534.77376,
+        "count": 4
+      },
+      {
+        "lowerMs": 847.249408,
+        "upperMsExclusive": 851.443712,
+        "count": 4
+      }
+    ],
+    "exactMaxMs": 849.582162,
+    "requestIdentityAndTime": "NOT_CAPTURED"
+  },
+  "remainingRequestsMeanMsBounds": [
+    7.515223782973266,
+    7.552344363815725
+  ],
+  "cpuPercentOfAvailableProcessors": 36.71338381156737,
+  "averageCpuCoreEquivalents": 0.7342676762313474,
+  "gcCount": 1,
+  "gcTotalMs": 5,
+  "gcMaxMs": 5,
+  "physicalObservation": false,
+  "jfrFiles": [],
+  "prometheusFiles": [],
+  "windowsByRequestStartNotCompletion": [
+    {
+      "window": 1,
+      "successful": 6961,
+      "successfulTps": 1044.1499999999999,
+      "p99Nanos": 13697024,
+      "heapStartBytes": 159809536,
+      "heapEndBytes": 226805536,
+      "heapPeakBytes": 226805536,
+      "maxPendingWrites": 8,
+      "maxApplyBacklog": 14,
+      "maxApplyQueueDepth": 2,
+      "gcCount": 1
+    },
+    {
+      "window": 2,
+      "successful": 7181,
+      "successfulTps": 1077.1499999999999,
+      "p99Nanos": 12582912,
+      "heapStartBytes": 228902688,
+      "heapEndBytes": 413452064,
+      "heapPeakBytes": 413452064,
+      "maxPendingWrites": 8,
+      "maxApplyBacklog": 14,
+      "maxApplyQueueDepth": 2,
+      "gcCount": 0
+    },
+    {
+      "window": 3,
+      "successful": 6144,
+      "successfulTps": 921.5999999999999,
+      "p99Nanos": 13828096,
+      "heapStartBytes": 416597792,
+      "heapEndBytes": 573884192,
+      "heapPeakBytes": 573884192,
+      "maxPendingWrites": 8,
+      "maxApplyBacklog": 12,
+      "maxApplyQueueDepth": 2,
+      "gcCount": 0
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1160" viewBox="0 0 1440 1160">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9" fill="#64748b"/></marker></defs>
+<rect width="1440" height="1160" fill="#f5f7fb"/>
+<style>text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#142338} .small{font-size:17px} .body{font-size:20px} .title{font-size:24px;font-weight:600}</style>
+<text x="40" y="48" font-size="32" fill="#142338" style="fill:#142338;font-weight:600">HyperRaft · 本次 Quick 写入链路与耗时证据</text>
+<text x="40" y="82" font-size="19" fill="#53667f" style="fill:#53667f;font-weight:normal">2026-10-27  |  Run 40450313597  |  f6ecd13  |  3 副本 / 同 JVM / 2 vCPU / 1 Group / 32 B</text>
+<rect x="40" y="105" width="325" height="90" rx="16" fill="#e9f2ff" stroke="#c3dafa"/>
+<text x="56" y="135" font-size="17" fill="#406184" style="fill:#406184;font-weight:normal">成功 TPS</text>
+<text x="56" y="174" font-size="25" fill="#142338" style="fill:#142338;font-weight:600">1011.993</text>
+<rect x="385" y="105" width="325" height="90" rx="16" fill="#e9f2ff" stroke="#c3dafa"/>
+<text x="401" y="135" font-size="17" fill="#406184" style="fill:#406184;font-weight:normal">P50 / P99</text>
+<text x="401" y="174" font-size="25" fill="#142338" style="fill:#142338;font-weight:600">7.340 / 13.173 ms</text>
+<rect x="730" y="105" width="325" height="90" rx="16" fill="#e9f2ff" stroke="#c3dafa"/>
+<text x="746" y="135" font-size="17" fill="#406184" style="fill:#406184;font-weight:normal">平均延迟 · 桶界限反算</text>
+<text x="746" y="174" font-size="25" fill="#142338" style="fill:#142338;font-weight:600">7.848–7.887 ms</text>
+<rect x="1075" y="105" width="325" height="90" rx="16" fill="#e9f2ff" stroke="#c3dafa"/>
+<text x="1091" y="135" font-size="17" fill="#406184" style="fill:#406184;font-weight:normal">精确最大值</text>
+<text x="1091" y="174" font-size="25" fill="#142338" style="fill:#142338;font-weight:600">849.582 ms</text>
+<text x="40" y="225" font-size="18" fill="#53667f" style="fill:#53667f;font-weight:normal">蓝色：本次数据   橙色：代码支持的优先排查点，尚未测得占比   灰色：分段未采集   箭头：依赖，不按比例表示耗时</text>
+<rect x="40" y="280" width="260" height="166" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="58" y="313" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">① Client 发起 / 编码</text>
+<text x="58" y="344" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">分段耗时：未采集</text>
+<text x="58" y="371" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">4 个提交线程，8 个在途</text>
+<text x="58" y="398" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">闭环：完成后再发下一条</text>
+<text x="58" y="425" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">计时从 execute 前开始</text>
+<rect x="340" y="280" width="300" height="166" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="358" y="313" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">② Aeron RPC → Leader</text>
+<text x="358" y="344" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">分段耗时：未采集</text>
+<text x="358" y="371" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">发送、接收队列及 UDP</text>
+<text x="358" y="398" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">空闲 park 配置 0.1 ms</text>
+<text x="358" y="425" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">不是实测网络时延</text>
+<rect x="680" y="280" width="300" height="166" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="698" y="313" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">③ Dispatcher / 组批</text>
+<text x="698" y="344" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">分段耗时：未采集</text>
+<text x="698" y="371" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">上限 32 条；本轮最多 8 条</text>
+<text x="698" y="398" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">主动组批等待配置 0 ns</text>
+<text x="698" y="425" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">空闲 park 配置 0.2 ms</text>
+<rect x="1040" y="260" width="330" height="145" rx="16" fill="#fff4e6" stroke="#e9a451"/>
+<text x="1058" y="293" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">④a Leader append</text>
+<text x="1058" y="324" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">耗时：未采集 · 首查</text>
+<text x="1058" y="351" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">数据 force → 元数据 force</text>
+<text x="1058" y="378" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">→ rename → 目录 force</text>
+<rect x="1040" y="465" width="330" height="173" rx="16" fill="#fff4e6" stroke="#e9a451"/>
+<text x="1058" y="498" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">④b Follower 复制 / 落盘</text>
+<text x="1058" y="529" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">耗时：未采集 · 首查</text>
+<text x="1058" y="556" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">发送 → 排队 → 3 次 force</text>
+<text x="1058" y="583" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">→ durable ACK 回 Leader</text>
+<text x="1058" y="610" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">另一个 Follower 同时复制</text>
+<polyline points="300,363 340,363" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="640,363 680,363" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="980,345 1040,345" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="1010,345 1010,550 1040,550" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="700" y="495" font-size="20" fill="#7c4310" style="fill:#7c4310;font-weight:600">④a / ④b 允许并行</text>
+<text x="700" y="526" font-size="17" fill="#53667f" style="fill:#53667f;font-weight:normal">等本地 durable + 足够的远端 ACK</text>
+<text x="700" y="555" font-size="16" fill="#53667f" style="fill:#53667f;font-weight:normal">3 节点稳定多数派通常只需 1 个 Follower</text>
+<text x="700" y="585" font-size="17" fill="#53667f" style="fill:#53667f;font-weight:normal">两路不能直接相加，更不能相加 P99</text>
+<polyline points="1370,333 1405,333 1405,660 1205,660 1205,700" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="1370,552 1405,552" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="1040" y="700" width="330" height="165" rx="16" fill="#fff4e6" stroke="#e9a451"/>
+<text x="1058" y="733" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">⑤ CommitIndex 持久化</text>
+<text x="1058" y="764" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">耗时：未采集 · 首查</text>
+<text x="1058" y="791" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">多数派之后再做 2 次 force</text>
+<text x="1058" y="818" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">元数据文件 + 目录</text>
+<text x="1058" y="845" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">完成之后才触发 Apply</text>
+<rect x="680" y="700" width="300" height="165" rx="16" fill="#fff4e6" stroke="#e9a451"/>
+<text x="698" y="733" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">⑥ State stripe / Apply</text>
+<text x="698" y="764" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">耗时：未采集 · 次查</text>
+<text x="698" y="791" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">逐条读日志；可能等存储锁</text>
+<text x="698" y="818" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">空闲 park 配置 1 ms</text>
+<text x="698" y="845" font-size="18" fill="#7c4310" style="fill:#7c4310;font-weight:normal">Counter 本身仅增量运算</text>
+<rect x="340" y="700" width="300" height="165" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="358" y="733" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">⑦ 服务端回包 / RPC</text>
+<text x="358" y="764" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">耗时：未采集</text>
+<text x="358" y="791" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">等 Leader apply + 结果就绪</text>
+<text x="358" y="818" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">队列、offer、接收和解码</text>
+<text x="358" y="845" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">RPC 空闲 park 配置 0.1 ms</text>
+<rect x="40" y="700" width="260" height="165" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="58" y="733" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">⑧ Client 完成回调</text>
+<text x="58" y="764" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">分段耗时：未采集</text>
+<text x="58" y="791" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">此处停止 E2E 计时</text>
+<text x="58" y="818" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">入队下一次闭环请求</text>
+<text x="58" y="845" font-size="18" fill="#40516b" style="fill:#40516b;font-weight:normal">两次请求间排队不计延迟</text>
+<polyline points="1040,775 980,775" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="680,775 640,775" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="340,775 300,775" fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="40" y="878" width="1360" height="86" rx="16" fill="#e9f2ff" stroke="#c3dafa"/>
+<text x="58" y="910" font-size="21" fill="#204b7e" style="fill:#204b7e;font-weight:600">可确认：平均计时中请求数 7.942–7.982 / 8，闭环名额基本占满；1000 TPS 是当前负载点，不是容量上限。</text>
+<text x="58" y="942" font-size="19" fill="#40516b" style="fill:#40516b;font-weight:normal">持久化：常规 Leader append 3 次 force + 后续 commit 2 次；按批次摊销，不是每条请求固定 5 次。</text>
+<rect x="40" y="984" width="1360" height="132" rx="16" fill="#fff" stroke="#cbd5e1"/>
+<text x="58" y="1018" font-size="22" fill="#142338" style="fill:#142338;font-weight:600">849 ms 长尾：三个桶各 4 条，共 12 条（0.059%）；桶中请求是否同时发生，原始包无法回答。</text>
+<text x="58" y="1052" font-size="21" fill="#945015" style="fill:#945015;font-weight:normal">331.350–333.447 ms × 4     |     532.677–534.774 ms × 4     |     847.249–851.444 ms × 4</text>
+<text x="58" y="1086" font-size="19" fill="#53667f" style="fill:#53667f;font-weight:normal">最大值精确为 849.582 ms；已记录 GC 最大 5 ms；无分段 trace、请求时间戳或 force 记录，根因尚未锁定。</text>
+<text x="40" y="1144" font-size="17" fill="#53667f" style="fill:#53667f;font-weight:normal">本图仅复核已有证据；未运行新 Benchmark。所有 park 数字是代码配置，可能提前返回或超时唤醒，不是测量值。</text>
+</svg>
