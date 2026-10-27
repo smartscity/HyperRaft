@@ -43,6 +43,11 @@ final class GroupWrites implements AutoCloseable {
     void accept(WriteRequest request, WriteOutcomeSink responses) {
         long started = System.nanoTime();
         var view = replica.view();
+        try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                "SERVER_RECEIVE", view.nodeId().value(), request.groupId().value(),
+                request.requestId(), 0)) {
+            // The point is after RPC decode, before admission and append queueing.
+        }
         if (view.role() != ReplicaRole.LEADER || !view.running()) {
             responses.accept(
                     request.replyEndpoint(),

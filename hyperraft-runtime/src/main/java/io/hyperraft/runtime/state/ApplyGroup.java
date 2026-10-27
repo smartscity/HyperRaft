@@ -163,7 +163,11 @@ final class ApplyGroup {
             if (next > log.commitIndex()) {
                 return null;
             }
-            LogEntry entry = log.entry(next).orElse(null);
+            LogEntry entry;
+            try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                    "APPLY_READ", "", groupId.value(), 0, next)) {
+                entry = log.entry(next).orElse(null);
+            }
             if (entry == null || entry.index() != next) {
                 fail(next, Failure.MISSING_COMMITTED_ENTRY, null);
                 return null;

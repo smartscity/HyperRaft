@@ -99,7 +99,12 @@ public final class AeronWriteServer implements AutoCloseable {
     }
 
     public CompletionStage<Void> send(Endpoint target, WriteResponse response) {
-        return sendBytes(target, WriteRpcCodec.encodeResponse(response));
+        byte[] encoded;
+        try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                "RESPONSE_ENCODE", "", "", response.requestId(), response.logIndex())) {
+            encoded = WriteRpcCodec.encodeResponse(response);
+        }
+        return sendBytes(target, encoded);
     }
 
     public CompletionStage<Void> send(Endpoint target, QueryResponse response) {

@@ -1,5 +1,21 @@
 # GitHub Actions acceptance — 2026-10-27
 
+## Diagnostic follow-up: current code
+
+Stage collection and bounded Multi-Group isolation/fault coverage are
+IMPLEMENTED / LOCAL_VERIFIED. Java 21 clean build: 663 tests, including 186
+integration, zero failures/errors/skips; final diagnostic-only rerun: four tests
+PASS and 64/64 real fixed-write requests correlated. ACTIVE_GATE 131/131 and
+ARCHITECTURE_GATE 22/22 PASS. Python policy/analysis: 29 tests PASS.
+
+Current-code CI_VERIFIED and the one authorized timed diagnostic are **NOT_RUN**
+pending the test-branch push and execution. Historical runs below do not validate
+this new collector. See [diagnostic implementation](../engineering/Benchmark-Diagnostics-Isolation-2026-10-27.md)
+and [dedicated Runner remaining work](DEDICATED-RUNNER-REMAINING.md).
+
+## Earlier Quick acceptance (f6ecd132 snapshot)
+
+
 **IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / BENCHMARK_VERIFIED (Quick only)**.
 **BASELINE_ESTABLISHED = NOT_RUN**. No formal multi-round performance conclusion.
 

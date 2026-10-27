@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":hyperraft-tools"))
+    implementation(project(":hyperraft-observability"))
     implementation(project(":hyperraft-client"))
     implementation(project(":hyperraft-server"))
     implementation(project(":hyperraft-transport-aeron"))

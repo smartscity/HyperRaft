@@ -251,6 +251,60 @@ final class FaultRaftAcceptanceTest {
         }
     }
 
+    @Test
+    void delayedOldTermAndRestartDoNotCrossGroupDurableHistories(@TempDir Path temporary)
+            throws Exception {
+        try (FaultClusterHarness cluster = new FaultClusterHarness(
+                "MULTI-FAULT-COMBINED", temporary, 3, List.of(A, B))) {
+            cluster.start();
+            int oldLeader = cluster.awaitLeader(A);
+            int coldLeader = cluster.awaitLeader(B);
+            byte[] base = bytes("base-a");
+            byte[] coldBase = bytes("base-b");
+            byte[] stale = bytes("stale-uncommitted");
+            byte[] majority = bytes("majority-a");
+            byte[] coldDuring = bytes("cold-during-partition");
+            byte[] coldAfter = bytes("cold-after-restart");
+            cluster.write(A, base);
+            cluster.write(B, coldBase);
+            cluster.awaitConverged(A, base);
+            cluster.awaitConverged(B, coldBase);
+            long oldCommit = cluster.view(oldLeader, A).commitIndex();
+            long coldTerm = cluster.view(coldLeader, B).currentTerm();
+            cluster.delay(envelope -> envelope.message().groupId().equals(A)
+                    && envelope.source().equals(cluster.node(oldLeader))
+                    && nonemptyReplication(envelope.message()));
+            cluster.append(oldLeader, A, stale);
+            cluster.await("stale A requests captured", A, () -> cluster.delayedCount() > 0);
+            cluster.isolate(A, oldLeader);
+            cluster.clearRules();
+            // B makes real durable progress while A's old leader cannot reach a quorum.
+            cluster.write(B, coldDuring);
+            cluster.awaitConverged(B, coldBase, coldDuring);
+            assertEquals(coldTerm, cluster.view(coldLeader, B).currentTerm());
+            int successor = awaitLeaderExcept(cluster, A, oldLeader);
+            assertEquals(oldCommit, cluster.view(oldLeader, A).commitIndex());
+            long index = cluster.append(successor, A, majority).index();
+            cluster.awaitCommitted(A, index, successor, 3 - successor - oldLeader);
+            cluster.heal();
+            cluster.releaseDelayed();
+            cluster.awaitConverged(A, base, majority);
+            // Release queued packets while their original transport is alive, then
+            // verify restart/replay of the repaired durable histories.
+            cluster.stopNode(oldLeader);
+            cluster.startNode(oldLeader);
+            cluster.awaitConverged(A, base, majority);
+            cluster.write(B, coldAfter);
+            cluster.awaitConverged(B, coldBase, coldDuring, coldAfter);
+            assertTrue(cluster.networkReleasedForTest() > 0);
+            for (int node = 0; node < 3; node++) {
+                assertEquals(index, cluster.view(node, A).lastLogIndex());
+                assertEquals(2, cluster.ledger(node, A).indices().size());
+                assertEquals(3, cluster.ledger(node, B).indices().size());
+            }
+        }
+    }
+
     private static int awaitLeaderExcept(FaultClusterHarness cluster, GroupId group, int excluded) {
         int[] selected = {-1};
         cluster.await("majority leader excluding " + excluded, group, () -> {

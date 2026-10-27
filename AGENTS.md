@@ -55,6 +55,12 @@ execution budget. Formal dedicated/multi-machine measurements remain NOT_RUN.
 Record remote evidence in `docs/benchmark/GITHUB-ACTIONS-ACCEPTANCE.md`; CI success
 is not Benchmark success or a formal baseline. No merge, tag or release is authorized.
 
+The 2026-10-27 follow-up authorizes opt-in request-stage diagnostics, Multi-Group
+isolation/fault tests, test-branch/PR verification, and one additional hosted
+Quick diagnostic within ten minutes. No automatic repeat or long Benchmark is
+authorized. Dedicated-hardware baselines remain deferred. Scope:
+`docs/engineering/Benchmark-Diagnostics-Isolation-2026-10-27.md`.
+
 ---
 
 ## 1. Mandatory Reading

@@ -14,7 +14,10 @@ import jdk.jfr.Name;
  * event. Analyze timestamps as a dependency graph, not a sum of overlapping spans.
  */
 public final class WriteTimeline {
-    public enum Stage { RESERVED, SUBMITTED, DURABLE, SENT, ACK, COMMITTED, APPLIED, RESPONSE, PREPARED }
+    public enum Stage {
+        RESERVED, SUBMITTED, IO_BEGIN, DURABLE, SENT, FOLLOWER_RECEIVED, ACK_SENT, ACK,
+        COMMIT_SUBMITTED, COMMIT_IO_BEGIN, COMMIT_DURABLE, COMMITTED, APPLIED, RESPONSE, PREPARED
+    }
 
     private static final EventType TYPE = EventType.getEventType(WriteStageEvent.class);
 
@@ -38,6 +41,7 @@ public final class WriteTimeline {
         event.requests = requests;
         event.bytes = bytes;
         event.durationNanos = durationNanos;
+        event.atNanos = System.nanoTime();
         event.commit();
     }
 
@@ -53,5 +57,6 @@ public final class WriteTimeline {
         public int requests;
         public long bytes;
         public long durationNanos;
+        public long atNanos;
     }
 }

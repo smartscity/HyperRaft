@@ -25,3 +25,20 @@ seeded randomized suite can combine these operations and compare full
 committed histories, recording seeds and terminal views. Such a campaign and
 physical-host crash testing are not claimed by the current finite cases.
 Benchmark remains NOT RUN.
+
+## Bounded shared-owner isolation — 2026-10-27
+
+These are correctness tests with fixed work and controlled latches/faults, not
+capacity or latency-SLA measurements.
+
+| Scenario | Executable coverage | Assertion and boundary |
+|---|---|---|
+| 80% hot backlog, 10 and 100 Groups | `MultiGroupIsolationTest#eightyPercentHotBacklogYieldsToColdGroupsAtTenAndHundredGroups` | Cold work starts after at most eight hot entries; all ordered committed entries apply |
+| Blocked business callback | `MultiGroupIsolationTest#blockedCallbackDelaysItsStripeButOtherStripeProgressesThenRecovers` | Other Stripe advances; same Stripe waits until the callback is released, then recovers |
+| One delayed and one failed storage operation | `MultiGroupStorageIsolationTest#slowAndFailedGroupsDoNotStrandColdDurableWorkWhenAWorkerRemains` | With one shared worker still available, cold writes commit and survive reopen; failed work cannot report success |
+| Group-scoped partition, stale traffic, conflict repair and restart | `FaultRaftAcceptanceTest#delayedOldTermAndRestartDoNotCrossGroupDurableHistories` | Group B commits while A is partitioned; A's uncommitted suffix never enters the applied ledger; both histories recover after restart |
+
+Storage failure above is injected at the Runtime I/O operation boundary. It does
+not claim a physical disk failure or a sustained mixed-fault performance test.
+Outer fixture budgets include real durable-log creation; post-admission progress
+assertions retain separate five-second bounds. No callback is forcibly preempted.

@@ -259,8 +259,13 @@ final class LeaderReplicationFlow {
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {
+            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_SUBMITTED, candidate);
             storage.submit(
-                    () -> log.commit(candidate),
+                    () -> {
+                        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_IO_BEGIN, candidate);
+                        log.commit(candidate);
+                        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_DURABLE, candidate);
+                    },
                     () -> {
                         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMITTED, candidate);
                         committed.run();

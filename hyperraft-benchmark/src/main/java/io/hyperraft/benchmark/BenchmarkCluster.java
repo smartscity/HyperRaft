@@ -121,7 +121,8 @@ public final class BenchmarkCluster implements BenchmarkTarget {
             @Override
             public java.util.concurrent.CompletionStage<Long> execute(
                     GroupId group, IncrementCommand command) {
-                return client.execute(group, command);
+                return io.hyperraft.observability.ClientAttemptTrace.execute(
+                        group.value(), () -> client.execute(group, command));
             }
 
             @Override

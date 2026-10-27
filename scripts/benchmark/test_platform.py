@@ -228,7 +228,7 @@ class ComparisonTest(unittest.TestCase):
 
     def test_hardware_contract_and_unknowns_invalidate_comparison(self):
         for key in ('hardwareId', 'storageSyncMode', 'consistency', 'jvmArguments', 'measurementVersion',
-                    'appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation'):
+                    'appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation', 'diagnosticRecording'):
             changed = summary()
             changed['environment'][key] = 'different'
             self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'], key)
@@ -238,7 +238,7 @@ class ComparisonTest(unittest.TestCase):
 
     def test_batch_and_observation_changes_prevent_merge_and_resume(self):
         plan = fixture_plan()
-        for key in ('appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation'):
+        for key in ('appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation', 'diagnosticRecording'):
             samples = [receipt(plan, n) for n in range(3)]
             samples[1]['environment'][key] = 'changed'
             result = summarize(plan, samples)

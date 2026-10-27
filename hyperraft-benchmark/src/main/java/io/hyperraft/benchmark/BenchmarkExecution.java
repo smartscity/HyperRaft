@@ -30,7 +30,8 @@ final class BenchmarkExecution {
         Path root = Files.createTempDirectory(reporter.dataDirectory(), "iteration-");
         BenchmarkResult result;
         try (BenchmarkTarget cluster = factory.apply(root)) {
-            result = runner.run(cluster, scenario, iteration);
+            result = runner.run(cluster, scenario, iteration, reporter.directory().resolve(
+                    scenario.name().replaceAll("[^A-Za-z0-9_-]", "_") + "-" + iteration + ".jfr"));
             for (var diagnostic : cluster.diagnostics().entrySet()) {
                 String filename = scenario.name().replaceAll("[^A-Za-z0-9_-]", "_")
                         + "-" + iteration + "-" + diagnostic.getKey();

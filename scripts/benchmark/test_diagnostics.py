@@ -1,0 +1,74 @@
+import copy
+import unittest
+from diagnostics import analyze, LABELS, SPAN, POINT
+
+
+def fixture():
+    events = []
+    def span(stage, start, end, request=0, node='n', index=1, thread=7):
+        row = dict(type=SPAN, stage=stage, startNanos=start*1_000_000,
+                   endNanos=end*1_000_000, requestId=request, node=node, group='g',
+                   firstIndex=index, lastIndex=index, originThreadId=thread, cpuNanos=100)
+        events.append(row)
+        return row
+    span('CLIENT_EXECUTE', 0, 18, 1, 'client')
+    span('REQUEST_ENCODE', 1, 2, 1, 'client')
+    span('SERVER_RECEIVE', 3, 3, 1)
+    span('SERVER_RESPONSE', 16, 16, 1)
+    span('CLIENT_RESPONSE', 17, 17, 1, 'client')
+    span('APPLY_READ', 12, 13, node='')
+    span('APPLY_EXECUTE', 14, 15)
+    span('FORCE_DATA', 6.2, 6.8, node='follower')
+    span('FORCE_DATA', 6.1, 6.9)
+    for stage, at in zip(('RESERVED', 'SUBMITTED', 'IO_BEGIN', 'DURABLE',
+                          'COMMIT_SUBMITTED', 'COMMIT_IO_BEGIN', 'COMMIT_DURABLE', 'COMMITTED'),
+                         range(4, 12)):
+        events.append(dict(type=POINT, stage=stage, atNanos=at*1_000_000,
+                           node='n', group='g', firstIndex=1, lastIndex=1))
+    return events, dict(succeeded=1, valid=True, failed=0, backpressured=0), dict(exportTruncated=False)
+
+
+class DiagnosticsTest(unittest.TestCase):
+    def test_serial_path_accounts_for_request_without_adding_parallel_force(self):
+        result = analyze(*fixture())
+        self.assertEqual('COMPLETE', result['status'])
+        slow = result['slowestRequests'][0]
+        self.assertEqual(set(LABELS), set(slow['stagesNanos']))
+        self.assertEqual(18_000_000, sum(slow['stagesNanos'].values()))
+        self.assertEqual(2, len(slow['overlappingForces']))
+        self.assertEqual(18, result['e2e']['maxMs'])
+        self.assertFalse(result['atLeast849msObserved'])
+
+    def test_missing_events_are_incomplete_not_zero(self):
+        events, raw, metadata = fixture()
+        events = [row for row in events if row['stage'] != 'DURABLE']
+        result = analyze(events, raw, metadata)
+        self.assertEqual('INCOMPLETE', result['status'])
+        self.assertEqual(0, result['correlatedCount'])
+        self.assertEqual({}, result['stages'])
+        self.assertIn('missing/ambiguous DURABLE', result['missingOrAmbiguous'])
+
+    def test_duplicate_or_reordered_markers_are_rejected(self):
+        for fault in ('duplicate', 'reorder'):
+            events, raw, metadata = fixture()
+            row = next(row for row in events if row['stage'] == 'SERVER_RESPONSE')
+            if fault == 'duplicate':
+                events.append(copy.deepcopy(row))
+            else:
+                row['startNanos'] = 1
+            result = analyze(events, raw, metadata)
+            self.assertEqual('INCOMPLETE', result['status'])
+            self.assertEqual(0, result['correlatedCount'])
+
+    def test_truncated_or_unaccounted_recording_cannot_pass(self):
+        for fault in ('truncated', 'count'):
+            events, raw, metadata = fixture()
+            if fault == 'truncated':
+                metadata['exportTruncated'] = True
+            else:
+                raw['succeeded'] = 2
+            self.assertEqual('INCOMPLETE', analyze(events, raw, metadata)['status'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -101,7 +101,8 @@ final class ServerReplicaFactory {
         LogIoObserver ioObserver = observability.enabled()
                 ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
         FileLogStorage opened = new FileLogStorage(config.storage().directory(),
-                config.node().nodeId(), groupId, config.storage().segmentBytes(), ioObserver);
+                config.node().nodeId(), groupId, config.storage().segmentBytes(),
+                TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), groupId.value()));
         SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
                 config.node().nodeId(), groupId);
         CommittedEntryApplier applier = machine == null ? entry -> {}

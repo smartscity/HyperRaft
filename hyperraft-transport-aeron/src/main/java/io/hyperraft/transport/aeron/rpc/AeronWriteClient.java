@@ -109,7 +109,24 @@ public final class AeronWriteClient implements AutoCloseable {
      * succeeded.
      */
     public CompletionStage<Void> send(Endpoint target, WriteRequest request, long deadlineNanos) {
-        return sendBytes(target, WriteRpcCodec.encodeRequest(request), deadlineNanos);
+        io.hyperraft.observability.ClientAttemptTrace.bind(request.requestId());
+        byte[] encoded;
+        try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                "REQUEST_ENCODE", "client", request.groupId().value(), request.requestId(), 0)) {
+            encoded = WriteRpcCodec.encodeRequest(request);
+        }
+        var offered = sendBytes(target, encoded, deadlineNanos);
+        if (io.hyperraft.observability.DiagnosticSpan.enabled()) {
+            offered.whenComplete((value, failure) -> {
+                if (failure == null) {
+                    try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                            "REQUEST_OFFERED", "client", request.groupId().value(), request.requestId(), 0)) {
+                        // Local publication acceptance, not remote receipt.
+                    }
+                }
+            });
+        }
+        return offered;
     }
 
     public CompletionStage<Void> send(Endpoint target, QueryRequest request, long deadlineNanos) {
@@ -150,7 +167,12 @@ public final class AeronWriteClient implements AutoCloseable {
                                 } else if (length > 0 && bytes[0] == QueryRpcCodec.VERSION) {
                                     queries.accept(QueryRpcCodec.decodeResponse(bytes));
                                 } else {
-                                    inbound.accept(WriteRpcCodec.decodeResponse(bytes));
+                                    var response = WriteRpcCodec.decodeResponse(bytes);
+                                    try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                                            "CLIENT_RESPONSE", "client", "", response.requestId(), response.logIndex())) {
+                                        // The point precedes result decoding and public future completion.
+                                    }
+                                    inbound.accept(response);
                                 }
                             } catch (IllegalArgumentException exception) {
                                 // Ignore malformed responses with no trustworthy request ID.

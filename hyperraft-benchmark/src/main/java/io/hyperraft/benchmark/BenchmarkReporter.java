@@ -112,7 +112,10 @@ public final class BenchmarkReporter {
         }
         markdown.append("\nStorage: ").append(environment.get("storageSyncMode"))
                 .append("; majority quorum; success after apply.\n")
-                .append("Diagnostic stage latency and Aeron byte counters: UNKNOWN (not instrumented).\n")
+                .append(Boolean.TRUE.equals(environment.get("diagnosticRecording"))
+                        ? "Diagnostic stages: raw JFR recorded; see diagnostic-analysis for coverage.\n"
+                        : "Diagnostic stage latency: UNKNOWN (recording disabled).\n")
+                .append("Aeron byte counters: see optional observation snapshots; otherwise UNKNOWN.\n")
                 .append("Sustainable TPS: ").append(sustainable > 0 ? sustainable : "UNKNOWN")
                 .append(". The capacity point must satisfy all three stability checks.\n");
         for (BenchmarkResult result : results) {
@@ -167,7 +170,7 @@ public final class BenchmarkReporter {
         Files.writeString(path, json(value) + "\n", StandardCharsets.UTF_8);
     }
 
-    private static String json(Object value) {
+    static String json(Object value) {
         if (value == null) return "null";
         if (value instanceof Number || value instanceof Boolean) return value.toString();
         if (value instanceof Enum<?>) return json(value.toString());

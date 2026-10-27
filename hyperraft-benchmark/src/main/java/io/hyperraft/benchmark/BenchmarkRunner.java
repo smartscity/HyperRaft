@@ -37,6 +37,11 @@ public final class BenchmarkRunner {
 
     public BenchmarkResult run(BenchmarkTarget cluster, BenchmarkScenario scenario,
                                int iteration) {
+        return run(cluster, scenario, iteration, null);
+    }
+
+    BenchmarkResult run(BenchmarkTarget cluster, BenchmarkScenario scenario,
+                        int iteration, java.nio.file.Path diagnosticFile) {
         cluster.awaitLeaders(Duration.ofSeconds(scenario.groups() >= 100 ? 180 : 90));
         Map<GroupId, Long> expected = new HashMap<>();
         for (GroupId group : cluster.groups()) expected.put(group, 0L);
@@ -68,108 +73,111 @@ public final class BenchmarkRunner {
             cluster.verify(expected, settleTimeout);
             Map<GroupId, String> beforeLeaders = cluster.leadership();
             cluster.captureDiagnostics("before");
-            Snapshot before = Snapshot.capture(cluster);
-            Phase measured;
-            long maxGcPauseMillis;
-            try (GcPauseTracker pauses = new GcPauseTracker()) {
-                measured = drive(cluster, client, scenario, command,
-                        scenario.measure(), true);
-                maxGcPauseMillis = pauses.maximum.get();
-            }
-            Snapshot after = Snapshot.capture(cluster);
-            cluster.captureDiagnostics("after");
-            Map<GroupId, String> afterLeaders = cluster.leadership();
-            addExpected(expected, measured.successes);
-            long scheduled = scenario.mode() == BenchmarkScenario.Mode.OPEN
-                    ? scheduledRequests(scenario.measure(), scenario.targetTps())
-                    : measured.submitted.sum();
-            long missed = Math.max(0, scheduled - measured.submitted.sum());
-            String invalid = null;
-            if (measured.backpressured.sum() > 0) invalid = "backpressure under overload";
-            if (measured.unknownOutcomes.sum() > 0) {
-                invalid = "ambiguous outcomes under overload";
-            }
-            if (measured.otherFailures.sum() > 0) invalid = "unexpected failed write";
-            try {
-                if (measured.unknownOutcomes.sum() > 0) {
-                    cluster.verifyAmbiguous(expected, measured.ambiguousByGroup,
-                            settleTimeout);
-                } else {
-                    cluster.verify(expected, settleTimeout);
+            try (BenchmarkRecording recording = BenchmarkRecording.start(diagnosticFile)) {
+                Snapshot before = Snapshot.capture(cluster);
+                Phase measured;
+                long maxGcPauseMillis;
+                try (GcPauseTracker pauses = new GcPauseTracker()) {
+                    measured = drive(cluster, client, scenario, command,
+                            scenario.measure(), true);
+                    maxGcPauseMillis = pauses.maximum.get();
                 }
-            } catch (RuntimeException mismatch) {
-                invalid = "counter mismatch: " + mismatch.getMessage();
+                Snapshot after = Snapshot.capture(cluster);
+                recording.close();
+                cluster.captureDiagnostics("after");
+                Map<GroupId, String> afterLeaders = cluster.leadership();
+                addExpected(expected, measured.successes);
+                long scheduled = scenario.mode() == BenchmarkScenario.Mode.OPEN
+                        ? scheduledRequests(scenario.measure(), scenario.targetTps())
+                        : measured.submitted.sum();
+                long missed = Math.max(0, scheduled - measured.submitted.sum());
+                String invalid = null;
+                if (measured.backpressured.sum() > 0) invalid = "backpressure under overload";
+                if (measured.unknownOutcomes.sum() > 0) {
+                    invalid = "ambiguous outcomes under overload";
+                }
+                if (measured.otherFailures.sum() > 0) invalid = "unexpected failed write";
+                try {
+                    if (measured.unknownOutcomes.sum() > 0) {
+                        cluster.verifyAmbiguous(expected, measured.ambiguousByGroup,
+                                settleTimeout);
+                    } else {
+                        cluster.verify(expected, settleTimeout);
+                    }
+                } catch (RuntimeException mismatch) {
+                    invalid = "counter mismatch: " + mismatch.getMessage();
+                }
+                if (missed > 0) {
+                    invalid = "open-loop schedule not fully offered";
+                }
+                if (measured.submitted.sum() != measured.success.sum()
+                        + measured.failed.sum() + measured.backpressured.sum()) {
+                    invalid = "request accounting mismatch";
+                }
+                if (measured.success.sum() == 0) {
+                    invalid = "no successful requests";
+                }
+                if (after.replicaFailure != null) invalid = after.replicaFailure;
+                if (measured.success.sum() != measured.latency.count()) {
+                    invalid = "histogram count mismatch";
+                }
+                if (after.electionRounds > before.electionRounds
+                        || leadershipChanged(beforeLeaders, afterLeaders)) {
+                    invalid = "leader election or term changed";
+                }
+                double seconds = measured.elapsedNanos / 1_000_000_000.0;
+                Map<String, Integer> distribution = new LinkedHashMap<>();
+                for (NodeId node : cluster.nodes()) distribution.put(node.value(), 0);
+                for (String leader : afterLeaders.values()) {
+                    distribution.merge(leader.substring(0, leader.indexOf(':')), 1, Integer::sum);
+                }
+                Map<String, Long> groupSuccesses = new LinkedHashMap<>();
+                measured.successes.forEach((group, count) ->
+                        groupSuccesses.put(group.value(), count.sum()));
+                long termChanges = beforeLeaders.entrySet().stream().filter(entry ->
+                        !entry.getValue().equals(afterLeaders.get(entry.getKey()))).count();
+                return new BenchmarkResult(scenario, iteration, invalid == null, invalid,
+                        measured.elapsedNanos, measured.submitted.sum(), measured.success.sum(),
+                        measured.failed.sum(), measured.unknownOutcomes.sum(),
+                        measured.otherFailures.sum(), measured.backpressured.sum(),
+                        measured.submitted.sum() / seconds,
+                        measured.success.sum() / seconds,
+                        measured.failed.sum() / seconds,
+                        measured.backpressured.sum() / seconds,
+                        measured.latency.percentile(50), measured.latency.percentile(90),
+                        measured.latency.percentile(95), measured.latency.percentile(99),
+                        measured.latency.percentile(99.9), measured.latency.maxNanos(),
+                        measured.maxScheduleLag.get(),
+                        measured.firstHalfLatency.percentile(99),
+                        measured.secondHalfLatency.percentile(99),
+                        measured.hotLatency.percentile(99),
+                        measured.coldLatency.percentile(99),
+                        (after.commitIndex - before.commitIndex) / Math.max(1, (long) seconds),
+                        (after.appliedIndex - before.appliedIndex) / Math.max(1, (long) seconds),
+                        after.electionRounds < 0 || before.electionRounds < 0 ? -1
+                                : Math.max(0, after.electionRounds - before.electionRounds),
+                        termChanges,
+                        measured.maxInflight.get(), measured.maxPending.get(),
+                        measured.maxApplyBacklog.get(), measured.maxApplyQueueDepth.get(),
+                        measured.maxThreads.get(),
+                        measured.firstHalfPendingMax.get(),
+                        measured.secondHalfPendingMax.get(),
+                        measured.firstHalfBacklogMax.get(),
+                        measured.secondHalfBacklogMax.get(),
+                        after.cpuPercentSince(before), after.heapUsed,
+                        Math.max(0, after.gcCount - before.gcCount),
+                        Math.max(0, after.youngGcCount - before.youngGcCount),
+                        Math.max(0, after.oldGcCount - before.oldGcCount),
+                        Math.max(0, after.gcMillis - before.gcMillis), maxGcPauseMillis,
+                        before.allocatedBytes < 0 || after.allocatedBytes < 0 ? -1
+                                : Math.max(0, after.allocatedBytes - before.allocatedBytes),
+                        before.allocatedBytes < 0 || after.allocatedBytes < 0 ? -1
+                                : Math.max(0, after.allocatedBytes - before.allocatedBytes)
+                                        / seconds,
+                        Map.copyOf(distribution), Map.copyOf(groupSuccesses),
+                        measured.windowMetrics(scenario.measure()),
+                        scheduled, missed, measured.latency.snapshot());
             }
-            if (missed > 0) {
-                invalid = "open-loop schedule not fully offered";
-            }
-            if (measured.submitted.sum() != measured.success.sum()
-                    + measured.failed.sum() + measured.backpressured.sum()) {
-                invalid = "request accounting mismatch";
-            }
-            if (measured.success.sum() == 0) {
-                invalid = "no successful requests";
-            }
-            if (after.replicaFailure != null) invalid = after.replicaFailure;
-            if (measured.success.sum() != measured.latency.count()) {
-                invalid = "histogram count mismatch";
-            }
-            if (after.electionRounds > before.electionRounds
-                    || leadershipChanged(beforeLeaders, afterLeaders)) {
-                invalid = "leader election or term changed";
-            }
-            double seconds = measured.elapsedNanos / 1_000_000_000.0;
-            Map<String, Integer> distribution = new LinkedHashMap<>();
-            for (NodeId node : cluster.nodes()) distribution.put(node.value(), 0);
-            for (String leader : afterLeaders.values()) {
-                distribution.merge(leader.substring(0, leader.indexOf(':')), 1, Integer::sum);
-            }
-            Map<String, Long> groupSuccesses = new LinkedHashMap<>();
-            measured.successes.forEach((group, count) ->
-                    groupSuccesses.put(group.value(), count.sum()));
-            long termChanges = beforeLeaders.entrySet().stream().filter(entry ->
-                    !entry.getValue().equals(afterLeaders.get(entry.getKey()))).count();
-            return new BenchmarkResult(scenario, iteration, invalid == null, invalid,
-                    measured.elapsedNanos, measured.submitted.sum(), measured.success.sum(),
-                    measured.failed.sum(), measured.unknownOutcomes.sum(),
-                    measured.otherFailures.sum(), measured.backpressured.sum(),
-                    measured.submitted.sum() / seconds,
-                    measured.success.sum() / seconds,
-                    measured.failed.sum() / seconds,
-                    measured.backpressured.sum() / seconds,
-                    measured.latency.percentile(50), measured.latency.percentile(90),
-                    measured.latency.percentile(95), measured.latency.percentile(99),
-                    measured.latency.percentile(99.9), measured.latency.maxNanos(),
-                    measured.maxScheduleLag.get(),
-                    measured.firstHalfLatency.percentile(99),
-                    measured.secondHalfLatency.percentile(99),
-                    measured.hotLatency.percentile(99),
-                    measured.coldLatency.percentile(99),
-                    (after.commitIndex - before.commitIndex) / Math.max(1, (long) seconds),
-                    (after.appliedIndex - before.appliedIndex) / Math.max(1, (long) seconds),
-                    after.electionRounds < 0 || before.electionRounds < 0 ? -1
-                            : Math.max(0, after.electionRounds - before.electionRounds),
-                    termChanges,
-                    measured.maxInflight.get(), measured.maxPending.get(),
-                    measured.maxApplyBacklog.get(), measured.maxApplyQueueDepth.get(),
-                    measured.maxThreads.get(),
-                    measured.firstHalfPendingMax.get(),
-                    measured.secondHalfPendingMax.get(),
-                    measured.firstHalfBacklogMax.get(),
-                    measured.secondHalfBacklogMax.get(),
-                    after.cpuPercentSince(before), after.heapUsed,
-                    Math.max(0, after.gcCount - before.gcCount),
-                    Math.max(0, after.youngGcCount - before.youngGcCount),
-                    Math.max(0, after.oldGcCount - before.oldGcCount),
-                    Math.max(0, after.gcMillis - before.gcMillis), maxGcPauseMillis,
-                    before.allocatedBytes < 0 || after.allocatedBytes < 0 ? -1
-                            : Math.max(0, after.allocatedBytes - before.allocatedBytes),
-                    before.allocatedBytes < 0 || after.allocatedBytes < 0 ? -1
-                            : Math.max(0, after.allocatedBytes - before.allocatedBytes)
-                                    / seconds,
-                    Map.copyOf(distribution), Map.copyOf(groupSuccesses),
-                    measured.windowMetrics(scenario.measure()),
-                    scheduled, missed, measured.latency.snapshot());
         } catch (Exception failure) {
             throw new IllegalStateException("benchmark iteration failed", failure);
         }

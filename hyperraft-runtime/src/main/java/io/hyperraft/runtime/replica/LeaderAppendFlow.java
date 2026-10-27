@@ -63,6 +63,7 @@ final class LeaderAppendFlow {
                 storage.submit(
                         () -> {
                             try {
+                                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, batch);
                                 log.append(batch);
                                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.DURABLE, batch);
                             } finally {

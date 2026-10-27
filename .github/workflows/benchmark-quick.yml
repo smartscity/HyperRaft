@@ -8,6 +8,10 @@ on:
         description: 'Explicitly authorize the timed quick Benchmark (disabled for pull requests)'
         type: boolean
         default: false
+      diagnostics:
+        description: 'Collect bounded JFR request stages and physical force timings'
+        type: boolean
+        default: true
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
         type: string
@@ -46,10 +50,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Record verification runner hardware
+        run: |
+          uname -a
+          lscpu
+          free -b
+          df -T "$RUNNER_TEMP"
+          java -version
       - name: Test scheduler, all modules and benchmark framework
         run: |
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
           ./gradlew -PincludeBenchmark=true clean build --no-daemon --console=plain
+          python3 -B scripts/benchmark/diagnostics.py --inputs hyperraft-benchmark/build/diagnostic-test
           python3 scripts/test_generate_gate_results.py
           python3 scripts/generate_gate_results.py --build 'GitHub Actions clean build' --benchmark 'Framework correctness tests RUN; timed Benchmark is disabled unless explicitly requested' --require-pass
           python3 scripts/validate_design_docs.py --output benchmark-results/docs
@@ -64,6 +76,7 @@ jobs:
             **/build/reports/tests/test/
             benchmark-results/gate-results.md
             benchmark-results/docs/
+            hyperraft-benchmark/build/diagnostic-test/
           retention-days: 30
           if-no-files-found: warn
 
@@ -102,11 +115,17 @@ jobs:
           df -T "$RUNNER_TEMP" > benchmark-results/shard-0/filesystem.txt
       - name: Run existing BenchmarkRunner
         timeout-minutes: 5
+        env:
+          JAVA_OPTS: '-Dhyperraft.diagnostics=${{ inputs.diagnostics }} -Dbenchmark.observe=${{ inputs.diagnostics }}'
         run: |
           python3 -B scripts/benchmark/benchmark.py run \
             --suite hyperraft-benchmark/config/quick.json --shards 1 --shard 0 \
             --output benchmark-results/shard-0 --data-root "$RUNNER_TEMP/hyperraft-benchmark" \
             --budget-seconds 900
+      - name: Correlate measured request stages
+        if: inputs.diagnostics
+        timeout-minutes: 1
+        run: python3 -B scripts/benchmark/diagnostics.py --inputs benchmark-results/shard-0
       - name: Retain raw evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,6 +167,11 @@ jobs:
           fi
           python3 -B scripts/benchmark/benchmark.py merge \
             --inputs benchmark-results/collected --output benchmark-results/report --smoke "${args[@]}"
+      - name: Include diagnostic report and measured path
+        if: always() && inputs.diagnostics
+        run: |
+          mkdir -p benchmark-results/report/diagnostics
+          find benchmark-results/collected -type f -name 'diagnostic-*' -exec cp {} benchmark-results/report/diagnostics/ \;
       - name: Add report to run summary
         if: always()
         run: |

@@ -1,0 +1,131 @@
+package io.hyperraft.benchmark;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import jdk.jfr.Configuration;
+import jdk.jfr.Recording;
+import jdk.jfr.consumer.RecordedEvent;
+import jdk.jfr.consumer.RecordingFile;
+
+/**
+ * Owns one bounded, opt-in measured-phase JFR recording and its raw export.
+ *
+ * <p>No recorder is created by ordinary tests or benchmark invocations. Closing
+ * retains the raw JFR before exporting; export failure cannot erase the recording.
+ * Export streams records with a hard limit and explicitly reports truncation.
+ */
+final class BenchmarkRecording implements AutoCloseable {
+    private final Recording recording;
+    private final Path file;
+    private boolean closed;
+
+    private BenchmarkRecording(Recording recording, Path file) {
+        this.recording = recording;
+        this.file = file;
+    }
+
+    static BenchmarkRecording start(Path output) throws Exception {
+        if (!Boolean.getBoolean("hyperraft.diagnostics")) {
+            return new BenchmarkRecording(null, null);
+        }
+        if (output == null) {
+            throw new IllegalArgumentException("diagnostic recording needs an artifact directory");
+        }
+        Files.createDirectories(output.getParent());
+        Recording recording = new Recording(Configuration.getConfiguration("profile"));
+        try {
+            // The profile preset includes process environment/property inventories.
+            // Public performance evidence needs explicit environment metadata only.
+            recording.disable("jdk.InitialEnvironmentVariable");
+            recording.disable("jdk.InitialSystemProperty");
+            recording.disable("jdk.SystemProcess");
+            recording.setMaxSize(256L * 1024 * 1024);
+            recording.setToDisk(true);
+            recording.setDestination(output);
+            recording.setDumpOnExit(true);
+            recording.enable("io.hyperraft.WriteStage").withThreshold(Duration.ZERO).withoutStackTrace();
+            recording.enable("io.hyperraft.DiagnosticSpan").withThreshold(Duration.ZERO).withoutStackTrace();
+            for (String event : new String[] {"jdk.JavaMonitorEnter", "jdk.JavaMonitorWait",
+                    "jdk.ThreadPark", "jdk.FileRead", "jdk.FileWrite"}) {
+                recording.enable(event).withThreshold(Duration.ofMillis(1)).withStackTrace();
+            }
+            recording.enable("jdk.SafepointBegin").withThreshold(Duration.ZERO);
+            recording.start();
+            return new BenchmarkRecording(recording, output);
+        } catch (Exception failure) {
+            recording.close();
+            throw failure;
+        }
+    }
+
+    @Override
+    public void close() throws IOException {
+        if (recording == null || closed) {
+            return;
+        }
+        closed = true;
+        try {
+            // A configured destination is dumped and closed by stop itself.
+            recording.stop();
+        } finally {
+            recording.close();
+        }
+        export(file);
+    }
+
+    static void export(Path file) throws IOException {
+        long count = 0;
+        boolean truncated = false;
+        Map<String, Long> types = new LinkedHashMap<>();
+        try (var input = new RecordingFile(file);
+             var output = Files.newBufferedWriter(file.resolveSibling(file.getFileName() + ".jsonl"))) {
+            while (input.hasMoreEvents()) {
+                RecordedEvent event = input.readEvent();
+                String type = event.getEventType().getName();
+                types.merge(type, 1L, Long::sum);
+                if (!type.startsWith("io.hyperraft.") && !type.equals("jdk.JavaMonitorEnter")
+                        && !type.equals("jdk.JavaMonitorWait") && !type.equals("jdk.ThreadPark")
+                        && !type.equals("jdk.GCPhasePause") && !type.equals("jdk.SafepointBegin")
+                        && !type.equals("jdk.FileRead") && !type.equals("jdk.FileWrite")) {
+                    continue;
+                }
+                if (++count > 2_000_000) {
+                    truncated = true;
+                    continue;
+                }
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("type", type);
+                row.put("time", event.getStartTime().toString());
+                row.put("durationNanos", event.getDuration().toNanos());
+                row.put("thread", event.getThread() == null ? "" : event.getThread().getJavaName());
+                for (var field : event.getFields()) {
+                    String name = field.getName();
+                    if (name.equals("startTime") || name.equals("duration")
+                            || name.equals("eventThread") || name.equals("stackTrace")) {
+                        continue;
+                    }
+                    Object value = event.getValue(name);
+                    if (value instanceof String || value instanceof Number || value instanceof Boolean) {
+                        row.put(name, value);
+                    }
+                }
+                if (event.getStackTrace() != null) {
+                    row.put("stack", event.getStackTrace().getFrames().stream().limit(8)
+                            .map(frame -> frame.getMethod().getType().getName() + "."
+                                    + frame.getMethod().getName()).toList());
+                }
+                output.write(BenchmarkReporter.json(row));
+                output.newLine();
+            }
+        }
+        Files.writeString(file.resolveSibling(file.getFileName() + ".metadata.json"),
+                BenchmarkReporter.json(Map.of("exportedEvents", Math.min(count, 2_000_000),
+                        "exportTruncated", truncated, "eventTypes", types,
+                        "recordingMaxBytes", 256L * 1024 * 1024,
+                        "coverageRequiresRequestAccounting", true)) + "\n");
+    }
+}

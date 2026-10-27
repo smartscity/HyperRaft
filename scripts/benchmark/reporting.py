@@ -17,7 +17,7 @@ ENVIRONMENT_KEYS = (
     "topology", "isolation", "storageSyncMode", "consistency", "businessStateMachine",
     "readMode", "segmentBytes", "typedWriteSettings", "electionTimeoutPolicy", "warmupPolicy",
     "latencyPolicy", "histogramPolicy", "appendBatchEntries", "appendBatchWaitNanos",
-    "physicalObservation")
+    "physicalObservation", "diagnosticRecording")
 METRICS = ("successfulTps", "p50Nanos", "p90Nanos", "p95Nanos", "p99Nanos", "p999Nanos",
            "maxNanos", "processCpuPercent", "gcCount", "gcPauseMillis", "gcPauseMaxMillis",
            "allocationBytesPerSecond", "maxApplyBacklog", "storageForceLatencyNanos",

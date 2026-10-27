@@ -350,7 +350,8 @@ final class ServerAssembler {
             try {
                 FileLogStorage log = new FileLogStorage(
                         config.storage().directory(), config.node().nodeId(), group,
-                        config.storage().segmentBytes(), ioObserver);
+                        config.storage().segmentBytes(), TracedLogIo.wrap(ioObserver,
+                                config.node().nodeId().value(), group.value()));
                 logs.put(group, observability.enabled()
                         ? new ObservedLogStorage(log, observability.registry(),
                                 observability.storageSegments().group(group)) : log);

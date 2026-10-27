@@ -69,6 +69,11 @@ final class WriteReceipt implements AutoCloseable {
                     io.hyperraft.observability.WriteTimeline.record(replica.nodeId().value(),
                             request.groupId().value(), io.hyperraft.observability.WriteTimeline.Stage.RESPONSE,
                             entry.index(), entry.index(), 1, 0, now - startedNanos);
+                    try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                            "SERVER_RESPONSE", replica.nodeId().value(), request.groupId().value(),
+                            request.requestId(), entry.index())) {
+                        // Binds the existing RPC ID to its committed/applied log index.
+                    }
                     return new WriteResponse(request.requestId(), WriteStatus.SUCCESS,
                             replica.nodeId(), entry.index(), entry.term(), application.bytes());
                 }

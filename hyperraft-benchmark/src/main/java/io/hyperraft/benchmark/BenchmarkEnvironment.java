@@ -31,6 +31,7 @@ final class BenchmarkEnvironment {
         data.put("appendBatchEntries", Integer.getInteger("benchmark.append.entries", 32));
         data.put("appendBatchWaitNanos", Long.getLong("benchmark.append.waitNanos", 0L));
         data.put("physicalObservation", Boolean.getBoolean("benchmark.observe"));
+        data.put("diagnosticRecording", Boolean.getBoolean("hyperraft.diagnostics"));
         data.put("timestamp", Instant.now().toString());
         data.put("gitCommit", command("git", "rev-parse", "HEAD"));
         String status = command("git", "status", "--porcelain");

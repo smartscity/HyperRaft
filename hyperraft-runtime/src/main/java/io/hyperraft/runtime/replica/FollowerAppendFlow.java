@@ -32,6 +32,7 @@ final class FollowerAppendFlow {
 
     void onReplication(PeerRequest<Replication> request) {
         var payload = request.payload();
+        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.FOLLOWER_RECEIVED, payload.entries());
         if (!payload.leaderId().equals(request.source())) {
             return;
         }
@@ -64,6 +65,7 @@ final class FollowerAppendFlow {
             storage.submit(
                 () -> {
                     try {
+                        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, request.payload().entries());
                         FollowerReplication.Decision decision = replication.inspect(log, request.payload());
                         inspected.set(decision);
                         if (decision.accepted()) {
@@ -93,6 +95,8 @@ final class FollowerAppendFlow {
                     if (log.commitIndex() > beforeCommit) {
                         committed.run();
                     }
+                    timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK_SENT,
+                            request.payload().entries());
                     peers.replicationResult(request,
                             new ReplicationResult(election.currentTerm(), true,
                                     decision.matchIndex(), 0));

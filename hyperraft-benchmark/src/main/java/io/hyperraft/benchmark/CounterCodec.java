@@ -9,10 +9,13 @@ public final class CounterCodec implements CommandCodec {
     @Override public byte[] encode(Command<?> command) {
         BenchmarkCluster.IncrementCommand increment =
                 (BenchmarkCluster.IncrementCommand) command;
-        byte[] padding = increment.padding();
-        ByteBuffer bytes = ByteBuffer.allocate(12 + padding.length);
-        bytes.putInt(1).putLong(increment.delta()).put(padding);
-        return bytes.array();
+        try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                "COMMAND_ENCODE", "client", "", 0, 0)) {
+            byte[] padding = increment.padding();
+            ByteBuffer bytes = ByteBuffer.allocate(12 + padding.length);
+            bytes.putInt(1).putLong(increment.delta()).put(padding);
+            return bytes.array();
+        }
     }
 
     @Override public Command<?> decode(byte[] payload) {
