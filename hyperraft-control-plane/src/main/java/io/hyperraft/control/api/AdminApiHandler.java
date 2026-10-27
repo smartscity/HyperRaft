@@ -141,8 +141,10 @@ public final class AdminApiHandler implements HttpHandler {
             send(exchange, 400, error("INVALID_REQUEST", null));
         } catch (RuntimeException failure) {
             // Keep credentials, request bodies and exception messages out of diagnostics.
-            LOG.log(System.Logger.Level.ERROR, "Unhandled Admin API failure: type={0}, stack={1}",
-                    failure.getClass().getName(), Arrays.toString(failure.getStackTrace()));
+            LOG.log(System.Logger.Level.ERROR, "Unhandled Admin API failure: type={0}, stack={1}, rejection={2}",
+                    failure.getClass().getName(), Arrays.toString(failure.getStackTrace()),
+                    failure instanceof io.hyperraft.control.rebalance.plan.GovernedRpcFailure rejected
+                            ? rejected.status().name() + "/" + rejected.reason() : "N/A");
             send(exchange, 500, error("INTERNAL_ERROR", null));
         } finally {
             exchange.close();

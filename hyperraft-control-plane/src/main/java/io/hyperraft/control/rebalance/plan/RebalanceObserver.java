@@ -52,8 +52,20 @@ public final class RebalanceObserver {
     public GovernanceObservation node(NodeId node, GroupId group, RebalanceReadBudget budget) {
         UUID nonce = UUID.randomUUID();
         var timeout = budget.rpcTimeout();
-        var payload = administration.request(node, group,
-                new AdminGovernanceCommand.Observe(nonce, timeout.toNanos()), timeout);
+        io.hyperraft.transport.rpc.AdminPayload payload;
+        try {
+            payload = administration.request(node, group,
+                    new AdminGovernanceCommand.Observe(nonce, timeout.toNanos()), timeout);
+        } catch (GovernedRpcFailure rejected) {
+            // Observe shares the Leader's sole quorum probe. Contention is missing
+            // read evidence, not a failed mutation. Only the existing caller budget
+            // may repeat this read; never reinterpret other owner rejections here.
+            if (rejected.status() == io.hyperraft.transport.rpc.AdminStatus.CONFLICT
+                    && rejected.reason() == io.hyperraft.transport.rpc.AdminReason.OPERATION_CONFLICT) {
+                throw new RebalancePlanFailure(RebalancePlanFailure.Reason.EVIDENCE_UNAVAILABLE);
+            }
+            throw rejected;
+        }
         if (!(payload instanceof AdminGovernancePayload.Observed observed)) {
             throw new RebalancePlanFailure(RebalancePlanFailure.Reason.CAPABILITY_NOT_AVAILABLE);
         }

@@ -130,3 +130,26 @@ Full prior c40abac remote Java correctness: 663 tests, zero failures/errors/skip
 The first workflow failure was the subsequent offline correlation gate, not Java.
 See retained `initial-ci-failures.zip/json` and `followup-local.zip` in the
 2026-10-27 diagnostic evidence directory. New timed measurement still NOT_RUN.
+
+Second remote build (`40460035563`, source `fc2864f`) reproduced the HTTP 500
+in Maven. Retained stack now identifies `GovernedRpcFailure` from
+`ClientGovernedAdministration.call` during `RebalanceObserver.node` in the
+concurrent precondition scans. Its exact remote status/reason was not logged.
+Code inspection identifies a deterministic compatible failure path: a Leader's
+single `TransferQuorumProbe` rejects a simultaneous read-only confirmation with
+CONFLICT/OPERATION_CONFLICT; the observer previously propagated it as HTTP 500.
+
+Narrow correction design: `RebalanceObserver`, which knows this request is only
+`AdminGovernanceCommand.Observe`, translates exactly that typed contention into
+EVIDENCE_UNAVAILABLE. The existing precondition scan's same 30-second/20-observation
+budget may re-read; mutation RPCs, other conflict reasons, admission binding,
+owner probe capacity and one-election limits remain unchanged. The Observer is
+the semantic adapter; no new retry owner, collection, thread or broad abstraction
+is appropriate. Tests must verify one read per node call, exact contention
+translation and permanent rejection propagation, followed by unchanged real
+concurrent-process acceptance and remote correctness. This fixes the demonstrated
+code path; historical exact status remains unproven without its original field.
+
+Quorum correction local verification: Control 113 tests (including two new
+read-contention regressions) and two unchanged real process acceptance tests
+PASS; Gradle 1m 19s, zero failures/errors/skips. Full remote gates pending.
