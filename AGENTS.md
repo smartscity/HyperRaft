@@ -48,6 +48,13 @@ This supersedes the earlier no-Benchmark restriction only for these bounded quic
 checks and adapter validation. Formal capacity, long soak and distributed/fault
 comparison remain deferred. Do not reinterpret a smoke result as a performance SLA.
 
+The 2026-10-27 follow-up prioritizes Benchmark baseline evidence before new
+performance optimization, authorizes a test-branch push, PR and real Actions
+correctness acceptance, and authorizes one Quick timed check within a ten-minute
+execution budget. Formal dedicated/multi-machine measurements remain NOT_RUN.
+Record remote evidence in `docs/benchmark/GITHUB-ACTIONS-ACCEPTANCE.md`; CI success
+is not Benchmark success or a formal baseline. No merge, tag or release is authorized.
+
 ---
 
 ## 1. Mandatory Reading

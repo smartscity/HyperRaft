@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from execution import execute, resume_candidate, run_process
+from execution import execute, invalidate_source, resume_candidate, run_process
 from plan import digest, make_plan, read_json, selected_cases, write_json
 from reporting import (ENVIRONMENT_KEYS, METRICS, collect_receipts, compare, environment_key,
                        render, result_problems, summarize, verify_receipt)
@@ -87,6 +87,32 @@ class PlanTest(unittest.TestCase):
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_source_drift_invalidates_persisted_success_and_resume(self):
+        plan = fixture_plan(1)
+        original = receipt(plan)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            root = output / 'attempts' / original['attemptId']
+            write_json(root / 'run/raw/result.json', original['result'])
+            write_json(root / 'run/environment.json', original['environment'])
+            original['files'] = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in root.rglob('*.json')}
+            write_json(root / 'receipt.json', original)
+            with patch('execution.source_snapshot', return_value=original['source']):
+                self.assertFalse(invalidate_source(output, original['source']))
+            self.assertEqual('COMPLETE', summarize(plan, collect_receipts([output]))['status'])
+            changed = original['source'] | {'treeSha256': 'changed-without-changing-HEAD'}
+            with patch('execution.source_snapshot', return_value=changed):
+                self.assertTrue(invalidate_source(output, original['source']))
+            samples = collect_receipts([output])
+            result = summarize(plan, samples)
+            self.assertEqual('INCOMPLETE', result['status'])
+            self.assertEqual('UNKNOWN', result['scenarios'][0]['metrics']['successfulTps'])
+            self.assertIsNone(resume_candidate(original['case'], plan, original['source'],
+                                               environment(), samples))
+            self.assertEqual(original['result'], read_json(root / 'run/raw/result.json'))
+            self.assertEqual(original['files'], samples[0]['files'])
+
     def test_accounting_and_histogram_are_recomputed(self):
         r = receipt(fixture_plan())
         self.assertEqual([], result_problems(r['result'], r['case']['properties']))
@@ -201,13 +227,34 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual('ADVISORY_ONLY', compare(summary(), summary())['status'])
 
     def test_hardware_contract_and_unknowns_invalidate_comparison(self):
-        for key in ('hardwareId', 'storageSyncMode', 'consistency', 'jvmArguments', 'measurementVersion'):
+        for key in ('hardwareId', 'storageSyncMode', 'consistency', 'jvmArguments', 'measurementVersion',
+                    'appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation'):
             changed = summary()
             changed['environment'][key] = 'different'
             self.assertEqual('NOT_COMPARABLE', compare(changed, summary())['status'], key)
         same = summary()
         same['environment']['cpuModel'] = 'UNKNOWN'
         self.assertEqual('NOT_COMPARABLE', compare(same, same)['status'])
+
+    def test_batch_and_observation_changes_prevent_merge_and_resume(self):
+        plan = fixture_plan()
+        for key in ('appendBatchEntries', 'appendBatchWaitNanos', 'physicalObservation'):
+            samples = [receipt(plan, n) for n in range(3)]
+            samples[1]['environment'][key] = 'changed'
+            result = summarize(plan, samples)
+            self.assertFalse(result['homogeneousEnvironment'])
+            self.assertEqual('UNKNOWN', result['scenarios'][0]['metrics']['p99Nanos'])
+            self.assertIsNone(resume_candidate(samples[1]['case'], plan, samples[1]['source'],
+                                               environment(), samples))
+        old = summary()
+        old['environment'].pop('appendBatchEntries')
+        self.assertEqual('NOT_COMPARABLE', compare(old, old)['status'])
+
+    def test_zero_wait_and_disabled_observation_are_known_settings(self):
+        a = summary()
+        a['environment'] |= {'appendBatchEntries': 32, 'appendBatchWaitNanos': 0,
+                             'physicalObservation': False}
+        self.assertEqual('ADVISORY_ONLY', compare(a, a)['status'])
 
     def test_dirty_or_different_load_cannot_compare(self):
         changed = summary()
@@ -242,6 +289,8 @@ class ComparisonTest(unittest.TestCase):
             page = (Path(temporary) / 'report.html').read_text()
             self.assertNotIn('<script>', page)
             self.assertIn('&lt;script&gt;', page)
+            self.assertIn('P50 µs', page)
+            self.assertIn('P95 µs', page)
 
     def test_timeout_retains_log_and_terminates_owned_child(self):
         with tempfile.TemporaryDirectory() as temporary:

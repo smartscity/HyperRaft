@@ -34,6 +34,8 @@ env:
 
 jobs:
   verify:
+    # PR verification is independent of the explicitly bounded timed dispatch.
+    if: github.event_name != 'workflow_dispatch' || !inputs.run_benchmark
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -68,7 +70,7 @@ jobs:
   measure:
     if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 8
     env:
       BENCHMARK_RUNNER_CLASS: github-hosted
     steps:
@@ -89,7 +91,17 @@ jobs:
           python3 -B scripts/benchmark/benchmark.py plan
           --suite hyperraft-benchmark/config/quick.json --shards 1
           --output benchmark-results/shard-0/plan.json
+      - name: Capture source, installed binaries and runner hardware
+        run: |
+          git rev-parse HEAD > benchmark-results/shard-0/build-commit.txt
+          git status --porcelain > benchmark-results/shard-0/build-dirty.txt
+          sha256sum hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*.jar > benchmark-results/shard-0/binary-sha256.txt
+          uname -a > benchmark-results/shard-0/kernel.txt
+          lscpu > benchmark-results/shard-0/cpu.txt
+          free -b > benchmark-results/shard-0/memory.txt
+          df -T "$RUNNER_TEMP" > benchmark-results/shard-0/filesystem.txt
       - name: Run existing BenchmarkRunner
+        timeout-minutes: 5
         run: |
           python3 -B scripts/benchmark/benchmark.py run \
             --suite hyperraft-benchmark/config/quick.json --shards 1 --shard 0 \
@@ -108,7 +120,7 @@ jobs:
     needs: measure
     if: always() && needs.measure.result != 'skipped' && !cancelled()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@v5
         with:

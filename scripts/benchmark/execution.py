@@ -95,6 +95,24 @@ def resume_candidate(case, plan, source, environment, receipts):
     return latest
 
 
+def invalidate_source(output, source):
+    """Persist source drift in every attempt so standalone merge fails closed.
+
+    Raw results and their checksums remain untouched. All attempts are invalidated
+    because the exact drift instant cannot be reconstructed from the final tree.
+    """
+    observed = source_snapshot()
+    if observed == source:
+        return False
+    for path in (output / "attempts").glob("*/receipt.json"):
+        receipt = read_json(path)
+        receipt |= {"status": "INVALID_SOURCE", "observedSource": observed,
+                    "error": "source snapshot changed during run"}
+        write_json(path, receipt)
+    write_json(output / "source-drift.json", {"before": source, "after": observed})
+    return True
+
+
 def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated=False,
             budget_seconds=21600, engine="hyperraft"):
     output, executable, data_root = (Path(p).resolve() for p in (output, executable, data_root))
@@ -130,6 +148,8 @@ def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated
     started = time.monotonic()
     failed, reused = [], []
     for index, case in enumerate(cases):
+        if invalidate_source(output, source):
+            raise ValueError("source snapshot changed during run; evidence invalidated")
         reusable = resume_candidate(case, plan, source, environment, receipts)
         if reusable:
             # Copy the entire immutable attempt so merged artifacts remain self-contained.
@@ -183,8 +203,8 @@ def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated
         print(f'{receipt["status"]} {case["id"]}', flush=True)
         if error == "INTERRUPTED":
             break
-    if source_snapshot() != source:
-        raise ValueError("source snapshot changed during run; do not merge as one version")
+    if invalidate_source(output, source):
+        raise ValueError("source snapshot changed during run; evidence invalidated")
     write_json(output / "execution.json", {"failed": failed, "reused": reused, "shard": shard,
                                           "elapsedSeconds": time.monotonic() - started})
     return 1 if failed else 0

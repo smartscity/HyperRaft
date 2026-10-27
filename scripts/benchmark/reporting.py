@@ -16,7 +16,8 @@ ENVIRONMENT_KEYS = (
     "hardwareId", "environmentId", "storageId", "runnerClass", "aeronVersion", "gradleVersion",
     "topology", "isolation", "storageSyncMode", "consistency", "businessStateMachine",
     "readMode", "segmentBytes", "typedWriteSettings", "electionTimeoutPolicy", "warmupPolicy",
-    "latencyPolicy", "histogramPolicy")
+    "latencyPolicy", "histogramPolicy", "appendBatchEntries", "appendBatchWaitNanos",
+    "physicalObservation")
 METRICS = ("successfulTps", "p50Nanos", "p90Nanos", "p95Nanos", "p99Nanos", "p999Nanos",
            "maxNanos", "processCpuPercent", "gcCount", "gcPauseMillis", "gcPauseMaxMillis",
            "allocationBytesPerSecond", "maxApplyBacklog", "storageForceLatencyNanos",
@@ -260,8 +261,8 @@ def render(summary, output, comparison=None):
              "", f"Engine: {summary['environment'].get('engine', 'UNKNOWN')}; "
              f"transport: {summary['environment'].get('clientTransport', 'UNKNOWN')}; "
              "same JVM / shared client-server CPU. Descriptive evidence only.",
-             "", "| Scenario | Status | Repetitions | Success TPS median [min,max] | P99 ms | P99.9 ms | Failure | Backpressure | Unknown outcome |",
-             "|---|---|---:|---|---:|---:|---:|---:|---:|"]
+             "", "| Scenario | Status | Repetitions | Success TPS median [min,max] | P50 µs | P95 µs | P99 µs | P99.9 µs | Failure | Backpressure | Unknown outcome |",
+             "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
     def display(value, scale=1):
         return f'{value["median"] / scale:.3f}' if isinstance(value, dict) else "UNKNOWN"
     for row in summary["scenarios"]:
@@ -269,7 +270,8 @@ def render(summary, output, comparison=None):
         tps = metrics["successfulTps"]
         rate = f'{tps["median"]:.3f} [{tps["min"]:.3f},{tps["max"]:.3f}]' if isinstance(tps, dict) else "UNKNOWN"
         lines.append(f'| {row["name"]} | {row["status"]} | {row["samples"]}/{row["expectedSamples"]} | {rate} | '
-                     f'{display(metrics["p99Nanos"], 1e6)} | {display(metrics["p999Nanos"], 1e6)} | '
+                     f'{display(metrics["p50Nanos"], 1e3)} | {display(metrics["p95Nanos"], 1e3)} | '
+                     f'{display(metrics["p99Nanos"], 1e3)} | {display(metrics["p999Nanos"], 1e3)} | '
                      f'{counts["failed"]} | {counts["backpressured"]} | {counts["unknownOutcomes"]} |')
     lines += ["", "Full percentiles, CPU, GC, allocation and commit-to-apply backlog (entries) are in summary.json.",
               "Storage force latency and queue wait time: UNKNOWN (not collected by this harness).",

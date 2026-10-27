@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "name": "baseline-minimal",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 128, "clients": 4,
+    "inflight": 8, "mode": "CLOSED", "targetTps": 0, "hotPercent": 0,
+    "stripes": 2, "warmupSeconds": 30, "measureSeconds": 120, "iterations": 3
+  },
+  "scenarios": [
+    {"name": "latency-32", "payloadBytes": 32, "clients": 1, "inflight": 1},
+    {"name": "latency-128", "clients": 1, "inflight": 1},
+    {"name": "throughput-128-i8"},
+    {"name": "throughput-128-i32", "inflight": 32},
+    {"name": "throughput-128-i128", "inflight": 128},
+    {"name": "payload-4096", "payloadBytes": 4096, "inflight": 32},
+    {"name": "groups-10", "groups": 10, "inflight": 32},
+    {"name": "groups-100", "groups": 100, "inflight": 32},
+    {"name": "hot-100-80pct", "groups": 100, "hotPercent": 80, "inflight": 32}
+  ]
+}
