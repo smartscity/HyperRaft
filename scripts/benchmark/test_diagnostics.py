@@ -39,6 +39,15 @@ class DiagnosticsTest(unittest.TestCase):
         self.assertEqual(18, result['e2e']['maxMs'])
         self.assertFalse(result['atLeast849msObserved'])
 
+    def test_state_can_start_before_commit_completion_dispatch(self):
+        events, raw, metadata = fixture()
+        next(row for row in events if row['stage'] == 'COMMITTED')['atNanos'] = 20_000_000
+        result = analyze(events, raw, metadata)
+        self.assertEqual('COMPLETE', result['status'])
+        self.assertEqual(18_000_000, sum(result['slowestRequests'][0]['stagesNanos'].values()))
+        self.assertEqual(10, result['commitBranchStages']['commit_dispatch']['meanMs'])
+        self.assertEqual(3, result['stages']['commit_to_apply']['meanMs'])
+
     def test_missing_events_are_incomplete_not_zero(self):
         events, raw, metadata = fixture()
         events = [row for row in events if row['stage'] != 'DURABLE']

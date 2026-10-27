@@ -40,6 +40,7 @@ import java.util.UUID;
  * TLS and request workers. HTTP requests never execute Raft mutations inline.
  */
 public final class AdminApiHandler implements HttpHandler {
+    private static final System.Logger LOG = System.getLogger(AdminApiHandler.class.getName());
     private static final int MAX_BODY = 16 * 1024;
     private static final String ROOT = "/api/v1";
     private final ControlApiServices services;
@@ -139,6 +140,9 @@ public final class AdminApiHandler implements HttpHandler {
         } catch (IllegalArgumentException failure) {
             send(exchange, 400, error("INVALID_REQUEST", null));
         } catch (RuntimeException failure) {
+            // Keep credentials, request bodies and exception messages out of diagnostics.
+            LOG.log(System.Logger.Level.ERROR, "Unhandled Admin API failure: type={0}, stack={1}",
+                    failure.getClass().getName(), Arrays.toString(failure.getStackTrace()));
             send(exchange, 500, error("INTERNAL_ERROR", null));
         } finally {
             exchange.close();

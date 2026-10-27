@@ -40,6 +40,10 @@ upload; the raw JFR is dumped before export and also uses JFR dump-on-exit.
   original outer benchmark timer. Both values remain in their original artifacts.
 - Serial rows only sum for the same request. Stage P99 values cannot be added to
   reconstruct end-to-end P99. Leader/Follower append and force operations overlap.
+- State polls the durable commit index independently of the Dispatcher completion
+  callback. The serial path uses Commit worker start to State read start; full
+  Commit I/O and completion dispatch intervals are separate measured branches.
+  No negative duration is clamped or missing interval estimated.
 - Apply read includes monitor wait and file read. Append/commit spans include
   lock acquisition and durable file work. Physical `force` durations come from the
   existing Storage observer; CPU is UNKNOWN for these externally measured spans.

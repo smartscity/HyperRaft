@@ -8,8 +8,15 @@ integration, zero failures/errors/skips; final diagnostic-only rerun: four tests
 PASS and 64/64 real fixed-write requests correlated. ACTIVE_GATE 131/131 and
 ARCHITECTURE_GATE 22/22 PASS. Python policy/analysis: 29 tests PASS.
 
-Current-code CI_VERIFIED and the one authorized timed diagnostic are **NOT_RUN**
-pending the test-branch push and execution. Historical runs below do not validate
+Initial source `c40abacafe0c5a8c7f2d881429e82e1beb623efd` ran remotely:
+[Quick verify 40457983486](https://github.com/smartscity/HyperRaft/actions/runs/40457983486)
+built successfully but rejected 62/64 correlation; the independent State / Commit
+completion overlap was corrected in offline analysis (64/64).
+[Build 40457983527](https://github.com/smartscity/HyperRaft/actions/runs/40457983527)
+passed Maven, Gradle and snapshot rehearsal but failed release rehearsal's existing
+concurrent Rebalance execution test with HTTP 500; original root cause UNKNOWN.
+Current-code CI_VERIFIED is pending corrected validation. The one additional
+authorized timed diagnostic is **NOT_RUN**. Historical runs below do not validate
 this new collector. See [diagnostic implementation](../engineering/Benchmark-Diagnostics-Isolation-2026-10-27.md)
 and [dedicated Runner remaining work](DEDICATED-RUNNER-REMAINING.md).
 

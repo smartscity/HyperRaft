@@ -1,0 +1,14 @@
+{
+  "source": "c40abacafe0c5a8c7f2d881429e82e1beb623efd",
+  "quickRun": 40457983486,
+  "buildRun": 40457983527,
+  "javaTests": 663,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "originalCorrelation": "62/64 INCOMPLETE",
+  "correctedOfflineCorrelation": "64/64 COMPLETE",
+  "releaseRehearsal": "HTTP500; root cause UNKNOWN; not claimed fixed",
+  "zipSha256": "ac2df2583c46b3be4708f3d8600e051086354a8e51d0a3d815c22f86bf30d571",
+  "artifactSha256": "3f5535b45942e0f5d59694682962b2c62748c2d2c4fb9d75ed093ac6a5c8c166"
+}

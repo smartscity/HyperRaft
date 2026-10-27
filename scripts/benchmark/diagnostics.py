@@ -22,9 +22,7 @@ LABELS = {
     'append_io': 'Leader append + durable force',
     'quorum_remainder': 'After local durability: quorum / dispatcher',
     'commit_queue': 'Commit worker queue',
-    'commit_io': 'Commit metadata + durable force',
-    'commit_dispatch': 'Commit completion dispatch',
-    'apply_queue': 'State scheduling / preceding entries',
+    'commit_to_apply': 'Commit persistence to State read (completion dispatch is parallel)',
     'apply_read': 'State log read (includes monitor wait)',
     'apply_handoff': 'Read to business apply',
     'apply_execute': 'Business apply + result encode',
@@ -36,8 +34,7 @@ GRAPH_LABELS = dict(zip(LABELS, (
     'Client 准入与 Command 编码', 'RPC 请求编码', '请求发送、UDP 与 Server 轮询',
     'Leader 准入、Dispatcher 与批处理排队', '准备副本复制', 'Append 存储线程排队',
     'Leader Append 与持久化', '本地持久化后的 Quorum / Dispatcher 等待',
-    'Commit 存储线程排队', 'Commit 元数据持久化', 'Commit 完成事件分发',
-    'State 调度及前序条目等待', 'State 日志读回（含锁等待）', '读回到业务 Apply',
+    'Commit 存储线程排队', 'Commit 持久化至 State 开始读回', 'State 日志读回（含锁等待）', '读回到业务 Apply',
     '业务 Apply 与结果编码', 'Apply 完成到 Server 响应就绪',
     '响应编码、UDP 与 Client 轮询', 'Client 响应处理与 Future 完成')))
 
@@ -90,6 +87,7 @@ def analyze(events, raw, metadata):
         rows.sort(key=lambda row: row['atNanos'])
     distributions = collections.defaultdict(list)
     paths = []
+    commit_cost = collections.defaultdict(list)
     failures = collections.Counter()
 
     for attempt in attempts:
@@ -114,7 +112,7 @@ def analyze(events, raw, metadata):
                 else:
                     rows = batches.get((*key, index), [])
                 rows = [row for row in rows if attempt['startNanos'] <= row['atNanos']
-                        <= attempt['endNanos']]
+                        and (stage.startswith('COMMIT') or row['atNanos'] <= attempt['endNanos'])]
                 if len(rows) != 1:
                     raise ValueError('missing/ambiguous ' + stage)
                 return rows[0]['atNanos']
@@ -128,20 +126,31 @@ def analyze(events, raw, metadata):
             if len(reads) != 1:
                 raise ValueError('missing/ambiguous APPLY_READ')
             read = reads[0]
+            commit_begin = point('COMMIT_IO_BEGIN')
+            commit_durable = point('COMMIT_DURABLE')
+            commit_dispatched = point('COMMITTED')
+            if not commit_begin <= commit_durable <= commit_dispatched:
+                raise ValueError('out-of-order commit branch')
             marks = [attempt['startNanos'], encode['startNanos'], encode['endNanos'],
                      receive['startNanos'], point('RESERVED'), point('SUBMITTED'),
                      point('IO_BEGIN'), point('DURABLE'), point('COMMIT_SUBMITTED'),
-                     point('COMMIT_IO_BEGIN'), point('COMMIT_DURABLE'), point('COMMITTED'),
+                     commit_begin,
                      read['startNanos'], read['endNanos'], apply['startNanos'], apply['endNanos'],
                      response['startNanos'], client_response['startNanos'], attempt['endNanos']]
             if any(end < start for start, end in zip(marks, marks[1:])):
                 raise ValueError('overlapping/out-of-order serial markers')
             stages = {name: end - start for name, start, end in zip(LABELS, marks, marks[1:])}
+            # State polls the durable commit index independently of dispatcher completion.
+            # Keep full observed worker/dispatch intervals, never add them to this path.
+            commit_cost['commit_io'].append(commit_durable - commit_begin)
+            commit_cost['commit_dispatch'].append(commit_dispatched - commit_durable)
             for name, duration in stages.items():
                 distributions[name].append(duration)
             paths.append(dict(requestId=attempt['requestId'], node=node, group=group, index=index,
                               startNanos=marks[0], endNanos=marks[-1], durationNanos=marks[-1]-marks[0],
                               stagesNanos=stages, boundariesNanos=marks,
+                              commitBranchNanos=dict(begin=commit_begin, durable=commit_durable,
+                                                     dispatched=commit_dispatched),
                               applyCpuNanos=apply['cpuNanos'], readCpuNanos=read['cpuNanos']))
         except (ValueError, KeyError) as error:
             failures[str(error)] += 1
@@ -210,6 +219,7 @@ def analyze(events, raw, metadata):
                 atLeast849msObserved=any(row['endNanos']-row['startNanos'] >= 849_000_000 for row in attempts),
                 e2e=stats([row['endNanos']-row['startNanos'] for row in attempts]),
                 stages={name: stats(values) for name, values in distributions.items()},
+                commitBranchStages={name: stats(values) for name, values in commit_cost.items()},
                 followerStages={name: stats(values) for name, values in follower_cost.items()},
                 physicalForces={name: stats(values) for name, values in force.items()},
                 operationSpans={name: stats(values) for name, values in span_cost.items()},
@@ -254,6 +264,11 @@ def draw(result, target):
                 f'<text x="610" y="{y+29}" class="small">平均 {summary["meanMs"]:.4f} / P99 {summary["p99Ms"]:.4f} ms</text>',
                 f'<rect x="960" y="{y+9}" width="{max(1, value/max_cost*250):.1f}" height="28" fill="#f29d77"/>',
                 f'<text x="1230" y="{y+29}" class="label">{value/1e6:.4f} ms</text>']
+    y = 1040
+    svg.append(f'<text x="50" y="{y}" class="label">Commit 工作线程与完成分发（与 State 并行，不叠加到串行链路）</text>')
+    for name, summary in result['commitBranchStages'].items():
+        y += 30
+        svg.append(f'<text x="65" y="{y}" class="small">{name}: mean {summary["meanMs"]:.4f} ms / P99 {summary["p99Ms"]:.4f} ms / max {summary["maxMs"]:.4f} ms</text>')
     y = 1160
     svg.append(f'<text x="50" y="{y}" class="label">并行 Follower 分支（按批次采样，不与 Leader 链路直接相加）</text>')
     for name, summary in result['followerStages'].items():

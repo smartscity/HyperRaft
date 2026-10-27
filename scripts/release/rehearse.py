@@ -86,6 +86,14 @@ def main():
                     shutil.copyfile(checkout / "target/release-audit" / name, destination / name)
                 print("Signed release rehearsal passed at disposable 0.0.0; no Central upload or real release attempted.")
         finally:
+            # Retain test evidence even on failure, before deleting the disposable
+            # checkout. Never copy its keyring, environment, settings or bundles.
+            destination = ROOT / ("target/snapshot-rehearsal" if args.snapshot else "target/release-rehearsal")
+            for report in checkout.glob("hyperraft-*/target/surefire-reports/*"):
+                if report.is_file() and report.suffix in (".xml", ".txt"):
+                    target = destination / "test-reports" / report.relative_to(checkout)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(report, target)
             subprocess.run(["gpgconf", "--kill", "all"], env=env, check=False)
 
 

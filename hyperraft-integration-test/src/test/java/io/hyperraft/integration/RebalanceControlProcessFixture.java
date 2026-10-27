@@ -169,6 +169,14 @@ final class RebalanceControlProcessFixture implements AutoCloseable {
             }
         } finally {
             http.close();
+            for (int index = 0; index < processes.size(); index++) {
+                Path output = root.resolve("process-" + index + ".log");
+                if (Files.isRegularFile(output)) {
+                    String contents = Files.readString(output);
+                    System.err.println("Control process " + index + " diagnostic tail:\n"
+                            + contents.substring(Math.max(0, contents.length() - 65536)));
+                }
+            }
         }
     }
 }

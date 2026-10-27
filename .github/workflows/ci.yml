@@ -95,6 +95,7 @@ jobs:
           if [ "$PROFILE" = snapshot ]; then args+=(--snapshot); fi
           python3 -B scripts/release/rehearse.py "${args[@]}"
       - name: Retain only rehearsal results (never the disposable key or bundle)
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: signed-${{ matrix.profile }}-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}

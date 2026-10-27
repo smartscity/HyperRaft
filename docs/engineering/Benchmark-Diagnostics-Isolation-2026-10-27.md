@@ -102,3 +102,31 @@ then restarts and verifies durable replay. Neither failure was called PASS or
 used as benchmark evidence.
 
 [Dedicated Runner items](../benchmark/DEDICATED-RUNNER-REMAINING.md) remain separate.
+
+## Remote findings and bounded follow-up
+
+On source `c40abac`, remote Quick built and passed all Java tests but rejected
+62/64 diagnostic correlation. Raw JFR shows State read began 2.079519 ms and
+1.888970 ms before the Dispatcher COMMITTED markers. This is allowed: State
+polls the durable commit index independently. The analyzer now measures Commit
+worker start to State read as one serial interval and reports actual Commit I/O
+and Dispatcher completion separately. It neither clamps negative durations nor
+estimates missing events. The original artifact offline reanalysis is COMPLETE
+64/64; a regression exercises completion even after the client response.
+
+The same source passed Maven, Gradle and snapshot rehearsal; release rehearsal
+failed one existing concurrent Rebalance execution assertion (HTTP 500). Its
+original process exception was not retained, so root cause remains UNKNOWN.
+The HTTP boundary now logs exception class and stack only (no message, request,
+credential or body), and the process fixture retains bounded output in test
+reports. Rehearsal copies only test XML/text before its disposable checkout is
+removed, with always-upload. Admission, deadlines, retries and all assertions
+remain unchanged. This is diagnostic evidence hardening, not a claimed fix for
+the unconfirmed Rebalance failure. No new owner, protocol or lifecycle is added.
+
+Follow-up local verification: Control 111 tests and two real process acceptance
+tests PASS (Gradle 1m 6s); Python benchmark 30 and release policy 46 PASS.
+Full prior c40abac remote Java correctness: 663 tests, zero failures/errors/skips.
+The first workflow failure was the subsequent offline correlation gate, not Java.
+See retained `initial-ci-failures.zip/json` and `followup-local.zip` in the
+2026-10-27 diagnostic evidence directory. New timed measurement still NOT_RUN.
