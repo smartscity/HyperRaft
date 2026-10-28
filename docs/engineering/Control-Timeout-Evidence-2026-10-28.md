@@ -1,5 +1,20 @@
 # Control process timeout evidence follow-up
 
+Latest source `5ffc2ab` is not all-green: snapshot rehearsal reproduced the
+blocking complete-body rejection timeout; release rehearsal failed while waiting
+for exactly one delayed TIMEOUT_NOW (before process termination, not while
+electing a restart Leader). The latter generic `views=[]` message describes the
+fixture's default Group, not the two governed Groups used by this test.
+
+Next diagnostic ownership: one test-owned bounded ManagedExecutor observes only
+the blocking request, on the existing test thread, after three seconds. A latch
+ends observation promptly on normal completion; the observer never resends,
+cancels or changes the HTTP request. It closes before fixture teardown. This
+retains the original blocking call path while obtaining pre-timeout child stacks.
+For TIMEOUT_NOW, preserve the 30-second/exactly-one condition and include actual
+Group views, delayed count and read-only operation state on failure. No election
+budget or production retry change is justified by the current evidence.
+
 Scope: continue the unresolved correctness risk from the Benchmark acceptance;
 no additional timed Benchmark, deployment or protocol change. The historical
 release rehearsal on source `0a2d232`, run `40461393788`, attempt 1 timed out at

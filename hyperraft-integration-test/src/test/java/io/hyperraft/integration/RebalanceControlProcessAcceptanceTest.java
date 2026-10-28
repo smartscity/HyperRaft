@@ -97,7 +97,20 @@ class RebalanceControlProcessAcceptanceTest {
                 var json = new ObjectMapper();
                 String operation = json.readTree(left.body()).path("operationId").asText();
                 assertEquals(operation, json.readTree(right.body()).path("operationId").asText());
-                cluster.await(() -> faults.delayedCount() == 1, Duration.ofSeconds(30));
+                try {
+                    cluster.await(() -> faults.delayedCount() == 1, Duration.ofSeconds(30));
+                } catch (AssertionError failure) {
+                    System.err.println("Pending transfer: delayed=" + faults.delayedCount()
+                            + ", selected=" + cluster.activeViews(GROUP)
+                            + ", other=" + cluster.activeViews(OTHER));
+                    try {
+                        System.err.println("Pending operation: "
+                                + control.call("GET", "operations/" + operation, null, null));
+                    } catch (Exception captureFailure) {
+                        failure.addSuppressed(captureFailure);
+                    }
+                    throw failure;
+                }
                 assertEquals(5L, business.execute(GROUP, new CounterStateMachine.Add(5))
                         .toCompletableFuture().get(20, TimeUnit.SECONDS));
                 process.destroyForcibly();
