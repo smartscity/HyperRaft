@@ -83,7 +83,9 @@ from consuming the response. This experimental test was replaced, not weakened
 into a passing claim. Its red logs remain as investigation evidence only.
 
 Next verification uses complete `{}` bodies for 32 consecutive real HTTPS
-rejections, followed by health on the same client. The actual in-process legacy
+rejections, followed by health on the same client. The final regression alternates
+16 original blocking `send` calls and 16 diagnostic `sendAsync` calls, preserving
+coverage of both client entry points. The actual in-process legacy
 rejection test now captures parent threads after five seconds without changing
 its original ten-second HTTP deadline or sending another request. This places
 live HTTP worker evidence before client cancellation, rather than inspecting

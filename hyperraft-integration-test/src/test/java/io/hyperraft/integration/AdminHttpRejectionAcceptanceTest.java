@@ -39,14 +39,20 @@ class AdminHttpRejectionAcceptanceTest {
                         .header("Content-Type", "application/json")
                         .timeout(Duration.ofSeconds(10))
                         .POST(HttpRequest.BodyPublishers.ofString("{}")).build();
-                var pending = control.http.sendAsync(request, HttpResponse.BodyHandlers.ofString());
-                try {
-                    pending.get(3, TimeUnit.SECONDS);
-                } catch (java.util.concurrent.TimeoutException observing) {
-                    System.err.println("Pending full-body rejection " + index + ": " + ProcessThreadDump.target(process));
-                    System.err.println(ProcessThreadDump.current());
+                HttpResponse<String> response;
+                if (index % 2 == 0) {
+                    // Preserve coverage of the original blocking HttpClient entry point.
+                    response = control.http.send(request, HttpResponse.BodyHandlers.ofString());
+                } else {
+                    var pending = control.http.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+                    try {
+                        pending.get(3, TimeUnit.SECONDS);
+                    } catch (java.util.concurrent.TimeoutException observing) {
+                        System.err.println("Pending full-body rejection " + index + ": " + ProcessThreadDump.target(process));
+                        System.err.println(ProcessThreadDump.current());
+                    }
+                    response = pending.get(11, TimeUnit.SECONDS);
                 }
-                var response = pending.get(11, TimeUnit.SECONDS);
                 assertEquals(409, response.statusCode(), response.body());
                 assertTrue(response.body().contains("UPGRADE_REQUIRED"), response.body());
             }
