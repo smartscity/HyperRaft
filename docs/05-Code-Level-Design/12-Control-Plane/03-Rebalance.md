@@ -80,7 +80,11 @@ The operation owner serializes diagnostic transitions with worker/shutdown
 completion. A terminal immutable status is published before notifying its future;
 late observations and retries cannot overwrite it. Future callbacks execute outside
 the operation monitor to avoid lock inversion with admission/status readers.
-This ordering does not make diagnostic status a Raft safety authority.
+Admission reclaims owner-published terminal results before deduplication and
+capacity checks, including submissions made from completion callbacks. Cleanup
+uses operation identity so an old worker cannot release a replacement operation
+or its Node budget. Caller cancellation alone does not reclaim a still-running
+worker admission. This ordering does not make diagnostic status a Raft safety authority.
 
 No automatic Placement scheduler, persistent operation journal, per-Group
 pool, background target regeneration, snapshot byte transfer, Joint quorum

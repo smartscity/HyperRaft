@@ -149,6 +149,11 @@ PREPARING/PREPARED 对应 PENDING；execute 被持久受理后才 RUNNING。准�
 
 ## 6. 持久化：有收据才能发、有解除记录才能放行
 
+读取操作视图时，`LeadershipTransferLedger` 在同一发布锁内取得 intent 与
+governance blocker 的不可变快照。投影不得把旧 `UNRESOLVED` intent 与新释放后的
+`ALLOWED` admission 拼在一起。执行活跃状态另行采样，操作准入仍按当前版本和证据
+重新校验；视图快照不新增治理权威或持久格式。
+
 `LeadershipTransferJournal` 由 Control 操作子系统拥有；使用现有 metadata 目录排他锁和 `AtomicControlFile` 强制发布模板。它不是 Raft 日志或全域仲裁，不支持两个 Control 同时写，也不引入 etcd。
 新文件 `leadership-transfers.bin`，格式 v1：32-bit magic `0x48525452`、32-bit 版本、32-bit payload 长度、UTF-8 JSON payload、对前述字节的 32-bit CRC32C；整数头用 big endian。payload 含 clusterId、storeId、递增 imageRevision 和 records；64-bit JSON 值为十进制字符串。未知版本、CRC/身份错误、截断、重复 id、非法状态或上限溢出均拒绝加载，不以空文件代替。
 首次启用是显式初始化：先强制发布空 journal，再发布绑定 clusterId/storeId 的存储 manifest，完成前不开放治理。manifest 文件为 `leadership-transfer-store.bin`，采用相同 v1 头/JSON/CRC32C 结构，magic 为 `0x4852544d`，最多 4 KiB。部署绑定 expectedStoreId；后续 journal 或 manifest 缺失/不匹配都视为损坏，不自动重建。初始化中断仅允许从身份匹配、revision=0 且 records/archived 均为空的原初始化继续，不能拿该路径覆盖已使用的目录。

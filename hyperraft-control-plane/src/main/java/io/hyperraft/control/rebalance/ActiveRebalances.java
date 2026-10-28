@@ -33,6 +33,10 @@ final class ActiveRebalances {
         if (closed) {
             throw new RebalanceFailure(RebalanceFailure.Reason.SERVER_STOPPED);
         }
+        for (GroupRebalanceOperation completed : active.values().stream()
+                .filter(GroupRebalanceOperation::finished).toList()) {
+            release(completed);
+        }
         GroupRebalanceOperation existing = active.get(target.groupId());
         if (existing != null) {
             if (!existing.target().equals(target)) {

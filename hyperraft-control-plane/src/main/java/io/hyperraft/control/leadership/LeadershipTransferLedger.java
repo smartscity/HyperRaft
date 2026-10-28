@@ -27,6 +27,12 @@ import java.util.function.UnaryOperator;
  * lock and has terminated every sender from the previous process lifetime.
  */
 final class LeadershipTransferLedger {
+    /**
+     * Captures intent and admission under the ledger's publication monitor.
+     */
+    record ViewSnapshot(LeadershipTransferIntent intent, UUID blocker) {
+    }
+
     private final LeadershipTransferJournal journal;
     private final GovernanceReservations reservations;
     private final UUID processIncarnation = UUID.randomUUID();
@@ -136,9 +142,13 @@ final class LeadershipTransferLedger {
         return history.get(id);
     }
 
-    UUID blocker(LeadershipTransferIntent record) {
+    /**
+     * Prevents a view from combining an old intent with a later admission release.
+     */
+    synchronized ViewSnapshot snapshot(UUID id) {
+        var record = journal.get(id);
         var holder = reservations.holder(scope(record).iterator().next());
-        return holder == null ? null : holder.value();
+        return new ViewSnapshot(record, holder == null ? null : holder.value());
     }
 
     void requireParent(LeadershipTransferIntent record, UUID parent) {

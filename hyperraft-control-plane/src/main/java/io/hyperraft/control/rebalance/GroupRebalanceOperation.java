@@ -34,6 +34,13 @@ final class GroupRebalanceOperation {
         return status;
     }
 
+    /**
+     * Reports an owner-published terminal result, excluding caller cancellation.
+     */
+    boolean finished() {
+        return result.isDone() && terminalStatus();
+    }
+
     synchronized void observed(RebalanceObservation actual, RebalanceAction action) {
         if (acceptsTransition()) {
             RebalanceStatus.Phase phase = action instanceof RebalanceAction.Wait
@@ -87,9 +94,16 @@ final class GroupRebalanceOperation {
      * Checks transition admission while the operation monitor is held.
      */
     private boolean acceptsTransition() {
-        return !result.isDone() && switch (status.phase()) {
-            case COMPLETED, BLOCKED, FAILED -> false;
-            default -> true;
+        return !result.isDone() && !terminalStatus();
+    }
+
+    /**
+     * Recognizes the immutable terminal phases published by this owner.
+     */
+    private boolean terminalStatus() {
+        return switch (status.phase()) {
+            case COMPLETED, BLOCKED, FAILED -> true;
+            default -> false;
         };
     }
 }

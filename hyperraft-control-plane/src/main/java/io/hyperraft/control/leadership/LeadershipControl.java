@@ -400,7 +400,8 @@ public final class LeadershipControl implements AutoCloseable {
     }
 
     private LeadershipTransferView view(ControlPrincipal principal, UUID id) {
-        var record = ledger.get(id);
+        var snapshot = ledger.snapshot(id);
+        var record = snapshot.intent();
         boolean active = work.active(id);
         var modes = new java.util.ArrayList<String>();
         if (!record.released() && record.stage().status().terminal() && !active) {
@@ -410,7 +411,7 @@ public final class LeadershipControl implements AutoCloseable {
                 addPermitted(modes, "REVALIDATE_TERM", principal, Permission.LEADERSHIP_RECOVERY, record);
             }
         }
-        return LeadershipTransferView.from(record, ledger.blocker(record)).toBuilder()
+        return LeadershipTransferView.from(record, snapshot.blocker()).toBuilder()
                 .attemptActive(active).allowedRecoveryModes(List.copyOf(modes)).build();
     }
 

@@ -1,6 +1,39 @@
 # Control process timeout evidence follow-up
 
+## Leadership view publication race
+
+Source `2bda727`, snapshot job `122941331819`, observed retryAdmission ALLOWED
+with resolution UNRESOLVED in `LeadershipControlTest`. The view reads an intent,
+then work activity, then the reservation holder separately; a recovery can publish
+its durable resolution and release admission between these reads. The returned
+view can combine an old intent with a new admission state.
+
+Ownership/design gate: the existing LeadershipTransferLedger already serializes
+durable intent publication and reservation release. It should return an immutable
+intent/blocker pair under that same monitor. Control then projects that pair and
+separately samples activity. No protocol, persistence, wire field or send budget
+changes are needed. This is a snapshot Value Object, not a new state owner. A
+controlled test pauses the existing view between its intent and activity reads,
+publishes release through the ledger, and verifies a coherent conservative view.
+The controlled test fails on the old projection with BLOCKED expected / ALLOWED
+actual, then passes with the ledger snapshot. Final local verification of the
+admission and view changes: 128 Control tests plus four real integration cases,
+zero failures/errors/skips in 2m 5s. Three admission regressions also failed on
+the old owner; five admission cases now cover resubmission, global/Node bounds,
+stale cleanup and caller cancellation. Remote verification follows.
+
 ## Rebalance completion publication race
+
+Adjacent admission review: a result callback can resubmit before the worker's
+finally block releases its old admission. `ActiveRebalances` must reclaim an
+already-completed entry before same-target deduplication and capacity checks.
+The existing synchronized owner and identity-checked release retain both Group
+and Node limits; the former worker's later release cannot remove a replacement.
+No new queue, retry policy or state field is needed. Deterministic callback tests
+cover successful/failed resubmission and stale cleanup versus new admission.
+Reclaim only owner-published terminal results; cancellation of the public future
+alone must not free a still-running worker admission. Reclaim is a bounded scan
+of the existing active domain collection, with no pending work queue.
 
 Source `ebc64d3`, release job `122931960356`, independently reproduced
 `RebalanceExecutorTest#learnerMigrationConvergesAfterCatchUpWithoutPrematureRemoval`:

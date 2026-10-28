@@ -223,6 +223,56 @@ class LeadershipControlTest {
         }
     }
 
+    @Test
+    void viewCannotCombineAnOldUnresolvedIntentWithReleasedAdmission() throws Exception {
+        var remote = new Remote();
+        try (var fixture = open(remote, UUID.randomUUID(), true);
+             var reader = io.hyperraft.tools.concurrent.BoundedExecutorFactory.INSTANCE.create(
+                     new io.hyperraft.tools.concurrent.ExecutorSpec("leadership-view-test", 1, 1,
+                             io.hyperraft.tools.concurrent.ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT))) {
+            var ledgerField = LeadershipControl.class.getDeclaredField("ledger");
+            ledgerField.setAccessible(true);
+            var ledger = (LeadershipTransferLedger) ledgerField.get(fixture.control);
+            var workField = LeadershipControl.class.getDeclaredField("work");
+            workField.setAccessible(true);
+            var work = (LeadershipWork) workField.get(fixture.control);
+            var projection = LeadershipControl.class.getDeclaredMethod("view", ControlPrincipal.class, UUID.class);
+            projection.setAccessible(true);
+            UUID id = ledger.admit(CLUSTER, GROUP, B, "admin", "view-race", null, null)
+                    .identity().operationId();
+            var reading = new java.util.concurrent.atomic.AtomicReference<Thread>();
+            java.util.concurrent.Future<LeadershipTransferView> pending;
+            // Pause the real projection at activity sampling, after its intent read.
+            synchronized (work) {
+                pending = reader.executor().submit(() -> {
+                    reading.set(Thread.currentThread());
+                    return (LeadershipTransferView) projection.invoke(fixture.control, ADMIN, id);
+                });
+                long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+                boolean atActivityRead = false;
+                while (!atActivityRead && System.nanoTime() < deadline) {
+                    Thread thread = reading.get();
+                    atActivityRead = thread != null && java.util.Arrays.stream(thread.getStackTrace())
+                            .anyMatch(frame -> frame.getClassName().equals(LeadershipWork.class.getName())
+                                    && frame.getMethodName().equals("active"));
+                    if (!atActivityRead) {
+                        Thread.sleep(1);
+                    }
+                }
+                assertTrue(atActivityRead, "view must reach the controlled publication boundary");
+                ledger.update(id, before -> LeadershipCompletion.resolved(before.finish(
+                        TransferStage.Result.REJECTED, TransferReason.TICKET_EXPIRED)));
+            }
+            var beforeRelease = pending.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals(LeadershipTransferIntent.Resolution.UNRESOLVED, beforeRelease.resolution());
+            assertEquals("BLOCKED", beforeRelease.retryAdmission());
+            var afterRelease = fixture.control.get(ADMIN, id);
+            assertEquals(LeadershipTransferIntent.Resolution.RETIRED, afterRelease.resolution());
+            assertEquals("ALLOWED", afterRelease.retryAdmission());
+            assertEquals(0, remote.starts.get());
+        }
+    }
+
     private Fixture open(Remote remote, UUID store, boolean initialize) {
         var authorization = new AuthorizationPolicy();
         var reservations = new GovernanceReservations();
