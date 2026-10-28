@@ -1,5 +1,17 @@
 # Dedicated Runner work remaining — 2026-10-27
 
+Rechecked **2026-10-28**: repository Runner settings still show **There are no
+runners configured**. No Runner was registered, variables changed or measurement
+queued. [Read-only readiness receipt](evidence/2026-10-28-control-timeout/runner-readiness.json).
+
+The existing suites also exceed the earlier ten-minute diagnostic allowance:
+Nightly has 6 scenarios / 18 iterations / **45 minutes** of warmup + measurement;
+Release has 32 scenarios / 94 iterations / **263 minutes** of warmup + measurement.
+These are offline plan totals, excluding setup/drain/cleanup, **not execution
+results**. Both workflows serialize their four shards (`max-parallel: 1`).
+Even after hardware is supplied, their full execution needs an explicit longer
+budget; they must not be silently dispatched as another short diagnostic.
+
 The GitHub repository Runner page was inspected again during the diagnostic
 follow-up and showed **There are no runners configured**. No dedicated workload
 was queued. A hosted, instrumented, single-JVM diagnostic cannot close these items.

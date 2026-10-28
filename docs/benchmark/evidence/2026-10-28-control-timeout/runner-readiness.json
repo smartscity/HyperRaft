@@ -1,0 +1,38 @@
+{
+  "checkedAtUtc": "2026-10-28T13:55:42Z",
+  "url": "https://github.com/smartscity/HyperRaft/settings/actions/runners",
+  "visibleResult": "There are no runners configured",
+  "variables": "NOT_INSPECTED",
+  "configurationChanged": false,
+  "timedBenchmarkExecuted": false,
+  "plans": {
+    "nightly": {
+      "iterations": 18,
+      "timedSeconds": 2700,
+      "maximumSerialSeconds": 10260,
+      "shards": 4,
+      "scenarios": 6,
+      "shardMaximumSeconds": [
+        3420,
+        3420,
+        1710,
+        1710
+      ],
+      "status": "PLAN_ONLY / NOT_RUN"
+    },
+    "release": {
+      "iterations": 94,
+      "timedSeconds": 15780,
+      "maximumSerialSeconds": 55260,
+      "shards": 4,
+      "scenarios": 32,
+      "shardMaximumSeconds": [
+        13680,
+        13680,
+        13680,
+        14220
+      ],
+      "status": "PLAN_ONLY / NOT_RUN"
+    }
+  }
+}

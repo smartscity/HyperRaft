@@ -1,5 +1,9 @@
 # GitHub Actions acceptance — 2026-10-27
 
+2026-10-28 follow-up: [bounded Control timeout evidence](../engineering/Control-Timeout-Evidence-2026-10-28.md)
+is locally verified and awaiting new remote verification. It changes test-only
+failure capture, not the measured production source. No new timed Benchmark ran.
+
 ## Diagnostic follow-up: final verified source
 
 **IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / BENCHMARK_VERIFIED (one hosted

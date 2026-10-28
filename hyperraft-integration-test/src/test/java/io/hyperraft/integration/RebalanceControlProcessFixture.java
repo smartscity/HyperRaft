@@ -11,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -124,7 +125,22 @@ final class RebalanceControlProcessFixture implements AutoCloseable {
     }
 
     HttpResponse<String> send(String method, String path, String key, Object body) throws Exception {
-        return http.send(request(method, path, key, body), HttpResponse.BodyHandlers.ofString());
+        try {
+            return http.send(request(method, path, key, body), HttpResponse.BodyHandlers.ofString());
+        } catch (HttpTimeoutException timeout) {
+            // Capture before close() destroys the evidence; do not resend the request.
+            try {
+                System.err.println("Control HTTP timeout; parent threads: " + ProcessThreadDump.current());
+                for (var process : processes) {
+                    if (process.isAlive()) {
+                        System.err.println("Control child threads: " + ProcessThreadDump.target(process));
+                    }
+                }
+            } catch (RuntimeException captureFailure) {
+                timeout.addSuppressed(captureFailure);
+            }
+            throw timeout;
+        }
     }
 
     JsonNode call(String method, String path, String key, Object body) throws Exception {

@@ -1,0 +1,64 @@
+# Control process timeout evidence follow-up
+
+Scope: continue the unresolved correctness risk from the Benchmark acceptance;
+no additional timed Benchmark, deployment or protocol change. The historical
+release rehearsal on source `0a2d232`, run `40461393788`, attempt 1 timed out at
+the legacy Drain HTTP call. Its original artifact `12714193944` was downloaded
+on 2026-10-28 and SHA-256 verified as
+`5369b691fd5eed69c77b2270a7077236a4ddd01c59b6fd2089e641913b2e15b0`.
+The XML contains `HttpTimeoutException` and an empty child-process diagnostic
+tail. The same-source retry passed. Historical cause remains UNKNOWN.
+
+## Ownership and implementation gate
+
+Owning API: [Control Admin API](../05-Code-Level-Design/12-Control-Plane/05-Admin-API.md)
+and [S2 plan API](../05-Code-Level-Design/12-Control-Plane/19-Rebalance-Plan-API.md).
+The enabled S2 legacy Drain route checks local authorization and immediately
+rejects with UPGRADE_REQUIRED. There is no Raft operation on that branch; an empty
+exception log does not establish whether the request reached the handler.
+
+`RebalanceControlProcessFixture` continues to own child lifetimes and HTTP calls.
+A test-only `ProcessThreadDump` owns bounded JDK attach-command execution and its
+result. Capture occurs on the existing caller thread after an HTTP timeout,
+before fixture teardown. No worker pool, server state, request payload, credential,
+system-property inventory or mutation retry is added. The original exception
+must propagate even if capture fails. Capture can perturb a hung process, so it
+is failure evidence only, never a performance measurement.
+
+| Problem | Pattern candidate | Decision |
+|---|---|---|
+| JDK thread-dump command and lifecycle | Adapter / lifecycle owner | Test-only component owns command cleanup, deadline and bounded output |
+| Capture outcome | Value Object | Explicit status and bounded text, no success inferred from absent output |
+| Fixture failure hook | Existing fixture composition | Delegate on typed HTTP timeout; preserve the original exception and request count |
+| Recovery/retry | Strategy / State | Not introduced: there is no new recovery policy or protocol transition |
+| General diagnostic framework | Facade / Observer / Builder / Factory | Not introduced: one concrete test-boundary capture needs no registration or configurable object graph |
+
+Verification: actual child JVM thread capture; exited target; excessive command
+output; stuck command timeout; unchanged real TLS/HTTP Rebalance process tests.
+Store evidence through existing JUnit XML/text artifact retention. Keep actual
+local/remote outcomes and remaining environment prerequisites separate.
+
+## Local implementation and review
+
+`ProcessThreadDump` limits child command output to 65,536 bytes and collection
+to three seconds, followed by at most one second waiting for forced command
+cleanup. It never terminates the target JVM. Parent evidence is capped at 128
+threads, 32 frames each and 65,536 characters. Only the typed synchronous HTTP
+timeout path invokes capture; the same original exception is rethrown without a
+request resend. Existing concurrent asynchronous acceptance calls remain unchanged.
+Future timeouts in those direct calls do not yet invoke this fixture hook.
+
+Before changes, both existing Rebalance process tests passed in a 1m 6s Gradle
+run. After changes, four actual child-JVM capture tests plus both unchanged real
+Control process tests passed in 49s: 6 tests, zero failures/errors/skips. The old
+HTTP timeout was NOT_REPRODUCED, not fixed or explained. Full current-source
+remote verification is pending. This change is failure-evidence hardening only.
+
+Architecture/pattern review: the Adapter owns attach-command cleanup and bounds;
+the immutable capture value reports completeness; the fixture retains process
+ownership and original failure semantics. No production code, dependency,
+protocol state, worker pool, wire/API format or durability rule changed. No new
+State/Strategy is needed because no recovery policy was added.
+
+[Retained local and historical evidence](../benchmark/evidence/2026-10-28-control-timeout/sha256.json)
+is separate from [prior remote acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
