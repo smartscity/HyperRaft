@@ -62,3 +62,37 @@ State/Strategy is needed because no recovery policy was added.
 
 [Retained local and historical evidence](../benchmark/evidence/2026-10-28-control-timeout/sha256.json)
 is separate from [prior remote acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
+
+## First remote follow-up and rejected hypothesis
+
+Source `5dd8830` passed Quick correctness and Gradle/release rehearsal, but Maven
+and snapshot rehearsal run `40701438183` both timed out in the existing
+`ControlAdminAeronAcceptanceTest` legacy Rebalance rejection (line 266). No retry
+has been used to erase these failures. The new diagnostic-command tests passed
+on all those runners.
+
+A controlled partial-upload experiment withheld the final byte of the request.
+Its live child dump shows `AdminApiHandler.handle -> HttpsExchangeImpl.close ->
+ExchangeImpl.close -> LeftOverInputStream.close/drain -> SocketDispatcher.read0`.
+That is evidence of waiting for an incomplete upload, not yet proof of the
+full-body CI failure. Explicitly closing the response stream before exchange
+cleanup did not make this experiment pass and the production edit was reverted.
+Local JDK 21 `Exchange.sendRequestBody` waits for `sendBodyAsync` before invoking
+`getResponseAsync`; the unfinished publisher therefore also prevents the client
+from consuming the response. This experimental test was replaced, not weakened
+into a passing claim. Its red logs remain as investigation evidence only.
+
+Next verification uses complete `{}` bodies for 32 consecutive real HTTPS
+rejections, followed by health on the same client. The actual in-process legacy
+rejection test now captures parent threads after five seconds without changing
+its original ten-second HTTP deadline or sending another request. This places
+live HTTP worker evidence before client cancellation, rather than inspecting
+already-idle threads after timeout. No production fix is currently claimed.
+
+The complete-body acceptance and existing Control Admin acceptance passed locally
+in 1m 43s (2 tests, zero failures/errors/skips), with 32 consecutive real rejection
+responses and subsequent health. The new test does not emit TPS/latency rankings
+and is not a benchmark. The production tree is unchanged. Source `5dd8830` Quick
+artifact independently totals 669 tests / 190 integration / zero failures/errors/
+skips, but its separate Build workflow has two genuine HTTP-timeout failures;
+overall current correctness acceptance is not called green on that evidence.

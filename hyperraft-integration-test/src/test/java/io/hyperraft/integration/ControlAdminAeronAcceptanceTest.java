@@ -406,10 +406,17 @@ final class ControlAdminAeronAcceptanceTest {
     }
 
     private void assertUpgradeRequired(HttpClient http, URI base, String path, String body) throws Exception {
-        var response = http.send(HttpRequest.newBuilder(base.resolve(path))
+        var pending = http.sendAsync(HttpRequest.newBuilder(base.resolve(path))
                 .header("Authorization", "Bearer " + KEY).header("Idempotency-Key", "legacy-" + path)
                 .timeout(Duration.ofSeconds(10)).POST(HttpRequest.BodyPublishers.ofString(body)).build(),
                 HttpResponse.BodyHandlers.ofString());
+        try {
+            pending.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException observing) {
+            // Capture live HTTPS state before the original request deadline; never resend.
+            System.err.println("Pending legacy rejection: " + ProcessThreadDump.current());
+        }
+        var response = pending.get(11, java.util.concurrent.TimeUnit.SECONDS);
         assertEquals(409, response.statusCode(), response.body());
         assertTrue(response.body().contains("UPGRADE_REQUIRED"), response.body());
     }

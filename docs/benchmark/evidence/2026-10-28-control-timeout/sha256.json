@@ -1,4 +1,9 @@
 {
+  "early-rejection-live-red.zip": "1d3ac47e1d82de324362f46119354f227eaa90ca13eff91aa54622f1f578067b",
+  "early-rejection-red.zip": "789c07aa984f0951ed4c469ab6330abc55f96722be41a5c6cef8cee627eee5b3",
+  "first-ci-failures.zip": "3ef5e5e785b865d4e6717f7f118f45b5e93f26c1ba52515a14252c8d0d2c372d",
+  "first-ci-verification.zip": "e0a16d92ef29776f1ae18fd2cfa2523d773231874c1f7c21160ea1fb9f3e5330",
+  "full-body-local.zip": "43eb96973d700e85bcf903e795fb0ecff1ed97b51b372088e1c930260efef543",
   "historical-release-timeout.zip": "5369b691fd5eed69c77b2270a7077236a4ddd01c59b6fd2089e641913b2e15b0",
   "local-tests.zip": "85b7eba54dee3bd6b117c0588c1896cace5d245683650359d295d7dfd462197f",
   "nightly-plan.json": "84bd506b7158ff832a5f63231189e5a053384c3b121dead49f67c23619d65775",

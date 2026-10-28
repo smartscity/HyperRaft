@@ -1,8 +1,15 @@
 # GitHub Actions acceptance — 2026-10-27
 
 2026-10-28 follow-up: [bounded Control timeout evidence](../engineering/Control-Timeout-Evidence-2026-10-28.md)
-is locally verified and awaiting new remote verification. It changes test-only
-failure capture, not the measured production source. No new timed Benchmark ran.
+is locally verified. Source `5dd8830` [Quick correctness 40701438144](https://github.com/smartscity/HyperRaft/actions/runs/40701438144)
+passed 669 tests / 190 integration / zero failures/errors/skips. Its
+[Build workflow 40701438183](https://github.com/smartscity/HyperRaft/actions/runs/40701438183)
+passed Gradle/release rehearsal but failed Maven and snapshot rehearsal at the
+same existing legacy Rebalance HTTP rejection. This is not an all-green acceptance.
+Live pre-timeout capture and a complete-body connection regression are being
+verified in the follow-up. Production measurement still belongs to `0a2d232`;
+no new timed Benchmark ran. Failed logs/XML and successful Quick XML are retained
+in `evidence/2026-10-28-control-timeout/`.
 
 ## Diagnostic follow-up: final verified source
 

@@ -6,6 +6,9 @@ is claimed for these report/validation changes; Raft production code is unchange
 Retain the original immutable baseline and compare only the same environment,
 load, semantic boundary and measurement version. Current report policy also
 checks append batch entries, intentional batch wait and physical observation.
+It also checks `diagnosticRecording`. The 1011.993 TPS uninstrumented Intel hosted
+sample and 590.026 TPS instrumented AMD hosted diagnostic are NOT_COMPARABLE;
+their difference is not a measured regression or a measurement of profiler cost.
 Missing historical settings fail comparison/continuation closed. Source drift
 invalidates persisted receipts while preserving raw files and checksums.
 

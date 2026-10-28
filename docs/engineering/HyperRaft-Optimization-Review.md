@@ -1,5 +1,53 @@
 # HyperRaft optimization review — 2026-10-27
 
+## Current reconciliation — 2026-10-28
+
+The historical increment below is retained with its own source/evidence boundary.
+Later source `0a2d232` passed 665 remote Java tests including 186 integration,
+131/131 ACTIVE and 22/22 ARCHITECTURE gates. Its authorized diagnostic run
+40511174314 finished in 3m 3s and correlated 11,812/11,812 successes. Local-durable
+to quorum/Dispatcher processing accounts for 47.62% of traced mean latency;
+the slowest 83.692 ms traced request waits 75.631 ms in this interval, overlapping
+roughly 68 ms persistence calls. This is measured bottleneck evidence, not proof
+of the historical 849 ms cause or performance improvement.
+
+The follow-up added opt-in Observer/Decorator spans, bounded Benchmark recording,
+offline serial/parallel accounting, 10/100-Group scheduling/storage isolation and
+group-scoped fault recovery tests. A narrow Control observation adapter handles
+typed competing read-only quorum probes within the existing precondition budget.
+Protocol ordering, durable success, owned resource limits and mutation retry rules
+remain intact. Exact code and failure history are in
+[diagnostic implementation](Benchmark-Diagnostics-Isolation-2026-10-27.md).
+
+On 2026-10-28 the user confirmed no dedicated environment is ready and prioritized
+code/correctness work. [Control timeout evidence](Control-Timeout-Evidence-2026-10-28.md)
+adds bounded test-only parent/child thread capture; six targeted tests pass locally.
+The prior TLS timeout remains NOT_REPRODUCED / UNKNOWN, not declared fixed.
+No performance optimization or additional timed workload was run in this continuation.
+
+| Original acceptance area | Actual coverage / status | Remaining work and type of dependency |
+|---|---|---|
+| P0 immutable formal baseline | Raw hosted snapshots, hashes and identities preserved; formal NOT_RUN | Fixed hardware and fuller effective environment metadata, multiple valid samples, explicit budget; not solved by a green CI |
+| P0 stage attribution | Real 16-stage correlation and slow-request path VERIFIED for one hosted sample | Separate CLIENT→COMMITTED/APPLIED percentile summaries are not yet emitted; precise host steal/device-only time is UNKNOWN |
+| P0 Multi-Group correctness | Bounded 10/100-Group hot/cold, blocked stripe, shared slow/failing storage and group-scoped partition/heal/restart tests | Sustained per-Group latency/capacity distribution requires measurement; 500-Group harness support is NOT_IMPLEMENTED |
+| Snapshot versus other Group writes | Existing `SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently` covers three Groups with capture, writes and actual snapshot install | This existing test was not reimplemented; adversarial simultaneous multi-Group leader-loss/recovery saturation is not established by it |
+| Extreme fault combinations | Existing SnapshotFault, FaultRaft, ReadIndex and membership suites plus added group-scoped fault case are CI-tested | Full original combination matrix and arbitrary state-machine linearizability are not claimed proven; expand controlled schedules separately |
+| Lifecycle/resources | Existing group/server shutdown and recovery tests plus bounded diagnostic-command cleanup | Long leak/FD/direct-memory growth acceptance remains NOT_RUN; test-only command cleanup is not a long soak |
+| Component microbenchmarks | NOT_RUN; no comprehensive component JMH suite delivered in this increment | Additional benchmark cases and authorization; hardware alone does not provide missing cases |
+| JRaft formal comparison | Existing pinned single-Group native adapter and paired smoke only | Multi-Group/distributed adapter equivalence NOT_IMPLEMENTED; formal ABBA/matched semantics and fixed-hardware execution NOT_RUN |
+| Durable physical faults | Existing deterministic I/O/corruption/failure tests | Physical ENOSPC/partial-device/process-crash matrix on isolated hardware is NOT_RUN |
+| P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-28 new test-source CI recorded separately in acceptance |
+| P0 before/after optimization | NOT_RUN / NOT_COMPARABLE across the two different hosted environments | Formal original baseline first, then targeted change and matched A/B; no speculative Scheduler/WAL rewrite |
+
+Dedicated environment is therefore **not the only remaining dependency**. Missing
+adapter/case coverage and unexecuted fault schedules remain explicit code/validation
+work; a runner cannot turn them into completed acceptance. The original three
+large requests are PARTIALLY_VERIFIED overall, not finished. See the
+[current results](../benchmark/RESULTS.md), [measured path](../benchmark/BOTTLENECKS.md)
+and [Runner/budget requirements](../benchmark/DEDICATED-RUNNER-REMAINING.md).
+
+## Historical first Quick increment
+
 ## Scope and evidence status
 
 The second user brief makes baseline evidence P0 ahead of new performance code.

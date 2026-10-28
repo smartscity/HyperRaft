@@ -11,6 +11,13 @@ longer. No automatic timed retry, expanded matrix or soak is authorized.
 Quick uses 3 replicas in one JVM, one Group, 32 B Counter, 4 clients, inflight 8,
 10 s warmup and 20 s measurement, once. It is smoke evidence only.
 
+A later explicit follow-up authorized one additional instrumented Quick under
+the same ten-minute bound. It completed in 3m 3s (run 40511174314), with complete
+JFR stage correlation; the original uninstrumented Quick completed in 2m 22s
+(run 40450313597). Both permissions have been consumed. The 2026-10-28 continuation
+prioritizes code and correctness while dedicated hardware is not available;
+it does not automatically authorize another timed run or the full suites.
+
 The prepared [minimal suite](../../hyperraft-benchmark/config/baseline-minimal.json)
 has 9 scenarios × 3 repetitions: 32 B/inflight 1, 128 B/inflight 1,
 128 B/inflight 8/32/128, 4 KiB/inflight 32, 10 and 100 Groups, and 100 Groups
@@ -25,8 +32,8 @@ budget. Reducing it to one short sample would not satisfy the baseline contract.
 | Metric | Boundary | Current coverage |
 |---|---|---|
 | CLIENT_E2E | before execute to successful completion; open loop starts at intended send time | measured by existing Runner |
-| WRITE_COMMITTED | intended submit to required durable quorum commit | separate correlated latency N/A |
-| WRITE_APPLIED | intended submit to Leader apply completion | separate correlated latency N/A; success waits for apply |
+| WRITE_COMMITTED | intended submit to required durable quorum commit | opt-in raw request/index correlation and COMMIT_DURABLE markers exist; a separate full E2E percentile report for this boundary is not yet emitted |
+| WRITE_APPLIED | intended submit to Leader apply completion | opt-in raw request/index correlation and APPLIED markers exist; a separate full E2E percentile report for this boundary is not yet emitted; success waits for apply |
 
 Always publish submitted/succeeded/failed/backpressure/UNKNOWN_OUTCOME and
 schedule misses beside latency. Histograms contain successful requests only.
@@ -40,7 +47,10 @@ Closed-loop throughput is not automatically sustainable open-loop capacity.
 Microbenchmarks, same-JVM end-to-end, Multi-Group, and independent-process/machine
 runs are separate evidence classes. Existing process integration smoke does not
 establish distributed benchmark capacity. JFR/agent runs are diagnostic and need
-uninstrumented controls; no profiling was run in this task yet.
+uninstrumented controls. The later authorized diagnostic retained JFR and an
+actual same-request stage path; no matched uninstrumented overhead control was
+run. See [diagnostic boundary definitions](DIAGNOSTICS.md); in particular State
+may observe durable commit before the Dispatcher emits its completion marker.
 
 ## Reproducible entry points
 
