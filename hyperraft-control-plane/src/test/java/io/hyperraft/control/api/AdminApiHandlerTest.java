@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AdminApiHandlerTest {
@@ -62,6 +63,29 @@ class AdminApiHandlerTest {
     private static final String VIEWER_KEY = "v".repeat(40);
     private static final String ADMIN_KEY = "a".repeat(40);
     private final ObjectMapper json = new ObjectMapper();
+
+    @Test
+    void legacyRejectionConsumesTheCompleteRequestBeforePublishingResponse() throws Exception {
+        try (Fixture fixture = new Fixture();
+             var socket = new java.net.Socket("127.0.0.1", fixture.server.getAddress().getPort())) {
+            socket.setSoTimeout(250);
+            var output = socket.getOutputStream();
+            output.write(("POST /api/v1/groups/group/leadership HTTP/1.1\r\n"
+                    + "Host: localhost\r\nAuthorization: Bearer " + ADMIN_KEY + "\r\n"
+                    + "Content-Length: 2\r\nConnection: close\r\n\r\n{")
+                    .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            output.flush();
+            assertThrows(java.net.SocketTimeoutException.class, () -> socket.getInputStream().read(),
+                    "final rejection must wait for the complete bounded request body");
+            output.write('}');
+            output.flush();
+            socket.setSoTimeout(5000);
+            String response = new String(socket.getInputStream().readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(response.startsWith("HTTP/1.1 409"), response);
+            assertTrue(response.contains("TRANSFER_API_UPGRADE_REQUIRED"), response);
+        }
+    }
 
     @Test
     void authenticationReadContractAndTypedErrors() throws Exception {

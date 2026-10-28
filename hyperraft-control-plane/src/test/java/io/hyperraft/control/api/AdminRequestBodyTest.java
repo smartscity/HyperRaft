@@ -19,6 +19,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AdminRequestBodyTest {
     @Test
+    void oversizedJsonDoesNotWaitForASecondDiscardAllowance() throws Exception {
+        try (var fixture = new Fixture();
+             var socket = new java.net.Socket("127.0.0.1", fixture.server.getAddress().getPort())) {
+            socket.setSoTimeout(5000);
+            var output = socket.getOutputStream();
+            output.write(("POST /json HTTP/1.1\r\nHost: localhost\r\n"
+                    + "Content-Type: application/json\r\nContent-Length: 65536\r\n\r\n"
+                    + "x".repeat(AdminRequestBody.MAX_BYTES + 1))
+                    .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            output.flush();
+            var input = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    socket.getInputStream(), java.nio.charset.StandardCharsets.US_ASCII));
+            assertTrue(input.readLine().startsWith("HTTP/1.1 400"));
+            String line;
+            boolean closes = false;
+            while ((line = input.readLine()) != null && !line.isEmpty()) {
+                closes |= line.equalsIgnoreCase("Connection: close");
+            }
+            assertTrue(closes);
+        }
+    }
+
+    @Test
     void emptyAndExactLimitIgnoredBodiesKeepTheirRejectionAndConnection() throws Exception {
         try (var fixture = new Fixture()) {
             for (String body : new String[] {"", "x".repeat(AdminRequestBody.MAX_BYTES)}) {

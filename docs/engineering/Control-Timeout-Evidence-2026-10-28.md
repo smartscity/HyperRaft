@@ -34,8 +34,26 @@ cases) passed in 1m 59s, zero failures/errors/skips. Three new real-HTTP request
 policy tests cover empty/exact-limit/oversized ignored content, connection-close
 signalling and unchanged JSON type/shape/size rejection. Architecture review:
 bounded consumption is owned by the HTTP adapter; routing/auth/error mapping and
-Raft durability/state are unchanged. Full corrected-source remote verification
-is pending. No new timed Benchmark was run.
+Raft durability/state are unchanged. The first corrected-source Build run `40718369237` passed Maven and both
+rehearsals, but Gradle failed the independent
+`RebalancePlanRecoveryAeronTest` final COMPLETED assertion (line 114). Its old
+Gradle job did not retain XML, so the actual returned operation state is unavailable;
+this failure remains UNKNOWN, not attributed to HTTP. The existing CI workflow
+now retains Gradle XML/HTML and Maven Surefire evidence with `if: always()`.
+No new timed Benchmark was run.
+
+An additional raw-socket regression verifies response ordering: removing the
+pre-response body consumption makes the assertion fail; restoring it passes all
+117 Control tests. It is a deliberately incomplete upload used only to prove
+the ordering contract, not to reproduce the complete-body TLS race. A separate
+oversized-JSON regression sends only the first 16 KiB + 1 byte of a larger
+declared body and requires an immediate 400/Connection-close response. The
+HTTP adapter skips a second discard once its read policy has disabled reuse;
+no extra per-request state or new lifecycle abstraction is introduced.
+Final local verification passes 118 Control tests and nine integration invocations
+(eight TLS lifecycles plus Rebalance recovery), zero failures/errors/skips in
+1m 30s. The historical recovery failure did not reproduce locally; it is not
+claimed fixed. Corrected-source full remote verification follows.
 
 Source `5ffc2ab` verification was not all-green: snapshot rehearsal reproduced the
 blocking complete-body rejection timeout; release rehearsal failed while waiting
@@ -97,7 +115,7 @@ output; stuck command timeout; unchanged real TLS/HTTP Rebalance process tests.
 Store evidence through existing JUnit XML/text artifact retention. Keep actual
 local/remote outcomes and remaining environment prerequisites separate.
 
-## Local implementation and review
+## Historical first diagnostic-only implementation and review
 
 `ProcessThreadDump` limits child command output to 65,536 bytes and collection
 to three seconds, followed by at most one second waiting for forced command
@@ -122,7 +140,7 @@ State/Strategy is needed because no recovery policy was added.
 [Retained local and historical evidence](../benchmark/evidence/2026-10-28-control-timeout/sha256.json)
 is separate from [prior remote acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
 
-## First remote follow-up and rejected hypothesis
+## Historical first remote follow-up and rejected hypothesis
 
 Source `5dd8830` passed Quick correctness and Gradle/release rehearsal, but Maven
 and snapshot rehearsal run `40701438183` both timed out in the existing

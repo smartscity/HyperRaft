@@ -53,6 +53,9 @@ final class AdminRequestBody {
      * perform an unbounded drain or admit the next exchange during this read.
      */
     void discardBeforeResponse(HttpExchange exchange) throws IOException {
+        if ("close".equalsIgnoreCase(exchange.getResponseHeaders().getFirst("Connection"))) {
+            return;
+        }
         if (exchange.getRequestBody().readNBytes(MAX_BYTES + 1).length > MAX_BYTES) {
             exchange.getResponseHeaders().set("Connection", "close");
         }

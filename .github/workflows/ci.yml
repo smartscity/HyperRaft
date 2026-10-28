@@ -41,6 +41,14 @@ jobs:
         run: ./mvnw -B -ntp clean verify
       - name: Require complete test and architecture evidence
         run: python3 -B scripts/release/preflight.py tests
+      - name: Retain Maven correctness evidence on success or failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: maven-correctness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: '**/target/surefire-reports/'
+          retention-days: 30
+          if-no-files-found: warn
 
   gradle:
     runs-on: ubuntu-24.04
@@ -63,6 +71,16 @@ jobs:
           java -version
       - name: Preserve the existing Gradle correctness build
         run: ./gradlew clean build -PincludeBenchmark=false --no-daemon --console=plain
+      - name: Retain Gradle correctness evidence on success or failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gradle-correctness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            **/build/test-results/test/*.xml
+            **/build/reports/tests/test/
+          retention-days: 30
+          if-no-files-found: warn
 
   release-rehearsal:
     strategy:
