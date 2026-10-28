@@ -22,4 +22,11 @@ COMMIT_DURABLE is recorded after the Leader log.commit returns; it is an observe
 milestone, not a client commit acknowledgement. State may progress concurrently
 before Dispatcher COMMITTED. The original stage graph and source artifact remain
 unchanged. Nearest-rank quantiles are computed directly from request durations,
-never by adding/subtracting independently ranked percentiles.
+never by adding/subtracting independently ranked percentiles. The original outer
+Benchmark percentiles use lower-bound histogram bins; these exact trace ranks
+are not numerically interchangeable with that approximation, even for the same
+requests. In particular, a slightly larger inner P50 is not a timing inversion.
+
+The [16-stage measured path](../2026-10-27-diagnostic/diagnostic-path.svg)
+retains mean/P99 for every segment and the same slowest request, separately
+from these cumulative completion distributions.

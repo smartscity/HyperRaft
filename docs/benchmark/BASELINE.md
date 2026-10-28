@@ -59,4 +59,4 @@ The shared Quick plan does not make environments equivalent: this run uses AMD
 EPYC 7763 and enables diagnostic recording plus physical observation. The earlier
 run uses Intel Xeon Platinum 8573C with observation disabled. They remain separate
 immutable evidence identities, with no pooled median or performance delta.
-The 2026-10-28 test-only source does not rename either measured snapshot.
+The 2026-10-28 correctness/report changes do not rename either measured snapshot.

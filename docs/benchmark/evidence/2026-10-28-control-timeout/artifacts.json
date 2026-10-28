@@ -1,0 +1,752 @@
+[
+  {
+    "runId": 40701438144,
+    "artifacts": [
+      {
+        "id": 12822353209,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 757732,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822353209",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822353209/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:12:57Z",
+        "expires_at": "2026-11-27T14:12:56Z",
+        "updated_at": "2026-10-28T14:12:57Z",
+        "digest": "sha256:e0a16d92ef29776f1ae18fd2cfa2523d773231874c1f7c21160ea1fb9f3e5330",
+        "workflow_run": {
+          "id": 40701438144,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5dd883078d016028a9c098f6608caf1b31d52101"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40701438144/artifacts/12822353209"
+      }
+    ]
+  },
+  {
+    "runId": 40701438183,
+    "artifacts": [
+      {
+        "id": 12822437243,
+        "name": "signed-snapshot-rehearsal-40701438183-1",
+        "size_in_bytes": 433249,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822437243",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822437243/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:08:27Z",
+        "expires_at": "2026-11-11T14:08:26Z",
+        "updated_at": "2026-10-28T14:08:27Z",
+        "digest": "sha256:9e41ccc0916a8c12c945a9fac0756b30e94fc3513cc8e088f7b1cae02d678b3d",
+        "workflow_run": {
+          "id": 40701438183,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5dd883078d016028a9c098f6608caf1b31d52101"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40701438183/artifacts/12822437243"
+      },
+      {
+        "id": 12821788996,
+        "name": "signed-release-rehearsal-40701438183-1",
+        "size_in_bytes": 442173,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12821788996",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12821788996/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:09:02Z",
+        "expires_at": "2026-11-11T14:09:01Z",
+        "updated_at": "2026-10-28T14:09:02Z",
+        "digest": "sha256:88a7e587e4b288f5809079bd008f1381fe35163ed6797a2d8c0aa6fc4a91dc4c",
+        "workflow_run": {
+          "id": 40701438183,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5dd883078d016028a9c098f6608caf1b31d52101"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40701438183/artifacts/12821788996"
+      }
+    ]
+  },
+  {
+    "runId": 40706040149,
+    "artifacts": [
+      {
+        "id": 12823019870,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 800640,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12823019870",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12823019870/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:40:51Z",
+        "expires_at": "2026-11-27T14:40:50Z",
+        "updated_at": "2026-10-28T14:40:51Z",
+        "digest": "sha256:775cc7de5c9d802c505a627acb5727ef9a388c02d019f78d8b0e18135d5c1482",
+        "workflow_run": {
+          "id": 40706040149,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ded19e1e93ede792dc1145169607f085fc3b02b9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40706040149/artifacts/12823019870"
+      }
+    ]
+  },
+  {
+    "runId": 40706040036,
+    "artifacts": [
+      {
+        "id": 12824198125,
+        "name": "signed-release-rehearsal-40706040036-1",
+        "size_in_bytes": 445218,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12824198125",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12824198125/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:37:06Z",
+        "expires_at": "2026-11-11T14:37:04Z",
+        "updated_at": "2026-10-28T14:37:06Z",
+        "digest": "sha256:6fdbaf957e75af2d21fbcad97ebca4a9b7a36a77cdd4ad9a389b677d78a45ad8",
+        "workflow_run": {
+          "id": 40706040036,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ded19e1e93ede792dc1145169607f085fc3b02b9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40706040036/artifacts/12824198125"
+      },
+      {
+        "id": 12822914620,
+        "name": "signed-snapshot-rehearsal-40706040036-1",
+        "size_in_bytes": 452061,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822914620",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12822914620/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:37:29Z",
+        "expires_at": "2026-11-11T14:37:28Z",
+        "updated_at": "2026-10-28T14:37:29Z",
+        "digest": "sha256:4c21e47ec06f7548b0f708f1a821b7d0ba5160c2c85f46b58fe4e3951f6b49b9",
+        "workflow_run": {
+          "id": 40706040036,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ded19e1e93ede792dc1145169607f085fc3b02b9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40706040036/artifacts/12822914620"
+      }
+    ]
+  },
+  {
+    "runId": 40708526658,
+    "artifacts": [
+      {
+        "id": 12825278684,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 790439,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825278684",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825278684/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:56:11Z",
+        "expires_at": "2026-11-27T14:56:10Z",
+        "updated_at": "2026-10-28T14:56:11Z",
+        "digest": "sha256:0d3938d2a47aca44cf9ef7d5c0a36e8cc7a82b3a980de7cffafcd588cad28d2c",
+        "workflow_run": {
+          "id": 40708526658,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5ffc2abb1965e87b4cad84a9d6eb07f025af4ab6"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40708526658/artifacts/12825278684"
+      }
+    ]
+  },
+  {
+    "runId": 40708526574,
+    "artifacts": [
+      {
+        "id": 12825987297,
+        "name": "signed-snapshot-rehearsal-40708526574-1",
+        "size_in_bytes": 436296,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825987297",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825987297/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:52:39Z",
+        "expires_at": "2026-11-11T14:52:38Z",
+        "updated_at": "2026-10-28T14:52:39Z",
+        "digest": "sha256:98b52a204dff796d01c6f3960156fbf24957e48b5cd97c061a6d7b8b8375faa9",
+        "workflow_run": {
+          "id": 40708526574,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5ffc2abb1965e87b4cad84a9d6eb07f025af4ab6"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40708526574/artifacts/12825987297"
+      },
+      {
+        "id": 12824983618,
+        "name": "signed-release-rehearsal-40708526574-1",
+        "size_in_bytes": 434463,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12824983618",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12824983618/zip",
+        "expired": false,
+        "created_at": "2026-10-28T14:52:02Z",
+        "expires_at": "2026-11-11T14:52:01Z",
+        "updated_at": "2026-10-28T14:52:02Z",
+        "digest": "sha256:748ca8afe8a86ee5dedd82a0d1608875bec345407f5864d8b5b11d4cfe4c3a62",
+        "workflow_run": {
+          "id": 40708526574,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "5ffc2abb1965e87b4cad84a9d6eb07f025af4ab6"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40708526574/artifacts/12824983618"
+      }
+    ]
+  },
+  {
+    "runId": 40711293541,
+    "artifacts": [
+      {
+        "id": 12827486470,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 782019,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827486470",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827486470/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:12:51Z",
+        "expires_at": "2026-11-27T15:12:49Z",
+        "updated_at": "2026-10-28T15:12:51Z",
+        "digest": "sha256:1f70c07a391670496ecf9e34a931824f6acfe7c687bd38a2d1d50f79c9ef4ea2",
+        "workflow_run": {
+          "id": 40711293541,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "817ed23879ae66c0a105d738d8a781584af2400c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40711293541/artifacts/12827486470"
+      }
+    ]
+  },
+  {
+    "runId": 40711293838,
+    "artifacts": [
+      {
+        "id": 12826348708,
+        "name": "signed-snapshot-rehearsal-40711293838-1",
+        "size_in_bytes": 452021,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12826348708",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12826348708/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:08:45Z",
+        "expires_at": "2026-11-11T15:08:44Z",
+        "updated_at": "2026-10-28T15:08:45Z",
+        "digest": "sha256:b6c98d02d1bb1a158599cc3c35f877aee48d83f8af89b427c0a8079a0e5cca24",
+        "workflow_run": {
+          "id": 40711293838,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "817ed23879ae66c0a105d738d8a781584af2400c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40711293838/artifacts/12826348708"
+      },
+      {
+        "id": 12825164983,
+        "name": "signed-release-rehearsal-40711293838-1",
+        "size_in_bytes": 445432,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825164983",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12825164983/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:09:01Z",
+        "expires_at": "2026-11-11T15:09:00Z",
+        "updated_at": "2026-10-28T15:09:01Z",
+        "digest": "sha256:19caceb5076c7616846f526e80e1a08da960c899755731529d8e69bfa6401d98",
+        "workflow_run": {
+          "id": 40711293838,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "817ed23879ae66c0a105d738d8a781584af2400c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40711293838/artifacts/12825164983"
+      }
+    ]
+  },
+  {
+    "runId": 40713818489,
+    "artifacts": [
+      {
+        "id": 12829100456,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 762276,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12829100456",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12829100456/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:27:35Z",
+        "expires_at": "2026-11-27T15:27:34Z",
+        "updated_at": "2026-10-28T15:27:35Z",
+        "digest": "sha256:a09811b546c0e2f49675d287ef3ae7a05d6973ac8c101d300e77373166aa5e55",
+        "workflow_run": {
+          "id": 40713818489,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "e5a338af472b02d0ecb3019ddca391553c43ec17"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40713818489/artifacts/12829100456"
+      }
+    ]
+  },
+  {
+    "runId": 40713818502,
+    "artifacts": [
+      {
+        "id": 12827812306,
+        "name": "signed-snapshot-rehearsal-40713818502-1",
+        "size_in_bytes": 452056,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827812306",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827812306/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:24:59Z",
+        "expires_at": "2026-11-11T15:24:58Z",
+        "updated_at": "2026-10-28T15:24:59Z",
+        "digest": "sha256:2b0fb69f0d8a03d173b807584c7b51d15005a205de6ce33e4c977908c4b79d8d",
+        "workflow_run": {
+          "id": 40713818502,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "e5a338af472b02d0ecb3019ddca391553c43ec17"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40713818502/artifacts/12827812306"
+      },
+      {
+        "id": 12827542708,
+        "name": "signed-release-rehearsal-40713818502-1",
+        "size_in_bytes": 440175,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827542708",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12827542708/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:24:27Z",
+        "expires_at": "2026-11-11T15:24:26Z",
+        "updated_at": "2026-10-28T15:24:27Z",
+        "digest": "sha256:931ca78e08de7dea10ff2b6607b61aea44097b54023d60d5be7b6c127a1dd463",
+        "workflow_run": {
+          "id": 40713818502,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "e5a338af472b02d0ecb3019ddca391553c43ec17"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40713818502/artifacts/12827542708"
+      }
+    ]
+  },
+  {
+    "runId": 40718370654,
+    "artifacts": [
+      {
+        "id": 12831285279,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 760334,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831285279",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831285279/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:55:42Z",
+        "expires_at": "2026-11-27T15:55:41Z",
+        "updated_at": "2026-10-28T15:55:42Z",
+        "digest": "sha256:1214f5a25e2fa06d5624364e2b4bf3644997d7d84c50f369759d9056613d62f7",
+        "workflow_run": {
+          "id": 40718370654,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "eb3176f62845d0ced4d44eeda20a0b2c7dedc2cd"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40718370654/artifacts/12831285279"
+      }
+    ]
+  },
+  {
+    "runId": 40718369237,
+    "artifacts": [
+      {
+        "id": 12830855279,
+        "name": "signed-release-rehearsal-40718369237-1",
+        "size_in_bytes": 448200,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830855279",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830855279/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:52:37Z",
+        "expires_at": "2026-11-11T15:52:35Z",
+        "updated_at": "2026-10-28T15:52:37Z",
+        "digest": "sha256:272c97e6c665e2ae3d283fcfd190fc27eb44bf2583111c9a03b8be6defd04846",
+        "workflow_run": {
+          "id": 40718369237,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "eb3176f62845d0ced4d44eeda20a0b2c7dedc2cd"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40718369237/artifacts/12830855279"
+      },
+      {
+        "id": 12829961979,
+        "name": "signed-snapshot-rehearsal-40718369237-1",
+        "size_in_bytes": 454797,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12829961979",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12829961979/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:51:52Z",
+        "expires_at": "2026-11-11T15:51:50Z",
+        "updated_at": "2026-10-28T15:51:52Z",
+        "digest": "sha256:6b750f628e8e7aeacf70355ce8f941a53a1e14326e012d42ff810064a6dc33da",
+        "workflow_run": {
+          "id": 40718369237,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "eb3176f62845d0ced4d44eeda20a0b2c7dedc2cd"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40718369237/artifacts/12829961979"
+      }
+    ]
+  },
+  {
+    "runId": 40721117810,
+    "artifacts": [
+      {
+        "id": 12831925591,
+        "name": "maven-correctness-40721117810-1",
+        "size_in_bytes": 424969,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831925591",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831925591/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:06:56Z",
+        "expires_at": "2026-11-27T16:06:55Z",
+        "updated_at": "2026-10-28T16:06:56Z",
+        "digest": "sha256:6f67c3f1a9b89c3fa7804778a0fa0da6f484eee0b0348ef010528fa57329e16f",
+        "workflow_run": {
+          "id": 40721117810,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ebc64d3a18d829d7b2e85a2bb223926f4548394c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40721117810/artifacts/12831925591"
+      },
+      {
+        "id": 12831212005,
+        "name": "signed-snapshot-rehearsal-40721117810-1",
+        "size_in_bytes": 454881,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831212005",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831212005/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:08:46Z",
+        "expires_at": "2026-11-11T16:08:44Z",
+        "updated_at": "2026-10-28T16:08:46Z",
+        "digest": "sha256:2d18507fc9b07e8f15ba15f51be14acdcf0f552a2882943ea9614bd53cf8ccec",
+        "workflow_run": {
+          "id": 40721117810,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ebc64d3a18d829d7b2e85a2bb223926f4548394c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40721117810/artifacts/12831212005"
+      },
+      {
+        "id": 12831022197,
+        "name": "gradle-correctness-40721117810-1",
+        "size_in_bytes": 429659,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831022197",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12831022197/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:07:37Z",
+        "expires_at": "2026-11-27T16:07:36Z",
+        "updated_at": "2026-10-28T16:07:37Z",
+        "digest": "sha256:ccbbc053ba0545c6650eca1e4c140eba91c90ce45136a444426f939105e35774",
+        "workflow_run": {
+          "id": 40721117810,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ebc64d3a18d829d7b2e85a2bb223926f4548394c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40721117810/artifacts/12831022197"
+      },
+      {
+        "id": 12830881131,
+        "name": "signed-release-rehearsal-40721117810-1",
+        "size_in_bytes": 296393,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830881131",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830881131/zip",
+        "expired": false,
+        "created_at": "2026-10-28T15:59:33Z",
+        "expires_at": "2026-11-11T15:59:32Z",
+        "updated_at": "2026-10-28T15:59:33Z",
+        "digest": "sha256:7ae096d0991746834f5dc9652cfb477b35d84f3e0c6e8584881daf8249572555",
+        "workflow_run": {
+          "id": 40721117810,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ebc64d3a18d829d7b2e85a2bb223926f4548394c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40721117810/artifacts/12830881131"
+      }
+    ]
+  },
+  {
+    "runId": 40721117825,
+    "artifacts": [
+      {
+        "id": 12832007229,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 778983,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832007229",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832007229/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:11:44Z",
+        "expires_at": "2026-11-27T16:11:43Z",
+        "updated_at": "2026-10-28T16:11:44Z",
+        "digest": "sha256:d4bee9897ed5ee40c2c5898834db16b6a07ab4ed314f9f58cc0984b1ccf690ca",
+        "workflow_run": {
+          "id": 40721117825,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "ebc64d3a18d829d7b2e85a2bb223926f4548394c"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40721117825/artifacts/12832007229"
+      }
+    ]
+  },
+  {
+    "runId": 40723745787,
+    "artifacts": [
+      {
+        "id": 12833385057,
+        "name": "signed-release-rehearsal-40723745787-1",
+        "size_in_bytes": 451004,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833385057",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833385057/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:24:19Z",
+        "expires_at": "2026-11-11T16:24:18Z",
+        "updated_at": "2026-10-28T16:24:19Z",
+        "digest": "sha256:8b541d95ff45bcbc629fa6d3d52452833120cba502f15d89c5c6ba6b4ad2ad30",
+        "workflow_run": {
+          "id": 40723745787,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "2bda727ccdf2cb02cde19a065877090e8bbfd94a"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40723745787/artifacts/12833385057"
+      },
+      {
+        "id": 12832826386,
+        "name": "maven-correctness-40723745787-1",
+        "size_in_bytes": 427526,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832826386",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832826386/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:23:48Z",
+        "expires_at": "2026-11-27T16:23:46Z",
+        "updated_at": "2026-10-28T16:23:48Z",
+        "digest": "sha256:e58478c83ed9d2c7753fe4557714d7892bb67243f4b5d8ac9b615a5e5352e345",
+        "workflow_run": {
+          "id": 40723745787,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "2bda727ccdf2cb02cde19a065877090e8bbfd94a"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40723745787/artifacts/12832826386"
+      },
+      {
+        "id": 12832795139,
+        "name": "signed-snapshot-rehearsal-40723745787-1",
+        "size_in_bytes": 300390,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832795139",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832795139/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:15:33Z",
+        "expires_at": "2026-11-11T16:15:32Z",
+        "updated_at": "2026-10-28T16:15:33Z",
+        "digest": "sha256:95d4ca2fce74299134ecec8fb47cadebd914fceba7457b273092d48a3f50a18a",
+        "workflow_run": {
+          "id": 40723745787,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "2bda727ccdf2cb02cde19a065877090e8bbfd94a"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40723745787/artifacts/12832795139"
+      },
+      {
+        "id": 12832023445,
+        "name": "gradle-correctness-40723745787-1",
+        "size_in_bytes": 431224,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832023445",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832023445/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:23:15Z",
+        "expires_at": "2026-11-27T16:23:14Z",
+        "updated_at": "2026-10-28T16:23:15Z",
+        "digest": "sha256:ae6563e9132fb4a4009df50eafd810e636214373bb0baa30ffa90f46f6ae65b1",
+        "workflow_run": {
+          "id": 40723745787,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "2bda727ccdf2cb02cde19a065877090e8bbfd94a"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40723745787/artifacts/12832023445"
+      }
+    ]
+  },
+  {
+    "runId": 40723745786,
+    "artifacts": [
+      {
+        "id": 12830864994,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 759027,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830864994",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12830864994/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:27:16Z",
+        "expires_at": "2026-11-27T16:27:15Z",
+        "updated_at": "2026-10-28T16:27:16Z",
+        "digest": "sha256:510b654a39d441af7ec0a932d131435ec2e4bd93334efceabc0375b756b493ce",
+        "workflow_run": {
+          "id": 40723745786,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "2bda727ccdf2cb02cde19a065877090e8bbfd94a"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40723745786/artifacts/12830864994"
+      }
+    ]
+  },
+  {
+    "runId": 40726328238,
+    "artifacts": [
+      {
+        "id": 12834296053,
+        "name": "signed-release-rehearsal-40726328238-1",
+        "size_in_bytes": 453967,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12834296053",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12834296053/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:39:13Z",
+        "expires_at": "2026-11-11T16:39:12Z",
+        "updated_at": "2026-10-28T16:39:13Z",
+        "digest": "sha256:e13234df16f91a5916e25c99da1300c87f970fcd7cc5af8c6e90bb102764acc0",
+        "workflow_run": {
+          "id": 40726328238,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "8a5fce18fa4650b2dd6581680ae2b09e0360ddf9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12834296053"
+      },
+      {
+        "id": 12834255702,
+        "name": "gradle-correctness-40726328238-1",
+        "size_in_bytes": 433446,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12834255702",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12834255702/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:38:50Z",
+        "expires_at": "2026-11-27T16:38:49Z",
+        "updated_at": "2026-10-28T16:38:50Z",
+        "digest": "sha256:5c0ad3da9dd7dcd6456ffa5a355e3b00bda54d11a949d5cef64a737000cd1554",
+        "workflow_run": {
+          "id": 40726328238,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "8a5fce18fa4650b2dd6581680ae2b09e0360ddf9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12834255702"
+      },
+      {
+        "id": 12833981495,
+        "name": "maven-correctness-40726328238-1",
+        "size_in_bytes": 430270,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833981495",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833981495/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:38:34Z",
+        "expires_at": "2026-11-27T16:38:34Z",
+        "updated_at": "2026-10-28T16:38:34Z",
+        "digest": "sha256:9686fd12a3ebcbc2f9de481ee50b02d20affde80498dbf8c9b48db7ae6402223",
+        "workflow_run": {
+          "id": 40726328238,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "8a5fce18fa4650b2dd6581680ae2b09e0360ddf9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12833981495"
+      },
+      {
+        "id": 12832364327,
+        "name": "signed-snapshot-rehearsal-40726328238-1",
+        "size_in_bytes": 460731,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832364327",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12832364327/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:39:41Z",
+        "expires_at": "2026-11-11T16:39:40Z",
+        "updated_at": "2026-10-28T16:39:41Z",
+        "digest": "sha256:45117dde6bd871cf8e7d355c707e0ee007280e5ac18e729831f4f9d7be224678",
+        "workflow_run": {
+          "id": 40726328238,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "8a5fce18fa4650b2dd6581680ae2b09e0360ddf9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12832364327"
+      }
+    ]
+  },
+  {
+    "runId": 40726327428,
+    "artifacts": [
+      {
+        "id": 12833427531,
+        "name": "benchmark-verification-1",
+        "size_in_bytes": 786068,
+        "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833427531",
+        "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/12833427531/zip",
+        "expired": false,
+        "created_at": "2026-10-28T16:43:25Z",
+        "expires_at": "2026-11-27T16:43:24Z",
+        "updated_at": "2026-10-28T16:43:25Z",
+        "digest": "sha256:440b6b9ea4d560aac82af242058d97c9b199bd4a29d009eca4547c64d1ff1a21",
+        "workflow_run": {
+          "id": 40726327428,
+          "repository_id": 1413870697,
+          "head_repository_id": 1413870697,
+          "head_branch": "codex/benchmark-baseline-acceptance-20261027",
+          "head_sha": "8a5fce18fa4650b2dd6581680ae2b09e0360ddf9"
+        },
+        "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/40726327428/artifacts/12833427531"
+      }
+    ]
+  }
+]

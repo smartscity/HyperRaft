@@ -21,10 +21,36 @@ remain intact. Exact code and failure history are in
 
 On 2026-10-28 the user confirmed no dedicated environment is ready and prioritized
 code/correctness work. [Control timeout evidence](Control-Timeout-Evidence-2026-10-28.md)
-adds bounded test-only parent/child thread capture; six targeted tests pass locally.
-The TLS timeout recurred in first follow-up Maven/snapshot CI; its cause remains
-UNKNOWN, not declared fixed. Live pre-cancellation capture is under verification.
+adds bounded test-only parent/child thread capture and fixed real TLS rejection
+repetitions. A genuine pre-deadline HTTP stall was captured with idle application
+workers. The HTTP adapter now consumes bounded bodies before final responses
+and closes oversized exchanges without a second discard allowance; existing
+status/auth/JSON limits and Raft semantics remain unchanged. Raw-socket ordering
+regression fails with the old behavior and passes with the correction.
+Latest local verification: 128 Control tests plus four real integration
+invocations, zero failures/errors/skips. Current-source remote verification is
+recorded in the acceptance document; earlier intermittent Rebalance recovery and
+TIMEOUT_NOW assertions remain explicitly unexplained where original evidence is
+insufficient. Existing CI now always retains Maven and Gradle reports. A separate remote
+failure confirmed that Rebalance future completion preceded terminal-status
+publication. The existing operation owner now serializes terminal transitions
+and publishes status before notifying callbacks outside its lock; four deterministic
+regressions fail with the old ordering and pass with the correction. This does
+not explain the distinct recovery/TIMEOUT_NOW failures without their evidence.
+Adjacent callback resubmission now reclaims completed admissions without releasing
+a cancelled running worker or a replacement operation. Another actual CI failure
+proved a Leadership view could mix an old UNRESOLVED intent with new ALLOWED
+admission; a controlled schedule reproduces it and the ledger now returns a
+coherent immutable pair under its existing publication lock. No Raft election,
+persistent format, public wire field or send budget was changed.
 No performance optimization or additional timed workload was run in this continuation.
+
+Final corrected source `8a5fce18fa4650b2dd6581680ae2b09e0360ddf9` now passes
+Quick (692 Java / 198 integration / 153 gates) and all four Build/publication jobs
+(656 tests each), zero failures/errors/skips. See the actual source/merge hashes,
+per-job hardware, timestamps, artifacts and failed history in
+[Actions acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md). These are
+correctness results; no performance claim is transferred to this source.
 
 | Original acceptance area | Actual coverage / status | Remaining work and type of dependency |
 |---|---|---|
@@ -37,7 +63,7 @@ No performance optimization or additional timed workload was run in this continu
 | Component microbenchmarks | NOT_RUN; no comprehensive component JMH suite delivered in this increment | Additional benchmark cases and authorization; hardware alone does not provide missing cases |
 | JRaft formal comparison | Existing pinned single-Group native adapter and paired smoke only | Multi-Group/distributed adapter equivalence NOT_IMPLEMENTED; formal ABBA/matched semantics and fixed-hardware execution NOT_RUN |
 | Durable physical faults | Existing deterministic I/O/corruption/failure tests | Physical ENOSPC/partial-device/process-crash matrix on isolated hardware is NOT_RUN |
-| P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-28 new test-source CI recorded separately in acceptance |
+| P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-28 corrected-source CI recorded separately in acceptance |
 | P0 before/after optimization | NOT_RUN / NOT_COMPARABLE across the two different hosted environments | Formal original baseline first, then targeted change and matched A/B; no speculative Scheduler/WAL rewrite |
 
 Dedicated environment is therefore **not the only remaining dependency**. Missing

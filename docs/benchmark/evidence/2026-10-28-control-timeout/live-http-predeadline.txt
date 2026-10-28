@@ -1,0 +1,830 @@
+Pending full-body rejection 17: Capture[status=COMPLETE, text=9763:
+2026-10-28T15:21:39.0566924Z 2026-10-28 15:21:38
+2026-10-28T15:21:39.0567252Z Full thread dump OpenJDK 64-Bit Server VM (21.0.12.1+1-LTS mixed mode, sharing):
+2026-10-28T15:21:39.0567547Z 
+2026-10-28T15:21:39.0567623Z Threads class SMR info:
+2026-10-28T15:21:39.0567865Z _java_thread_list=0x00007f95e0002900, length=23, elements={
+2026-10-28T15:21:39.0568577Z 0x00007f967002c3c0, 0x00007f9670140150, 0x00007f96701416c0, 0x00007f9670142e50,
+2026-10-28T15:21:39.0568856Z 0x00007f9670144490, 0x00007f9670145a30, 0x00007f9670147570, 0x00007f9670148c30,
+2026-10-28T15:21:39.0569515Z 0x00007f9670187d60, 0x00007f967018a820, 0x00007f9670960330, 0x00007f96709ce3f0,
+2026-10-28T15:21:39.0570034Z 0x00007f9670b65800, 0x00007f9670b6a000, 0x00007f95ec0067e0, 0x00007f95ec007ad0,
+2026-10-28T15:21:39.0570328Z 0x00007f95ec008e30, 0x00007f95ec00a2d0, 0x00007f95ec00b4f0, 0x00007f95ec00c720,
+2026-10-28T15:21:39.0570586Z 0x00007f95ec00d950, 0x00007f95ec00eb90, 0x00007f95e00017e0
+2026-10-28T15:21:39.0570871Z }
+2026-10-28T15:21:39.0570970Z 
+2026-10-28T15:21:39.0571280Z "main" #1 [9765] prio=5 os_prio=0 cpu=920.96ms elapsed=5.67s tid=0x00007f967002c3c0 nid=9765 waiting on condition  [0x00007f9677dfe000]
+2026-10-28T15:21:39.0571655Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0571905Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0572276Z 	- parking to wait for  <0x000000008a416250> (a java.util.concurrent.CountDownLatch$Sync)
+2026-10-28T15:21:39.0572812Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+2026-10-28T15:21:39.0573389Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:788)
+2026-10-28T15:21:39.0574098Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1133)
+2026-10-28T15:21:39.0574752Z 	at java.util.concurrent.CountDownLatch.await(java.base@21.0.12.1/CountDownLatch.java:230)
+2026-10-28T15:21:39.0575092Z 	at io.hyperraft.control.app.ControlLauncher.main(ControlLauncher.java:64)
+2026-10-28T15:21:39.0575372Z 
+2026-10-28T15:21:39.0575441Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0575598Z 	- None
+2026-10-28T15:21:39.0575668Z 
+2026-10-28T15:21:39.0576046Z "Reference Handler" #9 [9773] daemon prio=10 os_prio=0 cpu=0.46ms elapsed=5.64s tid=0x00007f9670140150 nid=9773 waiting on condition  [0x00007f96743fe000]
+2026-10-28T15:21:39.0576601Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0577142Z 	at java.lang.ref.Reference.waitForReferencePendingList(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0577784Z 	at java.lang.ref.Reference.processPendingReferences(java.base@21.0.12.1/Reference.java:246)
+2026-10-28T15:21:39.0578273Z 	at java.lang.ref.Reference$ReferenceHandler.run(java.base@21.0.12.1/Reference.java:208)
+2026-10-28T15:21:39.0578469Z 
+2026-10-28T15:21:39.0578533Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0578685Z 	- None
+2026-10-28T15:21:39.0578809Z 
+2026-10-28T15:21:39.0579885Z "Finalizer" #10 [9774] daemon prio=8 os_prio=0 cpu=0.14ms elapsed=5.64s tid=0x00007f96701416c0 nid=9774 in Object.wait()  [0x00007f96742fe000]
+2026-10-28T15:21:39.0580246Z    java.lang.Thread.State: WAITING (on object monitor)
+2026-10-28T15:21:39.0580587Z 	at java.lang.Object.wait0(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0581160Z 	- waiting on <0x00000000840c66c0> (a java.lang.ref.NativeReferenceQueue$Lock)
+2026-10-28T15:21:39.0581516Z 	at java.lang.Object.wait(java.base@21.0.12.1/Object.java:366)
+2026-10-28T15:21:39.0581870Z 	at java.lang.Object.wait(java.base@21.0.12.1/Object.java:339)
+2026-10-28T15:21:39.0582354Z 	at java.lang.ref.NativeReferenceQueue.await(java.base@21.0.12.1/NativeReferenceQueue.java:48)
+2026-10-28T15:21:39.0582819Z 	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.12.1/ReferenceQueue.java:158)
+2026-10-28T15:21:39.0583186Z 	at java.lang.ref.NativeReferenceQueue.remove(java.base@21.0.12.1/NativeReferenceQueue.java:89)
+2026-10-28T15:21:39.0583522Z 	- locked <0x00000000840c66c0> (a java.lang.ref.NativeReferenceQueue$Lock)
+2026-10-28T15:21:39.0583954Z 	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@21.0.12.1/Finalizer.java:173)
+2026-10-28T15:21:39.0584254Z 
+2026-10-28T15:21:39.0584325Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0584574Z 	- None
+2026-10-28T15:21:39.0584845Z 
+2026-10-28T15:21:39.0585092Z "Signal Dispatcher" #11 [9775] daemon prio=9 os_prio=0 cpu=0.32ms elapsed=5.64s tid=0x00007f9670142e50 nid=9775 waiting on condition  [0x0000000000000000]
+2026-10-28T15:21:39.0585624Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0585800Z 
+2026-10-28T15:21:39.0585889Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0586038Z 	- None
+2026-10-28T15:21:39.0586103Z 
+2026-10-28T15:21:39.0586310Z "Service Thread" #12 [9776] daemon prio=9 os_prio=0 cpu=0.12ms elapsed=5.64s tid=0x00007f9670144490 nid=9776 runnable  [0x0000000000000000]
+2026-10-28T15:21:39.0586710Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0586820Z 
+2026-10-28T15:21:39.0586881Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0587070Z 	- None
+2026-10-28T15:21:39.0587174Z 
+2026-10-28T15:21:39.0587558Z "Monitor Deflation Thread" #13 [9777] daemon prio=9 os_prio=0 cpu=0.39ms elapsed=5.64s tid=0x00007f9670145a30 nid=9777 runnable  [0x0000000000000000]
+2026-10-28T15:21:39.0587911Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0588015Z 
+2026-10-28T15:21:39.0588080Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0588226Z 	- None
+2026-10-28T15:21:39.0588287Z 
+2026-10-28T15:21:39.0588534Z "C2 CompilerThread0" #14 [9778] daemon prio=9 os_prio=0 cpu=954.08ms elapsed=5.64s tid=0x00007f9670147570 nid=9778 waiting on condition  [0x0000000000000000]
+2026-10-28T15:21:39.0588992Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0589337Z    No compile task
+2026-10-28T15:21:39.0589418Z 
+2026-10-28T15:21:39.0589479Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0589629Z 	- None
+2026-10-28T15:21:39.0590015Z 
+2026-10-28T15:21:39.0590260Z "C1 CompilerThread0" #15 [9779] daemon prio=9 os_prio=0 cpu=479.23ms elapsed=5.64s tid=0x00007f9670148c30 nid=9779 waiting on condition  [0x0000000000000000]
+2026-10-28T15:21:39.0590751Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0590961Z    No compile task
+2026-10-28T15:21:39.0591039Z 
+2026-10-28T15:21:39.0591104Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0591309Z 	- None
+2026-10-28T15:21:39.0591482Z 
+2026-10-28T15:21:39.0591758Z "Notification Thread" #16 [9781] daemon prio=9 os_prio=0 cpu=0.08ms elapsed=5.60s tid=0x00007f9670187d60 nid=9781 runnable  [0x0000000000000000]
+2026-10-28T15:21:39.0592209Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0592378Z 
+2026-10-28T15:21:39.0592612Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0592756Z 	- None
+2026-10-28T15:21:39.0592819Z 
+2026-10-28T15:21:39.0593083Z "Common-Cleaner" #17 [9782] daemon prio=8 os_prio=0 cpu=0.31ms elapsed=5.60s tid=0x00007f967018a820 nid=9782 waiting on condition  [0x00007f96583fe000]
+2026-10-28T15:21:39.0593503Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-10-28T15:21:39.0593782Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0594319Z 	- parking to wait for  <0x00000000840c6818> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0594864Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+2026-10-28T15:21:39.0595645Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1886)
+2026-10-28T15:21:39.0596182Z 	at java.lang.ref.ReferenceQueue.await(java.base@21.0.12.1/ReferenceQueue.java:71)
+2026-10-28T15:21:39.0596596Z 	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.12.1/ReferenceQueue.java:143)
+2026-10-28T15:21:39.0596928Z 	at java.lang.ref.ReferenceQueue.remove(java.base@21.0.12.1/ReferenceQueue.java:218)
+2026-10-28T15:21:39.0597442Z 	at jdk.internal.ref.CleanerImpl.run(java.base@21.0.12.1/CleanerImpl.java:140)
+2026-10-28T15:21:39.0597895Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0598157Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0598447Z 	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.12.1/InnocuousThread.java:186)
+2026-10-28T15:21:39.0598841Z 
+2026-10-28T15:21:39.0598939Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0599321Z 	- None
+2026-10-28T15:21:39.0599392Z 
+2026-10-28T15:21:39.0599710Z "aeron-client" #20 [9787] prio=5 os_prio=0 cpu=15.91ms elapsed=4.55s tid=0x00007f9670960330 nid=9787 waiting on condition  [0x00007f96581fd000]
+2026-10-28T15:21:39.0600180Z    java.lang.Thread.State: TIMED_WAITING (sleeping)
+2026-10-28T15:21:39.0600559Z 	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0600959Z 	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+2026-10-28T15:21:39.0601318Z 	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0601656Z 	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0602063Z 	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0602523Z 	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0602868Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0603114Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0603291Z 
+2026-10-28T15:21:39.0603400Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0603635Z 	- None
+2026-10-28T15:21:39.0603713Z 
+2026-10-28T15:21:39.0604061Z "hyperraft-control-rpc-1" #21 [9788] prio=5 os_prio=0 cpu=151.22ms elapsed=4.54s tid=0x00007f96709ce3f0 nid=9788 runnable  [0x00007f9649b70000]
+2026-10-28T15:21:39.0604422Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-10-28T15:21:39.0604665Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0605122Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+2026-10-28T15:21:39.0605769Z 	at io.hyperraft.transport.aeron.rpc.AeronWriteClient.poll(AeronWriteClient.java:188)
+2026-10-28T15:21:39.0606149Z 	at io.hyperraft.transport.aeron.rpc.AeronWriteClient.lambda$start$2(AeronWriteClient.java:99)
+2026-10-28T15:21:39.0606585Z 	at io.hyperraft.transport.aeron.rpc.AeronWriteClient$$Lambda/0x00007f95fc11b820.run(Unknown Source)
+2026-10-28T15:21:39.0607184Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0607717Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0608347Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0608833Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0609427Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0609753Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0609991Z 
+2026-10-28T15:21:39.0610062Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0610286Z 	- <0x000000008aff56e8> (a java.util.concurrent.ThreadPoolExecutor$Worker)
+2026-10-28T15:21:39.0610532Z 
+2026-10-28T15:21:39.0610884Z "idle-timeout-task" #23 [9789] daemon prio=5 os_prio=0 cpu=0.12ms elapsed=4.27s tid=0x00007f9670b65800 nid=9789 in Object.wait()  [0x00007f9649ffe000]
+2026-10-28T15:21:39.0611424Z    java.lang.Thread.State: TIMED_WAITING (on object monitor)
+2026-10-28T15:21:39.0611706Z 	at java.lang.Object.wait0(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0611939Z 	- waiting on <0x000000008a40e768> (a java.util.TaskQueue)
+2026-10-28T15:21:39.0612258Z 	at java.lang.Object.wait(java.base@21.0.12.1/Object.java:366)
+2026-10-28T15:21:39.0612585Z 	at java.util.TimerThread.mainLoop(java.base@21.0.12.1/Timer.java:563)
+2026-10-28T15:21:39.0612990Z 	- locked <0x000000008a40e768> (a java.util.TaskQueue)
+2026-10-28T15:21:39.0613391Z 	at java.util.TimerThread.run(java.base@21.0.12.1/Timer.java:516)
+2026-10-28T15:21:39.0613547Z 
+2026-10-28T15:21:39.0613613Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0613759Z 	- None
+2026-10-28T15:21:39.0614018Z 
+2026-10-28T15:21:39.0614247Z "HTTP-Dispatcher" #25 [9790] prio=5 os_prio=0 cpu=11.07ms elapsed=4.27s tid=0x00007f9670b6a000 nid=9790 runnable  [0x00007f9649efe000]
+2026-10-28T15:21:39.0614612Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0615021Z 	at sun.nio.ch.EPoll.wait(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0615317Z 	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@21.0.12.1/EPollSelectorImpl.java:121)
+2026-10-28T15:21:39.0615887Z 	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@21.0.12.1/SelectorImpl.java:130)
+2026-10-28T15:21:39.0616197Z 	- locked <0x000000008a40c330> (a sun.nio.ch.Util$2)
+2026-10-28T15:21:39.0616539Z 	- locked <0x000000008a40c148> (a sun.nio.ch.EPollSelectorImpl)
+2026-10-28T15:21:39.0616822Z 	at sun.nio.ch.SelectorImpl.select(java.base@21.0.12.1/SelectorImpl.java:142)
+2026-10-28T15:21:39.0617237Z 	at sun.net.httpserver.ServerImpl$Dispatcher.run(jdk.httpserver@21.0.12.1/ServerImpl.java:525)
+2026-10-28T15:21:39.0617626Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0617961Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0618201Z 
+2026-10-28T15:21:39.0618287Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0618460Z 	- None
+2026-10-28T15:21:39.0618568Z 
+2026-10-28T15:21:39.0618899Z "hyperraft-admin-http-1" #26 [9791] prio=5 os_prio=0 cpu=147.89ms elapsed=4.23s tid=0x00007f95ec0067e0 nid=9791 waiting on condition  [0x00007f9649dfe000]
+2026-10-28T15:21:39.0619483Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0619810Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0620342Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0620890Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0621438Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0622117Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0622566Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0623165Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0623933Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0624341Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0624922Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0625509Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0626039Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0626563Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0627070Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0627318Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0627463Z 
+2026-10-28T15:21:39.0627528Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0627673Z 	- None
+2026-10-28T15:21:39.0627738Z 
+2026-10-28T15:21:39.0628082Z "hyperraft-admin-http-2" #27 [9793] prio=5 os_prio=0 cpu=9.59ms elapsed=4.03s tid=0x00007f95ec007ad0 nid=9793 waiting on condition  [0x00007f9649cfe000]
+2026-10-28T15:21:39.0628668Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0628898Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0629436Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0630337Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0631014Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0631577Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0632120Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0632588Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0633300Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0633901Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0634375Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0634933Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0635483Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0635874Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0636402Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0636729Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0636964Z 
+2026-10-28T15:21:39.0637054Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0637201Z 	- None
+2026-10-28T15:21:39.0637266Z 
+2026-10-28T15:21:39.0637510Z "hyperraft-admin-http-3" #28 [9794] prio=5 os_prio=0 cpu=4.42ms elapsed=3.94s tid=0x00007f95ec008e30 nid=9794 waiting on condition  [0x00007f9649a70000]
+2026-10-28T15:21:39.0637982Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0638212Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0638806Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0639455Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0640075Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0640765Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0641173Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0641954Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0642454Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0642884Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0643608Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0644288Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0644892Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0645389Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0645817Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0646089Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0646347Z 
+2026-10-28T15:21:39.0646445Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0646814Z 	- None
+2026-10-28T15:21:39.0646912Z 
+2026-10-28T15:21:39.0647280Z "hyperraft-admin-http-4" #29 [9796] prio=5 os_prio=0 cpu=5.19ms elapsed=3.92s tid=0x00007f95ec00a2d0 nid=9796 waiting on condition  [0x00007f9649970000]
+2026-10-28T15:21:39.0647639Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0647908Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0648456Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0648868Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0649594Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0650249Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0650741Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0651395Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0652122Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0652522Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0653113Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0653709Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0654103Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0654611Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0655161Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0655414Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0655560Z 
+2026-10-28T15:21:39.0655626Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0655775Z 	- None
+2026-10-28T15:21:39.0655840Z 
+2026-10-28T15:21:39.0656120Z "hyperraft-admin-http-5" #30 [9797] prio=5 os_prio=0 cpu=4.54ms elapsed=3.87s tid=0x00007f95ec00b4f0 nid=9797 waiting on condition  [0x00007f9649870000]
+2026-10-28T15:21:39.0656689Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0656916Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0657411Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0657886Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0658516Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0659246Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0659712Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0660332Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0660927Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0661376Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0662032Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0662579Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0663270Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0663831Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0664232Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0664656Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0664819Z 
+2026-10-28T15:21:39.0664885Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0665032Z 	- None
+2026-10-28T15:21:39.0665124Z 
+2026-10-28T15:21:39.0665530Z "hyperraft-admin-http-6" #31 [9799] prio=5 os_prio=0 cpu=4.11ms elapsed=3.83s tid=0x00007f95ec00c720 nid=9799 waiting on condition  [0x00007f9649770000]
+2026-10-28T15:21:39.0665888Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0666274Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0666682Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0667220Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0667775Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0668416Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0668939Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0669676Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0670217Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0670671Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0671303Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0671854Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0672394Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0672982Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0673386Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0673686Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0673898Z 
+2026-10-28T15:21:39.0673962Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0674109Z 	- None
+2026-10-28T15:21:39.0674218Z 
+2026-10-28T15:21:39.0674631Z "hyperraft-admin-http-7" #32 [9800] prio=5 os_prio=0 cpu=3.76ms elapsed=3.78s tid=0x00007f95ec00d950 nid=9800 waiting on condition  [0x00007f9649670000]
+2026-10-28T15:21:39.0675027Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0675313Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0675777Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0676433Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0676953Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0677481Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0678109Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0678889Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0680106Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0680736Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0681182Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0681836Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0682305Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0682684Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0683155Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0683555Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0683710Z 
+2026-10-28T15:21:39.0683777Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0683923Z 	- None
+2026-10-28T15:21:39.0683988Z 
+2026-10-28T15:21:39.0684398Z "hyperraft-admin-http-8" #33 [9802] prio=5 os_prio=0 cpu=4.93ms elapsed=3.74s tid=0x00007f95ec00eb90 nid=9802 waiting on condition  [0x00007f9649570000]
+2026-10-28T15:21:39.0684894Z    java.lang.Thread.State: WAITING (parking)
+2026-10-28T15:21:39.0685243Z 	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+2026-10-28T15:21:39.0685641Z 	- parking to wait for  <0x000000008a5f5310> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-10-28T15:21:39.0686165Z 	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+2026-10-28T15:21:39.0686931Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0687467Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0687854Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0688626Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0689286Z 	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0689818Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0690396Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0690896Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0691290Z 	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0691903Z 	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f95fc11ba48.run(Unknown Source)
+2026-10-28T15:21:39.0692266Z 	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+2026-10-28T15:21:39.0692594Z 	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+2026-10-28T15:21:39.0692745Z 
+2026-10-28T15:21:39.0692806Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0692956Z 	- None
+2026-10-28T15:21:39.0693019Z 
+2026-10-28T15:21:39.0693408Z "Attach Listener" #34 [9827] daemon prio=9 os_prio=0 cpu=0.37ms elapsed=0.10s tid=0x00007f95e00017e0 nid=9827 waiting on condition  [0x0000000000000000]
+2026-10-28T15:21:39.0693884Z    java.lang.Thread.State: RUNNABLE
+2026-10-28T15:21:39.0693993Z 
+2026-10-28T15:21:39.0694058Z    Locked ownable synchronizers:
+2026-10-28T15:21:39.0694201Z 	- None
+2026-10-28T15:21:39.0694266Z 
+2026-10-28T15:21:39.0694499Z "GC Thread#1" os_prio=0 cpu=6.41ms elapsed=5.51s tid=0x00007f95f0006130 nid=9783 runnable  
+2026-10-28T15:21:39.0694763Z 
+2026-10-28T15:21:39.0694898Z "VM Thread" os_prio=0 cpu=7.36ms elapsed=5.65s tid=0x00007f9670134130 nid=9772 runnable  
+2026-10-28T15:21:39.0695349Z 
+2026-10-28T15:21:39.0695570Z "VM Periodic Task Thread" os_prio=0 cpu=2.28ms elapsed=5.65s tid=0x00007f9670122420 nid=9771 waiting on condition  
+2026-10-28T15:21:39.0695974Z 
+2026-10-28T15:21:39.0696143Z "G1 Service" os_prio=0 cpu=0.18ms elapsed=5.66s tid=0x00007f967010f8b0 nid=9770 runnable  
+2026-10-28T15:21:39.0696324Z 
+2026-10-28T15:21:39.0696457Z "G1 Refine#0" os_prio=0 cpu=1.17ms elapsed=5.66s tid=0x00007f967010e8f0 nid=9769 runnable  
+2026-10-28T15:21:39.0696698Z 
+2026-10-28T15:21:39.0696903Z "G1 Conc#0" os_prio=0 cpu=0.05ms elapsed=5.67s tid=0x00007f96700951f0 nid=9768 runnable  
+2026-10-28T15:21:39.0697189Z 
+2026-10-28T15:21:39.0697414Z "G1 Main Marker" os_prio=0 cpu=0.04ms elapsed=5.67s tid=0x00007f9670094250 nid=9767 runnable  
+2026-10-28T15:21:39.0697651Z 
+2026-10-28T15:21:39.0697778Z "GC Thread#0" os_prio=0 cpu=6.57ms elapsed=5.67s tid=0x00007f9670083480 nid=9766 runnable  
+2026-10-28T15:21:39.0697967Z 
+2026-10-28T15:21:39.0698034Z JNI global refs: 12, weak refs: 0
+2026-10-28T15:21:39.0698233Z 
+2026-10-28T15:21:39.0698316Z ]
+2026-10-28T15:21:39.0698539Z Capture[status=COMPLETE, text=main RUNNABLE lock=null
+2026-10-28T15:21:39.0698979Z   at java.management@21.0.12.1/sun.management.ThreadImpl.getThreadInfo1(Native Method)
+2026-10-28T15:21:39.0699666Z   at java.management@21.0.12.1/sun.management.ThreadImpl.getThreadInfo(ThreadImpl.java:187)
+2026-10-28T15:21:39.0700130Z   at app//io.hyperraft.integration.ProcessThreadDump.current(ProcessThreadDump.java:51)
+2026-10-28T15:21:39.0700905Z   at app//io.hyperraft.integration.AdminHttpRejectionAcceptanceTest.consecutiveRejectionsDoNotStrandSubsequentRequests(AdminHttpRejectionAcceptanceTest.java:60)
+2026-10-28T15:21:39.0701553Z   at java.base@21.0.12.1/java.lang.invoke.DirectMethodHandle$Holder.invokeVirtual(DirectMethodHandle$Holder)
+2026-10-28T15:21:39.0702033Z   at java.base@21.0.12.1/java.lang.invoke.LambdaForm$MH/0x00007f89c4124800.invoke(LambdaForm$MH)
+2026-10-28T15:21:39.0702593Z   at java.base@21.0.12.1/java.lang.invoke.Invokers$Holder.invokeExact_MT(Invokers$Holder)
+2026-10-28T15:21:39.0703012Z   at java.base@21.0.12.1/jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(DirectMethodHandleAccessor.java:154)
+2026-10-28T15:21:39.0703587Z   at java.base@21.0.12.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+2026-10-28T15:21:39.0704238Z   at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+2026-10-28T15:21:39.0704609Z   at app//org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:786)
+2026-10-28T15:21:39.0705152Z   at app//org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:514)
+2026-10-28T15:21:39.0705770Z   at app//org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+2026-10-28T15:21:39.0706320Z   at app//org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+2026-10-28T15:21:39.0706907Z   at app//org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+2026-10-28T15:21:39.0707632Z   at app//org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+2026-10-28T15:21:39.0708300Z   at app//org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestTemplateMethod(TimeoutExtension.java:99)
+2026-10-28T15:21:39.0708829Z   at app//org.junit.jupiter.engine.descriptor.TestTemplateInvocationTestDescriptor$$Lambda/0x00007f89c4561dc0.apply(Unknown Source)
+2026-10-28T15:21:39.0709806Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+2026-10-28T15:21:39.0710736Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$$Lambda/0x00007f89c40a5200.apply(Unknown Source)
+2026-10-28T15:21:39.0711523Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+2026-10-28T15:21:39.0712168Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$$Lambda/0x00007f89c4121030.apply(Unknown Source)
+2026-10-28T15:21:39.0712997Z   at app//org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+2026-10-28T15:21:39.0713549Z   at app//org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+2026-10-28T15:21:39.0714328Z   at app//org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+2026-10-28T15:21:39.0714944Z   at app//org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+2026-10-28T15:21:39.0715706Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+2026-10-28T15:21:39.0716339Z   at app//org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+2026-10-28T15:21:39.0716924Z   at app//org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$4(TestMethodTestDescriptor.java:221)
+2026-10-28T15:21:39.0717680Z   at app//org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor$$Lambda/0x00007f89c411d648.execute(Unknown Source)
+2026-10-28T15:21:39.0718297Z   at app//org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+2026-10-28T15:21:39.0719864Z   at app//org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:217)
+2026-10-28T15:21:39.0720487Z Reference Handler RUNNABLE lock=null
+2026-10-28T15:21:39.0720919Z   at java.base@21.0.12.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+2026-10-28T15:21:39.0721382Z   at java.base@21.0.12.1/java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+2026-10-28T15:21:39.0721802Z   at java.base@21.0.12.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+2026-10-28T15:21:39.0722269Z Finalizer WAITING lock=java.lang.ref.NativeReferenceQueue$Lock@503a7990
+2026-10-28T15:21:39.0722634Z   at java.base@21.0.12.1/java.lang.Object.wait0(Native Method)
+2026-10-28T15:21:39.0722875Z   at java.base@21.0.12.1/java.lang.Object.wait(Object.java:366)
+2026-10-28T15:21:39.0723111Z   at java.base@21.0.12.1/java.lang.Object.wait(Object.java:339)
+2026-10-28T15:21:39.0723553Z   at java.base@21.0.12.1/java.lang.ref.NativeReferenceQueue.await(NativeReferenceQueue.java:48)
+2026-10-28T15:21:39.0724110Z   at java.base@21.0.12.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:158)
+2026-10-28T15:21:39.0724453Z   at java.base@21.0.12.1/java.lang.ref.NativeReferenceQueue.remove(NativeReferenceQueue.java:89)
+2026-10-28T15:21:39.0724796Z   at java.base@21.0.12.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:173)
+2026-10-28T15:21:39.0725211Z Signal Dispatcher RUNNABLE lock=null
+2026-10-28T15:21:39.0725477Z Notification Thread RUNNABLE lock=null
+2026-10-28T15:21:39.0725901Z Common-Cleaner TIMED_WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@69a90b81
+2026-10-28T15:21:39.0726332Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0726807Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+2026-10-28T15:21:39.0727407Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1886)
+2026-10-28T15:21:39.0727930Z   at java.base@21.0.12.1/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+2026-10-28T15:21:39.0728376Z   at java.base@21.0.12.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+2026-10-28T15:21:39.0728787Z   at java.base@21.0.12.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+2026-10-28T15:21:39.0729446Z   at java.base@21.0.12.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:140)
+2026-10-28T15:21:39.0729835Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0730209Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0730633Z   at java.base@21.0.12.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+2026-10-28T15:21:39.0731262Z surefire-forkedjvm-stream-flusher TIMED_WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@6dcbbb49
+2026-10-28T15:21:39.0731785Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0732237Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+2026-10-28T15:21:39.0732970Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+2026-10-28T15:21:39.0733568Z   at java.base@21.0.12.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+2026-10-28T15:21:39.0734269Z   at java.base@21.0.12.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+2026-10-28T15:21:39.0734919Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0735449Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0736000Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0736423Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0736668Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0736971Z surefire-forkedjvm-command-thread RUNNABLE lock=null
+2026-10-28T15:21:39.0737329Z   at java.base@21.0.12.1/java.io.FileInputStream.readBytes(Native Method)
+2026-10-28T15:21:39.0737763Z   at java.base@21.0.12.1/java.io.FileInputStream.read(FileInputStream.java:287)
+2026-10-28T15:21:39.0738117Z   at java.base@21.0.12.1/java.io.BufferedInputStream.read1(BufferedInputStream.java:345)
+2026-10-28T15:21:39.0738466Z   at java.base@21.0.12.1/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+2026-10-28T15:21:39.0739187Z   at java.base@21.0.12.1/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+2026-10-28T15:21:39.0739696Z   at java.base@21.0.12.1/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+2026-10-28T15:21:39.0740197Z   at java.base@21.0.12.1/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+2026-10-28T15:21:39.0740536Z   at java.base@21.0.12.1/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+2026-10-28T15:21:39.0740958Z   at java.base@21.0.12.1/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+2026-10-28T15:21:39.0741428Z   at app//org.apache.maven.surefire.api.util.internal.Channels$3.readImpl(Channels.java:169)
+2026-10-28T15:21:39.0742093Z   at app//org.apache.maven.surefire.api.util.internal.AbstractNoninterruptibleReadableChannel.read(AbstractNoninterruptibleReadableChannel.java:50)
+2026-10-28T15:21:39.0742831Z   at app//org.apache.maven.surefire.api.stream.AbstractStreamDecoder.read(AbstractStreamDecoder.java:430)
+2026-10-28T15:21:39.0743502Z   at app//org.apache.maven.surefire.api.stream.AbstractStreamDecoder.read(AbstractStreamDecoder.java:419)
+2026-10-28T15:21:39.0743978Z   at app//org.apache.maven.surefire.api.stream.AbstractStreamDecoder.readMessageType(AbstractStreamDecoder.java:116)
+2026-10-28T15:21:39.0744636Z   at app//org.apache.maven.surefire.booter.stream.CommandDecoder.decode(CommandDecoder.java:77)
+2026-10-28T15:21:39.0745197Z   at app//org.apache.maven.surefire.booter.spi.CommandChannelDecoder.decode(CommandChannelDecoder.java:60)
+2026-10-28T15:21:39.0745787Z   at app//org.apache.maven.surefire.booter.CommandReader$CommandRunnable.run(CommandReader.java:290)
+2026-10-28T15:21:39.0746396Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0746649Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0747007Z process reaper (pid 9763) RUNNABLE lock=null
+2026-10-28T15:21:39.0747353Z   at java.base@21.0.12.1/java.lang.ProcessHandleImpl.waitForProcessExit0(Native Method)
+2026-10-28T15:21:39.0747789Z   at java.base@21.0.12.1/java.lang.ProcessHandleImpl$1.run(ProcessHandleImpl.java:163)
+2026-10-28T15:21:39.0748311Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0748819Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0749328Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0749631Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0750013Z   at java.base@21.0.12.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+2026-10-28T15:21:39.0750384Z aeron-executor TIMED_WAITING lock=null
+2026-10-28T15:21:39.0750732Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0751115Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0751482Z   at app//org.agrona.concurrent.SleepingIdleStrategy.idle(SleepingIdleStrategy.java:81)
+2026-10-28T15:21:39.0752008Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0752401Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0752730Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0752994Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0753271Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0753813Z /tmp/junit-3144104266507221115/servers/aeron [sender,receiver,driver-conductor] TIMED_WAITING lock=null
+2026-10-28T15:21:39.0754267Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0754699Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0755148Z   at app//org.agrona.concurrent.BackoffIdleStrategy.idle(BackoffIdleStrategy.java:223)
+2026-10-28T15:21:39.0755662Z   at app//org.agrona.concurrent.BackoffIdleStrategy.idle(BackoffIdleStrategy.java:185)
+2026-10-28T15:21:39.0756033Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0756357Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0756645Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0757101Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0757450Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0757681Z HttpClient-12-SelectorManager RUNNABLE lock=null
+2026-10-28T15:21:39.0757910Z   at java.base@21.0.12.1/sun.nio.ch.EPoll.wait(Native Method)
+2026-10-28T15:21:39.0758206Z   at java.base@21.0.12.1/sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:121)
+2026-10-28T15:21:39.0758712Z   at java.base@21.0.12.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+2026-10-28T15:21:39.0759297Z   at java.base@21.0.12.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+2026-10-28T15:21:39.0759673Z   at platform/java.net.http@21.0.12.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1376)
+2026-10-28T15:21:39.0760218Z hyperraft-node-1-state-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0760580Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0760896Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0761284Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0761911Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0762490Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0762825Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0763368Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0763927Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0764514Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0765015Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0765440Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0765722Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0766028Z hyperraft-node-1-state-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0766401Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0766712Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0767175Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0767544Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0768061Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0768390Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0768905Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0769618Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0770009Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0770539Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0770949Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0771353Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0771571Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0771808Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0772196Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0772568Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0773068Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0773364Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0788102Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0788558Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0788957Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0789410Z hyperraft-node-1-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0789647Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0789964Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0790510Z   at app//org.agrona.concurrent.SleepingIdleStrategy.idle(SleepingIdleStrategy.java:81)
+2026-10-28T15:21:39.0791048Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.poll(AeronPeerTransport.java:209)
+2026-10-28T15:21:39.0791511Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.lambda$start$0(AeronPeerTransport.java:124)
+2026-10-28T15:21:39.0792373Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport$$Lambda/0x00007f89c42514f0.run(Unknown Source)
+2026-10-28T15:21:39.0793000Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0793577Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0794185Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0794601Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0794993Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0795322Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0795596Z hyperraft-node-1-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0795931Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0796380Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0796854Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher.run(ReplicaDispatcher.java:79)
+2026-10-28T15:21:39.0797346Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher$$Lambda/0x00007f89c4251718.run(Unknown Source)
+2026-10-28T15:21:39.0797777Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0798290Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0798647Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0799390Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0799915Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0800311Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0800795Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0801130Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0801462Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0801694Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0802099Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0802578Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0802997Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0803389Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0803790Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0804190Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0804440Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0804797Z hyperraft-node-1-3 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0805068Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0805501Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0805964Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+2026-10-28T15:21:39.0806562Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+2026-10-28T15:21:39.0807138Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x00007f89c4256890.run(Unknown Source)
+2026-10-28T15:21:39.0807617Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0808282Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0808932Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0809532Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0809902Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0810268Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0810584Z hyperraft-node-2-state-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0810870Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0811181Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0811725Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0812251Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0812701Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0813165Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0813644Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0814136Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0814802Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0815444Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0815988Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0816385Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0816752Z hyperraft-node-2-state-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0817136Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0817668Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0818178Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0818661Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0819254Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0819754Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0820114Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0820632Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0821231Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0821758Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0822175Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0822466Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0822741Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0823054Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0823379Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0823932Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0824381Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0824901Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0825189Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0825619Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0825921Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0826281Z hyperraft-node-2-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0826566Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0826878Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0827393Z   at app//org.agrona.concurrent.SleepingIdleStrategy.idle(SleepingIdleStrategy.java:81)
+2026-10-28T15:21:39.0827907Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.poll(AeronPeerTransport.java:209)
+2026-10-28T15:21:39.0828334Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.lambda$start$0(AeronPeerTransport.java:124)
+2026-10-28T15:21:39.0828985Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport$$Lambda/0x00007f89c42514f0.run(Unknown Source)
+2026-10-28T15:21:39.0829712Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0830108Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0830585Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0831135Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0831598Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0831842Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0832055Z hyperraft-node-2-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0832400Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0832886Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0833256Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher.run(ReplicaDispatcher.java:79)
+2026-10-28T15:21:39.0833637Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher$$Lambda/0x00007f89c4251718.run(Unknown Source)
+2026-10-28T15:21:39.0834183Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0834742Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0835096Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0835640Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0836205Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0836600Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0837116Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0837365Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0837695Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0837953Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0838194Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0838624Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0838985Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0839596Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0839940Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0840386Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0840627Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0840911Z hyperraft-node-2-3 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0841332Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0841744Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0842209Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+2026-10-28T15:21:39.0842756Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+2026-10-28T15:21:39.0843217Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x00007f89c4256890.run(Unknown Source)
+2026-10-28T15:21:39.0843729Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0844181Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0844813Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0845339Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0845658Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0845990Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0846330Z hyperraft-node-3-state-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0846662Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0847067Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0847401Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0847907Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0848387Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0848725Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0849228Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0849921Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0850316Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0850869Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0851327Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0851618Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0851877Z hyperraft-node-3-state-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0852254Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0852617Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0853082Z   at app//io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:206)
+2026-10-28T15:21:39.0853410Z   at app//io.hyperraft.runtime.state.StateStripe$$Lambda/0x00007f89c423a038.run(Unknown Source)
+2026-10-28T15:21:39.0853940Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0854269Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0854820Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0855327Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0855922Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0856494Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0856923Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0857329Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0857574Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0857847Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0858142Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0858471Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0859204Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0859599Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0860029Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0860347Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0860748Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0860963Z hyperraft-node-3-1 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0861181Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0861604Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0862113Z   at app//org.agrona.concurrent.SleepingIdleStrategy.idle(SleepingIdleStrategy.java:81)
+2026-10-28T15:21:39.0862694Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.poll(AeronPeerTransport.java:209)
+2026-10-28T15:21:39.0863121Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport.lambda$start$0(AeronPeerTransport.java:124)
+2026-10-28T15:21:39.0863606Z   at app//io.hyperraft.transport.aeron.peer.AeronPeerTransport$$Lambda/0x00007f89c42514f0.run(Unknown Source)
+2026-10-28T15:21:39.0864253Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0864741Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0865244Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0865797Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0866201Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0866445Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0866656Z hyperraft-node-3-2 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0867001Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0867511Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0867966Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher.run(ReplicaDispatcher.java:79)
+2026-10-28T15:21:39.0868353Z   at app//io.hyperraft.runtime.replica.ReplicaDispatcher$$Lambda/0x00007f89c4251718.run(Unknown Source)
+2026-10-28T15:21:39.0868916Z   at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+2026-10-28T15:21:39.0869453Z   at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-10-28T15:21:39.0869897Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0870436Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0870931Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0871327Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0871981Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0872364Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0872662Z aeron-client TIMED_WAITING lock=null
+2026-10-28T15:21:39.0872986Z   at java.base@21.0.12.1/java.lang.Thread.sleep0(Native Method)
+2026-10-28T15:21:39.0873253Z   at java.base@21.0.12.1/java.lang.Thread.sleep(Thread.java:509)
+2026-10-28T15:21:39.0873751Z   at app//org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+2026-10-28T15:21:39.0874128Z   at app//org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+2026-10-28T15:21:39.0874533Z   at app//org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+2026-10-28T15:21:39.0874864Z   at app//org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+2026-10-28T15:21:39.0875300Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0875675Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0875886Z hyperraft-node-3-3 TIMED_WAITING lock=null
+2026-10-28T15:21:39.0876111Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0876416Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0877065Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+2026-10-28T15:21:39.0877532Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+2026-10-28T15:21:39.0878066Z   at app//io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x00007f89c4256890.run(Unknown Source)
+2026-10-28T15:21:39.0878704Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-10-28T15:21:39.0879312Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0879804Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0880351Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0880754Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0880997Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0881345Z HttpClient-12-Worker-0 TIMED_WAITING lock=java.util.concurrent.SynchronousQueue$Transferer@35329a05
+2026-10-28T15:21:39.0881894Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0882341Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0882739Z   at java.base@21.0.12.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+2026-10-28T15:21:39.0883243Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+2026-10-28T15:21:39.0883816Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+2026-10-28T15:21:39.0884293Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+2026-10-28T15:21:39.0884676Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1069)
+2026-10-28T15:21:39.0885347Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0885881Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0886203Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0886464Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0886991Z HttpClient-12-Worker-1 TIMED_WAITING lock=java.util.concurrent.SynchronousQueue$Transferer@35329a05
+2026-10-28T15:21:39.0887623Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0887936Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0888563Z   at java.base@21.0.12.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+2026-10-28T15:21:39.0889304Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+2026-10-28T15:21:39.0889690Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+2026-10-28T15:21:39.0890169Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+2026-10-28T15:21:39.0890768Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1069)
+2026-10-28T15:21:39.0891166Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0891568Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0892122Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0892417Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0892848Z hyperraft-node-2-4 WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@36c783ca
+2026-10-28T15:21:39.0893259Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0893726Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+2026-10-28T15:21:39.0894403Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0894861Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0895394Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0895943Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0896510Z   at java.base@21.0.12.1/java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0897045Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0897585Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0898088Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0898513Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0899503Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0899922Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0900295Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0900843Z hyperraft-node-1-4 WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@17136390
+2026-10-28T15:21:39.0901273Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0901592Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+2026-10-28T15:21:39.0902268Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0903035Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0903465Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0904284Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0904904Z   at java.base@21.0.12.1/java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0905399Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0905984Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0906382Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0906954Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0907526Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0907850Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0908136Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0908651Z hyperraft-node-3-4 WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@273293c8
+2026-10-28T15:21:39.0909318Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0909627Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+2026-10-28T15:21:39.0910900Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0911689Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0912320Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0913116Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0913654Z   at java.base@21.0.12.1/java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0914274Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0914889Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0915336Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0915856Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0916393Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0916899Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0917227Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0917660Z test-http-observer-1 WAITING lock=java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@6f1d799
+2026-10-28T15:21:39.0918100Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0918584Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+2026-10-28T15:21:39.0919358Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+2026-10-28T15:21:39.0919957Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+2026-10-28T15:21:39.0920410Z   at java.base@21.0.12.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+2026-10-28T15:21:39.0920868Z   at java.base@21.0.12.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+2026-10-28T15:21:39.0921611Z   at java.base@21.0.12.1/java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:420)
+2026-10-28T15:21:39.0922155Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+2026-10-28T15:21:39.0922809Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0923409Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0923887Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+2026-10-28T15:21:39.0924393Z   at app//io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00007f89c423a260.run(Unknown Source)
+2026-10-28T15:21:39.0924903Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0925232Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0925549Z process reaper TIMED_WAITING lock=java.util.concurrent.SynchronousQueue$Transferer@ca2cd5e
+2026-10-28T15:21:39.0925952Z   at java.base@21.0.12.1/jdk.internal.misc.Unsafe.park(Native Method)
+2026-10-28T15:21:39.0926324Z   at java.base@21.0.12.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:410)
+2026-10-28T15:21:39.0926953Z   at java.base@21.0.12.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+2026-10-28T15:21:39.0927514Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+2026-10-28T15:21:39.0927902Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+2026-10-28T15:21:39.0928469Z   at java.base@21.0.12.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+2026-10-28T15:21:39.0928892Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1069)
+2026-10-28T15:21:39.0929660Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+2026-10-28T15:21:39.0930331Z   at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-10-28T15:21:39.0930862Z   at java.base@21.0.12.1/java.lang.Thread.runWith(Thread.java:1596)
+2026-10-28T15:21:39.0931126Z   at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+2026-10-28T15:21:39.0931488Z   at java.base@21.0.12.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+2026-10-28T15:21:39.0931893Z ]
+2026-10-28T15:21:45.6783553Z Control process 0 diagnostic tail:
+2026-10-28T15:21:45.6784193Z 
+2026-10-28T15:21:50.5726985Z Control process 0 diagnostic tail:
+2026-10-28T15:21:50.5727285Z 
+2026-10-28T15:21:55.0866927Z Control process 0 diagnostic tail:
+2026-10-28T15:21:55.0867334Z 
+2026-10-28T15:21:55.1454321Z [ERROR] Tests run: 8, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 47.72 s 

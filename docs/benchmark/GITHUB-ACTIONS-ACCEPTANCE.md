@@ -1,17 +1,188 @@
-# GitHub Actions acceptance — 2026-10-27
+# GitHub Actions acceptance
 
-2026-10-28 follow-up: [bounded Control timeout evidence](../engineering/Control-Timeout-Evidence-2026-10-28.md)
-is locally verified. Source `5dd8830` [Quick correctness 40701438144](https://github.com/smartscity/HyperRaft/actions/runs/40701438144)
-passed 669 tests / 190 integration / zero failures/errors/skips. Its
-[Build workflow 40701438183](https://github.com/smartscity/HyperRaft/actions/runs/40701438183)
-passed Gradle/release rehearsal but failed Maven and snapshot rehearsal at the
-same existing legacy Rebalance HTTP rejection. This is not an all-green acceptance.
-Live pre-timeout capture and a complete-body connection regression are being
-verified in the follow-up. Production measurement still belongs to `0a2d232`;
-no new timed Benchmark ran. Failed logs/XML and successful Quick XML are retained
-in `evidence/2026-10-28-control-timeout/`.
+## Code and correctness follow-up — 2026-10-28
 
-## Diagnostic follow-up: final verified source
+The user confirmed no dedicated environment is ready and prioritized code and
+correctness. No additional timed Benchmark was dispatched. Production measurement
+still belongs to source `0a2d232`. This continuation adds test diagnostics, offline
+completion reporting, and a compatible Control HTTP body-lifecycle correction.
+Raft data/write semantics are unchanged. Current verification source is
+`8a5fce18fa4650b2dd6581680ae2b09e0360ddf9`; final remote verification passed.
+The HTTP adapter, Rebalance completion/admission owners and Leadership view
+snapshot have compatible correctness fixes; no measured source is renamed.
+
+
+### Latest corrected-source remote acceptance
+
+**IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED** for source
+`8a5fce18fa4650b2dd6581680ae2b09e0360ddf9`. GitHub PR merge SHA
+`801b7c15e5378b84eaf92243ce7618d24b1b84df` has zero file differences from the
+source ([compare receipt](evidence/2026-10-28-control-timeout/tested-merge.json)).
+Both workflows completed on their first attempt for this source. All times below
+are UTC on 2026-10-28. Runners are GitHub-hosted Ubuntu 24.04; physical host/disk
+identity remains UNKNOWN. Signed rehearsals build disposable offline bundles and
+do not publish a release.
+
+| Workflow / job | Run / job evidence | Start–finish UTC | Actual correctness result | Runner hardware |
+|---|---|---|---|---|
+| Benchmark quick / verify | [40726327428 / 122950482265](https://github.com/smartscity/HyperRaft/actions/runs/40726327428/job/122950482265) | 16:28:42–16:43:29 | SUCCESS; 692 tests / 198 integration; 0 failures/errors/skips | AMD EPYC 9V74 80-Core Processor; 2 logical CPUs; 8,317,935,616 B RAM |
+| Build and publication checks / release-rehearsal (release) | [40726328238 / 122950486541](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/job/122950486541) | 16:28:41–16:39:16 | SUCCESS; 656 tests / 198 integration; 0 failures/errors/skips | Intel(R) Xeon(R) 6973P-C; 2 logical CPUs; 8,316,899,328 B RAM |
+| Build and publication checks / maven | [40726328238 / 122950486885](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/job/122950486885) | 16:28:42–16:38:37 | SUCCESS; 656 tests / 198 integration; 0 failures/errors/skips | AMD EPYC 7763 64-Core Processor; 2 logical CPUs; 8,317,935,616 B RAM |
+| Build and publication checks / gradle | [40726328238 / 122950487067](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/job/122950487067) | 16:28:42–16:38:53 | SUCCESS; 656 tests / 198 integration; 0 failures/errors/skips | AMD EPYC 7763 64-Core Processor; 2 logical CPUs; 8,323,960,832 B RAM |
+| Build and publication checks / release-rehearsal (snapshot) | [40726328238 / 122950487078](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/job/122950487078) | 16:28:42–16:39:45 | SUCCESS; 656 tests / 198 integration; 0 failures/errors/skips | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz; 2 logical CPUs; 8,316,899,328 B RAM |
+
+Quick's archived XML and gate report verify **131/131 ACTIVE_GATE**, **22/22
+ARCHITECTURE_GATE**, MISSING_TEST=0 and MISCLASSIFIED=0. The 32 Benchmark Python
+checks and six gate-parser checks also pass. Maven/non-benchmark Gradle exclude
+the 36 Benchmark-module correctness tests. Counts are per job, not summed across
+duplicate build executions. Full local targeted verification before this push:
+128 Control + four real integration cases, zero failures/errors/skips, 2m 5s.
+
+Actual final report artifacts (downloaded and SHA-256 verified):
+
+- [benchmark-verification-1 / 12833427531](https://github.com/smartscity/HyperRaft/actions/runs/40726327428/artifacts/12833427531), `sha256:440b6b9ea4d560aac82af242058d97c9b199bd4a29d009eca4547c64d1ff1a21`.
+- [signed-release-rehearsal-40726328238-1 / 12834296053](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12834296053), `sha256:e13234df16f91a5916e25c99da1300c87f970fcd7cc5af8c6e90bb102764acc0`.
+- [gradle-correctness-40726328238-1 / 12834255702](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12834255702), `sha256:5c0ad3da9dd7dcd6456ffa5a355e3b00bda54d11a949d5cef64a737000cd1554`.
+- [maven-correctness-40726328238-1 / 12833981495](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12833981495), `sha256:9686fd12a3ebcbc2f9de481ee50b02d20affde80498dbf8c9b48db7ae6402223`.
+- [signed-snapshot-rehearsal-40726328238-1 / 12832364327](https://github.com/smartscity/HyperRaft/actions/runs/40726328238/artifacts/12832364327), `sha256:45117dde6bd871cf8e7d355c707e0ee007280e5ac18e729831f4f9d7be224678`.
+
+For these two correctness workflows, Benchmark configuration, TPS and latency
+percentiles are **N/A / NOT_RUN**; the measure/report jobs were skipped. No timed
+Benchmark ran for this corrected source. The historical hosted diagnostic below
+remains BENCHMARK_VERIFIED only for `0a2d232`; **BASELINE_ESTABLISHED=false**.
+Historical failures remain retained below. The specific old recovery/TIMEOUT_NOW
+assertions and 849 ms write outlier are not retrospectively explained by these fixes.
+
+### Intermediate verification and failure history
+
+| Source | Actual Quick correctness | Actual Build / publication checks | Evidence boundary |
+|---|---|---|---|
+| `5dd883078d016028a9c098f6608caf1b31d52101` | [40701438144](https://github.com/smartscity/HyperRaft/actions/runs/40701438144): SUCCESS, 669 tests / 190 integration, zero failures/errors/skips | [40701438183](https://github.com/smartscity/HyperRaft/actions/runs/40701438183): FAILURE; Gradle/release PASS, Maven/snapshot each 633 tests / 190 integration / 1 error | Existing legacy Rebalance rejection timed out in both failed jobs; failures retained, no same-source retry |
+| `ded19e1e93ede792dc1145169607f085fc3b02b9` | [40706040149](https://github.com/smartscity/HyperRaft/actions/runs/40706040149): SUCCESS, 670 tests / 191 integration, zero failures/errors/skips | [40706040036](https://github.com/smartscity/HyperRaft/actions/runs/40706040036): SUCCESS, all four jobs; Maven and each rehearsal 634 tests / 191 integration, zero failures/errors/skips | Complete-body rejection regression and live pre-cancellation capture; timeout NOT_REPRODUCED, root UNKNOWN |
+
+The intermediate Quick XML confirms ACTIVE_GATE 131/131 and ARCHITECTURE_GATE
+22/22 PASS, MISSING_TEST=0 and MISCLASSIFIED=0. Earlier Gradle-only jobs lacked archived XML and aggregate logs; no
+count was inferred. Latest Gradle totals are recomputed from its retained XML. Maven excludes the 36
+Benchmark-module tests. These totals are independently checked against XML or
+per-class job logs. Each source's actual timestamps, completion status, runner
+identity/labels and steps are in [workflow records](evidence/2026-10-28-control-timeout/workflow-jobs.json);
+per-job CPU/RAM and test counts are in [hardware and tests](evidence/2026-10-28-control-timeout/job-hardware-tests.json).
+All executed jobs use GitHub-hosted Ubuntu 24.04, two logical CPUs and about
+8.32 GB RAM; physical host/disk identity is UNKNOWN. Do not reuse one job's CPU
+model for another runner.
+
+Source `5ffc2abb1965e87b4cad84a9d6eb07f025af4ab6` passed
+[Quick 40708526658](https://github.com/smartscity/HyperRaft/actions/runs/40708526658):
+670 Java tests / 191 integration / zero failures/errors/skips; 32 Python checks
+and all 153 gates. Its [Build 40708526574](https://github.com/smartscity/HyperRaft/actions/runs/40708526574)
+passed Maven/Gradle but failed both rehearsals. Snapshot: 634 tests, one HTTP
+error in the blocking half of the new complete-body rejection regression.
+Release: 634 tests, one assertion failure waiting for exactly one delayed
+TIMEOUT_NOW before process termination. Neither historical failure has a conclusively established root cause.
+Source `817ed23879ae66c0a105d738d8a781584af2400c` then passed
+[Quick 40711293541](https://github.com/smartscity/HyperRaft/actions/runs/40711293541)
+(670 tests / 191 integration) and all four
+[Build 40711293838](https://github.com/smartscity/HyperRaft/actions/runs/40711293838)
+jobs (Maven/rehearsals: 634 tests / 191 integration), zero failures/errors/skips.
+
+Source `e5a338af472b02d0ecb3019ddca391553c43ec17` expanded rejection coverage to
+eight independent lifecycles. [Quick 40713818489](https://github.com/smartscity/HyperRaft/actions/runs/40713818489)
+passed 677 tests / 198 integration; [Build 40713818502](https://github.com/smartscity/HyperRaft/actions/runs/40713818502)
+failed release rehearsal (641 tests / 198 integration / one HTTP error), while
+Maven, Gradle and snapshot passed. The real pre-deadline dump captured idle
+Admin workers and idle client workers/selector at complete-body request index 17.
+This establishes an HTTP exchange stall, not a Raft delay or saturated handler.
+
+Source `eb3176f62845d0ced4d44eeda20a0b2c7dedc2cd` added bounded pre-response body
+consumption. [Quick 40718370654](https://github.com/smartscity/HyperRaft/actions/runs/40718370654)
+passed 680 tests / 198 integration and all gates.
+[Build 40718369237](https://github.com/smartscity/HyperRaft/actions/runs/40718369237)
+passed Maven and both rehearsals (644 tests / 198 integration, zero failures),
+but Gradle failed the final COMPLETED assertion in
+`RebalancePlanRecoveryAeronTest` (198 integration tests, one failure). The old
+Gradle job did not retain XML, so its operation-state assertion text is unavailable.
+The job log is retained; root remains UNKNOWN. Current source closes that
+evidence gap with always-uploaded Gradle/Maven reports and adds two HTTP boundary
+regressions. It does not claim to fix that separate recovery failure.
+
+Source `ebc64d3a18d829d7b2e85a2bb223926f4548394c` passed
+[Quick 40721117825](https://github.com/smartscity/HyperRaft/actions/runs/40721117825)
+(682 tests / 198 integration, zero failures/errors/skips), Maven, Gradle and
+snapshot rehearsal (Maven/rehearsal 646 tests / 198 integration). It exposed a distinct,
+confirmed completion-publication race in release rehearsal
+[40721117810 / job 122931960356](https://github.com/smartscity/HyperRaft/actions/runs/40721117810/job/122931960356):
+`RebalanceExecutorTest` observed ACTING after its future returned successfully.
+`GroupRebalanceOperation` published its terminal status after completing the future.
+Four deterministic callback/concurrency regressions fail on the original ordering.
+The correction serializes terminal election, publishes status first and invokes
+future callbacks outside the operation monitor. This is not evidence of the
+cause of the previous recovery/TIMEOUT_NOW failures. Original failed XML:
+[12830881131](https://github.com/smartscity/HyperRaft/actions/runs/40721117810/artifacts/12830881131),
+SHA-256 `7ae096d0991746834f5dc9652cfb477b35d84f3e0c6e8584881daf8249572555`.
+
+Source `2bda727ccdf2cb02cde19a065877090e8bbfd94a` passed
+[Quick 40723745786](https://github.com/smartscity/HyperRaft/actions/runs/40723745786)
+(686 tests / 198 integration, zero failures/errors/skips), Maven, Gradle and
+release rehearsal (Maven/rehearsal 650 tests / 198 integration). Its
+[Build 40723745787](https://github.com/smartscity/HyperRaft/actions/runs/40723745787)
+failed snapshot rehearsal on a distinct Leadership view race: retryAdmission
+ALLOWED was returned with resolution UNRESOLVED. The controlled regression pauses
+projection between its intent and activity reads, publishes the durable release,
+and reproduces the same incoherent combination. The ledger now supplies an atomic
+intent/blocker snapshot. Original failed artifact:
+[12832795139](https://github.com/smartscity/HyperRaft/actions/runs/40723745787/artifacts/12832795139),
+SHA-256 `95d4ca2fce74299134ecec8fb47cadebd914fceba7457b273092d48a3f50a18a`.
+Code review also found immediate resubmission could attach to an already-completed
+Rebalance before worker cleanup; three old-behavior regressions fail and five
+lifecycle cases now cover reclamation, identity and shared Node bounds. Caller
+cancellation alone does not release an executing worker's admission. Final local
+verification: 128 Control plus four actual integration cases, zero failures in
+2m 5s. No existing deadlines or terminal assertions were weakened.
+
+For every correctness-only run above, Benchmark mode/payload/Groups/concurrency,
+TPS and P50/P95/P99/P99.9 are **N/A / NOT_RUN**. Its actual test/report artifacts are
+linked here; they are not timed Benchmark reports:
+
+| Actual source / artifact | URL | Verified SHA-256 |
+|---|---|---|
+| `5dd8830` Quick | [12822353209](https://github.com/smartscity/HyperRaft/actions/runs/40701438144/artifacts/12822353209) | `e0a16d92ef29776f1ae18fd2cfa2523d773231874c1f7c21160ea1fb9f3e5330` |
+| `5dd8830` failed snapshot | [12822437243](https://github.com/smartscity/HyperRaft/actions/runs/40701438183/artifacts/12822437243) | `9e41ccc0916a8c12c945a9fac0756b30e94fc3513cc8e088f7b1cae02d678b3d` |
+| `ded19e1` Quick | [12823019870](https://github.com/smartscity/HyperRaft/actions/runs/40706040149/artifacts/12823019870) | `775cc7de5c9d802c505a627acb5727ef9a388c02d019f78d8b0e18135d5c1482` |
+| `ded19e1` release rehearsal | [12824198125](https://github.com/smartscity/HyperRaft/actions/runs/40706040036/artifacts/12824198125) | `6fdbaf957e75af2d21fbcad97ebca4a9b7a36a77cdd4ad9a389b677d78a45ad8` |
+| `ded19e1` snapshot rehearsal | [12822914620](https://github.com/smartscity/HyperRaft/actions/runs/40706040036/artifacts/12822914620) | `4c21e47ec06f7548b0f708f1a821b7d0ba5160c2c85f46b58fe4e3951f6b49b9` |
+
+Source `5ffc2ab` artifacts (downloaded and SHA-256 verified):
+[Quick XML 12825278684](https://github.com/smartscity/HyperRaft/actions/runs/40708526658/artifacts/12825278684),
+[failed snapshot 12825987297](https://github.com/smartscity/HyperRaft/actions/runs/40708526574/artifacts/12825987297),
+[failed release 12824983618](https://github.com/smartscity/HyperRaft/actions/runs/40708526574/artifacts/12824983618).
+Their exact hashes and original ZIPs remain in the evidence manifest.
+
+Additional downloaded/hash-verified evidence:
+[observed Quick 12827486470](https://github.com/smartscity/HyperRaft/actions/runs/40711293541/artifacts/12827486470),
+[eight-lifecycle Quick 12829100456](https://github.com/smartscity/HyperRaft/actions/runs/40713818489/artifacts/12829100456),
+[actual live HTTP failure 12827542708](https://github.com/smartscity/HyperRaft/actions/runs/40713818502/artifacts/12827542708),
+[request-consumption Quick 12831285279](https://github.com/smartscity/HyperRaft/actions/runs/40718370654/artifacts/12831285279).
+[bounded-body Quick 12832007229](https://github.com/smartscity/HyperRaft/actions/runs/40721117825/artifacts/12832007229)
+also passed. Original ZIPs and hashes are retained in the evidence directory.
+The complete [artifact registry](evidence/2026-10-28-control-timeout/artifacts.json)
+lists every actual run artifact, including those not downloaded locally. Full per-job
+logs and metadata preserve failed runs rather than replacing them with later passes.
+
+[Control investigation](../engineering/Control-Timeout-Evidence-2026-10-28.md)
+distinguishes an invalid partial-upload experiment from the actual full-body CI
+failure. The experimental response-stream edit was reverted. A later, distinct
+correction consumes bounded request bodies before final responses; raw-socket
+regressions verify ordering and oversized-body termination. The precise historical
+JDK/TLS race remains unproven. Retained [logs, XML and hashes](evidence/2026-10-28-control-timeout/sha256.json)
+include the failures as well as passing follow-ups. A passing new-source run does
+not erase intermittent failures on the previous source.
+
+[Offline completion analysis](analysis/2026-10-28-completion-boundaries/README.md)
+reuses the immutable 11,812-request recording and leaves its old fields unchanged.
+It adds observed durable-commit/apply/client-completion percentiles; it neither
+creates a new measurement nor establishes a formal baseline.
+
+## Historical diagnostic follow-up — measured source 0a2d232
 
 **IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / BENCHMARK_VERIFIED (one hosted
 Quick diagnostic)**. **BASELINE_ESTABLISHED = false / NOT_RUN**.
@@ -97,7 +268,8 @@ report, XML, failed-job logs and release retry are retained under
 [18 job logs](evidence/2026-10-27-diagnostic/actions-logs.zip), and
 [actual success screenshot](evidence/2026-10-27-diagnostic/actions-success.png).
 The first release timeout artifact [12714193944](https://github.com/smartscity/HyperRaft/actions/runs/40461393788/artifacts/12714193944)
-is linked; its ZIP was not downloaded, but its job failure log is retained.
+was subsequently downloaded and hash-verified on 2026-10-28; its original ZIP and
+job failure log are retained in the follow-up evidence directory.
 
 | Earlier source / run | Actual result | Finding / handling |
 |---|---|---|

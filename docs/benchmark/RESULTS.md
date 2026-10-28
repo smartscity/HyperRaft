@@ -1,5 +1,7 @@
 # Measured results
 
+2026-10-28 offline extension: [correlated completion-boundary distributions](analysis/2026-10-28-completion-boundaries/README.md) now report Client-scope start to durable commit, Leader apply and Client completion for the same retained 11,812 requests. No new timed workload or performance optimization was run.
+
 ## Latest bounded diagnostic (separate environment, not a comparison)
 
 [Run 40511174314](https://github.com/smartscity/HyperRaft/actions/runs/40511174314)

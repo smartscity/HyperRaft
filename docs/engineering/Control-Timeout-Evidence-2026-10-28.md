@@ -1,5 +1,21 @@
 # Control process timeout evidence follow-up
 
+## Latest verified result
+
+Source `8a5fce18fa4650b2dd6581680ae2b09e0360ddf9` is IMPLEMENTED /
+LOCAL_VERIFIED / CI_VERIFIED. Quick run `40726327428` passed 692 Java tests
+including 198 integration and all 153 gates; Build run `40726328238` passed
+Maven, Gradle and both signed offline rehearsals (656 tests each). All final
+results have zero failures/errors/skips, on first attempts for this source.
+[Full remote evidence and artifacts](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
+
+The deterministic publication, admission and view regressions fail with their
+old behavior and pass with the corrected owners. HTTP request consumption is
+contract-verified; the exact historical TLS stall mechanism remains unproven.
+Earlier recovery/TIMEOUT_NOW failures are not silently attributed to these fixes.
+No new timed Benchmark ran; the historical 849 ms write outlier remains unexplained.
+The sections below retain the investigation sequence and intermediate statuses.
+
 ## Leadership view publication race
 
 Source `2bda727`, snapshot job `122941331819`, observed retryAdmission ALLOWED
