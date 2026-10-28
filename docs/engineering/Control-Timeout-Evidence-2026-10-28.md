@@ -15,6 +15,13 @@ For TIMEOUT_NOW, preserve the 30-second/exactly-one condition and include actual
 Group views, delayed count and read-only operation state on failure. No election
 budget or production retry change is justified by the current evidence.
 
+Because the complete-body timeout has recurred across different hosted sources
+but remains intermittent, the rejection regression uses eight fixed repetitions
+with independent process/client lifecycles, each retaining 32 requests and the
+same ten-second request deadline. This expands connection-lifecycle correctness
+coverage; it does not emit performance metrics or retry a failed invocation.
+Every failed repetition remains a test failure and retains its diagnostic output.
+
 Scope: continue the unresolved correctness risk from the Benchmark acceptance;
 no additional timed Benchmark, deployment or protocol change. The historical
 release rehearsal on source `0a2d232`, run `40461393788`, attempt 1 timed out at

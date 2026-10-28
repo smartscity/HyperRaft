@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CountDownLatch;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Verifies connection reuse across bounded HTTPS rejections with complete bodies.
  */
 class AdminHttpRejectionAcceptanceTest {
-    @Test
+    @RepeatedTest(8)
     void consecutiveRejectionsDoNotStrandSubsequentRequests(@TempDir Path root) throws Exception {
         GroupId group = new GroupId("rejected-upload");
         UUID authority = UUID.randomUUID();
