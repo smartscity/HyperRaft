@@ -8,6 +8,8 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>No stored phase or action authorizes a Raft transition. The worker uses
  * only a fresh {@link RebalanceObservation} to choose its next action.
+ * Terminal transitions serialize worker and shutdown outcomes and publish the
+ * status before notifying the future. Inline callbacks run outside this monitor.
  */
 final class GroupRebalanceOperation {
     private final GroupPlacementTarget target;
@@ -32,16 +34,16 @@ final class GroupRebalanceOperation {
         return status;
     }
 
-    void observed(RebalanceObservation actual, RebalanceAction action) {
-        if (!result.isDone()) {
+    synchronized void observed(RebalanceObservation actual, RebalanceAction action) {
+        if (acceptsTransition()) {
             RebalanceStatus.Phase phase = action instanceof RebalanceAction.Wait
                     ? RebalanceStatus.Phase.WAITING : RebalanceStatus.Phase.ACTING;
             status = new RebalanceStatus(target, phase, actual, action, null);
         }
     }
 
-    void retry(RebalanceFailure.Reason reason) {
-        if (!result.isDone()) {
+    synchronized void retry(RebalanceFailure.Reason reason) {
+        if (acceptsTransition()) {
             RebalanceStatus old = status;
             status = new RebalanceStatus(target, RebalanceStatus.Phase.OBSERVING,
                     old.actual(), old.action(), reason);
@@ -49,25 +51,45 @@ final class GroupRebalanceOperation {
     }
 
     void complete(RebalanceObservation actual) {
-        if (result.complete(actual)) {
-            status = new RebalanceStatus(target, RebalanceStatus.Phase.COMPLETED,
-                    actual, new RebalanceAction.Complete(), null);
+        if (terminate(RebalanceStatus.Phase.COMPLETED, actual, null)) {
+            result.complete(actual);
         }
     }
 
     void fail(RebalanceFailure failure) {
-        if (result.completeExceptionally(failure)) {
-            RebalanceStatus old = status;
-            status = new RebalanceStatus(target, RebalanceStatus.Phase.BLOCKED,
-                    old.actual(), old.action(), failure.reason());
+        if (terminate(RebalanceStatus.Phase.BLOCKED, null, failure.reason())) {
+            result.completeExceptionally(failure);
         }
     }
 
     void failUnexpected(Throwable failure) {
-        if (result.completeExceptionally(failure)) {
-            RebalanceStatus old = status;
-            status = new RebalanceStatus(target, RebalanceStatus.Phase.FAILED,
-                    old.actual(), old.action(), RebalanceFailure.Reason.INTERNAL_FAILURE);
+        if (terminate(RebalanceStatus.Phase.FAILED, null, RebalanceFailure.Reason.INTERNAL_FAILURE)) {
+            result.completeExceptionally(failure);
         }
+    }
+
+    /**
+     * Elects one terminal outcome without running caller callbacks under the lock.
+     */
+    private synchronized boolean terminate(RebalanceStatus.Phase phase,
+                                          RebalanceObservation actual,
+                                          RebalanceFailure.Reason reason) {
+        if (!acceptsTransition()) {
+            return false;
+        }
+        boolean completed = phase == RebalanceStatus.Phase.COMPLETED;
+        status = new RebalanceStatus(target, phase, completed ? actual : status.actual(),
+                completed ? new RebalanceAction.Complete() : status.action(), reason);
+        return true;
+    }
+
+    /**
+     * Checks transition admission while the operation monitor is held.
+     */
+    private boolean acceptsTransition() {
+        return !result.isDone() && switch (status.phase()) {
+            case COMPLETED, BLOCKED, FAILED -> false;
+            default -> true;
+        };
     }
 }

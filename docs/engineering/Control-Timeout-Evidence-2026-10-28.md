@@ -1,5 +1,31 @@
 # Control process timeout evidence follow-up
 
+## Rebalance completion publication race
+
+Source `ebc64d3`, release job `122931960356`, independently reproduced
+`RebalanceExecutorTest#learnerMigrationConvergesAfterCatchUpWithoutPrematureRemoval`:
+the future returned successfully but the status remained ACTING. Inspection shows
+`GroupRebalanceOperation` completed the future before publishing terminal status.
+This is a separate confirmed ordering defect, not an explanation of the HTTP
+timeout, the historical recovery failure or the 849 ms write tail.
+
+Ownership/design gate: retain target, future and diagnostic phase in the existing
+operation object. Serialize state transitions on that object, elect one terminal
+outcome from the existing phase, publish the immutable terminal status first,
+then complete the future outside the monitor. Observations/retries cannot overwrite
+a terminal status. Never execute inline future callbacks under the operation lock:
+callbacks may enter ActiveRebalances while shutdown holds its admission lock.
+No extra mutable field, protocol state, worker or public API is needed. The existing
+Value Object and operation lifecycle suffice; a new State hierarchy would add no
+distinct behavior to these diagnostic phases. Verify callback-visible success,
+typed/unexpected failure, terminal absorption and competing completion/shutdown.
+
+All four publication regressions fail on the old implementation and pass after
+the correction. Final local run: 122 Control tests and three actual recovery/
+process-fault integration cases, zero failures/errors/skips, 1m 42s. No test
+deadline or success assertion was relaxed. Remote corrected-source validation
+follows; this local result is not full CI proof.
+
 ## Confirmed live failure and compatible HTTP correction
 
 Source `e5a338a`, release job `122905943586` in run `40713818502`, failed repetition
