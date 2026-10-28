@@ -41,7 +41,6 @@ import java.util.UUID;
  */
 public final class AdminApiHandler implements HttpHandler {
     private static final System.Logger LOG = System.getLogger(AdminApiHandler.class.getName());
-    private static final int MAX_BODY = 16 * 1024;
     private static final String ROOT = "/api/v1";
     private final ControlApiServices services;
     private final AdminAuthenticator authenticator;
@@ -53,6 +52,7 @@ public final class AdminApiHandler implements HttpHandler {
     private final ObjectMapper json = new ObjectMapper()
             .enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private final AdminRequestBody requestBody = new AdminRequestBody(json);
 
     public AdminApiHandler(ControlApiServices services,
                            AdminAuthenticator authenticator) {
@@ -537,24 +537,7 @@ public final class AdminApiHandler implements HttpHandler {
     }
 
     private JsonNode body(HttpExchange exchange) throws IOException {
-        String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
-        if (contentType == null || !contentType.toLowerCase(java.util.Locale.ROOT)
-                .startsWith("application/json")) {
-            throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
-        }
-        byte[] raw = exchange.getRequestBody().readNBytes(MAX_BODY + 1);
-        if (raw.length > MAX_BODY) {
-            throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
-        }
-        try {
-            JsonNode parsed = json.readTree(raw);
-            if (parsed == null || !parsed.isObject()) {
-                throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
-            }
-            return parsed;
-        } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
-            throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
-        }
+        return requestBody.read(exchange);
     }
 
     private static String required(JsonNode body, String name) {
@@ -666,6 +649,7 @@ public final class AdminApiHandler implements HttpHandler {
     private void send(HttpExchange exchange, int status, Object payload)
             throws IOException {
         byte[] bytes = json.writeValueAsBytes(payload);
+        requestBody.discardBeforeResponse(exchange);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");

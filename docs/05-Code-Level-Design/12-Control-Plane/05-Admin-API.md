@@ -120,6 +120,13 @@ unexpected internal failure `500`. No exception text, credentials, storage
 paths, or stack traces are returned. JSON bodies are limited to 16 KiB;
 query text is limited to 2 KiB. HTTP and operation worker counts and queues
 are configured and bounded. No benchmark is part of this phase.
+The HTTP adapter consumes an ignored request body before publishing its final
+response, including early error responses, so the next exchange cannot overlap
+application-owned body cleanup. `AdminRequestBody` owns JSON reading and this
+discard policy. Discard reads at most 16 KiB plus one byte; a larger unread body
+sets `Connection: close`, while preserving the route's existing status and error
+code. The JDK still owns exchange/connection termination. No unbounded application
+drain, request retry or new worker is added.
 The JDK HTTPS adapter has no per-connection slow-client deadline of its own;
 deploy it behind an ingress that enforces request header/body timeouts and
 connection limits. Operation admission pressure returns typed `429`, while

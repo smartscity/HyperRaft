@@ -1,6 +1,43 @@
 # Control process timeout evidence follow-up
 
-Latest source `5ffc2ab` is not all-green: snapshot rehearsal reproduced the
+## Confirmed live failure and compatible HTTP correction
+
+Source `e5a338a`, release job `122905943586` in run `40713818502`, failed repetition
+6 at request index 17. The complete pre-deadline child dump shows all eight Admin
+workers idle in their bounded queue and HTTP-Dispatcher in selector wait; the
+parent HttpClient selector is waiting and its workers idle. This is not the
+earlier incomplete-upload/drain stack. It demonstrates a stalled exchange while
+the application handlers are idle, not a Raft operation or saturated HTTP worker.
+The exact JDK/TLS buffering race is not proven by this snapshot alone.
+
+Code inspection confirms that early rejection routes never consume their bodies
+before replying. The [JDK HttpExchange contract](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.httpserver/com/sun/net/httpserver/HttpExchange.html)
+recommends consuming the request before closure and warns that otherwise the
+connection may become unusable for subsequent exchanges. Move bounded request
+consumption before sending a final response, including bodyless rejection paths.
+The existing 16 KiB JSON limit, status/body and authorization ordering remain;
+unread oversized bodies disable connection reuse rather than being drained
+without a bound. This addresses a confirmed connection-lifecycle hazard; it is
+not a claim that every historical timeout has the same cause.
+
+Ownership review: package-private `AdminRequestBody` owns the existing bounded
+JSON read and bounded discard policy. `AdminApiHandler` delegates body work and
+retains routing/error mapping. The component is stateless between requests and
+uses the existing ObjectMapper; no protocol state, worker, queue, public API or
+format changes. This is a concrete HTTP adapter, not a new strategy framework.
+Verify empty/exact-limit/oversized/invalid bodies, status and reuse behavior,
+the unchanged real TLS rejection repetitions, and complete remote correctness.
+
+Local correction verification: all 116 Control tests plus 11 integration
+invocations (eight rejection lifecycles, Control Admin and both Rebalance process
+cases) passed in 1m 59s, zero failures/errors/skips. Three new real-HTTP request
+policy tests cover empty/exact-limit/oversized ignored content, connection-close
+signalling and unchanged JSON type/shape/size rejection. Architecture review:
+bounded consumption is owned by the HTTP adapter; routing/auth/error mapping and
+Raft durability/state are unchanged. Full corrected-source remote verification
+is pending. No new timed Benchmark was run.
+
+Source `5ffc2ab` verification was not all-green: snapshot rehearsal reproduced the
 blocking complete-body rejection timeout; release rehearsal failed while waiting
 for exactly one delayed TIMEOUT_NOW (before process termination, not while
 electing a restart Leader). The latter generic `views=[]` message describes the
