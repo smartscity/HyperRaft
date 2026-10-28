@@ -44,6 +44,14 @@ upload; the raw JFR is dumped before export and also uses JFR dump-on-exit.
   callback. The serial path uses Commit worker start to State read start; full
   Commit I/O and completion dispatch intervals are separate measured branches.
   No negative duration is clamped or missing interval estimated.
+- `completionBoundaries` independently summarizes CLIENT_EXECUTE start to
+  COMMIT_DURABLE, Leader APPLY_EXECUTE end and CLIENT_EXECUTE end, with mean and
+  nearest-rank P50/P95/P99/P99.9/max. Only fully correlated requests contribute;
+  zero available samples are UNKNOWN. COMMIT_DURABLE observes log.commit return,
+  not the later Dispatcher COMMITTED callback or a client acknowledgement.
+  These overlapping elapsed durations must not be added together and do not
+  include intended-send waiting. [Retained offline reanalysis](analysis/2026-10-28-completion-boundaries/README.md)
+  keeps the original raw archive and its source identity unchanged.
 - Apply read includes monitor wait and file read. Append/commit spans include
   lock acquisition and durable file work. Physical `force` durations come from the
   existing Storage observer; CPU is UNKNOWN for these externally measured spans.

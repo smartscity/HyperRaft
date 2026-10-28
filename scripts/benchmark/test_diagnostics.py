@@ -1,6 +1,8 @@
 import copy
+from pathlib import Path
+import tempfile
 import unittest
-from diagnostics import analyze, LABELS, SPAN, POINT
+from diagnostics import analyze, render, LABELS, SPAN, POINT
 
 
 def fixture():
@@ -38,6 +40,10 @@ class DiagnosticsTest(unittest.TestCase):
         self.assertEqual(2, len(slow['overlappingForces']))
         self.assertEqual(18, result['e2e']['maxMs'])
         self.assertFalse(result['atLeast849msObserved'])
+        self.assertEqual(dict(commit_durable=10_000_000, leader_applied=15_000_000,
+                              client_complete=18_000_000), slow['completionNanos'])
+        self.assertEqual(10, result['completionBoundaries']['commit_durable']['p999Ms'])
+        self.assertEqual(15, result['completionBoundaries']['leader_applied']['p95Ms'])
 
     def test_state_can_start_before_commit_completion_dispatch(self):
         events, raw, metadata = fixture()
@@ -47,6 +53,7 @@ class DiagnosticsTest(unittest.TestCase):
         self.assertEqual(18_000_000, sum(result['slowestRequests'][0]['stagesNanos'].values()))
         self.assertEqual(10, result['commitBranchStages']['commit_dispatch']['meanMs'])
         self.assertEqual(3, result['stages']['commit_to_apply']['meanMs'])
+        self.assertEqual(10, result['completionBoundaries']['commit_durable']['maxMs'])
 
     def test_missing_events_are_incomplete_not_zero(self):
         events, raw, metadata = fixture()
@@ -56,6 +63,43 @@ class DiagnosticsTest(unittest.TestCase):
         self.assertEqual(0, result['correlatedCount'])
         self.assertEqual({}, result['stages'])
         self.assertIn('missing/ambiguous DURABLE', result['missingOrAmbiguous'])
+        self.assertEqual({'count': 0, 'status': 'UNKNOWN'},
+                         result['completionBoundaries']['commit_durable'])
+
+    def test_completion_statistics_use_each_request_start_and_preserve_partial_coverage(self):
+        events, raw, metadata = fixture()
+        second = copy.deepcopy(events)
+        for row in second:
+            if row.get('requestId'):
+                row['requestId'] = 2
+            row['firstIndex'] = row['lastIndex'] = 2
+            for key in ('startNanos', 'endNanos', 'atNanos'):
+                if key in row:
+                    row[key] = 100_000_000 + 2 * row[key]
+        raw['succeeded'] = 2
+        result = analyze(events + second, raw, metadata)
+        self.assertEqual('COMPLETE', result['status'])
+        commit = result['completionBoundaries']['commit_durable']
+        self.assertEqual(2, commit['count'])
+        self.assertEqual(15, commit['meanMs'])
+        self.assertEqual(10, commit['p50Ms'])
+        self.assertEqual(20, commit['p999Ms'])
+        second = [row for row in second if row['stage'] != 'APPLY_EXECUTE']
+        partial = analyze(events + second, raw, metadata)
+        self.assertEqual('INCOMPLETE', partial['status'])
+        self.assertEqual(1, partial['completionBoundaries']['commit_durable']['count'])
+        self.assertEqual(2, partial['e2e']['count'])
+
+    def test_completion_render_distinguishes_unknown_from_zero(self):
+        events, raw, metadata = fixture()
+        for rows in (events, [row for row in events if row['stage'] != 'DURABLE']):
+            result = analyze(rows, raw, metadata)
+            with tempfile.TemporaryDirectory() as temp:
+                render(result, Path(temp))
+                report = (Path(temp) / 'diagnostic-analysis.md').read_text()
+                self.assertIn('P99.9 ms', report)
+                self.assertIn('COMMIT_DURABLE', report)
+                self.assertEqual(result['status'] == 'INCOMPLETE', 'UNKNOWN' in report)
 
     def test_duplicate_or_reordered_markers_are_rejected(self):
         for fault in ('duplicate', 'reorder'):

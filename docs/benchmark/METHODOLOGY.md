@@ -32,8 +32,13 @@ budget. Reducing it to one short sample would not satisfy the baseline contract.
 | Metric | Boundary | Current coverage |
 |---|---|---|
 | CLIENT_E2E | before execute to successful completion; open loop starts at intended send time | measured by existing Runner |
-| WRITE_COMMITTED | intended submit to required durable quorum commit | opt-in raw request/index correlation and COMMIT_DURABLE markers exist; a separate full E2E percentile report for this boundary is not yet emitted |
-| WRITE_APPLIED | intended submit to Leader apply completion | opt-in raw request/index correlation and APPLIED markers exist; a separate full E2E percentile report for this boundary is not yet emitted; success waits for apply |
+| WRITE_COMMITTED | intended submit to required durable quorum commit | diagnostic report now emits inner CLIENT_EXECUTE start to Leader COMMIT_DURABLE observation; intended-send waiting and client-visible commit-only acknowledgement remain outside this boundary |
+| WRITE_APPLIED | intended submit to Leader apply completion | diagnostic report now emits inner CLIENT_EXECUTE start to Leader APPLY_EXECUTE end; intended-send waiting remains outside this boundary; success waits for apply |
+
+The [offline completion report](analysis/2026-10-28-completion-boundaries/README.md)
+reuses the existing 11,812 traced requests. It includes mean/P50/P95/P99/P99.9/max
+and complete correlation counts for each observed boundary. It is not a new
+measurement, a separate commit-only RPC mode, or an intended-send latency claim.
 
 Always publish submitted/succeeded/failed/backpressure/UNKNOWN_OUTCOME and
 schedule misses beside latency. Histograms contain successful requests only.

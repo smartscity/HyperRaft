@@ -22,13 +22,14 @@ remain intact. Exact code and failure history are in
 On 2026-10-28 the user confirmed no dedicated environment is ready and prioritized
 code/correctness work. [Control timeout evidence](Control-Timeout-Evidence-2026-10-28.md)
 adds bounded test-only parent/child thread capture; six targeted tests pass locally.
-The prior TLS timeout remains NOT_REPRODUCED / UNKNOWN, not declared fixed.
+The TLS timeout recurred in first follow-up Maven/snapshot CI; its cause remains
+UNKNOWN, not declared fixed. Live pre-cancellation capture is under verification.
 No performance optimization or additional timed workload was run in this continuation.
 
 | Original acceptance area | Actual coverage / status | Remaining work and type of dependency |
 |---|---|---|
 | P0 immutable formal baseline | Raw hosted snapshots, hashes and identities preserved; formal NOT_RUN | Fixed hardware and fuller effective environment metadata, multiple valid samples, explicit budget; not solved by a green CI |
-| P0 stage attribution | Real 16-stage correlation and slow-request path VERIFIED for one hosted sample | Separate CLIENT→COMMITTED/APPLIED percentile summaries are not yet emitted; precise host steal/device-only time is UNKNOWN |
+| P0 stage attribution | Real 16-stage correlation and slow-request path VERIFIED for one hosted sample; offline inner-Client→durable-commit/apply/client-complete percentiles now emitted | Intended-send/commit-only acknowledgement latency is outside the trace boundary; precise host steal/device-only time is UNKNOWN |
 | P0 Multi-Group correctness | Bounded 10/100-Group hot/cold, blocked stripe, shared slow/failing storage and group-scoped partition/heal/restart tests | Sustained per-Group latency/capacity distribution requires measurement; 500-Group harness support is NOT_IMPLEMENTED |
 | Snapshot versus other Group writes | Existing `SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently` covers three Groups with capture, writes and actual snapshot install | This existing test was not reimplemented; adversarial simultaneous multi-Group leader-loss/recovery saturation is not established by it |
 | Extreme fault combinations | Existing SnapshotFault, FaultRaft, ReadIndex and membership suites plus added group-scoped fault case are CI-tested | Full original combination matrix and arbitrary state-machine linearizability are not claimed proven; expand controlled schedules separately |

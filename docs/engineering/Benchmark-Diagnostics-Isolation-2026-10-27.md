@@ -9,6 +9,19 @@ within ten minutes. No merge/release or long benchmark is included.
 
 ## Object ownership and architecture review before implementation
 
+2026-10-28 offline reporting extension: the existing analyzer owns three
+same-request completion distributions, from CLIENT_EXECUTE start to the Leader's
+COMMIT_DURABLE observation, APPLY_EXECUTE end and CLIENT_EXECUTE end. Preserve
+nanosecond durations per correlated request and use the existing nearest-rank
+statistics. These are observed server milestones, not client-visible commit
+acknowledgements or intended-send/open-loop latency. COMMITTED is a later
+Dispatcher callback and must not stand in for durable commit. Keep missing-event
+coverage explicit and allow that callback to occur after apply/client completion.
+No recorder/runtime change or new measurement is needed. The existing reporting
+function owns this derivation; another lifecycle, strategy or worker is unnecessary.
+Verify milestone selection, distinct boundaries, incomplete coverage, rendering
+and replay of the retained raw artifact before publication.
+
 - Reuse `WriteTimeline` for batch/index phase markers. Runtime owners emit facts;
   their protocol state, ordering and completion rules remain unchanged.
 - A diagnostic JFR span owns its start/end/thread-CPU measurements only while an

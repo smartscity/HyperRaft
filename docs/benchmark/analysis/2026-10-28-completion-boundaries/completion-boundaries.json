@@ -1,0 +1,50 @@
+{
+  "measuredSource": "0a2d232eda648287c1bfe500ba232209844aae32",
+  "runId": 40511174314,
+  "rawArtifact": 12736644136,
+  "rawArchiveSha256": "b69fa607b9eceb683488a64bdb049b644c4b43986ff2b70304cc00ec4d3768d8",
+  "analyzerSourceSha256": "3792e6b47082089f6e0b7f0fb1202caa6a97a23b57c08cad8ff878864668e67c",
+  "reanalysisOnly": true,
+  "status": "COMPLETE",
+  "correlatedCount": 11812,
+  "completionBoundaries": {
+    "commit_durable": {
+      "count": 11812,
+      "meanMs": 11.206762259735862,
+      "p50Ms": 10.437352,
+      "p95Ms": 17.110555,
+      "p99Ms": 26.456879,
+      "p999Ms": 44.232486,
+      "maxMs": 82.221085
+    },
+    "leader_applied": {
+      "count": 11812,
+      "meanMs": 12.382316976718592,
+      "p50Ms": 11.526594,
+      "p95Ms": 19.051148,
+      "p99Ms": 29.501439,
+      "p999Ms": 52.687328,
+      "maxMs": 82.908277
+    },
+    "client_complete": {
+      "count": 11812,
+      "meanMs": 13.34105293125635,
+      "p50Ms": 12.471696,
+      "p95Ms": 20.657033,
+      "p99Ms": 31.761567,
+      "p999Ms": 54.521474,
+      "maxMs": 83.692021
+    }
+  },
+  "slowestRequest": {
+    "requestId": 13651,
+    "node": "node-1",
+    "group": "group-1",
+    "index": 13652,
+    "completionNanos": {
+      "commit_durable": 82221085,
+      "leader_applied": 82908277,
+      "client_complete": 83692021
+    }
+  }
+}

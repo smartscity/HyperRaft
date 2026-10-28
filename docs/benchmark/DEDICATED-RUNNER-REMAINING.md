@@ -35,5 +35,6 @@ comparison additionally needs its run ID, artifact attempt and full commit SHA
 or release tag. Physical topology and cleanup must be verified before declaring
 any distributed/fault acceptance.
 
-This follow-up only authorizes one additional Quick diagnostic within ten minutes.
-The rows above are separate work and are not silently included in that budget.
+The authorized additional Quick diagnostic has already completed. The 2026-10-28
+continuation prioritizes code/correctness and grants no new timed-run budget.
+The rows above remain deferred until the environment and execution budget exist.

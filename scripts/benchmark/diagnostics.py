@@ -38,6 +38,12 @@ GRAPH_LABELS = dict(zip(LABELS, (
     '业务 Apply 与结果编码', 'Apply 完成到 Server 响应就绪',
     '响应编码、UDP 与 Client 轮询', 'Client 响应处理与 Future 完成')))
 
+COMPLETION_LABELS = {
+    'commit_durable': 'Client scope start → Leader COMMIT_DURABLE observation',
+    'leader_applied': 'Client scope start → Leader APPLY_EXECUTE end',
+    'client_complete': 'Client scope start → CLIENT_EXECUTE end',
+}
+
 
 
 def stats(values):
@@ -88,6 +94,7 @@ def analyze(events, raw, metadata):
     distributions = collections.defaultdict(list)
     paths = []
     commit_cost = collections.defaultdict(list)
+    completion_cost = collections.defaultdict(list)
     failures = collections.Counter()
 
     for attempt in attempts:
@@ -140,15 +147,21 @@ def analyze(events, raw, metadata):
             if any(end < start for start, end in zip(marks, marks[1:])):
                 raise ValueError('overlapping/out-of-order serial markers')
             stages = {name: end - start for name, start, end in zip(LABELS, marks, marks[1:])}
+            completion = dict(commit_durable=commit_durable - marks[0],
+                              leader_applied=apply['endNanos'] - marks[0],
+                              client_complete=marks[-1] - marks[0])
             # State polls the durable commit index independently of dispatcher completion.
             # Keep full observed worker/dispatch intervals, never add them to this path.
             commit_cost['commit_io'].append(commit_durable - commit_begin)
             commit_cost['commit_dispatch'].append(commit_dispatched - commit_durable)
             for name, duration in stages.items():
                 distributions[name].append(duration)
+            for name, duration in completion.items():
+                completion_cost[name].append(duration)
             paths.append(dict(requestId=attempt['requestId'], node=node, group=group, index=index,
                               startNanos=marks[0], endNanos=marks[-1], durationNanos=marks[-1]-marks[0],
                               stagesNanos=stages, boundariesNanos=marks,
+                              completionNanos=completion,
                               commitBranchNanos=dict(begin=commit_begin, durable=commit_durable,
                                                      dispatched=commit_dispatched),
                               applyCpuNanos=apply['cpuNanos'], readCpuNanos=read['cpuNanos']))
@@ -218,6 +231,7 @@ def analyze(events, raw, metadata):
                 historical849ms='NOT_ATTRIBUTABLE: old run had no per-request trace',
                 atLeast849msObserved=any(row['endNanos']-row['startNanos'] >= 849_000_000 for row in attempts),
                 e2e=stats([row['endNanos']-row['startNanos'] for row in attempts]),
+                completionBoundaries={name: stats(completion_cost[name]) for name in COMPLETION_LABELS},
                 stages={name: stats(values) for name, values in distributions.items()},
                 commitBranchStages={name: stats(values) for name, values in commit_cost.items()},
                 followerStages={name: stats(values) for name, values in follower_cost.items()},
@@ -233,6 +247,14 @@ def render(result, folder):
              '| Stage | Count | Mean ms | P50 ms | P99 ms | Max ms |', '|---|---:|---:|---:|---:|---:|']
     for name, summary in result['stages'].items():
         lines.append(f"| {LABELS[name]} | {summary['count']} | {summary['meanMs']:.6f} | {summary['p50Ms']:.6f} | {summary['p99Ms']:.6f} | {summary['maxMs']:.6f} |")
+    lines += ['', '## Same-request completion boundaries', '',
+              'Only fully correlated requests are included. Observed server milestones are not separate client acknowledgements or intended-send latency. COMMIT_DURABLE follows log.commit; COMMITTED is a later, parallel Dispatcher callback.', '',
+              '| Boundary | Count | Mean ms | P50 ms | P95 ms | P99 ms | P99.9 ms | Max ms |',
+              '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for name, summary in result['completionBoundaries'].items():
+        values = ('meanMs', 'p50Ms', 'p95Ms', 'p99Ms', 'p999Ms', 'maxMs')
+        cells = [f'{summary[key]:.6f}' if key in summary else 'UNKNOWN' for key in values]
+        lines.append(f"| {COMPLETION_LABELS[name]} | {summary['count']} | " + ' | '.join(cells) + ' |')
     lines += ['', 'Missing / ambiguous: `' + json.dumps(result['missingOrAmbiguous']) + '`', '',
               'Old 849.582162 ms request: NOT_ATTRIBUTABLE from its original aggregate-only evidence.',
               'A new request >=849 ms is not proof of the historical cause.', '']
