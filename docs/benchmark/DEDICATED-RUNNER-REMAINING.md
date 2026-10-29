@@ -26,7 +26,7 @@ was queued. A hosted, instrumented, single-JVM diagnostic cannot close these ite
 | Separate machines / real network | NOT_RUN | At least 3 identified machines, dedicated disks and network; actual native entrypoints, topology and clock methodology |
 | Disk/network fault under sustained load | NOT_RUN | Controlled latency/loss/partition/disk fault resources and workload budget; verify successful-write history, ambiguous outcomes and recovery |
 | Long soak / recovery stability | NOT_RUN | Explicit longer run budget and dedicated machines; leak/backlog/GC/disk growth plus crash/recovery evidence |
-| 500 Group measurement | NOT_RUN / unsupported suite scale | Explicit bounded-resource implementation and correctness coverage first, then dedicated measurement; a runner alone does not enable it |
+| 500 Group measurement | NOT_RUN; case parsing and shared Apply correctness CI_VERIFIED | Full native deployment resource admission/measurement and dedicated budget remain; shared Apply coverage is not 500 complete servers |
 
 Existing Nightly/Release require `BENCHMARK_LAB_ENABLED=true`,
 `BENCHMARK_HARDWARE_ID`, `BENCHMARK_ENVIRONMENT_ID`, `BENCHMARK_STORAGE_ID`,

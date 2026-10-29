@@ -55,9 +55,10 @@ correctness results; no performance claim is transferred to this source.
 The [2026-10-29 code continuation](Benchmark-Multi-Group-Adapter-2026-10-29.md)
 adds a bounded 500-Group case ceiling and native Multi-Group JRaft adapter.
 Fixed-operation targeted checks passed for 3/5-node native TCP, per-Group
-persistence/rejoin and 500-Group shared Apply fairness. Final full-build and
-remote evidence for this continuation are recorded separately; prior counts
-above belong to `8a5fce1`, not automatically to these changes.
+persistence/rejoin and 500-Group shared Apply fairness. Source `b1c5600` passed the full local build and remote Quick 40884577431
+with 701 tests / 198 integration / all 153 gates; Build 40884577598 passed
+all four jobs with 656 tests each. Raw artifacts and per-runner logs are retained.
+Prior counts above belong to `8a5fce1`; no new timed Benchmark was executed.
 
 | Original acceptance area | Actual coverage / status | Remaining work and type of dependency |
 |---|---|---|
@@ -70,7 +71,7 @@ above belong to `8a5fce1`, not automatically to these changes.
 | Component microbenchmarks | NOT_RUN; no comprehensive component JMH suite delivered in this increment | Additional benchmark cases and authorization; hardware alone does not provide missing cases |
 | JRaft formal comparison | Pinned 3/5-node Multi-Group adapter; historical single-Group paired smoke | Distributed adapter equivalence NOT_IMPLEMENTED; formal ABBA/matched semantics and fixed-hardware execution NOT_RUN |
 | Durable physical faults | Existing deterministic I/O/corruption/failure tests | Physical ENOSPC/partial-device/process-crash matrix on isolated hardware is NOT_RUN |
-| P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-28 corrected-source CI recorded separately in acceptance |
+| P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-29 corrected-source CI recorded separately in acceptance |
 | P0 before/after optimization | NOT_RUN / NOT_COMPARABLE across the two different hosted environments | Formal original baseline first, then targeted change and matched A/B; no speculative Scheduler/WAL rewrite |
 
 Dedicated environment is therefore **not the only remaining dependency**. Missing

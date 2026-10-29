@@ -3,8 +3,11 @@
 ## Multi-Group code and correctness follow-up — 2026-10-29
 
 The [shared-listener JRaft / 500-Group increment](../engineering/Benchmark-Multi-Group-Adapter-2026-10-29.md)
-is IMPLEMENTED / LOCAL_VERIFIED. Remote acceptance for this increment is pending;
-the older CI evidence below is not reused as verification of the new code.
+is **IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED** for source
+`b1c5600a1681b11c03b574016f3b59950195bea0`. The tested PR merge
+`63f1c381f5157c7bdf608bdceaee79e7dda4309d` has zero file differences
+([comparison receipt](evidence/2026-10-29-multi-group/remote/tested-merge.json)).
+The older CI evidence below is not reused as verification of the new code.
 Local Java 21 clean build completed in 22m 21s with all 97 tasks executed:
 **701 tests / 198 integration / 0 failures, errors or skips**, including 45
 Benchmark-framework tests. ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 pass,
@@ -17,6 +20,57 @@ No timed Benchmark was run. New native multi-Group tests use fixed operations;
 not 500 complete servers or a timed throughput run. TPS and percentiles are N/A;
 BASELINE_ESTABLISHED=false. Dedicated Nightly/Release, distributed adapter work,
 component measurement and formal fixed-hardware comparison remain outstanding.
+
+### Actual remote verification of this increment
+
+Both workflows succeeded on attempt 1, event `pull_request`, starting
+2026-10-29 13:43:36 UTC. GitHub shows **13m 44s** for Benchmark quick and
+**10m 57s** for Build and publication checks. These are correctness builds,
+not timed Benchmark execution; Quick measure/report were skipped. The ten-minute
+limit applies to the authorized timed diagnostic, not these full test builds.
+
+All jobs used GitHub-hosted Ubuntu 24.04, **2 logical CPUs**, and an ext4 root
+filesystem of 75,085,112 KiB. CPU model strings describe the host family, not
+allocated core counts. Physical host/disk identity is UNKNOWN. Log intervals
+below are the first/last raw timestamps, not fabricated API completion timestamps.
+The connector became unavailable; final status and downloads were verified in
+GitHub's UI. Original log ZIPs, all five report ZIPs and per-suite counts are
+retained alongside the [job receipt](evidence/2026-10-29-multi-group/remote/jobs.json).
+
+| Workflow / job | Run / job | Raw log interval UTC (2026-10-29) | Result | CPU / RAM bytes |
+|---|---|---|---|---|
+| Benchmark quick / verify | [40884577431 / 123484747030](https://github.com/smartscity/HyperRaft/actions/runs/40884577431/job/123484747030) | 13:43:41–13:57:18 | SUCCESS; 701 tests / 198 integration / 0 failures, errors, skips | AMD EPYC 9V45 96-Core Processor; 8,317,935,616 B |
+| Build and publication checks / maven | [40884577598 / 123484747564](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/job/123484747564) | 13:43:41–13:53:20 | SUCCESS; 656 tests / 198 integration / 0 failures, errors, skips | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz; 8,316,899,328 B |
+| Build and publication checks / release-rehearsal (release) | [40884577598 / 123484747824](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/job/123484747824) | 13:43:40–13:53:58 | SUCCESS; 656 tests / 198 integration / 0 failures, errors, skips | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz; 8,316,899,328 B |
+| Build and publication checks / release-rehearsal (snapshot) | [40884577598 / 123484747575](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/job/123484747575) | 13:43:40–13:54:31 | SUCCESS; 656 tests / 198 integration / 0 failures, errors, skips | AMD EPYC 9V45 96-Core Processor; 8,317,935,616 B |
+| Build and publication checks / gradle | [40884577598 / 123484746832](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/job/123484746832) | 13:43:40–13:54:05 | SUCCESS; 656 tests / 198 integration / 0 failures, errors, skips | INTEL(R) XEON(R) PLATINUM 8573C; 8,316,899,328 B |
+
+Quick's actual gate artifact confirms **ACTIVE_GATE 131/131**, **ARCHITECTURE_GATE
+22/22**, MISSING_TEST=0 and MISCLASSIFIED=0. Its logs also confirm Python 33/33
+and gate-parser 6/6. Build jobs exclude the 45 Benchmark framework tests; counts
+are per job and must not be summed as unique tests. Snapshot/release jobs are
+**offline signed rehearsals**, not publishing or deployment.
+
+All five artifacts were downloaded, CRC checked and SHA-256 matched against
+GitHub's displayed digest. Original XML independently supplies the above totals.
+[Artifact manifest and every suite count](evidence/2026-10-29-multi-group/remote/artifacts.json):
+
+- [benchmark-verification-1 / 12903145807](https://github.com/smartscity/HyperRaft/actions/runs/40884577431/artifacts/12903145807), `sha256:1016b87f874e3f2962c2b9d395d2135988c579c2a33b0c0badab899c0968ec07`.
+- [gradle-correctness-40884577598-1 / 12901654504](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/artifacts/12901654504), `sha256:c2874b2925945532314b197129bdf624f94f3652d9e4a23fb7473fd3985c56a0`.
+- [maven-correctness-40884577598-1 / 12903155622](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/artifacts/12903155622), `sha256:2586bfae7882714d905d4bbdb1acf953cd7330227fd597c5a596c7764d482aa2`.
+- [signed-release-rehearsal-40884577598-1 / 12902028324](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/artifacts/12902028324), `sha256:59bfac5e2ea3c0b8ed13b2173f47ff12a8f33a6f925f44b197267b67ce5f3834`.
+- [signed-snapshot-rehearsal-40884577598-1 / 12901933914](https://github.com/smartscity/HyperRaft/actions/runs/40884577598/artifacts/12901933914), `sha256:7dd636774f8ecd5aa809186fe2f03b40a6d2bc4a6df186af029126c2aa784272`.
+
+No remote job failed for this source. The earlier local native startup failure
+and correction remain in the local evidence directory; historical remote
+failures remain below. The successful workflows retained raw evidence through
+existing always-run upload steps. The Node 20 action-runtime deprecation warning
+in the raw logs does not indicate a test failure.
+
+For this source: Benchmark mode, payload, Groups, concurrency, TPS, P50/P95/P99/
+P99.9 are **N/A / NOT_RUN**. The historical diagnostic remains valid only for its
+own source; neither CI success nor fixed-operation native tests establish a new
+measured baseline. Existing Nightly/Release remain **NOT_RUN**.
 
 ## Historical code and correctness follow-up — 2026-10-28
 

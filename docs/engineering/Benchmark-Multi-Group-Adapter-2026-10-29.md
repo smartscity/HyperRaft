@@ -60,5 +60,9 @@ report checks plus six gate-parser checks. The historical diagnostic overlay was
 compiled using its frozen source fingerprint (compile-only compatibility check,
 not an original-baseline performance validation). The full Java 21 clean build passed in 22m 21s: 701 tests, 198 integration,
 zero failures/errors/skips; 131 ACTIVE and 22 ARCHITECTURE gates passed.
+Remote Quick 40884577431 passed the same 701 tests and all 153 gates; Build
+40884577598 passed all four jobs with 656 tests each (Benchmark excluded).
+All five actual artifacts were downloaded and SHA-256/XML verified for source
+`b1c5600a1681b11c03b574016f3b59950195bea0`. This increment is CI_VERIFIED.
 Full-build and remote acceptance are recorded in [Actions acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md).
 No new timed Benchmark, formal capacity claim, merge or release is included.

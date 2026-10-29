@@ -1,0 +1,12 @@
+{
+  "source": "b1c5600a1681b11c03b574016f3b59950195bea0",
+  "testedMerge": "63f1c381f5157c7bdf608bdceaee79e7dda4309d",
+  "apiComparison": {
+    "url": "https://api.github.com/repos/smartscity/HyperRaft/compare/b1c5600a1681b11c03b574016f3b59950195bea0...63f1c381f5157c7bdf608bdceaee79e7dda4309d",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "files": []
+  }
+}
