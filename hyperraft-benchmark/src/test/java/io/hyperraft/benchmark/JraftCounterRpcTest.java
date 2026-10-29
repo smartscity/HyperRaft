@@ -21,6 +21,30 @@ import org.junit.jupiter.api.Timeout;
 @Timeout(15)
 final class JraftCounterRpcTest {
     @Test
+    void unknownGroupAndMalformedEnvelopeCannotReachApply() {
+        var lookups = new java.util.concurrent.atomic.AtomicInteger();
+        var responses = new ArrayList<long[]>();
+        RpcContext context = (RpcContext) Proxy.newProxyInstance(RpcContext.class.getClassLoader(),
+                new Class<?>[] {RpcContext.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("sendResponse")) {
+                        responses.add((long[]) args[0]);
+                        return null;
+                    }
+                    throw new UnsupportedOperationException(method.getName());
+                });
+        var rpc = new JraftCounterRpc(group -> {
+            lookups.incrementAndGet();
+            return null;
+        }, Runnable::run);
+        rpc.handleRequest(context, new JraftCounterRequest(new io.hyperraft.core.identity.GroupId("missing"),
+                new CounterCodec().encode(new CounterCodec().command(32))).encode());
+        rpc.handleRequest(context, new byte[4]);
+        assertEquals(1, lookups.get(), "malformed envelopes fail before routing");
+        assertEquals(2, responses.size());
+        responses.forEach(response -> assertArrayEquals(new long[] {1, 0}, response));
+    }
+
+    @Test
     void moreRequestsThanWorkersReachRaftWithoutEarlySuccess() throws Exception {
         var tasks = new ConcurrentLinkedQueue<Task>();
         var accepted = new CountDownLatch(8);
@@ -37,7 +61,7 @@ final class JraftCounterRpcTest {
                     throw new UnsupportedOperationException(method.getName());
                 });
         try (var workers = JraftBenchmarkWorkers.open("rpc-adapter-test")) {
-            var rpc = new JraftCounterRpc(node, workers.executor());
+            var rpc = new JraftCounterRpc(group -> group.equals(JraftBenchmarkCluster.GROUP) ? node : null, workers.executor());
             List<CompletableFuture<long[]>> responses = new ArrayList<>();
             for (int i = 0; i < 8; i++) {
                 var response = new CompletableFuture<long[]>();
@@ -52,7 +76,8 @@ final class JraftCounterRpcTest {
                             throw new UnsupportedOperationException(method.getName());
                         });
                 workers.executor().execute(() -> rpc.handleRequest(context,
-                        new CounterCodec().encode(new CounterCodec().command(32))));
+                        new JraftCounterRequest(JraftBenchmarkCluster.GROUP,
+                                new CounterCodec().encode(new CounterCodec().command(32))).encode()));
             }
             assertTrue(accepted.await(5, TimeUnit.SECONDS), "four workers must not cap accepted Raft tasks at four");
             assertTrue(responses.stream().noneMatch(CompletableFuture::isDone), "admission is not successful apply");

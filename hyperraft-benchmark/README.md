@@ -9,6 +9,15 @@ adds persisted case plans, Actions scheduling, raw evidence and compatible-resul
 reports. Current validation is recorded in the
 [completion report](../docs/engineering/Benchmark-Platform-Acceptance-2026-10-24.md).
 
+The [2026-10-29 Multi-Group increment](../docs/engineering/Benchmark-Multi-Group-Adapter-2026-10-29.md)
+adds 3/5-node JRaft Group routing through one listener per node and one total
+client inflight budget. Persisted cases accept up to 500 Groups; the explicit
+`config/density-500.json` profile contains 1/10/100/500 Groups. It is not added to
+hosted quick or automatically executed. Native JRaft threads/RocksDB resources
+still scale per replica; validate the intended machine's resource budget before
+running. Configuration support and bounded Apply correctness do not prove
+500-Group end-to-end capacity.
+
 Historical baseline evidence is **Deprecated as current acceptance evidence**:
 a prior full run stopped after 57 of 97 iterations. No completed formal baseline
 or sustainable TPS has been established. The
@@ -42,7 +51,7 @@ performance result.
 `benchmarkProbe512` runs one full-duration 512-inflight overload iteration to verify ambiguous completion accounting before a formal run.
 
 Both tasks fix the benchmark JVM at `-Xms1g -Xmx1g` with the required Aeron Java module access. This initial fixed heap is a reproducibility choice, not GC tuning. The report captures actual JVM arguments, hardware, OS, disk/filesystem, Git state, JDK, Gradle, Aeron version, topology, payload, threads, and in-flight settings. Keep this JVM setting and machine constant when comparing runs. A capacity point is sustainable only when all three iterations are valid without failures or backpressure, the second-half P99 stays within 1.5 times the first-half P99, and sampled pending/apply backlogs do not grow materially. Capacity and soak rates use median throughput, never the fastest iteration.
-Election timeouts are 3–6 seconds below 100 Groups and 30–60 seconds for 100 Groups; heartbeats remain 100 ms. The longer 100-Group setting gives the shared dispatcher and durable election metadata writes time to complete during startup. The chosen policy is recorded in every environment report. Startup/election is excluded from steady-state measurement.
+Election timeouts are 3–6 seconds below 100 Groups and 30–60 seconds for 100 or more Groups; heartbeats remain 100 ms. The longer 100-Group setting gives the shared dispatcher and durable election metadata writes time to complete during startup. The chosen policy is recorded in every environment report. Startup/election is excluded from steady-state measurement.
 
 ## Measurement and validity
 
@@ -110,3 +119,10 @@ show paired smoke observations; per-engine artifacts retain raw histograms,
 checksums, source fingerprints, environment and process logs. A failed or partial
 engine makes the pair invalid. This is not the dedicated/multi-machine or
 restart/failover performance comparison described in the longer-term design.
+
+The current multi-Group adapter adds a benchmark-only transport envelope of
+`4 + ASCII Group-name length` bytes around the configured Counter payload.
+Only the original Counter bytes enter the replicated log. Environment metadata
+records `group-envelope-v1`, shared node listeners and global inflight admission;
+old native adapter measurements must not be silently treated as equivalent.
+The pinned native Disruptors/RocksDB/internal threads remain JRaft-owned.

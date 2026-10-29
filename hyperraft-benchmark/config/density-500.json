@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "density-500",
+  "defaults": {
+    "nodes": 3, "groups": 1, "payloadBytes": 128, "clients": 4,
+    "inflight": 32, "mode": "CLOSED", "targetTps": 0, "hotPercent": 0,
+    "stripes": 2, "warmupSeconds": 30, "measureSeconds": 120, "iterations": 3
+  },
+  "scenarios": [
+    {"name": "groups-1", "groups": 1},
+    {"name": "groups-10", "groups": 10},
+    {"name": "groups-100", "groups": 100},
+    {"name": "groups-500", "groups": 500}
+  ]
+}

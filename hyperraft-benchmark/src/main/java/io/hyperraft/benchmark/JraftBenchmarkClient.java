@@ -11,6 +11,8 @@ import io.hyperraft.tools.concurrent.ManagedExecutor;
 import io.hyperraft.transport.rpc.WriteStatus;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
@@ -23,9 +25,8 @@ import java.util.concurrent.Executor;
  */
 final class JraftBenchmarkClient implements BenchmarkWriteClient {
     private final RpcClient rpc;
-    private final Endpoint endpoint;
+    private final Map<GroupId, Endpoint> routes;
     private final int maximum;
-    private final GroupId groupId;
     private final ManagedExecutor callbacks;
     private final Set<CompletableFuture<Long>> pending = new HashSet<>();
     private boolean closed;
@@ -35,11 +36,18 @@ final class JraftBenchmarkClient implements BenchmarkWriteClient {
     }
 
     JraftBenchmarkClient(Endpoint endpoint, int maximum, GroupId groupId) {
+        this(Map.of(groupId, endpoint), maximum);
+    }
+
+    JraftBenchmarkClient(Map<GroupId, Endpoint> routes, int maximum) {
         if (maximum < 1 || maximum > 512) {
             throw new IllegalArgumentException("inflight outside bounds");
         }
-        this.endpoint = endpoint.copy();
-        this.groupId = java.util.Objects.requireNonNull(groupId, "groupId");
+        if (routes.isEmpty() || routes.size() > 500) {
+            throw new IllegalArgumentException("Group routes outside bounds");
+        }
+        this.routes = routes.entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, entry -> entry.getValue().copy()));
         this.maximum = maximum;
         callbacks = JraftBenchmarkWorkers.open("jraft-benchmark-callback");
         try {
@@ -65,17 +73,17 @@ final class JraftBenchmarkClient implements BenchmarkWriteClient {
     @Override
     public synchronized CompletionStage<Long> execute(
             GroupId group, BenchmarkCluster.IncrementCommand command) {
-        if (closed || !group.equals(groupId)) {
+        if (closed || !routes.containsKey(group)) {
             return CompletableFuture.failedFuture(new IllegalStateException("client closed or wrong Group"));
         }
         if (pending.size() >= maximum) {
             return CompletableFuture.failedFuture(new WriteFailure(WriteStatus.BACKPRESSURE));
         }
-        byte[] payload = new CounterCodec().encode(command);
+        byte[] payload = new JraftCounterRequest(group, new CounterCodec().encode(command)).encode();
         CompletableFuture<Long> future = new CompletableFuture<>();
         pending.add(future);
         try {
-            rpc.invokeAsync(endpoint, payload, new InvokeCallback() {
+            rpc.invokeAsync(routes.get(group), payload, new InvokeCallback() {
                 @Override
                 public Executor executor() {
                     return callbacks.executor();

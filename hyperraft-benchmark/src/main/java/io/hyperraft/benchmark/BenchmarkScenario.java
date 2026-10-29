@@ -13,7 +13,7 @@ public record BenchmarkScenario(String name, int nodes, int groups, int payloadB
 
     public BenchmarkScenario {
         if (name == null || !name.matches("[A-Za-z0-9_-]+") || mode == null
-                || nodes != 3 && nodes != 5 || groups < 1 || payloadBytes < 12
+                || nodes != 3 && nodes != 5 || groups < 1 || groups > 500 || payloadBytes < 12
                 || clients < 1 || inflight < 1 || hotPercent < 0 || hotPercent > 100
                 || stripes < 1 || iterations < 1 || warmup.isNegative()
                 || measure.isNegative() || measure.isZero()

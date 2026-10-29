@@ -36,7 +36,7 @@ enum BenchmarkEngine {
                     Map.entry("aeronVersion", "NOT_APPLICABLE"),
                     Map.entry("storageSyncMode", "rocksdb-sync-log-and-sync-meta"),
                     Map.entry("segmentBytes", "NOT_APPLICABLE"),
-                    Map.entry("typedWriteSettings", "native-fsm;disruptor=1024;timeout=30s"),
+                    Map.entry("typedWriteSettings", "native-fsm;disruptor=1024;timeout=30s;group-envelope-v1;shared-node-listener;global-inflight"),
                     Map.entry("electionTimeoutPolicy", "native-jraft-electionTimeoutMs=3000"));
         }
     };

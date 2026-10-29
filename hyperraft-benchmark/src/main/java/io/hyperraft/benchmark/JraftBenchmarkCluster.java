@@ -13,38 +13,34 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.stream.IntStream;
 import java.util.Set;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * Owns the minimal three-replica, one-Group JRaft comparison topology.
+ * Owns a bounded 3/5-node native JRaft topology with shared node listeners.
  *
  * <p>The iteration thread owns lifecycle. Requests use native Bolt TCP; each
  * replica has distinct durable storage. No retry or synthetic success is added.
  */
 final class JraftBenchmarkCluster implements BenchmarkTarget {
     static final GroupId GROUP = new GroupId("group-1");
-    private final GroupId groupId;
+    private final List<GroupId> groups;
     private final Path root;
     private final List<PeerId> peers = new ArrayList<>();
-    private final List<JraftBenchmarkReplica> replicas = new ArrayList<>();
+    private final List<JraftBenchmarkNode> hosts = new ArrayList<>();
     private final ManagedExecutor requests = JraftBenchmarkWorkers.open("jraft-benchmark-rpc");
     private boolean closed;
 
     JraftBenchmarkCluster(Path root, BenchmarkScenario scenario) {
-        this(root, scenario, GROUP);
-    }
-
-    JraftBenchmarkCluster(Path root, BenchmarkScenario scenario, GroupId groupId) {
-        this.groupId = java.util.Objects.requireNonNull(groupId, "groupId");
+        groups = IntStream.rangeClosed(1, scenario.groups())
+                .mapToObj(index -> new GroupId("group-" + index)).toList();
         this.root = root;
         try {
-            if (scenario.nodes() != 3 || scenario.groups() != 1) {
-                throw new IllegalArgumentException("JRaft smoke requires three replicas and one Group");
-            }
             Set<Integer> ports = new HashSet<>();
-            while (ports.size() < 3) {
+            while (ports.size() < scenario.nodes()) {
                 try (ServerSocket socket = new ServerSocket(0)) {
                     int port = socket.getLocalPort();
                     if (ports.add(port)) {
@@ -54,8 +50,8 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
             }
             for (int i = 0; i < peers.size(); i++) {
                 Path directory = Files.createDirectories(root.resolve("node-" + (i + 1)));
-                replicas.add(new JraftBenchmarkReplica(directory, peers.get(i),
-                        peers, requests.executor(), groupId));
+                hosts.add(new JraftBenchmarkNode(directory, peers.get(i),
+                        peers, groups, requests.executor()));
             }
         } catch (IOException | RuntimeException failure) {
             try {
@@ -69,19 +65,20 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
 
     @Override
     public List<GroupId> groups() {
-        return List.of(groupId);
+        return groups;
     }
 
     @Override
     public List<NodeId> nodes() {
-        return List.of(new NodeId("node-1"), new NodeId("node-2"), new NodeId("node-3"));
+        return IntStream.rangeClosed(1, peers.size())
+                .mapToObj(index -> new NodeId("node-" + index)).toList();
     }
 
-    private int leader() {
+    int leader(GroupId group) {
         int leader = -1;
-        for (int i = 0; i < replicas.size(); i++) {
-            var replica = replicas.get(i);
-            if (replica.node().isLeader() && replica.machine().leaderTerm() > 0) {
+        for (int i = 0; i < hosts.size(); i++) {
+            var replica = hosts.get(i).replica(group);
+            if (replica != null && replica.node().isLeader() && replica.machine().leaderTerm() > 0) {
                 if (leader >= 0) {
                     return -1;
                 }
@@ -95,7 +92,7 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
     public void awaitLeaders(Duration timeout) {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
-            if (leader() >= 0) {
+            if (groups.stream().allMatch(group -> leader(group) >= 0)) {
                 return;
             }
             LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
@@ -105,21 +102,46 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
 
     @Override
     public Map<GroupId, String> leadership() {
-        int leader = leader();
-        if (leader < 0 || observe().failure() != null) {
-            throw new IllegalStateException("JRaft leadership unavailable");
+        Map<GroupId, String> result = new LinkedHashMap<>();
+        for (GroupId group : groups) {
+            int leader = leader(group);
+            if (leader < 0) {
+                throw new IllegalStateException("JRaft leadership unavailable: " + group);
+            }
+            result.put(group, nodes().get(leader).value() + ":"
+                    + hosts.get(leader).replica(group).machine().leaderTerm());
         }
-        return Map.of(groupId, nodes().get(leader).value() + ":"
-                + replicas.get(leader).machine().leaderTerm());
+        if (observe().failure() != null) {
+            throw new IllegalStateException("JRaft replica unavailable");
+        }
+        return Map.copyOf(result);
     }
 
     @Override
     public BenchmarkWriteClient writeClient(int maxInflight) {
-        int leader = leader();
-        if (leader < 0) {
-            throw new IllegalStateException("JRaft leader unavailable");
+        var routes = new LinkedHashMap<GroupId, com.alipay.sofa.jraft.util.Endpoint>();
+        for (GroupId group : groups) {
+            int leader = leader(group);
+            if (leader < 0) {
+                throw new IllegalStateException("JRaft leader unavailable: " + group);
+            }
+            routes.put(group, peers.get(leader).getEndpoint());
         }
-        return new JraftBenchmarkClient(peers.get(leader).getEndpoint(), maxInflight, groupId);
+        return new JraftBenchmarkClient(routes, maxInflight);
+    }
+
+    /**
+     * Stops one Group replica without closing its node's shared listener.
+     */
+    void stopReplica(GroupId group, int node) {
+        hosts.get(node).stop(group);
+    }
+
+    /**
+     * Reopens the same native durable files and replays the Counter state.
+     */
+    void startReplica(GroupId group, int node) {
+        hosts.get(node).start(group);
     }
 
     @Override
@@ -128,17 +150,24 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
         long applied = 0;
         int backlog = 0;
         String failure = null;
-        for (var replica : replicas) {
-            var node = replica.node();
-            long commit = node.getLastCommittedIndex();
-            long apply = node.getLastAppliedLogIndex();
-            backlog += Math.toIntExact(Math.max(0, commit - apply));
-            if (node.isLeader()) {
-                committed += commit;
-                applied += apply;
-            }
-            if (replica.machine().failure() != null) {
-                failure = replica.machine().failure();
+        for (var host : hosts) {
+            for (GroupId group : groups) {
+                var replica = host.replica(group);
+                if (replica == null) {
+                    failure = "replica stopped: " + group;
+                    continue;
+                }
+                var node = replica.node();
+                long commit = node.getLastCommittedIndex();
+                long apply = node.getLastAppliedLogIndex();
+                backlog += Math.toIntExact(Math.max(0, commit - apply));
+                if (node.isLeader()) {
+                    committed += commit;
+                    applied += apply;
+                }
+                if (replica.machine().failure() != null) {
+                    failure = replica.machine().failure();
+                }
             }
         }
         return new BenchmarkObservation(committed, applied, -1, -1, backlog, -1, failure);
@@ -146,30 +175,50 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
 
     @Override
     public void verify(Map<GroupId, Long> expected, Duration timeout) {
-        verifyRange(expected.get(groupId), expected.get(groupId), timeout);
+        verifyRange(expected, expected, timeout);
     }
 
     @Override
     public void verifyAmbiguous(Map<GroupId, Long> expected,
                                 Map<GroupId, LongAdder> ambiguous, Duration timeout) {
-        long minimum = expected.get(groupId);
-        verifyRange(minimum, Math.addExact(minimum, ambiguous.get(groupId).sum()), timeout);
+        if (!ambiguous.keySet().equals(Set.copyOf(groups))) {
+            throw new IllegalArgumentException("ambiguous counters must cover every Group");
+        }
+        Map<GroupId, Long> maximum = new LinkedHashMap<>();
+        expected.forEach((group, count) -> maximum.put(group,
+                Math.addExact(count, ambiguous.get(group).sum())));
+        verifyRange(expected, maximum, timeout);
     }
 
-    private void verifyRange(long minimum, long maximum, Duration timeout) {
+    private void verifyRange(Map<GroupId, Long> minimum, Map<GroupId, Long> maximum, Duration timeout) {
+        if (!minimum.keySet().equals(Set.copyOf(groups)) || !maximum.keySet().equals(minimum.keySet())) {
+            throw new IllegalArgumentException("expected counters must cover every Group");
+        }
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
-            List<Long> values = replicas.stream().map(r -> r.machine().value()).toList();
-            long value = values.getFirst();
-            if (value >= minimum && value <= maximum
-                    && values.stream().allMatch(v -> v == value)
+            if (groups.stream().allMatch(group -> agrees(group, minimum.get(group), maximum.get(group)))
                     && observe().failure() == null) {
                 return;
             }
             LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
         }
+        Map<GroupId, List<Long>> observed = new LinkedHashMap<>();
+        groups.forEach(group -> observed.put(group, hosts.stream().map(host -> host.replica(group))
+                .map(replica -> replica == null ? -1L : replica.machine().value()).toList()));
         throw new IllegalStateException("JRaft counter mismatch; expected=" + minimum + ".." + maximum
-                + ", observed=" + replicas.stream().map(r -> r.machine().value()).toList());
+                + ", observed=" + observed);
+    }
+
+    private boolean agrees(GroupId group, long minimum, long maximum) {
+        var first = hosts.getFirst().replica(group);
+        if (first == null) {
+            return false;
+        }
+        long value = first.machine().value();
+        return value >= minimum && value <= maximum && hosts.stream().allMatch(host -> {
+            var replica = host.replica(group);
+            return replica != null && replica.machine().value() == value;
+        });
     }
 
     @Override
@@ -179,9 +228,9 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
         }
         closed = true;
         var failures = new ArrayList<Exception>();
-        for (var replica : replicas) {
+        for (var host : hosts) {
             try {
-                replica.close();
+                host.close();
             } catch (RuntimeException failure) {
                 failures.add(failure);
             }

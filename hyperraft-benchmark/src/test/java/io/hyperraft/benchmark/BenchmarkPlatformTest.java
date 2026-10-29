@@ -56,7 +56,7 @@ final class BenchmarkPlatformTest {
                 CASE.replace("iteration=2", "iteration=4"),
                 CASE.replace("targetTps=0", "targetTps=1"),
                 CASE.replace("name=platform-case", "name=../escape"),
-                CASE.replace("groups=1", "groups=1000"),
+                CASE.replace("groups=1", "groups=501"),
                 CASE.replace("clients=4", "clients=65"),
                 CASE.replace("inflight=8", "inflight=513"),
                 CASE.replace("measureSeconds=20", "measureSeconds=7201"),
@@ -66,6 +66,13 @@ final class BenchmarkPlatformTest {
             Files.writeString(path, invalid);
             assertThrows(IllegalArgumentException.class, () -> BenchmarkCase.read(path));
         }
+    }
+
+    @Test
+    void persistedCaseSupportsFiveHundredGroupsWithoutStartingServers(@TempDir Path root) throws Exception {
+        Path path = root.resolve("case.properties");
+        Files.writeString(path, CASE.replace("groups=1", "groups=500"));
+        assertEquals(500, BenchmarkCase.read(path).scenario().groups());
     }
 
     @Test

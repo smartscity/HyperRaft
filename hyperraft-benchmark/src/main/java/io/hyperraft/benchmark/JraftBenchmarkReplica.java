@@ -5,29 +5,22 @@ import com.alipay.sofa.jraft.RaftGroupService;
 import com.alipay.sofa.jraft.conf.Configuration;
 import com.alipay.sofa.jraft.entity.PeerId;
 import com.alipay.sofa.jraft.option.NodeOptions;
-import com.alipay.sofa.jraft.rpc.RaftRpcServerFactory;
 import com.alipay.sofa.jraft.rpc.RpcServer;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.Executor;
 import io.hyperraft.core.identity.GroupId;
 
 /**
- * Assembles and owns one native JRaft replica and its loopback Bolt listener.
+ * Assembles and owns one native JRaft replica using its node's shared listener.
  *
  * <p>Native protocol threads retain JRaft lifecycle. The cluster owns the shared
  * business RPC workers. Shutdown joins the node before its storage is removed.
  */
 final class JraftBenchmarkReplica implements AutoCloseable {
     private final JraftCounterStateMachine machine = new JraftCounterStateMachine();
-    private final RpcServer rpc;
     private final RaftGroupService service;
 
-    JraftBenchmarkReplica(Path root, PeerId peer, List<PeerId> peers, Executor requests) {
-        this(root, peer, peers, requests, JraftBenchmarkCluster.GROUP);
-    }
-
-    JraftBenchmarkReplica(Path root, PeerId peer, List<PeerId> peers, Executor requests, GroupId groupId) {
+    JraftBenchmarkReplica(Path root, PeerId peer, List<PeerId> peers, RpcServer rpc, GroupId groupId) {
         NodeOptions options = new NodeOptions();
         options.setFsm(machine);
         options.setInitialConf(new Configuration(peers));
@@ -45,15 +38,10 @@ final class JraftBenchmarkReplica implements AutoCloseable {
         options.setSharedVoteTimer(true);
         options.setSharedStepDownTimer(true);
         options.setSharedSnapshotTimer(true);
-        rpc = RaftRpcServerFactory.createRaftRpcServer(peer.getEndpoint());
         service = new RaftGroupService(groupId.value(), peer,
                 options, rpc, true);
         try {
-            Node node = service.start(false);
-            rpc.registerProcessor(new JraftCounterRpc(node, requests));
-            if (!rpc.init(null)) {
-                throw new IllegalStateException("JRaft listener initialization failed");
-            }
+            service.start(false);
         } catch (RuntimeException failure) {
             try {
                 close();
@@ -74,16 +62,12 @@ final class JraftBenchmarkReplica implements AutoCloseable {
 
     @Override
     public void close() {
+        service.shutdown();
         try {
-            rpc.shutdown();
-        } finally {
-            service.shutdown();
-            try {
-                service.join();
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("interrupted joining JRaft replica", interrupted);
-            }
+            service.join();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted joining JRaft replica", interrupted);
         }
     }
 }

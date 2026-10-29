@@ -7,10 +7,12 @@ import com.alipay.sofa.jraft.rpc.RpcProcessor;
 import java.nio.ByteBuffer;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import io.hyperraft.core.identity.GroupId;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Benchmark-only native Bolt write endpoint for a single Counter Group.
+ * Benchmark-only native Bolt write endpoint routing to an exact Counter Group.
  *
  * <p>The shared bounded RPC worker submits once and releases its thread. The
  * apply result schedules response delivery on that same owned worker pool;
@@ -19,7 +21,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 final class JraftCounterRpc implements RpcProcessor<byte[]> {
-    private final Node node;
+    private final Function<GroupId, Node> nodes;
     private final Executor worker;
 
     @Override
@@ -33,11 +35,14 @@ final class JraftCounterRpc implements RpcProcessor<byte[]> {
     }
 
     @Override
-    public void handleRequest(RpcContext context, byte[] payload) {
+    public void handleRequest(RpcContext context, byte[] request) {
         try {
-            if (!node.isLeader() || payload.length < 12 || payload.length > 16384) {
+            var decoded = JraftCounterRequest.decode(request);
+            Node node = nodes.apply(decoded.group());
+            if (node == null || !node.isLeader()) {
                 throw new IllegalArgumentException("invalid Counter request or non-leader");
             }
+            byte[] payload = decoded.payload();
             new CounterCodec().decode(payload);
             var completion = new JraftCounterStateMachine.Completion();
             node.apply(new Task(ByteBuffer.wrap(payload), completion));

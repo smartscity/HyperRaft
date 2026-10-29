@@ -1,6 +1,24 @@
 # GitHub Actions acceptance
 
-## Code and correctness follow-up — 2026-10-28
+## Multi-Group code and correctness follow-up — 2026-10-29
+
+The [shared-listener JRaft / 500-Group increment](../engineering/Benchmark-Multi-Group-Adapter-2026-10-29.md)
+is IMPLEMENTED / LOCAL_VERIFIED. Remote acceptance for this increment is pending;
+the older CI evidence below is not reused as verification of the new code.
+Local Java 21 clean build completed in 22m 21s with all 97 tasks executed:
+**701 tests / 198 integration / 0 failures, errors or skips**, including 45
+Benchmark-framework tests. ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 pass,
+MISSING_TEST=0, MISCLASSIFIED=0. Python scheduler/report checks 33/33 and gate
+parser checks 6/6 pass. [Local receipt and source fingerprints](evidence/2026-10-29-multi-group/local/receipt.json)
+retain exact suite counts; adjacent logs and changed-suite XML retain raw evidence.
+
+No timed Benchmark was run. New native multi-Group tests use fixed operations;
+500-Group coverage exercises the real shared Apply owner with durable logs,
+not 500 complete servers or a timed throughput run. TPS and percentiles are N/A;
+BASELINE_ESTABLISHED=false. Dedicated Nightly/Release, distributed adapter work,
+component measurement and formal fixed-hardware comparison remain outstanding.
+
+## Historical code and correctness follow-up — 2026-10-28
 
 The user confirmed no dedicated environment is ready and prioritized code and
 correctness. No additional timed Benchmark was dispatched. Production measurement

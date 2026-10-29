@@ -1,6 +1,6 @@
 # HyperRaft optimization review — 2026-10-27
 
-## Current reconciliation — 2026-10-28
+## Current reconciliation — 2026-10-29
 
 The historical increment below is retained with its own source/evidence boundary.
 Later source `0a2d232` passed 665 remote Java tests including 186 integration,
@@ -52,16 +52,23 @@ per-job hardware, timestamps, artifacts and failed history in
 [Actions acceptance](../benchmark/GITHUB-ACTIONS-ACCEPTANCE.md). These are
 correctness results; no performance claim is transferred to this source.
 
+The [2026-10-29 code continuation](Benchmark-Multi-Group-Adapter-2026-10-29.md)
+adds a bounded 500-Group case ceiling and native Multi-Group JRaft adapter.
+Fixed-operation targeted checks passed for 3/5-node native TCP, per-Group
+persistence/rejoin and 500-Group shared Apply fairness. Final full-build and
+remote evidence for this continuation are recorded separately; prior counts
+above belong to `8a5fce1`, not automatically to these changes.
+
 | Original acceptance area | Actual coverage / status | Remaining work and type of dependency |
 |---|---|---|
 | P0 immutable formal baseline | Raw hosted snapshots, hashes and identities preserved; formal NOT_RUN | Fixed hardware and fuller effective environment metadata, multiple valid samples, explicit budget; not solved by a green CI |
 | P0 stage attribution | Real 16-stage correlation and slow-request path VERIFIED for one hosted sample; offline inner-Client→durable-commit/apply/client-complete percentiles now emitted | Intended-send/commit-only acknowledgement latency is outside the trace boundary; precise host steal/device-only time is UNKNOWN |
-| P0 Multi-Group correctness | Bounded 10/100-Group hot/cold, blocked stripe, shared slow/failing storage and group-scoped partition/heal/restart tests | Sustained per-Group latency/capacity distribution requires measurement; 500-Group harness support is NOT_IMPLEMENTED |
+| P0 Multi-Group correctness | Bounded 10/100/500-Group hot/cold, blocked stripe, shared slow/failing storage and group-scoped partition/heal/restart tests | Sustained per-Group latency/capacity distribution requires measurement; 500-Group end-to-end measurement is NOT_RUN |
 | Snapshot versus other Group writes | Existing `SnapshotAcceptanceTest#threeGroupsCaptureWriteAndInstallIndependently` covers three Groups with capture, writes and actual snapshot install | This existing test was not reimplemented; adversarial simultaneous multi-Group leader-loss/recovery saturation is not established by it |
 | Extreme fault combinations | Existing SnapshotFault, FaultRaft, ReadIndex and membership suites plus added group-scoped fault case are CI-tested | Full original combination matrix and arbitrary state-machine linearizability are not claimed proven; expand controlled schedules separately |
 | Lifecycle/resources | Existing group/server shutdown and recovery tests plus bounded diagnostic-command cleanup | Long leak/FD/direct-memory growth acceptance remains NOT_RUN; test-only command cleanup is not a long soak |
 | Component microbenchmarks | NOT_RUN; no comprehensive component JMH suite delivered in this increment | Additional benchmark cases and authorization; hardware alone does not provide missing cases |
-| JRaft formal comparison | Existing pinned single-Group native adapter and paired smoke only | Multi-Group/distributed adapter equivalence NOT_IMPLEMENTED; formal ABBA/matched semantics and fixed-hardware execution NOT_RUN |
+| JRaft formal comparison | Pinned 3/5-node Multi-Group adapter; historical single-Group paired smoke | Distributed adapter equivalence NOT_IMPLEMENTED; formal ABBA/matched semantics and fixed-hardware execution NOT_RUN |
 | Durable physical faults | Existing deterministic I/O/corruption/failure tests | Physical ENOSPC/partial-device/process-crash matrix on isolated hardware is NOT_RUN |
 | P0-8 remote acceptance | Quick correctness, Build/publication checks and authorized timed Quick have actual evidence | Dedicated Nightly/Release NOT_RUN; 2026-10-28 corrected-source CI recorded separately in acceptance |
 | P0 before/after optimization | NOT_RUN / NOT_COMPARABLE across the two different hosted environments | Formal original baseline first, then targeted change and matched A/B; no speculative Scheduler/WAL rewrite |

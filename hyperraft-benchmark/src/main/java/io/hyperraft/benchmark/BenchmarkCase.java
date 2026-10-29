@@ -52,7 +52,7 @@ record BenchmarkCase(BenchmarkScenario scenario, int iteration) {
      * invocation of a Properties file must not bypass those admission bounds.
      */
     private static void validateBudget(BenchmarkScenario scenario) {
-        if (scenario.name().length() > 80 || scenario.groups() > 100
+        if (scenario.name().length() > 80 || scenario.groups() > 500
                 || scenario.payloadBytes() > 16384 || scenario.clients() > 64
                 || scenario.inflight() > 512 || scenario.stripes() > 16
                 || scenario.iterations() > 10 || scenario.targetTps() < 0

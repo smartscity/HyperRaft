@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.BenchmarkFrameworkTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-29T13:18:35.730Z" hostname="LideMacBook-Pro-2.local" time="223.227">
+  <properties/>
+  <testcase name="failedWriteIsExcludedFromSuccessfulThroughput()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.035"/>
+  <testcase name="shortRealAeronBenchmarkProducesNonEmptyResult(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="6.244"/>
+  <testcase name="backpressureIsAccountedSeparately()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.001"/>
+  <testcase name="ambiguousOutcomeRequiresReplicaAgreementAndBound(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="4.608"/>
+  <testcase name="multiGroupWorkloadDistributesAcrossConfiguredGroups()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.001"/>
+  <testcase name="leaderTermChangeInvalidatesIteration()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.001"/>
+  <testcase name="clusterStartsAndStops(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="4.215"/>
+  <testcase name="saturationClassifiesBackpressureAndTimeout(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="14.032"/>
+  <testcase name="hundredGroupShortWritesRemainIsolated(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="112.616"/>
+  <testcase name="tenGroupClusterElects(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="7.284"/>
+  <testcase name="stateCorrectnessCheckRejectsWrongCounter(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="4.241"/>
+  <testcase name="reportContainsEnvironmentMetadata(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.659"/>
+  <testcase name="hundredGroupClusterElects(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="62.854"/>
+  <testcase name="openLoopSamplesWhileProducerRuns(Path)" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="6.421"/>
+  <testcase name="payloadSizesAreEncodedExactly()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.002"/>
+  <testcase name="histogramRecordsEverySuccess()" classname="io.hyperraft.benchmark.BenchmarkFrameworkTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

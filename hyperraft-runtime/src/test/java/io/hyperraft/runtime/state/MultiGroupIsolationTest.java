@@ -23,14 +23,14 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Controlled backlog and callback faults exercise the real shared State owners.
  */
-// The outer budget includes creating 100 real durable logs. Progress assertions
+// The outer budget includes creating up to 500 real durable logs. Progress assertions
 // after admission retain their independent five-second bounds.
-@Timeout(90)
+@Timeout(180)
 class MultiGroupIsolationTest {
     @Test
-    void eightyPercentHotBacklogYieldsToColdGroupsAtTenAndHundredGroups(@TempDir Path root)
+    void eightyPercentHotBacklogYieldsToColdGroupsThroughFiveHundredGroups(@TempDir Path root)
             throws Exception {
-        for (int groups : List.of(10, 100)) {
+        for (int groups : List.of(10, 100, 500)) {
             Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
             Map<GroupId, CommittedEntryApplier> appliers = new LinkedHashMap<>();
             GroupId hot = new GroupId("hot");

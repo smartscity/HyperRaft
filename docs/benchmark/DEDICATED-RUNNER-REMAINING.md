@@ -21,7 +21,7 @@ was queued. A hosted, instrumented, single-JVM diagnostic cannot close these ite
 | Existing `Benchmark nightly` | NOT_RUN | Exclusive runner with labels `self-hosted, linux, x64, hyperraft-benchmark`; lab variables below |
 | Existing `Benchmark release` | NOT_RUN | Same runner and variables; reviewed suite/time budget; no service release is implied |
 | Formal comparable baseline | NOT_RUN / BASELINE_ESTABLISHED=false | Frozen source/JAR hashes, fixed CPU/RAM/kernel/JDK/disk/NIC, at least 3 valid samples, variance/outliers, pinned report artifact |
-| Capacity and 1/10/100 Group hot/cold matrix | NOT_RUN | Stable hardware, sustainable open-loop offered load, per-Group TPS/tails, queue/backlog and failure accounting; bounded correctness tests do not prove capacity isolation |
+| Capacity and 1/10/100/500 Group hot/cold matrix | NOT_RUN | Stable hardware, sustainable open-loop offered load, per-Group TPS/tails, queue/backlog and failure accounting; bounded correctness tests do not prove capacity isolation |
 | SOFA JRaft fair ABBA comparison | NOT_RUN for formal acceptance | Same business command, payload, client concurrency, durability/success boundary; alternating runs on fixed hardware; existing minimal adapter checks are insufficient |
 | Separate machines / real network | NOT_RUN | At least 3 identified machines, dedicated disks and network; actual native entrypoints, topology and clock methodology |
 | Disk/network fault under sustained load | NOT_RUN | Controlled latency/loss/partition/disk fault resources and workload budget; verify successful-write history, ambiguous outcomes and recovery |
@@ -38,3 +38,12 @@ any distributed/fault acceptance.
 The authorized additional Quick diagnostic has already completed. The 2026-10-28
 continuation prioritizes code/correctness and grants no new timed-run budget.
 The rows above remain deferred until the environment and execution budget exist.
+
+The [2026-10-29 adapter increment](../engineering/Benchmark-Multi-Group-Adapter-2026-10-29.md)
+adds 500-Group case parsing and 3/5-node Multi-Group JRaft routing. The separate
+`density-500.json` plan has 12 iterations and 1,800 timed seconds (30 minutes),
+plus startup/drain/cleanup. It has NOT_RUN. The existing shared Apply correctness
+test now includes 500 Groups, but neither native engine has a new 500-Group
+end-to-end measurement. JRaft native per-replica threads/storage need their own
+measured resource budget. Distributed adapters and expanded component/fault
+measurement cases remain code work as well as environment work.

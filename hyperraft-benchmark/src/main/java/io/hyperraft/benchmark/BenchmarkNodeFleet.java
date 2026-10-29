@@ -55,7 +55,7 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
             io.hyperraft.transport.codec.CommandCodec codec) {
         this.machines = java.util.Objects.requireNonNull(factory, "factory");
         this.codec = java.util.Objects.requireNonNull(codec, "codec");
-        if ((nodeCount != 3 && nodeCount != 5) || groupCount < 1 || stripes < 1) {
+        if ((nodeCount != 3 && nodeCount != 5) || groupCount < 1 || groupCount > 500 || stripes < 1) {
             throw new IllegalArgumentException("invalid topology");
         }
         this.root = root;

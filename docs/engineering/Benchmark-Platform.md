@@ -34,6 +34,12 @@ configurable batch size, intentional failover, Snapshot/recovery and 1000
 Groups are **NOT_IMPLEMENTED** benchmark capabilities. Their production
 features or integration tests do not count as performance experiments.
 
+The [2026-10-29 continuation](Benchmark-Multi-Group-Adapter-2026-10-29.md)
+extends the current case ceiling to 500 Groups and native JRaft to 3/5 nodes
+with shared listeners and globally bounded client admission. Historical scopes
+below describe their original increments. Current same-JVM support does not
+implement the distributed launcher or establish a formal baseline.
+
 ## Ownership and patterns
 
 ### Minimal JRaft quick comparison (2026-10-25)
@@ -97,7 +103,8 @@ classDiagram
     BenchmarkTarget <|.. BenchmarkCluster
     BenchmarkTarget <|.. JraftBenchmarkCluster
     BenchmarkRunner ..> BenchmarkWriteClient : shared load
-    JraftBenchmarkCluster *-- JraftBenchmarkReplica : native lifecycle
+    JraftBenchmarkCluster *-- JraftBenchmarkNode : node lifecycle
+    JraftBenchmarkNode *-- JraftBenchmarkReplica : independent Group storage
     BenchmarkExecution ..> BenchmarkRunner : execute public Client writes
     BenchmarkExecution ..> BenchmarkReporter : persist result
     BenchmarkReporter ..> BenchmarkEnvironment : capture actual data root

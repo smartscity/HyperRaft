@@ -37,7 +37,7 @@ def validate_scenario(s):
     for key in SCENARIO_KEYS - {"name", "mode"}:
         if type(s[key]) is not int:
             raise ValueError(f"{key} must be an integer")
-    bounds = {"nodes": (3, 5), "groups": (1, 100), "payloadBytes": (12, 16384),
+    bounds = {"nodes": (3, 5), "groups": (1, 500), "payloadBytes": (12, 16384),
               "clients": (1, 64), "inflight": (1, 512), "targetTps": (0, 1000000),
               "hotPercent": (0, 100), "stripes": (1, 16), "warmupSeconds": (0, 600),
               "measureSeconds": (1, 7200), "iterations": (1, 10)}

@@ -19,8 +19,11 @@ servers or by normal benchmark commands.
   their input/output arguments. Trace instrumentation perturbs timing: retain
   matched uninstrumented controls and do not sum overlapping stage durations.
 - `build_overlay.py` compiles only the asynchronous JRaft adapter against original
-  binaries; its optional multi-Group harness creates separate native RPC services
-  per Group, so that topology is not interchangeable with HyperRaft multi-Group.
+  binaries, with adapter sources frozen at `00553fe24110e48a36b5d6bf88e276985845e966`
+  and recorded in its manifest. Its historical multi-Group harness creates
+  separate native RPC services per Group. Use a full Git checkout containing
+  that commit. Current shared-listener adapters use normal `installDist`;
+  do not substitute them into this envelope-sensitive historical trace tool.
 - `build_factor_overlay.py` generates an isolated original-baseline worker-count
   or timeout variant. These are experimental attribution tools, not shipped runtime
   changes. Increasing a replication deadline is not the production ACK fix.

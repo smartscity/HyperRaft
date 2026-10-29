@@ -73,11 +73,22 @@ class PlanTest(unittest.TestCase):
                 self.assertFalse({c['properties']['name'] for c in shards[a]} &
                                  {c['properties']['name'] for c in shards[b]})
 
+    def test_five_hundred_group_plan_is_explicit_and_bounded(self):
+        suite = read_json(ROOT / 'hyperraft-benchmark/config/quick.json')
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'suite.json'
+            suite['defaults']['groups'] = 500
+            write_json(path, suite)
+            planned = make_plan(path)
+            self.assertTrue(all(c['properties']['groups'] == 500 for c in planned['cases']))
+        self.assertEqual(1, make_plan(ROOT / 'hyperraft-benchmark/config/quick.json')
+                         ['cases'][0]['properties']['groups'])
+
     def test_unimplemented_scale_and_unknown_settings_fail_closed(self):
         suite = read_json(ROOT / 'hyperraft-benchmark/config/quick.json')
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'suite.json'
-            suite['defaults']['groups'] = 1000
+            suite['defaults']['groups'] = 501
             write_json(path, suite)
             with self.assertRaises(ValueError): make_plan(path)
             suite['defaults']['groups'] = 1

@@ -121,9 +121,6 @@ def execute(plan, output, executable, data_root, shard=0, resume=None, dedicated
     cases = selected_cases(plan, shard)
     if engine not in ("hyperraft", "jraft"):
         raise ValueError("unsupported benchmark engine")
-    if engine == "jraft" and any(c["properties"]["nodes"] != 3
-                                or c["properties"]["groups"] != 1 for c in cases):
-        raise ValueError("JRaft smoke supports only three replicas and one Group")
     output.mkdir(parents=True, exist_ok=True)
     if (output / "plan.json").exists() and read_json(output / "plan.json") != plan:
         raise ValueError("output directory already belongs to another plan")

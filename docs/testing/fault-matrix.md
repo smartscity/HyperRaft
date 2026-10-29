@@ -33,7 +33,7 @@ capacity or latency-SLA measurements.
 
 | Scenario | Executable coverage | Assertion and boundary |
 |---|---|---|
-| 80% hot backlog, 10 and 100 Groups | `MultiGroupIsolationTest#eightyPercentHotBacklogYieldsToColdGroupsAtTenAndHundredGroups` | Cold work starts after at most eight hot entries; all ordered committed entries apply |
+| 80% hot backlog, 10/100/500 Groups | `MultiGroupIsolationTest#eightyPercentHotBacklogYieldsToColdGroupsThroughFiveHundredGroups` | Cold work starts after at most eight hot entries; all ordered committed entries apply |
 | Blocked business callback | `MultiGroupIsolationTest#blockedCallbackDelaysItsStripeButOtherStripeProgressesThenRecovers` | Other Stripe advances; same Stripe waits until the callback is released, then recovers |
 | One delayed and one failed storage operation | `MultiGroupStorageIsolationTest#slowAndFailedGroupsDoNotStrandColdDurableWorkWhenAWorkerRemains` | With one shared worker still available, cold writes commit and survive reopen; failed work cannot report success |
 | Group-scoped partition, stale traffic, conflict repair and restart | `FaultRaftAcceptanceTest#delayedOldTermAndRestartDoNotCrossGroupDurableHistories` | Group B commits while A is partitioned; A's uncommitted suffix never enters the applied ledger; both histories recover after restart |
