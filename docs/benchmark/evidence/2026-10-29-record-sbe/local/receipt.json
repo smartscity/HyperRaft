@@ -1,0 +1,14 @@
+{
+  "java": "21.0.12+1.1-tem",
+  "command": "./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test :hyperraft-benchmark:installDist --no-daemon --console=plain",
+  "build": "PASS",
+  "duration": "5m30s",
+  "benchmarkFrameworkTests": 48,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "pythonChecks": 39,
+  "jmhListOnly": "two methods discovered",
+  "timedBenchmark": "NOT_RUN",
+  "fullRepositoryCleanBuild": "NOT_RUN locally for this increment; remote acceptance pending"
+}

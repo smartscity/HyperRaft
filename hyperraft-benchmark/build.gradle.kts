@@ -86,3 +86,39 @@ tasks.register<JavaExec>("benchmarkCase") {
             providers.gradleProperty("benchmarkData").get())
     }
 }
+
+// Comparison-only schema and JMH entrypoint; neither is part of production modules.
+val counterSbeGenerator by configurations.creating
+
+dependencies {
+    counterSbeGenerator("uk.co.real-logic:sbe-tool:1.39.0")
+    implementation("org.openjdk.jmh:jmh-core:1.37")
+    annotationProcessor("org.openjdk.jmh:jmh-generator-annprocess:1.37")
+}
+
+val generatedCounterSbe = layout.buildDirectory.dir("generated/sources/sbe/main")
+val generateCounterSbe by tasks.registering(JavaExec::class) {
+    classpath = counterSbeGenerator
+    mainClass.set("uk.co.real_logic.sbe.SbeTool")
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
+    val schema = layout.projectDirectory.file("src/main/sbe/counter.xml")
+    inputs.file(schema)
+    outputs.dir(generatedCounterSbe)
+    args(schema.asFile.absolutePath)
+    systemProperty("sbe.output.dir", generatedCounterSbe.get().asFile.absolutePath)
+    systemProperty("sbe.validation.stop.on.error", "true")
+    systemProperty("sbe.validation.warnings.fatal", "true")
+    systemProperty("sbe.generate.access.order.checks", "true")
+    jvmArgs("--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED")
+    doFirst {
+        delete(generatedCounterSbe)
+    }
+}
+sourceSets.main {
+    java.srcDir(generatedCounterSbe)
+}
+tasks.compileJava {
+    dependsOn(generateCounterSbe)
+}

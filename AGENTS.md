@@ -61,6 +61,12 @@ Quick diagnostic within ten minutes. No automatic repeat or long Benchmark is
 authorized. Dedicated-hardware baselines remain deferred. Scope:
 `docs/engineering/Benchmark-Diagnostics-Isolation-2026-10-27.md`.
 
+The 2026-10-29 follow-up authorizes a real Actions codec comparison and report:
+RECORD/SBE over fixed Aeron plus codec-only JMH, using the existing Quick workflow
+within the ten-minute execution envelope. Scope and budget:
+`docs/engineering/Benchmark-Record-SBE-2026-10-29.md`. No formal baseline,
+automatic repeat, merge, tag, release or deployment is implied.
+
 ---
 
 ## 1. Mandatory Reading

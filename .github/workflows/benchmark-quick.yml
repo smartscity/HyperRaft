@@ -12,6 +12,13 @@ on:
         description: 'Collect bounded JFR request stages and physical force timings'
         type: boolean
         default: true
+      profile:
+        description: 'Existing Counter quick or RECORD/SBE comparison over fixed Aeron'
+        type: choice
+        options:
+          - counter
+          - codec-comparison
+        default: counter
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
         type: string
@@ -100,12 +107,14 @@ jobs:
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
           ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
       - name: Persist plan and budget
+        if: inputs.profile != 'codec-comparison'
         run: >-
           python3 -B scripts/benchmark/benchmark.py plan
           --suite hyperraft-benchmark/config/quick.json --shards 1
           --output benchmark-results/shard-0/plan.json
       - name: Capture source, installed binaries and runner hardware
         run: |
+          mkdir -p benchmark-results/shard-0
           git rev-parse HEAD > benchmark-results/shard-0/build-commit.txt
           git status --porcelain > benchmark-results/shard-0/build-dirty.txt
           sha256sum hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*.jar > benchmark-results/shard-0/binary-sha256.txt
@@ -114,6 +123,7 @@ jobs:
           free -b > benchmark-results/shard-0/memory.txt
           df -T "$RUNNER_TEMP" > benchmark-results/shard-0/filesystem.txt
       - name: Run existing BenchmarkRunner
+        if: inputs.profile != 'codec-comparison'
         timeout-minutes: 5
         env:
           JAVA_OPTS: '-Dhyperraft.diagnostics=${{ inputs.diagnostics }} -Dbenchmark.observe=${{ inputs.diagnostics }}'
@@ -122,8 +132,16 @@ jobs:
             --suite hyperraft-benchmark/config/quick.json --shards 1 --shard 0 \
             --output benchmark-results/shard-0 --data-root "$RUNNER_TEMP/hyperraft-benchmark" \
             --budget-seconds 900
+      - name: Compare RECORD and SBE over identical Aeron
+        if: inputs.profile == 'codec-comparison'
+        timeout-minutes: 5
+        run: >-
+          python3 -B scripts/benchmark/codec_comparison.py run
+          --output benchmark-results/shard-0/codec-comparison
+          --data-root "$RUNNER_TEMP/hyperraft-codec-comparison"
+          --classpath "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*"
       - name: Correlate measured request stages
-        if: inputs.diagnostics
+        if: inputs.diagnostics && inputs.profile != 'codec-comparison'
         timeout-minutes: 1
         run: python3 -B scripts/benchmark/diagnostics.py --inputs benchmark-results/shard-0
       - name: Retain raw evidence even on failure
@@ -151,7 +169,7 @@ jobs:
           path: benchmark-results/collected
           merge-multiple: false
       - name: Download pinned baseline
-        if: env.BASELINE_RUN != ''
+        if: env.BASELINE_RUN != '' && inputs.profile != 'codec-comparison'
         uses: actions/download-artifact@v4
         with:
           name: benchmark-report-${{ env.BASELINE_ATTEMPT }}
@@ -159,6 +177,7 @@ jobs:
           run-id: ${{ env.BASELINE_RUN }}
           github-token: ${{ github.token }}
       - name: Merge and compare compatible evidence
+        if: inputs.profile != 'codec-comparison'
         run: |
           args=()
           if [ -n "$BASELINE_RUN" ]; then
@@ -167,8 +186,19 @@ jobs:
           fi
           python3 -B scripts/benchmark/benchmark.py merge \
             --inputs benchmark-results/collected --output benchmark-results/report --smoke "${args[@]}"
+      - name: Validate and retain codec comparison
+        if: inputs.profile == 'codec-comparison'
+        run: |
+          receipt=$(find benchmark-results/collected -name comparison-receipt.json -type f -print -quit)
+          test -n "$receipt"
+          source_dir=$(dirname "$receipt")
+          mkdir -p benchmark-results/report
+          python3 -B scripts/benchmark/codec_comparison.py report --output "$source_dir"
+          cp "$source_dir/comparison.md" benchmark-results/report/report.md
+          cp "$source_dir/comparison.json" benchmark-results/report/summary.json
+          cp -R "$source_dir" benchmark-results/report/raw
       - name: Include diagnostic report and measured path
-        if: always() && inputs.diagnostics
+        if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison'
         run: |
           mkdir -p benchmark-results/report/diagnostics
           find benchmark-results/collected -type f -name 'diagnostic-*' -exec cp {} benchmark-results/report/diagnostics/ \;

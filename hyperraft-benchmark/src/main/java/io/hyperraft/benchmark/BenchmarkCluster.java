@@ -49,15 +49,26 @@ public final class BenchmarkCluster implements BenchmarkTarget {
     private final HyperRaftDiscovery discovery;
     private final AeronTransportConfig transport;
     private final int stripes;
+    private final io.hyperraft.transport.codec.CommandCodec commandCodec;
     private final Map<String, String> diagnostics = new LinkedHashMap<>();
 
     public BenchmarkCluster(Path root, int nodeCount, int groupCount, int stripes) {
+        this(root, nodeCount, groupCount, stripes, new CounterCodec());
+    }
+
+    /**
+     * Composes an iteration with one thread-safe business encoding strategy.
+     * The caller must use an isolated data root for each encoding.
+     */
+    public BenchmarkCluster(Path root, int nodeCount, int groupCount, int stripes,
+                            io.hyperraft.transport.codec.CommandCodec commandCodec) {
+        this.commandCodec = java.util.Objects.requireNonNull(commandCodec, "commandCodec");
         this.stripes = stripes;
         fleet = new BenchmarkNodeFleet(root, nodeCount, groupCount, stripes, (node, group) -> {
             CounterStateMachine machine = new CounterStateMachine();
             counters.put(key(node, group), machine);
             return machine;
-        }, new CounterCodec());
+        }, commandCodec);
         nodeIds.addAll(fleet.nodes());
         groupIds.addAll(fleet.groups());
         servers.addAll(fleet.servers());
@@ -106,7 +117,7 @@ public final class BenchmarkCluster implements BenchmarkTarget {
     public HyperRaftClient client(int maxInflight) {
         return HyperRaftClient.builder().clusterId(CLUSTER).discovery(discovery)
                 .transport(transport).bootstrapNodes(nodeIds)
-                .commandCodec(new CounterCodec())
+                .commandCodec(commandCodec)
                 .maxInflightRequests(maxInflight)
                 .defaultTimeout(Duration.ofSeconds(30)).build();
     }

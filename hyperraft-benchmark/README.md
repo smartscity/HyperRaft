@@ -126,3 +126,14 @@ Only the original Counter bytes enter the replicated log. Environment metadata
 records `group-envelope-v1`, shared node listeners and global inflight admission;
 old native adapter measurements must not be silently treated as equivalent.
 The pinned native Disruptors/RocksDB/internal threads remain JRaft-owned.
+
+## RECORD / SBE over fixed Aeron
+
+The existing `Benchmark quick` workflow accepts `profile=codec-comparison`
+with `run_benchmark=true`. It runs four short ABBA native write cases and
+codec-only JMH; the raw and report artifacts retain exact wire sizes, environment,
+counts, latency bins and allocation samples. Diagnostics are disabled for this
+profile so both codecs receive identical uninstrumented timing. See the
+[scope and budget](../docs/engineering/Benchmark-Record-SBE-2026-10-29.md).
+This is a codec comparison on the same Aeron stack, not a transport comparison
+or permission for automatic timed execution.
