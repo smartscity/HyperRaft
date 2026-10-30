@@ -22,11 +22,17 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class AccountStateMachine implements SnapshotStateMachine,
         Precomputation<Request, State, Result> {
+    private final String diagnosticNode;
     private volatile State state;
     private final AtomicLong preparedRequests = new AtomicLong();
     private long commandCalculations;
 
     public AccountStateMachine(long balance) {
+        this(balance, "");
+    }
+
+    public AccountStateMachine(long balance, String diagnosticNode) {
+        this.diagnosticNode = diagnosticNode;
         state = State.initial(balance);
     }
 
@@ -51,7 +57,7 @@ public final class AccountStateMachine implements SnapshotStateMachine,
     public <R> R apply(Command<R> command) {
         if (command instanceof Request request) {
             commandCalculations++;
-            return (R) install(AccountComputation.prepare(state, List.of(request))).getFirst();
+            return (R) applyRequest(request);
         }
         if (command instanceof Batch batch) {
             return (R) install(batch);
@@ -61,6 +67,25 @@ public final class AccountStateMachine implements SnapshotStateMachine,
             return (R) install(AccountComputation.prepare(state, commands.requests()));
         }
         throw new IllegalArgumentException("account command");
+    }
+
+    /**
+     * Measures calculation and immutable-state installation at contiguous boundaries.
+     */
+    private Result applyRequest(Request request) {
+        if (!io.hyperraft.benchmark.diagnostics.AccountStageTrace.enabled()) {
+            return install(AccountComputation.prepare(state, List.of(request))).getFirst();
+        }
+        long start = System.nanoTime();
+        Batch batch = AccountComputation.prepare(state, List.of(request));
+        long prepared = System.nanoTime();
+        Result result = install(batch).getFirst();
+        long installed = System.nanoTime();
+        io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("COMPUTE", diagnosticNode,
+                request.id(), 0, 0, start, prepared);
+        io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("INSTALL", diagnosticNode,
+                request.id(), 0, 0, prepared, installed);
+        return result;
     }
 
     private List<Result> install(Batch batch) {

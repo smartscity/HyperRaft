@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "command": "JAVA_HOME=<Java 21> ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:clean :hyperraft-benchmark:build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --offline --no-daemon --console=plain",
+  "build": "PASS in 7m 3s",
+  "tests": {
+    "test": {
+      "tests": 57,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "normalStageTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "pythonTests": 50,
+  "fixtureCorrelation": {
+    "HYPERRAFT": "128/128 COMPLETE",
+    "JRAFT": "128/128 COMPLETE"
+  },
+  "svgLayout": "rendered with Quick Look; synthetic layout fixture only",
+  "benchmark": "NOT_RUN locally; remote pending",
+  "globalGates": "NOT_RUN"
+}

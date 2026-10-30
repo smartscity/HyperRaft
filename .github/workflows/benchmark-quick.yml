@@ -13,12 +13,13 @@ on:
         type: boolean
         default: true
       profile:
-        description: 'Counter quick, RECORD/SBE, or four-way account write comparison'
+        description: 'Counter, codec, four-way account, or normal-write stage diagnostics'
         type: choice
         options:
           - counter
           - codec-comparison
           - account-comparison
+          - normal-stages
         default: counter
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
@@ -108,7 +109,7 @@ jobs:
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
           ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
       - name: Persist plan and budget
-        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         run: >-
           python3 -B scripts/benchmark/benchmark.py plan
           --suite hyperraft-benchmark/config/quick.json --shards 1
@@ -124,7 +125,7 @@ jobs:
           free -b > benchmark-results/shard-0/memory.txt
           df -T "$RUNNER_TEMP" > benchmark-results/shard-0/filesystem.txt
       - name: Run existing BenchmarkRunner
-        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         timeout-minutes: 5
         env:
           JAVA_OPTS: '-Dhyperraft.diagnostics=${{ inputs.diagnostics }} -Dbenchmark.observe=${{ inputs.diagnostics }}'
@@ -157,8 +158,25 @@ jobs:
           --output benchmark-results/shard-0/account-comparison
           --data-root "$RUNNER_TEMP/hyperraft-account-comparison"
           --classpath "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*"
+      - name: Verify complete normal-write traces on actual replicas
+        if: inputs.profile == 'normal-stages'
+        run: |
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:normalStageTest --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          mkdir -p benchmark-results/shard-0/stage-correctness
+          cp hyperraft-benchmark/build/test-results/normalStageTest/TEST-*.xml benchmark-results/shard-0/stage-correctness/
+          cp -R hyperraft-benchmark/build/normal-stage-fixtures benchmark-results/shard-0/stage-correctness/
+      - name: Measure paired normal-write stages
+        if: inputs.profile == 'normal-stages'
+        timeout-minutes: 5
+        run: |
+          agent=$(find "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib" -name 'hyperraft-benchmark-*.jar' -print -quit)
+          python3 -B scripts/benchmark/normal_stages.py run \
+            --output benchmark-results/shard-0/normal-stages \
+            --data-root "$RUNNER_TEMP/hyperraft-normal-stages" \
+            --classpath "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*" --agent "$agent"
       - name: Correlate measured request stages
-        if: inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         timeout-minutes: 1
         run: python3 -B scripts/benchmark/diagnostics.py --inputs benchmark-results/shard-0
       - name: Retain raw evidence even on failure
@@ -186,7 +204,7 @@ jobs:
           path: benchmark-results/collected
           merge-multiple: false
       - name: Download pinned baseline
-        if: env.BASELINE_RUN != '' && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: env.BASELINE_RUN != '' && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         uses: actions/download-artifact@v4
         with:
           name: benchmark-report-${{ env.BASELINE_ATTEMPT }}
@@ -194,7 +212,7 @@ jobs:
           run-id: ${{ env.BASELINE_RUN }}
           github-token: ${{ github.token }}
       - name: Merge and compare compatible evidence
-        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         run: |
           args=()
           if [ -n "$BASELINE_RUN" ]; then
@@ -227,8 +245,23 @@ jobs:
           cp "$source_dir/comparison.json" benchmark-results/report/summary.json
           cp -R "$source_dir" benchmark-results/report/raw
           exit "$status"
+      - name: Validate paired normal-write stage evidence
+        if: inputs.profile == 'normal-stages'
+        run: |
+          receipt=$(find benchmark-results/collected -path '*/normal-stages/receipt.json' -type f -print -quit)
+          test -n "$receipt"
+          source_dir=$(dirname "$receipt")
+          mkdir -p benchmark-results/report
+          status=0
+          python3 -B scripts/benchmark/normal_stages.py report --output "$source_dir" || status=$?
+          cp "$source_dir/comparison.md" benchmark-results/report/report.md
+          cp "$source_dir/comparison.json" benchmark-results/report/summary.json
+          if [ -f "$source_dir/stage-comparison.svg" ]; then
+            cp "$source_dir/stage-comparison.svg" benchmark-results/report/
+          fi
+          exit "$status"
       - name: Include diagnostic report and measured path
-        if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
+        if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'
         run: |
           mkdir -p benchmark-results/report/diagnostics
           find benchmark-results/collected -type f -name 'diagnostic-*' -exec cp {} benchmark-results/report/diagnostics/ \;

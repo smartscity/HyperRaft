@@ -24,11 +24,13 @@ import java.util.concurrent.CompletableFuture;
 final class JraftAccountNode implements AutoCloseable {
     private final JraftAccountStateMachine machine;
     private final AccountCodec codec = new AccountCodec();
+    private final String diagnosticPath;
     private final RpcServer rpc;
     private final RaftGroupService service;
 
     JraftAccountNode(Path root, PeerId peer, List<PeerId> peers, long balance) {
-        machine = new JraftAccountStateMachine(balance);
+        diagnosticPath = root.resolve("log").toString();
+        machine = new JraftAccountStateMachine(balance, peer.toString());
         NodeOptions options = new NodeOptions();
         options.setFsm(machine);
         options.setInitialConf(new Configuration(peers));
@@ -48,6 +50,9 @@ final class JraftAccountNode implements AutoCloseable {
         options.setSharedSnapshotTimer(true);
         rpc = RaftRpcServerFactory.createRaftRpcServer(peer.getEndpoint());
         service = new RaftGroupService("group-1", peer, options, rpc, true);
+        if (Boolean.getBoolean("hyperraft.diagnostics")) {
+            io.hyperraft.benchmark.diagnostics.AccountStageTrace.register(diagnosticPath, peer.toString());
+        }
         try {
             if (!rpc.init(null)) {
                 throw new IllegalStateException("JRaft account listener failed");
@@ -87,6 +92,7 @@ final class JraftAccountNode implements AutoCloseable {
             throw new IllegalStateException("JRaft account shutdown interrupted", interrupted);
         } finally {
             rpc.shutdown();
+            io.hyperraft.benchmark.diagnostics.AccountStageTrace.unregister(diagnosticPath);
         }
     }
 }

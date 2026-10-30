@@ -17,13 +17,15 @@ import java.util.concurrent.CompletableFuture;
  * encoded results only after business application; native errors remain failures.
  */
 final class JraftAccountStateMachine extends StateMachineAdapter {
+    private final String diagnosticNode;
     private final AccountStateMachine account;
     private final AccountCodec codec = new AccountCodec();
     private volatile long term;
     private volatile String failure;
 
-    JraftAccountStateMachine(long balance) {
-        account = new AccountStateMachine(balance);
+    JraftAccountStateMachine(long balance, String node) {
+        diagnosticNode = node;
+        account = new AccountStateMachine(balance, node);
     }
 
     @Override
@@ -36,7 +38,12 @@ final class JraftAccountStateMachine extends StateMachineAdapter {
                 }
                 byte[] bytes = new byte[data.remaining()];
                 data.get(bytes);
-                apply(codec.decode(bytes), iterator.done());
+                var command = codec.decode(bytes);
+                if (command instanceof io.hyperraft.benchmark.account.AccountModel.Request request) {
+                    io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("BIND", diagnosticNode,
+                            request.id(), iterator.getIndex(), iterator.getIndex(), 0, 0);
+                }
+                apply(command, iterator.done());
                 iterator.next();
             } catch (RuntimeException invalid) {
                 failure = invalid.toString();

@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":hyperraft-transport-aeron"))
     implementation("io.aeron:aeron-driver:1.51.0")
     implementation("com.alipay.sofa:jraft-core:1.4.1")
+    implementation("net.bytebuddy:byte-buddy:1.18.3")
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.4")
 }
@@ -121,4 +122,21 @@ sourceSets.main {
 }
 tasks.compileJava {
     dependsOn(generateCounterSbe)
+}
+
+// Explicit JVM-start instrumentation; only the diagnostic profile supplies -javaagent.
+tasks.jar {
+    manifest.attributes["Premain-Class"] = "io.hyperraft.benchmark.diagnostics.JraftStageAgent"
+}
+
+tasks.register<Test>("normalStageTest") {
+    description = "Fixed-work native account stage correlation with the opt-in agent."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    filter { includeTestsMatching("*NormalStageTest") }
+    dependsOn(tasks.jar)
+    systemProperty("hyperraft.diagnostics", "true")
+    jvmArgs(benchmarkJvmArgs)
+    doFirst { jvmArgs("-javaagent:${tasks.jar.get().archiveFile.get().asFile.absolutePath}") }
 }

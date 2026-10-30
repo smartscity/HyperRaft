@@ -129,7 +129,10 @@ final class AccountBenchmark {
                     if (result.status() != AccountModel.Status.SUCCESS) {
                         throw new IllegalStateException("account business result " + result.status());
                     }
-                    latency.record(System.nanoTime() - request.start());
+                    long observed = System.nanoTime();
+                    io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("REQUEST", "", result.id(),
+                            0, 0, request.start(), observed);
+                    latency.record(observed - request.start());
                     iterator.remove();
                 }
             }

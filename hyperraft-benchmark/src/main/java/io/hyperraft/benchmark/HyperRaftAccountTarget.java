@@ -41,7 +41,7 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
 
     HyperRaftAccountTarget(Path root, Mode mode, long balance) {
         fleet = new BenchmarkNodeFleet(root, 3, 1, 2, (node, group) -> {
-            var state = new AccountStateMachine(balance);
+            var state = new AccountStateMachine(balance, node.value());
             machines.add(state);
             return state;
         }, codec);
@@ -135,6 +135,8 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
                 if (fact == null || !fact.request().equals(write.request())) {
                     throw new IllegalStateException("account receipt unavailable or conflicting");
                 }
+                io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("BIND",
+                        view.nodeId().value(), write.request().id(), index, index, 0, 0);
                 Result value = fact.result();
                 write.result().complete(codec.decodeResult(write.request(), codec.encodeResult(write.request(), value)));
             } catch (RuntimeException failure) {
