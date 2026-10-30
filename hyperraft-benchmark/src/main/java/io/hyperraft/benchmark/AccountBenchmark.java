@@ -102,7 +102,7 @@ final class AccountBenchmark {
 
     private record Pending(long start, CompletableFuture<AccountModel.Result> future) {}
 
-    private static Map<String, Object> drive(AccountWorkload cluster, int inflight,
+    static Map<String, Object> drive(io.hyperraft.benchmark.account.AccountLoadTarget cluster, int inflight,
                                              Duration duration,
                                              java.util.concurrent.atomic.AtomicLong sequence) {
         var pending = new ArrayList<Pending>();

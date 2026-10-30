@@ -25,7 +25,7 @@ import java.util.concurrent.CompletableFuture;
  * bypasses Raft durability, majority commit or local apply. The calling business
  * thread drives all lanes; the fixture creates no per-Group thread.
  */
-public final class AccountWorkload implements AutoCloseable {
+public final class AccountWorkload implements AccountLoadTarget {
     public enum Mode { COMMANDS, RESULTS }
 
     private final BenchmarkNodeFleet fleet;

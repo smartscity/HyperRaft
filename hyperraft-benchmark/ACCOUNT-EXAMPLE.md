@@ -1,5 +1,13 @@
 # COW account result replication example
 
+The [four-way comparison](../docs/engineering/Benchmark-Account-Four-Way-2026-10-30.md)
+adds HyperRaft and SOFA JRaft NORMAL/PRECOMPUTED cases. NORMAL is direct per-request
+native append, not the legacy COMMANDS business-batch mode below. Run the Actions
+`Benchmark quick` workflow with `run_benchmark=true`, `profile=account-comparison`
+and `diagnostics=false`. Eight ordered samples share one runner, with source/JAR
+fingerprints and raw JSON/Markdown reports. This is embedded server ingress through
+native replication and apply; client RPC is excluded in all four cases.
+
 For the complete build, Counter/JRaft comparison and ordinary-write commands, see
 [WRITE-PATH-RUNBOOK.md](WRITE-PATH-RUNBOOK.md). Timed execution is user-owned at
 the current handoff; no final-code performance claim is attached to these commands.

@@ -13,11 +13,12 @@ on:
         type: boolean
         default: true
       profile:
-        description: 'Existing Counter quick or RECORD/SBE comparison over fixed Aeron'
+        description: 'Counter quick, RECORD/SBE, or four-way account write comparison'
         type: choice
         options:
           - counter
           - codec-comparison
+          - account-comparison
         default: counter
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
@@ -107,7 +108,7 @@ jobs:
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
           ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
       - name: Persist plan and budget
-        if: inputs.profile != 'codec-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         run: >-
           python3 -B scripts/benchmark/benchmark.py plan
           --suite hyperraft-benchmark/config/quick.json --shards 1
@@ -123,7 +124,7 @@ jobs:
           free -b > benchmark-results/shard-0/memory.txt
           df -T "$RUNNER_TEMP" > benchmark-results/shard-0/filesystem.txt
       - name: Run existing BenchmarkRunner
-        if: inputs.profile != 'codec-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         timeout-minutes: 5
         env:
           JAVA_OPTS: '-Dhyperraft.diagnostics=${{ inputs.diagnostics }} -Dbenchmark.observe=${{ inputs.diagnostics }}'
@@ -140,8 +141,24 @@ jobs:
           --output benchmark-results/shard-0/codec-comparison
           --data-root "$RUNNER_TEMP/hyperraft-codec-comparison"
           --classpath "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*"
+      - name: Verify four account paths on actual replicas
+        if: inputs.profile == 'account-comparison'
+        run: |
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test \
+            --tests '*AccountFourWayTest' --no-daemon --console=plain
+          mkdir -p benchmark-results/shard-0/account-correctness
+          cp hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.AccountFourWayTest.xml \
+            benchmark-results/shard-0/account-correctness/
+      - name: Compare four account write paths
+        if: inputs.profile == 'account-comparison'
+        timeout-minutes: 6
+        run: >-
+          python3 -B scripts/benchmark/account_comparison.py run
+          --output benchmark-results/shard-0/account-comparison
+          --data-root "$RUNNER_TEMP/hyperraft-account-comparison"
+          --classpath "$PWD/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*"
       - name: Correlate measured request stages
-        if: inputs.diagnostics && inputs.profile != 'codec-comparison'
+        if: inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         timeout-minutes: 1
         run: python3 -B scripts/benchmark/diagnostics.py --inputs benchmark-results/shard-0
       - name: Retain raw evidence even on failure
@@ -169,7 +186,7 @@ jobs:
           path: benchmark-results/collected
           merge-multiple: false
       - name: Download pinned baseline
-        if: env.BASELINE_RUN != '' && inputs.profile != 'codec-comparison'
+        if: env.BASELINE_RUN != '' && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         uses: actions/download-artifact@v4
         with:
           name: benchmark-report-${{ env.BASELINE_ATTEMPT }}
@@ -177,7 +194,7 @@ jobs:
           run-id: ${{ env.BASELINE_RUN }}
           github-token: ${{ github.token }}
       - name: Merge and compare compatible evidence
-        if: inputs.profile != 'codec-comparison'
+        if: inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         run: |
           args=()
           if [ -n "$BASELINE_RUN" ]; then
@@ -197,8 +214,21 @@ jobs:
           cp "$source_dir/comparison.md" benchmark-results/report/report.md
           cp "$source_dir/comparison.json" benchmark-results/report/summary.json
           cp -R "$source_dir" benchmark-results/report/raw
+      - name: Validate and retain four-way account comparison
+        if: inputs.profile == 'account-comparison'
+        run: |
+          receipt=$(find benchmark-results/collected -path '*/account-comparison/comparison-receipt.json' -type f -print -quit)
+          test -n "$receipt"
+          source_dir=$(dirname "$receipt")
+          mkdir -p benchmark-results/report
+          status=0
+          python3 -B scripts/benchmark/account_comparison.py report --output "$source_dir" || status=$?
+          cp "$source_dir/comparison.md" benchmark-results/report/report.md
+          cp "$source_dir/comparison.json" benchmark-results/report/summary.json
+          cp -R "$source_dir" benchmark-results/report/raw
+          exit "$status"
       - name: Include diagnostic report and measured path
-        if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison'
+        if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison'
         run: |
           mkdir -p benchmark-results/report/diagnostics
           find benchmark-results/collected -type f -name 'diagnostic-*' -exec cp {} benchmark-results/report/diagnostics/ \;
