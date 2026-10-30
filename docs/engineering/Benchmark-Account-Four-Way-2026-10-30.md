@@ -1,6 +1,6 @@
 # Four-way account write comparison
 
-Status: LOCAL_CORRECTNESS_VALIDATED; hosted timed execution NOT_RUN.
+Status: HOSTED_QUICK_OBSERVATION_COMPLETE; formal baseline NOT_ESTABLISHED.
 
 The 2026-10-30 request authorizes four account write cases and explicitly selects
 GitHub Actions execution: HyperRaft NORMAL / PRECOMPUTED and SOFA JRaft NORMAL /
@@ -74,7 +74,8 @@ Local Java 21 validation passed on 2026-10-30:
   overdraft rejection, explicit duplicate retry, overload and shutdown.
 - Python Benchmark suite: 43/43 PASS, including incomplete/tampered/source-drift,
   wrong calculation location, false TPS and timed-out process evidence rejection.
-- Workflow YAML parsed successfully; staged whitespace check PASS.
+- Workflow YAML and source whitespace checks PASS. Archived native build logs
+  retain their original formatting, including Gradle's trailing whitespace.
 - Architecture/design-pattern review PASS for this change: native adapters own
   their resources, business state remains application-owned, and the shared load
   driver/histogram are reused. No production Core/Runtime/Server changes or new
@@ -82,4 +83,42 @@ Local Java 21 validation passed on 2026-10-30:
 
 Local evidence: [validation.json](../benchmark/evidence/2026-10-30-account-four-way/local/validation.json).
 Global ACTIVE/ARCHITECTURE inventory gates: NOT_RUN for this benchmark-only change.
-Hosted timed Benchmark remains NOT_RUN until actual Actions evidence is recorded.
+
+## Hosted execution and observations
+
+[Benchmark quick #31](https://github.com/smartscity/HyperRaft/actions/runs/41081081446)
+ran once on commit `8758df27fcf23af54a9de7a1ac0c6ae0b3cf4f1b` with
+`run_benchmark=true`, `profile=account-comparison`, `diagnostics=false`.
+The measure job passed in 5 m 58 s; report passed in 10 s. The 8-case process
+matrix took 205.94 s, within its 360 s bound. No rerun occurred.
+
+Remote actual-replica correctness: 8/8 PASS. All 8 timed samples passed business
+history, replica agreement, calculation-location and request/entry accounting.
+Both downloaded artifact digests matched GitHub metadata; local report-policy
+revalidation of the raw artifact also passed.
+
+Runner: AMD EPYC 7763, 2 available logical CPUs, 8,317,935,616 B RAM, Linux
+7.0.0-1017-azure, ext4 `/dev/root`, Temurin Java 21.0.13+9-LTS. These are shared
+hosted resources, not dedicated physical hosts. The three replicas share one JVM.
+
+| Engine / mode | Median TPS | TPS range (2 samples) | Median sample P50 ms | Median sample P99 ms | Requests / entry |
+|---|---:|---:|---:|---:|---:|
+| HyperRaft NORMAL | 679.629 | 672.556–686.702 | 96.207 | 188.219 | 1 |
+| HyperRaft PRECOMPUTED | 2892.004 | 2879.274–2904.734 | 20.906 | 36.569 | 32 |
+| JRaft NORMAL | 847.787 | 827.306–868.268 | 63.701 | 180.355 | 1 |
+| JRaft PRECOMPUTED | 4518.205 | 4477.929–4558.482 | 11.665 | 72.614 | 32 |
+
+In these samples, prepared/normal median TPS ratios were 4.26 for HyperRaft and
+5.33 for JRaft. These ratios include business batching and state-installation
+amortization; they do not isolate precomputation cost. JRaft PRECOMPUTED had higher
+throughput, while HyperRaft PRECOMPUTED had lower observed P99. Receipt/outbox copy
+cost grows with history, so the faster timed cases also reached larger states.
+Neither short-run tails nor these ratios establish a capacity SLA or root cause.
+
+Evidence: [readable report](../benchmark/evidence/2026-10-30-account-four-way/remote/report/report.md),
+[JSON summary](../benchmark/evidence/2026-10-30-account-four-way/remote/report/summary.json),
+[invocation and artifact verification](../benchmark/evidence/2026-10-30-account-four-way/remote/invocation.json).
+The `remote/raw` directory retains the original per-sample histograms, process
+logs, environment, source/JAR fingerprints and remote JUnit report.
+Formal dedicated/distributed comparison remains NOT_COMPARABLE; fault/soak
+performance remains NOT_RUN. No main merge, release or deployment was performed.

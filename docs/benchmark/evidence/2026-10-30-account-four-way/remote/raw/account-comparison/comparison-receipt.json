@@ -1,0 +1,212 @@
+{
+  "budgetSeconds": 360,
+  "cases": [
+    {
+      "case": "1-HYPERRAFT-NORMAL",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "HYPERRAFT",
+        "NORMAL",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/1-HYPERRAFT-NORMAL",
+        "/home/runner/work/_temp/hyperraft-account-comparison/1-HYPERRAFT-NORMAL"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 24.562670217999994
+    },
+    {
+      "case": "2-HYPERRAFT-PRECOMPUTED",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "HYPERRAFT",
+        "PRECOMPUTED",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/2-HYPERRAFT-PRECOMPUTED",
+        "/home/runner/work/_temp/hyperraft-account-comparison/2-HYPERRAFT-PRECOMPUTED"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 23.556603940000002
+    },
+    {
+      "case": "3-JRAFT-NORMAL",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "JRAFT",
+        "NORMAL",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/3-JRAFT-NORMAL",
+        "/home/runner/work/_temp/hyperraft-account-comparison/3-JRAFT-NORMAL"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 27.086845898000007
+    },
+    {
+      "case": "4-JRAFT-PRECOMPUTED",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "JRAFT",
+        "PRECOMPUTED",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/4-JRAFT-PRECOMPUTED",
+        "/home/runner/work/_temp/hyperraft-account-comparison/4-JRAFT-PRECOMPUTED"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 27.403628038999983
+    },
+    {
+      "case": "5-JRAFT-PRECOMPUTED",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "JRAFT",
+        "PRECOMPUTED",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/5-JRAFT-PRECOMPUTED",
+        "/home/runner/work/_temp/hyperraft-account-comparison/5-JRAFT-PRECOMPUTED"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 26.15731928499997
+    },
+    {
+      "case": "6-JRAFT-NORMAL",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "JRAFT",
+        "NORMAL",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/6-JRAFT-NORMAL",
+        "/home/runner/work/_temp/hyperraft-account-comparison/6-JRAFT-NORMAL"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 27.33510352600001
+    },
+    {
+      "case": "7-HYPERRAFT-PRECOMPUTED",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "HYPERRAFT",
+        "PRECOMPUTED",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/7-HYPERRAFT-PRECOMPUTED",
+        "/home/runner/work/_temp/hyperraft-account-comparison/7-HYPERRAFT-PRECOMPUTED"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 24.759319085000016
+    },
+    {
+      "case": "8-HYPERRAFT-NORMAL",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.AccountComparisonCase",
+        "HYPERRAFT",
+        "NORMAL",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/8-HYPERRAFT-NORMAL",
+        "/home/runner/work/_temp/hyperraft-account-comparison/8-HYPERRAFT-NORMAL"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 24.96305252100001
+    }
+  ],
+  "finalSource": {
+    "commit": "8758df27fcf23af54a9de7a1ac0c6ae0b3cf4f1b",
+    "dirty": false,
+    "treeSha256": "d7647141e6985ed900f7df8e9eb80b30e084ebd2284a27a40a82c939e17fd13a"
+  },
+  "order": [
+    [
+      "HYPERRAFT",
+      "NORMAL"
+    ],
+    [
+      "HYPERRAFT",
+      "PRECOMPUTED"
+    ],
+    [
+      "JRAFT",
+      "NORMAL"
+    ],
+    [
+      "JRAFT",
+      "PRECOMPUTED"
+    ],
+    [
+      "JRAFT",
+      "PRECOMPUTED"
+    ],
+    [
+      "JRAFT",
+      "NORMAL"
+    ],
+    [
+      "HYPERRAFT",
+      "PRECOMPUTED"
+    ],
+    [
+      "HYPERRAFT",
+      "NORMAL"
+    ]
+  ],
+  "source": {
+    "commit": "8758df27fcf23af54a9de7a1ac0c6ae0b3cf4f1b",
+    "dirty": false,
+    "treeSha256": "d7647141e6985ed900f7df8e9eb80b30e084ebd2284a27a40a82c939e17fd13a"
+  },
+  "status": "COMPLETE",
+  "timedSeconds": 120,
+  "wallSeconds": 205.94295376399998
+}

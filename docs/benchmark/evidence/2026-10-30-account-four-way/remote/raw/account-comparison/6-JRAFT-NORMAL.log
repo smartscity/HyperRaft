@@ -1,0 +1,6 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+Account four-way evidence: /home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/6-JRAFT-NORMAL/20261030-153330-account-four-way-76e38b3d-d61e-4f5c-8b12-7eff7e992cb8

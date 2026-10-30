@@ -1,0 +1,26 @@
+{
+  "repository": "smartscity/HyperRaft",
+  "runId": 41081081446,
+  "url": "https://github.com/smartscity/HyperRaft/actions/runs/41081081446",
+  "headSha": "8758df27fcf23af54a9de7a1ac0c6ae0b3cf4f1b",
+  "branch": "codex/benchmark-account-four-way-20261030",
+  "inputs": {
+    "run_benchmark": true,
+    "profile": "account-comparison",
+    "diagnostics": false
+  },
+  "status": "SUCCESS",
+  "automaticReruns": 0,
+  "measureJob": "SUCCESS",
+  "reportJob": "SUCCESS",
+  "remoteCorrectnessTests": 8,
+  "validSamples": 8,
+  "matrixWallSeconds": 205.94295376399998,
+  "measureJobDuration": "5m 58s",
+  "reportJobDuration": "10s",
+  "rawArtifactSha256": "8b9d7fdf1a5599ec9a5bd8c69066324b19b1a6073bf690ab8568032896c015b5",
+  "reportArtifactSha256": "f818d0675fd9331df8704ec195073860f1326370e37309ee4aec2a995fe8e83a",
+  "downloadedArtifactDigestVerification": "PASS",
+  "localRawReportRevalidation": "PASS",
+  "formalComparison": "NOT_COMPARABLE"
+}

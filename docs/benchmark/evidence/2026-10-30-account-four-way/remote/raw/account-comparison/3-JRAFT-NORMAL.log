@@ -1,0 +1,25 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Oct 30, 2026 3:32:33 PM com.caucho.hessian.io.AbstractStringBuilderDeserializer <clinit>
+WARNING: coder field not found or not accessible, will skip coder check, error is Unable to make field private final byte java.lang.String.coder accessible: module java.base does not "opens java.lang" to unnamed module @f5ac9e4
+Sofa-Middleware-Log:WARN [com.alipay.sofa.hessian] No log util is usable, Default app logger will be used.
+Account four-way evidence: /home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/account-comparison/3-JRAFT-NORMAL/20261030-153209-account-four-way-7e081ea2-277b-4696-a914-b8846aebc24d
