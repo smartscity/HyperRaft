@@ -37,10 +37,15 @@ def trace_rows(folder):
     meta = json.loads((folder / 'stages.jfr.metadata.json').read_text())
     if meta.get('exportTruncated') is not False:
         raise ValueError('truncated or missing trace metadata')
+    if any(meta.get('eventTypes', {}).get(event, 0) > 0
+           for event in ('jdk.ExecutionSample', 'jdk.NativeMethodSample')):
+        raise ValueError('asynchronous sampling contaminated stage-only recording')
     rows = []
     with (folder / 'stages.jfr.jsonl').open() as source:
         for line in source:
             event = json.loads(line)
+            if event.get('thread') == 'SIGUSR2 handler':
+                raise ValueError('native signal diagnostics contaminated stage recording')
             if event['type'] == 'io.hyperraft.AccountStage':
                 rows.append(event)
             elif event['type'] == 'io.hyperraft.WriteStage':

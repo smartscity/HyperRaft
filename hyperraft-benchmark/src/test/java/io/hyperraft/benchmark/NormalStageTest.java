@@ -33,7 +33,7 @@ class NormalStageTest {
         Files.createDirectories(output);
         Path recording = output.resolve("stages.jfr");
         try (var target = AccountComparisonCase.open(engine, AccountComparisonTarget.Mode.NORMAL, data)) {
-            try (var ignored = BenchmarkRecording.start(recording)) {
+            try (var ignored = BenchmarkRecording.startStages(recording)) {
                 for (int batch = 0; batch < 2; batch++) {
                     List<Pending> pending = new ArrayList<>();
                     for (int i = 1; i <= 64; i++) {
@@ -65,6 +65,8 @@ class NormalStageTest {
             AccountComparisonCase.verifyHistory(target, AccountComparisonTarget.Mode.NORMAL, 128);
         }
         var events = RecordingFile.readAllEvents(recording);
+        assertFalse(events.stream().anyMatch(event -> event.getThread() != null
+                && "SIGUSR2 handler".equals(event.getThread().getJavaName())));
         assertEquals(128, events.stream().filter(event -> event.getEventType().getName()
                 .equals("io.hyperraft.AccountStage") && event.getString("stage").equals("REQUEST")).count());
         Files.writeString(output.resolve("fixture.json"), BenchmarkReporter.json(Map.of(

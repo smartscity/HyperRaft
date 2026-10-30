@@ -1,0 +1,31 @@
+{
+  "runId": 41092901383,
+  "source": {
+    "commit": "ca19cd63c0e2c16910346c9262c17f23836c8ec1",
+    "dirty": false,
+    "treeSha256": "279b0d42ecac12ec4b136e70940b792b9e767690c86d0545b687e5636500ba7a"
+  },
+  "actionsStatus": "SUCCESS",
+  "traceCoverage": "COMPLETE",
+  "comparisonAcceptance": "REJECTED_NATIVE_DIAGNOSTIC_INTERFERENCE",
+  "reason": "JRaft SIGUSR2-handler FileWrite events during both measured recordings; absent from HyperRaft recordings",
+  "rawSha256": "91ed2e5f3ab4751701bdf9eb069b51952ab89ff6395702378129ba1187e5704d",
+  "reportSha256": "e2e132369365bc115ac231ed7be203012b6a2cf1d1808eff4508f5707ae41a79",
+  "artifactDigestsVerified": true,
+  "offlineReproduction": "ca19cd6 report regenerated from raw events; JSON, Markdown and SVG match Actions report exactly",
+  "sourceBeforeAndAfterFixtures": "CLEAN",
+  "sourceBeforeAndAfterTiming": "CLEAN",
+  "fixedFixtures": {
+    "HYPERRAFT": "128/128 COMPLETE",
+    "JRAFT": "128/128 COMPLETE"
+  },
+  "timedCoverage": {
+    "HYPERRAFT": 11338,
+    "JRAFT": 7596
+  },
+  "matrixWallSeconds": 121.40606022899999,
+  "formalComparison": "NOT_COMPARABLE",
+  "baselineEstablished": false,
+  "correctedTimedReplacement": "NOT_RUN",
+  "reviewedDiagram": "stage-comparison-reviewed.svg; original SVG and ZIP preserved unchanged"
+}

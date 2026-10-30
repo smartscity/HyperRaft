@@ -39,6 +39,8 @@ def summarize(root):
     for log in root.glob('*.log'):
         if '[Byte Buddy] ERROR' in log.read_text(errors='replace'):
             problems.append(f'agent transformation failure: {log.name}')
+    if any(p.is_file() and p.stat().st_size for p in (root / 'native-logs').rglob('*')):
+        problems.append('native diagnostic dumps contaminated stage measurement')
     for i, engine in enumerate(ORDER, 1):
         matches = list((root / f'{i}-{engine}').glob('*/account.json'))
         if len(matches) != 1:
@@ -47,7 +49,8 @@ def summarize(root):
         folder = matches[0].parent
         result, env = read_json(matches[0]), read_json(folder / 'environment.json')
         problems += [f'{i}-{engine}: {p}' for p in result_problems(result, engine, 'NORMAL')]
-        if (env.get('measurementVersion') != 'normal-account-stages-v1'
+        if (env.get('measurementVersion') != 'normal-account-stages-v2'
+                or env.get('recordingProfile') != 'explicit-stage-events-no-async-sampling'
                 or env.get('executionMode') != 'NORMAL' or env.get('engine') != engine.lower()
                 or env.get('diagnosticRecording') is not True
                 or env.get('clientTransport') != 'embedded-server-ingress-no-client-rpc'

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "1-HYPERRAFT/20261030-164843-normal-stages-03ab1c7d-4990-442b-9581-9b3e94193b9e",
+    "gcPauseCount": 10,
+    "gcPauseSumMs": 337.696227,
+    "gcPauseMaxMs": 36.920911,
+    "nativeSignalFileWriteCount": 0,
+    "nativeSignalFileWriteDurationSumMs": 0.0,
+    "scope": "recording includes measurement and final replica verification; not additive request latency or a causal attribution"
+  },
+  {
+    "case": "2-JRAFT/20261030-164913-normal-stages-594f908f-e7f2-4a8e-8016-15050b8ebf9a",
+    "gcPauseCount": 7,
+    "gcPauseSumMs": 81.052534,
+    "gcPauseMaxMs": 18.077607,
+    "nativeSignalFileWriteCount": 3359,
+    "nativeSignalFileWriteDurationSumMs": 339908.768703,
+    "scope": "recording includes measurement and final replica verification; not additive request latency or a causal attribution"
+  },
+  {
+    "case": "3-JRAFT/20261030-164944-normal-stages-2c0d072a-6672-4019-9f8d-fa5390aa6ef8",
+    "gcPauseCount": 7,
+    "gcPauseSumMs": 91.115224,
+    "gcPauseMaxMs": 17.363543,
+    "nativeSignalFileWriteCount": 3289,
+    "nativeSignalFileWriteDurationSumMs": 336672.863343,
+    "scope": "recording includes measurement and final replica verification; not additive request latency or a causal attribution"
+  },
+  {
+    "case": "4-HYPERRAFT/20261030-165014-normal-stages-45b4fc54-1fed-48e1-b619-ba5b906395ee",
+    "gcPauseCount": 9,
+    "gcPauseSumMs": 99.264374,
+    "gcPauseMaxMs": 60.199457,
+    "nativeSignalFileWriteCount": 0,
+    "nativeSignalFileWriteDurationSumMs": 0.0,
+    "scope": "recording includes measurement and final replica verification; not additive request latency or a causal attribution"
+  }
+]

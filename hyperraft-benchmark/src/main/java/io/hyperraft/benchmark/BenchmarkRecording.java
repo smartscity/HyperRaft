@@ -29,6 +29,21 @@ final class BenchmarkRecording implements AutoCloseable {
     }
 
     static BenchmarkRecording start(Path output) throws Exception {
+        return start(output, true);
+    }
+
+    /**
+     * Records explicit stage boundaries without asynchronous method sampling.
+     *
+     * <p>The general profile can interact with a native engine's signal-based
+     * diagnostics. Stage comparisons therefore use an empty settings base and
+     * enable only the observations needed for correlation and interference checks.
+     */
+    static BenchmarkRecording startStages(Path output) throws Exception {
+        return start(output, false);
+    }
+
+    private static BenchmarkRecording start(Path output, boolean profile) throws Exception {
         if (!Boolean.getBoolean("hyperraft.diagnostics")) {
             return new BenchmarkRecording(null, null);
         }
@@ -36,7 +51,8 @@ final class BenchmarkRecording implements AutoCloseable {
             throw new IllegalArgumentException("diagnostic recording needs an artifact directory");
         }
         Files.createDirectories(output.getParent());
-        Recording recording = new Recording(Configuration.getConfiguration("profile"));
+        Recording recording = profile
+                ? new Recording(Configuration.getConfiguration("profile")) : new Recording();
         try {
             // The profile preset includes process environment/property inventories.
             // Public performance evidence needs explicit environment metadata only.
@@ -55,6 +71,7 @@ final class BenchmarkRecording implements AutoCloseable {
                 recording.enable(event).withThreshold(Duration.ofMillis(1)).withStackTrace();
             }
             recording.enable("jdk.SafepointBegin").withThreshold(Duration.ZERO);
+            recording.enable("jdk.GCPhasePause").withThreshold(Duration.ZERO);
             recording.start();
             return new BenchmarkRecording(recording, output);
         } catch (Exception failure) {

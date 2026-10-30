@@ -95,7 +95,8 @@ NOT_RUN; production code is unchanged. Workflow YAML and source whitespace check
 passed. The standalone SVG layout was rendered and visually checked using synthetic
 values, not performance evidence. See
 [local validation](../benchmark/evidence/2026-10-31-normal-stages/local/validation.json).
-Remote timed execution remains pending at this implementation checkpoint.
+Remote execution was pending at that implementation checkpoint; the completed
+run and report are recorded below.
 
 
 ## Initial remote preparation failure
@@ -108,10 +109,81 @@ artifact digest was verified; raw evidence is retained in
 [initial-preflight](../benchmark/evidence/2026-10-31-normal-stages/initial-preflight/status.json).
 
 The initial artifact confirms a clean tree before the fixtures, but did not retain
-the post-fixture dirty file list. Local execution exposed JRaft native signal dumps
-in the source working directory. The pinned binary supports explicit diagnostic
+the post-fixture dirty file list. Its raw JFR confirms SIGUSR2-handler writes to
+relative `node_describe.log.*` and `thread_pool_metrics.log.*` paths; local execution
+also exposed these JRaft native signal dumps in the source working directory.
+The pinned binary supports explicit diagnostic
 output-directory properties; fixtures now route those dumps under build output,
 and measured JVMs route them under the artifact root. Source cleanliness is still
 mandatory; a post-fixture status file and preflight status are now retained rather
 than weakening or ignoring the check. This is a preparation fix, not a performance
 optimization or a rerun of measured samples.
+
+## Completed hosted measurement; comparison acceptance rejected
+
+Post-download inspection found a material observer effect: the JRaft recordings
+contain 3,359 and 3,289 FileWrite events from `SIGUSR2 handler`, while both
+HyperRaft recordings contain none. Native node/thread-pool dumps grew throughout
+the measured windows. Moving their output paths fixed source cleanliness but did
+not eliminate this interference. CI trace completeness is PASS; clean comparative
+performance acceptance is REJECTED. Preserve all original artifacts unchanged.
+
+The recorder used the general JFR `profile` preset, including asynchronous method
+sampling; pinned JRaft registers USR2 for diagnostic dumps. Use a separate
+stage-only recording factory for this experiment, with explicitly enabled stage,
+wait/I/O and GC events and no asynchronous sampling preset. Keep the existing
+general diagnostic profile unchanged. The recorder remains the lifecycle owner;
+the additional named factory selects recording settings, not consensus behavior.
+Reject any stage export containing signal-handler writes or asynchronous sampling
+events. Verify both real-replica fixtures and recording settings before any further
+timed run. The original one-matrix execution budget is exhausted; no automatic
+timed repeat is authorized by this correction.
+
+Run [41092901383](https://github.com/smartscity/HyperRaft/actions/runs/41092901383)
+on `ca19cd63c0e2c16910346c9262c17f23836c8ec1` completed the measure and report jobs
+successfully in 5 m 1 s total (measure 4 m 26 s, report 26 s). The fresh build,
+50 Python policy tests, and both actual-replica fixtures passed. Both fixed-operation
+fixtures correlated 128/128 requests. Preparation retained a clean post-fixture
+source tree; all four timed cases completed without a timed retry.
+
+The report correlates 11,338/11,338 HyperRaft and 7,596/7,596 JRaft successful
+requests. Whole-request means are 113.000 / 165.140 ms. The largest internal
+interval, commit dispatch to business Apply, averages 81.692 / 103.876 ms; this
+includes native queueing/scheduling/read/decode and HyperRaft commit storage work.
+It is not pure business-computation or exclusive CPU time. The paired chart marks
+12 positions with mean/P50/P99, and the interpretation document opens the large
+main-path interval into two additive stages.
+
+See the [measured analysis and Mermaid flow](../benchmark/analysis/2026-10-31-normal-stages.md)
+and [remote verification receipt](../benchmark/evidence/2026-10-31-normal-stages/remote/validation.json).
+The chart was rendered and visually checked with actual measurements. Raw evidence
+and generated statistics are retained together. The initial measurement is retained
+but rejected for clean comparison; a corrected timed replacement remains NOT_RUN.
+The report also retains `formalComparison=NOT_COMPARABLE`,
+`baselineEstablished=false`. No production optimization, protocol, storage format,
+public API, executor or state-ownership change was introduced. Existing native
+durability and committed-Apply completion contracts remain in force. Full repository
+integration and global inventory gates remain NOT_RUN for this benchmark-only task.
+
+## Recording-isolation correction validation
+
+The Benchmark module clean build passed with 58 standard test entries (57
+executed, one opt-in fixture container skipped). The first combined invocation
+then failed in the new fixture assertion because a JVM native thread can have a
+null Java name. After making that assertion null-safe, the affected two real-replica
+fixtures and installDist passed in 33 s. Production recording code was unchanged
+from the clean module build. Both final fixtures correlate 128/128, with no
+signal-handler events and no asynchronous sampling events. The recording-settings
+test verifies explicitly enabled stages and absence of the asynchronous preset.
+All 50 Python tests pass, including rejection of signal events, native dump files
+and asynchronous sampling. The new gate rejects all four original recordings.
+
+The named stage-recording factory retains the existing recorder's ownership,
+bounds and close/export behavior. No new protocol mode, public API, thread pool,
+production state owner or native JRaft algorithm was introduced. Architecture and
+design-pattern review: PASS within this scope. General profile-based diagnostics
+remain unchanged; this correction applies to the ordinary-write stage experiment.
+Evidence: [recording-isolation validation](../benchmark/evidence/2026-10-31-normal-stages/local/recording-isolation-fix/validation.json).
+Corrected timed replacement: NOT_RUN, pending authorization for one additional
+bounded Actions matrix. The user-facing comparison remains unfinished until a
+clean replacement passes or the user elects to retain the rejected observations.

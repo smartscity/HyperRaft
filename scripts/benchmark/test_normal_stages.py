@@ -92,7 +92,7 @@ class NormalStageAnalysisTest(unittest.TestCase):
             self.assertIn('2/2', report)
 
     def test_report_rejects_failed_drifted_truncated_or_tampered_evidence(self):
-        for kind in ['valid', 'exit', 'drift', 'truncated', 'tamper', 'host']:
+        for kind in ['valid', 'exit', 'drift', 'truncated', 'tamper', 'host', 'signal', 'sampling', 'native-dump']:
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 old = root / 'old'
@@ -111,19 +111,26 @@ class NormalStageAnalysisTest(unittest.TestCase):
                                   histogram=[dict(index=1, lowerBoundNanos=1, count=1)],
                                   calculations=[dict(preparedRequests=0, applyCalculations=1)] * 3)
                     env = read_json(original / 'environment.json')
-                    env.update(measurementVersion='normal-account-stages-v1', diagnosticRecording=True)
+                    env.update(measurementVersion='normal-account-stages-v2', diagnosticRecording=True,
+                               recordingProfile='explicit-stage-events-no-async-sampling')
                     if kind == 'host' and i == 2: env['cpuModel'] = 'foreign'
                     write_json(folder / 'account.json', result)
                     write_json(folder / 'environment.json', env)
-                    write_json(folder / 'stages.jfr.metadata.json', dict(exportTruncated=kind == 'truncated'))
+                    write_json(folder / 'stages.jfr.metadata.json', dict(exportTruncated=kind == 'truncated',
+                               eventTypes={'jdk.ExecutionSample': 1} if kind == 'sampling' else {}))
                     rows = events(engine)
                     for row in rows: row['type'] = 'io.hyperraft.AccountStage'
+                    if kind == 'signal':
+                        rows.append(dict(type='jdk.FileWrite', thread='SIGUSR2 handler'))
                     (folder / 'stages.jfr.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
                     (folder / 'stages.jfr').write_bytes(b'fixture-only')
                 import shutil
                 shutil.rmtree(old)
                 if kind == 'exit': receipt['cases'][0]['exitCode'] = 1
                 if kind == 'drift': receipt['finalSource'] = dict(commit='foreign', dirty=False)
+                if kind == 'native-dump':
+                    (root / 'native-logs').mkdir()
+                    (root / 'native-logs' / 'node_describe.log').write_text('diagnostic output')
                 write_json(root / 'receipt.json', receipt)
                 write_json(root / 'manifest.json', manifest(root))
                 if kind == 'tamper': (root / '1-HYPERRAFT/fixture/stages.jfr').write_bytes(b'altered')

@@ -20,6 +20,25 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class BenchmarkRecordingTest {
     @Test
+    void stageRecordingHasNoAsynchronousSamplingPreset(@TempDir Path root) throws Exception {
+        String previous = System.getProperty("hyperraft.diagnostics");
+        System.setProperty("hyperraft.diagnostics", "true");
+        Path file = root.resolve("stages.jfr");
+        try (var ignored = BenchmarkRecording.startStages(file)) {
+            var active = jdk.jfr.FlightRecorder.getFlightRecorder().getRecordings().stream()
+                    .filter(recording -> file.equals(recording.getDestination())).findFirst().orElseThrow();
+            var settings = active.getSettings();
+            assertNotEquals("true", settings.get("jdk.ExecutionSample#enabled"));
+            assertNotEquals("true", settings.get("jdk.NativeMethodSample#enabled"));
+            assertEquals("true", settings.get("io.hyperraft.AccountStage#enabled"));
+            assertEquals("true", settings.get("jdk.FileWrite#enabled"));
+            assertEquals("true", settings.get("jdk.GCPhasePause#enabled"));
+        } finally {
+            restore(previous);
+        }
+    }
+
+    @Test
     void disabledRecordingCreatesNoArtifact(@TempDir Path root) throws Exception {
         try (var recording = BenchmarkRecording.start(root.resolve("off.jfr"))) {
             assertFalse(DiagnosticSpan.enabled());

@@ -1,0 +1,124 @@
+{
+  "budgetSeconds": 300,
+  "cases": [
+    {
+      "case": "1-HYPERRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "HYPERRAFT",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/1-HYPERRAFT",
+        "/home/runner/work/_temp/hyperraft-normal-stages/1-HYPERRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 29.20175602399999
+    },
+    {
+      "case": "2-JRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "JRAFT",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/2-JRAFT",
+        "/home/runner/work/_temp/hyperraft-normal-stages/2-JRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 30.673515141999985
+    },
+    {
+      "case": "3-JRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "JRAFT",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/3-JRAFT",
+        "/home/runner/work/_temp/hyperraft-normal-stages/3-JRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 30.116536564
+    },
+    {
+      "case": "4-HYPERRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "HYPERRAFT",
+        "/home/runner/work/HyperRaft/HyperRaft/benchmark-results/shard-0/normal-stages/4-HYPERRAFT",
+        "/home/runner/work/_temp/hyperraft-normal-stages/4-HYPERRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 29.194942051999988
+    }
+  ],
+  "finalSource": {
+    "commit": "ca19cd63c0e2c16910346c9262c17f23836c8ec1",
+    "dirty": false,
+    "treeSha256": "279b0d42ecac12ec4b136e70940b792b9e767690c86d0545b687e5636500ba7a"
+  },
+  "order": [
+    "HYPERRAFT",
+    "JRAFT",
+    "JRAFT",
+    "HYPERRAFT"
+  ],
+  "source": {
+    "commit": "ca19cd63c0e2c16910346c9262c17f23836c8ec1",
+    "dirty": false,
+    "treeSha256": "279b0d42ecac12ec4b136e70940b792b9e767690c86d0545b687e5636500ba7a"
+  },
+  "status": "COMPLETE",
+  "timedSeconds": 60,
+  "wallSeconds": 121.40606022899999
+}

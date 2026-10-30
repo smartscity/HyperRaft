@@ -8,5 +8,32 @@
   "build": "PASS",
   "fixedRequestFixtures": "128/128 COMPLETE per engine",
   "timedBenchmark": "NOT_RUN",
-  "failure": "clean-source preflight rejected after fixtures; exact dirty file list not retained"
+  "failure": "clean-source preflight rejected after fixtures; exact dirty file list not retained",
+  "confirmedNativeWrites": [
+    {
+      "path": "node_describe.log.2026-10-30_16-39-54",
+      "durationNanos": 5405131,
+      "thread": "SIGUSR2 handler"
+    },
+    {
+      "path": "thread_pool_metrics.log.2026-10-30_16-39-54",
+      "durationNanos": 3022024,
+      "thread": "SIGUSR2 handler"
+    },
+    {
+      "path": "node_describe.log.2026-10-30_16-39-54",
+      "durationNanos": 1997942,
+      "thread": "SIGUSR2 handler"
+    },
+    {
+      "path": "node_describe.log.2026-10-30_16-39-54",
+      "durationNanos": 3110233,
+      "thread": "SIGUSR2 handler"
+    },
+    {
+      "path": "thread_pool_metrics.log.2026-10-30_16-39-54",
+      "durationNanos": 2023419,
+      "thread": "SIGUSR2 handler"
+    }
+  ]
 }

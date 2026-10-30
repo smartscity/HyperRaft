@@ -24,7 +24,8 @@ public final class NormalStageCase {
         var mode = AccountComparisonTarget.Mode.NORMAL;
         var reporter = new BenchmarkReporter(Path.of(args[1]), "normal-stages", Path.of(args[2]), engine,
                 Map.ofEntries(
-                        Map.entry("measurementVersion", "normal-account-stages-v1"),
+                        Map.entry("measurementVersion", "normal-account-stages-v2"),
+                        Map.entry("recordingProfile", "explicit-stage-events-no-async-sampling"),
                         Map.entry("businessStateMachine", "account-transfer-v1"),
                         Map.entry("executionMode", "NORMAL"),
                         Map.entry("clientTransport", "embedded-server-ingress-no-client-rpc"),
@@ -46,7 +47,7 @@ public final class NormalStageCase {
                     Files.createDirectories(reporter.dataDirectory().resolve("measure")))) {
                 long before = measured.committedIndex();
                 Map<String, Object> result;
-                try (var recording = BenchmarkRecording.start(reporter.directory().resolve("stages.jfr"))) {
+                try (var recording = BenchmarkRecording.startStages(reporter.directory().resolve("stages.jfr"))) {
                     result = AccountBenchmark.drive(measured, 64, Duration.ofSeconds(10), new AtomicLong());
                     measured.verify(Duration.ofSeconds(20));
                 }

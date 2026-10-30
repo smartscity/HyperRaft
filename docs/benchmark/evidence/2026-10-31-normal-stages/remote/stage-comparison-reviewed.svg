@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1640" viewBox="0 0 1500 1640">
+<g transform="translate(0 90)"><rect width="100%" height="100%" fill="#f7f9fc" />
+<style>text{font-family:Arial,sans-serif;fill:#172b4d}.title{font-size:25px;font-weight:bold}.body{font-size:16px}.small{font-size:14px}</style>
+<text x="30" y="40" class="title">Normal writes — measured latency by position</text>
+<text x="30" y="69" class="body">Same row = same named boundary. Orange = higher mean; blue = lower mean. Bars share one scale.</text>
+<rect x="30" y="90" width="705" height="95" rx="9" fill="#e1f2e8" stroke="#2f7550" />
+<text x="45" y="118" class="title">HYPERRAFT — WHOLE REQUEST</text>
+<text x="45" y="148" class="body">mean 113.000 / P50 100.413 / P99 496.806 ms</text>
+<text x="45" y="172" class="small">Coverage: 11338/11338 successful requests</text>
+<rect x="765" y="90" width="705" height="95" rx="9" fill="#e1f2e8" stroke="#2f7550" />
+<text x="780" y="118" class="title">JRAFT — WHOLE REQUEST</text>
+<text x="780" y="148" class="body">mean 165.140 / P50 113.655 / P99 913.844 ms</text>
+<text x="780" y="172" class="small">Coverage: 7596/7596 successful requests</text>
+<rect x="30" y="213" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="237" class="body">1. Submission / admission queue</text>
+<text x="44" y="261" class="small">mean 2.789 / P50 1.243 / P99 21.443 ms</text>
+<rect x="44" y="274" width="12.86" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="213" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="237" class="body">1. Submission / admission queue</text>
+<text x="779" y="261" class="small">mean 5.173 / P50 0.590 / P99 142.027 ms</text>
+<rect x="779" y="274" width="23.86" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="314" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="338" class="body">2. Accepted to business Apply</text>
+<text x="44" y="362" class="small">mean 109.134 / P50 97.632 / P99 452.612 ms</text>
+<rect x="44" y="375" width="503.42" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="314" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="338" class="body">2. Accepted to business Apply</text>
+<text x="779" y="362" class="small">mean 146.330 / P50 107.548 / P99 782.683 ms</text>
+<rect x="779" y="375" width="675.00" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="415" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="439" class="body">3. Business computation</text>
+<text x="44" y="463" class="small">mean 0.013 / P50 0.004 / P99 0.250 ms</text>
+<rect x="44" y="476" width="1.00" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="415" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="439" class="body">3. Business computation</text>
+<text x="779" y="463" class="small">mean 0.245 / P50 0.004 / P99 0.611 ms</text>
+<rect x="779" y="476" width="1.13" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="516" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="540" class="body">4. Immutable state installation</text>
+<text x="44" y="564" class="small">mean 0.641 / P50 0.331 / P99 3.443 ms</text>
+<rect x="44" y="577" width="2.96" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="516" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="540" class="body">4. Immutable state installation</text>
+<text x="779" y="564" class="small">mean 1.504 / P50 0.156 / P99 26.227 ms</text>
+<rect x="779" y="577" width="6.94" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="617" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="641" class="body">5. Applied result to observed completion</text>
+<text x="44" y="665" class="small">mean 0.423 / P50 0.164 / P99 3.199 ms</text>
+<rect x="44" y="678" width="1.95" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="617" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="641" class="body">5. Applied result to observed completion</text>
+<text x="779" y="665" class="small">mean 11.887 / P50 0.599 / P99 370.735 ms</text>
+<rect x="779" y="678" width="54.83" height="12" rx="3" fill="#d78025" />
+<text x="30" y="739" class="title">OVERLAPPING DETAIL — already included above; do not add these durations</text>
+<rect x="30" y="758" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="782" class="body">6. Storage setup / queue</text>
+<text x="44" y="806" class="small">mean 0.241 / P50 0.083 / P99 2.101 ms</text>
+<rect x="44" y="819" width="1.11" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="758" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="782" class="body">6. Storage setup / queue</text>
+<text x="779" y="806" class="small">mean 8.332 / P50 0.458 / P99 161.311 ms</text>
+<rect x="779" y="819" width="38.44" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="859" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="883" class="body">7. Leader synchronous log persistence</text>
+<text x="44" y="907" class="small">mean 3.001 / P50 1.523 / P99 22.693 ms</text>
+<rect x="44" y="920" width="13.84" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="859" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="883" class="body">7. Leader synchronous log persistence</text>
+<text x="779" y="907" class="small">mean 6.585 / P50 1.247 / P99 197.500 ms</text>
+<rect x="779" y="920" width="30.38" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="960" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="984" class="body">8. First send to first successful ACK</text>
+<text x="44" y="1008" class="small">mean 10.270 / P50 7.791 / P99 42.718 ms</text>
+<rect x="44" y="1021" width="47.38" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="960" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="984" class="body">8. First send to first successful ACK</text>
+<text x="779" y="1008" class="small">mean 39.219 / P50 10.773 / P99 460.703 ms</text>
+<rect x="779" y="1021" width="180.91" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="1061" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1085" class="body">9. Accepted to commit dispatch</text>
+<text x="44" y="1109" class="small">mean 27.442 / P50 19.394 / P99 143.268 ms</text>
+<rect x="44" y="1122" width="126.58" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="1061" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1085" class="body">9. Accepted to commit dispatch</text>
+<text x="779" y="1109" class="small">mean 42.455 / P50 12.620 / P99 465.949 ms</text>
+<rect x="779" y="1122" width="195.84" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="1162" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1186" class="body">10. Commit storage queue</text>
+<text x="44" y="1210" class="small">mean 0.248 / P50 0.065 / P99 2.675 ms</text>
+<rect x="44" y="1223" width="1.14" height="12" rx="3" fill="#94a3b8" />
+<rect x="765" y="1162" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1186" class="body">10. Commit storage queue</text>
+<text x="779" y="1210" class="small">N/A — no separate commit-index file publication</text>
+<rect x="30" y="1263" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1287" class="body">11. Commit metadata persistence</text>
+<text x="44" y="1311" class="small">mean 1.729 / P50 1.124 / P99 13.672 ms</text>
+<rect x="44" y="1324" width="7.98" height="12" rx="3" fill="#94a3b8" />
+<rect x="765" y="1263" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1287" class="body">11. Commit metadata persistence</text>
+<text x="779" y="1311" class="small">N/A — no separate commit-index file publication</text>
+<rect x="30" y="1364" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1388" class="body">12. Commit dispatch to business Apply</text>
+<text x="44" y="1412" class="small">mean 81.692 / P50 75.078 / P99 206.561 ms</text>
+<rect x="44" y="1425" width="376.83" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="1364" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1388" class="body">12. Commit dispatch to business Apply</text>
+<text x="779" y="1412" class="small">mean 103.876 / P50 84.546 / P99 512.270 ms</text>
+<rect x="779" y="1425" width="479.16" height="12" rx="3" fill="#d78025" />
+<text x="30" y="1514" class="small">Rows 1–5 partition total mean. Rows 6–12 overlap. Percentiles never add. Instrumented hosted evidence only.</text>
+</g><rect width="1500" height="80" fill="#fff0f0" stroke="#b42318" /><text x="25" y="30" fill="#b42318" font-family="Arial" font-size="21">COMPARISON REJECTED: JRaft signal-handler diagnostics interfered with measurement.</text><text x="25" y="59" fill="#b42318" font-family="Arial" font-size="21">Observed durations only. Complete traces do not establish a fair performance ranking.</text></svg>

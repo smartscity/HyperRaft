@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "moduleCleanBuild": "PASS; 58 standard entries, 57 executed and 1 opt-in container skipped",
+  "initialCombinedInvocation": "FAILED only at new fixture assertion on nullable native thread name; retained; production stage recording built successfully",
+  "finalCommand": "JAVA_HOME=<Java 21> ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --offline --no-daemon --console=plain",
+  "finalResult": "PASS in 33s after null-safe test assertion correction; production code unchanged from clean build",
+  "tests": {
+    "test": {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "normalStageTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "pythonTests": 50,
+  "fixedRequestCoverage": {
+    "HYPERRAFT": "128/128 COMPLETE",
+    "JRAFT": "128/128 COMPLETE"
+  },
+  "fixedFixtureSignalEvents": 0,
+  "recordingSettings": "explicit stage events enabled; ExecutionSample and NativeMethodSample not enabled",
+  "oldRawGate": "all four original recordings REJECTED_AS_EXPECTED",
+  "correctedTimedBenchmark": "NOT_RUN",
+  "fullRepositoryIntegration": "NOT_RUN",
+  "globalInventoryGates": "NOT_RUN",
+  "remainingScope": "General profile-based diagnostic entry point is unchanged; use the stage-only entry point for this comparison."
+}
