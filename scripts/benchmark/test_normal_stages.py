@@ -86,6 +86,7 @@ class NormalStageAnalysisTest(unittest.TestCase):
             root = Path(temp)
             render(root, dict(source=dict(commit='abc')), cases)
             ET.parse(root / 'stage-comparison.svg')
+            ET.parse(root / 'resource-flow.svg')
             report = (root / 'comparison.md').read_text()
             self.assertIn('N/A', report)
             self.assertIn('WHOLE REQUEST', report)

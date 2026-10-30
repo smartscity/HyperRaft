@@ -264,6 +264,9 @@ jobs:
           if [ -f "$source_dir/stage-comparison.svg" ]; then
             cp "$source_dir/stage-comparison.svg" benchmark-results/report/
           fi
+          if [ -f "$source_dir/resource-flow.svg" ]; then
+            cp "$source_dir/resource-flow.svg" benchmark-results/report/
+          fi
           exit "$status"
       - name: Include diagnostic report and measured path
         if: always() && inputs.diagnostics && inputs.profile != 'codec-comparison' && inputs.profile != 'account-comparison' && inputs.profile != 'normal-stages'

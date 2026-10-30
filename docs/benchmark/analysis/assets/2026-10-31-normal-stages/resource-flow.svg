@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1900" viewBox="0 0 1800 1900">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#8293a6"/></marker></defs>
+<rect width="1800" height="1900" fill="#f5f7fb"/>
+<style>text{font-family:Arial,sans-serif;fill:#172b4d}</style>
+<text x="35" y="46" font-size="32" style="fill:#172b4d" font-weight="700">Ordinary writes — follow the request through the machine</text>
+<text x="35" y="78" font-size="18" style="fill:#172b4d" font-weight="400">LEFT HyperRaft  |  RIGHT JRaft  ·  elapsed milliseconds  ·  same host / 3 replicas / client RPC excluded</text>
+<rect x="30" y="96" width="1740" height="55" rx="12" fill="#fff0f0" stroke="#b42318"/>
+<text x="47" y="130" font-size="21" style="fill:#b42318" font-weight="700">REJECTED COMPARISON: native signal dumps interfered. Values are observations, not a performance ranking.</text>
+<g transform="translate(35 171)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4"/><circle cx="25" cy="4" r="4"/><circle cx="25" cy="26" r="4"/><path d="M8 13 L21 6 M8 17 L21 24"/>
+</g>
+<text x="78" y="194" font-size="20" style="fill:#2779bd" font-weight="700">Network</text>
+<g transform="translate(300 171)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5"/><ellipse cx="14" cy="5" rx="14" ry="5"/>
+</g>
+<text x="343" y="194" font-size="20" style="fill:#bd7618" font-weight="700">Disk / sync</text>
+<g transform="translate(580 171)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2"/><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30"/>
+</g>
+<text x="623" y="194" font-size="20" style="fill:#268253" font-weight="700">Heap / copying</text>
+<g transform="translate(880 171)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2"/><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30"/>
+</g>
+<text x="923" y="194" font-size="20" style="fill:#087e88" font-weight="700">CPU work</text>
+<g transform="translate(1150 171)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="1193" y="194" font-size="20" style="fill:#607286" font-weight="700">Queue / scheduling</text>
+<g transform="translate(1490 171)" fill="none" stroke="#9945a8" stroke-width="2">
+<path d="M0 24 H8 L13 3 L18 24 H30"/>
+</g>
+<text x="1533" y="194" font-size="20" style="fill:#9945a8" font-weight="700">Tail / jitter</text>
+<text x="35" y="226" font-size="17" style="fill:#172b4d" font-weight="400">Colors identify resources. Dark bars compare means on one scale. Purple P99 is an observed tail, not a proven GC cause.</text>
+<rect x="30" y="250" width="855" height="100" rx="12" fill="#e8eff8" stroke="#a9bdd6"/>
+<text x="50" y="280" font-size="25" style="fill:#172b4d" font-weight="700">HYPERRAFT — WHOLE REQUEST</text>
+<text x="50" y="313" font-size="25" style="fill:#172b4d" font-weight="700">mean 113.000 ms</text>
+<text x="50" y="338" font-size="17" style="fill:#172b4d" font-weight="400">P50 100.413 ms</text>
+<text x="265" y="338" font-size="17" style="fill:#9945a8" font-weight="700">P99 496.806 ms</text>
+<text x="590" y="315" font-size="17" style="fill:#172b4d" font-weight="400">11,338 complete requests</text>
+<rect x="30" y="380" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(50 396)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="95" y="419" font-size="22" style="fill:#172b4d" font-weight="700">1  Ingress / admission and native batching</text>
+<rect x="620" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="627" y="414" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="699" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="706" y="414" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<rect x="778" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#268253"/>
+<text x="785" y="414" font-size="13" style="fill:#268253" font-weight="700">HEAP</text>
+<text x="50" y="454" font-size="25" style="fill:#172b4d" font-weight="700">mean 2.789 ms</text>
+<text x="50" y="479" font-size="17" style="fill:#172b4d" font-weight="400">P50 1.243 ms</text>
+<text x="265" y="479" font-size="17" style="fill:#9945a8" font-weight="700">P99 21.443 ms</text>
+<rect x="50" y="493" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="50" y="493" width="21.612804382847862" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M457 513 L457 540" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="540" width="855" height="417" rx="12" fill="#f9fbfe" stroke="#a9bdd6"/>
+<text x="50" y="573" font-size="22" style="fill:#172b4d" font-weight="700">2  Consensus — accepted to native commit dispatch</text>
+<text x="50" y="609" font-size="25" style="fill:#172b4d" font-weight="700">mean 27.442 ms</text>
+<text x="50" y="634" font-size="17" style="fill:#172b4d" font-weight="400">P50 19.394 ms</text>
+<text x="265" y="634" font-size="17" style="fill:#9945a8" font-weight="700">P99 143.268 ms</text>
+<rect x="50" y="650" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="50" y="650" width="212.6635260889568" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M457 672 L240 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M457 672 L674 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="45" y="700" width="405" height="199" rx="12" fill="#fffaf1" stroke="#dcbe8f"/>
+<g transform="translate(60 714)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5"/><ellipse cx="14" cy="5" rx="14" ry="5"/>
+</g>
+<text x="105" y="738" font-size="21" style="fill:#bd7618" font-weight="700">Leader log storage</text>
+<text x="60" y="766" font-size="16" style="fill:#172b4d" font-weight="400">Setup / storage queue</text>
+<text x="60" y="790" font-size="21" style="fill:#172b4d" font-weight="700">mean 0.241 ms</text>
+<text x="60" y="815" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.083 ms</text>
+<text x="230" y="815" font-size="15" style="fill:#9945a8" font-weight="700">P99 2.101 ms</text>
+<text x="60" y="846" font-size="16" style="fill:#bd7618" font-weight="700">Synchronous log append</text>
+<text x="60" y="872" font-size="16" style="fill:#172b4d" font-weight="400">mean 3.001 ms  |  P50 1.523</text>
+<text x="60" y="892" font-size="15" style="fill:#9945a8" font-weight="400">P99 22.693 ms · includes software / locks</text>
+<rect x="465" y="700" width="405" height="199" rx="12" fill="#f2f8fe" stroke="#9cbfe0"/>
+<g transform="translate(480 714)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4"/><circle cx="25" cy="4" r="4"/><circle cx="25" cy="26" r="4"/><path d="M8 13 L21 6 M8 17 L21 24"/>
+</g>
+<text x="525" y="738" font-size="21" style="fill:#2779bd" font-weight="700">Replication / first ACK</text>
+<text x="480" y="767" font-size="17" style="fill:#172b4d" font-weight="400">Leader → loopback → Follower → ACK</text>
+<text x="480" y="799" font-size="21" style="fill:#172b4d" font-weight="700">mean 10.270 ms</text>
+<text x="480" y="824" font-size="15" style="fill:#172b4d" font-weight="400">P50 7.791 ms</text>
+<text x="650" y="824" font-size="15" style="fill:#9945a8" font-weight="700">P99 42.718 ms</text>
+<rect x="480" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#2779bd"/>
+<text x="487" y="860" font-size="13" style="fill:#2779bd" font-weight="700">NET</text>
+<rect x="559" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618"/>
+<text x="566" y="860" font-size="13" style="fill:#bd7618" font-weight="700">DISK</text>
+<rect x="638" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="645" y="860" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="717" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="724" y="860" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="480" y="888" font-size="15" style="fill:#172b4d" font-weight="400">Follower disk and pure wire time: not isolated</text>
+<path d="M240 905 L457 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M674 905 L457 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="160" y="947" font-size="17" style="fill:#172b4d" font-weight="400">Overlapping branches / native commit checks — do not sum</text>
+<path d="M457 958 L457 985" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="985" width="855" height="245" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(50 1001)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="95" y="1024" font-size="22" style="fill:#172b4d" font-weight="700">3  Commit dispatch → business Apply starts</text>
+<rect x="620" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="627" y="1019" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="699" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618"/>
+<text x="706" y="1019" font-size="13" style="fill:#bd7618" font-weight="700">DISK</text>
+<rect x="778" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="785" y="1019" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="50" y="1060" font-size="25" style="fill:#172b4d" font-weight="700">mean 81.692 ms</text>
+<text x="50" y="1085" font-size="17" style="fill:#172b4d" font-weight="400">P50 75.078 ms</text>
+<text x="265" y="1085" font-size="17" style="fill:#9945a8" font-weight="700">P99 206.561 ms</text>
+<rect x="50" y="1100" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="50" y="1100" width="633.0860149588349" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<text x="50" y="1135" font-size="16" style="fill:#172b4d" font-weight="400">Commit storage queue</text>
+<text x="470" y="1135" font-size="16" style="fill:#bd7618" font-weight="400">Commit metadata persistence</text>
+<text x="50" y="1160" font-size="21" style="fill:#172b4d" font-weight="700">mean 0.248 ms</text>
+<text x="50" y="1185" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.065 ms</text>
+<text x="220" y="1185" font-size="15" style="fill:#9945a8" font-weight="700">P99 2.675 ms</text>
+<text x="470" y="1160" font-size="21" style="fill:#172b4d" font-weight="700">mean 1.729 ms</text>
+<text x="470" y="1185" font-size="15" style="fill:#172b4d" font-weight="400">P50 1.124 ms</text>
+<text x="640" y="1185" font-size="15" style="fill:#9945a8" font-weight="700">P99 13.672 ms</text>
+<text x="50" y="1212" font-size="16" style="fill:#172b4d" font-weight="400">Accepted → Apply (2 + 3): mean 109.134 / P50 97.632 / P99 452.612 ms</text>
+<path d="M457 1231 L457 1258" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="1260" width="855" height="158" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(50 1278)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2"/><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30"/>
+</g>
+<text x="95" y="1302" font-size="21" style="fill:#087e88" font-weight="700">4a  Business computation</text>
+<text x="50" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">mean 0.013 ms</text>
+<text x="50" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.004 ms</text>
+<text x="220" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 0.250 ms</text>
+<text x="50" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">CPU + objects; wall time includes stalls</text>
+<path d="M435 1320 L470 1320" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<g transform="translate(475 1278)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2"/><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30"/>
+</g>
+<text x="520" y="1302" font-size="21" style="fill:#268253" font-weight="700">4b  Install immutable state</text>
+<text x="475" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">mean 0.641 ms</text>
+<text x="475" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.331 ms</text>
+<text x="645" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 3.443 ms</text>
+<text x="475" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">Heap allocation / history copy + CPU</text>
+<path d="M457 1419 L457 1446" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="1448" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(50 1464)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="95" y="1487" font-size="22" style="fill:#172b4d" font-weight="700">5  Applied result → driver observes completion</text>
+<rect x="700" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="707" y="1482" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="779" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="786" y="1482" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="50" y="1522" font-size="25" style="fill:#172b4d" font-weight="700">mean 0.423 ms</text>
+<text x="50" y="1547" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.164 ms</text>
+<text x="265" y="1547" font-size="17" style="fill:#9945a8" font-weight="700">P99 3.199 ms</text>
+<rect x="50" y="1560" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="50" y="1560" width="3.281868717179172" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M880 365 L880 1595" fill="none" stroke="#9945a8" stroke-width="2" stroke-dasharray="5 6"/>
+<path d="M872 380 L880 380" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M872 540 L880 540" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M872 985 L880 985" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M872 1260 L880 1260" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M872 1448 L880 1448" fill="none" stroke="#9945a8" stroke-width="2"/>
+<rect x="915" y="250" width="855" height="100" rx="12" fill="#e8eff8" stroke="#a9bdd6"/>
+<text x="935" y="280" font-size="25" style="fill:#172b4d" font-weight="700">JRAFT — WHOLE REQUEST</text>
+<text x="935" y="313" font-size="25" style="fill:#172b4d" font-weight="700">mean 165.140 ms</text>
+<text x="935" y="338" font-size="17" style="fill:#172b4d" font-weight="400">P50 113.655 ms</text>
+<text x="1150" y="338" font-size="17" style="fill:#9945a8" font-weight="700">P99 913.844 ms</text>
+<text x="1475" y="315" font-size="17" style="fill:#172b4d" font-weight="400">7,596 complete requests</text>
+<rect x="915" y="380" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(935 396)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="980" y="419" font-size="22" style="fill:#172b4d" font-weight="700">1  Ingress / admission and native batching</text>
+<rect x="1505" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="1512" y="414" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="1584" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="1591" y="414" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<rect x="1663" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#268253"/>
+<text x="1670" y="414" font-size="13" style="fill:#268253" font-weight="700">HEAP</text>
+<text x="935" y="454" font-size="25" style="fill:#172b4d" font-weight="700">mean 5.173 ms</text>
+<text x="935" y="479" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.590 ms</text>
+<text x="1150" y="479" font-size="17" style="fill:#9945a8" font-weight="700">P99 142.027 ms</text>
+<rect x="935" y="493" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="935" y="493" width="40.09198522451139" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M1342 513 L1342 540" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="915" y="540" width="855" height="417" rx="12" fill="#f9fbfe" stroke="#a9bdd6"/>
+<text x="935" y="573" font-size="22" style="fill:#172b4d" font-weight="700">2  Consensus — accepted to native commit dispatch</text>
+<text x="935" y="609" font-size="25" style="fill:#172b4d" font-weight="700">mean 42.455 ms</text>
+<text x="935" y="634" font-size="17" style="fill:#172b4d" font-weight="400">P50 12.620 ms</text>
+<text x="1150" y="634" font-size="17" style="fill:#9945a8" font-weight="700">P99 465.949 ms</text>
+<rect x="935" y="650" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="935" y="650" width="329.0080079279438" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M1342 672 L1125 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1342 672 L1559 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="930" y="700" width="405" height="199" rx="12" fill="#fffaf1" stroke="#dcbe8f"/>
+<g transform="translate(945 714)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5"/><ellipse cx="14" cy="5" rx="14" ry="5"/>
+</g>
+<text x="990" y="738" font-size="21" style="fill:#bd7618" font-weight="700">Leader log storage</text>
+<text x="945" y="766" font-size="16" style="fill:#172b4d" font-weight="400">Setup / storage queue</text>
+<text x="945" y="790" font-size="21" style="fill:#172b4d" font-weight="700">mean 8.332 ms</text>
+<text x="945" y="815" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.458 ms</text>
+<text x="1115" y="815" font-size="15" style="fill:#9945a8" font-weight="700">P99 161.311 ms</text>
+<text x="945" y="846" font-size="16" style="fill:#bd7618" font-weight="700">Synchronous log append</text>
+<text x="945" y="872" font-size="16" style="fill:#172b4d" font-weight="400">mean 6.585 ms  |  P50 1.247</text>
+<text x="945" y="892" font-size="15" style="fill:#9945a8" font-weight="400">P99 197.500 ms · includes software / locks</text>
+<rect x="1350" y="700" width="405" height="199" rx="12" fill="#f2f8fe" stroke="#9cbfe0"/>
+<g transform="translate(1365 714)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4"/><circle cx="25" cy="4" r="4"/><circle cx="25" cy="26" r="4"/><path d="M8 13 L21 6 M8 17 L21 24"/>
+</g>
+<text x="1410" y="738" font-size="21" style="fill:#2779bd" font-weight="700">Replication / first ACK</text>
+<text x="1365" y="767" font-size="17" style="fill:#172b4d" font-weight="400">Leader → loopback → Follower → ACK</text>
+<text x="1365" y="799" font-size="21" style="fill:#172b4d" font-weight="700">mean 39.219 ms</text>
+<text x="1365" y="824" font-size="15" style="fill:#172b4d" font-weight="400">P50 10.773 ms</text>
+<text x="1535" y="824" font-size="15" style="fill:#9945a8" font-weight="700">P99 460.703 ms</text>
+<rect x="1365" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#2779bd"/>
+<text x="1372" y="860" font-size="13" style="fill:#2779bd" font-weight="700">NET</text>
+<rect x="1444" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618"/>
+<text x="1451" y="860" font-size="13" style="fill:#bd7618" font-weight="700">DISK</text>
+<rect x="1523" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="1530" y="860" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="1602" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="1609" y="860" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="1365" y="888" font-size="15" style="fill:#172b4d" font-weight="400">Follower disk and pure wire time: not isolated</text>
+<path d="M1125 905 L1342 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1559 905 L1342 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1045" y="947" font-size="17" style="fill:#172b4d" font-weight="400">Overlapping branches / native commit checks — do not sum</text>
+<path d="M1342 958 L1342 985" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="915" y="985" width="855" height="245" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(935 1001)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="980" y="1024" font-size="22" style="fill:#172b4d" font-weight="700">3  Commit dispatch → business Apply starts</text>
+<rect x="1505" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="1512" y="1019" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="1584" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618"/>
+<text x="1591" y="1019" font-size="13" style="fill:#bd7618" font-weight="700">DISK</text>
+<rect x="1663" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="1670" y="1019" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="935" y="1060" font-size="25" style="fill:#172b4d" font-weight="700">mean 103.876 ms</text>
+<text x="935" y="1085" font-size="17" style="fill:#172b4d" font-weight="400">P50 84.546 ms</text>
+<text x="1150" y="1085" font-size="17" style="fill:#9945a8" font-weight="700">P99 512.270 ms</text>
+<rect x="935" y="1100" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="935" y="1100" width="805.0" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<text x="935" y="1135" font-size="16" style="fill:#172b4d" font-weight="400">Commit storage queue</text>
+<text x="1355" y="1135" font-size="16" style="fill:#bd7618" font-weight="400">Commit metadata persistence</text>
+<text x="935" y="1160" font-size="15" style="fill:#607286" font-weight="400">N/A — no separate commit-index file</text>
+<text x="1355" y="1160" font-size="15" style="fill:#607286" font-weight="400">N/A — no separate commit-index file</text>
+<text x="935" y="1212" font-size="16" style="fill:#172b4d" font-weight="400">Accepted → Apply (2 + 3): mean 146.330 / P50 107.548 / P99 782.683 ms</text>
+<path d="M1342 1231 L1342 1258" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="915" y="1260" width="855" height="158" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(935 1278)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2"/><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30"/>
+</g>
+<text x="980" y="1302" font-size="21" style="fill:#087e88" font-weight="700">4a  Business computation</text>
+<text x="935" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">mean 0.245 ms</text>
+<text x="935" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.004 ms</text>
+<text x="1105" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 0.611 ms</text>
+<text x="935" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">CPU + objects; wall time includes stalls</text>
+<path d="M1320 1320 L1355 1320" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<g transform="translate(1360 1278)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2"/><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30"/>
+</g>
+<text x="1405" y="1302" font-size="21" style="fill:#268253" font-weight="700">4b  Install immutable state</text>
+<text x="1360" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">mean 1.504 ms</text>
+<text x="1360" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.156 ms</text>
+<text x="1530" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 26.227 ms</text>
+<text x="1360" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">Heap allocation / history copy + CPU</text>
+<path d="M1342 1419 L1342 1446" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="915" y="1448" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1"/>
+<g transform="translate(935 1464)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2"/><rect x="0" y="12" width="28" height="7" rx="2"/><rect x="0" y="22" width="28" height="7" rx="2"/>
+</g>
+<text x="980" y="1487" font-size="22" style="fill:#172b4d" font-weight="700">5  Applied result → driver observes completion</text>
+<rect x="1585" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286"/>
+<text x="1592" y="1482" font-size="13" style="fill:#607286" font-weight="700">QUEUE</text>
+<rect x="1664" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88"/>
+<text x="1671" y="1482" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="935" y="1522" font-size="25" style="fill:#172b4d" font-weight="700">mean 11.887 ms</text>
+<text x="935" y="1547" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.599 ms</text>
+<text x="1150" y="1547" font-size="17" style="fill:#9945a8" font-weight="700">P99 370.735 ms</text>
+<rect x="935" y="1560" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6"/>
+<rect x="935" y="1560" width="92.11922603405849" height="8" rx="3" fill="#334d68" stroke="#334d68"/>
+<path d="M1765 365 L1765 1595" fill="none" stroke="#9945a8" stroke-width="2" stroke-dasharray="5 6"/>
+<path d="M1757 380 L1765 380" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M1757 540 L1765 540" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M1757 985 L1765 985" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M1757 1260 L1765 1260" fill="none" stroke="#9945a8" stroke-width="2"/>
+<path d="M1757 1448 L1765 1448" fill="none" stroke="#9945a8" stroke-width="2"/>
+<rect x="30" y="1610" width="1740" height="245" rx="12" fill="#f9f1fb" stroke="#bd90c7"/>
+<g transform="translate(50 1630)" fill="none" stroke="#9945a8" stroke-width="2">
+<path d="M0 24 H8 L13 3 L18 24 H30"/>
+</g>
+<text x="95" y="1654" font-size="26" style="fill:#9945a8" font-weight="700">JVM / OS jitter can stretch multiple stages — it is not another additive step</text>
+<text x="55" y="1694" font-size="21" style="fill:#172b4d" font-weight="400">OBSERVED: P50 / P99 distributions above. A large P99 locates a tail; it does not identify the cause.</text>
+<text x="55" y="1732" font-size="20" style="fill:#172b4d" font-weight="400">POSSIBLE INFLUENCES: GC / safepoints, runnable-thread delays, lock contention, I/O stalls and recording overhead.</text>
+<text x="55" y="1769" font-size="19" style="fill:#172b4d" font-weight="400">ATTRIBUTION NOT MEASURED: no per-request proof of which pause caused which spike; no network / disk / RAM pie-chart split.</text>
+<text x="55" y="1806" font-size="19" style="fill:#b42318" font-weight="700">CONFIRMED INTERFERENCE: JRaft signal-handler dump writes during both recordings. Corrected timed replacement: NOT_RUN.</text>
+<text x="55" y="1838" font-size="16" style="fill:#172b4d" font-weight="400">Schematic resource paths, not a packet trace. CPU/heap labels describe work; storage spans are method elapsed time, not pure device service time.</text>
+<text x="35" y="1886" font-size="18" style="fill:#172b4d" font-weight="400">Main path means (1 + 2 + 3 + 4a + 4b + 5) add to total. Nested intervals and P50/P99 never add. N/A is not zero.</text>
+</svg>

@@ -187,3 +187,31 @@ Evidence: [recording-isolation validation](../benchmark/evidence/2026-10-31-norm
 Corrected timed replacement: NOT_RUN, pending authorization for one additional
 bounded Actions matrix. The user-facing comparison remains unfinished until a
 clean replacement passes or the user elects to retain the rejected observations.
+
+## Resource-oriented report view
+
+The follow-up requests clearer resource attribution in the final figure. Add an
+offline, stateless SVG renderer owned by the report layer. Its input remains the
+existing pooled stage distributions; it owns only drawing/layout, not trace data,
+runtime state or causal inference. The existing report orchestrates this renderer
+alongside the numerical chart. SVG primitives form the drawing; there is no need
+for a protocol State, Strategy, Factory or new domain abstraction. The stable
+input is the existing distribution schema, and the extension point is presentation.
+
+Show a left/right resource flow with overlapping Leader-disk and replication
+branches, native commit handoff, business CPU/heap work and completion polling.
+Use consistent resource colors and explicit P99 labels. Network ACK latency is a
+composite interval, disk-method elapsed time includes software costs, and heap-copy
+elapsed time is not raw RAM latency. JVM/OS pauses are a cross-cutting possible
+influence, not an additive stage or a proven explanation for every high P99.
+Keep the rejected-run banner and distinguish observed signal interference from
+unattributed tail causes. This is an offline reporting change; it does not authorize
+or execute the pending corrected timed matrix.
+
+Validation: 50 existing offline policy/report tests PASS, including XML parsing of
+the new figure. Workflow YAML, document links and whitespace checks PASS; the
+actual rejected-run figure was rendered and visually checked for legibility,
+branch ordering and complete labels. The report artifact now retains the resource
+SVG as well as the original numerical chart. Architecture/pattern review PASS:
+presentation-only state remains local to the renderer. Java build and timed
+Benchmark were NOT_RUN for this presentation change.

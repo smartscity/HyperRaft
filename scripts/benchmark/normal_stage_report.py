@@ -2,6 +2,7 @@
 from html import escape
 from pathlib import Path
 from normal_stage_analysis import STAGES, distribution
+from normal_stage_resources import render_resource_svg
 
 
 def pooled(cases):
@@ -31,6 +32,11 @@ def render(root, summary, cases):
     summary['pooled'] = pairs
     lines = ['# Normal account writes: measured stage comparison', '',
              '**COMPLETE — instrumented hosted diagnostic, not a formal capacity baseline.**', '',
+             '![Resources along the measured path](resource-flow.svg)', '',
+             'Colors identify network, disk, CPU, heap and queue involvement; they are not exclusive resource-time allocations.',
+             'Purple P99 labels show observed tails. GC, safepoints and OS scheduling are possible influences across stages,',
+             'not proven causes of individual spikes. Replication ACK spans include follower storage and scheduling.',
+             'Client RPC is excluded; the network branch is same-host inter-replica transport.', '',
              '![Paired stage durations](stage-comparison.svg)', '',
              'All numbers are measured durations in milliseconds. Green headers cover the **entire request**.',
              'Main-path means add to total mean for the same requests. P50/P99 do not add.',
@@ -75,6 +81,7 @@ def render(root, summary, cases):
         lines.append(f"| {c['order']} | {c['engine']} | {c['result']['successful']} | {c['result']['requestsPerSecond']:.3f} | {c['stages']['total']['meanMs']:.3f} |")
     (root / 'comparison.md').write_text('\n'.join(lines) + '\n')
     render_svg(root / 'stage-comparison.svg', pairs)
+    render_resource_svg(root / 'resource-flow.svg', pairs)
 
 
 def render_svg(path, pairs):

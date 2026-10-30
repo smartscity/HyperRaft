@@ -19,9 +19,38 @@ correlated stage boundaries. This is an instrumented hosted diagnostic;
 ## Read the comparison
 
 **Left: HyperRaft. Right: JRaft. Every value is milliseconds.**
-Orange bars indicate the higher mean in that row, blue the lower mean, and all
-bars use one scale. A small bar still has its exact numerical label. Green headers
-show the entire submission-to-observed-result latency, not a final-stage duration.
+The resource view follows the request through queues, Leader storage, inter-replica
+transport, native commit handoff and business Apply. Colors identify resource
+roles. Dark bars use one common scale to compare the large main-path mean times.
+Purple labels identify measured P99 tails; dashed purple rails show where JVM/OS
+effects may stretch elapsed time. They are not proof of an individual GC cause.
+
+![Resource paths and measured stage durations](assets/2026-10-31-normal-stages/resource-flow.svg)
+
+| Resource | Where it appears | What the timing does and does not establish |
+|---|---|---|
+| Blue: network | Leader-to-Follower replication and ACK | Same-host transport in this experiment. The interval also includes follower storage and callback scheduling; pure wire time is not isolated. Client RPC is excluded. |
+| Orange: disk / sync | Leader log append, Follower log persistence inside ACK, HyperRaft commit metadata, potentially Apply reads | These are storage-method elapsed intervals, including locks/software and OS I/O; they are not pure SSD service times. |
+| Green: heap / copying | Request objects, immutable state installation, receipt/outbox copies | CPU, allocation and history-copy work. No standalone DRAM-access or memory-bandwidth measurement exists. |
+| Teal: CPU | Encoding/decoding, Raft checks, business calculation, result handling | Measured boundaries include elapsed stalls; this is not exclusive on-CPU profiling. |
+| Gray: queues / scheduling | Admission and batching, storage setup, commit-to-Apply dispatch, completion polling | May include backlog, batching, locks and runnable-thread delays; pure queue wait is not separately isolated everywhere. |
+| Purple: tails / JVM / OS | Potentially every stage inside this shared JVM | P99 is observed. GC/safepoint, scheduling, contention and instrumentation are possible contributors; per-request cause attribution remains NOT_MEASURED. |
+
+The two branches inside consensus can overlap. Business calculation (4a) then
+state installation (4b) are sequential. Native commit algorithms are not drawn as
+identical quorum rules: the branch join is a schematic native commit handoff.
+In particular, the diagram does not add storage plus replication to predict total.
+
+The [recording observations](../evidence/2026-10-31-normal-stages/remote/recording-observations.json)
+confirm GC pauses in all four recordings: counts H=10/9, J=7/7, with respective
+maximum pauses H=36.921/60.199 ms and J=18.078/17.364 ms. These cover recording
+windows including final verification. They are not aligned to individual request
+spikes and must not be subtracted from P99. The strongest confirmed abnormality
+here is JRaft's signal-triggered diagnostic output, marked red in the diagram.
+
+For exact row-by-row values, the original chart remains below. Its orange/blue
+bars encode higher/lower means within each row, rather than resource types.
+Green headers show entire submission-to-observed-result latency.
 
 ![Observed positions; comparison rejected because of diagnostic interference](../evidence/2026-10-31-normal-stages/remote/stage-comparison-reviewed.svg)
 
@@ -40,22 +69,22 @@ that column's total, subject to displayed rounding. Percentiles do not add.
 flowchart LR
     subgraph H["HyperRaft — WHOLE REQUEST mean 113.000 ms"]
         direction TB
-        H1["1. Submission / admission<br/>mean 2.789 ms"]
-        H2["2a. Accepted → commit dispatch<br/>mean 27.442 ms"]
-        H3["2b. Commit dispatch → business Apply<br/>mean 81.692 ms · 72.3% of total"]
-        H4["3. Business computation<br/>mean 0.013 ms"]
-        H5["4. Immutable state installation<br/>mean 0.641 ms"]
-        H6["5. Applied result → observed completion<br/>mean 0.423 ms"]
+        H1["1. Submission / admission · QUEUE + CPU<br/>mean 2.789 ms"]
+        H2["2a. Accepted → commit dispatch · NET + DISK + CPU<br/>mean 27.442 ms"]
+        H3["2b. Commit dispatch → business Apply · QUEUE + DISK + CPU<br/>mean 81.692 ms · 72.3% of total"]
+        H4["3. Business computation · CPU + HEAP<br/>mean 0.013 ms"]
+        H5["4. Immutable state installation · HEAP + CPU<br/>mean 0.641 ms"]
+        H6["5. Applied result → observed completion · QUEUE + CPU<br/>mean 0.423 ms"]
         H1 --> H2 --> H3 --> H4 --> H5 --> H6
     end
     subgraph J["JRaft — WHOLE REQUEST mean 165.140 ms"]
         direction TB
-        J1["1. Submission / admission<br/>mean 5.173 ms"]
-        J2["2a. Accepted → commit dispatch<br/>mean 42.455 ms"]
-        J3["2b. Commit dispatch → business Apply<br/>mean 103.876 ms · 62.9% of total"]
-        J4["3. Business computation<br/>mean 0.245 ms"]
-        J5["4. Immutable state installation<br/>mean 1.504 ms"]
-        J6["5. Applied result → observed completion<br/>mean 11.887 ms"]
+        J1["1. Submission / admission · QUEUE + CPU<br/>mean 5.173 ms"]
+        J2["2a. Accepted → commit dispatch · NET + DISK + CPU<br/>mean 42.455 ms"]
+        J3["2b. Commit dispatch → business Apply · QUEUE + DISK + CPU<br/>mean 103.876 ms · 62.9% of total"]
+        J4["3. Business computation · CPU + HEAP<br/>mean 0.245 ms"]
+        J5["4. Immutable state installation · HEAP + CPU<br/>mean 1.504 ms"]
+        J6["5. Applied result → observed completion · QUEUE + CPU<br/>mean 11.887 ms"]
         J1 --> J2 --> J3 --> J4 --> J5 --> J6
     end
     H ~~~ J
