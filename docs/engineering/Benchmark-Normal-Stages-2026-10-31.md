@@ -96,3 +96,22 @@ passed. The standalone SVG layout was rendered and visually checked using synthe
 values, not performance evidence. See
 [local validation](../benchmark/evidence/2026-10-31-normal-stages/local/validation.json).
 Remote timed execution remains pending at this implementation checkpoint.
+
+
+## Initial remote preparation failure
+
+Run [41091635079](https://github.com/smartscity/HyperRaft/actions/runs/41091635079)
+on `0acf1d7` passed the fresh build, both real-replica fixtures and 128/128
+correlation per engine. The clean-source preflight then rejected the working tree
+before launching the first timed JVM. Timed Benchmark: NOT_RUN. The initial
+artifact digest was verified; raw evidence is retained in
+[initial-preflight](../benchmark/evidence/2026-10-31-normal-stages/initial-preflight/status.json).
+
+The initial artifact confirms a clean tree before the fixtures, but did not retain
+the post-fixture dirty file list. Local execution exposed JRaft native signal dumps
+in the source working directory. The pinned binary supports explicit diagnostic
+output-directory properties; fixtures now route those dumps under build output,
+and measured JVMs route them under the artifact root. Source cleanliness is still
+mandatory; a post-fixture status file and preflight status are now retained rather
+than weakening or ignoring the check. This is a preparation fix, not a performance
+optimization or a rerun of measured samples.

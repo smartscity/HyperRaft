@@ -6,20 +6,20 @@ import os
 from pathlib import Path
 import time
 from account_comparison import COMMON_KEYS, result_problems
-from execution import preflight, run_process, source_snapshot
+from execution import preflight, run_process, source_snapshot, git
 from normal_stage_analysis import analyze
 from normal_stage_report import render
 from plan import read_json, write_json
 
 ORDER = ['HYPERRAFT', 'JRAFT', 'JRAFT', 'HYPERRAFT']
-RAW_NAMES = {'receipt.json', 'account.json', 'environment.json', 'stages.jfr',
+RAW_NAMES = {'preflight.json', 'receipt.json', 'account.json', 'environment.json', 'stages.jfr',
              'stages.jfr.jsonl', 'stages.jfr.metadata.json'}
 
 
 def manifest(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(Path(root).rglob('*')) if p.is_file()
-            and (p.name in RAW_NAMES or p.suffix == '.log')}
+            and (p.name in RAW_NAMES or p.suffix == '.log' or 'native-logs' in p.parts)}
 
 
 def summarize(root):
@@ -89,6 +89,7 @@ def execute(output, data_root, classpath, agent):
     output.mkdir(parents=True, exist_ok=False)
     preflight(data_root, False)
     source = source_snapshot()
+    write_json(output / 'preflight.json', dict(source=source, gitStatus=git('status', '--porcelain').decode()))
     if source['dirty']:
         raise ValueError('timed diagnostics require clean source')
     start = time.monotonic()
@@ -99,6 +100,10 @@ def execute(output, data_root, classpath, agent):
     jvm = ['-Xms1g', '-Xmx1g', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
            '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED', '-Dhyperraft.diagnostics=true',
            '-Dbenchmark.observe=true', f'-javaagent:{agent}']
+    native_logs = output / 'native-logs'
+    native_logs.mkdir()
+    for name in ('node.describe', 'node.metrics', 'thread.pool.metrics'):
+        jvm.append(f'-Djraft.signal.{name}.dir={native_logs}')
     try:
         for i, engine in enumerate(ORDER, 1):
             name = f'{i}-{engine}'

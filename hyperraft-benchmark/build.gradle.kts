@@ -137,6 +137,10 @@ tasks.register<Test>("normalStageTest") {
     filter { includeTestsMatching("*NormalStageTest") }
     dependsOn(tasks.jar)
     systemProperty("hyperraft.diagnostics", "true")
+    for (property in listOf("jraft.signal.node.describe.dir", "jraft.signal.node.metrics.dir",
+            "jraft.signal.thread.pool.metrics.dir")) {
+        systemProperty(property, layout.buildDirectory.dir("normal-stage-native-logs").get().asFile.absolutePath)
+    }
     jvmArgs(benchmarkJvmArgs)
     doFirst { jvmArgs("-javaagent:${tasks.jar.get().archiveFile.get().asFile.absolutePath}") }
 }

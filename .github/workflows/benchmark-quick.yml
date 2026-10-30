@@ -166,6 +166,11 @@ jobs:
           mkdir -p benchmark-results/shard-0/stage-correctness
           cp hyperraft-benchmark/build/test-results/normalStageTest/TEST-*.xml benchmark-results/shard-0/stage-correctness/
           cp -R hyperraft-benchmark/build/normal-stage-fixtures benchmark-results/shard-0/stage-correctness/
+          if [ -d hyperraft-benchmark/build/normal-stage-native-logs ]; then
+            cp -R hyperraft-benchmark/build/normal-stage-native-logs benchmark-results/shard-0/stage-correctness/
+          fi
+          git status --porcelain > benchmark-results/shard-0/post-fixture-dirty.txt
+          test ! -s benchmark-results/shard-0/post-fixture-dirty.txt
       - name: Measure paired normal-write stages
         if: inputs.profile == 'normal-stages'
         timeout-minutes: 5

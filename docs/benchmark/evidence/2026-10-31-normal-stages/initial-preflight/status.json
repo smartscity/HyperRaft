@@ -1,0 +1,12 @@
+{
+  "runId": 41091635079,
+  "url": "https://github.com/smartscity/HyperRaft/actions/runs/41091635079",
+  "source": "0acf1d7c2f16be8e4559a84a9f624a3bf976530e",
+  "artifactId": 12994082711,
+  "sha256": "bfa660620c676424a2ff5cfdd770c1873af7cf8b15f33bed480c095bcedbc576",
+  "digestVerified": true,
+  "build": "PASS",
+  "fixedRequestFixtures": "128/128 COMPLETE per engine",
+  "timedBenchmark": "NOT_RUN",
+  "failure": "clean-source preflight rejected after fixtures; exact dirty file list not retained"
+}
