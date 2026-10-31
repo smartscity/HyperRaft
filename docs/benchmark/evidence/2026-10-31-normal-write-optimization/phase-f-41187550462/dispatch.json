@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE",
+  "runId": 41187550462,
+  "jobId": 124497450324,
+  "url": "https://github.com/smartscity/HyperRaft/actions/runs/41187550462",
+  "candidate": "83c9c063ddd1623db944ab7e12bbf7f3ea432173",
+  "baseline": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+  "profile": "normal-matrix",
+  "jobBudgetMinutes": 110,
+  "diagnosticBudgetSeconds": 900,
+  "matrixBudgetSeconds": 3600,
+  "diagnosticSamples": 18,
+  "normalSamples": 108,
+  "storageOnlySamples": 12,
+  "performanceAcceptance": "PARTIALLY_MET: default gains; history P99 regression and large-payload limitation",
+  "jobConclusion": "success",
+  "rawRevalidation": "PASS"
+}

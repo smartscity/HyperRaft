@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1510" viewBox="0 0 1800 1510">
+<rect width="1800" height="1510" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#64748b"/></marker></defs>
+<text x="35" y="48" font-size="34" style="fill:#172033">Where time is spent: resource-path comparison</text>
+<text x="35" y="86" font-size="21" style="fill:#172033">Numbers are measured interval means. Colors/icons show participation, not exclusive resource costs.</text>
+<g transform="translate(40,111)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="90" y="137" font-size="21" style="fill:#172033">CPU / memory</text>
+<g transform="translate(480,111)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="530" y="137" font-size="21" style="fill:#172033">Disk / force</text>
+<g transform="translate(920,111)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="970" y="137" font-size="21" style="fill:#172033">Network / peer durability</text>
+<g transform="translate(1360,111)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="1410" y="137" font-size="21" style="fill:#172033">Queues / shared scheduling</text>
+<text x="35" y="197" font-size="29" style="fill:#172033">Retained-cache HyperRaft — Mean 122.676 ms</text>
+<rect x="35" y="220" width="840" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(51,238)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="100" y="253" font-size="23" style="fill:#172033">1 Ingress / admission</text>
+<text x="55" y="289" font-size="20" style="fill:#172033">Mean 3.057 ms</text>
+<text x="55" y="316" font-size="18" style="fill:#475569">Encoding, enqueue and owner acceptance; no external client RPC</text>
+<path d="M455 332 L455 357" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="363" width="840" height="301" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="55" y="397" font-size="24" style="fill:#172033">9 Accepted → commit dispatch — Mean 45.846 ms</text>
+<rect x="50" y="423" width="390" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(66,441)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="115" y="456" font-size="23" style="fill:#172033">7 Local log durability</text>
+<text x="70" y="492" font-size="20" style="fill:#172033">Mean 3.035 ms</text>
+<text x="70" y="519" font-size="18" style="fill:#475569">WAL + metadata publication</text>
+<rect x="470" y="423" width="390" height="112" rx="13" fill="#dbeafe" stroke="#2563eb"/>
+<g transform="translate(486,441)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="535" y="456" font-size="23" style="fill:#172033">8 First send → ACK</text>
+<text x="490" y="492" font-size="20" style="fill:#172033">Mean 13.280 ms</text>
+<text x="490" y="519" font-size="18" style="fill:#475569">Follower disk + ACK consumption</text>
+<text x="55" y="572" font-size="21" style="fill:#172033">Local durability ∥ replication: overlap, do not add.</text>
+<text x="55" y="608" font-size="20" style="fill:#172033">Row 9 also includes pre-send gates, owner scheduling and quorum waits.</text>
+<text x="55" y="641" font-size="20" style="fill:#172033">Row 8 is not network RTT; numbers are request-interval means.</text>
+<path d="M455 664 L455 694" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="700" width="840" height="291" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="55" y="737" font-size="23" style="fill:#172033">12 Commit dispatch → business start — 71.641 ms</text>
+<rect x="50" y="760" width="810" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(66,778)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="115" y="793" font-size="23" style="fill:#172033">Publish durable commit prefix</text>
+<text x="70" y="829" font-size="20" style="fill:#172033">10 queue 0.291 ms / 11 persistence 2.036 ms</text>
+<text x="70" y="856" font-size="18" style="fill:#475569">Temp force → rename → directory force; within row 12</text>
+<g transform="translate(55,899)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="108" y="919" font-size="21" style="fill:#172033">Hit: memory entry; miss: safe lock / file fallback</text>
+<text x="55" y="962" font-size="20" style="fill:#172033">Also includes prior business work, Apply scheduling and retrieval/decode.</text>
+<path d="M455 991 L455 1009" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="1016" width="840" height="112" rx="13" fill="#dcfce7" stroke="#15803d"/>
+<g transform="translate(51,1034)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="100" y="1049" font-size="23" style="fill:#172033">3 Compute + 4 install + 5 completion</text>
+<text x="55" y="1085" font-size="20" style="fill:#172033">Mean 0.051 + 1.431 + 0.650 ms</text>
+<text x="55" y="1112" font-size="18" style="fill:#475569">Same business; installation includes growing receipt/outbox history</text>
+<text x="925" y="197" font-size="29" style="fill:#172033">SOFA JRaft — Mean 80.727 ms</text>
+<rect x="925" y="220" width="840" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(941,238)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="990" y="253" font-size="23" style="fill:#172033">1 Ingress / admission</text>
+<text x="945" y="289" font-size="20" style="fill:#172033">Mean 0.509 ms</text>
+<text x="945" y="316" font-size="18" style="fill:#475569">Encoding, enqueue and owner acceptance; no external client RPC</text>
+<path d="M1345 332 L1345 357" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="363" width="840" height="301" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="945" y="397" font-size="24" style="fill:#172033">9 Accepted → commit dispatch — Mean 4.856 ms</text>
+<rect x="940" y="423" width="390" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(956,441)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="1005" y="456" font-size="23" style="fill:#172033">7 Local log durability</text>
+<text x="960" y="492" font-size="20" style="fill:#172033">Mean 0.967 ms</text>
+<text x="960" y="519" font-size="18" style="fill:#475569">Native RocksDB</text>
+<rect x="1360" y="423" width="390" height="112" rx="13" fill="#dbeafe" stroke="#2563eb"/>
+<g transform="translate(1376,441)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="1425" y="456" font-size="23" style="fill:#172033">8 First send → ACK</text>
+<text x="1380" y="492" font-size="20" style="fill:#172033">Mean 4.468 ms</text>
+<text x="1380" y="519" font-size="18" style="fill:#475569">Follower disk + ACK consumption</text>
+<text x="945" y="572" font-size="21" style="fill:#172033">Local durability ∥ replication: overlap, do not add.</text>
+<text x="945" y="608" font-size="20" style="fill:#172033">Row 9 also includes pre-send gates, owner scheduling and quorum waits.</text>
+<text x="945" y="641" font-size="20" style="fill:#172033">Row 8 is not network RTT; numbers are request-interval means.</text>
+<path d="M1345 664 L1345 694" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="700" width="840" height="291" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="945" y="737" font-size="23" style="fill:#172033">12 Commit dispatch → business start — 73.565 ms</text>
+<rect x="940" y="760" width="810" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(956,778)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="1005" y="793" font-size="23" style="fill:#172033">Native commit / FSM handoff</text>
+<text x="960" y="829" font-size="20" style="fill:#172033">10 / 11: N/A</text>
+<text x="960" y="856" font-size="18" style="fill:#475569">No equivalent separate commit-file interval; N/A is not zero</text>
+<g transform="translate(945,899)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="998" y="919" font-size="21" style="fill:#172033">Native FSM queue / log retrieval</text>
+<text x="945" y="962" font-size="20" style="fill:#172033">Also includes prior business work, Apply scheduling and retrieval/decode.</text>
+<path d="M1345 991 L1345 1009" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="1016" width="840" height="112" rx="13" fill="#dcfce7" stroke="#15803d"/>
+<g transform="translate(941,1034)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="990" y="1049" font-size="23" style="fill:#172033">3 Compute + 4 install + 5 completion</text>
+<text x="945" y="1085" font-size="20" style="fill:#172033">Mean 0.033 + 1.108 + 0.655 ms</text>
+<text x="945" y="1112" font-size="18" style="fill:#475569">Same business; installation includes growing receipt/outbox history</text>
+<rect x="35" y="1160" width="1730" height="180" rx="15" fill="#f3e8ff" stroke="#9333ea"/>
+<path d="M65 1210 H95 L102 1178 L110 1244 L119 1210 H150 L158 1190 L166 1225 L174 1210 H205" fill="none" stroke="#9333ea" stroke-width="3"/>
+<text x="235" y="1215" font-size="26" style="fill:#7e22ce">JVM / GC / OS scheduling spikes can affect every thread and stage</text>
+<text x="65" y="1260" font-size="21" style="fill:#172033">The spike icon is schematic, not a fabricated trace. Temporal overlap with GC does not establish full tail causation.</text>
+<text x="65" y="1300" font-size="21" style="fill:#172033">Diagnostics retain GC / monitor / force events; CPU and off-CPU flame graphs are NOT_MEASURED.</text>
+<text x="35" y="1395" font-size="23" style="fill:#172033">Additive path: 1 + 9 + 12 + 3 + 4 + 5. Row 2 = 9 + 12. Do not add 7 / 8 / 10 / 11 again.</text>
+<text x="35" y="1440" font-size="21" style="fill:#172033">Logical dependencies are shown. Active Apply can observe durable commit before the owner callback; no extra thread hop is implied.</text>
+</svg>

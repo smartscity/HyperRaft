@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1950" viewBox="0 0 1800 1950">
+<rect width="1800" height="1950" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033} .muted{fill:#536175} .num{font-variant-numeric:tabular-nums}</style>
+<text x="40" y="52" font-size="34" style="font-weight:bold;">Normal writes: twelve measured positions</text>
+<text x="40" y="88" font-size="21" style="">Same runner / common probes / three balanced rounds / 64 inflight / native durability / no client RPC</text>
+<text x="40" y="122" font-size="20" style="">Bar length compares means on one scale; P50/P99 are listed. Resource roles are not exclusive time costs.</text>
+<text x="500" y="171" font-size="25" style="fill:#64748b;font-weight:bold;">Original HyperRaft</text>
+<text x="500" y="207" font-size="24" style="">Mean 140.778 ms</text>
+<text x="500" y="239" font-size="20" style="">P50 134.794 / P99 250.712</text>
+<text x="920" y="171" font-size="25" style="fill:#0d9488;font-weight:bold;">Retained cache HyperRaft</text>
+<text x="920" y="207" font-size="24" style="">Mean 122.676 ms</text>
+<text x="920" y="239" font-size="20" style="">P50 116.534 / P99 266.221</text>
+<text x="1340" y="171" font-size="25" style="fill:#2563eb;font-weight:bold;">JRaft</text>
+<text x="1340" y="207" font-size="24" style="">Mean 80.727 ms</text>
+<text x="1340" y="239" font-size="20" style="">P50 77.997 / P99 160.861</text>
+<text x="40" y="205" font-size="25" style="font-weight:bold;">Whole request</text>
+<rect x="24" y="270" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="297" font-size="20" style="font-weight:bold;">1. Submission / admission queue</text>
+<text x="40" y="330" font-size="17" style="fill:#64748b;">CPU / heap / admission queue</text>
+<text x="40" y="362" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.538 ms</text>
+<rect x="500" y="287" width="6.632" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="334" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 2.519 ms</text>
+<text x="500" y="367" font-size="19" style="">P50 1.667 / P99 15.277</text>
+<rect x="920" y="287" width="8.048" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="334" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 3.057 ms</text>
+<text x="920" y="367" font-size="19" style="">P50 1.790 / P99 25.168</text>
+<rect x="1340" y="287" width="1.340" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="334" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.509 ms</text>
+<text x="1340" y="367" font-size="19" style="">P50 0.139 / P99 5.004</text>
+<rect x="24" y="396" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="423" font-size="20" style="font-weight:bold;">2. Accepted to business Apply</text>
+<text x="40" y="456" font-size="17" style="fill:#64748b;">Consensus and Apply parent interval</text>
+<text x="40" y="488" font-size="18" style="fill:#047857;">Candidate mean delta -19.250 ms</text>
+<rect x="500" y="413" width="360.000" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="460" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 136.737 ms</text>
+<text x="500" y="493" font-size="19" style="">P50 131.134 / P99 246.009</text>
+<rect x="920" y="413" width="309.318" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="460" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 117.487 ms</text>
+<text x="920" y="493" font-size="19" style="">P50 111.336 / P99 255.568</text>
+<rect x="1340" y="413" width="206.468" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="460" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 78.422 ms</text>
+<text x="1340" y="493" font-size="19" style="">P50 75.707 / P99 157.338</text>
+<rect x="24" y="522" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="549" font-size="20" style="font-weight:bold;">3. Business computation</text>
+<text x="40" y="582" font-size="17" style="fill:#64748b;">CPU / heap</text>
+<text x="40" y="614" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.018 ms</text>
+<rect x="500" y="539" width="0.088" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="586" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.033 ms</text>
+<text x="500" y="619" font-size="19" style="">P50 0.010 / P99 0.599</text>
+<rect x="920" y="539" width="0.134" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="586" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.051 ms</text>
+<text x="920" y="619" font-size="19" style="">P50 0.010 / P99 0.916</text>
+<rect x="1340" y="539" width="0.088" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="586" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.033 ms</text>
+<text x="1340" y="619" font-size="19" style="">P50 0.005 / P99 0.656</text>
+<rect x="24" y="648" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="675" font-size="20" style="font-weight:bold;">4. Immutable state installation</text>
+<text x="40" y="708" font-size="17" style="fill:#64748b;">Heap allocation / history copy / CPU</text>
+<text x="40" y="740" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.518 ms</text>
+<rect x="500" y="665" width="2.405" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="712" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.913 ms</text>
+<text x="500" y="745" font-size="19" style="">P50 0.524 / P99 4.332</text>
+<rect x="920" y="665" width="3.767" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="712" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 1.431 ms</text>
+<text x="920" y="745" font-size="19" style="">P50 1.092 / P99 5.531</text>
+<rect x="1340" y="665" width="2.918" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="712" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 1.108 ms</text>
+<text x="1340" y="745" font-size="19" style="">P50 0.448 / P99 5.531</text>
+<rect x="24" y="774" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="801" font-size="20" style="font-weight:bold;">5. Applied result to observed completion</text>
+<text x="40" y="834" font-size="17" style="fill:#64748b;">Receipt / completion polling</text>
+<text x="40" y="866" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.075 ms</text>
+<rect x="500" y="791" width="1.514" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="838" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.575 ms</text>
+<text x="500" y="871" font-size="19" style="">P50 0.257 / P99 3.991</text>
+<rect x="920" y="791" width="1.711" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="838" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.650 ms</text>
+<text x="920" y="871" font-size="19" style="">P50 0.258 / P99 4.628</text>
+<rect x="1340" y="791" width="1.724" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="838" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.655 ms</text>
+<text x="1340" y="871" font-size="19" style="">P50 0.245 / P99 4.369</text>
+<text x="40" y="934" font-size="22" style="fill:#9a3412;">Overlapping detail below is already included in rows 1–5; do not add again.</text>
+<rect x="24" y="948" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="975" font-size="20" style="font-weight:bold;">6. Storage setup / queue</text>
+<text x="40" y="1008" font-size="17" style="fill:#64748b;">Storage queue / scheduling</text>
+<text x="40" y="1040" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.010 ms</text>
+<rect x="500" y="965" width="1.237" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1012" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.470 ms</text>
+<text x="500" y="1045" font-size="19" style="">P50 0.167 / P99 3.391</text>
+<rect x="920" y="965" width="1.264" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1012" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.480 ms</text>
+<text x="920" y="1045" font-size="19" style="">P50 0.172 / P99 3.925</text>
+<rect x="1340" y="965" width="1.537" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1012" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.584 ms</text>
+<text x="1340" y="1045" font-size="19" style="">P50 0.245 / P99 5.182</text>
+<rect x="24" y="1074" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1101" font-size="20" style="font-weight:bold;">7. Leader synchronous log persistence</text>
+<text x="40" y="1134" font-size="17" style="fill:#64748b;">Disk / force / software and locks</text>
+<text x="40" y="1166" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.494 ms</text>
+<rect x="500" y="1091" width="6.692" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1138" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 2.542 ms</text>
+<text x="500" y="1171" font-size="19" style="">P50 1.987 / P99 8.376</text>
+<rect x="920" y="1091" width="7.991" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1138" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 3.035 ms</text>
+<text x="920" y="1171" font-size="19" style="">P50 2.442 / P99 8.969</text>
+<rect x="1340" y="1091" width="2.547" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1138" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.967 ms</text>
+<text x="1340" y="1171" font-size="19" style="">P50 0.580 / P99 4.619</text>
+<rect x="24" y="1200" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1227" font-size="20" style="font-weight:bold;">8. First send to first successful ACK</text>
+<text x="40" y="1260" font-size="17" style="fill:#64748b;">Network / follower disk / ACK consumption</text>
+<text x="40" y="1292" font-size="18" style="fill:#b91c1c;">Candidate mean delta +1.310 ms</text>
+<rect x="500" y="1217" width="31.514" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1264" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 11.970 ms</text>
+<text x="500" y="1297" font-size="19" style="">P50 10.432 / P99 32.154</text>
+<rect x="920" y="1217" width="34.963" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1264" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 13.280 ms</text>
+<text x="920" y="1297" font-size="19" style="">P50 12.266 / P99 34.259</text>
+<rect x="1340" y="1217" width="11.765" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1264" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 4.468 ms</text>
+<text x="1340" y="1297" font-size="19" style="">P50 3.267 / P99 22.475</text>
+<rect x="24" y="1326" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1353" font-size="20" style="font-weight:bold;">9. Accepted to commit dispatch</text>
+<text x="40" y="1386" font-size="17" style="fill:#64748b;">Owner / disk / replication gates</text>
+<text x="40" y="1418" font-size="18" style="fill:#b91c1c;">Candidate mean delta +12.393 ms</text>
+<rect x="500" y="1343" width="88.075" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1390" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 33.453 ms</text>
+<text x="500" y="1423" font-size="19" style="">P50 24.712 / P99 133.660</text>
+<rect x="920" y="1343" width="120.702" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1390" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 45.846 ms</text>
+<text x="920" y="1423" font-size="19" style="">P50 39.907 / P99 128.736</text>
+<rect x="1340" y="1343" width="12.786" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1390" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 4.856 ms</text>
+<text x="1340" y="1423" font-size="19" style="">P50 3.575 / P99 23.985</text>
+<rect x="24" y="1452" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1479" font-size="20" style="font-weight:bold;">10. Commit storage queue</text>
+<text x="40" y="1512" font-size="17" style="fill:#64748b;">Storage queue / scheduling</text>
+<text x="40" y="1544" font-size="18" style="fill:#047857;">Candidate mean delta -0.032 ms</text>
+<rect x="500" y="1469" width="0.850" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1516" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.323 ms</text>
+<text x="500" y="1549" font-size="19" style="">P50 0.113 / P99 2.530</text>
+<rect x="920" y="1469" width="0.765" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1516" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.291 ms</text>
+<text x="920" y="1549" font-size="19" style="">P50 0.108 / P99 2.210</text>
+<text x="1340" y="1504" font-size="18" style="">N/A — no separate equivalent file</text>
+<rect x="24" y="1578" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1605" font-size="20" style="font-weight:bold;">11. Commit metadata persistence</text>
+<text x="40" y="1638" font-size="17" style="fill:#64748b;">Disk / atomic publication / lock</text>
+<text x="40" y="1670" font-size="18" style="fill:#b91c1c;">Candidate mean delta +0.101 ms</text>
+<rect x="500" y="1595" width="5.094" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1642" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 1.935 ms</text>
+<text x="500" y="1675" font-size="19" style="">P50 1.454 / P99 5.526</text>
+<rect x="920" y="1595" width="5.359" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1642" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 2.036 ms</text>
+<text x="920" y="1675" font-size="19" style="">P50 1.661 / P99 6.414</text>
+<text x="1340" y="1630" font-size="18" style="">N/A — no separate equivalent file</text>
+<rect x="24" y="1704" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1731" font-size="20" style="font-weight:bold;">12. Commit dispatch to business Apply</text>
+<text x="40" y="1764" font-size="17" style="fill:#64748b;">Apply queue / retrieval / locks / prior work</text>
+<text x="40" y="1796" font-size="18" style="fill:#047857;">Candidate mean delta -31.643 ms</text>
+<rect x="500" y="1721" width="271.925" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1768" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 103.284 ms</text>
+<text x="500" y="1801" font-size="19" style="">P50 102.441 / P99 220.838</text>
+<rect x="920" y="1721" width="188.616" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1768" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 71.641 ms</text>
+<text x="920" y="1801" font-size="19" style="">P50 60.949 / P99 223.447</text>
+<rect x="1340" y="1721" width="193.682" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1768" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 73.565 ms</text>
+<text x="1340" y="1801" font-size="19" style="">P50 71.300 / P99 150.899</text>
+<text x="40" y="1900" font-size="21" style="fill:#6d28d9;">JVM / OS jitter can span every step; high P99 alone does not prove GC causation. Never add percentiles; N/A is not zero.</text>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:13:12.321Z" hostname="runnervm48cm3" time="0.19">
+  <properties/>
+  <testcase name="committedReadsBypassBlockedAppendButUncommittedReadsStaySerialized(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.119"/>
+  <testcase name="failedMutationPoisonsCachedReadsAndRecoveryIgnoresDerivedState(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.011"/>
+  <testcase name="committedReadsBypassBlockedCommitWithoutPublishingNewCommitEarly(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.012"/>
+  <testcase name="replacementCompactionAndSnapshotsCannotReturnOldIdentities(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.023"/>
+  <testcase name="evictionFallsBackToDurableStorageAndRangesKeepValidation(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

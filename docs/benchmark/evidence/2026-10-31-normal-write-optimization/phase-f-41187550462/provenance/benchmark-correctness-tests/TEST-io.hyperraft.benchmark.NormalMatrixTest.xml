@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalMatrixTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:14:08.937Z" hostname="runnervm48cm3" time="26.45">
+  <properties/>
+  <testcase name="acceptedFailureInvalidatesSampleWithoutLosingRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.005"/>
+  <testcase name="fixedArrivalKeepsDriverDropsSeparateAndDoesNotCreateBusinessIdHoles()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.011"/>
+  <testcase name="[1] 29" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.005"/>
+  <testcase name="[2] 4096" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[3] 32768" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.004"/>
+  <testcase name="unavailableAndDecreasingCountersStayUnknown()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="5.455"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.205"/>
+  <testcase name="unfinishedAcceptedWorkHasExplicitUnknownOutcomeAndUnissuedRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="8.856"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="7.869"/>
+  <testcase name="scenarioRejectsBoundsBeforeStartingNodes()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="closedWorkRetainsAllIntentionsAndContiguousIds()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.004"/>
+  <system-out><![CDATA[Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/candidate/hyperraft-benchmark/build/matrix-case-fixtures/HYPERRAFT/20261031-091418-normal-matrix-ce7e1c65-f9ee-469c-86c7-07d164e3b3b5
+Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/candidate/hyperraft-benchmark/build/matrix-case-fixtures/JRAFT/20261031-091427-normal-matrix-55c774f3-2927-4d90-9503-9153e4b64f0f
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

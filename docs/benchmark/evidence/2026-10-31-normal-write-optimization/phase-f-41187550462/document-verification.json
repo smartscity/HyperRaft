@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "scope": "Final documentation and offline analysis only; Java and timed evidence have separate snapshots",
+  "pythonRegressionTests": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "log": "python-local.log.gz"
+  },
+  "pythonSyntax": "PASS",
+  "markdownLinks": {
+    "markdown_files": 279,
+    "local_links_checked": 1427,
+    "mermaid_blocks": 65,
+    "errors": []
+  },
+  "svgXml": {
+    "total": 8,
+    "passed": 8
+  },
+  "browserRendering": {
+    "surface": "IAB native browser; bundled Mermaid",
+    "mermaidDiagrams": 6,
+    "passed": 6,
+    "errorIcons": 0,
+    "svgImagesLoaded": 8,
+    "visualReview": [
+      "Chinese and English resource path layout",
+      "Chinese twelve-stage upper/lower rows",
+      "English fixed-work matrix ordering and labels",
+      "English mean waterfall",
+      "Full-path sequence and thread ownership Mermaid"
+    ]
+  },
+  "rawValidation": {
+    "diagnostic": "PASS",
+    "matrix": "PASS",
+    "resources": "PASS",
+    "storageWindows": "PASS",
+    "tails": "PASS"
+  },
+  "generatedAndToolSha256": {
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-resource-paths.zh-CN.svg": "aee02c32c830d458fe55dcba78e6895703c04826ab4ef325f96a99bb58ebd4bd",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-waterfall.en.svg": "314b1883df22829d0e8ff1a5670609fb053baf865188c19795c5fdf94d4e7b6a",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-gates.zh-CN.md": "9e066014b09782e08f96ecc6b09787fb420e4550ea4d087c60cdc37f2c715fd4",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-gates.en.md": "0520ec003b80f4493983418d00e2e29e2a8b79879df6a484fa678c29f2b43289",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-matrix.en.md": "fb2d5e617ff3ca5974117cc9f63e6462ac073e011fdbaa15d6689db08bd7ac9e",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-stages.zh-CN.svg": "27bd370545b75ff1760ee947c931154c739d2a58d5dfc1b6a21f1348f8af31ed",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-resources.en.md": "a5ce28e8b2f88e82f1f2d513d2b083766b723cd68a99fd5c099431bebe76ee62",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-stage-data.zh-CN.md": "df80478d85828470eaa3a401ab00c6254cafdebfbd396b00d778417a963832f9",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-matrix.zh-CN.svg": "fdd803b5da5ff72bff3f66f330e14404a1eba21ceede5a381e9c123ce0c87afb",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-stage-data.en.md": "10d3588744c2c4c2f97945051027ad378881475d21419cd47dc4457775f2adf5",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-resource-paths.en.svg": "2018f339b02172dcadca0482f5c4988fdc9f4596af4dee79cf3a8da894679dbc",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-matrix.zh-CN.md": "3ce70b957d401375a3923f7fb345d157fc0b6d2fdc24c70a7645b8a7d43cb749",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-stages.en.svg": "2e6d4461f4c5ee309b46c6bf9a890ab3982c356b7c361c9ec3a7dc730570d8bc",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-resources.zh-CN.md": "0654ddc10fa342be50d4349d62226d798d1c5bdfe76f6b1a0070c89733d68b31",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-waterfall.zh-CN.svg": "706bf20e9a96048273468981a6af394812d025b35a82cd9b8c19078b20a537cd",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/phase-f-matrix.en.svg": "666000f94fbdedb9c3deb22158159ec3a12e0cbd0bd6e64b7f3ff910389969c7",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/final-report.zh-CN.md": "5169b0a65492b288eeab9bbdd2e78e2bfef70d219018b5e6dd0d959744bcbd67",
+    "docs/benchmark/analysis/2026-10-31-normal-write-optimization/final-report.en.md": "24d0885edf0e06fdc9a2612fe04d8761ea0ae68738f26af422577696726a87bd",
+    "scripts/benchmark/normal_matrix_report.py": "9c5a50c8ca18445a9d7cf1af647c82ed6edbe1172062712bc4530794726c6344",
+    "scripts/benchmark/normal_matrix_resources.py": "d694d0bc87aa5655a80ef1a32257624e13a612d54d26ce5e36964dbcfd2a1959",
+    "docs/benchmark/evidence/2026-10-31-normal-write-optimization/phase-f-41187550462/render-final-review.py": "9011511c1a98d92f74117f02674d5a8f8b72f05a55f5730c2c87ef8e258e8a8e",
+    "docs/benchmark/evidence/2026-10-31-normal-write-optimization/phase-f-41187550462/analyze-tail-focus.py": "63284a8e5d68be9cd38ca66460cabd820f8e58a673da740b15b1d299c72c533b"
+  }
+}

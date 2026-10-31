@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/normal-matrix-data",
+  "diskFreeBytes": 12727525376,
+  "loadAverage": [
+    3.3505859375,
+    2.0361328125,
+    0.939453125
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-10-31T09:15:01.351943+00:00"
+}

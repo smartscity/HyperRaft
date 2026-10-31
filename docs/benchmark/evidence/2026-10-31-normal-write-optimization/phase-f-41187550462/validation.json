@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "run": 41187550462,
+  "diagnosticSamples": 18,
+  "normalMatrixSamples": 108,
+  "storageOnlySamples": 12,
+  "requests": {
+    "BASELINE": 27226,
+    "CANDIDATE": 31295,
+    "JRAFT": 47461
+  },
+  "sources": {
+    "BASELINE": {
+      "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+      "dirty": false,
+      "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+    },
+    "CANDIDATE": {
+      "commit": "83c9c063ddd1623db944ab7e12bbf7f3ea432173",
+      "dirty": false,
+      "treeSha256": "ce6b48df812dd048004f87e0f82d556d8f24d9fb411bb0b8851b014aefe630f7"
+    }
+  },
+  "environment": {
+    "architecture": "amd64",
+    "businessStateMachine": "account-transfer-v1",
+    "clientTransport": "embedded-server-ingress-no-client-rpc",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "cpuCores": 2,
+    "cpuModel": "AMD EPYC 7763 64-Core Processor",
+    "diagnosticRecording": false,
+    "disk": "/dev/root",
+    "diskTotalBytes": 76887154688,
+    "filesystem": "ext4",
+    "histogramPolicy": "all raw intentions; exact nearest-rank quantiles",
+    "isolation": "shared-client-server-cpu",
+    "jdkVendor": "Eclipse Adoptium",
+    "jdkVersion": "21.0.13+9-LTS",
+    "jvmArguments": [
+      "-Xms1g",
+      "-Xmx1g",
+      "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+      "-Dbenchmark.observe=true",
+      "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-matrix/fixed-work/native-logs",
+      "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-matrix/fixed-work/native-logs",
+      "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-matrix/fixed-work/native-logs"
+    ],
+    "latencyPolicy": "all intentions; issue and schedule to committed applied result",
+    "measurementVersion": "normal-fixed-work-v1",
+    "memoryBytes": 8317935616,
+    "os": "Linux 7.0.0-1017-azure",
+    "physicalObservation": true,
+    "typedWriteSettings": "shared-2-Apply-stripes;256-pending-per-Group;30s-timeout",
+    "warmupPolicy": "512 fixed requests per Group in separate fleet; fresh measurement history"
+  },
+  "rawManifests": "PASS: both full artifacts locally recomputed",
+  "sourceBinaryHarnessDependencies": "PASS: before/after pinned and matched",
+  "nativeDumpInterference": "ABSENT",
+  "replicaHistoryAndCalculation": "PASS: all normal cases",
+  "remoteCorrectness": {
+    "storage-tests": {
+      "tests": 59,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "runtime-tests": {
+      "tests": 132,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "benchmark-correctness-tests": {
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "baseline/normalStageTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "candidate/normalStageTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "remoteXmlSha256": {
+    "storage-tests/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml": "75b17a0e534db6e3e516bb74721edef872e36e47673374d39c26be7f0ee82f0a",
+    "storage-tests/TEST-io.hyperraft.storage.log.FileLogStorageTest.xml": "ce6494fbc1874450122fe336e08204b437eb359900db894ad0e5b88a4ea3c77d",
+    "storage-tests/TEST-io.hyperraft.storage.log.BatchDurabilityTest.xml": "7b1ea967594fc3032930b407cb19a4fc032e97a1618359689a2df50ede5d179b",
+    "storage-tests/TEST-io.hyperraft.storage.file.GovernedHostingCatalogTest.xml": "22a38b3fa6b3cf7bf33a93feeb2af335f196785057afe98d1181c7f9680d6c1a",
+    "storage-tests/TEST-io.hyperraft.storage.snapshot.FileSnapshotStorageTest.xml": "715487de6825d2f3665e77307e898c92c1091a797587472f48769350c69ecf15",
+    "storage-tests/TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml": "a6c638057054d1d526a205a80391450c15758e5a01235ad3bbde92564f1531ce",
+    "storage-tests/TEST-io.hyperraft.storage.log.ConfigurationCodecTest.xml": "ba462fc1afb49c4cb166e2b90d47b5eaa3f5608af3783f00b76e6be08739f7b0",
+    "storage-tests/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml": "42b8a177dc320e014038ef2e806a1f4c38d680e7693f3ddfa1a2b2994b7889ad",
+    "storage-tests/TEST-io.hyperraft.storage.log.RecentLogStorageConcurrencyTest.xml": "fbc48551af0c114517c00b331a362478a0de96e34dc83e0f7000679c5b10c693",
+    "storage-tests/TEST-io.hyperraft.storage.log.RecentLogEntriesTest.xml": "dc20dcfdcf56885282e06726b129a3328cf36204a88f00a2557d24edde674fcd",
+    "storage-tests/TEST-io.hyperraft.storage.election.ElectionMetadataCodecTest.xml": "ebd93f818c91619b79810fab412718c01b0812ed50fca644b6d0416c214c23c2",
+    "storage-tests/TEST-io.hyperraft.storage.file.FileReplicaHostingCatalogTest.xml": "0ebb47147d949d26ad0d0450aac976bd96d46f2cc02fe1733dcd3fa02e97b99f",
+    "runtime-tests/TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml": "c7dee5a000e97c7d81c139abb0f581147ad1bc5d25ba2a1ba895a0c217bb43a5",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml": "763199236e1f5d100f1dcedd86afa58c9dfe8394100c3ca1e4c932c1762678b4",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml": "4216e45d18daf9f0d408fc548cee9a3443c61e8e06f6dd597eedb93b26696b99",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml": "8c33e31972a247b86600749ea87308d6bb42f81721f67ea86ae2334bec692fc5",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml": "a06dfd858e70881a2d15b5df7e97ec1aa3aaa51b56adeaac869f05910d50fd63",
+    "runtime-tests/TEST-io.hyperraft.runtime.precompute.PrecomputationQueueTest.xml": "d787c154c6ce90d9d5ded7f409fd7f0c01a00786c95827ad0883e5f3d63b05c5",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml": "0af5806e3a15d39e2a8b272a84f3981ad171f3ba597b8f15d257326b9b2759da",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml": "5dc8d4989b709b24318e245d5401d514b57f057d47bb610ba93d02618943e6d9",
+    "runtime-tests/TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml": "0d566e7fdc8c3e0aa70b1726f81105f53cca9bbd7ea28065caf2d4aae9251f57",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml": "94c19552b68d476222852a9bb07dfdba387e71e1ca9b5e4105770f96c3d0cc29",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.AppendMailboxTest.xml": "fc1bc7e2d3dc8cada66814bdc099da17748f01857f036992716a74422581c53e",
+    "runtime-tests/TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml": "c6914ea6d041b3b982e6b805b301636ef9a16f8a3d6695f271edd539546c1768",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml": "17ce6261ffb71125aa9794e35c8b3ac3d28bc7a549fc552e43cad991fb37760f",
+    "runtime-tests/TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml": "0c49a7cc48f2d5a418855fb005653573d3d04d0ac480c9048a2a330bcb43d32a",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml": "f1d22bc78207521a51baf40b74aafdeb39910f777c1b39ae3098cbf817925ce9",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml": "a84f9827c79b2a11eee3503115bdf4775e2835c067f56b44f070febc4dd7dcbf",
+    "runtime-tests/TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml": "5a69da6791fd7a9a2d80cfa54af16c4a787d4e2fdca8a42854615f001ebfb32c",
+    "runtime-tests/TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml": "03372ccea2ee96e251fe6bcd8cd180463112259ff629954934182f7d507d6921",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml": "9fd5f251dcf2ed5a6b93a9f77f389ec3a0409a9449372334ba91a9cb1cc1025a",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml": "d1f01595f58dbcbc0068331004135f114f3f45aaa85ec48632a0919ac0d8b6b2",
+    "runtime-tests/TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml": "8161799f439cbd65b36603fd6db745c54556b5d0318de35129aceffd10406fa8",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml": "c2d029139875c593a38197751067b173127740c3fad6f779e96312b4a4a1ed20",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml": "3def5d44677ca4b90a5bb3ac65aed6d560f9684bb99ee86f97264712e60da98d",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml": "0ac962088a92b601e36b43a0be2a8913c1bdb10cdd034df4a2f23290f5304478",
+    "runtime-tests/TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml": "a3d47e879df321f04005d43dda1e0a44c7c3185c7fbc9838a433686daa5ae100",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeTest.xml": "ddda04cdb98ae0938ca632aa35bc120b507b45dd6b8750daf915544636ad6d47",
+    "runtime-tests/TEST-io.hyperraft.runtime.state.MultiGroupIsolationTest.xml": "06516cddf4e610e278cb913d18be7cd6b1747f2a58b99bead93327c645ca58e0",
+    "runtime-tests/TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml": "9fb1900c690d2e0911a42353b3329aa6531e8d2a738adc504e7a14d4a280d4e0",
+    "runtime-tests/TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml": "16a7148202150efc740de321206aab51d7b48e4de8f68e2300c25fb3328c246b",
+    "benchmark-correctness-tests/TEST-io.hyperraft.benchmark.AccountFourWayTest.xml": "bcfe0cf04a0334835984402b1b079494b0f644dad3948f2c9adf760d86556b7a",
+    "benchmark-correctness-tests/TEST-io.hyperraft.benchmark.NormalMatrixTest.xml": "87f180b2fc09099d993daee65d30566ee0566583726fb0462b2a94536f754fcd",
+    "benchmark-correctness-tests/TEST-io.hyperraft.benchmark.JraftMultiGroupTest.xml": "c036ffe8c27f2c348b772b3e986068b01737f040733c9151bb015bda5ec9dd4d",
+    "benchmark-correctness-tests/TEST-io.hyperraft.benchmark.BenchmarkTcpPortsTest.xml": "37165cfaacfa7d13f0a9bebe45f06a1f682ce6f9821dc35ce076e354c066a415",
+    "baseline/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml": "090e2920c4475b213cfbae7440b8fc6f1a6166a959a67ebf08a93dba8fb72c89",
+    "candidate/normalStageTest/TEST-io.hyperraft.benchmark.StorageReadProbeTest.xml": "9717289b12c46140ac8405ed31be4c513aa33b92f6dd696a164506e6db8e78a9",
+    "candidate/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml": "8ad3bcf15bc1efa183faa973aa499a4e29f9d22665bac95a3db51eae86914441"
+  },
+  "limits": [
+    "Hosted same-JVM three replicas, not a formal distributed capacity baseline.",
+    "Three rounds are descriptive, not independent-host confidence intervals.",
+    "No weaker persistence mode, hardware power-loss qualification or CPU/off-CPU flame graph.",
+    "Dropped intentions remain visible; unequal accepted histories have no latency ranking."
+  ],
+  "performanceObjectives": "PARTIALLY_MET",
+  "retentionDecision": "RETAIN bounded cache with history-tail and large-payload limitations; scheduler trial remains REVERTED",
+  "productionMainMatches": "5e10100a9c2b6367a335f86463fd0597b774ee3b (all modules except benchmark, git diff empty)",
+  "comparableFixedWorkCells": [
+    "append-1",
+    "arrival-250",
+    "groups-4",
+    "history-4096",
+    "inflight-1",
+    "inflight-128",
+    "inflight-16",
+    "inflight-64",
+    "payload-32768",
+    "payload-4096"
+  ],
+  "unequalAcceptedHistoryCells": [
+    "arrival-1500",
+    "arrival-5000"
+  ],
+  "matrixAccounting": {
+    "BASELINE": {
+      "successful": 176332,
+      "driverDrops": 32564
+    },
+    "CANDIDATE": {
+      "successful": 180189,
+      "driverDrops": 28707
+    },
+    "JRAFT": {
+      "successful": 180509,
+      "driverDrops": 28387
+    }
+  },
+  "unknownStorageSlots": 1,
+  "protocolRetries": {
+    "BASELINE": 0,
+    "CANDIDATE": 0
+  }
+}

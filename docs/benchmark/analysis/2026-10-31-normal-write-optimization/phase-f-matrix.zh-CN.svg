@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2026" viewBox="0 0 1800 2026">
+<rect width="1800" height="2026" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033;font-variant-numeric:tabular-nums}</style>
+<text x="35" y="48" font-size="32" fill="#172033">Phase F：固定工作量与固定到达率</text>
+<text x="35" y="84" font-size="21" fill="#172033">每场景三轮交错；无 Java agent/JFR；条长比较 Mean，所有行共用尺度。</text>
+<text x="35" y="116" font-size="21" fill="#9a3412">橙色行存在驱动端丢弃，接纳历史不同：展示观测，不作延迟排名。</text>
+<text x="455" y="175" font-size="25" fill="#64748b">原始 HyperRaft</text>
+<text x="895" y="175" font-size="25" fill="#0d9488">保留缓存版 HyperRaft</text>
+<text x="1335" y="175" font-size="25" fill="#2563eb">JRaft</text>
+<text x="35" y="175" font-size="24" fill="#172033">场景 / 同口径条件</text>
+<rect x="20" y="200" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="229" font-size="24" fill="#172033">inflight-1</text>
+<text x="35" y="261" font-size="18" fill="#172033">G=1 / inflight=1 / 29 B</text>
+<text x="35" y="290" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="318" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="215" width="4.451" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="258" font-size="23" fill="#64748b">Mean 5.930 ms</text>
+<text x="455" y="288" font-size="20" fill="#172033">P50 5.714 / P99 10.401</text>
+<text x="455" y="317" font-size="18" fill="#172033">P99.9 14.055 / drops 0</text>
+<rect x="895" y="215" width="4.290" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="258" font-size="23" fill="#0d9488">Mean 5.716 ms</text>
+<text x="895" y="288" font-size="20" fill="#172033">P50 5.517 / P99 9.824</text>
+<text x="895" y="317" font-size="18" fill="#172033">P99.9 12.113 / drops 0</text>
+<rect x="1335" y="215" width="1.514" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="258" font-size="23" fill="#2563eb">Mean 2.017 ms</text>
+<text x="1335" y="288" font-size="20" fill="#172033">P50 1.948 / P99 3.988</text>
+<text x="1335" y="317" font-size="18" fill="#172033">P99.9 9.733 / drops 0</text>
+<rect x="20" y="343" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="372" font-size="24" fill="#172033">inflight-16</text>
+<text x="35" y="404" font-size="18" fill="#172033">G=1 / inflight=16 / 29 B</text>
+<text x="35" y="433" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="461" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="358" width="19.805" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="401" font-size="23" fill="#64748b">Mean 26.389 ms</text>
+<text x="455" y="431" font-size="20" fill="#172033">P50 25.387 / P99 48.553</text>
+<text x="455" y="460" font-size="18" fill="#172033">P99.9 62.067 / drops 0</text>
+<rect x="895" y="358" width="15.821" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="401" font-size="23" fill="#0d9488">Mean 21.080 ms</text>
+<text x="895" y="431" font-size="20" fill="#172033">P50 20.060 / P99 40.763</text>
+<text x="895" y="460" font-size="18" fill="#172033">P99.9 50.139 / drops 0</text>
+<rect x="1335" y="358" width="11.440" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="401" font-size="23" fill="#2563eb">Mean 15.243 ms</text>
+<text x="1335" y="431" font-size="20" fill="#172033">P50 13.986 / P99 32.992</text>
+<text x="1335" y="460" font-size="18" fill="#172033">P99.9 40.938 / drops 0</text>
+<rect x="20" y="486" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="515" font-size="24" fill="#172033">inflight-64</text>
+<text x="35" y="547" font-size="18" fill="#172033">G=1 / inflight=64 / 29 B</text>
+<text x="35" y="576" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="604" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="501" width="68.877" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="544" font-size="23" fill="#64748b">Mean 91.773 ms</text>
+<text x="455" y="574" font-size="20" fill="#172033">P50 87.873 / P99 193.689</text>
+<text x="455" y="603" font-size="18" fill="#172033">P99.9 224.363 / drops 0</text>
+<rect x="895" y="501" width="56.206" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="544" font-size="23" fill="#0d9488">Mean 74.890 ms</text>
+<text x="895" y="574" font-size="20" fill="#172033">P50 67.949 / P99 180.065</text>
+<text x="895" y="603" font-size="18" fill="#172033">P99.9 229.092 / drops 0</text>
+<rect x="1335" y="501" width="47.836" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="544" font-size="23" fill="#2563eb">Mean 63.738 ms</text>
+<text x="1335" y="574" font-size="20" fill="#172033">P50 60.635 / P99 148.593</text>
+<text x="1335" y="603" font-size="18" fill="#172033">P99.9 171.946 / drops 0</text>
+<rect x="20" y="629" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="658" font-size="24" fill="#172033">inflight-128</text>
+<text x="35" y="690" font-size="18" fill="#172033">G=1 / inflight=128 / 29 B</text>
+<text x="35" y="719" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="747" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="644" width="137.769" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="687" font-size="23" fill="#64748b">Mean 183.566 ms</text>
+<text x="455" y="717" font-size="20" fill="#172033">P50 182.370 / P99 378.709</text>
+<text x="455" y="746" font-size="18" fill="#172033">P99.9 424.945 / drops 0</text>
+<rect x="895" y="644" width="105.567" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="687" font-size="23" fill="#0d9488">Mean 140.660 ms</text>
+<text x="895" y="717" font-size="20" fill="#172033">P50 133.783 / P99 265.534</text>
+<text x="895" y="746" font-size="18" fill="#172033">P99.9 290.552 / drops 0</text>
+<rect x="1335" y="644" width="118.966" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="687" font-size="23" fill="#2563eb">Mean 158.513 ms</text>
+<text x="1335" y="717" font-size="20" fill="#172033">P50 152.769 / P99 388.277</text>
+<text x="1335" y="746" font-size="18" fill="#172033">P99.9 421.219 / drops 0</text>
+<rect x="20" y="772" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="801" font-size="24" fill="#172033">payload-4096</text>
+<text x="35" y="833" font-size="18" fill="#172033">G=1 / inflight=64 / 4096 B</text>
+<text x="35" y="862" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="890" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="787" width="84.202" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="830" font-size="23" fill="#64748b">Mean 112.193 ms</text>
+<text x="455" y="860" font-size="20" fill="#172033">P50 108.648 / P99 179.529</text>
+<text x="455" y="889" font-size="18" fill="#172033">P99.9 198.026 / drops 0</text>
+<rect x="895" y="787" width="74.707" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="830" font-size="23" fill="#0d9488">Mean 99.541 ms</text>
+<text x="895" y="860" font-size="20" fill="#172033">P50 97.821 / P99 164.444</text>
+<text x="895" y="889" font-size="18" fill="#172033">P99.9 189.650 / drops 0</text>
+<rect x="1335" y="787" width="52.235" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="830" font-size="23" fill="#2563eb">Mean 69.599 ms</text>
+<text x="1335" y="860" font-size="20" fill="#172033">P50 64.156 / P99 147.372</text>
+<text x="1335" y="889" font-size="18" fill="#172033">P99.9 176.018 / drops 0</text>
+<rect x="20" y="915" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="944" font-size="24" fill="#172033">payload-32768</text>
+<text x="35" y="976" font-size="18" fill="#172033">G=1 / inflight=64 / 32768 B</text>
+<text x="35" y="1005" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="1033" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="930" width="368.023" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="973" font-size="23" fill="#64748b">Mean 490.362 ms</text>
+<text x="455" y="1003" font-size="20" fill="#172033">P50 463.658 / P99 1047.459</text>
+<text x="455" y="1032" font-size="18" fill="#172033">P99.9 1139.750 / drops 0</text>
+<rect x="895" y="930" width="380.000" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="973" font-size="23" fill="#0d9488">Mean 506.321 ms</text>
+<text x="895" y="1003" font-size="20" fill="#172033">P50 488.546 / P99 909.358</text>
+<text x="895" y="1032" font-size="18" fill="#172033">P99.9 1248.149 / drops 0</text>
+<rect x="1335" y="930" width="63.281" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="973" font-size="23" fill="#2563eb">Mean 84.317 ms</text>
+<text x="1335" y="1003" font-size="20" fill="#172033">P50 77.228 / P99 145.171</text>
+<text x="1335" y="1032" font-size="18" fill="#172033">P99.9 155.595 / drops 0</text>
+<rect x="20" y="1058" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="1087" font-size="24" fill="#172033">append-1</text>
+<text x="35" y="1119" font-size="18" fill="#172033">G=1 / inflight=64 / 29 B</text>
+<text x="35" y="1148" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="1176" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="1073" width="96.253" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1116" font-size="23" fill="#64748b">Mean 128.249 ms</text>
+<text x="455" y="1146" font-size="20" fill="#172033">P50 122.810 / P99 212.758</text>
+<text x="455" y="1175" font-size="18" fill="#172033">P99.9 264.236 / drops 0</text>
+<rect x="895" y="1073" width="92.241" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1116" font-size="23" fill="#0d9488">Mean 122.904 ms</text>
+<text x="895" y="1146" font-size="20" fill="#172033">P50 117.252 / P99 204.838</text>
+<text x="895" y="1175" font-size="18" fill="#172033">P99.9 235.525 / drops 0</text>
+<rect x="1335" y="1073" width="51.791" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1116" font-size="23" fill="#2563eb">Mean 69.008 ms</text>
+<text x="1335" y="1146" font-size="20" fill="#172033">P50 68.221 / P99 164.535</text>
+<text x="1335" y="1175" font-size="18" fill="#172033">P99.9 209.885 / drops 0</text>
+<rect x="20" y="1201" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="1230" font-size="24" fill="#172033">groups-4</text>
+<text x="35" y="1262" font-size="18" fill="#172033">G=4 / inflight=64 / 29 B</text>
+<text x="35" y="1291" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="1319" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="1216" width="54.012" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1259" font-size="23" fill="#64748b">Mean 71.967 ms</text>
+<text x="455" y="1289" font-size="20" fill="#172033">P50 64.237 / P99 200.770</text>
+<text x="455" y="1318" font-size="18" fill="#172033">P99.9 299.959 / drops 0</text>
+<rect x="895" y="1216" width="49.479" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1259" font-size="23" fill="#0d9488">Mean 65.926 ms</text>
+<text x="895" y="1289" font-size="20" fill="#172033">P50 58.846 / P99 182.447</text>
+<text x="895" y="1318" font-size="18" fill="#172033">P99.9 257.091 / drops 0</text>
+<rect x="1335" y="1216" width="32.586" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1259" font-size="23" fill="#2563eb">Mean 43.419 ms</text>
+<text x="1335" y="1289" font-size="20" fill="#172033">P50 33.861 / P99 162.118</text>
+<text x="1335" y="1318" font-size="18" fill="#172033">P99.9 215.576 / drops 0</text>
+<rect x="20" y="1344" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="1373" font-size="24" fill="#172033">history-4096</text>
+<text x="35" y="1405" font-size="18" fill="#172033">G=1 / inflight=64 / 29 B</text>
+<text x="35" y="1434" font-size="18" fill="#172033">4096/Group; preload=4096</text>
+<text x="35" y="1462" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="1359" width="103.509" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1402" font-size="23" fill="#64748b">Mean 137.918 ms</text>
+<text x="455" y="1432" font-size="20" fill="#172033">P50 138.709 / P99 201.415</text>
+<text x="455" y="1461" font-size="18" fill="#172033">P99.9 218.199 / drops 0</text>
+<rect x="895" y="1359" width="93.228" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1402" font-size="23" fill="#0d9488">Mean 124.220 ms</text>
+<text x="895" y="1432" font-size="20" fill="#172033">P50 114.820 / P99 259.227</text>
+<text x="895" y="1461" font-size="18" fill="#172033">P99.9 276.751 / drops 0</text>
+<rect x="1335" y="1359" width="76.686" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1402" font-size="23" fill="#2563eb">Mean 102.179 ms</text>
+<text x="1335" y="1432" font-size="20" fill="#172033">P50 99.386 / P99 161.134</text>
+<text x="1335" y="1461" font-size="18" fill="#172033">P99.9 178.872 / drops 0</text>
+<rect x="20" y="1487" width="1760" height="132" rx="10" fill="white"/>
+<text x="35" y="1516" font-size="24" fill="#172033">arrival-250</text>
+<text x="35" y="1548" font-size="18" fill="#172033">G=1 / inflight=128 / 29 B</text>
+<text x="35" y="1577" font-size="18" fill="#172033">4096/Group; preload=0</text>
+<text x="35" y="1605" font-size="18" fill="#047857">固定工作量可比</text>
+<rect x="455" y="1502" width="9.487" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1545" font-size="23" fill="#64748b">Mean 12.641 ms</text>
+<text x="455" y="1575" font-size="20" fill="#172033">P50 11.452 / P99 28.385</text>
+<text x="455" y="1604" font-size="18" fill="#172033">P99.9 45.778 / drops 0</text>
+<rect x="895" y="1502" width="8.587" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1545" font-size="23" fill="#0d9488">Mean 11.441 ms</text>
+<text x="895" y="1575" font-size="20" fill="#172033">P50 10.296 / P99 23.959</text>
+<text x="895" y="1604" font-size="18" fill="#172033">P99.9 41.562 / drops 0</text>
+<rect x="1335" y="1502" width="1.355" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1545" font-size="23" fill="#2563eb">Mean 1.806 ms</text>
+<text x="1335" y="1575" font-size="20" fill="#172033">P50 1.604 / P99 5.434</text>
+<text x="1335" y="1604" font-size="18" fill="#172033">P99.9 12.181 / drops 0</text>
+<rect x="20" y="1630" width="1760" height="132" rx="10" fill="#fff3df"/>
+<text x="35" y="1659" font-size="24" fill="#172033">arrival-1500</text>
+<text x="35" y="1691" font-size="18" fill="#172033">G=1 / inflight=128 / 29 B</text>
+<text x="35" y="1720" font-size="18" fill="#172033">8192/Group; preload=0</text>
+<text x="35" y="1748" font-size="18" fill="#9a3412">NOT_COMPARABLE</text>
+<rect x="455" y="1645" width="130.616" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1688" font-size="23" fill="#64748b">Mean 174.036 ms</text>
+<text x="455" y="1718" font-size="20" fill="#172033">P50 173.801 / P99 295.208</text>
+<text x="455" y="1747" font-size="18" fill="#172033">P99.9 323.390 / drops 12625</text>
+<rect x="895" y="1645" width="107.069" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1688" font-size="23" fill="#0d9488">Mean 142.662 ms</text>
+<text x="895" y="1718" font-size="20" fill="#172033">P50 133.845 / P99 285.793</text>
+<text x="895" y="1747" font-size="18" fill="#172033">P99.9 306.059 / drops 10176</text>
+<rect x="1335" y="1645" width="100.028" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1688" font-size="23" fill="#2563eb">Mean 133.279 ms</text>
+<text x="1335" y="1718" font-size="20" fill="#172033">P50 130.668 / P99 257.757</text>
+<text x="1335" y="1747" font-size="18" fill="#172033">P99.9 263.959 / drops 9418</text>
+<rect x="20" y="1773" width="1760" height="132" rx="10" fill="#fff3df"/>
+<text x="35" y="1802" font-size="24" fill="#172033">arrival-5000</text>
+<text x="35" y="1834" font-size="18" fill="#172033">G=1 / inflight=128 / 29 B</text>
+<text x="35" y="1863" font-size="18" fill="#172033">8192/Group; preload=0</text>
+<text x="35" y="1891" font-size="18" fill="#9a3412">NOT_COMPARABLE</text>
+<rect x="455" y="1788" width="104.510" height="14" rx="3" fill="#64748b"/>
+<text x="455" y="1831" font-size="23" fill="#64748b">Mean 139.252 ms</text>
+<text x="455" y="1861" font-size="20" fill="#172033">P50 124.091 / P99 295.585</text>
+<text x="455" y="1890" font-size="18" fill="#172033">P99.9 307.962 / drops 19939</text>
+<rect x="895" y="1788" width="80.275" height="14" rx="3" fill="#0d9488"/>
+<text x="895" y="1831" font-size="23" fill="#0d9488">Mean 106.961 ms</text>
+<text x="895" y="1861" font-size="20" fill="#172033">P50 89.054 / P99 287.909</text>
+<text x="895" y="1890" font-size="18" fill="#172033">P99.9 301.351 / drops 18531</text>
+<rect x="1335" y="1788" width="84.673" height="14" rx="3" fill="#2563eb"/>
+<text x="1335" y="1831" font-size="23" fill="#2563eb">Mean 112.820 ms</text>
+<text x="1335" y="1861" font-size="20" fill="#172033">P50 115.472 / P99 201.587</text>
+<text x="1335" y="1890" font-size="18" fill="#172033">P99.9 207.902 / drops 18969</text>
+<text x="35" y="1992" font-size="21" fill="#172033">每条成功请求的提交→结果延迟；固定到达率的计划→结果延迟另列于报告。</text>
+</svg>

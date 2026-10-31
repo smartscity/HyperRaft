@@ -27,11 +27,11 @@ change is presumed; a proposed incompatible change gets its own design decision.
 | Phase | Scope | State | Retain decision |
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
-| B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
+| B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE; final fixed-work scope and tail limits recorded in F | RETAIN bounded cache; final default fixed-work mean −18.40%, P99 −7.03%; history P99 and large-payload limits remain |
 | C | Pre-send waiting, peer flow control and replication scheduling | COMPLETE: diagnosis and fair-scheduling trial verified | ROLLBACK scheduling; E2E improvement inconsistent and P99.9 regresses |
-| D | Commit publication and WAL lifecycle, preserving recovery | REVIEW_COMPLETE; no new runtime candidate | Retain recovery/force/channel ownership; existing batch ablation proceeds in F |
-| E | Admission/owner scheduling | REVIEW_COMPLETE; no new runtime candidate | Preserve bounds/shared workers; fixed-arrival controls proceed in F |
-| F | Cross-scenario correctness, repeated comparisons, final report | IMPLEMENTED; local correctness PASS; Actions timing NOT_RUN | Fixed-work matrix and final matched twelve-stage comparison required |
+| D | Commit publication and WAL lifecycle, preserving recovery | REVIEW_COMPLETE; no new runtime candidate | Retain recovery/force/channel ownership; existing batch ablation completed in F |
+| E | Admission/owner scheduling | REVIEW_COMPLETE; no new runtime candidate | Preserve bounds/shared workers; fixed-arrival controls completed in F |
+| F | Cross-scenario correctness, repeated comparisons, final report | COMPLETE: Actions 41187550462 and full raw revalidation PASS | PARTIALLY_MET performance objectives; bilingual final report records gains and regressions |
 
 No phase silently inherits a performance PASS from its predecessor. A failed or
 noise-level experiment is retained as evidence but does not justify accumulating
@@ -591,3 +591,16 @@ controls. Both use one common harness. A single hosted job is bounded at110minut
 with900seconds for the final diagnostic and3600seconds for matrix/storage-only
 cases. Each matrix child is bounded at120seconds, and invalid samples stop without
 automatic retry. No timing or implementation PASS is claimed by this design.
+
+## Final Phase F outcome
+
+[Chinese final review](../benchmark/analysis/2026-10-31-normal-write-optimization/final-report.zh-CN.md)
+and [English final review](../benchmark/analysis/2026-10-31-normal-write-optimization/final-report.en.md)
+retain all original reports, the reverted scheduling trial, and complete final
+[raw-validation evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-f-41187550462/README.md).
+Eighteen diagnostics, 108 normal matrix samples and 12 storage reads completed.
+The cache improves default fixed-work Mean/P99, but history-preload P99 worsens
+28.70% across all three rounds and 32 KiB has no clear mean benefit. The single
+128-inflight pooled win over JRaft is not consistent in every round. No general
+superiority or full tail-latency acceptance is claimed. No additional runtime
+change, automatic timing repeat, merge, tag, release or deployment follows.

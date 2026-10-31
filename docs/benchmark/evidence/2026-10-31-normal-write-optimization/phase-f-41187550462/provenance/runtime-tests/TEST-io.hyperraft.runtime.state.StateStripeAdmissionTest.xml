@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.StateStripeAdmissionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:13:07.119Z" hostname="runnervm48cm3" time="0.028">
+  <properties/>
+  <testcase name="auxiliarySaturationPreservesApplyAndQueryReservations(Path)" classname="io.hyperraft.runtime.state.StateStripeAdmissionTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

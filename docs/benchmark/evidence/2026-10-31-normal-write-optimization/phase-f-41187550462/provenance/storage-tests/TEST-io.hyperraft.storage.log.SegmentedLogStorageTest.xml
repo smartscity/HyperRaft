@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.SegmentedLogStorageTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:13:12.514Z" hostname="runnervm48cm3" time="0.98">
+  <properties/>
+  <testcase name="overlappingSegmentAndUnsupportedHeaderFailClosed(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.024"/>
+  <testcase name="followerAppendPublishesLastAndCommitTogetherAfterRecordForce(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.008"/>
+  <testcase name="healthyRestartDoesNotRewriteSegmentBytes(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.016"/>
+  <testcase name="prefixPublicationBeforeCleanupDeletesObsoleteSegments(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.014"/>
+  <testcase name="suffixTruncationLeavesEarlierSegmentBytesUntouched(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.022"/>
+  <testcase name="durableRecordCorruptionAndMissingSegmentFailClosed(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.024"/>
+  <testcase name="segmentSizeCanChangeOnRestart(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.016"/>
+  <testcase name="appendAndBatchRotateWithoutRewritingHistoricalSegment(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.017"/>
+  <testcase name="onlyUnpublishedTailIsTrimmedOnRestart(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.01"/>
+  <testcase name="suffixPublicationBeforeCleanupRecoversAndCanAppend(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.019"/>
+  <testcase name="physicalIoObserverReportsRealForcesAndCannotChangeDurability(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.019"/>
+  <testcase name="segmentCreationBeforeMetadataPublicationIsDiscarded(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.008"/>
+  <testcase name="corruptedObsoletePrefixCanBeDeletedAfterBoundaryPublication(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.018"/>
+  <testcase name="oneHundredGroupsHaveIndependentLogs(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.709"/>
+  <testcase name="invalidRecordLengthAndTruncatedPublishedPayloadFailClosed(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.011"/>
+  <testcase name="metadataChecksumAndBoundsFailClosed(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.01"/>
+  <testcase name="completeUnpublishedRecordAndTemporaryMetadataHaveNoAuthority(Path)" classname="io.hyperraft.storage.log.SegmentedLogStorageTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

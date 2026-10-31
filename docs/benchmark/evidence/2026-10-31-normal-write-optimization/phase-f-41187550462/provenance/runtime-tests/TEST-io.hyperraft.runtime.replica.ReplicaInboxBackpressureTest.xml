@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:13:04.124Z" hostname="runnervm48cm3" time="0.006">
+  <properties/>
+  <testcase name="fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.002"/>
+  <testcase name="laggingVoterAdmitsKnownNewLeaderReplicationButNotItsVote()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.0"/>
+  <testcase name="peerIngressOnlyAdmitsAndProtocolHandlerRunsOnReplicaOwner()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

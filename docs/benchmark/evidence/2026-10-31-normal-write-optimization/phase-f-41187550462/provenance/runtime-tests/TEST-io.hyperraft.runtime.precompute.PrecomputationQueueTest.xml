@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.precompute.PrecomputationQueueTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T09:13:00.308Z" hostname="runnervm48cm3" time="0.016">
+  <properties/>
+  <testcase name="activeBatchRetainsCapacityUntilItsDependencyCompletes()" classname="io.hyperraft.runtime.precompute.PrecomputationQueueTest" time="0.006"/>
+  <testcase name="byteAdmissionAndCloseAreBoundedAndTerminal()" classname="io.hyperraft.runtime.precompute.PrecomputationQueueTest" time="0.001"/>
+  <testcase name="expiredQueuedCallbacksMayReenterAdmissionWithoutCorruptingIteration()" classname="io.hyperraft.runtime.precompute.PrecomputationQueueTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

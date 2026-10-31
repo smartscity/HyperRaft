@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1510" viewBox="0 0 1800 1510">
+<rect width="1800" height="1510" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#64748b"/></marker></defs>
+<text x="35" y="48" font-size="34" style="fill:#172033">耗时发生在哪里：资源路径对照</text>
+<text x="35" y="86" font-size="21" style="fill:#172033">框内是相应测量区间的 Mean；颜色/图标表示资源参与，不是拆分出的独占耗时。</text>
+<g transform="translate(40,111)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="90" y="137" font-size="21" style="fill:#172033">CPU / 内存</text>
+<g transform="translate(480,111)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="530" y="137" font-size="21" style="fill:#172033">磁盘 / force</text>
+<g transform="translate(920,111)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="970" y="137" font-size="21" style="fill:#172033">网络 / 对端持久化</text>
+<g transform="translate(1360,111)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="1410" y="137" font-size="21" style="fill:#172033">队列 / 共享调度</text>
+<text x="35" y="197" font-size="29" style="fill:#172033">保留缓存版 HyperRaft — Mean 122.676 ms</text>
+<rect x="35" y="220" width="840" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(51,238)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="100" y="253" font-size="23" style="fill:#172033">1 入口 / 准入</text>
+<text x="55" y="289" font-size="20" style="fill:#172033">Mean 3.057 ms</text>
+<text x="55" y="316" font-size="18" style="fill:#475569">编码、入队、owner 接纳；不含外部 Client RPC</text>
+<path d="M455 332 L455 357" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="363" width="840" height="301" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="55" y="397" font-size="24" style="fill:#172033">9 接纳 → commit 派发 — Mean 45.846 ms</text>
+<rect x="50" y="423" width="390" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(66,441)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="115" y="456" font-size="23" style="fill:#172033">7 本地日志持久化</text>
+<text x="70" y="492" font-size="20" style="fill:#172033">Mean 3.035 ms</text>
+<text x="70" y="519" font-size="18" style="fill:#475569">WAL + metadata 发布</text>
+<rect x="470" y="423" width="390" height="112" rx="13" fill="#dbeafe" stroke="#2563eb"/>
+<g transform="translate(486,441)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="535" y="456" font-size="23" style="fill:#172033">8 首发 → 成功 ACK</text>
+<text x="490" y="492" font-size="20" style="fill:#172033">Mean 13.280 ms</text>
+<text x="490" y="519" font-size="18" style="fill:#475569">包括 Follower 磁盘与 ACK 消费</text>
+<text x="55" y="572" font-size="21" style="fill:#172033">本地落盘 ∥ 对端复制：可能重叠，不相加。</text>
+<text x="55" y="608" font-size="20" style="fill:#172033">第 9 项还含发送前门禁、owner 调度与 quorum 等待。</text>
+<text x="55" y="641" font-size="20" style="fill:#172033">第 8 项不是纯网络 RTT；框内数字是请求区间 Mean。</text>
+<path d="M455 664 L455 694" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="700" width="840" height="291" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="55" y="737" font-size="23" style="fill:#172033">12 commit 派发 → 业务开始 — 71.641 ms</text>
+<rect x="50" y="760" width="810" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(66,778)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="115" y="793" font-size="23" style="fill:#172033">持久化 commit prefix</text>
+<text x="70" y="829" font-size="20" style="fill:#172033">10 排队 0.291 ms / 11 持久化 2.036 ms</text>
+<text x="70" y="856" font-size="18" style="fill:#475569">temp force → rename → directory force；在第 12 项内部</text>
+<g transform="translate(55,899)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="108" y="919" font-size="21" style="fill:#172033">命中：内存 entry；miss：安全锁 / 文件回退</text>
+<text x="55" y="962" font-size="20" style="fill:#172033">本区间还含前序业务、Apply 调度及当前日志解码等待。</text>
+<path d="M455 991 L455 1009" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="35" y="1016" width="840" height="112" rx="13" fill="#dcfce7" stroke="#15803d"/>
+<g transform="translate(51,1034)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="100" y="1049" font-size="23" style="fill:#172033">3 计算 + 4 安装 + 5 完成</text>
+<text x="55" y="1085" font-size="20" style="fill:#172033">Mean 0.051 + 1.431 + 0.650 ms</text>
+<text x="55" y="1112" font-size="18" style="fill:#475569">相同业务；安装包含增长的回执 / outbox 历史</text>
+<text x="925" y="197" font-size="29" style="fill:#172033">SOFA JRaft — Mean 80.727 ms</text>
+<rect x="925" y="220" width="840" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(941,238)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="990" y="253" font-size="23" style="fill:#172033">1 入口 / 准入</text>
+<text x="945" y="289" font-size="20" style="fill:#172033">Mean 0.509 ms</text>
+<text x="945" y="316" font-size="18" style="fill:#475569">编码、入队、owner 接纳；不含外部 Client RPC</text>
+<path d="M1345 332 L1345 357" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="363" width="840" height="301" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="945" y="397" font-size="24" style="fill:#172033">9 接纳 → commit 派发 — Mean 4.856 ms</text>
+<rect x="940" y="423" width="390" height="112" rx="13" fill="#ffedd5" stroke="#b45309"/>
+<g transform="translate(956,441)" fill="none" stroke="#b45309" stroke-width="2"><path d="M0 5 V26 C0 34 36 34 36 26 V5"/><ellipse cx="18" cy="5" rx="18" ry="5"/><path d="M0 16 C0 24 36 24 36 16"/></g>
+<text x="1005" y="456" font-size="23" style="fill:#172033">7 本地日志持久化</text>
+<text x="960" y="492" font-size="20" style="fill:#172033">Mean 0.967 ms</text>
+<text x="960" y="519" font-size="18" style="fill:#475569">Native RocksDB</text>
+<rect x="1360" y="423" width="390" height="112" rx="13" fill="#dbeafe" stroke="#2563eb"/>
+<g transform="translate(1376,441)" fill="none" stroke="#2563eb" stroke-width="2"><path d="M7 7 L31 7 L19 29Z"/><circle cx="7" cy="7" r="5"/><circle cx="31" cy="7" r="5"/><circle cx="19" cy="29" r="5"/></g>
+<text x="1425" y="456" font-size="23" style="fill:#172033">8 首发 → 成功 ACK</text>
+<text x="1380" y="492" font-size="20" style="fill:#172033">Mean 4.468 ms</text>
+<text x="1380" y="519" font-size="18" style="fill:#475569">包括 Follower 磁盘与 ACK 消费</text>
+<text x="945" y="572" font-size="21" style="fill:#172033">本地落盘 ∥ 对端复制：可能重叠，不相加。</text>
+<text x="945" y="608" font-size="20" style="fill:#172033">第 9 项还含发送前门禁、owner 调度与 quorum 等待。</text>
+<text x="945" y="641" font-size="20" style="fill:#172033">第 8 项不是纯网络 RTT；框内数字是请求区间 Mean。</text>
+<path d="M1345 664 L1345 694" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="700" width="840" height="291" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="945" y="737" font-size="23" style="fill:#172033">12 commit 派发 → 业务开始 — 73.565 ms</text>
+<rect x="940" y="760" width="810" height="112" rx="13" fill="#e2e8f0" stroke="#475569"/>
+<g transform="translate(956,778)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="1005" y="793" font-size="23" style="fill:#172033">原生 commit / FSM 交接</text>
+<text x="960" y="829" font-size="20" style="fill:#172033">10 / 11: N/A</text>
+<text x="960" y="856" font-size="18" style="fill:#475569">没有独立同名 commit 文件区间；N/A 不是零</text>
+<g transform="translate(945,899)" fill="none" stroke="#475569" stroke-width="2"><rect x="0" y="5" width="8" height="24"/><rect x="13" y="5" width="8" height="24"/><rect x="26" y="5" width="8" height="24"/></g>
+<text x="998" y="919" font-size="21" style="fill:#172033">原生 FSM 队列 / 日志获取</text>
+<text x="945" y="962" font-size="20" style="fill:#172033">本区间还含前序业务、Apply 调度及当前日志解码等待。</text>
+<path d="M1345 991 L1345 1009" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="925" y="1016" width="840" height="112" rx="13" fill="#dcfce7" stroke="#15803d"/>
+<g transform="translate(941,1034)" fill="none" stroke="#15803d" stroke-width="2"><rect x="5" y="5" width="26" height="24" rx="3"/><path d="M0 9 H5 M0 17 H5 M0 25 H5 M31 9 H36 M31 17 H36 M31 25 H36 M10 0 V5 M18 0 V5 M26 0 V5 M10 29 V34 M18 29 V34 M26 29 V34"/></g>
+<text x="990" y="1049" font-size="23" style="fill:#172033">3 计算 + 4 安装 + 5 完成</text>
+<text x="945" y="1085" font-size="20" style="fill:#172033">Mean 0.033 + 1.108 + 0.655 ms</text>
+<text x="945" y="1112" font-size="18" style="fill:#475569">相同业务；安装包含增长的回执 / outbox 历史</text>
+<rect x="35" y="1160" width="1730" height="180" rx="15" fill="#f3e8ff" stroke="#9333ea"/>
+<path d="M65 1210 H95 L102 1178 L110 1244 L119 1210 H150 L158 1190 L166 1225 L174 1210 H205" fill="none" stroke="#9333ea" stroke-width="3"/>
+<text x="235" y="1215" font-size="26" style="fill:#7e22ce">JVM / GC / OS 调度尖峰可穿过所有线程和阶段</text>
+<text x="65" y="1260" font-size="21" style="fill:#172033">尖峰符号是风险示意，不是合成的实测波形；长尾与 GC 时间相交也不等于 GC 导致全部长尾。</text>
+<text x="65" y="1300" font-size="21" style="fill:#172033">诊断保留 GC / monitor / force 事件；CPU 与 off-CPU 火焰图 NOT_MEASURED。</text>
+<text x="35" y="1395" font-size="23" style="fill:#172033">可相加路径：1 + 9 + 12 + 3 + 4 + 5；第 2 项 = 9 + 12；不要再加 7 / 8 / 10 / 11。</text>
+<text x="35" y="1440" font-size="21" style="fill:#172033">图为逻辑依赖；已运行 Apply 可以早于 owner 回调看到 durable commit，不要求新增串行线程跳转。</text>
+</svg>

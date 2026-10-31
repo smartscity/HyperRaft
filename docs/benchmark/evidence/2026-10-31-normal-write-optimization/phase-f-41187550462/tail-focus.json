@@ -1,0 +1,39 @@
+{
+  "case": "1-5-CANDIDATE/20261031-091723-normal-stages-ce26ab27-1127-4426-84a7-4bfeb760b563",
+  "requestId": 1103,
+  "stage12Ms": 500.305967,
+  "intersectionsMs": {
+    "APPLY_READ": 0.520993,
+    "APPLY_EXECUTE": 455.511822
+  },
+  "previousBusinessMs": 450.821066,
+  "uncoveredMs": 44.27315200000004,
+  "longestIntersectingInstalls": [
+    {
+      "requestId": 1073,
+      "wallMs": 15.086145,
+      "overlapMs": 15.086145
+    },
+    {
+      "requestId": 1084,
+      "wallMs": 12.725384,
+      "overlapMs": 12.725384
+    },
+    {
+      "requestId": 1071,
+      "wallMs": 12.45571,
+      "overlapMs": 12.45571
+    },
+    {
+      "requestId": 1078,
+      "wallMs": 12.265235,
+      "overlapMs": 12.265235
+    },
+    {
+      "requestId": 1090,
+      "wallMs": 11.844048,
+      "overlapMs": 11.844048
+    }
+  ],
+  "semantics": "Same Leader State-thread interval intersections. Installation spans are wall time including scheduling, GC and software; this is not an exclusive CPU or GC attribution."
+}

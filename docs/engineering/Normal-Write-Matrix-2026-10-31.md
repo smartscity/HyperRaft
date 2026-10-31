@@ -1,6 +1,6 @@
 # Normal-write fixed-work matrix: Phase F design
 
-Status: IMPLEMENTED; local correctness PASS, Actions timing NOT_RUN. Phase C was
+Status: COMPLETE; local and remote correctness PASS. [Actions 41187550462](https://github.com/smartscity/HyperRaft/actions/runs/41187550462) and full raw revalidation PASS; performance objectives PARTIALLY_MET. See the [bilingual final review](../benchmark/analysis/2026-10-31-normal-write-optimization/final-report.zh-CN.md) for retained gains and unresolved tail regressions. Phase C was
 reverted and D/E retained existing runtime ownership, as recorded in [the staged plan](Normal-Write-Optimization-2026-10-31.md).
 This is the user's authorized A–F investigation, not a new production capability.
 
@@ -176,5 +176,9 @@ The `normal-matrix` Actions profile implements the bounded job above. It builds
 both clean runtime checkouts, verifies native correctness, preserves source/JAR
 hashes, runs the final eighteen diagnostics and then the 120 normal/storage-only
 samples serially. Every child has a hard deadline; failure retains partial evidence
-and stops. No automatic timing retry is configured. Phase F timing remains NOT_RUN
-until a real dispatched run passes complete raw revalidation.
+and stops. No automatic timing retry is configured. Phase F completed as Actions
+41187550462 at 83c9c06; the full ZIP SHA256, both raw manifests, all eighteen
+diagnostics and all 120 matrix samples passed local revalidation. Performance
+objectives are PARTIALLY_MET: default fixed-work gains coexist with a consistent
+history-growth P99 regression and no clear large-payload mean benefit. See the
+[final evidence and limitations](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-f-41187550462/README.md).
