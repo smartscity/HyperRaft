@@ -29,9 +29,9 @@ change is presumed; a proposed incompatible change gets its own design decision.
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
 | B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
 | C | Pre-send waiting, peer flow control and replication scheduling | COMPLETE: diagnosis and fair-scheduling trial verified | ROLLBACK scheduling; E2E improvement inconsistent and P99.9 regresses |
-| D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
-| E | Admission/owner scheduling | NOT_RUN | Evidence required |
-| F | Cross-scenario correctness, repeated comparisons, final report | NOT_RUN | Evidence required |
+| D | Commit publication and WAL lifecycle, preserving recovery | REVIEW_COMPLETE; no new runtime candidate | Retain recovery/force/channel ownership; existing batch ablation proceeds in F |
+| E | Admission/owner scheduling | REVIEW_COMPLETE; no new runtime candidate | Preserve bounds/shared workers; fixed-arrival controls proceed in F |
+| F | Cross-scenario correctness, repeated comparisons, final report | DESIGN_PREPARED; implementation/timing NOT_RUN | Fixed-work matrix and final matched twelve-stage comparison required |
 
 No phase silently inherits a performance PASS from its predecessor. A failed or
 noise-level experiment is retained as evidence but does not justify accumulating
@@ -568,3 +568,26 @@ to the retained5e10100full-build snapshot. This targeted rollback check is not a
 new whole-repository clean build. Candidate7ee17c9's full clean results and rejected
 performance remain preserved. Bilingual SVGs were visually reviewed; no protocol
 window,force,success semantics or resource bounds changed in the retained runtime.
+
+## Phases D/E: review complete, no additional runtime change
+
+[Chinese review](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-d-e.zh-CN.md)
+and [English review](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-d-e.en.md)
+map the latest cache-baseline storage/slot evidence to recovery, batching, resource
+lifetime and admission mechanisms. No unimplemented candidate gets performance
+PASS. Preserve force/publication order, operation-scoped descriptors, safe cold
+reads, shared workers and bounded admission. Existing batch ceilings and fixed
+arrival behavior are tested in F; extra sleep, spinning, larger queues and
+unproven channel/format changes are not retained. The independent C trial remains
+rejected, with its better local metrics and worse tails both preserved.
+
+## Phase F execution design
+
+The [fixed-work matrix design](Normal-Write-Matrix-2026-10-31.md) defines ownership,
+bounds, twelve cells, three balanced rounds, exact histories and all arrival
+outcomes. One final original/cache/JRaft instrumented comparison supplies the
+matched twelve-stage report; a separate probe-free matrix supplies fixed-work
+controls. Both use one common harness. A single hosted job is bounded at110minutes,
+with900seconds for the final diagnostic and3600seconds for matrix/storage-only
+cases. Each matrix child is bounded at120seconds, and invalid samples stop without
+automatic retry. No timing or implementation PASS is claimed by this design.
