@@ -40,6 +40,7 @@ public final class NormalMatrixCase {
                         "warmupPolicy", "512 fixed requests per Group in separate fleet; fresh measurement history"));
         var report = new LinkedHashMap<String, Object>();
         report.put("status", "INVALID");
+        report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
         report.put("engine", engine.name());
         report.put("scenario", scenario);
         var driver = new FixedAccountDriver();

@@ -8,7 +8,6 @@ import io.hyperraft.core.state.SnapshotStateMachine;
 import io.hyperraft.runtime.precompute.Precomputation;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -23,6 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class AccountStateMachine implements SnapshotStateMachine,
         Precomputation<Request, State, Result> {
     private final String diagnosticNode;
+    private final AccountHistoryPolicy historyPolicy;
     private volatile State state;
     private final AtomicLong preparedRequests = new AtomicLong();
     private long commandCalculations;
@@ -32,6 +32,11 @@ public final class AccountStateMachine implements SnapshotStateMachine,
     }
 
     public AccountStateMachine(long balance, String diagnosticNode) {
+        this(balance, diagnosticNode, AccountHistoryPolicy.configured());
+    }
+
+    public AccountStateMachine(long balance, String diagnosticNode, AccountHistoryPolicy historyPolicy) {
+        this.historyPolicy = java.util.Objects.requireNonNull(historyPolicy, "historyPolicy");
         this.diagnosticNode = diagnosticNode;
         state = State.initial(balance);
     }
@@ -113,15 +118,7 @@ public final class AccountStateMachine implements SnapshotStateMachine,
             }
             accounts.put(change.account(), change.after());
         }
-        var receipts = new HashMap<>(before.receipts());
-        for (Fact fact : batch.facts()) {
-            if (receipts.putIfAbsent(fact.request().id(), fact) != null) {
-                throw new IllegalStateException("duplicate fact in result batch");
-            }
-        }
-        var events = new ArrayList<>(before.outbox());
-        events.addAll(batch.events());
-        State after = new State(batch.resultRevision(), accounts, receipts, events);
+        State after = historyPolicy.install(before, batch, accounts);
         state = after;
         return batch.results();
     }

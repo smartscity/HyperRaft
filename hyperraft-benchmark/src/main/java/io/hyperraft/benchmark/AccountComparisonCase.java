@@ -39,6 +39,7 @@ public final class AccountComparisonCase {
                                 ? "per-batch ReadIndex and applied-state barrier" : "startup-barrier-only")));
         var report = new LinkedHashMap<String, Object>();
         report.put("status", "INVALID");
+        report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
         report.put("engine", engine.name());
         report.put("mode", mode.name());
         report.put("nodes", 3);

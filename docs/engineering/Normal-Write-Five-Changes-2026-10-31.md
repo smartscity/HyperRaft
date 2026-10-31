@@ -82,3 +82,28 @@ boundary tests, not an end-to-end network timing result. No format, wire, quorum
 force ordering or client success boundary changes. No new worker or three-field
 expansion. Whole-repository clean build and timed Benchmark remain NOT_RUN at
 this phase checkpoint.
+
+### Phase 2 implementation review
+
+The benchmark-owned `ReceiptHistory` AVL index copies a logarithmic search path;
+`OutboxHistory` copies four bounded 32-reference tree blocks per event. Only final
+package-owned immutable implementations bypass State's defensive copying. Public
+mutable inputs remain copied. Account balances keep their existing bounded copy.
+`AccountHistoryPolicy` is an explicit Strategy shared by both native adapters:
+`-Dhyperraft.benchmark.accountHistory=COPY` reproduces the old business model;
+`SHARED` is the new default. Reports record the selected model. No Raft schema,
+snapshot bytes, receipt retention, capacity, idempotency or result semantics change.
+
+Account and four-way adapter tests passed in 1m03s. New checks compare 2,048
+identical mixed-success requests across both models, old roots, retries/conflicts,
+byte-identical snapshots, restore and subsequent execution; randomized 65,536-ID
+index/outbox checks cross every block boundary and validate capacity and immutable
+views. Native account replication/restart and both engine adapter checks remain
+included. Allocation and timing improvement are NOT_MEASURED. The first Gradle
+attempt omitted the benchmark-module opt-in and failed before task execution;
+the corrected command used `-PincludeBenchmark=true` and passed.
+
+Pattern review: domain-owned persistent composites plus explicit history Strategy;
+no generic utilities, new dependencies, workers, mutable state bags or protocol
+responsibility expansion. The only new StateMachine collaborator is the immutable
+policy. Full clean build remains scheduled after all phases.

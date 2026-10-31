@@ -88,8 +88,8 @@ public final class AccountModel {
                         Map<Long, Fact> receipts, List<Event> outbox) {
         public State {
             accounts = Map.copyOf(accounts);
-            receipts = Map.copyOf(receipts);
-            outbox = List.copyOf(outbox);
+            receipts = receipts instanceof ReceiptHistory ? receipts : Map.copyOf(receipts);
+            outbox = outbox instanceof OutboxHistory ? outbox : List.copyOf(outbox);
             if (revision < 0 || accounts.size() > 1024 || receipts.size() > MAX_RECEIPTS
                     || outbox.size() > MAX_RECEIPTS) {
                 throw new IllegalArgumentException("state bounds");
