@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.BenchmarkRecordingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-31T07:04:53.145Z" hostname="LideMacBook-Pro-2.local" time="14.732">
+  <properties/>
+  <testcase name="realAeronRequestsCorrelateToDurableApplyWithoutChangingPayload(Path)" classname="io.hyperraft.benchmark.BenchmarkRecordingTest" time="14.326"/>
+  <testcase name="failuresCloseAttemptsAndRestoreThreadBinding(Path)" classname="io.hyperraft.benchmark.BenchmarkRecordingTest" time="0.156"/>
+  <testcase name="stageRecordingHasNoAsynchronousSamplingPreset(Path)" classname="io.hyperraft.benchmark.BenchmarkRecordingTest" time="0.092"/>
+  <testcase name="rawRecordingSurvivesExportFailure(Path)" classname="io.hyperraft.benchmark.BenchmarkRecordingTest" time="0.134"/>
+  <testcase name="disabledRecordingCreatesNoArtifact(Path)" classname="io.hyperraft.benchmark.BenchmarkRecordingTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

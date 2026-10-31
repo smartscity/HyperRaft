@@ -19,6 +19,7 @@ from normal_repeated_analysis import distribution, dispersion
 from normal_stages import manifest
 from normal_write_probes import retrieval
 from normal_write_attribution import attribution
+from normal_replication_analysis import analyze as replication_analysis
 from plan import read_json, write_json
 
 ORDER = ['BASELINE', 'CANDIDATE', 'JRAFT', 'JRAFT', 'CANDIDATE', 'BASELINE']
@@ -56,6 +57,7 @@ def execute(baseline, candidate, output, data_root):
     installations = {key: binaries(root, harness) for key, root in roots.items()}
     require_matching_dependencies(installations['BASELINE'][1], installations['CANDIDATE'][1])
     receipt = dict(status='RUNNING', sources=sources, order=ORDER, repetitions=3,
+                   replicationProbes=True,
                    harnessSource=sources['CANDIDATE'], harnessJar=str(harness),
                    harnessSha256=hashlib.sha256(harness.read_bytes()).hexdigest(),
                    binaries={key: value[1] for key, value in installations.items()}, cases=[],
@@ -66,7 +68,8 @@ def execute(baseline, candidate, output, data_root):
     java = str(Path(os.environ['JAVA_HOME']) / 'bin/java')
     options = ['-Xms1g', '-Xmx1g', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
                '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED', '-Dhyperraft.diagnostics=true',
-               '-Dbenchmark.observe=true', '-Dbenchmark.normalWriteProbes=true', f'-javaagent:{harness}']
+               '-Dbenchmark.observe=true', '-Dbenchmark.normalWriteProbes=true',
+               '-Dbenchmark.replicationProbes=true', f'-javaagent:{harness}']
     options += [f'-Djraft.signal.{key}.dir={native}'
                 for key in ['node.describe', 'node.metrics', 'thread.pool.metrics']]
     started = time.monotonic()
@@ -99,6 +102,7 @@ def execute(baseline, candidate, output, data_root):
                 if result_problems(result, engine, 'NORMAL'):
                     raise ValueError(f'{name} failed correctness/accounting')
                 analyze(folders[0].parent, engine, result['successful'])
+                replication_analysis(folders[0].parent)
         receipt['finalSources'] = {key: source_snapshot(root) for key, root in roots.items()}
         if receipt['finalSources'] != sources:
             raise ValueError('source drift')
@@ -165,6 +169,7 @@ def summarize(root):
         if (environment.get('gitCommit') != receipt['sources'][runtime]['commit']
                 or environment.get('gitDirty') is not False
                 or environment.get('normalWriteProbes') is not True
+                or environment.get('replicationProbes', False) != receipt.get('replicationProbes', False)
                 or environment.get('measurementVersion') != 'normal-account-stages-v2'
                 or environment.get('executionMode') != 'NORMAL'
                 or environment.get('engine') != sample['engine'].lower()
@@ -193,7 +198,9 @@ def summarize(root):
                           tps=result['requestsPerSecond'], stages=stages['stages'], requests=requests,
                           leader=stages['leader'], retrieval=retrieval(folder, sample['variant'],
                               stages['leader'], [r['index'] for r in requests]),
-                          attribution=attribution(folder)))
+                          attribution=attribution(folder),
+                          replicationGates=(replication_analysis(folder)
+                                            if receipt.get('replicationProbes') else None)))
     variants = {}
     for variant in ['BASELINE', 'CANDIDATE', 'JRAFT']:
         samples = [c for c in cases if c['variant'] == variant]

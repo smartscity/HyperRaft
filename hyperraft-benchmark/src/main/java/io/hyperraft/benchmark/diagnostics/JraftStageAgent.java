@@ -24,6 +24,9 @@ public final class JraftStageAgent {
         if (Boolean.getBoolean("benchmark.normalWriteProbes")) {
             NormalWriteStageAgent.install(instrumentation);
         }
+        if (Boolean.getBoolean("benchmark.replicationProbes")) {
+            NormalReplicationStageAgent.install(instrumentation);
+        }
         new AgentBuilder.Default()
                 .disableClassFormatChanges()
                 .with(AgentBuilder.Listener.StreamWriting.toSystemError().withErrorsOnly())

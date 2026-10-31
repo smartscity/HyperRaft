@@ -26,6 +26,7 @@ public final class NormalStageCase {
                 Map.ofEntries(
                         Map.entry("measurementVersion", "normal-account-stages-v2"),
                         Map.entry("normalWriteProbes", Boolean.getBoolean("benchmark.normalWriteProbes")),
+                        Map.entry("replicationProbes", Boolean.getBoolean("benchmark.replicationProbes")),
                         Map.entry("recordingProfile", "explicit-stage-events-no-async-sampling"),
                         Map.entry("businessStateMachine", "account-transfer-v1"),
                         Map.entry("executionMode", "NORMAL"),

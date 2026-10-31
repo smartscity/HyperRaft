@@ -28,7 +28,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
 | B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
-| C | Pre-send waiting, peer flow control and replication scheduling | NOT_RUN | Evidence required |
+| C | Pre-send waiting, peer flow control and replication scheduling | IN_PROGRESS: opt-in gate diagnostics; fixed-work validation PASS, timed diagnosis pending | Runtime candidate requires evidence |
 | D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
 | E | Admission/owner scheduling | NOT_RUN | Evidence required |
 | F | Cross-scenario correctness, repeated comparisons, final report | NOT_RUN | Evidence required |
@@ -300,3 +300,75 @@ acceptance and not a cross-run gain from Phase A's different hardware.
 and [raw evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-b-41176102542/README.md)
 record the retained change and outstanding C–F work. No C–F performance outcome
 is inferred from this phase.
+
+## Phase C diagnostic design (before implementation)
+
+Phase B leaves accepted-to-first-send at 20.320 ms and stage 9 at 29.222 ms,
+while dispatch after local durability and the first successful ACK averages
+0.020 ms. This does not identify the single peer window as the sole cause.
+Before a runtime candidate, extend only the opt-in common benchmark agent.
+Runtime ownership and the one-flight contract remain unchanged for this audit.
+
+| Observation | Owner / lifecycle | Pattern |
+|---|---|---|
+| Peer send opportunities, track/ACK/retry identities | New benchmark-only PeerReplicationProbe; scalar JFR facts; no protocol object retention | Observer / bytecode interceptor; cached reflection metadata only |
+| Storage slot acceptance/completion and replication reads | New benchmark-only NormalReplicationStageAgent; call-scoped samples, no runtime fields | Reuse existing interceptor and NormalWriteProbe event |
+| Waiting-window intersections and occupancy | Offline reducer; bounded by retained artifact, separate from live protocol | Reuse interval analysis; no runtime metrics maps |
+
+Prepare observations record each effective peer's next/match index, current
+inflight identity/range/bytes and whether the captured append plan offered data.
+Track and ACK events retain term/request/peer identity; retry events distinguish
+retransmission from new work. These are owner-thread snapshots, not mutable views.
+Reflection access failures emit a diagnostic failure event and invalidate the
+measurement rather than silently inventing zero occupancy. Cached reflection
+metadata has class lifetime; it does not retain a server, Group or payload.
+
+Storage slot timing spans submit entry to entry of a successful complete call;
+the completion callback can submit a new operation, so exit-time pairing would
+incorrectly overlap two slots. Completion events record the saved entry timestamp.
+No event allocation is added on unsuccessful completion polls. Replication read
+spans identify asynchronous cache-hit reads as well as segment misses.
+
+Analysis is initially limited to the existing single-Group protocol. It matches
+the Leader owner thread using existing RESERVED events; it must not silently
+apply this identity to multi-Group traces. Storage-slot overlap shows a blocking
+mechanism can be active during pre-send waiting; it is not a unique attribution
+when peer progress/window constraints overlap. Window occupancy is measured over
+the request admission-to-final-completion interval, with clipping and explicit
+unmatched-boundary handling. Actual send counts/bytes and retry rate are separate
+from configuration ceilings. Missing equivalent JRaft internal probes stay N/A.
+
+Fixed-work native fixtures must prove prepare/track/ACK coverage, balanced storage
+slots, read observations and 128 fully correlated successful requests before
+any timed run. A same-runner diagnostic then reuses the documented 18-case,
+three-round, 900-second case budget / 30-minute workflow envelope, unchanged
+native durability and workload. This is a diagnosis with unchanged runtime,
+not an additional optimization gain. There is no automatic retry after a failed
+sample. A subsequent runtime candidate, if justified, gets its own design,
+deterministic safety tests and previous/candidate comparison before retention.
+
+No State/Strategy/Factory/Builder expansion belongs in the Raft runtime for these
+observations. No public API, wire schema, persistent format, thread, executor,
+peer state or queue behavior changes. Multiple-flight implementation remains
+conditional on measured evidence and a cohesive bounded window design.
+
+### Phase C diagnostic verification and review
+
+Benchmark-owned interceptors and the offline slot/window reducer are implemented.
+Native fixed-work tests passed (3/3, no skips); all 128 requests per engine
+correlate. HyperRaft records 256 per-peer entry opportunities and complete tracked
+coverage, balanced storage slots and actual replication reads. Four new offline
+regressions distinguish callback-submit ordering, missing events, stale ACK/retry
+identity and empty probes; all 68 Python tests passed. Benchmark module build
+passed in 5m54s (59 tests, zero failures/errors, two opt-in skips). This is not a
+new full repository clean build; production runtime sources remain unchanged.
+[Raw local diagnostic evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-c-local/README.md).
+
+Architecture/pattern review: reused benchmark-only bytecode Observer/interceptor
+and JFR value events. Reflection caches hold class metadata only; offline maps
+own reconstruction, not live Raft state. No runtime field, queue, branch, thread,
+force, lifecycle or protocol invariant changed. The observed Session/Flow/Storage
+sources match d301fd7, so both runtime sides expose the same instrumented shapes.
+Post-I/O owner-return markers are bounded observations, not exact OS scheduler
+measurements. Timed diagnosis still must pass complete raw coverage and provenance
+before selecting any runtime candidate.

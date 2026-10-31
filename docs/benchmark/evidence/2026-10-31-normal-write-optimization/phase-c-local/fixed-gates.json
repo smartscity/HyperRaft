@@ -1,0 +1,220 @@
+{
+  "ownerThread": "hyperraft-node-3-2",
+  "count": 128,
+  "measurementWindowNanos": 1365955047,
+  "storageSlots": 20,
+  "storageBoundaryCoverage": {
+    "leftCensoredCompletions": 0,
+    "rightCensoredSlots": 0
+  },
+  "storageSlotTypes": {
+    "APPEND": 6,
+    "COMMIT": 6,
+    "READ": 8,
+    "UNKNOWN": 0
+  },
+  "postIoToOwnerCompleteEntry": {
+    "count": 20,
+    "meanMs": 0.18271764999999998,
+    "maxMs": 0.316547,
+    "p50Ms": 0.210772,
+    "p95Ms": 0.289172,
+    "p99Ms": 0.316547,
+    "p999Ms": 0.316547
+  },
+  "completeEntryBeforeIoMarker": {
+    "count": 0,
+    "lag": null
+  },
+  "operationEndAfterMeasurement": 0,
+  "waitIntersections": {
+    "admissionStorageAPPEND": {
+      "count": 128,
+      "meanMs": 171.13225090625,
+      "maxMs": 276.726853,
+      "p50Ms": 126.743464,
+      "p95Ms": 276.647064,
+      "p99Ms": 276.717899,
+      "p999Ms": 276.726853
+    },
+    "admissionStorageCOMMIT": {
+      "count": 128,
+      "meanMs": 9.6928695390625,
+      "maxMs": 40.022171,
+      "p50Ms": 0.0,
+      "p95Ms": 40.022171,
+      "p99Ms": 40.022171,
+      "p999Ms": 40.022171
+    },
+    "admissionStorageREAD": {
+      "count": 128,
+      "meanMs": 0.0,
+      "maxMs": 0.0,
+      "p50Ms": 0.0,
+      "p95Ms": 0.0,
+      "p99Ms": 0.0,
+      "p999Ms": 0.0
+    },
+    "admissionStorageUNKNOWN": {
+      "count": 128,
+      "meanMs": 0.0,
+      "maxMs": 0.0,
+      "p50Ms": 0.0,
+      "p95Ms": 0.0,
+      "p99Ms": 0.0,
+      "p999Ms": 0.0
+    },
+    "admissionOutsideStorageSlots": {
+      "count": 128,
+      "meanMs": 1.9918787421875,
+      "maxMs": 11.774764,
+      "p50Ms": 1.133471,
+      "p95Ms": 4.398781,
+      "p99Ms": 10.125408,
+      "p999Ms": 11.774764
+    },
+    "admissionTotal": {
+      "count": 128,
+      "meanMs": 182.8169991875,
+      "maxMs": 278.198082,
+      "p50Ms": 127.271114,
+      "p95Ms": 278.118293,
+      "p99Ms": 278.189128,
+      "p999Ms": 278.198082
+    },
+    "admissionPostIoOwnerReturnOverlap": {
+      "count": 128,
+      "meanMs": 0.2082200625,
+      "maxMs": 0.621704,
+      "p50Ms": 0.082386,
+      "p95Ms": 0.621704,
+      "p99Ms": 0.621704,
+      "p999Ms": 0.621704
+    },
+    "preSendStorageAPPEND": {
+      "count": 128,
+      "meanMs": 107.317777765625,
+      "maxMs": 193.549689,
+      "p50Ms": 60.133516,
+      "p95Ms": 193.549689,
+      "p99Ms": 193.549689,
+      "p999Ms": 193.549689
+    },
+    "preSendStorageCOMMIT": {
+      "count": 128,
+      "meanMs": 60.3645758046875,
+      "maxMs": 95.851986,
+      "p50Ms": 40.022171,
+      "p95Ms": 95.851986,
+      "p99Ms": 95.851986,
+      "p999Ms": 95.851986
+    },
+    "preSendStorageREAD": {
+      "count": 128,
+      "meanMs": 0.5614008671875,
+      "maxMs": 0.894419,
+      "p50Ms": 0.315415,
+      "p95Ms": 0.894419,
+      "p99Ms": 0.894419,
+      "p999Ms": 0.894419
+    },
+    "preSendStorageUNKNOWN": {
+      "count": 128,
+      "meanMs": 0.0,
+      "maxMs": 0.0,
+      "p50Ms": 0.0,
+      "p95Ms": 0.0,
+      "p99Ms": 0.0,
+      "p999Ms": 0.0
+    },
+    "preSendOutsideStorageSlots": {
+      "count": 128,
+      "meanMs": 57.3015924765625,
+      "maxMs": 133.300588,
+      "p50Ms": 4.390836,
+      "p95Ms": 133.300588,
+      "p99Ms": 133.300588,
+      "p999Ms": 133.300588
+    },
+    "preSendTotal": {
+      "count": 128,
+      "meanMs": 225.5453469140625,
+      "maxMs": 268.867928,
+      "p50Ms": 235.158037,
+      "p95Ms": 268.867928,
+      "p99Ms": 268.867928,
+      "p999Ms": 268.867928
+    },
+    "preSendPostIoOwnerReturnOverlap": {
+      "count": 128,
+      "meanMs": 0.8677336171875,
+      "maxMs": 1.069241,
+      "p50Ms": 1.007411,
+      "p95Ms": 1.069241,
+      "p99Ms": 1.069241,
+      "p999Ms": 1.069241
+    }
+  },
+  "prepareBatchOpportunities": {
+    "OFFERED": 4,
+    "PROGRESS_AND_INFLIGHT": 7,
+    "PROGRESS": 1
+  },
+  "prepareEntryOpportunities": {
+    "OFFERED": 6,
+    "PROGRESS_AND_INFLIGHT": 219,
+    "PROGRESS": 31
+  },
+  "peerWindows": {
+    "dataFlightOccupancy": {
+      "node-2": 0.8495507348859336,
+      "node-1": 0.8154736515278602
+    },
+    "configuredDataWindow": 1,
+    "sendBatchEntries": {
+      "count": 12,
+      "mean": 21.333333333333332,
+      "p50": 30,
+      "p99": 32,
+      "maximum": 32
+    },
+    "sendBatchPayloadBytes": {
+      "count": 12,
+      "mean": 618.6666666666666,
+      "p50": 870,
+      "p99": 928,
+      "maximum": 928
+    },
+    "trackedDataRequests": 12,
+    "retries": 0,
+    "emptyProbeRetries": 0,
+    "retryPerTrackedDataRequest": 0.0,
+    "ignoredOrUntrackedAcks": 8,
+    "leftCensoredRetries": 0,
+    "rightCensoredFlights": 0,
+    "trackedToOwnerAck": {
+      "count": 12,
+      "meanMs": 189.52903866666665,
+      "maxMs": 362.00652,
+      "p50Ms": 155.32824,
+      "p95Ms": 362.00652,
+      "p99Ms": 362.00652,
+      "p999Ms": 362.00652
+    }
+  },
+  "replicationReads": {
+    "calls": 8,
+    "entries": 250,
+    "payloadBytes": 7250,
+    "wall": {
+      "count": 8,
+      "meanMs": 0.033316625,
+      "maxMs": 0.100553,
+      "p50Ms": 0.020757,
+      "p95Ms": 0.100553,
+      "p99Ms": 0.100553,
+      "p999Ms": 0.100553
+    }
+  },
+  "semantics": "Single Group. Storage intersections partition each wait by slot type; peer occupancy overlaps those constraints and must not be added. Track-to-owner-ACK includes transport, follower persistence and owner consumption; it is not network RTT. Prepare opportunities count two peers per entry. Post-I/O owner-return is nested inside storage slots, not additive to them; complete entry timestamps can precede an I/O end marker by a recorded race. Boundary-censored windows are explicit; no runtime safety state is changed."
+}

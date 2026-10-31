@@ -77,6 +77,20 @@ class NormalStageTest {
             assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals("APPLY_QUEUE")
                     && event.getLong("queueWaitNanos") >= 0));
             assertFalse(probes.stream().anyMatch(event -> event.getBoolean("failed")));
+            if (Boolean.getBoolean("benchmark.replicationProbes")) {
+                var peers = events.stream().filter(event -> event.getEventType().getName()
+                        .equals("io.hyperraft.PeerReplicationProbe")).toList();
+                assertFalse(peers.stream().anyMatch(event -> event.getString("stage").equals("PROBE_FAILED")));
+                assertEquals(256, peers.stream().filter(event -> event.getString("stage").equals("PREPARE"))
+                        .mapToLong(event -> event.getLong("lastIndex") - event.getLong("firstIndex") + 1).sum());
+                assertTrue(peers.stream().anyMatch(event -> event.getString("stage").equals("TRACK")
+                        && event.getLong("lastIndex") >= event.getLong("firstIndex")));
+                assertTrue(peers.stream().anyMatch(event -> event.getString("stage").equals("ACK")
+                        && event.getString("status").equals("ADVANCED")));
+                for (String stage : List.of("STORAGE_SUBMIT", "STORAGE_COMPLETE", "REPLICATION_READ")) {
+                    assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals(stage)), stage);
+                }
+            }
         }
         Files.writeString(output.resolve("fixture.json"), BenchmarkReporter.json(Map.of(
                 "engine", engine.name(), "successful", 128, "status", "PASS")));
