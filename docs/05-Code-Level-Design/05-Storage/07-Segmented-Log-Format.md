@@ -126,7 +126,7 @@ either metadata or a legacy image fail explicitly.
 
 ## Read and thread ownership
 
-`term(index)` uses the primitive index. A range read opens one channel and
+`term(index)` uses the primitive index. A cache-miss range read opens one channel and
 performs one positional read per touched segment. Leader batch payload reads and follower
 conflict comparisons run on the existing shared storage executor, with request
 construction/ACK on the Replica owner. A lightweight heartbeat needs only
@@ -137,6 +137,44 @@ the protocol owner. One in-flight `ReplicaStorage` operation per Replica supplie
 I/O backpressure; a deduplicated peer send queue is bounded to 1024 peers and
 owns no worker. No per-Group executor is introduced. User-requested
 `entries(from,to)` materializes only that requested range.
+
+### Bounded recent-entry retrieval (2026-10-31 candidate)
+
+`FileLogStorage` owns one package-private `RecentLogEntries` per replica directory.
+It retains at most 256 immutable entry identities and 1 MiB of payload, with FIFO
+insertion eviction and oversized-entry bypass. Structural map memory is bounded
+by the entry count; 1 MiB is a payload budget, not an exact retained-heap claim.
+Aggregate retained payload is bounded by 1 MiB times open replica owners. No
+buffer view, public setting, persistent format or worker is introduced.
+
+Successfully durable append/replacement and validated cold reads may populate
+this derived working set. Only retained committed entries can bypass the long
+FileLogStorage mutation monitor: readers validate the same volatile metadata
+object before and after lookup and check poisoning. Committed identities cannot
+be replaced by suffix truncation. Uncommitted reads, misses, partial range hits
+and metadata transitions retain the original serialized path. Range cache access
+returns a complete immutable result, never a partial prefix.
+
+The separate cache monitor performs bounded memory operations only. The sole
+nested lock order is FileLogStorage to cache; misses release cache before
+acquiring FileLogStorage. Mutations preserve every existing force and metadata
+publication boundary. Suffix truncation invalidates removed indices before reuse;
+compaction invalidates the prefix; snapshot installation conservatively clears
+all derived identities. Every cache read obeys the poisoned-owner guard.
+
+`LogEntry` keeps defensive payload ownership. Cold reads still validate CRC and
+identity. A cache hit reuses a previously durable/validated immutable value; it
+does not re-read media to detect subsequent bit rot. Startup recovery always scans
+authoritative storage and starts with an empty cache, so corruption cannot be
+hidden by a surviving cache across reopen. This is not a replacement for media
+scrubbing. No cache state authorizes ACK, commit or client success. Group shutdown
+stops/drains runtime users as before; the cache has no asynchronous work or handle
+to close, and dropping its storage owner releases its references. A retained old
+storage reference remains individually bounded until released.
+
+This section records the candidate's safety/ownership contract. Performance
+retention is decided by the staged evidence in
+[Normal Write Optimization](../../engineering/Normal-Write-Optimization-2026-10-31.md).
 
 The design uses a Port/Adapter (`LogStorage`/`FileLogStorage`), a codec for wire
 format ownership, and cohesive segment/catalog value owners. A separate WAL

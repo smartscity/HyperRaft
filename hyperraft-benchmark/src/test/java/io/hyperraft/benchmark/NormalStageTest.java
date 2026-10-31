@@ -69,7 +69,45 @@ class NormalStageTest {
                 && "SIGUSR2 handler".equals(event.getThread().getJavaName())));
         assertEquals(128, events.stream().filter(event -> event.getEventType().getName()
                 .equals("io.hyperraft.AccountStage") && event.getString("stage").equals("REQUEST")).count());
+        if (engine == BenchmarkEngine.HYPERRAFT && Boolean.getBoolean("benchmark.normalWriteProbes")) {
+            var probes = events.stream().filter(event -> event.getEventType().getName()
+                    .equals("io.hyperraft.NormalWriteProbe")).toList();
+            assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals("APPLY_BATCH")
+                    && event.getLong("count") > 0));
+            assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals("APPLY_QUEUE")
+                    && event.getLong("queueWaitNanos") >= 0));
+            assertFalse(probes.stream().anyMatch(event -> event.getBoolean("failed")));
+        }
         Files.writeString(output.resolve("fixture.json"), BenchmarkReporter.json(Map.of(
                 "engine", engine.name(), "successful", 128, "status", "PASS")));
     }
+
+    @org.junit.jupiter.api.Test
+    void retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(
+            @org.junit.jupiter.api.io.TempDir Path data) throws Exception {
+        var node = new io.hyperraft.core.identity.NodeId("probe-node");
+        var group = new io.hyperraft.core.identity.GroupId("probe-group");
+        var first = new io.hyperraft.core.log.LogEntry(1, 1, new byte[] {1, 2});
+        var original = new io.hyperraft.storage.log.FileLogStorage(data, node, group);
+        original.append(first);
+        original.commit(1);
+        var reopened = new io.hyperraft.storage.log.FileLogStorage(data, node, group);
+        Path recording = data.resolve("read-probe.jfr");
+        try (var ignored = BenchmarkRecording.startStages(recording)) {
+            assertEquals(first, reopened.entry(1).orElseThrow());
+            assertEquals(first, reopened.entry(1).orElseThrow());
+            reopened.append(java.util.stream.LongStream.rangeClosed(2, 260)
+                    .mapToObj(index -> new io.hyperraft.core.log.LogEntry(index, 1, new byte[] {3})).toList());
+        }
+        var probes = RecordingFile.readAllEvents(recording).stream()
+                .filter(event -> event.getEventType().getName().equals("io.hyperraft.NormalWriteProbe"))
+                .toList();
+        var reads = probes.stream().filter(event -> event.getString("stage").equals("SEGMENT_READ")).toList();
+        assertEquals(1, reads.size());
+        assertEquals(1, reads.getFirst().getLong("count"));
+        assertEquals(35, reads.getFirst().getLong("bytes"));
+        assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals("CACHE_EVICTION")));
+        assertFalse(probes.stream().anyMatch(event -> event.getBoolean("failed")));
+    }
+
 }

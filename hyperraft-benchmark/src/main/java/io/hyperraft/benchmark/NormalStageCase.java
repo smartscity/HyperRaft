@@ -25,6 +25,7 @@ public final class NormalStageCase {
         var reporter = new BenchmarkReporter(Path.of(args[1]), "normal-stages", Path.of(args[2]), engine,
                 Map.ofEntries(
                         Map.entry("measurementVersion", "normal-account-stages-v2"),
+                        Map.entry("normalWriteProbes", Boolean.getBoolean("benchmark.normalWriteProbes")),
                         Map.entry("recordingProfile", "explicit-stage-events-no-async-sampling"),
                         Map.entry("businessStateMachine", "account-transfer-v1"),
                         Map.entry("executionMode", "NORMAL"),

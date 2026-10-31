@@ -27,7 +27,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 | Phase | Scope | State | Retain decision |
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
-| B | Bounded log-owner recent entries and safe Apply retrieval | DESIGN_REVIEWED; implementation next | Evidence required |
+| B | Bounded log-owner recent entries and safe Apply retrieval | CORRECTNESS_PASS; timed verification pending | Timed evidence required |
 | C | Pre-send waiting, peer flow control and replication scheduling | NOT_RUN | Evidence required |
 | D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
 | E | Admission/owner scheduling | NOT_RUN | Evidence required |
@@ -181,9 +181,97 @@ Markdown links: 1,290 checked, no errors. Three new Mermaid diagrams rendered.
 Pooled Mean/P50/P99 ms: HyperRaft 128.011/121.830/265.069 (29,982 requests),
 JRaft 83.123/78.248/153.996 (46,105 requests). HyperRaft was slower in every sample
 on both mean and P99. The earlier one-run P99 advantage is not a stable premise.
-The full local clean correctness build was started on unchanged production code;
-its final result is pending and must not be inferred from these diagnostic gates.
+The local baseline build completed 198 integration tests with no failures or skips,
+and the benchmark module completed 58 tests with 0 failures and 1 skipped opt-in
+fixture. It was deliberately stopped before later compilation could mix candidate
+test sources with old binaries; its overall status is CANCELLED, not clean-build
+PASS. Candidate-wide verification must use a fresh build.
 
 This phase establishes a new within-run diagnostic reference, not strict
 reproduction of the original hardware or a dedicated capacity baseline. Every
 candidate still requires previous/candidate controls on the same runner.
+
+
+### Phase B diagnostic boundary
+
+Benchmark-owned Byte Buddy advice observes LogSegment.readRange (record bytes and
+call count), ApplyGroup.applyCommitted (actual applied index delta), CommittedApply
+queue residence and cache evictions. A disabled flag installs no new advice. The
+same candidate benchmark/agent JAR and JVM flags must run baseline and candidate
+runtime JARs; source and every binary hash are retained separately. The baseline
+has no cache class, so its eviction probe is absent rather than a fake hit rate.
+Existing APPLY_READ spans supply the logical per-entry denominator; intersecting
+SEGMENT_READ spans on the same thread identifies cold reads. OS/device IOPS and
+page-cache misses are not inferred from Java readRange calls. Missing CPU/off-CPU
+sampling remains UNKNOWN. New fixed-work tests prove probe transformation and a
+cold-read/warm-hit/eviction sequence before timed comparison.
+
+
+### Phase B comparison budget and decision boundary
+
+After candidate correctness and clean-build verification, the `normal-compare`
+workflow checks out original runtime d301fd7 and the committed candidate. Both run
+with the candidate's identical benchmark/agent JAR first on the classpath; the
+old benchmark JAR is excluded. All remaining runtime and dependency JAR hashes
+are retained. External dependencies must match exactly, both source trees must
+remain clean and unchanged, and runtime Git identities are checked separately
+from the common harness identity. The source override is explicit evidence, not
+an unreported claim that the old harness is being used.
+
+One hosted runner executes three B/C/J/J/C/B rounds (18 fresh measured fleets).
+Each sample uses the original separate 5-second warmup and 10-second measurement,
+64 inflight, one Group, three replicas, 1 GiB heap, durable majority plus committed
+Leader Apply success, and the same opt-in probes. Configured warmup/measure time
+is 270 seconds; child lifetime at most 90 seconds; all measured cases together
+at most 900 seconds; workflow at most 30 minutes including two builds, correctness
+fixtures, export and artifact upload. Stop on first failure and retain partial
+artifacts. No automatic retry hides a failed sample.
+
+Retain/revert decisions inspect per-round and pooled mean/P50/P99, throughput,
+full stage partitions, inferred Leader Apply cache hit rate, actual segment read
+calls/record bytes, >=1ms monitor waits, coalesced-task queue residence and Apply
+batch sizes. A task queue mean is not a per-request latency contribution. A
+closed-loop throughput change is not proof of equal-arrival-rate latency gain;
+fixed-history/arrival-rate checks belong to Phase F. Original-run and Phase A
+hardware differences cannot supply an optimization delta.
+
+### Phase B post-implementation ownership review
+
+Reviewed both `FileLogStorage` fast paths against every mutation, including the
+interval between durable metadata publication and cache population/invalidation.
+A miss remains serialized; a committed hit must validate the captured immutable
+metadata identity. Committed entries cannot be truncated/replaced below commit;
+a new snapshot boundary excludes removed indices. The cache monitor never nests
+the storage monitor, and no retained reference points into a mutable byte buffer.
+Mutation poisoning is checked on entry and again before the independent return.
+No durability/publication call was removed or reordered. Media corruption after
+a successful durable write is still detected by cold/reopen validation; the
+in-memory identity path is not a media-scrubbing operation.
+
+The cache owns FIFO/accounting/invalidation; FileLogStorage gains one owner
+reference. No new protocol state, worker, public setting or persistent format.
+Existing StateStripe serial apply and CommittedApply coalescing remain intact.
+Batch prefetch was deliberately not combined with this first candidate. The
+1 MiB payload / 256 entry bound can evict the active window for large payloads;
+that is a matrix dimension, not permission to increase the bound without evidence.
+
+Offline attribution now explicitly handles an already-running Apply task seeing
+new durable commit metadata before the owner returns its completion callback.
+The repeated baseline contained five such requests. Commit-operation intervals
+are intersected with each request's wait; the original signed ordering is
+retained as callback-lag evidence. This prevents an incorrect serial diagram or
+negative inferred wait. Original raw traces and twelve-stage measurements are
+unchanged. [C–E candidate review](../benchmark/analysis/2026-10-31-normal-write-optimization/remaining-path-review.zh-CN.md)
+records the next ownership/safety questions without implementing those phases.
+
+### Phase B correctness outcome
+
+Clean Java 21 build PASS in 25m 23s. Standard tasks: 723 reported tests, 0 failures
+and errors, 2 skipped opt-in diagnostics; explicit normalStageTest: 3 passed,
+0 skipped. Integration 198, Runtime 132, Storage 59 passed. All 153 current gates
+passed (131 active, 22 architecture), MISSING_TEST 0. Offline Python 64 passed.
+Both fixed-work timelines correlate 128/128 requests; the candidate Leader's
+128 Apply reads all reuse immutable recent entries with no Segment read calls.
+This is correctness/probe evidence, not a local timed benchmark.
+[Evidence and exact commands](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-b-local/README.md).
+Phase B retention remains undecided until the authorized Actions comparison.

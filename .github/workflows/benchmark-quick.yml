@@ -21,6 +21,7 @@ on:
           - account-comparison
           - normal-stages
           - normal-repeated
+          - normal-compare
         default: counter
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
@@ -91,7 +92,7 @@ jobs:
           if-no-files-found: warn
 
   measure:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile != 'normal-repeated'
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile != 'normal-repeated' && inputs.profile != 'normal-compare'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
@@ -247,6 +248,72 @@ jobs:
         with:
           name: normal-repeated-raw-${{ github.run_attempt }}
           path: ${{ runner.temp }}/normal-repeated/
+          retention-days: 90
+          if-no-files-found: warn
+
+  normal-compare:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile == 'normal-compare'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+      EXPLICIT_BASELINE_REF: ${{ inputs.baseline_ref }}
+    steps:
+      - name: Require an explicit runtime baseline
+        run: test -n "$EXPLICIT_BASELINE_REF"
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: baseline
+          ref: ${{ inputs.baseline_ref }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build baseline and verify native timelines
+        working-directory: baseline
+        run: |
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist :hyperraft-benchmark:normalStageTest --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+      - name: Build candidate and verify storage safety and probes
+        working-directory: candidate
+        run: |
+          ./gradlew -PincludeBenchmark=true :hyperraft-storage:test :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py'
+      - name: Retain source, binary and correctness provenance
+        run: |
+          for source in baseline candidate; do
+            destination="$RUNNER_TEMP/normal-compare/provenance/$source"
+            mkdir -p "$destination"
+            git -C "$source" rev-parse HEAD > "$destination/source.txt"
+            git -C "$source" status --porcelain > "$destination/dirty.txt"
+            test ! -s "$destination/dirty.txt"
+            sha256sum "$source"/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*.jar > "$destination/binaries.txt"
+            cp -R "$source/hyperraft-benchmark/build/normal-stage-fixtures" "$destination/"
+            cp -R "$source/hyperraft-benchmark/build/test-results/normalStageTest" "$destination/"
+          done
+          cp -R candidate/hyperraft-storage/build/test-results/test "$RUNNER_TEMP/normal-compare/provenance/storage-tests"
+          lscpu > "$RUNNER_TEMP/normal-compare/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/normal-compare/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/normal-compare/provenance/filesystem.txt"
+      - name: Three baseline-candidate-JRaft-JRaft-candidate-baseline repetitions
+        timeout-minutes: 17
+        run: |
+          python3 -B candidate/scripts/benchmark/normal_write_compare.py run \
+            --baseline "$PWD/baseline" --candidate "$PWD/candidate" \
+            --output "$RUNNER_TEMP/normal-compare/measurement" \
+            --data-root "$RUNNER_TEMP/normal-compare-data"
+      - name: Retain comparison evidence including partial failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normal-compare-raw-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/normal-compare/
           retention-days: 90
           if-no-files-found: warn
 

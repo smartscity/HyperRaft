@@ -21,6 +21,9 @@ public final class JraftStageAgent {
     private JraftStageAgent() {}
 
     public static void premain(String arguments, Instrumentation instrumentation) {
+        if (Boolean.getBoolean("benchmark.normalWriteProbes")) {
+            NormalWriteStageAgent.install(instrumentation);
+        }
         new AgentBuilder.Default()
                 .disableClassFormatChanges()
                 .with(AgentBuilder.Listener.StreamWriting.toSystemError().withErrorsOnly())

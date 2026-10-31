@@ -36,6 +36,7 @@ public final class FileLogStorage implements LogStorage {
 
     private final AtomicStorageFile metadataFile;
     private final SegmentCatalog segments;
+    private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
     private volatile boolean poisoned;
 
@@ -129,21 +130,66 @@ public final class FileLogStorage implements LogStorage {
             segments.append(entries);
             publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     entries.getLast().index(), metadata.commitIndex()));
+            entries.forEach(recent::retain);
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
         }
     }
 
+    /**
+     * Reuses an immutable committed identity without waiting for unrelated WAL or
+     * metadata I/O. A miss or concurrent metadata transition takes the original
+     * serialized storage path; no uncommitted identity bypasses that monitor.
+     */
     @Override
-    public synchronized Optional<LogEntry> entry(long index) {
+    public Optional<LogEntry> entry(long index) {
         checkHealthy();
-        return index > metadata.boundaryIndex() && index <= metadata.lastIndex()
-                ? Optional.of(segments.entry(index)) : Optional.empty();
+        DurableLogMetadata observed = metadata;
+        if (index > observed.boundaryIndex() && index <= observed.commitIndex()) {
+            LogEntry cached = recent.entry(index);
+            if (cached != null && metadata == observed) {
+                checkHealthy();
+                return Optional.of(cached);
+            }
+        }
+        return retainedEntry(index);
     }
 
+    private synchronized Optional<LogEntry> retainedEntry(long index) {
+        checkHealthy();
+        if (index <= metadata.boundaryIndex() || index > metadata.lastIndex()) {
+            return Optional.empty();
+        }
+        LogEntry cached = recent.entry(index);
+        if (cached != null) {
+            return Optional.of(cached);
+        }
+        LogEntry loaded = segments.entry(index);
+        recent.retain(loaded);
+        return Optional.of(loaded);
+    }
+
+    /**
+     * Reuses an all-hit committed range under one short cache monitor. Partial
+     * hits and uncommitted ranges remain serialized with durable mutations.
+     */
     @Override
-    public synchronized List<LogEntry> entries(long fromInclusive, long toInclusive) {
+    public List<LogEntry> entries(long fromInclusive, long toInclusive) {
+        checkHealthy();
+        DurableLogMetadata observed = metadata;
+        if (fromInclusive > observed.boundaryIndex() && toInclusive >= fromInclusive
+                && toInclusive <= observed.commitIndex()) {
+            List<LogEntry> cached = recent.entries(fromInclusive, toInclusive);
+            if (cached != null && metadata == observed) {
+                checkHealthy();
+                return cached;
+            }
+        }
+        return retainedEntries(fromInclusive, toInclusive);
+    }
+
+    private synchronized List<LogEntry> retainedEntries(long fromInclusive, long toInclusive) {
         checkHealthy();
         if (fromInclusive < firstRetainedIndex() || toInclusive < fromInclusive - 1
                 || toInclusive > metadata.lastIndex()) {
@@ -152,7 +198,13 @@ public final class FileLogStorage implements LogStorage {
         if (toInclusive < fromInclusive) {
             return List.of();
         }
-        return segments.entries(fromInclusive, toInclusive);
+        List<LogEntry> cached = recent.entries(fromInclusive, toInclusive);
+        if (cached != null) {
+            return cached;
+        }
+        List<LogEntry> loaded = segments.entries(fromInclusive, toInclusive);
+        loaded.forEach(recent::retain);
+        return loaded;
     }
 
     @Override
@@ -220,6 +272,7 @@ public final class FileLogStorage implements LogStorage {
             publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     lastIndexKept, metadata.commitIndex()));
             segments.truncateSuffix(lastIndexKept);
+            recent.truncateAfter(lastIndexKept);
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
@@ -262,6 +315,7 @@ public final class FileLogStorage implements LogStorage {
             segments.append(replacement);
             publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     replacement.getLast().index(), newCommitIndex));
+            replacement.forEach(recent::retain);
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
@@ -283,6 +337,7 @@ public final class FileLogStorage implements LogStorage {
             publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                     metadata.lastIndex(), metadata.commitIndex()));
             segments.compactPrefix(lastIncludedIndex);
+            recent.compactThrough(lastIncludedIndex);
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
@@ -306,6 +361,7 @@ public final class FileLogStorage implements LogStorage {
             throw new IllegalStateException("snapshot conflicts with committed suffix");
         }
         try {
+            recent.clear();
             if (matches) {
                 publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                         metadata.lastIndex(), Math.max(lastIncludedIndex, metadata.commitIndex())));

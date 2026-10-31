@@ -12,7 +12,7 @@
 
 1. 115.705 ms 是闭环 64 在途、三副本同 JVM 的嵌入式请求端到端延迟，没有 Client RPC。不能将它解释成生产跨机器延迟。
 2. 本地 append Future 只证明本地持久化；`HyperRaftAccountTarget.poll()` 另外等待 Leader commit/apply 与对应业务回执后才完成压测请求。JRaft 经 FSM closure 完成。第 5 项包含这两种适配器完成机制的差异。
-3. 第 12 项从 **Commit 存储提交** 开始，而非持久 Commit 完成。它包含第 10/11 项、owner 取回完成、Apply 队列、前序日志业务执行、自己的读取/解码等。79.688 ms 不是每条日志一次读取花了 79 ms。
+3. 第 12 项从 **Commit 存储提交** 开始，而非持久 Commit 完成。它覆盖 Commit 发布、可能的 owner 取回和 Apply 排队、前序日志业务执行、自己的读取/解码等。已运行的 Apply 可直接看到持久 metadata，不保证等待本轮 owner 回调；第 10/11 项是独立操作观察，不能强制作为串行子段。79.688 ms 不是每条日志一次读取花了 79 ms。
 
 ## 真实时序：磁盘与网络存在重叠
 
@@ -44,8 +44,11 @@ sequenceDiagram
     O->>D: COMMIT_SUBMITTED：持久化commitIndex
     Note over O,D: 第9项止点；第12项起点
     D->>D: 同一FileLogStorage监视器内原子发布元数据
-    D-->>O: COMMIT_DURABLE后，owner取回完成
-    O->>S: 合并的CommittedApply任务
+    opt State stripe没有运行中的Apply任务
+        D-->>O: COMMIT_DURABLE后，owner取回完成
+        O->>S: 合并的CommittedApply任务
+    end
+    Note over D,S: 已运行的Apply可看到新durable commitIndex并继续，不必等本轮owner回调
     Note over D,S: 早先已提交条目的Apply读取可等待后续append/commit的同一把锁
     loop 每次最多maxEntries，按index顺序
         S->>D: 同步log.entry(next)：实际在State线程读取文件
@@ -182,3 +185,22 @@ flowchart LR
 每个引擎六个样本；分位数从全部请求重新计算，并非平均样本分位数。单样本均值的标准差和范围见[汇总JSON](../../evidence/2026-10-31-normal-write-optimization/phase-a-41171731097/summary.json)。这里只报告描述性波动，不把同一runner的连续样本当作独立机器样本计算置信度。
 
 **本轮修正后的目标**：均值和尾延迟都需要改善；不再把旧报告的P99优势当作稳定前提。第12项与第9项仍作为首要候选，但优化贡献必须由同机原版/候选版对照证明。
+
+## 后续边界复核：Apply 不必等待本轮 owner 回调
+
+三轮原始数据的补充归因发现，5 / 29,982 条 HyperRaft 请求的业务计算开始早于该 commit 的
+`COMMITTED` owner 回调事件。这与 `ApplyGroup.nextCommittedEntry` 每条读取
+volatile `log.commitIndex()` 的源码一致：前一轮任务尚在执行时，可以继续消费
+新发布的 committed prefix。`COMMIT_DURABLE` 事件也记录在 metadata 发布之后，
+不是发布本身的线性化点。不能据此推断提前应用未持久化数据。
+
+因此，新的归因脚本把 commit 队列、I/O、owner 回取与请求等待窗口求交，
+单独保留 Apply 早于回调的数量及时间差；不把负数当作等待，也不截掉原始证据。
+旧报告四段均值只描述其原样本，不是所有请求必经的严格串行链。
+十二位置的原始测量保持不变；只有真正分割同一请求窗口的交集才可相加。
+
+补充原始数据归因（本轮，ms）：accepted→firstSend H **19.334** / J **0.374**；
+第 12 项 H **93.810** = Leader 读取交集 **40.248** + Leader 执行交集
+**44.117** + 未覆盖 **9.445**。J 第 12 项 **75.631** = 前序业务交集
+**68.063** + 未覆盖 **7.569**。两者完成数量和累计业务历史不同，不能把交集差
+直接当单条计算速度差。详见[补充归因数据](../../evidence/2026-10-31-normal-write-optimization/phase-a-41171731097/attribution.json)。

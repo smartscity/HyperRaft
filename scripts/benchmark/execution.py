@@ -23,15 +23,16 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def git(*arguments):
-    return subprocess.check_output(["git", *arguments], cwd=ROOT, timeout=15)
+def git(*arguments, root=None):
+    return subprocess.check_output(["git", *arguments], cwd=root or ROOT, timeout=15)
 
 
-def source_snapshot():
+def source_snapshot(root=None):
+    root = Path(root or ROOT)
     fingerprint = hashlib.sha256()
-    paths = sorted(set(git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split(b"\0")) - {b""})
+    paths = sorted(set(git("ls-files", "-z", "--cached", "--others", "--exclude-standard", root=root).split(b"\0")) - {b""})
     for raw in paths:
-        path = ROOT / os.fsdecode(raw)
+        path = root / os.fsdecode(raw)
         fingerprint.update(raw + b"\0")
         if path.is_symlink():
             fingerprint.update(os.readlink(path).encode())
@@ -39,15 +40,15 @@ def source_snapshot():
             fingerprint.update(path.read_bytes())
         else:
             fingerprint.update(b"DELETED")
-    return {"commit": git("rev-parse", "HEAD").decode().strip(),
-            "dirty": bool(git("status", "--porcelain").strip()),
+    return {"commit": git("rev-parse", "HEAD", root=root).decode().strip(),
+            "dirty": bool(git("status", "--porcelain", root=root).strip()),
             "treeSha256": fingerprint.hexdigest()}
 
 
-def run_process(command, log, timeout):
+def run_process(command, log, timeout, cwd=None):
     """Bound a child process group; retain logs on timeout/interruption."""
     with Path(log).open("w") as output:
-        process = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
+        process = subprocess.Popen(command, cwd=cwd or ROOT, stdout=output, stderr=subprocess.STDOUT,
                                    start_new_session=True)
         try:
             return process.wait(timeout=timeout), None

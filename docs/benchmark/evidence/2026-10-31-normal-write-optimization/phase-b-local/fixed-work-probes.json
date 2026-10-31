@@ -1,0 +1,42 @@
+{
+  "logicalReads": 128,
+  "coldLogicalReads": 0,
+  "cacheHitLogicalReads": 128,
+  "inferredLeaderApplyCacheHitRate": 1.0,
+  "segmentReadCalls": 0,
+  "segmentRecordBytes": 0,
+  "readsPerCompletedRequest": 0.0,
+  "logicalReadWall": {
+    "count": 128,
+    "meanMs": 0.004578109375,
+    "maxMs": 0.110705,
+    "p50Ms": 0.003149,
+    "p95Ms": 0.008905,
+    "p99Ms": 0.017617,
+    "p999Ms": 0.110705
+  },
+  "applyTaskQueueResidence": {
+    "count": 6,
+    "meanMs": 0.5246233333333333,
+    "maxMs": 1.049918,
+    "p50Ms": 0.22052,
+    "p95Ms": 1.049918,
+    "p99Ms": 1.049918,
+    "p999Ms": 1.049918
+  },
+  "applyBatchCounts": [
+    31,
+    1,
+    32,
+    26,
+    6,
+    32
+  ],
+  "applyTasks": 6,
+  "longStorageMonitorWaitMs": 0.0,
+  "cacheMonitorWaitMs": 0.0,
+  "monitorThresholdMs": 1,
+  "allReplicaCacheEvictions": 0,
+  "wholeJvmGcPauseMs": 0.0,
+  "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events"
+}
