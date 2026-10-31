@@ -168,3 +168,35 @@ ReplicationProgress remains confirmed quorum state. Existing factories/immutable
 configuration are reused. No worker, protocol type, wire or durable format changes.
 Public configuration construction remains source/binary callable through retained
 constructor overloads; the new record component participates in value equality.
+
+### Phase 5 ownership contract
+
+Agent completion can fall through into its existing single bounded pass only when
+the storage callback leaves the slot empty. It never loops completions or drains
+all ingress; a callback-submitted operation remains a barrier. This changes one
+scheduling turn, not Group thread ownership, spinning or queue capacity.
+
+Inbox extraction transfers one typed `ReplicaInboxWork` to the dispatcher under
+its short monitor; protocol handlers run afterward. Appends clone at most 32 KiB
+before admission locking. The work owns exceptional completion until the handler
+transfers it onward. Agent already serializes step and stop; Inbox.stop rejects
+queued work while extracted work belongs to the executing owner. No accepted
+future may be lost merely because the handler throws. Command is adopted here
+for typed ownership, not a weak Object queue or a generic task bag.
+
+### Phase 5 implementation review
+
+Runtime regressions pass after adding callback-outside-lock, concurrent admission,
+queued-versus-extracted shutdown ownership, exception completion and bounded
+same-turn continuation checks. The first run failed the snapshot cancellation
+rejection fixture because cleanup was now submitted in the completion turn before
+the fixture shut down its executor. Injection now shuts down after actual I/O but
+before its owner continuation; all failure/resource assertions remain. Final run:
+143 Runtime tests, zero failures/errors/skips, 2m02s. This is an intentional
+scheduling change verified at the operation boundary, not a removed assertion.
+
+Architecture review: no new mutable Agent fields, loops, worker or admission
+capacity. Typed extracted commands own terminal callback failure behavior;
+protocol algorithms remain in their existing flows. Stop/step serialization
+remains in Agent. Performance and cross-Group impact still require the matched
+experiment and full integration gate.

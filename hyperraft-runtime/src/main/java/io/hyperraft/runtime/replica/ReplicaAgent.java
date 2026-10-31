@@ -73,13 +73,17 @@ final class ReplicaAgent {
                 return true;
             }
             boolean heartbeatProgress = protocol.heartbeat(now);
+            boolean completionProgress = false;
             if (storage.busy()) {
-                boolean completed = storage.complete();
-                boolean acknowledgementProgress = storage.permitsMemoryReplication()
-                        && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
-                boolean replicationProgress = storage.permitsMemoryReplication()
-                        && protocol.scheduleReplication();
-                return completed || acknowledgementProgress || replicationProgress || heartbeatProgress || readProgress;
+                completionProgress = storage.complete();
+                if (storage.busy()) {
+                    boolean acknowledgementProgress = storage.permitsMemoryReplication()
+                            && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
+                    boolean replicationProgress = storage.permitsMemoryReplication()
+                            && protocol.scheduleReplication();
+                    return completionProgress || acknowledgementProgress || replicationProgress
+                            || heartbeatProgress || readProgress;
+                }
             }
             boolean transferProgress = protocol.transferTick(now);
             if (storage.busy()) {
@@ -107,7 +111,8 @@ final class ReplicaAgent {
                 return true;
             }
             boolean replicationProgress = protocol.scheduleReplication();
-            return electionProgress
+            return completionProgress
+                    || electionProgress
                     || heartbeatProgress
                     || snapshotProgress
                     || membershipProgress

@@ -124,25 +124,31 @@ final class ReplicaInbox {
         return PeerAdmission.BACKPRESSURED;
     }
 
-    synchronized CompletableFuture<LogEntry> append(byte[] payload) {
+    CompletableFuture<LogEntry> append(byte[] payload) {
         return append(payload, null);
     }
 
-    synchronized CompletableFuture<LogEntry> append(byte[] payload,
+    CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application) {
         return append(payload, application, -1);
     }
 
-    synchronized CompletableFuture<LogEntry> append(byte[] payload,
+    CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
         Objects.requireNonNull(payload, "payload");
-        CompletableFuture<LogEntry> result = new CompletableFuture<>();
         if (payload.length > 32 * 1024) {
-            result.completeExceptionally(
-                    new IllegalArgumentException("LogEntry payload too large"));
-        } else if (!accepting) {
+            return CompletableFuture.failedFuture(new IllegalArgumentException("LogEntry payload too large"));
+        }
+        // The caller's bytes are detached before entering the admission monitor.
+        return enqueueOwnedAppend(payload.clone(), application, expectedTerm);
+    }
+
+    private synchronized CompletableFuture<LogEntry> enqueueOwnedAppend(byte[] payload,
+            io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
+        CompletableFuture<LogEntry> result = new CompletableFuture<>();
+        if (!accepting) {
             result.completeExceptionally(new RuntimeFailure(Reason.SERVER_STOPPED));
-        } else if (!appends.offer(new Append(payload.clone(), result, application, expectedTerm))) {
+        } else if (!appends.offer(new Append(payload, result, application, expectedTerm))) {
             result.completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
             observation.appends().rejected();
         } else {
@@ -226,31 +232,52 @@ final class ReplicaInbox {
         return true;
     }
 
-    synchronized boolean drainBatch(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
-                  Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
+    /**
+     * Transfers one bounded work item under the monitor, then invokes its handler
+     * on the single dispatcher outside that monitor. Agent serializes lifecycle
+     * stop with execution; the transferred work owns callback failure completion.
+     */
+    boolean drainBatch(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
+                       Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
+        ReplicaInboxWork work;
+        synchronized (this) {
+            work = extract(peerHandler, appendHandler, changeHandler, transferHandler);
+        }
+        if (work == null) {
+            return false;
+        }
+        work.execute();
+        return true;
+    }
+
+    private ReplicaInboxWork extract(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
+                                     Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
+        if (!accepting) {
+            return null;
+        }
         Change change = changes.poll();
         if (change != null) {
             observation.changes().drained();
-            changeHandler.accept(change);
-            return true;
+            return new ReplicaInboxWork.Change(change, changeHandler);
         }
         Transfer transfer = transfers.poll();
         if (transfer != null) {
             observation.transfers().drained();
-            transferHandler.accept(transfer);
-            return true;
+            return new ReplicaInboxWork.Transfer(transfer, transferHandler);
         }
-        if (preferAppend && drainAppend(appendHandler)) {
-            return true;
+        if (preferAppend) {
+            ReplicaInboxWork work = extractAppends(appendHandler);
+            if (work != null) {
+                return work;
+            }
         }
         PeerMessage message = messages.poll();
         if (message != null) {
             observation.peers().drained();
             preferAppend = true;
-            peerHandler.accept(message);
-            return true;
+            return new ReplicaInboxWork.Peer(message, peerHandler);
         }
-        return drainAppend(appendHandler);
+        return extractAppends(appendHandler);
     }
 
     boolean drain(Consumer<PeerMessage> peerHandler, Consumer<Append> appendHandler) {
@@ -261,18 +288,17 @@ final class ReplicaInbox {
         });
     }
 
-    private boolean drainAppend(Consumer<List<Append>> handler) {
+    private ReplicaInboxWork extractAppends(Consumer<List<Append>> handler) {
         List<Append> batch = appends.drain();
         if (batch.isEmpty()) {
-            return false;
+            return null;
         }
         batch.forEach(request -> {
             observation.appends().drained();
             observation.bytes().queued(-request.payload().length - 33L);
         });
         preferAppend = false;
-        handler.accept(batch);
-        return true;
+        return new ReplicaInboxWork.Appends(batch, handler);
     }
 
     synchronized void stop(Throwable cause) {

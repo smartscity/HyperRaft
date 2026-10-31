@@ -165,7 +165,7 @@ class FollowerSnapshotLifecycleTest {
             fixture.driveIo();
             fixture.vote(2);
             fixture.io.completeNext();
-            fixture.replica.step();
+            // Reject cleanup before the completion turn can continue into snapshotTick.
             fixture.io.shutdown();
             fixture.replica.step();
             assertFalse(fixture.replica.running());

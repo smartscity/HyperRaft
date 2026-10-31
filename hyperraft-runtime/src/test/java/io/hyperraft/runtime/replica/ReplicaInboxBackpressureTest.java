@@ -2,6 +2,7 @@ package io.hyperraft.runtime.replica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
@@ -25,6 +26,67 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /** Architecture gate: admitted peer work must never disappear on overload. */
 final class ReplicaInboxBackpressureTest {
+    @Test
+    void blockedHandlerDoesNotBlockAdmissionAndStopRejectsOnlyQueuedOwnership() throws Exception {
+        ReplicaInbox inbox = inbox();
+        var accepted = inbox.append(new byte[] {1});
+        var entered = new java.util.concurrent.CountDownLatch(1);
+        var release = new java.util.concurrent.CountDownLatch(1);
+        try (var owner = Executors.newSingleThreadExecutor(); var producer = Executors.newSingleThreadExecutor()) {
+            var drain = owner.submit(() -> inbox.drainBatch(ignored -> {}, batch -> {
+                assertFalse(Thread.holdsLock(inbox));
+                entered.countDown();
+                try {
+                    assertTrue(release.await(5, TimeUnit.SECONDS));
+                } catch (InterruptedException failure) {
+                    throw new IllegalStateException(failure);
+                }
+                batch.forEach(request -> request.result().complete(
+                        new io.hyperraft.core.log.LogEntry(1, 1, request.payload())));
+            }, ignored -> {}, ignored -> {}));
+            try {
+                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                var queued = producer.submit(() -> inbox.append(new byte[] {2})).get(2, TimeUnit.SECONDS);
+                inbox.stop(new IllegalStateException("stop queued work"));
+                assertTrue(queued.isCompletedExceptionally());
+                assertFalse(accepted.isDone(), "extracted work belongs to the dispatcher");
+            } finally {
+                release.countDown();
+            }
+            assertTrue(drain.get(2, TimeUnit.SECONDS));
+            assertEquals(1, accepted.get(2, TimeUnit.SECONDS).payload()[0]);
+            assertTrue(inbox.append(new byte[] {3}).isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void callbackFailureTerminatesEveryExtractedRequest() {
+        ReplicaInbox inbox = inbox();
+        var first = inbox.append(new byte[] {1});
+        var second = inbox.append(new byte[] {2});
+        var failure = new IllegalStateException("handler failed before next owner");
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> inbox.drainBatch(
+                ignored -> {}, batch -> { throw failure; }, ignored -> {}, ignored -> {})));
+        assertTrue(first.isCompletedExceptionally());
+        assertTrue(second.isCompletedExceptionally());
+        var change = inbox.change(ReplicaInbox.MembershipAction.ADD_LEARNER, new NodeId("peer"));
+        assertThrows(IllegalStateException.class, () -> inbox.drainBatch(
+                ignored -> {}, ignored -> {}, request -> { throw failure; }, ignored -> {}));
+        assertTrue(change.isCompletedExceptionally());
+        inbox.stop(failure);
+    }
+
+    private static ReplicaInbox inbox() {
+        var local = new NodeId("local");
+        var peer = new NodeId("peer");
+        var membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(local, peer)));
+        var inbox = new ReplicaInbox(new ReplicaTopology(new ClusterId("inbox"), new GroupId("group"),
+                local, membership, Map.of(local, new Endpoint("localhost", 20101),
+                        peer, new Endpoint("localhost", 20102))));
+        inbox.start();
+        return inbox;
+    }
+
     @Test
     void peerIngressOnlyAdmitsAndProtocolHandlerRunsOnReplicaOwner() throws Exception {
         ClusterId clusterId = new ClusterId("owner-cluster");

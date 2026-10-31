@@ -388,6 +388,28 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void completionContinuesOneBoundedAdmissionWithoutDrainingBacklog(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            var receipts = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < 65; i++) {
+                receipts.add(fixture.replica.append(new byte[] {(byte) i}));
+            }
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(32, receipts.stream().filter(CompletableFuture::isDone).count());
+            assertEquals(33, fixture.log.lastIndex());
+            assertTrue(fixture.executor.pending != null,
+                    "same completion turn should submit the next bounded batch");
+            assertFalse(receipts.getLast().isDone(), "one turn cannot drain the backlog");
+        }
+    }
+
+    @Test
     void oldDurableEntriesSendWhileNewAppendStorageIsHeld(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
