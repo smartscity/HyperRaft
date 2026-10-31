@@ -7,7 +7,6 @@ import io.hyperraft.benchmark.account.AccountModel.State;
 import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.GroupId;
-import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.config.AppendSettings;
 import io.hyperraft.runtime.precompute.PrecomputedLane;
 import io.hyperraft.server.HyperRaftServer;
@@ -26,17 +25,13 @@ import java.util.concurrent.locks.LockSupport;
  * completing a request. All pending state is caller-owned and bounded at 256.
  */
 final class HyperRaftAccountTarget implements AccountComparisonTarget {
-    private record Pending(Request request, long deadline, CompletableFuture<LogEntry> append,
-                           CompletableFuture<Result> result) {}
-
     private final List<AccountStateMachine> machines = new ArrayList<>();
     private final AccountCodec codec = new AccountCodec();
     private final BenchmarkNodeFleet fleet;
     private final HyperRaftServer leader;
     private final AccountStateMachine machine;
-    private final long term;
     private final PrecomputedLane<Request, State, Result> prepared;
-    private final List<Pending> pending = new ArrayList<>();
+    private final HyperRaftNormalLane normal;
     private boolean closed;
 
     HyperRaftAccountTarget(Path root, Mode mode, long balance) {
@@ -47,9 +42,9 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
         }, codec);
         try {
             leader = awaitLeader();
-            term = leader.view(group()).currentTerm();
             machine = machines.get(fleet.servers().indexOf(leader));
             awaitAppliedBarrier();
+            normal = new HyperRaftNormalLane(group(), leader, machine, codec);
             prepared = mode == Mode.PRECOMPUTED
                     ? leader.precomputedLane(group(), machine, codec,
                             new AppendSettings(256, 1024 * 1024, 32, 48 * 1024, Duration.ZERO))
@@ -96,55 +91,15 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
 
     @Override
     public CompletableFuture<Result> submit(GroupId group, Request request, Duration timeout) {
-        if (closed || !group().equals(group) || timeout.isNegative() || timeout.isZero()
-                || pending.size() >= 256) {
+        if (closed || !group().equals(group) || timeout.isNegative() || timeout.isZero()) {
             return CompletableFuture.failedFuture(new IllegalStateException("account admission rejected"));
         }
-        if (prepared != null) {
-            return prepared.submit(request, timeout);
-        }
-        var result = new CompletableFuture<Result>();
-        pending.add(new Pending(request, System.nanoTime() + timeout.toNanos(),
-                leader.replica(group).append(codec.encode(request), null, term), result));
-        return result;
+        return prepared == null ? normal.submit(request, timeout) : prepared.submit(request, timeout);
     }
 
     @Override
     public boolean poll() {
-        if (prepared != null) {
-            return prepared.poll();
-        }
-        int before = pending.size();
-        var iterator = pending.iterator();
-        while (iterator.hasNext()) {
-            Pending write = iterator.next();
-            try {
-                var view = leader.view(group());
-                if (!view.running() || view.role() != ReplicaRole.LEADER || view.currentTerm() != term
-                        || System.nanoTime() >= write.deadline()) {
-                    throw new IllegalStateException("UNKNOWN_OUTCOME: account term changed or timed out");
-                }
-                if (!write.append().isDone()) {
-                    continue;
-                }
-                long index = write.append().join().index();
-                if (view.commitIndex() < index || leader.applyView(group()).appliedIndex() < index) {
-                    continue;
-                }
-                var fact = machine.snapshot().receipts().get(write.request().id());
-                if (fact == null || !fact.request().equals(write.request())) {
-                    throw new IllegalStateException("account receipt unavailable or conflicting");
-                }
-                io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("BIND",
-                        view.nodeId().value(), write.request().id(), index, index, 0, 0);
-                Result value = fact.result();
-                write.result().complete(codec.decodeResult(write.request(), codec.encodeResult(write.request(), value)));
-            } catch (RuntimeException failure) {
-                write.result().completeExceptionally(failure);
-            }
-            iterator.remove();
-        }
-        return pending.size() != before;
+        return prepared == null ? normal.poll() : prepared.poll();
     }
 
     @Override
@@ -174,9 +129,7 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
     @Override
     public void close() {
         closed = true;
-        pending.forEach(write -> write.result().completeExceptionally(
-                new IllegalStateException("UNKNOWN_OUTCOME: account target closed")));
-        pending.clear();
+        normal.close();
         if (prepared != null) {
             prepared.close();
         }

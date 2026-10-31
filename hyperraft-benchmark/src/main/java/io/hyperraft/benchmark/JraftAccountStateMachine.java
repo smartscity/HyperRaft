@@ -6,6 +6,7 @@ import com.alipay.sofa.jraft.Status;
 import com.alipay.sofa.jraft.core.StateMachineAdapter;
 import com.alipay.sofa.jraft.error.RaftException;
 import io.hyperraft.benchmark.account.AccountCodec;
+import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.core.command.Command;
 import java.util.concurrent.CompletableFuture;
@@ -19,11 +20,16 @@ import java.util.concurrent.CompletableFuture;
 final class JraftAccountStateMachine extends StateMachineAdapter {
     private final String diagnosticNode;
     private final AccountStateMachine account;
-    private final AccountCodec codec = new AccountCodec();
+    private final CommandCodec codec;
     private volatile long term;
     private volatile String failure;
 
     JraftAccountStateMachine(long balance, String node) {
+        this(balance, node, new AccountCodec());
+    }
+
+    JraftAccountStateMachine(long balance, String node, CommandCodec codec) {
+        this.codec = codec;
         diagnosticNode = node;
         account = new AccountStateMachine(balance, node);
     }

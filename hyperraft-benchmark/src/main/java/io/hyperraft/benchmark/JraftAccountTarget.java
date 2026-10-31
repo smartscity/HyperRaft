@@ -23,7 +23,7 @@ import java.util.concurrent.locks.LockSupport;
 final class JraftAccountTarget implements AccountComparisonTarget {
     private static final GroupId GROUP = new GroupId("group-1");
     private final List<JraftAccountNode> nodes = new ArrayList<>();
-    private final JraftAccountNode leader;
+    private final JraftAccountReplica leader;
     private final JraftAccountLane lane;
 
     JraftAccountTarget(Path root, Mode mode, long balance) {
@@ -44,10 +44,10 @@ final class JraftAccountTarget implements AccountComparisonTarget {
         }
     }
 
-    private JraftAccountNode awaitLeader() {
+    private JraftAccountReplica awaitLeader() {
         long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
         while (System.nanoTime() < deadline) {
-            var leaders = nodes.stream().filter(node -> node.node().isLeader()
+            var leaders = nodes.stream().map(node -> node.replica(GROUP)).filter(node -> node.node().isLeader()
                     && node.machine().term() > 0).toList();
             if (leaders.size() == 1) {
                 return leaders.getFirst();
@@ -102,7 +102,7 @@ final class JraftAccountTarget implements AccountComparisonTarget {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
             var state = leader.machine().account().snapshot();
-            if (nodes.stream().allMatch(node -> node.machine().failure() == null
+            if (nodes.stream().map(node -> node.replica(GROUP)).allMatch(node -> node.machine().failure() == null
                     && state.equals(node.machine().account().snapshot()))) {
                 return;
             }
@@ -119,7 +119,7 @@ final class JraftAccountTarget implements AccountComparisonTarget {
 
     @Override
     public List<AccountStateMachine> machines() {
-        return nodes.stream().map(node -> node.machine().account()).toList();
+        return nodes.stream().map(node -> node.replica(GROUP).machine().account()).toList();
     }
 
     @Override

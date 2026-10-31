@@ -134,7 +134,10 @@ tasks.register<Test>("normalStageTest") {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
-    filter { includeTestsMatching("*NormalStageTest") }
+    filter {
+        includeTestsMatching("*NormalStageTest")
+        includeTestsMatching("*StorageReadProbeTest")
+    }
     dependsOn(tasks.jar)
     systemProperty("hyperraft.diagnostics", "true")
     systemProperty("benchmark.normalWriteProbes", "true")

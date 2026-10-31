@@ -1,0 +1,2125 @@
+31/10/26, 4:59:14 pm ======31/10/26, 4:59:14 pm=31/10/26, 4:59:14 pm31/10/26, 4:59:14 pm ============31/10/26, 4:59:14 pm=31/10/26, 4:59:14 pm=  ======= ========== ======================================================================================================================================================================================================================================
+=
+=-- Timers== =-=-=-=-=-=-=-=======
+
+-- Timers -=-=-=-=-=-
+-
+--- Timers- ------------------=-==-===--------------------==-======----------=-==-====
+
+-- Timers -------------------------------=-=========-------------------=---=--=---=--=--=-=--31/10/26, 4:59:14 pm----== ===--=--==-===-=--=----=------==--=-----==-=----------------------==31/10/26, 4:59:14 pm=--=-==- --=-=-==-----
+====-
+===--
+scheduledThreadPool.JRaft-Global-ElectionTimer
+=----=-- Timers==             count = 10
+--- =31/10/26, 4:59:14 pm==-         mean rate = 0.04 calls/second
+--=-=31/10/26, 4:59:14 pm -=     1-minute rate = 0.02 calls/second
+----
+scheduledThreadPool.JRaft-Global-ElectionTimer
+-==--==      5-minute rate = 0.45 calls/second
+31/10/26, 4:59:14 pm =             count = 10
+--==-==
+    15-minute rate = 0.77 calls/second
+               min = 0.04 milliseconds
+               max = 111.93 milliseconds
+              mean = 11.79 milliseconds
+            stddev = 30.09 milliseconds
+            median = 0.21 milliseconds
+=              75% <= 7.24 milliseconds
+=              95% <= 111.93 milliseconds
+              98% <= 111.93 milliseconds
+              99% <= 111.93 milliseconds
+-            99.9% <= 111.93 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+         mean rate = 0.04 calls/second
+---     1-minute rate = 0.02 calls/second
+--------=-=-=-=-=-=-=-=-=-===-=-=----==-===-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=
+=-- Timers= =-=-=-=-=-=-=--=-=-=-=-=-=-=---------=--------==-=-=-=-             count = 10
+     5-minute rate = 0.45 calls/second
+-    15-minute rate = 0.77 calls/second
+-               min = 0.04 milliseconds
+=-=         mean rate = 0.04 calls/second
+-               max = 111.93 milliseconds
+--              mean = 11.79 milliseconds
+--            stddev = 30.09 milliseconds
+-            median = 0.21 milliseconds
+-              75% <= 7.24 milliseconds
+--              95% <= 111.93 milliseconds
+--              98% <= 111.93 milliseconds
+-------
+===scheduledThreadPool.JRaft-Global-ElectionTimer
+==============-=-=-=-=-=-     1-minute rate = 0.01 calls/second
+==--===-             count = 10
+-=              99% <= 111.93 milliseconds
+==            99.9% <= 111.93 milliseconds
+=     5-minute rate = 0.19 calls/second
+-===         mean rate = 0.04 calls/second
+-=--=-=-=-=-=-=-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+=-=-=             count = 10
+===--    15-minute rate = 0.31 calls/second
+=               min = 0.03 milliseconds
+=               max = 0.95 milliseconds
+=              mean = 0.41 milliseconds
+-            stddev = 0.29 milliseconds
+==-=-            median = 0.35 milliseconds
+=     1-minute rate = 0.02 calls/second
+              75% <= 0.52 milliseconds
+=-              95% <= 0.95 milliseconds
+-              98% <= 0.95 milliseconds
+-     5-minute rate = 0.45 calls/second
+              99% <= 0.95 milliseconds
+    15-minute rate = 0.77 calls/second
+            99.9% <= 0.95 milliseconds
+               min = 0.04 milliseconds
+               max = 111.93 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+              mean = 11.79 milliseconds
+            stddev = 30.09 milliseconds
+            median = 0.21 milliseconds
+              75% <= 7.24 milliseconds
+             count = 84
+              95% <= 111.93 milliseconds
+              98% <= 111.93 milliseconds
+         mean rate = 0.33 calls/second
+              99% <= 111.93 milliseconds
+==     1-minute rate = 0.14 calls/second
+=-         mean rate = 0.04 calls/second
+=
+=-=-=---=            99.9% <= 111.93 milliseconds
+=-     5-minute rate = 3.26 calls/second
+==-     1-minute rate = 0.01 calls/second
+scheduledThreadPool.JRaft-Global-ElectionTimer
+====scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+==============             count = 10
+======         mean rate = 0.04 calls/second
+=-=     1-minute rate = 0.01 calls/second
+--     5-minute rate = 0.19 calls/second
+=-=    15-minute rate = 0.31 calls/second
+--=-=-               min = 0.03 milliseconds
+=
+               max = 0.95 milliseconds
+==              mean = 0.41 milliseconds
+    15-minute rate = 5.53 calls/second
+            stddev = 0.29 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+               min = 0.01 milliseconds
+=            median = 0.35 milliseconds
+               max = 39.46 milliseconds
+              75% <= 0.52 milliseconds
+              mean = 1.94 milliseconds
+              95% <= 0.95 milliseconds
+            stddev = 5.54 milliseconds
+              98% <= 0.95 milliseconds
+            median = 0.07 milliseconds
+              99% <= 0.95 milliseconds
+              75% <= 0.45 milliseconds
+            99.9% <= 0.95 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+              95% <= 9.17 milliseconds
+              98% <= 22.99 milliseconds
+              99% <= 24.03 milliseconds
+=            99.9% <= 39.46 milliseconds
+=threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+===             count = 8
+==         mean rate = 0.03 calls/second
+==     1-minute rate = 0.03 calls/second
+==     5-minute rate = 0.57 calls/second
+==    15-minute rate = 0.94 calls/second
+=--=     5-minute rate = 0.19 calls/second
+-31/10/26, 4:59:14 pm -====               min = 0.28 milliseconds
+==================             count = 10
+=====         mean rate = 0.04 calls/second
+===     1-minute rate = 0.02 calls/second
+             count = 10
+=     5-minute rate = 0.45 calls/second
+==         mean rate = 0.04 calls/second
+    15-minute rate = 0.77 calls/second
+=               min = 0.04 milliseconds
+=
+               max = 111.93 milliseconds
+
+-- Timers              mean = 11.79 milliseconds
+ -            stddev = 30.09 milliseconds
+-            median = 0.21 milliseconds
+              75% <= 7.24 milliseconds
+              95% <= 111.93 milliseconds
+             count = 84
+              98% <= 111.93 milliseconds
+              99% <= 111.93 milliseconds
+            99.9% <= 111.93 milliseconds
+=         mean rate = 0.33 calls/second
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+=     1-minute rate = 0.14 calls/second
+
+    15-minute rate = 0.31 calls/second
+     5-minute rate = 3.26 calls/second
+-
+-               min = 0.03 milliseconds
+---               max = 0.95 milliseconds
+--              mean = 0.41 milliseconds
+--            stddev = 0.29 milliseconds
+--            median = 0.35 milliseconds
+--              75% <= 0.52 milliseconds
+--              95% <= 0.95 milliseconds
+--              98% <= 0.95 milliseconds
+--              99% <= 0.95 milliseconds
+-    15-minute rate = 5.53 calls/second
+            99.9% <= 0.95 milliseconds
+-               min = 0.01 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+               max = 39.46 milliseconds
+--              mean = 1.94 milliseconds
+--            stddev = 5.54 milliseconds
+--            median = 0.07 milliseconds
+              75% <= 0.45 milliseconds
+              95% <= 9.17 milliseconds
+               max = 0.57 milliseconds
+              98% <= 22.99 milliseconds
+=              mean = 0.46 milliseconds
+=              99% <= 24.03 milliseconds
+            stddev = 0.11 milliseconds
+            median = 0.41 milliseconds
+=              75% <= 0.55 milliseconds
+            99.9% <= 39.46 milliseconds
+              95% <= 0.57 milliseconds
+=              98% <= 0.57 milliseconds
+==              99% <= 0.57 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+             count = 8
+=         mean rate = 0.03 calls/second
+==     1-minute rate = 0.03 calls/second
+==     5-minute rate = 0.57 calls/second
+==    15-minute rate = 0.94 calls/second
+==            99.9% <= 0.57 milliseconds
+               min = 0.28 milliseconds
+=threadPool.JRaft-RPC-Processor
+             count = 22
+         mean rate = 0.09 calls/second
+     1-minute rate = 0.04 calls/second
+=     5-minute rate = 0.99 calls/second
+               max = 0.57 milliseconds
+========================================    15-minute rate = 1.69 calls/second
+
+
+              mean = 0.46 milliseconds
+-- Timers               min = 0.03 milliseconds
+             stddev = 0.11 milliseconds
+--               max = 137.70 milliseconds
+-            median = 0.41 milliseconds
+-              mean = 28.30 milliseconds
+-              75% <= 0.55 milliseconds
+-            stddev = 32.13 milliseconds
+-              95% <= 0.57 milliseconds
+            median = 18.19 milliseconds
+=-              75% <= 45.78 milliseconds
+-=-              95% <= 68.12 milliseconds
+--              98% <= 137.70 milliseconds
+     1-minute rate = 0.02 calls/second
+              99% <= 137.70 milliseconds
+     5-minute rate = 0.45 calls/second
+            99.9% <= 137.70 milliseconds
+
+    15-minute rate = 0.77 calls/second
+
+               min = 0.04 milliseconds
+               max = 111.93 milliseconds
+              mean = 11.79 milliseconds
+            stddev = 30.09 milliseconds
+            median = 0.21 milliseconds
+              75% <= 7.24 milliseconds
+=              95% <= 111.93 milliseconds
+====              98% <= 111.93 milliseconds
+-=--==              99% <= 111.93 milliseconds
+-            99.9% <= 111.93 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+=              98% <= 0.57 milliseconds
+===              99% <= 0.57 milliseconds
+=             count = 10
+=-            99.9% <= 0.57 milliseconds
+=--- Timers         mean rate = 0.04 calls/second
+-      1-minute rate = 0.01 calls/second
+--     5-minute rate = 0.19 calls/second
+--    15-minute rate = 0.31 calls/second
+--               min = 0.03 milliseconds
+--               max = 0.95 milliseconds
+--              mean = 0.41 milliseconds
+--            stddev = 0.29 milliseconds
+-             count = 84
+-            median = 0.35 milliseconds
+---              75% <= 0.52 milliseconds
+--              95% <= 0.95 milliseconds
+--              98% <= 0.95 milliseconds
+--              99% <= 0.95 milliseconds
+---            99.9% <= 0.95 milliseconds
+--threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+-----------=-             count = 84
+-=-=----
+scheduledThreadPool.JRaft-Global-ElectionTimer
+             count = 10
+             count = 10
+         mean rate = 0.04 calls/second
+         mean rate = 0.04 calls/second
+     1-minute rate = 0.01 calls/second
+     1-minute rate = 0.02 calls/second
+     5-minute rate = 0.19 calls/second
+     5-minute rate = 0.45 calls/second
+    15-minute rate = 0.31 calls/second
+    15-minute rate = 0.77 calls/second
+               min = 0.03 milliseconds
+         mean rate = 0.33 calls/second
+threadPool.JRaft-RPC-Processor
+=-         mean rate = 0.33 calls/second
+=-=-     1-minute rate = 0.14 calls/second
+=             count = 22
+-     1-minute rate = 0.14 calls/second
+-               max = 0.95 milliseconds
+=     5-minute rate = 3.26 calls/second
+               min = 0.04 milliseconds
+=-==---------------------=         mean rate = 0.09 calls/second
+     5-minute rate = 3.26 calls/second
+    15-minute rate = 5.53 calls/second
+-=-               max = 111.93 milliseconds
+              mean = 0.41 milliseconds
+-===              mean = 11.79 milliseconds
+==
+
+-- Timers=-            stddev = 30.09 milliseconds
+            stddev = 0.29 milliseconds
+-     1-minute rate = 0.04 calls/second
+-    15-minute rate = 5.53 calls/second
+               min = 0.01 milliseconds
+=               min = 0.01 milliseconds
+               max = 39.46 milliseconds
+              mean = 1.94 milliseconds
+            stddev = 5.54 milliseconds
+=            median = 0.07 milliseconds
+==              75% <= 0.45 milliseconds
+= =              95% <= 9.17 milliseconds
+--              98% <= 22.99 milliseconds
+=-              99% <= 24.03 milliseconds
+            median = 0.35 milliseconds
+---     5-minute rate = 0.99 calls/second
+            median = 0.21 milliseconds
+=               max = 39.46 milliseconds
+==-=-
+-
+---- Timers- --            99.9% <= 39.46 milliseconds
+-              75% <= 0.52 milliseconds
+    15-minute rate = 1.69 calls/second
+              mean = 1.94 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+--              75% <= 7.24 milliseconds
+=-               min = 0.03 milliseconds
+             count = 8
+-               max = 137.70 milliseconds
+--              mean = 28.30 milliseconds
+--            stddev = 32.13 milliseconds
+         mean rate = 0.03 calls/second
+            median = 18.19 milliseconds
+-     1-minute rate = 0.03 calls/second
+-              75% <= 45.78 milliseconds
+-     5-minute rate = 0.57 calls/second
+-              95% <= 68.12 milliseconds
+-    15-minute rate = 0.94 calls/second
+--              98% <= 137.70 milliseconds
+              95% <= 111.93 milliseconds
+-=            stddev = 5.54 milliseconds
+              95% <= 0.95 milliseconds
+--               min = 0.28 milliseconds
+              99% <= 137.70 milliseconds
+            median = 0.07 milliseconds
+---=              98% <= 0.95 milliseconds
+-              98% <= 111.93 milliseconds
+=-=-              99% <= 111.93 milliseconds
+               max = 0.57 milliseconds
+-            99.9% <= 111.93 milliseconds
+              99% <= 0.95 milliseconds
+            99.9% <= 137.70 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+
+            99.9% <= 0.95 milliseconds
+
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+             count = 10
+         mean rate = 0.04 calls/second
+             count = 84
+     1-minute rate = 0.01 calls/second
+     5-minute rate = 0.19 calls/second
+         mean rate = 0.33 calls/second
+-              75% <= 0.45 milliseconds
+-     1-minute rate = 0.14 calls/second
+--     5-minute rate = 3.26 calls/second
+-31/10/26, 4:59:14 pm    15-minute rate = 5.53 calls/second
+-               95% <= 9.17 milliseconds
+=-=--               min = 0.01 milliseconds
+----               max = 39.46 milliseconds
+---              mean = 1.94 milliseconds
+---            stddev = 5.54 milliseconds
+-
+            median = 0.07 milliseconds
+--
+-    15-minute rate = 0.31 calls/second
+-              mean = 0.46 milliseconds
+---              75% <= 0.45 milliseconds
+-              98% <= 22.99 milliseconds
+--              99% <= 24.03 milliseconds
+=-            99.9% <= 39.46 milliseconds
+
+              95% <= 9.17 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+-- TimersscheduledThreadPool.JRaft-Global-ElectionTimer
+              98% <= 22.99 milliseconds
+- -             count = 8
+---            stddev = 0.11 milliseconds
+=-             count = 10
+               min = 0.03 milliseconds
+         mean rate = 0.03 calls/second
+              99% <= 24.03 milliseconds
+-------     1-minute rate = 0.03 calls/second
+               max = 0.95 milliseconds
+--            99.9% <= 39.46 milliseconds
+--threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+-------             count = 8
+----         mean rate = 0.03 calls/second
+------     1-minute rate = 0.03 calls/second
+---     5-minute rate = 0.57 calls/second
+--    15-minute rate = 0.94 calls/second
+--               min = 0.28 milliseconds
+--               max = 0.57 milliseconds
+---------31/10/26, 4:59:14 pm- --31/10/26, 4:59:14 pm--= ====-=-=---=-            median = 0.41 milliseconds
+=--              75% <= 0.55 milliseconds
+-         mean rate = 0.04 calls/second
+--------              95% <= 0.57 milliseconds
+     5-minute rate = 0.57 calls/second
+--              98% <= 0.57 milliseconds
+-    15-minute rate = 0.94 calls/second
+              mean = 0.41 milliseconds
+-               min = 0.28 milliseconds
+--               max = 0.57 milliseconds
+            stddev = 0.29 milliseconds
+              mean = 0.46 milliseconds
+-            median = 0.35 milliseconds
+--              75% <= 0.52 milliseconds
+-            stddev = 0.11 milliseconds
+--              95% <= 0.95 milliseconds
+-              mean = 0.46 milliseconds
+---=-----=            stddev = 0.11 milliseconds
+-=-            median = 0.41 milliseconds
+==              75% <= 0.55 milliseconds
+==-=              95% <= 0.57 milliseconds
+==-=-=-=-=-     1-minute rate = 0.02 calls/second
+==     5-minute rate = 0.45 calls/second
+-=    15-minute rate = 0.77 calls/second
+=-               min = 0.04 milliseconds
+=               max = 111.93 milliseconds
+-              99% <= 0.57 milliseconds
+--              mean = 11.79 milliseconds
+------------            median = 0.41 milliseconds
+            99.9% <= 0.57 milliseconds
+              75% <= 0.55 milliseconds
+----=              98% <= 0.57 milliseconds
+threadPool.JRaft-RPC-Processor
+-----              95% <= 0.57 milliseconds
+-              98% <= 0.95 milliseconds
+-=              99% <= 0.57 milliseconds
+=            stddev = 30.09 milliseconds
+--            median = 0.21 milliseconds
+-=-=----=              75% <= 7.24 milliseconds
+=
+-==              95% <= 111.93 milliseconds
+-              98% <= 0.57 milliseconds
+              98% <= 111.93 milliseconds
+=             count = 22
+              99% <= 111.93 milliseconds
+=              99% <= 0.57 milliseconds
+         mean rate = 0.09 calls/second
+=            99.9% <= 111.93 milliseconds
+     1-minute rate = 0.04 calls/second
+=scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+     5-minute rate = 0.99 calls/second
+            99.9% <= 0.57 milliseconds
+    15-minute rate = 1.69 calls/second
+=-              99% <= 0.95 milliseconds
+               min = 0.03 milliseconds
+-             count = 10
+-            99.9% <= 0.95 milliseconds
+               max = 137.70 milliseconds
+-=         mean rate = 0.04 calls/second
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+=              mean = 28.30 milliseconds
+     1-minute rate = 0.01 calls/second
+            99.9% <= 0.57 milliseconds
+=            stddev = 32.13 milliseconds
+     5-minute rate = 0.19 calls/second
+threadPool.JRaft-RPC-Processor
+             count = 84
+-scheduledThreadPool.JRaft-Global-ElectionTimer
+-=         mean rate = 0.33 calls/second
+=     1-minute rate = 0.14 calls/second
+-threadPool.JRaft-RPC-Processor
+-==     5-minute rate = 3.26 calls/second
+             count = 10
+=    15-minute rate = 5.53 calls/second
+-         mean rate = 0.04 calls/second
+               min = 0.01 milliseconds
+-    15-minute rate = 0.31 calls/second
+-     1-minute rate = 0.02 calls/second
+            median = 18.19 milliseconds
+-     5-minute rate = 0.45 calls/second
+             count = 22
+-    15-minute rate = 0.77 calls/second
+             count = 22
+               min = 0.04 milliseconds
+=-         mean rate = 0.09 calls/second
+=               min = 0.03 milliseconds
+-==               max = 0.95 milliseconds
+               max = 111.93 milliseconds
+=--         mean rate = 0.09 calls/second
+              75% <= 45.78 milliseconds
+=               max = 39.46 milliseconds
+=-              mean = 0.41 milliseconds
+-=-     1-minute rate = 0.04 calls/second
+---     5-minute rate = 0.99 calls/second
+              mean = 11.79 milliseconds
+--=            stddev = 0.29 milliseconds
+            stddev = 30.09 milliseconds
+-    15-minute rate = 1.69 calls/second
+=-     1-minute rate = 0.04 calls/second
+-              mean = 1.94 milliseconds
+--              95% <= 68.12 milliseconds
+-=     5-minute rate = 0.99 calls/second
+-    15-minute rate = 1.69 calls/second
+              98% <= 137.70 milliseconds
+            stddev = 5.54 milliseconds
+-              99% <= 137.70 milliseconds
+=-            99.9% <= 137.70 milliseconds
+-=            median = 0.21 milliseconds
+----            median = 0.35 milliseconds
+-
+            median = 0.07 milliseconds
+               min = 0.03 milliseconds
+              75% <= 0.52 milliseconds
+=               max = 137.70 milliseconds
+--=--              75% <= 0.45 milliseconds
+-=
+               min = 0.03 milliseconds
+              75% <= 7.24 milliseconds
+-=              95% <= 0.95 milliseconds
+==              mean = 28.30 milliseconds
+               max = 137.70 milliseconds
+---              98% <= 0.95 milliseconds
+=              95% <= 111.93 milliseconds
+=              95% <= 9.17 milliseconds
+--=-=--====-==-            stddev = 32.13 milliseconds
+==-            median = 18.19 milliseconds
+-=              mean = 28.30 milliseconds
+--=-            stddev = 32.13 milliseconds
+-              98% <= 111.93 milliseconds
+              99% <= 0.95 milliseconds
+-31/10/26, 4:59:14 pm              98% <= 22.99 milliseconds
+             median = 18.19 milliseconds
+              99% <= 111.93 milliseconds
+=              75% <= 45.78 milliseconds
+=---=----            99.9% <= 0.95 milliseconds
+--threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+---              75% <= 45.78 milliseconds
+=            99.9% <= 111.93 milliseconds
+             count = 84
+==              99% <= 24.03 milliseconds
+              95% <= 68.12 milliseconds
+=--
+-            99.9% <= 39.46 milliseconds
+-scheduledThreadPool.JRaft-Global-ElectionTimer
+--threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+--              95% <= 68.12 milliseconds
+=         mean rate = 0.33 calls/second
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+==-             count = 10
+==             count = 8
+=              98% <= 137.70 milliseconds
+==-=--=              99% <= 137.70 milliseconds
+         mean rate = 0.04 calls/second
+=-=         mean rate = 0.03 calls/second
+-              98% <= 137.70 milliseconds
+-=-              99% <= 137.70 milliseconds
+=--=-     1-minute rate = 0.02 calls/second
+=     1-minute rate = 0.14 calls/second
+            99.9% <= 137.70 milliseconds
+=--
+-=            99.9% <= 137.70 milliseconds
+--=             count = 10
+==-
+
+     1-minute rate = 0.03 calls/second
+-     5-minute rate = 0.45 calls/second
+-===
+     5-minute rate = 3.26 calls/second
+==         mean rate = 0.04 calls/second
+--==-     5-minute rate = 0.57 calls/second
+    15-minute rate = 0.77 calls/second
+=======    15-minute rate = 0.94 calls/second
+               min = 0.04 milliseconds
+=               min = 0.28 milliseconds
+=               max = 0.57 milliseconds
+==              mean = 0.46 milliseconds
+==            stddev = 0.11 milliseconds
+==            median = 0.41 milliseconds
+===              75% <= 0.55 milliseconds
+==              95% <= 0.57 milliseconds
+=              98% <= 0.57 milliseconds
+
+
+              99% <= 0.57 milliseconds
+-- Timers ---            99.9% <= 0.57 milliseconds
+-threadPool.JRaft-RPC-Processor
+---------------------             count = 22
+-         mean rate = 0.09 calls/second
+--     1-minute rate = 0.04 calls/second
+--     5-minute rate = 0.99 calls/second
+--    15-minute rate = 1.69 calls/second
+--               min = 0.03 milliseconds
+--               max = 137.70 milliseconds
+--------====     1-minute rate = 0.01 calls/second
+    15-minute rate = 5.53 calls/second
+-----=               max = 111.93 milliseconds
+31/10/26, 4:59:14 pm              mean = 28.30 milliseconds
+ -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-----=-=--               min = 0.01 milliseconds
+              mean = 11.79 milliseconds
+=-==-     5-minute rate = 0.19 calls/second
+            stddev = 32.13 milliseconds
+            median = 18.19 milliseconds
+    15-minute rate = 0.31 calls/second
+              75% <= 45.78 milliseconds
+               min = 0.03 milliseconds
+              95% <= 68.12 milliseconds
+               max = 0.95 milliseconds
+              98% <= 137.70 milliseconds
+              mean = 0.41 milliseconds
+              99% <= 137.70 milliseconds
+            stddev = 0.29 milliseconds
+            99.9% <= 137.70 milliseconds
+            median = 0.35 milliseconds
+
+
+              75% <= 0.52 milliseconds
+              95% <= 0.95 milliseconds
+              98% <= 0.95 milliseconds
+              99% <= 0.95 milliseconds
+            99.9% <= 0.95 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+             count = 84
+=============================31/10/26, 4:59:14 pm-               max = 39.46 milliseconds
+==
+-=-            stddev = 30.09 milliseconds
+         mean rate = 0.33 calls/second
+== ======================-=-=-=-=
+=scheduledThreadPool.JRaft-Global-ElectionTimer
+scheduledThreadPool.JRaft-Global-ElectionTimer
+=-     1-minute rate = 0.14 calls/second
+=            median = 0.21 milliseconds
+==              mean = 1.94 milliseconds
+
+             count = 10
+         mean rate = 0.04 calls/second
+=     1-minute rate = 0.02 calls/second
+==     5-minute rate = 0.45 calls/second
+==             count = 10
+     5-minute rate = 3.26 calls/second
+              75% <= 7.24 milliseconds
+-    15-minute rate = 5.53 calls/second
+              95% <= 111.93 milliseconds
+    15-minute rate = 0.77 calls/second
+==               min = 0.01 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+=-              98% <= 111.93 milliseconds
+=             count = 10
+=            stddev = 5.54 milliseconds
+            median = 0.07 milliseconds
+         mean rate = 0.04 calls/second
+              75% <= 0.45 milliseconds
+              95% <= 9.17 milliseconds
+              98% <= 22.99 milliseconds
+     1-minute rate = 0.02 calls/second
+              99% <= 24.03 milliseconds
+     5-minute rate = 0.45 calls/second
+            99.9% <= 39.46 milliseconds
+    15-minute rate = 0.77 calls/second
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+               min = 0.04 milliseconds
+             count = 8
+               max = 111.93 milliseconds
+         mean rate = 0.03 calls/second
+              mean = 11.79 milliseconds
+     1-minute rate = 0.03 calls/second
+            stddev = 30.09 milliseconds
+     5-minute rate = 0.57 calls/second
+    15-minute rate = 0.94 calls/second
+            median = 0.21 milliseconds
+               min = 0.28 milliseconds
+              75% <= 7.24 milliseconds
+               max = 0.57 milliseconds
+              95% <= 111.93 milliseconds
+              mean = 0.46 milliseconds
+              98% <= 111.93 milliseconds
+            stddev = 0.11 milliseconds
+              99% <= 111.93 milliseconds
+            median = 0.41 milliseconds
+            99.9% <= 111.93 milliseconds
+              75% <= 0.55 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+              95% <= 0.57 milliseconds
+              98% <= 0.57 milliseconds
+             count = 10
+              99% <= 0.57 milliseconds
+         mean rate = 0.04 calls/second
+            99.9% <= 0.57 milliseconds
+threadPool.JRaft-RPC-Processor
+     1-minute rate = 0.01 calls/second
+             count = 22
+     5-minute rate = 0.19 calls/second
+         mean rate = 0.09 calls/second
+    15-minute rate = 0.31 calls/second
+     1-minute rate = 0.04 calls/second
+               min = 0.03 milliseconds
+     5-minute rate = 0.99 calls/second
+               max = 0.95 milliseconds
+              mean = 0.41 milliseconds
+            stddev = 0.29 milliseconds
+            median = 0.35 milliseconds
+              75% <= 0.52 milliseconds
+              95% <= 0.95 milliseconds
+              98% <= 0.95 milliseconds
+    15-minute rate = 1.69 calls/second
+              99% <= 0.95 milliseconds
+               min = 0.03 milliseconds
+            99.9% <= 0.95 milliseconds
+               max = 137.70 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+              mean = 28.30 milliseconds
+            stddev = 32.13 milliseconds
+            median = 18.19 milliseconds
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+             count = 84
+              98% <= 137.70 milliseconds
+              99% <= 137.70 milliseconds
+            99.9% <= 137.70 milliseconds
+         mean rate = 0.33 calls/second
+
+     1-minute rate = 0.14 calls/second
+     5-minute rate = 3.26 calls/second
+    15-minute rate = 5.53 calls/second
+               min = 0.01 milliseconds
+               max = 39.46 milliseconds
+              mean = 1.94 milliseconds
+            stddev = 5.54 milliseconds
+            median = 0.07 milliseconds
+              75% <= 0.45 milliseconds
+              95% <= 9.17 milliseconds
+              98% <= 22.99 milliseconds
+              99% <= 24.03 milliseconds
+            99.9% <= 39.46 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+============================
+         mean rate = 0.04 calls/second
+
+     1-minute rate = 0.02 calls/second
+               min = 0.04 milliseconds
+     5-minute rate = 0.45 calls/second
+    15-minute rate = 0.77 calls/second
+               max = 111.93 milliseconds
+               min = 0.04 milliseconds
+=               max = 111.93 milliseconds
+=              mean = 11.79 milliseconds
+              mean = 11.79 milliseconds
+               max = 39.46 milliseconds
+==              mean = 1.94 milliseconds
+=
+            stddev = 5.54 milliseconds
+
+            median = 0.07 milliseconds
+-- Timers               75% <= 0.45 milliseconds
+--              95% <= 9.17 milliseconds
+--              98% <= 22.99 milliseconds
+--              99% <= 24.03 milliseconds
+--            99.9% <= 39.46 milliseconds
+-threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+---------             count = 8
+----         mean rate = 0.03 calls/second
+--     1-minute rate = 0.03 calls/second
+--     5-minute rate = 0.57 calls/second
+--    15-minute rate = 0.94 calls/second
+--               min = 0.28 milliseconds
+               max = 0.57 milliseconds
+              mean = 0.46 milliseconds
+            stddev = 0.11 milliseconds
+            median = 0.41 milliseconds
+              75% <= 0.55 milliseconds
+              95% <= 0.57 milliseconds
+              98% <= 0.57 milliseconds
+              99% <= 0.57 milliseconds
+            99.9% <= 0.57 milliseconds
+===-=
+              99% <= 111.93 milliseconds
+=            99.9% <= 111.93 milliseconds
+=scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+scheduledThreadPool.JRaft-Global-ElectionTimer
+=================
+             count = 10
+
+===         mean rate = 0.04 calls/second
+==     1-minute rate = 0.01 calls/second
+==     5-minute rate = 0.19 calls/second
+========
+=             count = 8
+    15-minute rate = 0.31 calls/second
+               min = 0.03 milliseconds
+         mean rate = 0.03 calls/second
+               max = 0.95 milliseconds
+              mean = 0.41 milliseconds
+            stddev = 0.29 milliseconds
+            median = 0.35 milliseconds
+              75% <= 0.52 milliseconds
+            stddev = 30.09 milliseconds
+              95% <= 0.95 milliseconds
+            median = 0.21 milliseconds
+              75% <= 7.24 milliseconds
+              98% <= 0.95 milliseconds
+              95% <= 111.93 milliseconds
+              99% <= 0.95 milliseconds
+              98% <= 111.93 milliseconds
+            99.9% <= 0.95 milliseconds
+              99% <= 111.93 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+            99.9% <= 111.93 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+             count = 10
+             count = 84
+-- Timers         mean rate = 0.04 calls/second
+         mean rate = 0.33 calls/second
+ --     1-minute rate = 0.01 calls/second
+-            stddev = 30.09 milliseconds
+----            median = 0.21 milliseconds
+-     5-minute rate = 0.19 calls/second
+threadPool.JRaft-RPC-Processor
+              75% <= 7.24 milliseconds
+--             count = 22
+    15-minute rate = 0.31 calls/second
+             count = 10
+=-- Timers=         mean rate = 0.04 calls/second
+==      1-minute rate = 0.02 calls/second
+=-     5-minute rate = 0.45 calls/second
+=--     1-minute rate = 0.03 calls/second
+     1-minute rate = 0.14 calls/second
+-              95% <= 111.93 milliseconds
+         mean rate = 0.09 calls/second
+    15-minute rate = 0.77 calls/second
+=               min = 0.03 milliseconds
+==-               min = 0.04 milliseconds
+     5-minute rate = 0.57 calls/second
+     1-minute rate = 0.04 calls/second
+     5-minute rate = 3.26 calls/second
+              98% <= 111.93 milliseconds
+--------    15-minute rate = 0.94 calls/second
+----               min = 0.28 milliseconds
+--               max = 0.57 milliseconds
+--              mean = 0.46 milliseconds
+--            stddev = 0.11 milliseconds
+--            median = 0.41 milliseconds
+--               max = 0.95 milliseconds
+-              75% <= 0.55 milliseconds
+-              mean = 0.41 milliseconds
+-              95% <= 0.57 milliseconds
+-            stddev = 0.29 milliseconds
+--            median = 0.35 milliseconds
+-              98% <= 0.57 milliseconds
+-              75% <= 0.52 milliseconds
+=              95% <= 0.95 milliseconds
+=              99% <= 0.57 milliseconds
+=              98% <= 0.95 milliseconds
+=-     5-minute rate = 0.99 calls/second
+              99% <= 0.95 milliseconds
+==               max = 111.93 milliseconds
+    15-minute rate = 5.53 calls/second
+    15-minute rate = 1.69 calls/second
+              99% <= 111.93 milliseconds
+-               min = 0.01 milliseconds
+-            99.9% <= 111.93 milliseconds
+-               max = 39.46 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+-              mean = 1.94 milliseconds
+--            stddev = 5.54 milliseconds
+--            median = 0.07 milliseconds
+--              75% <= 0.45 milliseconds
+-             count = 10
+--31/10/26, 4:59:14 pm              95% <= 9.17 milliseconds
+         mean rate = 0.04 calls/second
+- =            99.9% <= 0.57 milliseconds
+-            99.9% <= 0.95 milliseconds
+              mean = 11.79 milliseconds
+=-               min = 0.03 milliseconds
+=-=-               max = 137.70 milliseconds
+=---=--     1-minute rate = 0.01 calls/second
+-              98% <= 22.99 milliseconds
+--==threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+              mean = 28.30 milliseconds
+              99% <= 24.03 milliseconds
+-            stddev = 30.09 milliseconds
+-threadPool.JRaft-RPC-Processor
+     5-minute rate = 0.19 calls/second
+=-
+            stddev = 32.13 milliseconds
+    15-minute rate = 0.31 calls/second
+=            99.9% <= 39.46 milliseconds
+=-=---             count = 84
+            median = 18.19 milliseconds
+               min = 0.03 milliseconds
+            median = 0.21 milliseconds
+             count = 22
+=--=-threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+-
+-- Timers -----              75% <= 45.78 milliseconds
+-         mean rate = 0.33 calls/second
+-              95% <= 68.12 milliseconds
+               max = 0.95 milliseconds
+     1-minute rate = 0.14 calls/second
+-              98% <= 137.70 milliseconds
+     5-minute rate = 3.26 calls/second
+==    15-minute rate = 5.53 calls/second
+=         mean rate = 0.09 calls/second
+=              mean = 0.41 milliseconds
+--             count = 8
+--              99% <= 137.70 milliseconds
+=-=            99.9% <= 137.70 milliseconds
+         mean rate = 0.03 calls/second
+              75% <= 7.24 milliseconds
+=     1-minute rate = 0.03 calls/second
+
+----     5-minute rate = 0.57 calls/second
+=
+---===     1-minute rate = 0.04 calls/second
+
+-            stddev = 0.29 milliseconds
+    15-minute rate = 0.94 calls/second
+=            median = 0.35 milliseconds
+               min = 0.01 milliseconds
+-     5-minute rate = 0.99 calls/second
+              75% <= 0.52 milliseconds
+-              95% <= 111.93 milliseconds
+=               min = 0.28 milliseconds
+-scheduledThreadPool.JRaft-Global-ElectionTimer
+==              95% <= 0.95 milliseconds
+              98% <= 111.93 milliseconds
+=    15-minute rate = 1.69 calls/second
+=--             count = 10
+              99% <= 111.93 milliseconds
+==               min = 0.03 milliseconds
+              98% <= 0.95 milliseconds
+=-=            99.9% <= 111.93 milliseconds
+--              99% <= 0.95 milliseconds
+               max = 39.46 milliseconds
+               max = 0.57 milliseconds
+=               max = 137.70 milliseconds
+-         mean rate = 0.04 calls/second
+=----scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+--             count = 10
+              mean = 1.94 milliseconds
+         mean rate = 0.04 calls/second
+            stddev = 5.54 milliseconds
+              mean = 0.46 milliseconds
+            99.9% <= 0.95 milliseconds
+            median = 0.07 milliseconds
+            stddev = 0.11 milliseconds
+              75% <= 0.45 milliseconds
+-threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+=-              mean = 28.30 milliseconds
+-     1-minute rate = 0.01 calls/second
+=     1-minute rate = 0.02 calls/second
+             count = 84
+            median = 0.41 milliseconds
+-              95% <= 9.17 milliseconds
+         mean rate = 0.33 calls/second
+-
+31/10/26, 4:59:14 pm-            stddev = 32.13 milliseconds
+              75% <= 0.55 milliseconds
+     5-minute rate = 0.45 calls/second
+=-     5-minute rate = 0.19 calls/second
+31/10/26, 4:59:14 pm
+     1-minute rate = 0.14 calls/second
+--              98% <= 22.99 milliseconds
+-    15-minute rate = 0.77 calls/second
+ =-- Timers-==-= -            median = 18.19 milliseconds
+              99% <= 24.03 milliseconds
+--=      5-minute rate = 3.26 calls/second
+    15-minute rate = 0.31 calls/second
+-              95% <= 0.57 milliseconds
+=              75% <= 45.78 milliseconds
+-=            99.9% <= 39.46 milliseconds
+               min = 0.04 milliseconds
+-===               min = 0.03 milliseconds
+-=--=              95% <= 68.12 milliseconds
+-               max = 0.95 milliseconds
+-               max = 111.93 milliseconds
+-              98% <= 137.70 milliseconds
+--==-=              98% <= 0.57 milliseconds
+31/10/26, 4:59:14 pm-=-              mean = 11.79 milliseconds
+=               99% <= 137.70 milliseconds
+=              99% <= 0.57 milliseconds
+---              mean = 0.41 milliseconds
+-threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+--=            stddev = 30.09 milliseconds
+=             count = 8
+---=            99.9% <= 0.57 milliseconds
+    15-minute rate = 5.53 calls/second
+-==threadPool.JRaft-RPC-Processor
+            99.9% <= 137.70 milliseconds
+=            stddev = 0.29 milliseconds
+==            median = 0.21 milliseconds
+==              75% <= 7.24 milliseconds
+
+=             count = 22
+            median = 0.35 milliseconds
+-              95% <= 111.93 milliseconds
+         mean rate = 0.03 calls/second
+==31/10/26, 4:59:14 pm=--               min = 0.01 milliseconds
+
+31/10/26, 4:59:14 pm=--=              75% <= 0.52 milliseconds
+=     1-minute rate = 0.03 calls/second
+ --         mean rate = 0.09 calls/second
+=              98% <= 111.93 milliseconds
+==--=               max = 39.46 milliseconds
+==- =     5-minute rate = 0.57 calls/second
+=-==    15-minute rate = 0.94 calls/second
+              95% <= 0.95 milliseconds
+--=-==              mean = 1.94 milliseconds
+     1-minute rate = 0.04 calls/second
+=              99% <= 111.93 milliseconds
+               min = 0.28 milliseconds
+==------              98% <= 0.95 milliseconds
+---              99% <= 0.95 milliseconds
+--            99.9% <= 0.95 milliseconds
+=-==     5-minute rate = 0.99 calls/second
+=-==            stddev = 5.54 milliseconds
+-               max = 0.57 milliseconds
+-=            99.9% <= 111.93 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+====
+==    15-minute rate = 1.69 calls/second
+==             count = 84
+-==--=              mean = 0.46 milliseconds
+==scheduledThreadPool.JRaft-Global-ElectionTimer
+=               min = 0.03 milliseconds
+==         mean rate = 0.33 calls/second
+==-=-=            median = 0.07 milliseconds
+            stddev = 0.11 milliseconds
+=--=     1-minute rate = 0.14 calls/second
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+==             count = 10
+              75% <= 0.45 milliseconds
+-=            median = 0.41 milliseconds
+--=-             count = 10
+               max = 137.70 milliseconds
+              75% <= 0.55 milliseconds
+=-=--=-              95% <= 9.17 milliseconds
+     5-minute rate = 3.26 calls/second
+=         mean rate = 0.04 calls/second
+         mean rate = 0.04 calls/second
+==-=              mean = 28.30 milliseconds
+              95% <= 0.57 milliseconds
+=-     1-minute rate = 0.01 calls/second
+====-==-=--=              98% <= 22.99 milliseconds
+-              98% <= 0.57 milliseconds
+-            stddev = 32.13 milliseconds
+==     5-minute rate = 0.19 calls/second
+=              99% <= 0.57 milliseconds
+    15-minute rate = 5.53 calls/second
+     1-minute rate = 0.02 calls/second
+=-==-==-              99% <= 24.03 milliseconds
+            99.9% <= 39.46 milliseconds
+-=            median = 18.19 milliseconds
+=-=-=    15-minute rate = 0.31 calls/second
+==-     5-minute rate = 0.45 calls/second
+               min = 0.01 milliseconds
+=            99.9% <= 0.57 milliseconds
+=-=-threadPool.JRaft-RPC-Processor
+=threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+==-=-===             count = 8
+===              75% <= 45.78 milliseconds
+               min = 0.03 milliseconds
+               max = 0.95 milliseconds
+              mean = 0.41 milliseconds
+            stddev = 0.29 milliseconds
+=-=               max = 39.46 milliseconds
+    15-minute rate = 0.77 calls/second
+=              mean = 1.94 milliseconds
+===            stddev = 5.54 milliseconds
+======             count = 22
+=            median = 0.07 milliseconds
+         mean rate = 0.09 calls/second
+==              75% <= 0.45 milliseconds
+==-              95% <= 9.17 milliseconds
+-     1-minute rate = 0.04 calls/second
+=              98% <= 22.99 milliseconds
+=====         mean rate = 0.03 calls/second
+-===              95% <= 68.12 milliseconds
+===     1-minute rate = 0.03 calls/second
+==     5-minute rate = 0.57 calls/second
+=    15-minute rate = 0.94 calls/second
+=-=            median = 0.35 milliseconds
+==--==              99% <= 24.03 milliseconds
+=               min = 0.04 milliseconds
+====               min = 0.28 milliseconds
+              75% <= 0.52 milliseconds
+=-     5-minute rate = 0.99 calls/second
+=-=    15-minute rate = 1.69 calls/second
+--            99.9% <= 39.46 milliseconds
+--               min = 0.03 milliseconds
+==-               max = 111.93 milliseconds
+               max = 0.57 milliseconds
+=              95% <= 0.95 milliseconds
+-=threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+=-=-              98% <= 137.70 milliseconds
+               max = 137.70 milliseconds
+-=-              mean = 28.30 milliseconds
+=-              mean = 0.46 milliseconds
+-=            stddev = 32.13 milliseconds
+              mean = 11.79 milliseconds
+              98% <= 0.95 milliseconds
+-            median = 18.19 milliseconds
+-=              99% <= 0.95 milliseconds
+=-            stddev = 30.09 milliseconds
+              75% <= 45.78 milliseconds
+-=--=              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+31/10/26, 4:59:14 pm             stddev = 0.11 milliseconds
+===            median = 0.41 milliseconds
+==             count = 8
+==-=-              75% <= 0.55 milliseconds
+=              99% <= 137.70 milliseconds
+==--=-===--===-              99% <= 137.70 milliseconds
+         mean rate = 0.03 calls/second
+=-            99.9% <= 0.95 milliseconds
+=-            median = 0.21 milliseconds
+==-=            99.9% <= 137.70 milliseconds
+==     1-minute rate = 0.03 calls/second
+=            99.9% <= 137.70 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+
+              95% <= 0.57 milliseconds
+=-=             count = 84
+-=
+=
+-=     5-minute rate = 0.57 calls/second
+-              75% <= 7.24 milliseconds
+==-==============    15-minute rate = 0.94 calls/second
+==-
+              95% <= 111.93 milliseconds
+              98% <= 0.57 milliseconds
+=--==         mean rate = 0.33 calls/second
+-======               min = 0.28 milliseconds
+     1-minute rate = 0.14 calls/second
+=               max = 0.57 milliseconds
+===-==              mean = 0.46 milliseconds
+            stddev = 0.11 milliseconds
+              98% <= 111.93 milliseconds
+            median = 0.41 milliseconds
+              99% <= 111.93 milliseconds
+              75% <= 0.55 milliseconds
+            99.9% <= 111.93 milliseconds
+              95% <= 0.57 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+=              98% <= 0.57 milliseconds
+==              99% <= 0.57 milliseconds
+=             count = 10
+====              99% <= 0.57 milliseconds
+=         mean rate = 0.04 calls/second
+=-=            99.9% <= 0.57 milliseconds
+=     1-minute rate = 0.01 calls/second
+=            99.9% <= 0.57 milliseconds
+==threadPool.JRaft-RPC-Processor
+=     5-minute rate = 3.26 calls/second
+==--threadPool.JRaft-RPC-Processor
+-=
+=
+=             count = 22
+===         mean rate = 0.09 calls/second
+-     1-minute rate = 0.04 calls/second
+==     5-minute rate = 0.19 calls/second
+     5-minute rate = 0.99 calls/second
+=    15-minute rate = 5.53 calls/second
+=
+==               min = 0.01 milliseconds
+-             count = 22
+=               max = 39.46 milliseconds
+==-- Timers-scheduledThreadPool.JRaft-Global-ElectionTimer
+=== =    15-minute rate = 1.69 calls/second
+
+-
+    15-minute rate = 0.31 calls/second
+-- Timers=-=               min = 0.03 milliseconds
+=--= =             count = 10
+=              mean = 1.94 milliseconds
+-=         mean rate = 0.09 calls/second
+               max = 0.95 milliseconds
+==            stddev = 5.54 milliseconds
+=         mean rate = 0.04 calls/second
+               min = 0.03 milliseconds
+--=-===-====              mean = 0.41 milliseconds
+==            median = 0.07 milliseconds
+     1-minute rate = 0.02 calls/second
+     1-minute rate = 0.04 calls/second
+--               max = 137.70 milliseconds
+-=--=              mean = 28.30 milliseconds
+-            stddev = 0.29 milliseconds
+==-=     5-minute rate = 0.99 calls/second
+=-==            median = 0.35 milliseconds
+            stddev = 32.13 milliseconds
+              75% <= 0.45 milliseconds
+--
+            median = 18.19 milliseconds
+    15-minute rate = 1.69 calls/second
+              75% <= 0.52 milliseconds
+=-==
+     5-minute rate = 0.45 calls/second
+              95% <= 9.17 milliseconds
+--==               min = 0.03 milliseconds
+==-- Timers-=              95% <= 0.95 milliseconds
+--    15-minute rate = 0.77 calls/second
+               max = 137.70 milliseconds
+=               min = 0.04 milliseconds
+               98% <= 0.95 milliseconds
+=-==              75% <= 45.78 milliseconds
+              98% <= 22.99 milliseconds
+=---              mean = 28.30 milliseconds
+-=--               max = 111.93 milliseconds
+-              99% <= 0.95 milliseconds
+=-=--              95% <= 68.12 milliseconds
+              99% <= 24.03 milliseconds
+-=              mean = 11.79 milliseconds
+=-=---            stddev = 32.13 milliseconds
+=              98% <= 137.70 milliseconds
+            99.9% <= 0.95 milliseconds
+-
+            stddev = 30.09 milliseconds
+--=-==
+=--              99% <= 137.70 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+--            99.9% <= 39.46 milliseconds
+--            median = 18.19 milliseconds
+=-=---- Timers==threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+            99.9% <= 137.70 milliseconds
+---             count = 8
+-
+             count = 84
+-=         mean rate = 0.03 calls/second
+ ==-         mean rate = 0.33 calls/second
+----              75% <= 45.78 milliseconds
+=-     1-minute rate = 0.14 calls/second
+-            median = 0.21 milliseconds
+=
+---     1-minute rate = 0.03 calls/second
+--              95% <= 68.12 milliseconds
+--==-=-              75% <= 7.24 milliseconds
+-              98% <= 137.70 milliseconds
+-     5-minute rate = 0.57 calls/second
+--              99% <= 137.70 milliseconds
+---              95% <= 111.93 milliseconds
+--==--     5-minute rate = 3.26 calls/second
+            99.9% <= 137.70 milliseconds
+--=-
+=    15-minute rate = 5.53 calls/second
+
+==
+-=--    15-minute rate = 0.94 calls/second
+---==scheduledThreadPool.JRaft-Global-ElectionTimer
+-=-               min = 0.28 milliseconds
+--              98% <= 111.93 milliseconds
+               min = 0.01 milliseconds
+------
+-
+              99% <= 111.93 milliseconds
+-- Timers               max = 0.57 milliseconds
+-=--              mean = 0.46 milliseconds
+--= =             count = 10
+            99.9% <= 111.93 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+----------             count = 10
+-=--=            stddev = 0.11 milliseconds
+         mean rate = 0.04 calls/second
+-----=-=--=-            median = 0.41 milliseconds
+--     1-minute rate = 0.02 calls/second
+-               max = 39.46 milliseconds
+==         mean rate = 0.04 calls/second
+              75% <= 0.55 milliseconds
+-=              95% <= 0.57 milliseconds
+-=              mean = 1.94 milliseconds
+-----     5-minute rate = 0.45 calls/second
+     1-minute rate = 0.01 calls/second
+              98% <= 0.57 milliseconds
+=--=--=--            stddev = 5.54 milliseconds
+---=-    15-minute rate = 0.77 calls/second
+---            median = 0.07 milliseconds
+-=-               min = 0.04 milliseconds
+              99% <= 0.57 milliseconds
+----=     5-minute rate = 0.19 calls/second
+            99.9% <= 0.57 milliseconds
+threadPool.JRaft-RPC-Processor
+    15-minute rate = 0.31 calls/second
+-               min = 0.03 milliseconds
+              75% <= 0.45 milliseconds
+               max = 111.93 milliseconds
+-=             count = 22
+-               max = 0.95 milliseconds
+--=
+--              95% <= 9.17 milliseconds
+-              98% <= 22.99 milliseconds
+-              99% <= 24.03 milliseconds
+            99.9% <= 39.46 milliseconds
+              mean = 11.79 milliseconds
+-            stddev = 30.09 milliseconds
+
+-scheduledThreadPool.JRaft-Global-ElectionTimer
+         mean rate = 0.09 calls/second
+-=-              mean = 0.41 milliseconds
+--threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+---            stddev = 0.29 milliseconds
+--            median = 0.21 milliseconds
+-
+-             count = 10
+=-             count = 8
+=-- Timers-         mean rate = 0.04 calls/second
+-     1-minute rate = 0.04 calls/second
+-     1-minute rate = 0.02 calls/second
+-     5-minute rate = 0.99 calls/second
+-     5-minute rate = 0.45 calls/second
+            median = 0.35 milliseconds
+----     15-minute rate = 1.69 calls/second
+         mean rate = 0.03 calls/second
+-=              75% <= 7.24 milliseconds
+    15-minute rate = 0.77 calls/second
+---               min = 0.03 milliseconds
+              95% <= 111.93 milliseconds
+=---=     1-minute rate = 0.03 calls/second
+-              75% <= 0.52 milliseconds
+     5-minute rate = 0.57 calls/second
+-               min = 0.04 milliseconds
+              95% <= 0.95 milliseconds
+-    15-minute rate = 0.94 calls/second
+-               max = 111.93 milliseconds
+               min = 0.28 milliseconds
+--               max = 0.57 milliseconds
+               max = 137.70 milliseconds
+              mean = 0.46 milliseconds
+-            stddev = 0.11 milliseconds
+-            median = 0.41 milliseconds
+              mean = 28.30 milliseconds
+-=-              98% <= 111.93 milliseconds
+==              75% <= 0.55 milliseconds
+----              98% <= 0.95 milliseconds
+--              99% <= 0.95 milliseconds
+--            99.9% <= 0.95 milliseconds
+-threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+------------             count = 84
+-------         mean rate = 0.33 calls/second
+---     1-minute rate = 0.14 calls/second
+--     5-minute rate = 3.26 calls/second
+--    15-minute rate = 5.53 calls/second
+--=              99% <= 111.93 milliseconds
+-               min = 0.01 milliseconds
+              95% <= 0.57 milliseconds
+--              mean = 11.79 milliseconds
+-            stddev = 32.13 milliseconds
+---              98% <= 0.57 milliseconds
+            median = 18.19 milliseconds
+            99.9% <= 111.93 milliseconds
+               max = 39.46 milliseconds
+            stddev = 30.09 milliseconds
+-=-----              75% <= 45.78 milliseconds
+-              99% <= 0.57 milliseconds
+----              mean = 1.94 milliseconds
+-            99.9% <= 0.57 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+-              95% <= 68.12 milliseconds
+threadPool.JRaft-RPC-Processor
+            median = 0.21 milliseconds
+            stddev = 5.54 milliseconds
+=              75% <= 7.24 milliseconds
+--              95% <= 111.93 milliseconds
+=             count = 22
+              98% <= 111.93 milliseconds
+
+-            median = 0.07 milliseconds
+
+         mean rate = 0.09 calls/second
+-- Timers               75% <= 0.45 milliseconds
+     1-minute rate = 0.04 calls/second
+----             count = 10
+              98% <= 137.70 milliseconds
+---              95% <= 9.17 milliseconds
+-         mean rate = 0.04 calls/second
+              99% <= 111.93 milliseconds
+-     5-minute rate = 0.99 calls/second
+--              99% <= 137.70 milliseconds
+----            99.9% <= 137.70 milliseconds
+-
+---            99.9% <= 111.93 milliseconds
+-----
+              98% <= 22.99 milliseconds
+---              99% <= 24.03 milliseconds
+-            99.9% <= 39.46 milliseconds
+-threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+-     1-minute rate = 0.01 calls/second
+    15-minute rate = 1.69 calls/second
+-     5-minute rate = 0.19 calls/second
+--               min = 0.03 milliseconds
+-    15-minute rate = 0.31 calls/second
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+----               min = 0.03 milliseconds
+             count = 10
+---               max = 0.95 milliseconds
+-             count = 8
+---               max = 137.70 milliseconds
+--
+--         mean rate = 0.04 calls/second
+         mean rate = 0.03 calls/second
+---              mean = 0.41 milliseconds
+----scheduledThreadPool.JRaft-Global-ElectionTimer
+-              mean = 28.30 milliseconds
+--     1-minute rate = 0.01 calls/second
+            stddev = 0.29 milliseconds
+-     1-minute rate = 0.03 calls/second
+             count = 10
+-----------------            stddev = 32.13 milliseconds
+-     5-minute rate = 0.19 calls/second
+---            median = 0.35 milliseconds
+         mean rate = 0.04 calls/second
+     5-minute rate = 0.57 calls/second
+--     1-minute rate = 0.02 calls/second
+    15-minute rate = 0.94 calls/second
+              75% <= 0.52 milliseconds
+     5-minute rate = 0.45 calls/second
+               min = 0.28 milliseconds
+-    15-minute rate = 0.77 calls/second
+               max = 0.57 milliseconds
+              95% <= 0.95 milliseconds
+               min = 0.04 milliseconds
+-              mean = 0.46 milliseconds
+               max = 111.93 milliseconds
+            median = 18.19 milliseconds
+            stddev = 0.11 milliseconds
+              mean = 11.79 milliseconds
+              75% <= 45.78 milliseconds
+-              95% <= 68.12 milliseconds
+-              98% <= 137.70 milliseconds
+            stddev = 30.09 milliseconds
+-              99% <= 137.70 milliseconds
+-            median = 0.21 milliseconds
+
+            99.9% <= 137.70 milliseconds
+              75% <= 7.24 milliseconds
+
+scheduledThreadPool.JRaft-Global-ElectionTimer
+              95% <= 111.93 milliseconds
+
+-              98% <= 111.93 milliseconds
+-              99% <= 111.93 milliseconds
+--            99.9% <= 111.93 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+---    15-minute rate = 0.31 calls/second
+-             count = 10
+-               min = 0.03 milliseconds
+-         mean rate = 0.04 calls/second
+-               max = 0.95 milliseconds
+     1-minute rate = 0.01 calls/second
+---              mean = 0.41 milliseconds
+--     5-minute rate = 0.19 calls/second
+            stddev = 0.29 milliseconds
+--    15-minute rate = 0.31 calls/second
+----               min = 0.03 milliseconds
+-----------------              98% <= 0.95 milliseconds
+            median = 0.41 milliseconds
+--              99% <= 0.95 milliseconds
+-              75% <= 0.55 milliseconds
+             count = 10
+--            99.9% <= 0.95 milliseconds
+              95% <= 0.57 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+-         mean rate = 0.04 calls/second
+--            median = 0.35 milliseconds
+     1-minute rate = 0.02 calls/second
+               max = 0.95 milliseconds
+              75% <= 0.52 milliseconds
+             count = 84
+              95% <= 0.95 milliseconds
+---         mean rate = 0.33 calls/second
+-              mean = 0.41 milliseconds
+     1-minute rate = 0.14 calls/second
+              98% <= 0.95 milliseconds
+-            stddev = 0.29 milliseconds
+              99% <= 0.95 milliseconds
+-            99.9% <= 0.95 milliseconds
+
+     5-minute rate = 3.26 calls/second
+--     5-minute rate = 0.45 calls/second
+-              98% <= 0.57 milliseconds
+-            median = 0.35 milliseconds
+---              75% <= 0.52 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+-    15-minute rate = 0.77 calls/second
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+    15-minute rate = 5.53 calls/second
+-              99% <= 0.57 milliseconds
+------------              95% <= 0.95 milliseconds
+-            99.9% <= 0.57 milliseconds
+              98% <= 0.95 milliseconds
+-threadPool.JRaft-RPC-Processor
+--              99% <= 0.95 milliseconds
+-               min = 0.01 milliseconds
+             count = 10
+               max = 39.46 milliseconds
+-             count = 22
+               min = 0.04 milliseconds
+-             count = 84
+-              mean = 1.94 milliseconds
+         mean rate = 0.09 calls/second
+-            stddev = 5.54 milliseconds
+-     1-minute rate = 0.04 calls/second
+            median = 0.07 milliseconds
+-     5-minute rate = 0.99 calls/second
+-    15-minute rate = 1.69 calls/second
+              75% <= 0.45 milliseconds
+               min = 0.03 milliseconds
+--            99.9% <= 0.95 milliseconds
+-         mean rate = 0.04 calls/second
+-     1-minute rate = 0.02 calls/second
+-threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+     5-minute rate = 0.45 calls/second
+-    15-minute rate = 0.77 calls/second
+-               max = 111.93 milliseconds
+               min = 0.04 milliseconds
+-              mean = 11.79 milliseconds
+               max = 111.93 milliseconds
+            stddev = 30.09 milliseconds
+-            median = 0.21 milliseconds
+-              mean = 11.79 milliseconds
+              75% <= 7.24 milliseconds
+-            stddev = 30.09 milliseconds
+              95% <= 111.93 milliseconds
+              98% <= 111.93 milliseconds
+              99% <= 111.93 milliseconds
+-            99.9% <= 111.93 milliseconds
+              95% <= 9.17 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+---              98% <= 22.99 milliseconds
+-               max = 137.70 milliseconds
+----             count = 84
+-              mean = 28.30 milliseconds
+-         mean rate = 0.33 calls/second
+-            stddev = 32.13 milliseconds
+     1-minute rate = 0.14 calls/second
+-            median = 18.19 milliseconds
+     5-minute rate = 3.26 calls/second
+              75% <= 45.78 milliseconds
+-              95% <= 68.12 milliseconds
+-         mean rate = 0.33 calls/second
+              98% <= 137.70 milliseconds
+
+     1-minute rate = 0.14 calls/second
+              99% <= 137.70 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+     5-minute rate = 3.26 calls/second
+            99.9% <= 137.70 milliseconds
+             count = 10
+
+    15-minute rate = 5.53 calls/second
+
+               min = 0.01 milliseconds
+            median = 0.21 milliseconds
+               max = 39.46 milliseconds
+              mean = 1.94 milliseconds
+-              99% <= 24.03 milliseconds
+            stddev = 5.54 milliseconds
+              75% <= 7.24 milliseconds
+            99.9% <= 39.46 milliseconds
+             count = 10
+--threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+-         mean rate = 0.04 calls/second
+--             count = 8
+--     1-minute rate = 0.01 calls/second
+-
+-         mean rate = 0.03 calls/second
+    15-minute rate = 5.53 calls/second
+--         mean rate = 0.04 calls/second
+     1-minute rate = 0.03 calls/second
+-     1-minute rate = 0.02 calls/second
+            median = 0.07 milliseconds
+              95% <= 111.93 milliseconds
+              75% <= 0.45 milliseconds
+              98% <= 111.93 milliseconds
+              95% <= 9.17 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+     5-minute rate = 0.19 calls/second
+               min = 0.01 milliseconds
+              98% <= 22.99 milliseconds
+               max = 39.46 milliseconds
+-    15-minute rate = 0.31 calls/second
+              mean = 1.94 milliseconds
+              99% <= 111.93 milliseconds
+-            99.9% <= 111.93 milliseconds
+-scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+            stddev = 5.54 milliseconds
+--            median = 0.07 milliseconds
+-              99% <= 24.03 milliseconds
+-              75% <= 0.45 milliseconds
+----              95% <= 9.17 milliseconds
+
+-              98% <= 22.99 milliseconds
+scheduledThreadPool.JRaft-Global-ElectionTimer
+            99.9% <= 39.46 milliseconds
+-              99% <= 24.03 milliseconds
+     5-minute rate = 0.57 calls/second
+     5-minute rate = 0.45 calls/second
+    15-minute rate = 0.77 calls/second
+             count = 10
+               min = 0.04 milliseconds
+         mean rate = 0.04 calls/second
+               max = 111.93 milliseconds
+     1-minute rate = 0.02 calls/second
+              mean = 11.79 milliseconds
+            stddev = 30.09 milliseconds
+     5-minute rate = 0.45 calls/second
+            median = 0.21 milliseconds
+             count = 10
+               min = 0.03 milliseconds
+         mean rate = 0.04 calls/second
+    15-minute rate = 0.77 calls/second
+             count = 10
+              75% <= 7.24 milliseconds
+-               max = 0.95 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+              95% <= 111.93 milliseconds
+    15-minute rate = 0.94 calls/second
+         mean rate = 0.04 calls/second
+               min = 0.28 milliseconds
+              mean = 0.41 milliseconds
+              98% <= 111.93 milliseconds
+               max = 0.57 milliseconds
+            99.9% <= 39.46 milliseconds
+              mean = 0.46 milliseconds
+              99% <= 111.93 milliseconds
+            stddev = 0.11 milliseconds
+             count = 8
+            99.9% <= 111.93 milliseconds
+            median = 0.41 milliseconds
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+         mean rate = 0.03 calls/second
+              75% <= 0.55 milliseconds
+             count = 10
+     1-minute rate = 0.03 calls/second
+              95% <= 0.57 milliseconds
+     5-minute rate = 0.57 calls/second
+         mean rate = 0.04 calls/second
+              98% <= 0.57 milliseconds
+    15-minute rate = 0.94 calls/second
+     1-minute rate = 0.01 calls/second
+              99% <= 0.57 milliseconds
+               min = 0.28 milliseconds
+     5-minute rate = 0.19 calls/second
+               max = 0.57 milliseconds
+    15-minute rate = 0.31 calls/second
+            99.9% <= 0.57 milliseconds
+              mean = 0.46 milliseconds
+               min = 0.03 milliseconds
+threadPool.JRaft-RPC-Processor
+            stddev = 0.11 milliseconds
+               max = 0.95 milliseconds
+            median = 0.41 milliseconds
+             count = 22
+              mean = 0.41 milliseconds
+              75% <= 0.55 milliseconds
+         mean rate = 0.09 calls/second
+            stddev = 0.29 milliseconds
+              95% <= 0.57 milliseconds
+     1-minute rate = 0.04 calls/second
+            median = 0.35 milliseconds
+              98% <= 0.57 milliseconds
+     5-minute rate = 0.99 calls/second
+              75% <= 0.52 milliseconds
+    15-minute rate = 1.69 calls/second
+              95% <= 0.95 milliseconds
+               min = 0.03 milliseconds
+              98% <= 0.95 milliseconds
+               max = 137.70 milliseconds
+     1-minute rate = 0.01 calls/second
+              mean = 28.30 milliseconds
+     5-minute rate = 0.19 calls/second
+               min = 0.04 milliseconds
+    15-minute rate = 0.31 calls/second
+            stddev = 32.13 milliseconds
+               max = 111.93 milliseconds
+               min = 0.03 milliseconds
+-            median = 18.19 milliseconds
+-               max = 0.95 milliseconds
+              mean = 11.79 milliseconds
+              75% <= 45.78 milliseconds
+              mean = 0.41 milliseconds
+            stddev = 30.09 milliseconds
+              95% <= 68.12 milliseconds
+            stddev = 0.29 milliseconds
+-threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+            stddev = 0.29 milliseconds
+              99% <= 0.57 milliseconds
+     1-minute rate = 0.02 calls/second
+            median = 0.21 milliseconds
+              99% <= 0.95 milliseconds
+            median = 0.35 milliseconds
+              98% <= 137.70 milliseconds
+              75% <= 0.52 milliseconds
+              99% <= 137.70 milliseconds
+             count = 8
+            99.9% <= 0.57 milliseconds
+              75% <= 7.24 milliseconds
+            median = 0.35 milliseconds
+-            99.9% <= 0.95 milliseconds
+     5-minute rate = 0.45 calls/second
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+-              95% <= 0.95 milliseconds
+    15-minute rate = 0.77 calls/second
+              98% <= 0.95 milliseconds
+               min = 0.04 milliseconds
+              99% <= 0.95 milliseconds
+               max = 111.93 milliseconds
+         mean rate = 0.03 calls/second
+threadPool.JRaft-RPC-Processor
+              mean = 11.79 milliseconds
+            99.9% <= 0.95 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+              95% <= 111.93 milliseconds
+     1-minute rate = 0.03 calls/second
+            stddev = 30.09 milliseconds
+              75% <= 0.52 milliseconds
+            99.9% <= 137.70 milliseconds
+-             count = 84
+             count = 84
+              98% <= 111.93 milliseconds
+     5-minute rate = 0.57 calls/second
+             count = 22
+    15-minute rate = 0.94 calls/second
+               min = 0.28 milliseconds
+               max = 0.57 milliseconds
+              mean = 0.46 milliseconds
+            median = 0.21 milliseconds
+            stddev = 0.11 milliseconds
+              75% <= 7.24 milliseconds
+            median = 0.41 milliseconds
+              95% <= 111.93 milliseconds
+              98% <= 111.93 milliseconds
+              75% <= 0.55 milliseconds
+              95% <= 0.57 milliseconds
+              98% <= 0.57 milliseconds
+              99% <= 0.57 milliseconds
+            99.9% <= 0.57 milliseconds
+              99% <= 111.93 milliseconds
+
+              99% <= 111.93 milliseconds
+              95% <= 0.95 milliseconds
+         mean rate = 0.09 calls/second
+         mean rate = 0.33 calls/second
+
+         mean rate = 0.33 calls/second
+            99.9% <= 111.93 milliseconds
+-threadPool.JRaft-RPC-Processor
+-------             count = 22
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+     1-minute rate = 0.04 calls/second
+     1-minute rate = 0.14 calls/second
+     1-minute rate = 0.14 calls/second
+              98% <= 0.95 milliseconds
+            99.9% <= 111.93 milliseconds
+--scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+-----------         mean rate = 0.09 calls/second
+     5-minute rate = 0.99 calls/second
+-     1-minute rate = 0.04 calls/second
+-     5-minute rate = 3.26 calls/second
+-    15-minute rate = 1.69 calls/second
+    15-minute rate = 5.53 calls/second
+
+     5-minute rate = 0.99 calls/second
+               min = 0.01 milliseconds
+             count = 10
+              99% <= 0.95 milliseconds
+               max = 39.46 milliseconds
+     5-minute rate = 3.26 calls/second
+              mean = 1.94 milliseconds
+            99.9% <= 0.95 milliseconds
+    15-minute rate = 1.69 calls/second
+            stddev = 5.54 milliseconds
+    15-minute rate = 5.53 calls/second
+               min = 0.03 milliseconds
+         mean rate = 0.04 calls/second
+scheduledThreadPool.JRaft-Global-ElectionTimer
+               min = 0.01 milliseconds
+             count = 10
+               max = 39.46 milliseconds
+              mean = 1.94 milliseconds
+         mean rate = 0.04 calls/second
+            stddev = 5.54 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+     1-minute rate = 0.01 calls/second
+            median = 0.07 milliseconds
+               min = 0.03 milliseconds
+     5-minute rate = 0.19 calls/second
+              75% <= 0.45 milliseconds
+               max = 137.70 milliseconds
+    15-minute rate = 0.31 calls/second
+              95% <= 9.17 milliseconds
+              mean = 28.30 milliseconds
+             count = 84
+              98% <= 22.99 milliseconds
+            stddev = 32.13 milliseconds
+               min = 0.03 milliseconds
+              99% <= 24.03 milliseconds
+            median = 18.19 milliseconds
+               max = 137.70 milliseconds
+            median = 0.07 milliseconds
+         mean rate = 0.33 calls/second
+             count = 10
+               max = 0.95 milliseconds
+     1-minute rate = 0.01 calls/second
+            99.9% <= 39.46 milliseconds
+     5-minute rate = 0.19 calls/second
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+    15-minute rate = 0.31 calls/second
+               min = 0.03 milliseconds
+              75% <= 45.78 milliseconds
+               max = 0.95 milliseconds
+              95% <= 68.12 milliseconds
+             count = 8
+              98% <= 137.70 milliseconds
+              mean = 0.41 milliseconds
+              99% <= 137.70 milliseconds
+         mean rate = 0.03 calls/second
+            stddev = 0.29 milliseconds
+            99.9% <= 137.70 milliseconds
+            median = 0.35 milliseconds
+     1-minute rate = 0.03 calls/second
+              mean = 28.30 milliseconds
+     5-minute rate = 0.57 calls/second
+
+    15-minute rate = 0.94 calls/second
+            stddev = 32.13 milliseconds
+
+         mean rate = 0.04 calls/second
+     1-minute rate = 0.14 calls/second
+              75% <= 0.45 milliseconds
+              mean = 0.41 milliseconds
+              75% <= 0.52 milliseconds
+              95% <= 0.95 milliseconds
+              98% <= 0.95 milliseconds
+              99% <= 0.95 milliseconds
+            99.9% <= 0.95 milliseconds
+               min = 0.28 milliseconds
+            median = 18.19 milliseconds
+     5-minute rate = 3.26 calls/second
+              95% <= 9.17 milliseconds
+     1-minute rate = 0.02 calls/second
+            stddev = 0.29 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+               max = 0.57 milliseconds
+              mean = 0.46 milliseconds
+            stddev = 0.11 milliseconds
+            median = 0.41 milliseconds
+             count = 84
+              75% <= 45.78 milliseconds
+    15-minute rate = 5.53 calls/second
+            median = 0.35 milliseconds
+     5-minute rate = 0.45 calls/second
+              98% <= 22.99 milliseconds
+              75% <= 0.55 milliseconds
+         mean rate = 0.33 calls/second
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+               min = 0.01 milliseconds
+              99% <= 137.70 milliseconds
+            99.9% <= 137.70 milliseconds
+              75% <= 0.52 milliseconds
+              99% <= 24.03 milliseconds
+
+              95% <= 0.57 milliseconds
+     1-minute rate = 0.14 calls/second
+    15-minute rate = 0.77 calls/second
+               max = 39.46 milliseconds
+
+            99.9% <= 39.46 milliseconds
+              95% <= 0.95 milliseconds
+              98% <= 0.57 milliseconds
+               min = 0.04 milliseconds
+     5-minute rate = 3.26 calls/second
+              mean = 1.94 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+              99% <= 0.57 milliseconds
+    15-minute rate = 5.53 calls/second
+              98% <= 0.95 milliseconds
+               max = 111.93 milliseconds
+            stddev = 5.54 milliseconds
+             count = 8
+            99.9% <= 0.57 milliseconds
+               min = 0.01 milliseconds
+         mean rate = 0.03 calls/second
+              99% <= 0.95 milliseconds
+     1-minute rate = 0.03 calls/second
+               max = 39.46 milliseconds
+            99.9% <= 0.95 milliseconds
+            median = 0.07 milliseconds
+     5-minute rate = 0.57 calls/second
+              mean = 11.79 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+threadPool.JRaft-RPC-Processor
+              75% <= 0.45 milliseconds
+            stddev = 30.09 milliseconds
+            median = 0.21 milliseconds
+              95% <= 9.17 milliseconds
+              75% <= 7.24 milliseconds
+              98% <= 22.99 milliseconds
+              95% <= 111.93 milliseconds
+             count = 84
+              98% <= 111.93 milliseconds
+              99% <= 24.03 milliseconds
+              99% <= 111.93 milliseconds
+            99.9% <= 39.46 milliseconds
+            99.9% <= 111.93 milliseconds
+         mean rate = 0.33 calls/second
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+scheduledThreadPool.JRaft-Node-ScheduleThreadPool
+     1-minute rate = 0.14 calls/second
+              mean = 1.94 milliseconds
+     5-minute rate = 3.26 calls/second
+             count = 10
+            stddev = 5.54 milliseconds
+    15-minute rate = 5.53 calls/second
+    15-minute rate = 0.94 calls/second
+            median = 0.07 milliseconds
+               min = 0.01 milliseconds
+               min = 0.28 milliseconds
+               max = 39.46 milliseconds
+             count = 22
+              75% <= 0.45 milliseconds
+         mean rate = 0.04 calls/second
+              mean = 1.94 milliseconds
+         mean rate = 0.09 calls/second
+               max = 0.57 milliseconds
+            stddev = 5.54 milliseconds
+              mean = 0.46 milliseconds
+             count = 8
+     1-minute rate = 0.04 calls/second
+            median = 0.07 milliseconds
+              95% <= 9.17 milliseconds
+         mean rate = 0.03 calls/second
+              98% <= 22.99 milliseconds
+     1-minute rate = 0.01 calls/second
+              99% <= 24.03 milliseconds
+            stddev = 0.11 milliseconds
+     1-minute rate = 0.03 calls/second
+            99.9% <= 39.46 milliseconds
+     5-minute rate = 0.99 calls/second
+              75% <= 0.45 milliseconds
+     5-minute rate = 0.57 calls/second
+    15-minute rate = 1.69 calls/second
+              95% <= 9.17 milliseconds
+    15-minute rate = 0.94 calls/second
+            median = 0.41 milliseconds
+     5-minute rate = 0.19 calls/second
+               min = 0.03 milliseconds
+              98% <= 22.99 milliseconds
+    15-minute rate = 0.31 calls/second
+              75% <= 0.55 milliseconds
+              99% <= 24.03 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+               max = 137.70 milliseconds
+            99.9% <= 39.46 milliseconds
+              95% <= 0.57 milliseconds
+               min = 0.28 milliseconds
+               min = 0.03 milliseconds
+              mean = 28.30 milliseconds
+              98% <= 0.57 milliseconds
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+               max = 0.95 milliseconds
+             count = 8
+               max = 0.57 milliseconds
+            stddev = 32.13 milliseconds
+              99% <= 0.57 milliseconds
+             count = 8
+            99.9% <= 0.57 milliseconds
+            median = 18.19 milliseconds
+         mean rate = 0.03 calls/second
+threadPool.JRaft-RPC-Processor
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+              99% <= 137.70 milliseconds
+            99.9% <= 137.70 milliseconds
+
+
+              mean = 0.41 milliseconds
+            stddev = 0.29 milliseconds
+         mean rate = 0.03 calls/second
+            median = 0.35 milliseconds
+             count = 22
+     1-minute rate = 0.03 calls/second
+         mean rate = 0.09 calls/second
+     5-minute rate = 0.57 calls/second
+     1-minute rate = 0.04 calls/second
+    15-minute rate = 0.94 calls/second
+               min = 0.28 milliseconds
+              mean = 0.46 milliseconds
+     5-minute rate = 0.99 calls/second
+               max = 0.57 milliseconds
+    15-minute rate = 1.69 calls/second
+            stddev = 0.11 milliseconds
+               min = 0.03 milliseconds
+               max = 137.70 milliseconds
+     1-minute rate = 0.03 calls/second
+     5-minute rate = 0.57 calls/second
+    15-minute rate = 0.94 calls/second
+               min = 0.28 milliseconds
+              75% <= 0.52 milliseconds
+               max = 0.57 milliseconds
+              95% <= 0.95 milliseconds
+              mean = 0.46 milliseconds
+              98% <= 0.95 milliseconds
+            stddev = 0.11 milliseconds
+              99% <= 0.95 milliseconds
+              mean = 28.30 milliseconds
+            median = 0.41 milliseconds
+            99.9% <= 0.95 milliseconds
+            stddev = 32.13 milliseconds
+              75% <= 0.55 milliseconds
+              mean = 0.46 milliseconds
+threadPool.JRAFT_GROUP_DEFAULT_EXECUTOR
+            median = 18.19 milliseconds
+            median = 0.41 milliseconds
+              95% <= 0.57 milliseconds
+              75% <= 0.55 milliseconds
+              98% <= 0.57 milliseconds
+              95% <= 0.57 milliseconds
+              75% <= 45.78 milliseconds
+              99% <= 0.57 milliseconds
+              98% <= 0.57 milliseconds
+            99.9% <= 0.57 milliseconds
+             count = 84
+threadPool.JRaft-RPC-Processor
+         mean rate = 0.33 calls/second
+             count = 22
+            stddev = 0.11 milliseconds
+     1-minute rate = 0.14 calls/second
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+              99% <= 137.70 milliseconds
+              99% <= 0.57 milliseconds
+            99.9% <= 137.70 milliseconds
+
+
+            99.9% <= 0.57 milliseconds
+threadPool.JRaft-RPC-Processor
+             count = 22
+         mean rate = 0.09 calls/second
+         mean rate = 0.09 calls/second
+     5-minute rate = 3.26 calls/second
+            median = 0.41 milliseconds
+    15-minute rate = 5.53 calls/second
+     1-minute rate = 0.04 calls/second
+               min = 0.01 milliseconds
+     1-minute rate = 0.04 calls/second
+               max = 39.46 milliseconds
+     5-minute rate = 0.99 calls/second
+              75% <= 0.55 milliseconds
+     5-minute rate = 0.99 calls/second
+              95% <= 0.57 milliseconds
+    15-minute rate = 1.69 calls/second
+              98% <= 0.57 milliseconds
+               min = 0.03 milliseconds
+              99% <= 0.57 milliseconds
+               max = 137.70 milliseconds
+            99.9% <= 0.57 milliseconds
+              mean = 28.30 milliseconds
+threadPool.JRaft-RPC-Processor
+            stddev = 32.13 milliseconds
+            median = 18.19 milliseconds
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+             count = 22
+              98% <= 137.70 milliseconds
+    15-minute rate = 1.69 calls/second
+              mean = 1.94 milliseconds
+         mean rate = 0.09 calls/second
+              99% <= 137.70 milliseconds
+     1-minute rate = 0.04 calls/second
+            99.9% <= 137.70 milliseconds
+
+
+               min = 0.03 milliseconds
+     5-minute rate = 0.99 calls/second
+            stddev = 5.54 milliseconds
+    15-minute rate = 1.69 calls/second
+               max = 137.70 milliseconds
+            median = 0.07 milliseconds
+               min = 0.03 milliseconds
+              mean = 28.30 milliseconds
+              75% <= 0.45 milliseconds
+               max = 137.70 milliseconds
+              mean = 28.30 milliseconds
+            stddev = 32.13 milliseconds
+            median = 18.19 milliseconds
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+              99% <= 137.70 milliseconds
+            99.9% <= 137.70 milliseconds
+
+            stddev = 32.13 milliseconds
+
+            median = 18.19 milliseconds
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+              95% <= 9.17 milliseconds
+              99% <= 137.70 milliseconds
+              98% <= 22.99 milliseconds
+            99.9% <= 137.70 milliseconds
+              99% <= 24.03 milliseconds
+
+            99.9% <= 39.46 milliseconds
+
+threadPool.JRAFT_RPC_CLOSURE_EXECUTOR
+             count = 8
+         mean rate = 0.03 calls/second
+     1-minute rate = 0.03 calls/second
+     5-minute rate = 0.57 calls/second
+    15-minute rate = 0.94 calls/second
+               min = 0.28 milliseconds
+               max = 0.57 milliseconds
+              mean = 0.46 milliseconds
+            stddev = 0.11 milliseconds
+            median = 0.41 milliseconds
+              75% <= 0.55 milliseconds
+              95% <= 0.57 milliseconds
+              98% <= 0.57 milliseconds
+              99% <= 0.57 milliseconds
+            99.9% <= 0.57 milliseconds
+threadPool.JRaft-RPC-Processor
+             count = 22
+         mean rate = 0.09 calls/second
+     1-minute rate = 0.04 calls/second
+     5-minute rate = 0.99 calls/second
+    15-minute rate = 1.69 calls/second
+               min = 0.03 milliseconds
+               max = 137.70 milliseconds
+              mean = 28.30 milliseconds
+            stddev = 32.13 milliseconds
+            median = 18.19 milliseconds
+              75% <= 45.78 milliseconds
+              95% <= 68.12 milliseconds
+              98% <= 137.70 milliseconds
+              99% <= 137.70 milliseconds
+            99.9% <= 137.70 milliseconds
+
+

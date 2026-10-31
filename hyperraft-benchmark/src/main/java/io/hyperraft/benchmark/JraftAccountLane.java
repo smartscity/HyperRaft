@@ -21,7 +21,7 @@ final class JraftAccountLane implements AutoCloseable {
 
     private record Pending(Request request, long deadline, CompletableFuture<Result> result) {}
 
-    private final JraftAccountNode leader;
+    private final JraftAccountReplica leader;
     private final AccountComparisonTarget.Mode mode;
     private final long term;
     private final List<Pending> pending = new ArrayList<>();
@@ -39,7 +39,7 @@ final class JraftAccountLane implements AutoCloseable {
         }
     }
 
-    JraftAccountLane(JraftAccountNode leader, AccountComparisonTarget.Mode mode) {
+    JraftAccountLane(JraftAccountReplica leader, AccountComparisonTarget.Mode mode) {
         this.leader = leader;
         this.mode = mode;
         term = leader.machine().term();

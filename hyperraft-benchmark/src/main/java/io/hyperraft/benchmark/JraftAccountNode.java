@@ -1,98 +1,121 @@
 package io.hyperraft.benchmark;
 
-import com.alipay.sofa.jraft.Node;
-import com.alipay.sofa.jraft.RaftGroupService;
-import com.alipay.sofa.jraft.conf.Configuration;
 import com.alipay.sofa.jraft.entity.PeerId;
-import com.alipay.sofa.jraft.entity.Task;
-import com.alipay.sofa.jraft.option.NodeOptions;
 import com.alipay.sofa.jraft.rpc.RaftRpcServerFactory;
 import com.alipay.sofa.jraft.rpc.RpcServer;
-import io.hyperraft.benchmark.account.AccountCodec;
-import io.hyperraft.core.command.Command;
-import java.nio.ByteBuffer;
+import io.hyperraft.core.identity.GroupId;
 import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import io.hyperraft.transport.codec.CommandCodec;
+import io.hyperraft.benchmark.account.AccountCodec;
 
 /**
- * Owns one native account replica, its listener and independent durable files.
+ * Owns one native listener and the replicas sharing that node endpoint.
  *
- * <p>The benchmark lifecycle thread starts and joins it. JRaft owns its native
- * workers; no application executor or per-Group worker is created here.
+ * <p>The iteration thread alone changes lifecycle. RPC workers resolve the
+ * concurrently published registry without owning replicas. Stopping one Group
+ * joins its service, removes its route and retains its durable files.
+ * Node close stops the listener once and attempts to join every owned replica.
  */
 final class JraftAccountNode implements AutoCloseable {
-    private final JraftAccountStateMachine machine;
-    private final AccountCodec codec = new AccountCodec();
-    private final String diagnosticPath;
+    private final Path root;
+    private final PeerId peer;
+    private final List<PeerId> peers;
+    private final List<GroupId> groups;
     private final RpcServer rpc;
-    private final RaftGroupService service;
+    private final Map<GroupId, JraftAccountReplica> replicas = new ConcurrentHashMap<>();
+    private final long balance;
+    private final CommandCodec codec;
+    private boolean closed;
 
-    JraftAccountNode(Path root, PeerId peer, List<PeerId> peers, long balance) {
-        diagnosticPath = root.resolve("log").toString();
-        machine = new JraftAccountStateMachine(balance, peer.toString());
-        NodeOptions options = new NodeOptions();
-        options.setFsm(machine);
-        options.setInitialConf(new Configuration(peers));
-        options.setElectionTimeoutMs(3000);
-        options.setSnapshotIntervalSecs(0);
-        options.setDisableCli(true);
-        options.setLogUri(root.resolve("log").toString());
-        options.setRaftMetaUri(root.resolve("meta").toString());
-        options.setSnapshotUri(root.resolve("snapshot").toString());
-        options.getRaftOptions().setSync(true);
-        options.getRaftOptions().setSyncMeta(true);
-        options.getRaftOptions().setDisruptorBufferSize(1024);
-        options.setSharedTimerPool(true);
-        options.setSharedElectionTimer(true);
-        options.setSharedVoteTimer(true);
-        options.setSharedStepDownTimer(true);
-        options.setSharedSnapshotTimer(true);
+    JraftAccountNode(Path root, PeerId peer, List<PeerId> peers,
+            List<GroupId> groups, long balance, CommandCodec codec) {
+        this.balance = balance;
+        this.codec = codec;
+        this.root = root;
+        this.peer = peer;
+        this.peers = List.copyOf(peers);
+        this.groups = List.copyOf(groups);
         rpc = RaftRpcServerFactory.createRaftRpcServer(peer.getEndpoint());
-        service = new RaftGroupService("group-1", peer, options, rpc, true);
-        if (Boolean.getBoolean("hyperraft.diagnostics")) {
-            io.hyperraft.benchmark.diagnostics.AccountStageTrace.register(diagnosticPath, peer.toString());
-        }
         try {
             if (!rpc.init(null)) {
-                throw new IllegalStateException("JRaft account listener failed");
+                throw new IllegalStateException("JRaft listener initialization failed");
             }
-            service.start(false);
+            for (GroupId group : groups) {
+                start(group);
+            }
         } catch (RuntimeException failure) {
-            close();
+            try {
+                close();
+            } catch (RuntimeException cleanup) {
+                failure.addSuppressed(cleanup);
+            }
             throw failure;
         }
     }
 
-    Node node() {
-        return service.getRaftNode();
+    JraftAccountNode(Path root, PeerId peer, List<PeerId> peers, long balance) {
+        this(root, peer, peers, List.of(new GroupId("group-1")), balance, new AccountCodec());
     }
 
-    JraftAccountStateMachine machine() {
-        return machine;
+    JraftAccountReplica replica(GroupId group) {
+        return replicas.get(group);
     }
 
-    <R> CompletableFuture<R> append(Command<R> command, long term) {
-        var completion = new JraftAccountStateMachine.Completion();
-        Task task = new Task();
-        task.setData(ByteBuffer.wrap(codec.encode(command)));
-        task.setExpectedTerm(term);
-        task.setDone(completion);
-        node().apply(task);
-        return completion.result.thenApply(bytes -> codec.decodeResult(command, bytes));
+    void start(GroupId group) {
+        if (closed || !groups.contains(group) || replicas.containsKey(group)) {
+            throw new IllegalStateException("closed node, unknown or already running Group");
+        }
+        try {
+            Path directory = Files.createDirectories(root.resolve(group.value()));
+            replicas.put(group, new JraftAccountReplica(directory, peer, peers, balance, group, rpc, codec));
+        } catch (IOException failure) {
+            throw new UncheckedIOException("cannot create Group directory", failure);
+        }
+    }
+
+    void stop(GroupId group) {
+        var replica = replicas.get(group);
+        if (replica == null) {
+            throw new IllegalArgumentException("Group is not running");
+        }
+        // Keep ownership if join fails so node cleanup still attempts every replica.
+        replica.close();
+        replicas.remove(group, replica);
     }
 
     @Override
     public void close() {
-        try {
-            service.shutdown();
-            service.join();
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("JRaft account shutdown interrupted", interrupted);
-        } finally {
-            rpc.shutdown();
-            io.hyperraft.benchmark.diagnostics.AccountStageTrace.unregister(diagnosticPath);
+        if (closed) {
+            return;
         }
+        closed = true;
+        var failures = new ArrayList<RuntimeException>();
+        try {
+            if (rpc.isStarted()) {
+                rpc.shutdown();
+            }
+        } catch (RuntimeException failure) {
+            failures.add(failure);
+        }
+        for (var replica : replicas.values()) {
+            try {
+                replica.close();
+            } catch (RuntimeException failure) {
+                failures.add(failure);
+            }
+        }
+        if (!failures.isEmpty()) {
+            var failure = new IllegalStateException("JRaft node cleanup incomplete");
+            failures.forEach(failure::addSuppressed);
+            throw failure;
+        }
+        replicas.clear();
     }
 }

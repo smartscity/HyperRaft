@@ -1,7 +1,7 @@
 # Normal-write fixed-work matrix: Phase F design
 
-Status: DESIGN_PREPARED. Implementation and timing wait for the Phase C retain/revert
-and Phase D/E decisions in [the staged plan](Normal-Write-Optimization-2026-10-31.md).
+Status: IMPLEMENTED; local correctness PASS, Actions timing NOT_RUN. Phase C was
+reverted and D/E retained existing runtime ownership, as recorded in [the staged plan](Normal-Write-Optimization-2026-10-31.md).
 This is the user's authorized A–F investigation, not a new production capability.
 
 ## Measurement contract and bounded budget
@@ -56,7 +56,9 @@ or independence-adjusted confidence interval is implied by three trials.
 
 All variants receive the same per-Group transfer order and exact work/history in
 a fixed-work cell. In fixed-arrival cells, retain every intended timestamp and
-pre-admission driver drop. Drops are not server rejections. Any differing accepted
+pre-admission driver drop. Drops are not server rejections. A submitted future failure is retained with its
+exception and makes the sample INVALID; the driver does not pretend every native
+exception proves pre-admission rejection or accepted execution. Any differing accepted
 history makes latency ranking NOT_COMPARABLE; overload remains a valid reported
 outcome, while engine failure, history mismatch or provenance loss is INVALID.
 Constant input does not make this growing receipt/outbox state stationary.
@@ -104,7 +106,9 @@ Measured-window process CPU, total thread allocation bytes, GC count/time and Li
 process I/O deltas bracket the driver. Enable allocation observation before setup;
 unsupported or nonmonotonic counters are UNKNOWN. Process totals include three
 replicas and the driver, not just the Leader. Preserve raw before/after snapshots.
-Capture HyperRaft physical metrics outside timing; distinguish cumulative lifetime
+Capture HyperRaft physical metrics outside timing; three sequential HTTP scrapes
+are non-atomic bracketing observations, not exact simultaneous driver boundaries.
+Distinguish cumulative lifetime
 counts, measured deltas, gauges and maximum sampled driver pending count.
 
 GNU time -v may record whole-JVM-lifetime CPU, RSS and voluntary/involuntary context
@@ -118,7 +122,9 @@ set, reopen with empty derived cache, first 128 reads and subsequent 8,192 warm
 reads, verifying every identity. Three B/C/C/B rounds give twelve storage-only
 samples, with the common explicit read probe. Count segment calls/bytes and retain
 all read latencies. This is cache-cold, not page-cache-evicted or power-cold device
-I/O, and is not consensus throughput. JRaft equivalent: N/A. Alternative weaker
+I/O, and is not consensus throughput. First-read versus repeated-read timings also
+include JVM warmup effects; compare both runtimes and segment-call evidence rather
+than attributing the entire cold/warm time difference to cache alone. JRaft equivalent: N/A. Alternative weaker
 persistence modes: NOT_RUN; no unsupported mode is invented for matrix symmetry.
 
 ## Verification before timing
@@ -136,3 +142,39 @@ external hashes, fixed scenario order/count, environment equality, native-dump
 absence, child exit, raw-row accounting, result/history/replica checks and artifact
 hashes. Recompute summaries from retained raw evidence locally. Do not promote a
 green workflow or a partially measured matrix into performance acceptance.
+
+## Implementation and architecture review
+
+The implemented benchmark ownership follows the design table. `HyperRaftNormalLane`
+now owns the existing committed-Apply receipt boundary for both the single-Group
+adapter and the matrix. `JraftAccountReplica` owns native Group/FSM/storage while
+`JraftAccountNode` owns its shared listener and attempts every Group cleanup. The
+existing normal and precomputed single-Group regressions remain applicable.
+`MatrixAccountFleet` is a narrow native Adapter/Factory; `AccountPayloadCodec` is
+an immutable Decorator. Scenario and resource observations carry no protocol
+state. No production owner, module, wire format, persistence format, public core
+API, per-Group application executor or worker is added.
+
+The driver bounds live pending work at 128 globally and raw evidence at 32,768
+intentions per sample. Immutable per-Group histories remain below the existing
+65,536-receipt bound. It retains scheduled, issued and completed times, including
+numeric -1 for an unissued intention. Explicit raw maps preserve that sentinel
+instead of using the legacy report serializer's -1-to-UNKNOWN conversion. Invalid
+identity, time ordering, missing tails, source/binary drift, native dumps or changed
+accepted histories cannot silently become a winning latency result.
+
+Architecture Review: PASS for this bounded benchmark implementation; production
+main sources remain byte-identical to retained 5e10100. State/Strategy are not
+introduced for scheduling or durability: no new production state machine exists.
+Builder is unnecessary for the validated finite scenario value. Composite node
+lifecycle and codec decoration have concrete ownership duties rather than a new
+generic benchmarking framework. The first extraction's zero-timeout regression
+was corrected before timing. [Local verification and exact scope](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-f-local/README.md)
+records the full adapter suite, final affected checks and native raw-export checks.
+
+The `normal-matrix` Actions profile implements the bounded job above. It builds
+both clean runtime checkouts, verifies native correctness, preserves source/JAR
+hashes, runs the final eighteen diagnostics and then the 120 normal/storage-only
+samples serially. Every child has a hard deadline; failure retains partial evidence
+and stops. No automatic timing retry is configured. Phase F timing remains NOT_RUN
+until a real dispatched run passes complete raw revalidation.

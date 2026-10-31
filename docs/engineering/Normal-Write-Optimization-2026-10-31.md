@@ -31,7 +31,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 | C | Pre-send waiting, peer flow control and replication scheduling | COMPLETE: diagnosis and fair-scheduling trial verified | ROLLBACK scheduling; E2E improvement inconsistent and P99.9 regresses |
 | D | Commit publication and WAL lifecycle, preserving recovery | REVIEW_COMPLETE; no new runtime candidate | Retain recovery/force/channel ownership; existing batch ablation proceeds in F |
 | E | Admission/owner scheduling | REVIEW_COMPLETE; no new runtime candidate | Preserve bounds/shared workers; fixed-arrival controls proceed in F |
-| F | Cross-scenario correctness, repeated comparisons, final report | DESIGN_PREPARED; implementation/timing NOT_RUN | Fixed-work matrix and final matched twelve-stage comparison required |
+| F | Cross-scenario correctness, repeated comparisons, final report | IMPLEMENTED; local correctness PASS; Actions timing NOT_RUN | Fixed-work matrix and final matched twelve-stage comparison required |
 
 No phase silently inherits a performance PASS from its predecessor. A failed or
 noise-level experiment is retained as evidence but does not justify accumulating
