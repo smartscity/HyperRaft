@@ -215,3 +215,53 @@ branch ordering and complete labels. The report artifact now retains the resourc
 SVG as well as the original numerical chart. Architecture/pattern review PASS:
 presentation-only state remains local to the renderer. Java build and timed
 Benchmark were NOT_RUN for this presentation change.
+
+## Authorized corrected run and bilingual delivery
+
+The user explicitly authorized one corrected rerun on 2026-10-31, retaining the
+old report and delivering separate Chinese and English reports including figures.
+This supersedes the pending-authorization marker for that one replacement matrix.
+Run 41167409525 uses the already verified `d301fd7` source, stage-only recording v2,
+the unchanged H/J/J/H workload and the existing 300-second execution budget.
+
+Local report work is an offline presentation step after measurement. A bilingual
+publisher owns two locale views of one validated summary; a translation catalog
+owns figure text, while existing renderers retain layout and measured values.
+No measurements, runtime objects, native algorithms or statistics are changed by
+localization. Locale handling is presentation data, not a new protocol Strategy.
+Preserve original report/evidence bytes and write replacement artifacts to a new
+run-specific directory. Check both figure renderings and numerical parity before
+committing the resulting report. No additional timed matrix is implied.
+
+### Corrected result and delivery
+
+Actions run [41167409525](https://github.com/smartscity/HyperRaft/actions/runs/41167409525)
+completed both measure and report jobs successfully. The remote harness build and
+fixed three-replica fixtures passed; both fixtures correlate 128/128 requests.
+The measured matrix correlates 11,100 HyperRaft and 18,079 JRaft requests without
+gaps. Stage-only recordings contain zero asynchronous sample events and zero
+SIGUSR2-handler events, with no nonempty native diagnostic dump files. Recomputed
+local statistics exactly match the downloaded Actions summary.
+
+Whole-request mean/P50/P99 in milliseconds: HyperRaft
+115.705/100.792/347.334; JRaft 70.676/61.321/382.872. HyperRaft has the higher mean
+but lower P99 in this bounded run. The largest additive mean gap is native commit
+dispatch to business Apply: 79.688 versus 48.499 ms. This locates an interval;
+it does not prove that GC, disk, or any single scheduler caused the difference.
+The run remains `formalComparison=NOT_COMPARABLE`, `baselineEstablished=false`.
+
+Deliverables: [Chinese](../benchmark/analysis/2026-10-31-normal-stages-rerun/report.zh-CN.md)
+and [English](../benchmark/analysis/2026-10-31-normal-stages-rerun/report.en.md),
+each with localized resource-flow and stage-comparison SVG/PNG figures and Mermaid.
+Old report/evidence files remain byte-preserved. New archives, source hashes,
+hardware, receipt, observations and validation live in
+[corrected evidence](../benchmark/evidence/2026-10-31-normal-stages/corrected-41167409525/validation.json).
+
+Offline Python suite: 52 tests PASS, zero failures/skips. Added regressions check
+numeric and geometry parity, unknown-label rejection, old/incomplete evidence
+rejection and refusal to overwrite an existing report directory. Four figures
+were rendered and visually inspected. Architecture/design-pattern review PASS:
+stateless locale/presentation functions do not own runtime state or change any
+protocol, durability, success, or statistics contract. Local Java build/tests
+were NOT_RUN for this presentation-only change; remote build/fixture evidence
+is explicitly bound to measured source `d301fd7`. No second rerun was dispatched.

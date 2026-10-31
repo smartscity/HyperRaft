@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1900" viewBox="0 0 1800 1900">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#8293a6" /></marker></defs>
+<rect width="1800" height="1900" fill="#f5f7fb" />
+<style>text{font-family:'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif;fill:#172b4d}</style>
+<text x="35" y="46" font-size="32" style="fill:#172b4d" font-weight="700">普通写入：沿请求流程查看资源与耗时</text>
+<text x="35" y="78" font-size="18" style="fill:#172b4d" font-weight="400">左侧 HyperRaft｜右侧 JRaft · 耗时单位：毫秒 · 同机三副本 · 不含客户端 RPC</text>
+<text x="35" y="130" font-size="20" style="fill:#172b4d" font-weight="400">带诊断的实测：颜色表示涉及的资源，尚未测出各资源的独占耗时。</text>
+<g transform="translate(35 171)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4" /><circle cx="25" cy="4" r="4" /><circle cx="25" cy="26" r="4" /><path d="M8 13 L21 6 M8 17 L21 24" />
+</g>
+<text x="78" y="194" font-size="20" style="fill:#2779bd" font-weight="700">网络传输</text>
+<g transform="translate(300 171)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5" /><ellipse cx="14" cy="5" rx="14" ry="5" />
+</g>
+<text x="343" y="194" font-size="20" style="fill:#bd7618" font-weight="700">磁盘 / 同步落盘</text>
+<g transform="translate(580 171)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2" /><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30" />
+</g>
+<text x="623" y="194" font-size="20" style="fill:#268253" font-weight="700">堆内存 / 复制</text>
+<g transform="translate(880 171)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2" /><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30" />
+</g>
+<text x="923" y="194" font-size="20" style="fill:#087e88" font-weight="700">CPU 工作</text>
+<g transform="translate(1150 171)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="1193" y="194" font-size="20" style="fill:#607286" font-weight="700">排队 / 调度</text>
+<g transform="translate(1490 171)" fill="none" stroke="#9945a8" stroke-width="2">
+<path d="M0 24 H8 L13 3 L18 24 H30" />
+</g>
+<text x="1533" y="194" font-size="20" style="fill:#9945a8" font-weight="700">尾延迟 / 抖动</text>
+<text x="35" y="226" font-size="17" style="fill:#172b4d" font-weight="400">颜色标识资源，深色条以同一比例尺对比平均耗时。紫色 P99 是实测尾部，不能直接归因为 GC。</text>
+<rect x="30" y="250" width="855" height="100" rx="12" fill="#e8eff8" stroke="#a9bdd6" />
+<text x="50" y="280" font-size="25" style="fill:#172b4d" font-weight="700">HYPERRAFT — 全程耗时</text>
+<text x="50" y="313" font-size="25" style="fill:#172b4d" font-weight="700">平均 115.705 毫秒</text>
+<text x="50" y="338" font-size="17" style="fill:#172b4d" font-weight="400">P50 100.792 毫秒</text>
+<text x="265" y="338" font-size="17" style="fill:#9945a8" font-weight="700">P99 347.334 毫秒</text>
+<text x="590" y="315" font-size="17" style="fill:#172b4d" font-weight="400">11,100 个完整请求</text>
+<rect x="30" y="380" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(50 396)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="95" y="419" font-size="22" style="fill:#172b4d" font-weight="700">1  请求进入 / 准入与原生攒批</text>
+<rect x="620" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="627" y="414" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="699" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="706" y="414" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<rect x="778" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#268253" />
+<text x="785" y="414" font-size="13" style="fill:#268253" font-weight="700">堆内存</text>
+<text x="50" y="454" font-size="25" style="fill:#172b4d" font-weight="700">平均 3.171 毫秒</text>
+<text x="50" y="479" font-size="17" style="fill:#172b4d" font-weight="400">P50 1.164 毫秒</text>
+<text x="265" y="479" font-size="17" style="fill:#9945a8" font-weight="700">P99 46.468 毫秒</text>
+<rect x="50" y="493" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="50" y="493" width="32.03697047017533" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M457 513 L457 540" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="30" y="540" width="855" height="417" rx="12" fill="#f9fbfe" stroke="#a9bdd6" />
+<text x="50" y="573" font-size="22" style="fill:#172b4d" font-weight="700">2  共识：日志接纳至原生提交派发</text>
+<text x="50" y="609" font-size="25" style="fill:#172b4d" font-weight="700">平均 31.783 毫秒</text>
+<text x="50" y="634" font-size="17" style="fill:#172b4d" font-weight="400">P50 22.665 毫秒</text>
+<text x="265" y="634" font-size="17" style="fill:#9945a8" font-weight="700">P99 130.583 毫秒</text>
+<rect x="50" y="650" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="50" y="650" width="321.07248292925505" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M457 672 L240 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M457 672 L674 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="45" y="700" width="405" height="199" rx="12" fill="#fffaf1" stroke="#dcbe8f" />
+<g transform="translate(60 714)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5" /><ellipse cx="14" cy="5" rx="14" ry="5" />
+</g>
+<text x="105" y="738" font-size="21" style="fill:#bd7618" font-weight="700">Leader 日志存储</text>
+<text x="60" y="766" font-size="16" style="fill:#172b4d" font-weight="400">存储准备 / 排队</text>
+<text x="60" y="790" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.225 毫秒</text>
+<text x="60" y="815" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.080 毫秒</text>
+<text x="230" y="815" font-size="15" style="fill:#9945a8" font-weight="700">P99 2.203 毫秒</text>
+<text x="60" y="846" font-size="16" style="fill:#bd7618" font-weight="700">日志同步追加</text>
+<text x="60" y="872" font-size="16" style="fill:#172b4d" font-weight="400">平均 2.610 毫秒  |  P50 1.446</text>
+<text x="60" y="892" font-size="15" style="fill:#9945a8" font-weight="400">P99 20.805 毫秒 · 包含软件与锁开销</text>
+<rect x="465" y="700" width="405" height="199" rx="12" fill="#f2f8fe" stroke="#9cbfe0" />
+<g transform="translate(480 714)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4" /><circle cx="25" cy="4" r="4" /><circle cx="25" cy="26" r="4" /><path d="M8 13 L21 6 M8 17 L21 24" />
+</g>
+<text x="525" y="738" font-size="21" style="fill:#2779bd" font-weight="700">复制 / 首次成功 ACK</text>
+<text x="480" y="767" font-size="17" style="fill:#172b4d" font-weight="400">Leader → 本机网络 → Follower → ACK</text>
+<text x="480" y="799" font-size="21" style="fill:#172b4d" font-weight="700">平均 10.640 毫秒</text>
+<text x="480" y="824" font-size="15" style="fill:#172b4d" font-weight="400">P50 8.053 毫秒</text>
+<text x="650" y="824" font-size="15" style="fill:#9945a8" font-weight="700">P99 74.862 毫秒</text>
+<rect x="480" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#2779bd" />
+<text x="487" y="860" font-size="13" style="fill:#2779bd" font-weight="700">网络</text>
+<rect x="559" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618" />
+<text x="566" y="860" font-size="13" style="fill:#bd7618" font-weight="700">磁盘</text>
+<rect x="638" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="645" y="860" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="717" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="724" y="860" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="480" y="888" font-size="15" style="fill:#172b4d" font-weight="400">Follower 落盘与纯网络耗时尚未拆开</text>
+<path d="M240 905 L457 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M674 905 L457 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<text x="160" y="947" font-size="17" style="fill:#172b4d" font-weight="400">分支可能重叠，经原生提交检查衔接；不可直接相加</text>
+<path d="M457 958 L457 985" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="30" y="985" width="855" height="245" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(50 1001)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="95" y="1024" font-size="22" style="fill:#172b4d" font-weight="700">3  提交派发 → 业务 Apply 开始</text>
+<rect x="620" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="627" y="1019" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="699" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618" />
+<text x="706" y="1019" font-size="13" style="fill:#bd7618" font-weight="700">磁盘</text>
+<rect x="778" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="785" y="1019" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="50" y="1060" font-size="25" style="fill:#172b4d" font-weight="700">平均 79.688 毫秒</text>
+<text x="50" y="1085" font-size="17" style="fill:#172b4d" font-weight="400">P50 69.512 毫秒</text>
+<text x="265" y="1085" font-size="17" style="fill:#9945a8" font-weight="700">P99 283.789 毫秒</text>
+<rect x="50" y="1100" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="50" y="1100" width="805.0" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<text x="50" y="1135" font-size="16" style="fill:#172b4d" font-weight="400">提交元数据存储排队</text>
+<text x="470" y="1135" font-size="16" style="fill:#bd7618" font-weight="400">提交元数据持久化</text>
+<text x="50" y="1160" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.229 毫秒</text>
+<text x="50" y="1185" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.069 毫秒</text>
+<text x="220" y="1185" font-size="15" style="fill:#9945a8" font-weight="700">P99 1.891 毫秒</text>
+<text x="470" y="1160" font-size="21" style="fill:#172b4d" font-weight="700">平均 1.942 毫秒</text>
+<text x="470" y="1185" font-size="15" style="fill:#172b4d" font-weight="400">P50 1.115 毫秒</text>
+<text x="640" y="1185" font-size="15" style="fill:#9945a8" font-weight="700">P99 24.338 毫秒</text>
+<text x="50" y="1212" font-size="16" style="fill:#172b4d" font-weight="400">接纳 → Apply（2 + 3）：平均 111.471 / P50 97.353 / P99 337.169 毫秒</text>
+<path d="M457 1231 L457 1258" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="30" y="1260" width="855" height="158" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(50 1278)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2" /><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30" />
+</g>
+<text x="95" y="1302" font-size="21" style="fill:#087e88" font-weight="700">4a  业务计算</text>
+<text x="50" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.013 毫秒</text>
+<text x="50" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.004 毫秒</text>
+<text x="220" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 0.220 毫秒</text>
+<text x="50" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">CPU 与对象处理；区间耗时包含停顿</text>
+<path d="M435 1320 L470 1320" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<g transform="translate(475 1278)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2" /><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30" />
+</g>
+<text x="520" y="1302" font-size="21" style="fill:#268253" font-weight="700">4b  安装不可变状态</text>
+<text x="475" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.640 毫秒</text>
+<text x="475" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.370 毫秒</text>
+<text x="645" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 3.132 毫秒</text>
+<text x="475" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">堆内存分配 / 历史复制与 CPU 工作</text>
+<path d="M457 1419 L457 1446" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="30" y="1448" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(50 1464)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="95" y="1487" font-size="22" style="fill:#172b4d" font-weight="700">5  状态安装 → 压测端观察到完成</text>
+<rect x="700" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="707" y="1482" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="779" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="786" y="1482" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="50" y="1522" font-size="25" style="fill:#172b4d" font-weight="700">平均 0.410 毫秒</text>
+<text x="50" y="1547" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.170 毫秒</text>
+<text x="265" y="1547" font-size="17" style="fill:#9945a8" font-weight="700">P99 2.752 毫秒</text>
+<rect x="50" y="1560" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="50" y="1560" width="4.141376765590361" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M880 365 L880 1595" fill="none" stroke="#9945a8" stroke-width="2" stroke-dasharray="5 6" />
+<path d="M872 380 L880 380" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M872 540 L880 540" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M872 985 L880 985" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M872 1260 L880 1260" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M872 1448 L880 1448" fill="none" stroke="#9945a8" stroke-width="2" />
+<rect x="915" y="250" width="855" height="100" rx="12" fill="#e8eff8" stroke="#a9bdd6" />
+<text x="935" y="280" font-size="25" style="fill:#172b4d" font-weight="700">JRAFT — 全程耗时</text>
+<text x="935" y="313" font-size="25" style="fill:#172b4d" font-weight="700">平均 70.676 毫秒</text>
+<text x="935" y="338" font-size="17" style="fill:#172b4d" font-weight="400">P50 61.321 毫秒</text>
+<text x="1150" y="338" font-size="17" style="fill:#9945a8" font-weight="700">P99 382.872 毫秒</text>
+<text x="1475" y="315" font-size="17" style="fill:#172b4d" font-weight="400">18,079 个完整请求</text>
+<rect x="915" y="380" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(935 396)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="980" y="419" font-size="22" style="fill:#172b4d" font-weight="700">1  请求进入 / 准入与原生攒批</text>
+<rect x="1505" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="1512" y="414" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="1584" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="1591" y="414" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<rect x="1663" y="398" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#268253" />
+<text x="1670" y="414" font-size="13" style="fill:#268253" font-weight="700">堆内存</text>
+<text x="935" y="454" font-size="25" style="fill:#172b4d" font-weight="700">平均 0.399 毫秒</text>
+<text x="935" y="479" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.082 毫秒</text>
+<text x="1150" y="479" font-size="17" style="fill:#9945a8" font-weight="700">P99 3.995 毫秒</text>
+<rect x="935" y="493" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="935" y="493" width="4.033338677637542" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M1342 513 L1342 540" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="915" y="540" width="855" height="417" rx="12" fill="#f9fbfe" stroke="#a9bdd6" />
+<text x="935" y="573" font-size="22" style="fill:#172b4d" font-weight="700">2  共识：日志接纳至原生提交派发</text>
+<text x="935" y="609" font-size="25" style="fill:#172b4d" font-weight="700">平均 20.481 毫秒</text>
+<text x="935" y="634" font-size="17" style="fill:#172b4d" font-weight="400">P50 2.867 毫秒</text>
+<text x="1150" y="634" font-size="17" style="fill:#9945a8" font-weight="700">P99 368.664 毫秒</text>
+<rect x="935" y="650" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="935" y="650" width="206.89899502182647" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M1342 672 L1125 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M1342 672 L1559 694" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="930" y="700" width="405" height="199" rx="12" fill="#fffaf1" stroke="#dcbe8f" />
+<g transform="translate(945 714)" fill="none" stroke="#bd7618" stroke-width="2">
+<path d="M0 5 V24 C0 31 28 31 28 24 V5" /><ellipse cx="14" cy="5" rx="14" ry="5" />
+</g>
+<text x="990" y="738" font-size="21" style="fill:#bd7618" font-weight="700">Leader 日志存储</text>
+<text x="945" y="766" font-size="16" style="fill:#172b4d" font-weight="400">存储准备 / 排队</text>
+<text x="945" y="790" font-size="21" style="fill:#172b4d" font-weight="700">平均 15.619 毫秒</text>
+<text x="945" y="815" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.190 毫秒</text>
+<text x="1115" y="815" font-size="15" style="fill:#9945a8" font-weight="700">P99 277.663 毫秒</text>
+<text x="945" y="846" font-size="16" style="fill:#bd7618" font-weight="700">日志同步追加</text>
+<text x="945" y="872" font-size="16" style="fill:#172b4d" font-weight="400">平均 2.580 毫秒  |  P50 0.581</text>
+<text x="945" y="892" font-size="15" style="fill:#9945a8" font-weight="400">P99 47.023 毫秒 · 包含软件与锁开销</text>
+<rect x="1350" y="700" width="405" height="199" rx="12" fill="#f2f8fe" stroke="#9cbfe0" />
+<g transform="translate(1365 714)" fill="none" stroke="#2779bd" stroke-width="2">
+<circle cx="4" cy="15" r="4" /><circle cx="25" cy="4" r="4" /><circle cx="25" cy="26" r="4" /><path d="M8 13 L21 6 M8 17 L21 24" />
+</g>
+<text x="1410" y="738" font-size="21" style="fill:#2779bd" font-weight="700">复制 / 首次成功 ACK</text>
+<text x="1365" y="767" font-size="17" style="fill:#172b4d" font-weight="400">Leader → 本机网络 → Follower → ACK</text>
+<text x="1365" y="799" font-size="21" style="fill:#172b4d" font-weight="700">平均 18.783 毫秒</text>
+<text x="1365" y="824" font-size="15" style="fill:#172b4d" font-weight="400">P50 2.599 毫秒</text>
+<text x="1535" y="824" font-size="15" style="fill:#9945a8" font-weight="700">P99 278.166 毫秒</text>
+<rect x="1365" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#2779bd" />
+<text x="1372" y="860" font-size="13" style="fill:#2779bd" font-weight="700">网络</text>
+<rect x="1444" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618" />
+<text x="1451" y="860" font-size="13" style="fill:#bd7618" font-weight="700">磁盘</text>
+<rect x="1523" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="1530" y="860" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="1602" y="844" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="1609" y="860" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="1365" y="888" font-size="15" style="fill:#172b4d" font-weight="400">Follower 落盘与纯网络耗时尚未拆开</text>
+<path d="M1125 905 L1342 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M1559 905 L1342 923" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<text x="1045" y="947" font-size="17" style="fill:#172b4d" font-weight="400">分支可能重叠，经原生提交检查衔接；不可直接相加</text>
+<path d="M1342 958 L1342 985" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="915" y="985" width="855" height="245" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(935 1001)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="980" y="1024" font-size="22" style="fill:#172b4d" font-weight="700">3  提交派发 → 业务 Apply 开始</text>
+<rect x="1505" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="1512" y="1019" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="1584" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#bd7618" />
+<text x="1591" y="1019" font-size="13" style="fill:#bd7618" font-weight="700">磁盘</text>
+<rect x="1663" y="1003" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="1670" y="1019" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="935" y="1060" font-size="25" style="fill:#172b4d" font-weight="700">平均 48.499 毫秒</text>
+<text x="935" y="1085" font-size="17" style="fill:#172b4d" font-weight="400">P50 45.139 毫秒</text>
+<text x="1150" y="1085" font-size="17" style="fill:#9945a8" font-weight="700">P99 116.069 毫秒</text>
+<rect x="935" y="1100" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="935" y="1100" width="489.9333555817811" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<text x="935" y="1135" font-size="16" style="fill:#172b4d" font-weight="400">提交元数据存储排队</text>
+<text x="1355" y="1135" font-size="16" style="fill:#bd7618" font-weight="400">提交元数据持久化</text>
+<text x="935" y="1160" font-size="15" style="fill:#607286" font-weight="400">不适用：无独立提交索引文件</text>
+<text x="1355" y="1160" font-size="15" style="fill:#607286" font-weight="400">不适用：无独立提交索引文件</text>
+<text x="935" y="1212" font-size="16" style="fill:#172b4d" font-weight="400">接纳 → Apply（2 + 3）：平均 68.980 / P50 59.766 / P99 381.906 毫秒</text>
+<path d="M1342 1231 L1342 1258" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="915" y="1260" width="855" height="158" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(935 1278)" fill="none" stroke="#087e88" stroke-width="2">
+<rect x="5" y="5" width="20" height="20" rx="2" /><path d="M10 0 V5 M20 0 V5 M10 25 V30 M20 25 V30 M0 10 H5 M0 20 H5 M25 10 H30 M25 20 H30" />
+</g>
+<text x="980" y="1302" font-size="21" style="fill:#087e88" font-weight="700">4a  业务计算</text>
+<text x="935" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.012 毫秒</text>
+<text x="935" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.002 毫秒</text>
+<text x="1105" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 0.035 毫秒</text>
+<text x="935" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">CPU 与对象处理；区间耗时包含停顿</text>
+<path d="M1320 1320 L1355 1320" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<g transform="translate(1360 1278)" fill="none" stroke="#268253" stroke-width="2">
+<rect x="0" y="5" width="30" height="20" rx="2" /><path d="M5 10 V20 M12 10 V20 M19 10 V20 M26 10 V20 M5 25 V30 M15 25 V30 M25 25 V30" />
+</g>
+<text x="1405" y="1302" font-size="21" style="fill:#268253" font-weight="700">4b  安装不可变状态</text>
+<text x="1360" y="1341" font-size="21" style="fill:#172b4d" font-weight="700">平均 0.845 毫秒</text>
+<text x="1360" y="1366" font-size="15" style="fill:#172b4d" font-weight="400">P50 0.420 毫秒</text>
+<text x="1530" y="1366" font-size="15" style="fill:#9945a8" font-weight="700">P99 3.898 毫秒</text>
+<text x="1360" y="1394" font-size="16" style="fill:#172b4d" font-weight="400">堆内存分配 / 历史复制与 CPU 工作</text>
+<path d="M1342 1419 L1342 1446" fill="none" stroke="#8293a6" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="915" y="1448" width="855" height="132" rx="12" fill="white" stroke="#cbd5e1" />
+<g transform="translate(935 1464)" fill="none" stroke="#607286" stroke-width="2">
+<rect x="0" y="2" width="28" height="7" rx="2" /><rect x="0" y="12" width="28" height="7" rx="2" /><rect x="0" y="22" width="28" height="7" rx="2" />
+</g>
+<text x="980" y="1487" font-size="22" style="fill:#172b4d" font-weight="700">5  状态安装 → 压测端观察到完成</text>
+<rect x="1585" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#607286" />
+<text x="1592" y="1482" font-size="13" style="fill:#607286" font-weight="700">队列</text>
+<rect x="1664" y="1466" width="70" height="22" rx="5" fill="#f7f9fc" stroke="#087e88" />
+<text x="1671" y="1482" font-size="13" style="fill:#087e88" font-weight="700">CPU</text>
+<text x="935" y="1522" font-size="25" style="fill:#172b4d" font-weight="700">平均 0.439 毫秒</text>
+<text x="935" y="1547" font-size="17" style="fill:#172b4d" font-weight="400">P50 0.141 毫秒</text>
+<text x="1150" y="1547" font-size="17" style="fill:#9945a8" font-weight="700">P99 3.388 毫秒</text>
+<rect x="935" y="1560" width="805" height="8" rx="3" fill="#edf1f6" stroke="#edf1f6" />
+<rect x="935" y="1560" width="4.438579408119288" height="8" rx="3" fill="#334d68" stroke="#334d68" />
+<path d="M1765 365 L1765 1595" fill="none" stroke="#9945a8" stroke-width="2" stroke-dasharray="5 6" />
+<path d="M1757 380 L1765 380" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M1757 540 L1765 540" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M1757 985 L1765 985" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M1757 1260 L1765 1260" fill="none" stroke="#9945a8" stroke-width="2" />
+<path d="M1757 1448 L1765 1448" fill="none" stroke="#9945a8" stroke-width="2" />
+<rect x="30" y="1610" width="1740" height="245" rx="12" fill="#f9f1fb" stroke="#bd90c7" />
+<g transform="translate(50 1630)" fill="none" stroke="#9945a8" stroke-width="2">
+<path d="M0 24 H8 L13 3 L18 24 H30" />
+</g>
+<text x="95" y="1654" font-size="26" style="fill:#9945a8" font-weight="700">JVM / 系统抖动可能影响多个阶段，不是另一个可以相加的步骤</text>
+<text x="55" y="1694" font-size="21" style="fill:#172b4d" font-weight="400">已观测：以上 P50 / P99 分布。高 P99 可定位长尾区间，但无法独立证明其原因。</text>
+<text x="55" y="1732" font-size="20" style="fill:#172b4d" font-weight="400">可能影响：GC / 安全点、可运行线程调度延迟、锁竞争、I/O 停顿及录制开销。</text>
+<text x="55" y="1769" font-size="19" style="fill:#172b4d" font-weight="400">归因尚未测量：未逐请求证明哪次停顿导致哪个尖峰，也未拆分网络 / 磁盘 / 内存的独占比例。</text>
+<text x="55" y="1806" font-size="19" style="fill:#172b4d" font-weight="400">干扰门禁：异步采样事件、信号处理线程事件及原生转储文件必须全部缺席。</text>
+<text x="55" y="1838" font-size="16" style="fill:#172b4d" font-weight="400">图示为资源流程示意。CPU / 堆内存标签描述工作内容；存储区间是方法耗时，不等于纯设备服务时间。</text>
+<text x="35" y="1886" font-size="18" style="fill:#172b4d" font-weight="400">主路径平均值（1 + 2 + 3 + 4a + 4b + 5）可相加为全程均值；嵌套区间及 P50/P99 不可相加。不适用不等于零。</text>
+</svg>

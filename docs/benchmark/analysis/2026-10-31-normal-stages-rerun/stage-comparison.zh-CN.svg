@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1550" viewBox="0 0 1500 1550">
+<rect width="100%" height="100%" fill="#f7f9fc" />
+<style>text{font-family:'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif;fill:#172b4d}.title{font-size:25px;font-weight:bold}.body{font-size:16px}.small{font-size:14px}</style>
+<text x="30" y="40" class="title">普通写入：各测量位置的耗时对照</text>
+<text x="30" y="69" class="body">同一行对应同名边界。橙色为较高均值，蓝色为较低均值，所有条形使用同一比例尺。</text>
+<rect x="30" y="90" width="705" height="95" rx="9" fill="#e1f2e8" stroke="#2f7550" />
+<text x="45" y="118" class="title">HYPERRAFT — 全程耗时</text>
+<text x="45" y="148" class="body">平均 115.705 / P50 100.792 / P99 347.334 毫秒</text>
+<text x="45" y="172" class="small">覆盖：11100/11100 个成功请求</text>
+<rect x="765" y="90" width="705" height="95" rx="9" fill="#e1f2e8" stroke="#2f7550" />
+<text x="780" y="118" class="title">JRAFT — 全程耗时</text>
+<text x="780" y="148" class="body">平均 70.676 / P50 61.321 / P99 382.872 毫秒</text>
+<text x="780" y="172" class="small">覆盖：18079/18079 个成功请求</text>
+<rect x="30" y="213" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="237" class="body">1. 请求提交 / 准入排队</text>
+<text x="44" y="261" class="small">平均 3.171 / P50 1.164 / P99 46.468 毫秒</text>
+<rect x="44" y="274" width="19.20" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="213" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="237" class="body">1. 请求提交 / 准入排队</text>
+<text x="779" y="261" class="small">平均 0.399 / P50 0.082 / P99 3.995 毫秒</text>
+<rect x="779" y="274" width="2.42" height="12" rx="3" fill="#387bb5" />
+<rect x="30" y="314" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="338" class="body">2. 日志接纳至业务 Apply 开始</text>
+<text x="44" y="362" class="small">平均 111.471 / P50 97.353 / P99 337.169 毫秒</text>
+<rect x="44" y="375" width="675.00" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="314" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="338" class="body">2. 日志接纳至业务 Apply 开始</text>
+<text x="779" y="362" class="small">平均 68.980 / P50 59.766 / P99 381.906 毫秒</text>
+<rect x="779" y="375" width="417.70" height="12" rx="3" fill="#387bb5" />
+<rect x="30" y="415" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="439" class="body">3. 业务计算</text>
+<text x="44" y="463" class="small">平均 0.013 / P50 0.004 / P99 0.220 毫秒</text>
+<rect x="44" y="476" width="1.00" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="415" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="439" class="body">3. 业务计算</text>
+<text x="779" y="463" class="small">平均 0.012 / P50 0.002 / P99 0.035 毫秒</text>
+<rect x="779" y="476" width="1.00" height="12" rx="3" fill="#387bb5" />
+<rect x="30" y="516" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="540" class="body">4. 不可变状态安装</text>
+<text x="44" y="564" class="small">平均 0.640 / P50 0.370 / P99 3.132 毫秒</text>
+<rect x="44" y="577" width="3.88" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="516" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="540" class="body">4. 不可变状态安装</text>
+<text x="779" y="564" class="small">平均 0.845 / P50 0.420 / P99 3.898 毫秒</text>
+<rect x="779" y="577" width="5.12" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="617" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="641" class="body">5. 状态安装至观察到完成</text>
+<text x="44" y="665" class="small">平均 0.410 / P50 0.170 / P99 2.752 毫秒</text>
+<rect x="44" y="678" width="2.48" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="617" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="641" class="body">5. 状态安装至观察到完成</text>
+<text x="779" y="665" class="small">平均 0.439 / P50 0.141 / P99 3.388 毫秒</text>
+<rect x="779" y="678" width="2.66" height="12" rx="3" fill="#d78025" />
+<text x="30" y="739" class="title">重叠细节：已经包含在上方主路径中，请勿重复相加</text>
+<rect x="30" y="758" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="782" class="body">6. 存储准备 / 排队</text>
+<text x="44" y="806" class="small">平均 0.225 / P50 0.080 / P99 2.203 毫秒</text>
+<rect x="44" y="819" width="1.36" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="758" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="782" class="body">6. 存储准备 / 排队</text>
+<text x="779" y="806" class="small">平均 15.619 / P50 0.190 / P99 277.663 毫秒</text>
+<rect x="779" y="819" width="94.58" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="859" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="883" class="body">7. Leader 日志同步持久化</text>
+<text x="44" y="907" class="small">平均 2.610 / P50 1.446 / P99 20.805 毫秒</text>
+<rect x="44" y="920" width="15.81" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="859" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="883" class="body">7. Leader 日志同步持久化</text>
+<text x="779" y="907" class="small">平均 2.580 / P50 0.581 / P99 47.023 毫秒</text>
+<rect x="779" y="920" width="15.62" height="12" rx="3" fill="#387bb5" />
+<rect x="30" y="960" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="984" class="body">8. 首次发送至首次成功 ACK</text>
+<text x="44" y="1008" class="small">平均 10.640 / P50 8.053 / P99 74.862 毫秒</text>
+<rect x="44" y="1021" width="64.43" height="12" rx="3" fill="#387bb5" />
+<rect x="765" y="960" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="984" class="body">8. 首次发送至首次成功 ACK</text>
+<text x="779" y="1008" class="small">平均 18.783 / P50 2.599 / P99 278.166 毫秒</text>
+<rect x="779" y="1021" width="113.74" height="12" rx="3" fill="#d78025" />
+<rect x="30" y="1061" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1085" class="body">9. 日志接纳至提交派发</text>
+<text x="44" y="1109" class="small">平均 31.783 / P50 22.665 / P99 130.583 毫秒</text>
+<rect x="44" y="1122" width="192.46" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="1061" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1085" class="body">9. 日志接纳至提交派发</text>
+<text x="779" y="1109" class="small">平均 20.481 / P50 2.867 / P99 368.664 毫秒</text>
+<rect x="779" y="1122" width="124.02" height="12" rx="3" fill="#387bb5" />
+<rect x="30" y="1162" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1186" class="body">10. 提交元数据存储排队</text>
+<text x="44" y="1210" class="small">平均 0.229 / P50 0.069 / P99 1.891 毫秒</text>
+<rect x="44" y="1223" width="1.39" height="12" rx="3" fill="#94a3b8" />
+<rect x="765" y="1162" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1186" class="body">10. 提交元数据存储排队</text>
+<text x="779" y="1210" class="small">不适用：无独立提交索引文件发布</text>
+<rect x="30" y="1263" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1287" class="body">11. 提交元数据持久化</text>
+<text x="44" y="1311" class="small">平均 1.942 / P50 1.115 / P99 24.338 毫秒</text>
+<rect x="44" y="1324" width="11.76" height="12" rx="3" fill="#94a3b8" />
+<rect x="765" y="1263" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1287" class="body">11. 提交元数据持久化</text>
+<text x="779" y="1311" class="small">不适用：无独立提交索引文件发布</text>
+<rect x="30" y="1364" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="44" y="1388" class="body">12. 提交派发至业务 Apply 开始</text>
+<text x="44" y="1412" class="small">平均 79.688 / P50 69.512 / P99 283.789 毫秒</text>
+<rect x="44" y="1425" width="482.54" height="12" rx="3" fill="#d78025" />
+<rect x="765" y="1364" width="705" height="88" rx="7" fill="white" stroke="#cbd5e1" />
+<text x="779" y="1388" class="body">12. 提交派发至业务 Apply 开始</text>
+<text x="779" y="1412" class="small">平均 48.499 / P50 45.139 / P99 116.069 毫秒</text>
+<rect x="779" y="1425" width="293.68" height="12" rx="3" fill="#387bb5" />
+<text x="30" y="1514" class="small">第 1–5 行构成全程均值，第 6–12 行存在重叠。分位数不可相加。本图仅为托管环境的诊断证据。</text>
+</svg>

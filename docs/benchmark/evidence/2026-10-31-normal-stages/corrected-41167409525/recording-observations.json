@@ -1,0 +1,72 @@
+[
+  {
+    "order": 1,
+    "engine": "HYPERRAFT",
+    "correlated": 5747,
+    "successful": 5747,
+    "signalHandlerEvents": 0,
+    "asyncSampleEvents": 0,
+    "eventTypes": {
+      "io.hyperraft.DiagnosticSpan": 48073,
+      "io.hyperraft.WriteStage": 37439,
+      "io.hyperraft.AccountStage": 45976,
+      "jdk.ThreadPark": 48164,
+      "jdk.JavaMonitorEnter": 1728,
+      "jdk.FileWrite": 34,
+      "jdk.SafepointBegin": 19,
+      "jdk.FileRead": 22,
+      "jdk.GCPhasePause": 10
+    }
+  },
+  {
+    "order": 2,
+    "engine": "JRAFT",
+    "correlated": 9163,
+    "successful": 9163,
+    "signalHandlerEvents": 0,
+    "asyncSampleEvents": 0,
+    "eventTypes": {
+      "jdk.ThreadPark": 15474,
+      "jdk.JavaMonitorWait": 17070,
+      "io.hyperraft.AccountStage": 157620,
+      "jdk.SafepointBegin": 28,
+      "jdk.JavaMonitorEnter": 1,
+      "jdk.GCPhasePause": 23
+    }
+  },
+  {
+    "order": 3,
+    "engine": "JRAFT",
+    "correlated": 8916,
+    "successful": 8916,
+    "signalHandlerEvents": 0,
+    "asyncSampleEvents": 0,
+    "eventTypes": {
+      "jdk.ThreadPark": 15094,
+      "jdk.JavaMonitorWait": 17843,
+      "io.hyperraft.AccountStage": 152792,
+      "jdk.JavaMonitorEnter": 1,
+      "jdk.SafepointBegin": 32,
+      "jdk.GCPhasePause": 22
+    }
+  },
+  {
+    "order": 4,
+    "engine": "HYPERRAFT",
+    "correlated": 5353,
+    "successful": 5353,
+    "signalHandlerEvents": 0,
+    "asyncSampleEvents": 0,
+    "eventTypes": {
+      "io.hyperraft.DiagnosticSpan": 42513,
+      "io.hyperraft.WriteStage": 31635,
+      "io.hyperraft.AccountStage": 42824,
+      "jdk.ThreadPark": 55002,
+      "jdk.JavaMonitorEnter": 1308,
+      "jdk.FileWrite": 35,
+      "jdk.SafepointBegin": 23,
+      "jdk.GCPhasePause": 9,
+      "jdk.FileRead": 26
+    }
+  }
+]
