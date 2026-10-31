@@ -1,0 +1,1 @@
+{"exportedEvents":4021,"coverageRequiresRequestAccounting":true,"exportTruncated":false,"eventTypes":{"io.hyperraft.AccountStage":1024,"io.hyperraft.WriteStage":512,"io.hyperraft.NormalWriteProbe":18,"jdk.ThreadPark":1611,"io.hyperraft.DiagnosticSpan":842,"jdk.JavaMonitorEnter":9,"jdk.FileWrite":3,"jdk.SafepointBegin":2},"recordingMaxBytes":268435456}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.FileLogStorageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T06:20:54.152Z" hostname="runnervm48cm3" time="0.031">
+  <properties/>
+  <testcase name="versionOneEntriesLoadAsDataAndUpgradeOnAppend(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.01"/>
+  <testcase name="durableReopenKeepsGroupsSeparateAndRefusesCommittedTruncation(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.014"/>
+  <testcase name="noOpKindSurvivesDurableReopen(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

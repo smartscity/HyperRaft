@@ -1,0 +1,126 @@
+{
+  "status": "COMPLETE",
+  "engine": "JRAFT",
+  "leader": "127.0.0.1:39089",
+  "expected": 13420,
+  "correlated": 13420,
+  "total": {
+    "count": 13420,
+    "meanMs": 47.49160011810731,
+    "p50Ms": 42.957331,
+    "p99Ms": 107.535713,
+    "maxMs": 123.081494
+  },
+  "stages": {
+    "admission": {
+      "title": "Submission / admission queue",
+      "additive": true,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.28999583405365126,
+      "p50Ms": 0.054622,
+      "p99Ms": 2.548125,
+      "maxMs": 12.783878
+    },
+    "consensus_apply": {
+      "title": "Accepted to business Apply",
+      "additive": true,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 45.984745186438154,
+      "p50Ms": 41.68315,
+      "p99Ms": 104.811171,
+      "maxMs": 121.401659
+    },
+    "compute": {
+      "title": "Business computation",
+      "additive": true,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.011385082786885247,
+      "p50Ms": 0.001142,
+      "p99Ms": 0.029725,
+      "maxMs": 4.607425
+    },
+    "install": {
+      "title": "Immutable state installation",
+      "additive": true,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.6891843647540984,
+      "p50Ms": 0.298699,
+      "p99Ms": 4.340333,
+      "maxMs": 13.296844
+    },
+    "delivery": {
+      "title": "Applied result to observed completion",
+      "additive": true,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.5162896500745157,
+      "p50Ms": 0.134588,
+      "p99Ms": 5.51339,
+      "maxMs": 20.984542
+    },
+    "storage_queue": {
+      "title": "Storage setup / queue",
+      "additive": false,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.36087881937406857,
+      "p50Ms": 0.114876,
+      "p99Ms": 4.526008,
+      "maxMs": 15.312313
+    },
+    "storage_io": {
+      "title": "Leader synchronous log persistence",
+      "additive": false,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 0.5211903411326378,
+      "p50Ms": 0.297357,
+      "p99Ms": 2.931366,
+      "maxMs": 17.212498
+    },
+    "replication": {
+      "title": "First send to first successful ACK",
+      "additive": false,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 2.3327861801043217,
+      "p50Ms": 1.508503,
+      "p99Ms": 14.215821,
+      "maxMs": 24.488478
+    },
+    "commit_ready": {
+      "title": "Accepted to commit dispatch",
+      "additive": false,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 2.586158039791356,
+      "p50Ms": 1.660846,
+      "p99Ms": 15.260982,
+      "maxMs": 25.821508
+    },
+    "commit_queue": {
+      "title": "Commit storage queue",
+      "additive": false,
+      "status": "NOT_APPLICABLE"
+    },
+    "commit_io": {
+      "title": "Commit metadata persistence",
+      "additive": false,
+      "status": "NOT_APPLICABLE"
+    },
+    "apply_dispatch": {
+      "title": "Commit dispatch to business Apply",
+      "additive": false,
+      "status": "MEASURED",
+      "count": 13420,
+      "meanMs": 43.3985871466468,
+      "p50Ms": 39.397762,
+      "p99Ms": 102.930635,
+      "maxMs": 120.964382
+    }
+  }
+}

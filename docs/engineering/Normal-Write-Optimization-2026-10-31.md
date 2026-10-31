@@ -27,7 +27,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 | Phase | Scope | State | Retain decision |
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
-| B | Bounded log-owner recent entries and safe Apply retrieval | CORRECTNESS_PASS; timed verification pending | Timed evidence required |
+| B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
 | C | Pre-send waiting, peer flow control and replication scheduling | NOT_RUN | Evidence required |
 | D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
 | E | Admission/owner scheduling | NOT_RUN | Evidence required |
@@ -275,3 +275,28 @@ Both fixed-work timelines correlate 128/128 requests; the candidate Leader's
 This is correctness/probe evidence, not a local timed benchmark.
 [Evidence and exact commands](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-b-local/README.md).
 Phase B retention remains undecided until the authorized Actions comparison.
+
+
+### Phase B timed decision
+
+Actions [41176102542](https://github.com/smartscity/HyperRaft/actions/runs/41176102542)
+completed all 18 samples on one EPYC 9V45 runner. Original runtime d301fd7 and
+candidate runtime 5e10100 used the identical candidate harness. The raw archive
+SHA256, manifests, complete timelines, source/binary stability, dependencies,
+recording interference and request/history accounting were revalidated locally.
+Remote fixed-work tests: baseline 2, candidate 3, candidate storage 59; all passed.
+
+Retain the bounded cache for subsequent phases: pooled mean 70.974 -> 64.160 ms,
+P99 146.181 -> 126.715 ms; all six candidate means lie below all six original
+means. Leader Apply segment reads fell from 54,990/54,990 logical reads to
+0/60,285; >=1ms storage-monitor waits fell from 19,892.004 to 18.012 ms total.
+Stage 12 improved 44.092 -> 31.623 ms, but stage 9 worsened 24.728 -> 29.222 ms,
+admission P99 and ACK P99 worsened, and P99.9 remains 848.138 ms versus JRaft
+151.670 ms. Preserve these regressions. This is not fixed-arrival or long-history
+acceptance and not a cross-run gain from Phase A's different hardware.
+
+[Chinese engineering and twelve-position review](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-b.zh-CN.md),
+[bilingual data](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-b-data.en.md),
+and [raw evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-b-41176102542/README.md)
+record the retained change and outstanding C–F work. No C–F performance outcome
+is inferred from this phase.

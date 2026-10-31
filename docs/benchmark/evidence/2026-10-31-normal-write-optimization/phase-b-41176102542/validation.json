@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "rawArchiveBytes": 191031262,
+  "rawArchiveSha256": "5b9e1843c0daf75a7a71696be8c6bd4245c230919187702c23057fd457b85b83",
+  "strictLocalRevalidation": "normal_write_compare.py report completed",
+  "cases": 18,
+  "checks": [
+    "raw manifest",
+    "source and binary before/after",
+    "common harness and dependency hashes",
+    "full request correlation",
+    "native dump absence",
+    "asynchronous sampling absence",
+    "history and replica agreement",
+    "fixed-work cold/hit/eviction probe fixture"
+  ],
+  "remoteTests": [
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.FileLogStorageTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.BatchDurabilityTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.file.GovernedHostingCatalogTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.snapshot.FileSnapshotStorageTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.ConfigurationCodecTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.RecentLogStorageConcurrencyTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.RecentLogEntriesTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.election.ElectionMetadataCodecTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.file.FileReplicaHostingCatalogTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/baseline/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/candidate/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "formalCapacity": "NOT_COMPARABLE"
+}

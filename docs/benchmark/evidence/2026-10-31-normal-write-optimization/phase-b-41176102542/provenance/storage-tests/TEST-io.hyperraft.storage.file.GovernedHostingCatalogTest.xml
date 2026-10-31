@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.file.GovernedHostingCatalogTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-31T06:20:53.967Z" hostname="runnervm48cm3" time="0.117">
+  <properties/>
+  <testcase name="migrationIsExplicitExclusiveAndMissingUsedCatalogCannotBeInitializedAgain()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.022"/>
+  <testcase name="newLifetimePersistsGenesisWithoutInventingLocalMembership()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.031"/>
+  <testcase name="restartFinishesTombstoneWithOriginalProvenanceBeforeRehosting()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.03"/>
+  <testcase name="versionAndAttributionPublishTogetherAndAnotherGroupInvalidatesPreparedVersion()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.017"/>
+  <testcase name="ambiguousPublicationPoisonsAdmissionAndUnownedDataIsNotAdopted()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.008"/>
+  <testcase name="codecsRejectCorruptionUnknownVersionAndAttributionContradictions()" classname="io.hyperraft.storage.file.GovernedHostingCatalogTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

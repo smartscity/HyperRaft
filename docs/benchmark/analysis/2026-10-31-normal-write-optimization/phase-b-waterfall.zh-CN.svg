@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640">
+<rect width="1600" height="640" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033}</style>
+<text x="35" y="45" font-size="30">Phase B：全程 Mean 变化分解</text>
+<text x="35" y="82" font-size="20">同机实测：仅一项缓存优化；各段差额不是独立优化收益。</text>
+<path d="M75 490.000 H1560" stroke="#e2e8f0"/>
+<text x="20" y="496.0" font-size="18">0</text>
+<path d="M75 450.283 H1560" stroke="#e2e8f0"/>
+<text x="20" y="456.2828925813013" font-size="18">10</text>
+<path d="M75 410.566 H1560" stroke="#e2e8f0"/>
+<text x="20" y="416.56578516260265" font-size="18">20</text>
+<path d="M75 370.849 H1560" stroke="#e2e8f0"/>
+<text x="20" y="376.848677743904" font-size="18">30</text>
+<path d="M75 331.132 H1560" stroke="#e2e8f0"/>
+<text x="20" y="337.1315703252053" font-size="18">40</text>
+<path d="M75 291.414 H1560" stroke="#e2e8f0"/>
+<text x="20" y="297.4144629065066" font-size="18">50</text>
+<path d="M75 251.697 H1560" stroke="#e2e8f0"/>
+<text x="20" y="257.69735548780795" font-size="18">60</text>
+<path d="M75 211.980 H1560" stroke="#e2e8f0"/>
+<text x="20" y="217.98024806910928" font-size="18">70</text>
+<path d="M75 172.263 H1560" stroke="#e2e8f0"/>
+<text x="20" y="178.26314065041066" font-size="18">80</text>
+<rect x="90" y="208.110" width="110" height="281.890" fill="#64748b" rx="3"/>
+<text x="90" y="196.11023628642704" font-size="22">70.974</text>
+<text x="78" y="525" font-size="18">原始</text>
+<path d="M215 208.110 H365" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="255" y="204.923" width="110" height="3.187" fill="#dc2626" rx="3"/>
+<text x="255" y="192.9227366886779" font-size="22">+0.803</text>
+<text x="243" y="525" font-size="18">1 准入</text>
+<path d="M380 204.923 H530" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="420" y="187.073" width="110" height="17.850" fill="#dc2626" rx="3"/>
+<text x="420" y="175.07262867694368" font-size="22">+4.494</text>
+<text x="408" y="525" font-size="18">9 提交前</text>
+<path d="M545 187.073 H695" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="585" y="187.073" width="110" height="49.523" fill="#0d9488" rx="3"/>
+<text x="585" y="175.07262867694368" font-size="22">-12.469</text>
+<text x="573" y="525" font-size="18">12 Apply 等待</text>
+<path d="M710 236.596 H860" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="750" y="236.582" width="110" height="0.500" fill="#dc2626" rx="3"/>
+<text x="750" y="224.58225327475373" font-size="22">+0.003</text>
+<text x="738" y="525" font-size="18">3 计算</text>
+<path d="M875 236.582 H1025" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="915" y="235.176" width="110" height="1.407" fill="#dc2626" rx="3"/>
+<text x="915" y="223.1755391468694" font-size="22">+0.354</text>
+<text x="903" y="525" font-size="18">4 安装</text>
+<path d="M1040 235.176 H1190" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="1080" y="235.175" width="110" height="0.500" fill="#dc2626" rx="3"/>
+<text x="1080" y="223.17536909360092" font-size="22">+0.000</text>
+<text x="1068" y="525" font-size="18">5 完成</text>
+<rect x="1245" y="235.175" width="110" height="254.825" fill="#0d9488" rx="3"/>
+<text x="1245" y="223.17536909360098" font-size="22">64.160</text>
+<text x="1233" y="525" font-size="18">缓存候选</text>
+<rect x="1410" y="287.988" width="110" height="202.012" fill="#2563eb" rx="3"/>
+<text x="1410" y="275.987549160879" font-size="22">50.863</text>
+<text x="1398" y="525" font-size="18">JRaft</text>
+<text x="35" y="580" font-size="20">单位 ms；1、9、12、3、4、5 组成全程；不叠加第 2 项，不相加分位数。</text>
+<text x="35" y="614" font-size="20">保留所有长尾；固定在途与增长历史仍需 Phase F 控制实验。</text>
+</svg>
