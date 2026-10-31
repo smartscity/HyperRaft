@@ -92,6 +92,13 @@ public final class LeaderReplication {
                 .orElse(null);
     }
 
+    /**
+     * Exposes the local durability bound used to qualify remote claims.
+     */
+    public long durableIndex() {
+        return log.lastIndex();
+    }
+
     public void advance(NodeId peer, long acknowledgedIndex) {
         reconfigure();
         progress.advance(peer, acknowledgedIndex, log.lastIndex());

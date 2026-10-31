@@ -60,12 +60,15 @@ class LeaderReplicationSessionTest {
         var entry = new LogEntry(1, 1, new byte[] {42});
         var request = session.next(PEER, 1, 0, List.of(entry));
         session.track(PEER, 17, request, 0);
-        session.acknowledge(reply(17, true, 100, 0), 1);
+        assertEquals(LeaderReplicationSession.Acknowledgement.DEFERRED,
+                session.acknowledge(reply(17, true, 100, 0), 1));
+        assertFalse(session.readyForAppend(PEER, TIMEOUT));
+        assertNull(session.retry(PEER, TIMEOUT));
         assertEquals(0, session.committableIndex(1, 0));
         assertEquals(0, session.progress(PEER).matchIndex());
         log.append(List.of(entry, new LogEntry(2, 1, new byte[] {43})));
-        session.track(PEER, 18, request, TIMEOUT);
-        session.acknowledge(reply(18, true, 100, 0), 1);
+        assertTrue(session.promoteDurable(1));
+        assertFalse(session.promoteDurable(1));
         assertEquals(1, session.committableIndex(1, 0));
         assertEquals(1, session.progress(PEER).matchIndex());
     }
@@ -106,6 +109,28 @@ class LeaderReplicationSessionTest {
         assertEquals(LeaderReplicationSession.Acknowledgement.IGNORED,
                 session.acknowledge(reply(11, false, 0, 1), 1));
         assertEquals(2, session.progress(PEER).nextIndex());
+    }
+
+    @Test
+    void earlyClaimIsRetiredOnEpochLossAndInvalidAckKeepsRetry(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        var session = session(log);
+        var entry = new LogEntry(1, 1, new byte[] {42});
+        var request = session.next(PEER, 1, 0, List.of(entry));
+        session.track(PEER, 20, request, 0);
+        assertEquals(LeaderReplicationSession.Acknowledgement.DEFERRED,
+                session.acknowledge(reply(20, true, 1, 0), 1));
+        session.stop();
+        session.start();
+        log.append(entry);
+        assertFalse(session.promoteDurable(1));
+        assertEquals(0, session.committableIndex(1, 0));
+        assertEquals(LeaderReplicationSession.Acknowledgement.IGNORED,
+                session.acknowledge(reply(20, true, 1, 0), 1));
+        session.track(PEER, 21, new Replication(1, LOCAL, 1, 1, 0, List.of()), 0);
+        assertEquals(LeaderReplicationSession.Acknowledgement.IGNORED,
+                session.acknowledge(reply(21, true, 0, 0), 1));
+        assertEquals(21, session.retry(PEER, TIMEOUT).id());
     }
 
     private LeaderReplicationSession session(FileLogStorage log) {

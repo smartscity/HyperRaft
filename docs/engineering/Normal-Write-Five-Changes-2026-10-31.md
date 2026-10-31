@@ -107,3 +107,40 @@ Pattern review: domain-owned persistent composites plus explicit history Strateg
 no generic utilities, new dependencies, workers, mutable state bags or protocol
 responsibility expansion. The only new StateMachine collaborator is the immutable
 policy. Full clean build remains scheduled after all phases.
+
+### Phase 3 contract and verification
+
+`PendingDurableAcknowledgements` owns one payload-free validated claim per peer
+(maximum 1,024 peers). The session transfers an early successful response into
+that ledger, blocks new sends for that peer, and promotes only after local durable
+lastIndex covers the claim. Stop/start, snapshot installation and peer removal
+retire claims. Invalid request/term/range responses cannot discard a retryable
+request. Only a same-term successful response at the ordinary inbox head may be
+observed during a classified Leader APPEND; votes, higher terms, conflicts and
+other storage operations preserve ordered barriers. The storage worker still
+never handles peer progress. COMMIT storage submission and Apply remain gated.
+
+The ACK timeline now means remote acknowledgement observation; it can precede
+local durability. Commit-ready still requires both and no success boundary moves.
+The real-owner early-ACK fixture and session tests verify promotion without a new
+ACK or retransmission, local-bound clamping, invalid-response retry retention and
+epoch-loss cleanup. Performance status remains NOT_RUN.
+
+### Phase 4 window design
+
+`PeerReplicationWindow` owns each peer's bounded ordered request set, retained
+bytes, retry deadlines and send cursor. The Session owns effective peers and
+local-durability qualification. An ACK for a later request proves its contiguous
+prefix, permitting retirement of earlier requests; stale conflicts to retired
+IDs are ignored. A valid conflict or partial success clears speculative later
+requests and resets sending to confirmed progress. Retries preserve IDs/payloads.
+Snapshot/term/peer removal clear the window and pending claims. The window never
+changes quorum rules or counts sent-but-unacknowledged entries as matched.
+
+Explicit `ReplicationWindowSettings` supports 1/2/4/8 requests and a finite byte
+budget; default remains one request and 48 KiB. Admission conservatively reserves
+room for one maximum 48 KiB replication batch. Existing configuration constructors
+retain their default behavior. Settings are immutable once the Replica starts.
+Server assembly applies the same setting to initially hosted and later joined
+replicas. Benchmark-only system properties select experiments and reports record
+the effective setting. No global production system-property switch is added.

@@ -126,9 +126,9 @@ final class LeaderReplicationFlow {
     /**
      * Overlaps peer persistence with an already accepted local storage operation.
      *
-     * <p>ReplicaAgent does not process peer ACKs while that operation is pending.
+     * <p>ReplicaAgent may observe same-term successful ACKs while the append is pending.
      * A failed operation stops the lifetime and clears the session. A successful
-     * operation publishes durable lastIndex before ACKs can update matches.
+     * operation publishes durable lastIndex before deferred ACKs can update matches.
      */
     void sendAppend(AppendReplicationPlan plan) {
         if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
@@ -246,9 +246,27 @@ final class LeaderReplicationFlow {
         observation.sent(entries.size(), bytes);
     }
 
+    /**
+     * Only same-term successful results can be observed during an append barrier.
+     * Higher terms and conflicts retain ordinary ordered protocol handling.
+     */
+    boolean canObserve(io.hyperraft.transport.peer.PeerMessage message) {
+        if (!isLeader() || message.type() != io.hyperraft.transport.peer.MessageType.REPLICATION_RESULT) {
+            return false;
+        }
+        try {
+            var result = io.hyperraft.runtime.peer.RaftPeerCodec.replicationResult(message.payload());
+            return result.success() && result.term() == election.currentTerm();
+        } catch (IllegalArgumentException malformed) {
+            return false;
+        }
+    }
+
     void onResult(PeerRequest<ReplicationResult> reply) {
         var acknowledgement = session.acknowledge(reply, election.currentTerm());
-        if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
+        if (acknowledgement == LeaderReplicationSession.Acknowledgement.DEFERRED) {
+            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
+        } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
             advanceCommit();
             if (session.behind(reply.source(), storage.log().lastIndex())) {
@@ -275,6 +293,7 @@ final class LeaderReplicationFlow {
         if (!isLeader() || storage.busy()) {
             return;
         }
+        session.promoteDurable(election.currentTerm());
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {

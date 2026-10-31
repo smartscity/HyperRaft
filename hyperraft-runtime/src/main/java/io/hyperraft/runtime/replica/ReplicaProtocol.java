@@ -37,6 +37,10 @@ final class ReplicaProtocol {
         return leader.tick(now);
     }
 
+    boolean canObserveReplication(PeerMessage message) {
+        return leader.canObserve(message);
+    }
+
     boolean scheduleReplication() {
         return leader.schedule();
     }

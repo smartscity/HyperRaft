@@ -207,6 +207,25 @@ final class ReplicaInbox {
         return result;
     }
 
+    /**
+     * Transfers at most one eligible head response to the dispatcher. Never
+     * reorders a vote, conflict or higher-term message behind an early ACK.
+     */
+    boolean drainAcknowledgement(java.util.function.Predicate<PeerMessage> eligible,
+                                 Consumer<PeerMessage> handler) {
+        PeerMessage message;
+        synchronized (this) {
+            message = messages.peek();
+            if (!accepting || message == null || !eligible.test(message)) {
+                return false;
+            }
+            messages.remove();
+            observation.peers().drained();
+        }
+        handler.accept(message);
+        return true;
+    }
+
     synchronized boolean drainBatch(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
                   Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
         Change change = changes.poll();

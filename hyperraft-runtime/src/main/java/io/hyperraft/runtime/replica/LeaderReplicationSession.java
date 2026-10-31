@@ -22,13 +22,14 @@ import io.hyperraft.core.log.LogEntry;
  */
 final class LeaderReplicationSession {
     enum Acknowledgement {
-        IGNORED, ADVANCED, REWOUND
+        IGNORED, DEFERRED, ADVANCED, REWOUND
     }
 
     private final LeaderReplication replication;
     private final long heartbeatInterval;
     private final long requestTimeout;
     private final Map<NodeId, Request> inflight = new HashMap<>();
+    private final PendingDurableAcknowledgements durableAcks = new PendingDurableAcknowledgements();
     private volatile Map<NodeId, ReplicationProgress> snapshot = Map.of();
     private long nextHeartbeat;
 
@@ -41,6 +42,7 @@ final class LeaderReplicationSession {
     void start() {
         replication.start();
         inflight.clear();
+        durableAcks.clear();
         publish();
     }
 
@@ -50,11 +52,13 @@ final class LeaderReplicationSession {
     void reconfigure() {
         publish();
         inflight.keySet().removeIf(peer -> !snapshot.containsKey(peer));
+        durableAcks.retainPeers(snapshot.keySet());
     }
 
     void stop() {
         replication.stop();
         inflight.clear();
+        durableAcks.clear();
         snapshot = Map.of();
     }
 
@@ -68,7 +72,7 @@ final class LeaderReplicationSession {
 
     boolean ready(NodeId peer, long now) {
         Request pending = inflight.get(peer);
-        return pending == null || now >= pending.deadline();
+        return !durableAcks.contains(peer) && (pending == null || now >= pending.deadline());
     }
 
     /**
@@ -77,7 +81,7 @@ final class LeaderReplicationSession {
      */
     boolean readyForAppend(NodeId peer, long now) {
         Request pending = inflight.get(peer);
-        return pending == null || pending.sentThrough() == pending.previous();
+        return !durableAcks.contains(peer) && (pending == null || pending.sentThrough() == pending.previous());
     }
 
     /**
@@ -119,13 +123,14 @@ final class LeaderReplicationSession {
 
     void snapshotInstalled(NodeId peer, long index) {
         inflight.remove(peer);
+        durableAcks.remove(peer);
         replication.advance(peer, index);
         publish();
     }
 
     void track(NodeId peer, long id, Replication request, long now) {
         Request pending = inflight.get(peer);
-        if (pending != null && pending.sentThrough() != pending.previous()) {
+        if (durableAcks.contains(peer) || pending != null && pending.sentThrough() != pending.previous()) {
             throw new IllegalStateException("cannot replace an unacknowledged data batch");
         }
         inflight.put(peer, new Request(id, request, now + requestTimeout));
@@ -133,22 +138,40 @@ final class LeaderReplicationSession {
 
     Acknowledgement acknowledge(PeerRequest<ReplicationResult> reply, long term) {
         Request pending = inflight.get(reply.source());
-        if (pending == null || !pending.matches(reply.id(), term)) {
+        if (pending == null || !pending.matches(reply.id(), term) || reply.payload().term() != term) {
             return Acknowledgement.IGNORED;
         }
-        inflight.remove(reply.source());
         ReplicationResult result = reply.payload();
         if (result.success()) {
             if (result.matchIndex() < pending.previous()) {
                 return Acknowledgement.IGNORED;
             }
-            replication.advance(reply.source(), Math.min(result.matchIndex(), pending.sentThrough()));
+            long acknowledged = Math.min(result.matchIndex(), pending.sentThrough());
+            inflight.remove(reply.source());
+            if (acknowledged > replication.durableIndex()) {
+                durableAcks.retain(reply.source(), term, reply.id(), acknowledged);
+                return Acknowledgement.DEFERRED;
+            }
+            replication.advance(reply.source(), acknowledged);
             publish();
             return Acknowledgement.ADVANCED;
         }
+        inflight.remove(reply.source());
+        durableAcks.remove(reply.source());
         replication.rewind(reply.source(), result.conflictIndex());
         publish();
         return Acknowledgement.REWOUND;
+    }
+
+    /**
+     * Promotes observed claims only after the storage owner published durability.
+     */
+    boolean promoteDurable(long term) {
+        boolean promoted = durableAcks.promote(term, replication.durableIndex(), replication::advance);
+        if (promoted) {
+            publish();
+        }
+        return promoted;
     }
 
     long committableIndex(long term, long committed) {

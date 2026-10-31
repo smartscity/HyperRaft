@@ -70,9 +70,11 @@ final class ReplicaAgent {
             boolean heartbeatProgress = protocol.heartbeat(now);
             if (storage.busy()) {
                 boolean completed = storage.complete();
+                boolean acknowledgementProgress = storage.permitsMemoryReplication()
+                        && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
                 boolean replicationProgress = storage.permitsMemoryReplication()
                         && protocol.scheduleReplication();
-                return completed || replicationProgress || heartbeatProgress || readProgress;
+                return completed || acknowledgementProgress || replicationProgress || heartbeatProgress || readProgress;
             }
             boolean transferProgress = protocol.transferTick(now);
             if (storage.busy()) {
