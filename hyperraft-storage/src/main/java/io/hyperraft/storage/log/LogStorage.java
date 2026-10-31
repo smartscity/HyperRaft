@@ -16,6 +16,18 @@ public interface LogStorage {
         return io.hyperraft.core.log.LogDurability.UNKNOWN;
     }
 
+    /**
+     * Tries a bounded, immutable locally durable replication view without I/O.
+     *
+     * <p>A miss must return immediately without entering a mutation monitor or
+     * falling back to disk. Callers serialize destructive log changes with use
+     * of the returned view. Unknown adapters conservatively return a miss.
+     */
+    default Optional<ReplicationLogBatch> tryReadReplicationBatch(
+            long nextIndex, int maxEntries, int maxBytes) {
+        return Optional.empty();
+    }
+
     void append(LogEntry entry);
     void append(List<LogEntry> entries);
     Optional<LogEntry> entry(long index);

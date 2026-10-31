@@ -105,6 +105,10 @@ final class LeaderReplicationSession {
         return replication.next(peer, term, commitIndex, entries);
     }
 
+    Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
+        return replication.tryNextInMemory(peer, term, commitIndex);
+    }
+
     List<LogEntry> readBatch(long nextIndex) {
         return replication.readBatch(nextIndex);
     }

@@ -75,6 +75,12 @@ final class ObservedLogStorage implements LogStorage {
     }
 
     @Override
+    public Optional<io.hyperraft.storage.log.ReplicationLogBatch> tryReadReplicationBatch(
+            long nextIndex, int maxEntries, int maxBytes) {
+        return delegate.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes);
+    }
+
+    @Override
     public Optional<LogEntry> entry(long index) {
         return delegate.entry(index);
     }

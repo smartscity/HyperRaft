@@ -39,6 +39,7 @@ public final class FileLogStorage implements LogStorage {
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
     private volatile boolean poisoned;
+    private volatile long identityGeneration;
 
     /**
      * Captures the segment owner's inventory after a completed operation.
@@ -135,6 +136,54 @@ public final class FileLogStorage implements LogStorage {
             poisoned = true;
             throw failure;
         }
+    }
+
+    /**
+     * Captures durable cached entries and prefix without touching segment state.
+     *
+     * <p>Metadata identity and an even destructive-mutation generation validate
+     * the whole view. Appends may proceed concurrently; unpublished entries are
+     * excluded. A miss never falls back to the serialized reader.
+     */
+    @Override
+    public Optional<ReplicationLogBatch> tryReadReplicationBatch(
+            long nextIndex, int maxEntries, int maxBytes) {
+        if (maxEntries < 1 || maxBytes < 1) {
+            throw new IllegalArgumentException("invalid replication bounds");
+        }
+        checkHealthy();
+        long generation = identityGeneration;
+        DurableLogMetadata observed = metadata;
+        if ((generation & 1) != 0 || nextIndex <= observed.boundaryIndex()
+                || nextIndex > observed.lastIndex()) {
+            return Optional.empty();
+        }
+        long previous = nextIndex - 1;
+        LogEntry prefix = previous == observed.boundaryIndex() ? null : recent.entry(previous);
+        if (previous != observed.boundaryIndex() && prefix == null) {
+            return Optional.empty();
+        }
+        long through = nextIndex + Math.min(observed.lastIndex() - nextIndex, maxEntries - 1L);
+        List<LogEntry> cached = recent.entries(nextIndex, through);
+        if (cached == null) {
+            return Optional.empty();
+        }
+        int count = 0;
+        long bytes = 0;
+        for (LogEntry entry : cached) {
+            long size = entry.payloadLength() + 21L;
+            if (count > 0 && bytes + size > maxBytes) {
+                break;
+            }
+            count++;
+            bytes += size;
+        }
+        if (metadata != observed || identityGeneration != generation) {
+            return Optional.empty();
+        }
+        checkHealthy();
+        return Optional.of(new ReplicationLogBatch(previous,
+                prefix == null ? observed.boundaryTerm() : prefix.term(), cached.subList(0, count)));
     }
 
     /**
@@ -268,6 +317,7 @@ public final class FileLogStorage implements LogStorage {
         if (lastIndexKept == metadata.lastIndex()) {
             return;
         }
+        identityGeneration++;
         try {
             publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     lastIndexKept, metadata.commitIndex()));
@@ -276,6 +326,8 @@ public final class FileLogStorage implements LogStorage {
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
+        } finally {
+            identityGeneration++;
         }
     }
 
@@ -333,6 +385,7 @@ public final class FileLogStorage implements LogStorage {
         if (lastIncludedIndex == metadata.boundaryIndex()) {
             return;
         }
+        identityGeneration++;
         try {
             publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                     metadata.lastIndex(), metadata.commitIndex()));
@@ -341,6 +394,8 @@ public final class FileLogStorage implements LogStorage {
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
+        } finally {
+            identityGeneration++;
         }
     }
 
@@ -360,6 +415,7 @@ public final class FileLogStorage implements LogStorage {
         if (!matches && metadata.commitIndex() >= lastIncludedIndex) {
             throw new IllegalStateException("snapshot conflicts with committed suffix");
         }
+        identityGeneration++;
         try {
             recent.clear();
             if (matches) {
@@ -374,6 +430,8 @@ public final class FileLogStorage implements LogStorage {
         } catch (RuntimeException failure) {
             poisoned = true;
             throw failure;
+        } finally {
+            identityGeneration++;
         }
     }
 

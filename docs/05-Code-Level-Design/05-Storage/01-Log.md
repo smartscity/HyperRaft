@@ -25,3 +25,21 @@ matching suffix and rejects destruction of conflicting committed history.
 The [Segmented Log Format](07-Segmented-Log-Format.md) is the single source of
 truth for the current file layout, record codes, checksums, crash ordering,
 legacy image migration, and recovery validation.
+
+## Optional durable memory replication view
+
+`LogStorage.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes)` is an
+additive capability; adapters default to MISS. `ReplicationLogBatch` carries
+contiguous immutable entries and the matching prefix index/term. The view may
+include locally durable uncommitted entries. It never reads files, waits for the
+FileLogStorage mutation monitor, or performs a cold fallback. The existing
+bounded recent-entry owner supplies payloads and prefix identity; metadata
+identity and destructive-mutation generation validate one coherent view.
+
+Runtime may consume a hit during a classified Leader APPEND, whose old durable
+prefix is unchanged. Destructive mutation, snapshots, term persistence and other
+storage operations remain barriers. A returned view cannot be retained across
+those transitions. MISS uses the existing shared I/O worker. One legal oversized
+entry can exceed the batch-byte target, matching the existing bounded batch
+policy; payload size is still limited by the log contract. The Server observation
+decorator delegates this capability without changing its semantics.

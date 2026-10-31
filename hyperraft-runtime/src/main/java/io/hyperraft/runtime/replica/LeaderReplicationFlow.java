@@ -81,7 +81,7 @@ final class LeaderReplicationFlow {
     private void heartbeat(long now) {
         session.heartbeatSent(now);
         for (NodeId peer : peers.peers()) {
-            if (session.progress(peer) != null && session.ready(peer, now)
+            if (!storage.busy() && session.progress(peer) != null && session.ready(peer, now)
                     && !session.needsSnapshot(peer)) {
                 var request = session.next(peer, election.currentTerm(),
                         storage.log().commitIndex(), List.of());
@@ -157,11 +157,13 @@ final class LeaderReplicationFlow {
      * The Replica owner constructs and sends the request after read completion.
      */
     private boolean pump() {
-        if (!isLeader() || storage.busy()) {
+        if (!isLeader() || (storage.busy() && !storage.permitsMemoryReplication())) {
             return false;
         }
         session.reconfigure();
-        while (!queuedPeers.isEmpty()) {
+        boolean sent = false;
+        int remaining = queuedPeers.size();
+        while (remaining-- > 0) {
             NodeId peer = queuedPeers.poll();
             var progress = session.progress(peer);
             if (progress == null) {
@@ -169,6 +171,10 @@ final class LeaderReplicationFlow {
             }
             long now = System.nanoTime();
             if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
+                if (storage.busy()) {
+                    send(peer);
+                    continue;
+                }
                 if (session.needsSnapshot(peer) && !snapshots.transferring(peer)) {
                     observation.snapshotFallback();
                 }
@@ -178,12 +184,25 @@ final class LeaderReplicationFlow {
                 }
                 continue;
             }
-            if (!session.ready(peer, now)) {
+            if (!session.ready(peer, now) && !session.readyForAppend(peer, now)) {
                 continue;
             }
             var retry = session.retry(peer, now);
             if (retry != null) {
                 transmit(peer, retry.id(), retry.replication());
+                sent = true;
+                continue;
+            }
+            var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
+            if (hot != null) {
+                long id = peers.nextRequestId();
+                session.track(peer, id, hot, now);
+                transmit(peer, id, hot);
+                sent = true;
+                continue;
+            }
+            if (storage.busy()) {
+                send(peer);
                 continue;
             }
             long nextIndex = progress.nextIndex();
@@ -204,7 +223,7 @@ final class LeaderReplicationFlow {
                     }, ignored -> {});
             return true;
         }
-        return false;
+        return sent;
     }
 
     private void replicate(NodeId peer, List<LogEntry> entries) {

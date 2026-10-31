@@ -51,6 +51,10 @@ final class PeerSendQueue {
         return peer;
     }
 
+    int size() {
+        return pending.size();
+    }
+
     boolean isEmpty() {
         return pending.isEmpty();
     }

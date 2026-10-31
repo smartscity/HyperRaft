@@ -28,6 +28,58 @@ final class RecentLogStorageConcurrencyTest {
     private static final GroupId GROUP = new GroupId("recent-group");
 
     @Test
+    void replicationViewBypassesBlockedForceAndIncludesOnlyDurablePrefix(@TempDir Path root)
+            throws Exception {
+        GateIo io = new GateIo();
+        FileLogStorage log = open(root, io);
+        log.append(List.of(entry(1, 1), entry(2, 1), entry(3, 1)));
+        Gate gate = io.arm(false);
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var append = workers.submit(() -> log.append(entry(4, 1)));
+            try {
+                assertTrue(gate.entered.await(5, TimeUnit.SECONDS));
+                var view = workers.submit(() -> log.tryReadReplicationBatch(2, 32, 49152)
+                        .orElseThrow()).get(2, TimeUnit.SECONDS);
+                assertEquals(1, view.previousIndex());
+                assertEquals(1, view.previousTerm());
+                assertEquals(List.of(entry(2, 1), entry(3, 1)), view.entries());
+                assertTrue(log.tryReadReplicationBatch(4, 32, 49152).isEmpty());
+                assertFalse(append.isDone());
+            } finally {
+                gate.release.countDown();
+            }
+            append.get(5, TimeUnit.SECONDS);
+        }
+        assertTrue(open(root, DurableFileIo.SYSTEM).tryReadReplicationBatch(2, 32, 49152).isEmpty());
+        assertEquals(1, log.tryReadReplicationBatch(2, 32, 1).orElseThrow().entries().size());
+        log.replaceSuffix(1, List.of(entry(2, 2)), 0);
+        assertEquals(List.of(entry(2, 2)), log.tryReadReplicationBatch(2, 32, 49152)
+                .orElseThrow().entries());
+        log.installSnapshot(5, 3);
+        assertTrue(log.tryReadReplicationBatch(2, 32, 49152).isEmpty());
+    }
+
+    @Test
+    void destructiveMutationAndPoisonCannotExposeReplicationViews(@TempDir Path root)
+            throws Exception {
+        GateIo io = new GateIo();
+        FileLogStorage log = open(root, io);
+        log.append(List.of(entry(1, 1), entry(2, 1)));
+        Gate gate = io.arm(true);
+        try (var workers = Executors.newSingleThreadExecutor()) {
+            var truncate = workers.submit(() -> log.truncateSuffix(1));
+            try {
+                assertTrue(gate.entered.await(5, TimeUnit.SECONDS));
+                assertTrue(log.tryReadReplicationBatch(1, 32, 49152).isEmpty());
+            } finally {
+                gate.release.countDown();
+            }
+            assertThrows(ExecutionException.class, () -> truncate.get(5, TimeUnit.SECONDS));
+        }
+        assertThrows(IllegalStateException.class, () -> log.tryReadReplicationBatch(1, 32, 49152));
+    }
+
+    @Test
     void committedReadsBypassBlockedAppendButUncommittedReadsStaySerialized(@TempDir Path root)
             throws Exception {
         GateIo io = new GateIo();

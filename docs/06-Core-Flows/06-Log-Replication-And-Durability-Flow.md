@@ -25,9 +25,14 @@ sequenceDiagram
     participant MD as DurableLogMetadata
     participant PT as ReplicationProgressTracker
 
-    L->>ST: read bounded replication batch
-    ST->>LS: entry(index) on shared I/O worker
-    LS-->>L: batch after I/O completion
+    L->>LS: tryReadReplicationBatch (memory only, including prefix)
+    alt stable durable cache hit
+        LS-->>L: immutable batch and prefix identity
+    else cache miss
+        L->>ST: read bounded replication batch
+        ST->>LS: entries on shared I/O worker
+        LS-->>L: batch after I/O completion
+    end
     L->>LR: next(progress, leaderCommit, batch)
     LR-->>L: Replication
     L->>D: registry().nodes().get(peer NodeId)

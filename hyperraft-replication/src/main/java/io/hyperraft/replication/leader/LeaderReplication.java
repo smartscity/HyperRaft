@@ -79,6 +79,19 @@ public final class LeaderReplication {
         return batches.from(log, nextIndex);
     }
 
+    /**
+     * Builds directly from a memory-only durable view, including its prefix term.
+     * Returns null on a cache miss; the caller retains the asynchronous fallback.
+     */
+    public Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
+        reconfigure();
+        long next = progress.require(peer).nextIndex();
+        return log.tryReadReplicationBatch(next, ReplicationBatch.MAX_ENTRIES, ReplicationBatch.MAX_BYTES)
+                .map(batch -> new Replication(term, localNode, batch.previousIndex(),
+                        batch.previousTerm(), commitIndex, batch.entries()))
+                .orElse(null);
+    }
+
     public void advance(NodeId peer, long acknowledgedIndex) {
         reconfigure();
         progress.advance(peer, acknowledgedIndex, log.lastIndex());

@@ -11,8 +11,8 @@ import java.util.List;
  * progress.
  */
 final class ReplicationBatch {
-    private static final int MAX_ENTRIES = 32;
-    private static final int MAX_BYTES = 48 * 1024;
+    static final int MAX_ENTRIES = 32;
+    static final int MAX_BYTES = 48 * 1024;
 
     List<LogEntry> from(LogStorage log, long nextIndex) {
         if (nextIndex <= log.boundaryIndex() || nextIndex > log.lastIndex()) {

@@ -60,7 +60,7 @@ final class LeaderAppendFlow {
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SUBMITTED, batch);
             Runnable release = bytes.pending(batch.stream().mapToLong(entry -> entry.payloadLength() + 33L).sum());
             try {
-                storage.submit(
+                storage.submitAppend(
                         () -> {
                             try {
                                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, batch);

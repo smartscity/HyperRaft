@@ -388,6 +388,36 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void oldDurableEntriesSendWhileNewAppendStorageIsHeld(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            // A completed local prefix that this peer has not received yet.
+            fixture.log.append(List.of(new LogEntry(2, 1, new byte[] {2}),
+                    new LogEntry(3, 1, new byte[] {3})));
+            Thread.sleep(40);
+            var next = fixture.replica.append(new byte[] {4});
+            fixture.replica.step();
+            int before = fixture.transport.toB.size();
+            for (int i = 0; i < 3; i++) {
+                fixture.replica.step();
+            }
+            assertFalse(next.isDone());
+            assertEquals(3, fixture.log.lastIndex(), "new append I/O is still held");
+            assertTrue(fixture.transport.toB.subList(before, fixture.transport.toB.size()).stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .map(message -> RaftPeerCodec.replication(message.payload()))
+                    .anyMatch(request -> request.prevLogIndex() == 1
+                            && request.prevLogTerm() == 1
+                            && request.entries().size() == 2
+                            && request.entries().getLast().index() == 3),
+                    "old durable batch must send before completing the new append");
+        }
+    }
+
+    @Test
     void batchedAppendOverlapsReplicationButCannotCommitBeforeLocalDurability(
             @TempDir Path directory) throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),

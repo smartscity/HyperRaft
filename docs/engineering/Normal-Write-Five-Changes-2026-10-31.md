@@ -1,0 +1,84 @@
+# Normal-write follow-up: five independently verified changes
+
+## Scope and authorization
+
+The user approved sequential implementation and verification of the five changes
+in the 2026-10-31 attachment. Base: `52f3728` (runtime measured at `83c9c06`).
+Preserve prior reports and unrelated RECORD/SBE edits. No merge, tag, release or
+deployment is included. Correctness is separate from performance acceptance;
+theoretical 35–50% targets are hypotheses, not results.
+
+## Objects, ownership and compatibility
+
+1. Storage owns a bounded immutable durable replication view, including prefix
+   identity. File storage returns MISS without disk I/O or its mutation monitor.
+   Runtime retains its single I/O slot and allows only memory replication during
+   an explicitly classified Leader APPEND. Destructive storage/term/snapshot
+   operations remain barriers. Replication owns batch policy; session owns sends.
+2. The shared benchmark account model owns immutable receipt and event history.
+   A persistent index/sequence shares unchanged structure; public State inputs
+   remain defensively copied. Both engines use the same selectable model, with
+   the original model retained for baseline reproduction.
+3. The leadership session owns validated remote acknowledgements pending local
+   durability. Commit eligibility remains bounded by local durable lastIndex,
+   current term and quorum. Stop, reconfiguration and conflict retire claims.
+4. A bounded peer window owns request/byte budgets, send cursor, retry identity
+   and out-of-order retirement. Default remains one; experimental 2/4/8 require
+   correctness evidence before timing. No wire or durable format change.
+5. Agent owns bounded continuation order. Inbox owns admission and queued work;
+   extraction transfers ownership to the single dispatcher before callbacks run
+   outside the monitor. Shutdown must reject or finish every accepted request.
+
+## Pattern candidates
+
+| Problem | Decision | Reason |
+|---|---|---|
+| Durable memory view | Value Object + Storage port/adapter | Prefix and entries form one validated immutable identity |
+| Cache observation | Reuse decorator | Server wrapper must preserve the optional storage capability |
+| Account histories | Persistent composite + Strategy | Shared immutable roots and explicit old/new model choice |
+| Early ACK / multiple flights | Domain state machine + bounded window | Claims and resource invariants belong together |
+| Assembly | Reuse existing factories | No additional workers or per-Group pools |
+| Inbox | Reuse typed commands and bounded mailbox | Explicit transfer and failure ownership |
+| Scheduling | Bounded policy in existing Agent | No new lifecycle hierarchy or generic scheduler |
+| Abstract Factory / Template / Chain / Facade / Specification | Not introduced | No independent family, pipeline, validation or API variation |
+
+## Validation and phase ledger
+
+Each phase receives its own local commit after relevant correctness checks and
+architecture/pattern review. No phase gets performance PASS without a matched
+experiment. Preserve ordinary writes, force-before-publication, immutable state,
+full idempotency/outbox history and success-after-Apply semantics.
+
+| Phase | Falsification checks | Status |
+|---|---|---|
+| 1 memory replication | Block new append force; old durable prefix still sends. MISS, eviction, poison, truncate/snapshot and recovery boundaries | IN_PROGRESS |
+| 2 history sharing | Same requests and initial history for both engines; old roots unchanged, duplicates, failures, snapshots, full ordered history | NOT_RUN |
+| 3 early ACK | ACK before local durability cannot commit/apply/succeed; later durability promotes without retransmission; failure/term/conflict invalidation | NOT_RUN |
+| 4 window | 1/2/4/8 count and byte bounds; reorder, retries, stale ACK, conflict, snapshot and leadership loss | NOT_RUN |
+| 5 continuation/inbox | Handler outside monitor; overload/stop exact completion; bounded progress and multi-Group fairness | NOT_RUN |
+
+Applicable integration and full-build gates run after the isolated checks.
+Performance comparisons must use identical fixed work/history and both old/new
+shared business models, report E2E and same-request 1+9+12, successful throughput,
+rejections, memory and tails. Never sum stage percentiles. Any new timing run must
+record case count, budget and invalidation criteria before dispatch.
+
+### Phase 1 implementation review
+
+Added the optional LogStorage capability and immutable prefix/batch value. The
+File adapter validates metadata identity, health and destructive generation;
+reopen starts cold. Existing 256-entry/1 MiB cache limits and 32-entry/48 KiB
+replication policy remain. ObservedLogStorage delegates the capability. Runtime
+classifies only Leader append as permitting memory replication; other operations
+remain barriers. A bounded peer-queue pass cannot repeatedly recycle misses in
+one owner turn. ACK handling remains behind local completion in this phase.
+
+Targeted Gradle tests passed (Storage, Runtime, Replication, Server; 3m05s).
+The new real-owner fixture sends old durable entries while the next append task
+is held. Real FileLogStorage force-latch tests separately prove nonblocking view
+capture, no unpublished entries, destructive-transition MISS, poison failure,
+cold reopen and unchanged replacement identities. These are complementary
+boundary tests, not an end-to-end network timing result. No format, wire, quorum,
+force ordering or client success boundary changes. No new worker or three-field
+expansion. Whole-repository clean build and timed Benchmark remain NOT_RUN at
+this phase checkpoint.

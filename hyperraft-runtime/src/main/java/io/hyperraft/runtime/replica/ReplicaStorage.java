@@ -58,7 +58,19 @@ final class ReplicaStorage {
     }
 
     void submit(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true);
+        submit(io, after, failed, true, false);
+    }
+
+    /**
+     * Admits a Leader append whose old durable prefix can be replicated in memory.
+     * Other storage operations remain full protocol barriers.
+     */
+    void submitAppend(Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, true, true);
+    }
+
+    boolean permitsMemoryReplication() {
+        return pending != null && pending.append();
     }
 
     /**
@@ -68,17 +80,17 @@ final class ReplicaStorage {
      * completes. It may reject the transfer and let the Replica process retries.
      */
     void submitRecoverable(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, false);
+        submit(io, after, failed, false, false);
     }
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
-                        boolean fatal) {
+                        boolean fatal, boolean append) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
             pending = new Operation(CompletableFuture.runAsync(observation.queued(io), executor),
-                    after, failed, fatal);
+                    after, failed, fatal, append);
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
@@ -132,5 +144,5 @@ final class ReplicaStorage {
 
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            boolean fatal) {}
+            boolean fatal, boolean append) {}
 }
