@@ -26,3 +26,9 @@ Archives include native fixtures, exact XML and logs. Local fixture environment
 metadata correctly says the checkout is dirty; it is never accepted by the clean
 source gate of the timed matrix. Historical and final suite counts overlap and
 must not be added as unique tests.
+
+A `jcmd Thread.print` inspection during the non-timed full suite generated native
+thread-pool diagnostic dumps. They are retained in `correctness-native-dumps.tar.gz`,
+not in the benchmark source directory. They cannot be used for performance timing.
+The final entrypoint/probe run was not inspected through attach; timed Actions
+samples still require an empty native-dump directory.

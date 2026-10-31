@@ -17,12 +17,6 @@
     "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/StorageReadMatrixCase.java": "8f0415f6cecf8e8b2b6157481f9aa5e485235f6e34c6d9878456f5c3f7fffc30",
     "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/NormalMatrixTest.java": "899a7d5c965dc43dfc47b303d2abb16d88b7bfcc018b2f5b94d1f260e03e0cf2",
     "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/StorageReadProbeTest.java": "1e6743e571f28fbd14b925f6a311195cf1d0bef988d2aa95ba9f8d49ff196fcf",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-12": "2326ba6b1d88106cefb846d9c52254bc2309574265361c079d607b16709c0412",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-13": "a3972f7a26ce2823f99972b4472306c5a3609d81fd6e487579d8f7e4a85f0c5a",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-14": "5aeebdd05d8a8e3a0eb8b7f0345ab3afe5dfae4c5d9898b450dbbe78644eaa1a",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-15": "e5c3c096e0fa43b7637ee762915041a54a28bea4387aab70a20f084ffb33d9cf",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-16": "ca011855371eb341a04b4cd6ec6b751fdb4050390e0d0bc6f5f7a5271094790f",
-    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-18": "6ce481112250058d65507423c8236434d0179799d35526ab7d03572587ac3670",
     "scripts/benchmark/normal_matrix.py": "cd5d46279e8a2d28237673c641bf1333107938b342ac521ef0f8de01781b730e",
     "scripts/benchmark/test_normal_matrix.py": "f3dd2d2067797c7f1e3eb7fd581afc9ab55cc1590bfc64632e6bbf68d9124afd",
     ".github/workflows/benchmark-quick.yml": "0151e96af6756c7deb356682c330e98178acb6997cfb2e7f781caebbc4e1d987",
@@ -129,6 +123,16 @@
     "hyperraft-matrix-fixture-validation.log.gz": "00a747c0c7e1958f3cf8bb2776b0d242f1a37bff4999c48d82648467a0086c9c",
     "hyperraft-matrix-python.log.gz": "3fd61bcd1c56ad42b81939cb18d2e0cf13d533a14fbe275fc3c13665feba698c",
     "read-fixture.tar.gz": "fdd92d509fa0067ccd2389d38100fc1f7b6dbd8fc470f2bf1befc3564b106261",
-    "full-suite.tar.gz": "ed2527b25722ced8932433b7da0ab92d08660a90068fbb00af7948ca2f455258"
-  }
+    "full-suite.tar.gz": "ed2527b25722ced8932433b7da0ab92d08660a90068fbb00af7948ca2f455258",
+    "correctness-native-dumps.tar.gz": "d38955a24679cb13bee6f45f024cb13d868ebc86d3aeede36685377fc56c0617"
+  },
+  "correctnessDiagnosticDumps": {
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-12": "2326ba6b1d88106cefb846d9c52254bc2309574265361c079d607b16709c0412",
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-13": "a3972f7a26ce2823f99972b4472306c5a3609d81fd6e487579d8f7e4a85f0c5a",
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-14": "5aeebdd05d8a8e3a0eb8b7f0345ab3afe5dfae4c5d9898b450dbbe78644eaa1a",
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-15": "e5c3c096e0fa43b7637ee762915041a54a28bea4387aab70a20f084ffb33d9cf",
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-16": "ca011855371eb341a04b4cd6ec6b751fdb4050390e0d0bc6f5f7a5271094790f",
+    "hyperraft-benchmark/thread_pool_metrics.log.2026-10-31_16-59-18": "6ce481112250058d65507423c8236434d0179799d35526ab7d03572587ac3670"
+  },
+  "correctnessDiagnosticScope": "Generated during a jcmd stack inspection of the non-timed full-suite worker; never performance evidence. Archived outside the source directory. Final entrypoint/probe run had no attach inspection."
 }
