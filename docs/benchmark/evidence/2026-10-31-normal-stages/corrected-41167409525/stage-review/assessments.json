@@ -1,0 +1,206 @@
+[
+  {
+    "position": 1,
+    "key": "admission",
+    "zh": {
+      "assessment": "较差：均值、P50、P99 都更高",
+      "observation": "应改进，但不应归咎于 Disruptor 本身。这个区间还包含提交编码、准入、等待 Replica owner 接纳及攒批；两个引擎的终点分别为索引预留和 LogManager 入口，并非同一个内部方法。",
+      "improvement": "拆出编码、入队、owner 取出、索引预留四个时间点；检查 owner 在存储忙时不能接纳新批造成的等待。评估减少重复唤醒和临界区工作，保持有界准入及背压；不要单纯增大队列。",
+      "acceptance": "在相同输入和在途数下同时降低均值与 P99，并确认落盘批次没有变小、拒绝率与 CPU 没有恶化。"
+    },
+    "en": {
+      "assessment": "Worse: higher mean, P50 and P99",
+      "observation": "Needs improvement, but the measurement does not implicate Disruptor itself. The interval includes submission encoding, admission, owner scheduling and batching. Endpoints are index reservation versus LogManager entry, not identical internal methods.",
+      "improvement": "Separate encoding, enqueue, owner dequeue and index reservation. Inspect admission delays while storage is busy. Evaluate fewer redundant wakeups and less critical-section work, retaining bounded admission and backpressure; do not just enlarge queues.",
+      "acceptance": "Reduce mean and P99 at equal input and concurrency without shrinking storage batches or worsening rejection rate and CPU use."
+    },
+    "priority": "P2"
+  },
+  {
+    "position": 2,
+    "key": "consensus_apply",
+    "zh": {
+      "assessment": "混合：均值、P50 更差，P99 更好",
+      "observation": "这是第 9 与第 12 项的父区间，不是另一个独立阶段。均值比 JRaft 多 42.491 ms；低 P99 不能抵消典型请求更慢，也不能证明全链路的尾延迟改善来自这里。",
+      "improvement": "将改进落实到第 9 项发送前等待和第 12 项 Apply 路径；保留该项作为汇总验收指标，不另立一个重复计算收益的优化项目。",
+      "acceptance": "每请求校验 9 + 12 = 2；比较父区间与全程的均值/P50/P99，分位数不能相加。"
+    },
+    "en": {
+      "assessment": "Mixed: worse mean/P50, better P99",
+      "observation": "This is the parent of positions 9 and 12, not another independent stage. Its mean exceeds JRaft by 42.491 ms. Lower P99 does not offset slower typical requests or establish the cause of the end-to-end tail difference.",
+      "improvement": "Improve pre-send waiting in position 9 and the Apply path in position 12. Retain this interval as an aggregate acceptance metric, not a separate optimization with double-counted benefits.",
+      "acceptance": "Check 9 + 12 = 2 per request and compare parent/end-to-end mean/P50/P99; percentiles do not add."
+    },
+    "priority": "汇总 / Rollup"
+  },
+  {
+    "position": 3,
+    "key": "compute",
+    "zh": {
+      "assessment": "绝对成本很小；HyperRaft 的尾部较差",
+      "observation": "均值只相差约 0.001 ms，不能作为当前整体差距的主因；但 P99 0.220 对 0.035 ms，确有值得解释的尖峰。双方执行同一账户计算代码，区间是墙钟时间，不能解释为算法不同。",
+      "improvement": "先保持普通写入语义，检查计算内的分配和停顿，区分 CPU 执行与线程被暂停。只有在真实业务计算更重时，才单独评估计算前置；不能把切换模式当作普通写入的同口径优化。",
+      "acceptance": "对相同状态与请求比较分配量、CPU 时间和尾延迟；微秒级变化要超过测量噪声才接受收益。"
+    },
+    "en": {
+      "assessment": "Very small absolute cost; worse HyperRaft tail",
+      "observation": "The mean differs by about 0.001 ms, too little to explain the current overall gap. P99 of 0.220 versus 0.035 ms still merits explanation. Both engines execute the same account calculation code; these are elapsed durations, not evidence of different algorithms.",
+      "improvement": "Preserve normal-write semantics and inspect allocations and stalls within computation, separating CPU execution from pauses. Evaluate precomputation separately for heavier real business logic; changing modes is not a like-for-like normal-write optimization.",
+      "acceptance": "Compare allocation, CPU time and tails at equal state/input; accept microsecond-level gains only beyond measurement noise."
+    },
+    "priority": "P3"
+  },
+  {
+    "position": 4,
+    "key": "install",
+    "zh": {
+      "assessment": "本轮更好，但不能认定实现更优",
+      "observation": "均值、P50、P99 均更低。双方使用同一不可变状态安装逻辑；JRaft 同时长完成更多请求，复制的 receipts/outbox 历史更大，因此这不是等状态大小对照。",
+      "improvement": "优先修正比较口径：按相同历史规模比较。业务实现可评估结构共享、增量版本，减少每次复制整个历史；保持不可变快照、幂等回执和 outbox 语义，不直接删除历史换性能。",
+      "acceptance": "检查安装耗时随历史长度的增长曲线、分配量及副本一致性；不要只比较等时长总均值。"
+    },
+    "en": {
+      "assessment": "Better observed values; implementation superiority unproven",
+      "observation": "Mean, P50 and P99 are lower. Both use the same immutable installation logic; JRaft completes more requests and copies larger receipts/outbox histories in equal time. State sizes are not matched.",
+      "improvement": "First compare at matched history sizes. Evaluate structural sharing or incremental versions to avoid copying full histories, preserving immutable snapshots, idempotency receipts and outbox semantics rather than dropping history.",
+      "acceptance": "Measure installation cost versus history length, allocation and replica agreement rather than only equal-duration means."
+    },
+    "priority": "P3"
+  },
+  {
+    "position": 5,
+    "key": "delivery",
+    "zh": {
+      "assessment": "混合：均值、P99 略好，P50 略差",
+      "observation": "全程均值优势只有 0.029 ms。HyperRaft 轮询提交/Apply 进度并取回执，JRaft 使用原生完成结果；共同驱动端还有轮询，因此它不是客户端网络返回耗时。",
+      "improvement": "可评估 Apply 完成事件直接完成 Future，以及批量观察完成，减少重复状态查询；必须仍在已提交 Leader Apply 后成功，不能在 append 完成时提前回应。两边使用相同观察方式。",
+      "acceptance": "同时记录原生完成时刻与驱动观察时刻，确认改善的是完成传递，且没有改变成功条件。"
+    },
+    "en": {
+      "assessment": "Mixed: slightly better mean/P99, slightly worse P50",
+      "observation": "The mean advantage is only 0.029 ms. HyperRaft polls commit/Apply progress and receipts, while JRaft uses native completion results; the common driver also polls. This is not client-network return time.",
+      "improvement": "Evaluate completing Futures from Apply completion and observing completions in batches to reduce repeated state queries. Success must still follow committed Leader Apply, never merely append completion. Use the same observation method for both engines.",
+      "acceptance": "Record native completion and driver observation separately to verify delivery improvement without changing success semantics."
+    },
+    "priority": "P3"
+  },
+  {
+    "position": 6,
+    "key": "storage_queue",
+    "zh": {
+      "assessment": "更好：均值、P50、P99 都更低",
+      "observation": "这是 HyperRaft 本轮清楚的优势位置，但只表示同步存储调用之前的准备/排队更短。为检查等待是否移到了准入，第 1 + 6 项均值为 3.396 对 16.018 ms，HyperRaft 仍更低；不能把此项解释为整个存储更快。",
+      "improvement": "HyperRaft 优先保留有界存储调度，不为压低这 0.225 ms 盲目加线程。若改进 JRaft 侧，应先拆 LogManager 准备、攒批和存储线程排队，并对照实际批大小；更短排队可能牺牲批处理。",
+      "acceptance": "连同第 1、7 项一起看总耗时、有效批大小与 force 次数；不接受把等待搬到相邻区间的改善。"
+    },
+    "en": {
+      "assessment": "Better: lower mean, P50 and P99",
+      "observation": "This is a clear observed HyperRaft advantage, limited to setup/queueing before the synchronous storage call. Combining positions 1 + 6 gives 3.396 versus 16.018 ms, still lower for HyperRaft, so the entire difference is not just shifted admission waiting. It does not establish faster overall storage.",
+      "improvement": "Preserve HyperRaft bounded storage scheduling; do not add threads blindly to reduce 0.225 ms. For JRaft, separate LogManager preparation, batching and storage-worker queueing and compare actual batch sizes. Shorter queues can reduce batching efficiency.",
+      "acceptance": "Evaluate with positions 1 and 7, effective batch size and force counts; reject improvements that only move waiting to adjacent intervals."
+    },
+    "priority": "P3"
+  },
+  {
+    "position": 7,
+    "key": "storage_io",
+    "zh": {
+      "assessment": "混合：均值接近，P50 较差，P99 较好",
+      "observation": "均值仅慢 0.030 ms，不能说 HyperRaft 落盘明显更快或更慢。该区间包含锁与软件开销，不是设备延迟。实际 Leader 批次中位数两边均为 1；HyperRaft 每批均值约 1.958 条，JRaft 约 2.518 条。",
+      "improvement": "检查如何形成更多有效批次、复用文件通道、减少重复元数据发布，并缩短持锁 I/O 对读取的影响。采用有上限的条数/字节/等待预算；不能靠无限攒批改善吞吐而恶化准入 P99。原生批上限不同，先控制口径。",
+      "acceptance": "对照每批条数、每完成请求的 force 次数、锁等待、准入 P99 与全程耗时，保持持久化条件。"
+    },
+    "en": {
+      "assessment": "Mixed: similar mean, worse P50, better P99",
+      "observation": "Mean is only 0.030 ms higher, insufficient to call HyperRaft persistence substantially faster or slower. The interval includes locks and software, not just device latency. Both engines have median Leader storage batch size 1; mean entries per batch are approximately 1.958 and 2.518.",
+      "improvement": "Evaluate more effective batches, channel reuse, fewer redundant metadata publications and reduced read interference from I/O under the monitor. Bound entries, bytes and wait time; avoid unbounded batching that improves throughput but harms admission P99. Native batch limits differ and must be controlled.",
+      "acceptance": "Compare entries per batch, force operations per completed request, lock waiting, admission P99 and total latency while retaining durability."
+    },
+    "priority": "P2，与 11/12 联动 / with 11/12"
+  },
+  {
+    "position": 8,
+    "key": "replication",
+    "zh": {
+      "assessment": "混合：均值、P99 更好，P50 更差",
+      "observation": "本轮 ACK 区间的尾部较轻，但典型请求更慢；不能总结为网络全面领先。区间还包括 Follower 存储和回调调度；同时没包含第 9 项中的发送前等待。",
+      "improvement": "继续保留安全的本地持久化与复制重叠，分开观察发送排队、Follower 持久化及 ACK 派发。优先与发送前等待合看，再决定改善 peer 流水线、Follower 批处理或调度；不能直接断定换网络栈有效。",
+      "acceptance": "同时比较第 8、9 项的均值/P50/P99及背压；独立机器验证后才讨论纯网络优势。"
+    },
+    "en": {
+      "assessment": "Mixed: better mean/P99, worse P50",
+      "observation": "The observed ACK interval has a lighter P99 but slower median; it is not an across-the-board network win. It includes follower storage and callback scheduling and excludes pre-send waiting inside position 9.",
+      "improvement": "Retain safe overlap between local persistence and replication. Separate send queueing, follower durability and ACK dispatch. Assess pre-send waiting too before changing peer pipelining, follower batching or scheduling; a network-stack replacement has no established benefit.",
+      "acceptance": "Compare positions 8 and 9 including mean/P50/P99 and backpressure; assess network advantages separately on independent machines."
+    },
+    "priority": "P2，先定位 / diagnose first"
+  },
+  {
+    "position": 9,
+    "key": "commit_ready",
+    "zh": {
+      "assessment": "混合：均值、P50 更差，P99 更好",
+      "observation": "第 8 项较低均值没有转化为本项优势。补充时间点显示接纳至首次发送为 21.122 对 0.231 ms；HyperRaft 本地持久化和覆盖 ACK 均到达后至提交派发仅 0.021 ms，因此优先排查发送前等待。",
+      "improvement": "记录 peer 在途占用、readyForAppend 不满足原因、冷读排队及 owner 调度。再评估有界多批流水线或减少重复冷读；当前单个在途与存储忙约束是候选原因，不是已量化的唯一原因。保持 term、ACK 范围与持久化门禁。",
+      "acceptance": "要求接纳至首次发送及本项均值/P50下降，同时第 8 项尾延迟、重试率及正确性不恶化。"
+    },
+    "en": {
+      "assessment": "Mixed: worse mean/P50, better P99",
+      "observation": "The lower mean in position 8 does not translate into an advantage here. Acceptance-to-first-send averages 21.122 versus 0.231 ms. HyperRaft dispatches commit only 0.021 ms after both local durability and a covering ACK are observed, prioritizing investigation of pre-send waiting.",
+      "improvement": "Record peer inflight occupancy, readyForAppend rejection reasons, cold-read queueing and owner scheduling. Then evaluate bounded pipelining or fewer redundant cold reads. Single-inflight and storage-busy constraints are candidates, not a quantified sole cause. Preserve term, ACK-range and durability gates.",
+      "acceptance": "Require lower acceptance-to-send and parent mean/P50 without worsening position-8 tails, retries or correctness."
+    },
+    "priority": "P1"
+  },
+  {
+    "position": 10,
+    "key": "commit_queue",
+    "zh": {
+      "assessment": "不可横比；HyperRaft 自身成本较小",
+      "observation": "JRaft 没有对应的独立提交索引文件发布步骤，N/A 不等于 0。HyperRaft 0.229 ms 均值、1.891 ms P99 不是目前最大的直接成本。",
+      "improvement": "保持有界提交工作，评估合并相邻已确认提交推进和减少重复唤醒；不要因为 JRaft 没有该行就直接删除队列或绕过持久化。与第 11 项共同评估。",
+      "acceptance": "检查合并后的提交进度、排队上界、故障恢复与成功响应顺序；改善必须在第 12 项和全程体现。"
+    },
+    "en": {
+      "assessment": "Not directly comparable; small HyperRaft cost",
+      "observation": "JRaft has no equivalent separate commit-index file publication step; N/A is not zero. HyperRaft mean 0.229 ms and P99 1.891 ms are not the largest direct costs.",
+      "improvement": "Keep commit work bounded; evaluate coalescing adjacent confirmed commit advances and reducing redundant wakeups. Do not remove the queue or bypass persistence simply because JRaft lacks this row. Evaluate with position 11.",
+      "acceptance": "Check commit progress, queue bounds, recovery and response ordering after coalescing; improvements must appear in position 12 and total latency."
+    },
+    "priority": "P3"
+  },
+  {
+    "position": 11,
+    "key": "commit_io",
+    "zh": {
+      "assessment": "独有直接成本与尾部；没有同口径 JRaft 数值",
+      "observation": "均值 1.942 ms，P99 24.338 ms；临时文件 force、原子替换及目录 force 属于当前持久化契约。它还会持有读取所需的锁，可能间接扩大第 12 项，不能只看这 1.942 ms，也不能将其重复相加。",
+      "improvement": "评估合并连续 commit 元数据发布、通道/发布操作复用，以及将持久化 I/O 与读取生命周期安全解耦；明确恢复时可见边界。不能仅去掉 force 或提前确认成功。",
+      "acceptance": "同时减少发布次数、持锁时长及第 12 项等待，并通过故障恢复验证；格式或契约变更先设计评审。"
+    },
+    "en": {
+      "assessment": "Distinct direct cost and tail; no equivalent JRaft value",
+      "observation": "Mean is 1.942 ms and P99 24.338 ms. Temporary-file force, atomic replacement and directory force belong to the current durability contract. Holding the read-required monitor can indirectly affect position 12; direct 1.942 ms alone is incomplete, but must not be double-counted.",
+      "improvement": "Evaluate coalesced consecutive commit-metadata publication, reuse of channel/publication operations and safe separation of persistence I/O from reads. Specify recovery-visible boundaries. Do not simply remove force or acknowledge early.",
+      "acceptance": "Reduce publication count, monitor hold time and position-12 waiting with recovery validation; review any format or contract change before implementation."
+    },
+    "priority": "P2，与 12 联动 / with 12"
+  },
+  {
+    "position": 12,
+    "key": "apply_dispatch",
+    "zh": {
+      "assessment": "较差：均值、P50、P99 都更高；首要改进点",
+      "observation": "本项均值差 31.189 ms，是全程差距最大的已定位区间。附录证实日志读取锁等待；但该区间也包含前序业务、调度、解码及 HyperRaft 的第 10/11 项，不能全称为调度延迟或锁耗时。",
+      "improvement": "优先评估有界近期日志缓存、连续已提交日志批量读取和文件通道复用，减少每条 Apply 重新读文件并争用持久化锁。日志缓存须由存储/日志所有者维护，处理截断、快照、淘汰和关闭；不能跨组件私改状态或直接删锁。",
+      "acceptance": "记录读取命中率、锁等待和前序业务占用；本项均值/P50/P99与全程都应改善，并保留 Apply 顺序、提交边界及恢复正确性。"
+    },
+    "en": {
+      "assessment": "Worse in mean/P50/P99; first improvement target",
+      "observation": "Its mean difference of 31.189 ms is the largest located contributor to the overall gap. The appendix confirms log-read monitor blocking, but this interval also includes earlier business work, scheduling, decoding and HyperRaft positions 10/11. It is not all scheduler delay or lock time.",
+      "improvement": "Prioritize bounded recent-log caching, batched reads of contiguous committed entries and channel reuse to reduce per-entry rereads and persistence-monitor contention. The log/storage owner must handle cache truncation, snapshots, eviction and shutdown; do not mutate another owner or just remove locks.",
+      "acceptance": "Measure read hit rate, monitor waiting and earlier business occupancy. Require improvements in this interval and total mean/P50/P99 while preserving Apply order, commit boundaries and recovery correctness."
+    },
+    "priority": "P1"
+  }
+]

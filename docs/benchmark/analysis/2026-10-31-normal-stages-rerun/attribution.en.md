@@ -1,5 +1,7 @@
 # Ordinary writes: attribution of the observed latency gap
 
+See the [stage-by-stage assessment](stage-review.en.md) for strengths, weaknesses, improvements and acceptance criteria at all 12 positions. This appendix supplies detailed contention and pre-send evidence rather than a complete stage comparison.
+
 The strongest explanation in this recording is **contention between log reads and persistence on HyperRaft's storage monitor, slowing serial Apply and accumulating delay for later requests**. Another measured delay occurs before the first replication send. Batching and parallelism elsewhere remain limited by these serial operations.
 
 This appendix analyzes retained [run 41167409525](https://github.com/smartscity/HyperRaft/actions/runs/41167409525). No new timed run, implementation change, or measured optimization gain is claimed. The [original report](report.en.md) is preserved. [Evidence and reproduction](../../evidence/2026-10-31-normal-stages/corrected-41167409525/attribution/README.md).

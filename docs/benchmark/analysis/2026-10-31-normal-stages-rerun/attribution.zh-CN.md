@@ -1,5 +1,7 @@
 # 普通写入：本轮性能差距归因
 
+完整的 12 个位置优劣、改进方案与验证标准见[逐步骤评审](stage-review.zh-CN.md)。本附录只提供锁争用和发送前等待的深入证据，不代替逐项比较。
+
 本轮最有力的解释是：**HyperRaft 的日志读取与持久化争用同一把锁，拖慢串行 Apply；前序日志的等待又累积到后续请求。** 另一个明确的耗时位置是首次复制发送之前。架构上的批处理和并行设计，仍会受到这些串行环节限制。
 
 本附录只分析 [Actions 41167409525](https://github.com/smartscity/HyperRaft/actions/runs/41167409525) 已保留的录制，没有新增计时、修改实现或证明优化收益。[原报告](report.zh-CN.md)保持原样。[归因数据与复算脚本](../../evidence/2026-10-31-normal-stages/corrected-41167409525/attribution/README.md)。

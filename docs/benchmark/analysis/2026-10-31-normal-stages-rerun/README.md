@@ -1,5 +1,6 @@
 # Corrected normal-write diagnostic: bilingual report
 
+- [逐步骤优劣与改进评审（中文）](stage-review.zh-CN.md) · [Stage-by-stage assessment (English)](stage-review.en.md)
 - [中文报告](report.zh-CN.md) · [English report](report.en.md)
 - [中文归因附录](attribution.zh-CN.md) · [English attribution appendix](attribution.en.md)
 - [中文资源流程图](resource-flow.zh-CN.png) · [English resource flow](resource-flow.en.png)

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "runId": 41167409525,
+  "positionsReviewed": 12,
+  "meanP50P99MatchOriginalSummary": true,
+  "bilingualNumericParity": true,
+  "linkedFilesExist": true,
+  "originalReportsAndFiguresUnchanged": true,
+  "leaderBatchCoverage": {
+    "HYPERRAFT": 11100,
+    "JRAFT": 18079
+  },
+  "newTimedBenchmark": "NOT_RUN",
+  "javaBuild": "NOT_RUN",
+  "productionCodeChanged": false,
+  "recommendationsImplemented": false
+}

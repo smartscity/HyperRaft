@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "source": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "runId": 41167409525,
+  "cases": [
+    {
+      "order": 1,
+      "engine": "HYPERRAFT",
+      "requests": 5747,
+      "batches": 3264,
+      "meanEntries": 1.7607230392156863,
+      "medianEntries": 1.0,
+      "maxEntries": 32
+    },
+    {
+      "order": 2,
+      "engine": "JRAFT",
+      "requests": 9163,
+      "batches": 3900,
+      "meanEntries": 2.3494871794871797,
+      "medianEntries": 1.0,
+      "maxEntries": 69
+    },
+    {
+      "order": 3,
+      "engine": "JRAFT",
+      "requests": 8916,
+      "batches": 3281,
+      "meanEntries": 2.717464187747638,
+      "medianEntries": 1,
+      "maxEntries": 87
+    },
+    {
+      "order": 4,
+      "engine": "HYPERRAFT",
+      "requests": 5353,
+      "batches": 2405,
+      "meanEntries": 2.2257796257796256,
+      "medianEntries": 1,
+      "maxEntries": 32
+    }
+  ],
+  "pooled": {
+    "HYPERRAFT": {
+      "requests": 11100,
+      "batches": 5669,
+      "meanEntries": 1.9580172869994708
+    },
+    "JRAFT": {
+      "requests": 18079,
+      "batches": 7181,
+      "meanEntries": 2.51761593092884
+    }
+  },
+  "newTimedBenchmark": "NOT_RUN",
+  "interpretation": "Actual Leader append batches, not configured capacity; native batch limits differ."
+}
