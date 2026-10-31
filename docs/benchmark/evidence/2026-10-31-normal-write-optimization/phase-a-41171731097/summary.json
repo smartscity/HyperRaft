@@ -1,0 +1,1772 @@
+{
+  "status": "COMPLETE",
+  "source": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "environment": {
+    "gitCommit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "gitDirty": false,
+    "jdkVersion": "21.0.13+9-LTS",
+    "jdkVendor": "Eclipse Adoptium",
+    "jvmArguments": [
+      "-Xms1g",
+      "-Xmx1g",
+      "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+      "-Dhyperraft.diagnostics=true",
+      "-Dbenchmark.observe=true",
+      "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+      "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-N/native-logs",
+      "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-N/native-logs",
+      "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-N/native-logs"
+    ],
+    "os": "Linux 7.0.0-1017-azure",
+    "architecture": "amd64",
+    "cpuModel": "AMD EPYC 7763 64-Core Processor",
+    "cpuCores": 2,
+    "memoryBytes": 8317927424,
+    "filesystem": "ext4",
+    "disk": "/dev/root",
+    "diskTotalBytes": 76887154688,
+    "isolation": "shared-client-server-cpu",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "measurementVersion": "normal-account-stages-v2",
+    "businessStateMachine": "account-transfer-v1",
+    "clientTransport": "embedded-server-ingress-no-client-rpc",
+    "warmupPolicy": "separate fleet; fresh measured accounts and receipts",
+    "latencyPolicy": "embedded-submit-to-result;success-only;drain-in-TPS",
+    "typedWriteSettings": "one-group;64-inflight;256-admission;30s-timeout",
+    "diagnosticRecording": true,
+    "physicalObservation": true
+  },
+  "formalComparison": "NOT_COMPARABLE",
+  "interpretation": "Same-host repeated diagnostic; fixed inflight, growing history; no formal capacity or causal gain claim",
+  "engines": {
+    "HYPERRAFT": {
+      "total": {
+        "count": 29982,
+        "meanMs": 128.01068387652592,
+        "maxMs": 465.792568,
+        "p50Ms": 121.830209,
+        "p95Ms": 205.559054,
+        "p99Ms": 265.068516,
+        "p999Ms": 425.19397
+      },
+      "stages": {
+        "admission": {
+          "count": 29982,
+          "meanMs": 2.214424445333867,
+          "maxMs": 272.648084,
+          "p50Ms": 1.449893,
+          "p95Ms": 6.486738,
+          "p99Ms": 12.312361,
+          "p999Ms": 34.142486
+        },
+        "consensus_apply": {
+          "count": 29982,
+          "meanMs": 124.28858302591554,
+          "maxMs": 464.668838,
+          "p50Ms": 118.157454,
+          "p95Ms": 200.102405,
+          "p99Ms": 258.00868,
+          "p999Ms": 421.634102
+        },
+        "compute": {
+          "count": 29982,
+          "meanMs": 0.027975963311320125,
+          "maxMs": 6.569092,
+          "p50Ms": 0.008887,
+          "p95Ms": 0.052538,
+          "p99Ms": 0.53859,
+          "p999Ms": 1.672356
+        },
+        "install": {
+          "count": 29982,
+          "meanMs": 0.8500331874791542,
+          "maxMs": 23.790276,
+          "p50Ms": 0.436621,
+          "p95Ms": 2.694804,
+          "p99Ms": 4.411412,
+          "p999Ms": 7.587596
+        },
+        "delivery": {
+          "count": 29982,
+          "meanMs": 0.629667254486025,
+          "maxMs": 17.271319,
+          "p50Ms": 0.288348,
+          "p95Ms": 2.24537,
+          "p99Ms": 4.320558,
+          "p999Ms": 7.301623
+        },
+        "storage_queue": {
+          "count": 29982,
+          "meanMs": 0.351684809152158,
+          "maxMs": 18.561736,
+          "p50Ms": 0.136566,
+          "p95Ms": 1.438395,
+          "p99Ms": 2.472415,
+          "p999Ms": 4.095206
+        },
+        "storage_io": {
+          "count": 29982,
+          "meanMs": 2.3025062350076713,
+          "maxMs": 272.892345,
+          "p50Ms": 1.757371,
+          "p95Ms": 5.07085,
+          "p99Ms": 8.979284,
+          "p999Ms": 18.5739
+        },
+        "replication": {
+          "count": 29982,
+          "meanMs": 11.105122854312588,
+          "maxMs": 94.648076,
+          "p50Ms": 10.017198,
+          "p95Ms": 20.32926,
+          "p99Ms": 28.703111,
+          "p999Ms": 45.57978
+        },
+        "commit_ready": {
+          "count": 29982,
+          "meanMs": 30.47860205760123,
+          "maxMs": 289.371413,
+          "p50Ms": 23.214408,
+          "p95Ms": 73.971297,
+          "p99Ms": 108.918084,
+          "p999Ms": 157.382296
+        },
+        "commit_queue": {
+          "count": 29982,
+          "meanMs": 0.34618513494763525,
+          "maxMs": 10.716639,
+          "p50Ms": 0.111748,
+          "p95Ms": 1.410262,
+          "p99Ms": 2.606834,
+          "p999Ms": 5.303803
+        },
+        "commit_io": {
+          "count": 29982,
+          "meanMs": 1.6832995343205923,
+          "maxMs": 28.042171,
+          "p50Ms": 1.314662,
+          "p95Ms": 3.865169,
+          "p99Ms": 6.153644,
+          "p999Ms": 9.167099
+        },
+        "apply_dispatch": {
+          "count": 29982,
+          "meanMs": 93.80998096831432,
+          "maxMs": 454.299606,
+          "p50Ms": 91.660688,
+          "p95Ms": 172.653678,
+          "p99Ms": 222.864393,
+          "p999Ms": 401.208489
+        }
+      },
+      "sampleDispersion": {
+        "meanMs": {
+          "samples": 6,
+          "mean": 128.13443045755724,
+          "minimum": 121.89316771757761,
+          "maximum": 134.10807357841696,
+          "sampleStddev": 4.301731813433377,
+          "coefficientOfVariation": 0.03357202118175619
+        },
+        "p50Ms": {
+          "samples": 6,
+          "mean": 122.03563566666666,
+          "minimum": 115.292058,
+          "maximum": 137.851264,
+          "sampleStddev": 8.547757181966237,
+          "coefficientOfVariation": 0.07004312416836951
+        },
+        "p99Ms": {
+          "samples": 6,
+          "mean": 282.36693183333335,
+          "minimum": 223.646034,
+          "maximum": 421.759895,
+          "sampleStddev": 75.08639777444888,
+          "coefficientOfVariation": 0.26591781582543284
+        }
+      },
+      "throughputDispersion": {
+        "samples": 6,
+        "mean": 495.85174025845475,
+        "minimum": 474.0187766737422,
+        "maximum": 521.750233325368,
+        "sampleStddev": 16.615772839190818,
+        "coefficientOfVariation": 0.033509558382370734
+      }
+    },
+    "JRAFT": {
+      "total": {
+        "count": 46105,
+        "meanMs": 83.12349086487366,
+        "maxMs": 185.058673,
+        "p50Ms": 78.248121,
+        "p95Ms": 134.909732,
+        "p99Ms": 153.99592,
+        "p999Ms": 173.261681
+      },
+      "stages": {
+        "admission": {
+          "count": 46105,
+          "meanMs": 0.4501497031992192,
+          "maxMs": 20.939288,
+          "p50Ms": 0.105686,
+          "p95Ms": 1.875054,
+          "p99Ms": 4.445976,
+          "p999Ms": 10.092785
+        },
+        "consensus_apply": {
+          "count": 46105,
+          "meanMs": 80.86617877664028,
+          "maxMs": 181.970488,
+          "p50Ms": 76.145655,
+          "p95Ms": 132.198014,
+          "p99Ms": 150.962613,
+          "p999Ms": 169.100125
+        },
+        "compute": {
+          "count": 46105,
+          "meanMs": 0.033246247825615444,
+          "maxMs": 12.437611,
+          "p50Ms": 0.004729,
+          "p95Ms": 0.031048,
+          "p99Ms": 0.58129,
+          "p999Ms": 5.268285
+        },
+        "install": {
+          "count": 46105,
+          "meanMs": 1.1356599197917796,
+          "maxMs": 27.122582,
+          "p50Ms": 0.41477,
+          "p95Ms": 3.786122,
+          "p99Ms": 5.71748,
+          "p999Ms": 14.240506
+        },
+        "delivery": {
+          "count": 46105,
+          "meanMs": 0.6382562174167661,
+          "maxMs": 19.726798,
+          "p50Ms": 0.255754,
+          "p95Ms": 2.224649,
+          "p99Ms": 4.33027,
+          "p999Ms": 8.762655
+        },
+        "storage_queue": {
+          "count": 46105,
+          "meanMs": 0.698776665958139,
+          "maxMs": 109.167275,
+          "p50Ms": 0.269543,
+          "p95Ms": 2.026265,
+          "p99Ms": 4.901969,
+          "p999Ms": 57.594291
+        },
+        "storage_io": {
+          "count": 46105,
+          "meanMs": 1.063450394382388,
+          "maxMs": 105.90371,
+          "p50Ms": 0.68415,
+          "p95Ms": 3.019499,
+          "p99Ms": 5.063859,
+          "p999Ms": 11.621241
+        },
+        "replication": {
+          "count": 46105,
+          "meanMs": 4.826768739811301,
+          "maxMs": 108.026625,
+          "p50Ms": 3.409278,
+          "p95Ms": 12.148774,
+          "p99Ms": 22.98143,
+          "p999Ms": 62.05673
+        },
+        "commit_ready": {
+          "count": 46105,
+          "meanMs": 5.234802974905108,
+          "maxMs": 108.079491,
+          "p50Ms": 3.719799,
+          "p95Ms": 13.076527,
+          "p99Ms": 25.014946,
+          "p999Ms": 64.099383
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 46105,
+          "meanMs": 75.63137580173516,
+          "maxMs": 178.71998,
+          "p50Ms": 71.689273,
+          "p95Ms": 128.688581,
+          "p99Ms": 146.824724,
+          "p999Ms": 165.988767
+        }
+      },
+      "sampleDispersion": {
+        "meanMs": {
+          "samples": 6,
+          "mean": 83.2046505696504,
+          "minimum": 79.6159444451645,
+          "maximum": 86.84086092750475,
+          "sampleStddev": 2.85703092813216,
+          "coefficientOfVariation": 0.03433739470776993
+        },
+        "p50Ms": {
+          "samples": 6,
+          "mean": 79.715892,
+          "minimum": 72.046197,
+          "maximum": 89.044296,
+          "sampleStddev": 5.847892181701677,
+          "coefficientOfVariation": 0.0733591763823163
+        },
+        "p99Ms": {
+          "samples": 6,
+          "mean": 152.59852466666666,
+          "minimum": 140.516991,
+          "maximum": 165.452152,
+          "sampleStddev": 10.040417011770497,
+          "coefficientOfVariation": 0.06579629150217929
+        }
+      },
+      "throughputDispersion": {
+        "samples": 6,
+        "mean": 762.0588096762285,
+        "minimum": 729.5462859449143,
+        "maximum": 794.2525054577741,
+        "sampleStddev": 25.56883862612001,
+        "coefficientOfVariation": 0.033552316831011106
+      }
+    }
+  },
+  "cases": [
+    {
+      "repetition": 1,
+      "order": 1,
+      "engine": "HYPERRAFT",
+      "successful": 5120,
+      "tps": 505.6397199694703,
+      "total": {
+        "count": 5120,
+        "meanMs": 125.36024406874999,
+        "maxMs": 295.877523,
+        "p50Ms": 115.292058,
+        "p95Ms": 209.832201,
+        "p99Ms": 257.243738,
+        "p999Ms": 287.032471
+      },
+      "stages": {
+        "admission": {
+          "count": 5120,
+          "meanMs": 2.280411562890625,
+          "maxMs": 23.965137,
+          "p50Ms": 1.500646,
+          "p95Ms": 6.771834,
+          "p99Ms": 12.391432,
+          "p999Ms": 23.809007
+        },
+        "consensus_apply": {
+          "count": 5120,
+          "meanMs": 121.52105752382812,
+          "maxMs": 292.166738,
+          "p50Ms": 111.480439,
+          "p95Ms": 204.891361,
+          "p99Ms": 245.526298,
+          "p999Ms": 279.603908
+        },
+        "compute": {
+          "count": 5120,
+          "meanMs": 0.03065607109375,
+          "maxMs": 2.924046,
+          "p50Ms": 0.008897,
+          "p95Ms": 0.0538,
+          "p99Ms": 0.631663,
+          "p999Ms": 1.635166
+        },
+        "install": {
+          "count": 5120,
+          "meanMs": 0.8353597822265625,
+          "maxMs": 10.055939,
+          "p50Ms": 0.386537,
+          "p95Ms": 2.846235,
+          "p99Ms": 4.428212,
+          "p999Ms": 7.242536
+        },
+        "delivery": {
+          "count": 5120,
+          "meanMs": 0.6927591287109375,
+          "maxMs": 8.873916,
+          "p50Ms": 0.321946,
+          "p95Ms": 2.517503,
+          "p99Ms": 4.60823,
+          "p999Ms": 6.449735
+        },
+        "storage_queue": {
+          "count": 5120,
+          "meanMs": 0.3818894521484375,
+          "maxMs": 6.378906,
+          "p50Ms": 0.146955,
+          "p95Ms": 1.502571,
+          "p99Ms": 2.725289,
+          "p999Ms": 6.378906
+        },
+        "storage_io": {
+          "count": 5120,
+          "meanMs": 2.3134492808593747,
+          "maxMs": 20.700856,
+          "p50Ms": 1.756681,
+          "p95Ms": 5.695809,
+          "p99Ms": 9.74955,
+          "p999Ms": 10.806743
+        },
+        "replication": {
+          "count": 5120,
+          "meanMs": 11.96827208203125,
+          "maxMs": 30.957736,
+          "p50Ms": 11.561885,
+          "p95Ms": 20.8355,
+          "p99Ms": 25.820208,
+          "p999Ms": 30.861002
+        },
+        "commit_ready": {
+          "count": 5120,
+          "meanMs": 33.1349051953125,
+          "maxMs": 150.554511,
+          "p50Ms": 25.799369,
+          "p95Ms": 78.437078,
+          "p99Ms": 114.31031,
+          "p999Ms": 144.304264
+        },
+        "commit_queue": {
+          "count": 5120,
+          "meanMs": 0.3703612990234375,
+          "maxMs": 4.093352,
+          "p50Ms": 0.136285,
+          "p95Ms": 1.417604,
+          "p99Ms": 3.249505,
+          "p999Ms": 4.093352
+        },
+        "commit_io": {
+          "count": 5120,
+          "meanMs": 1.6228134236328124,
+          "maxMs": 8.507687,
+          "p50Ms": 1.233578,
+          "p95Ms": 3.730362,
+          "p99Ms": 6.009737,
+          "p999Ms": 8.507687
+        },
+        "apply_dispatch": {
+          "count": 5120,
+          "meanMs": 88.38615232851562,
+          "maxMs": 232.01312,
+          "p50Ms": 82.024341,
+          "p95Ms": 178.221171,
+          "p99Ms": 207.365961,
+          "p999Ms": 225.93697
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-1/1-HYPERRAFT/20261031-051546-normal-stages-0c4aa29c-37b4-4d46-a4c0-3e3625231a54"
+    },
+    {
+      "repetition": 1,
+      "order": 2,
+      "engine": "JRAFT",
+      "successful": 7366,
+      "tps": 729.5462859449143,
+      "total": {
+        "count": 7366,
+        "meanMs": 86.84086092750475,
+        "maxMs": 180.983208,
+        "p50Ms": 77.575429,
+        "p95Ms": 141.514177,
+        "p99Ms": 165.452152,
+        "p999Ms": 176.596356
+      },
+      "stages": {
+        "admission": {
+          "count": 7366,
+          "meanMs": 0.390976395465653,
+          "maxMs": 10.727045,
+          "p50Ms": 0.09746,
+          "p95Ms": 1.789144,
+          "p99Ms": 3.769369,
+          "p999Ms": 7.030573
+        },
+        "consensus_apply": {
+          "count": 7366,
+          "meanMs": 84.65145593483574,
+          "maxMs": 176.029867,
+          "p50Ms": 75.885423,
+          "p95Ms": 138.806552,
+          "p99Ms": 161.876549,
+          "p999Ms": 172.410991
+        },
+        "compute": {
+          "count": 7366,
+          "meanMs": 0.03870221653543307,
+          "maxMs": 10.62396,
+          "p50Ms": 0.004889,
+          "p95Ms": 0.032771,
+          "p99Ms": 0.95904,
+          "p999Ms": 5.381148
+        },
+        "install": {
+          "count": 7366,
+          "meanMs": 1.1814324721694272,
+          "maxMs": 21.697416,
+          "p50Ms": 0.386437,
+          "p95Ms": 4.397732,
+          "p99Ms": 6.452047,
+          "p999Ms": 15.781467
+        },
+        "delivery": {
+          "count": 7366,
+          "meanMs": 0.5782939084985066,
+          "maxMs": 12.667442,
+          "p50Ms": 0.215308,
+          "p95Ms": 2.037089,
+          "p99Ms": 4.152107,
+          "p999Ms": 7.519757
+        },
+        "storage_queue": {
+          "count": 7366,
+          "meanMs": 0.5565410954385012,
+          "maxMs": 8.835734,
+          "p50Ms": 0.284648,
+          "p95Ms": 1.92771,
+          "p99Ms": 4.72941,
+          "p999Ms": 6.059942
+        },
+        "storage_io": {
+          "count": 7366,
+          "meanMs": 0.9269986143089872,
+          "maxMs": 14.152767,
+          "p50Ms": 0.588412,
+          "p95Ms": 2.622137,
+          "p99Ms": 4.803105,
+          "p999Ms": 10.361394
+        },
+        "replication": {
+          "count": 7366,
+          "meanMs": 4.479560373336953,
+          "maxMs": 28.05505,
+          "p50Ms": 3.242801,
+          "p95Ms": 11.195241,
+          "p99Ms": 22.124993,
+          "p999Ms": 28.05505
+        },
+        "commit_ready": {
+          "count": 7366,
+          "meanMs": 4.862685962530546,
+          "maxMs": 31.370181,
+          "p50Ms": 3.516927,
+          "p95Ms": 11.764758,
+          "p99Ms": 23.888516,
+          "p999Ms": 31.370181
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 7366,
+          "meanMs": 79.78876997230518,
+          "maxMs": 172.650384,
+          "p50Ms": 72.373013,
+          "p95Ms": 135.19682,
+          "p99Ms": 158.45188,
+          "p999Ms": 167.562892
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-1/2-JRAFT/20261031-051618-normal-stages-79649e7e-d515-4a76-9dd8-2318118537a5"
+    },
+    {
+      "repetition": 1,
+      "order": 3,
+      "engine": "JRAFT",
+      "successful": 7684,
+      "tps": 761.6354848587569,
+      "total": {
+        "count": 7684,
+        "meanMs": 83.14866605283706,
+        "maxMs": 158.159777,
+        "p50Ms": 83.570706,
+        "p95Ms": 134.22776,
+        "p99Ms": 145.168182,
+        "p999Ms": 154.80493
+      },
+      "stages": {
+        "admission": {
+          "count": 7684,
+          "meanMs": 0.42791955426861006,
+          "maxMs": 11.769002,
+          "p50Ms": 0.08603,
+          "p95Ms": 1.902975,
+          "p99Ms": 4.667844,
+          "p999Ms": 11.20243
+        },
+        "consensus_apply": {
+          "count": 7684,
+          "meanMs": 80.81992631246747,
+          "maxMs": 154.826926,
+          "p50Ms": 80.981259,
+          "p95Ms": 131.449355,
+          "p99Ms": 142.421769,
+          "p999Ms": 152.208115
+        },
+        "compute": {
+          "count": 7684,
+          "meanMs": 0.02946523906819365,
+          "maxMs": 11.649203,
+          "p50Ms": 0.004398,
+          "p95Ms": 0.027351,
+          "p99Ms": 0.361582,
+          "p999Ms": 5.855749
+        },
+        "install": {
+          "count": 7684,
+          "meanMs": 1.1440704476834982,
+          "maxMs": 18.978074,
+          "p50Ms": 0.442712,
+          "p95Ms": 3.705548,
+          "p99Ms": 5.553578,
+          "p999Ms": 14.240506
+        },
+        "delivery": {
+          "count": 7684,
+          "meanMs": 0.7272844993492973,
+          "maxMs": 14.721544,
+          "p50Ms": 0.326053,
+          "p95Ms": 2.46872,
+          "p99Ms": 4.706153,
+          "p999Ms": 10.842693
+        },
+        "storage_queue": {
+          "count": 7684,
+          "meanMs": 0.6231230441176471,
+          "maxMs": 32.563734,
+          "p50Ms": 0.286454,
+          "p95Ms": 1.872659,
+          "p99Ms": 6.576677,
+          "p999Ms": 26.644497
+        },
+        "storage_io": {
+          "count": 7684,
+          "meanMs": 0.9242945809474232,
+          "maxMs": 35.638429,
+          "p50Ms": 0.488757,
+          "p95Ms": 3.002323,
+          "p99Ms": 6.678165,
+          "p999Ms": 18.182331
+        },
+        "replication": {
+          "count": 7684,
+          "meanMs": 4.321765122071838,
+          "maxMs": 44.758576,
+          "p50Ms": 3.057106,
+          "p95Ms": 11.251973,
+          "p99Ms": 19.587108,
+          "p999Ms": 43.085514
+        },
+        "commit_ready": {
+          "count": 7684,
+          "meanMs": 4.697571419182718,
+          "maxMs": 44.999666,
+          "p50Ms": 3.319986,
+          "p95Ms": 12.451229,
+          "p99Ms": 28.159159,
+          "p999Ms": 44.013827
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 7684,
+          "meanMs": 76.12235489328475,
+          "maxMs": 153.505244,
+          "p50Ms": 76.342306,
+          "p95Ms": 128.705752,
+          "p99Ms": 140.06128,
+          "p999Ms": 149.592712
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-1/3-JRAFT/20261031-051650-normal-stages-9e3630a0-b5d5-4259-b8de-5ebede117ea2"
+    },
+    {
+      "repetition": 1,
+      "order": 4,
+      "engine": "HYPERRAFT",
+      "successful": 4995,
+      "tps": 494.52237254770506,
+      "total": {
+        "count": 4995,
+        "meanMs": 128.39483006326327,
+        "maxMs": 465.792568,
+        "p50Ms": 116.058456,
+        "p95Ms": 229.20038,
+        "p99Ms": 421.759895,
+        "p999Ms": 459.697903
+      },
+      "stages": {
+        "admission": {
+          "count": 4995,
+          "meanMs": 2.2185875925925926,
+          "maxMs": 272.648084,
+          "p50Ms": 1.440296,
+          "p95Ms": 5.855209,
+          "p99Ms": 11.585481,
+          "p999Ms": 134.280004
+        },
+        "consensus_apply": {
+          "count": 4995,
+          "meanMs": 124.68344373913914,
+          "maxMs": 464.668838,
+          "p50Ms": 113.092187,
+          "p95Ms": 221.251181,
+          "p99Ms": 417.178559,
+          "p999Ms": 457.950054
+        },
+        "compute": {
+          "count": 4995,
+          "meanMs": 0.024189932132132132,
+          "maxMs": 4.418776,
+          "p50Ms": 0.008396,
+          "p95Ms": 0.045575,
+          "p99Ms": 0.427664,
+          "p999Ms": 1.717637
+        },
+        "install": {
+          "count": 4995,
+          "meanMs": 0.8581279637637638,
+          "maxMs": 9.28573,
+          "p50Ms": 0.436631,
+          "p95Ms": 2.60633,
+          "p99Ms": 4.158281,
+          "p999Ms": 6.898658
+        },
+        "delivery": {
+          "count": 4995,
+          "meanMs": 0.6104808356356356,
+          "maxMs": 12.389266,
+          "p50Ms": 0.303396,
+          "p95Ms": 2.098328,
+          "p99Ms": 3.647477,
+          "p999Ms": 6.562636
+        },
+        "storage_queue": {
+          "count": 4995,
+          "meanMs": 0.3568728780780781,
+          "maxMs": 4.436849,
+          "p50Ms": 0.138399,
+          "p95Ms": 1.460657,
+          "p99Ms": 2.161231,
+          "p999Ms": 3.861862
+        },
+        "storage_io": {
+          "count": 4995,
+          "meanMs": 2.3073987543543546,
+          "maxMs": 272.892345,
+          "p50Ms": 1.72736,
+          "p95Ms": 4.639751,
+          "p99Ms": 7.419408,
+          "p999Ms": 31.827412
+        },
+        "replication": {
+          "count": 4995,
+          "meanMs": 10.435244552352351,
+          "maxMs": 44.649624,
+          "p50Ms": 9.612226,
+          "p95Ms": 17.923341,
+          "p99Ms": 23.19391,
+          "p999Ms": 44.649624
+        },
+        "commit_ready": {
+          "count": 4995,
+          "meanMs": 29.865151994794793,
+          "maxMs": 289.371413,
+          "p50Ms": 23.812591,
+          "p95Ms": 62.476359,
+          "p99Ms": 108.918084,
+          "p999Ms": 208.142678
+        },
+        "commit_queue": {
+          "count": 4995,
+          "meanMs": 0.34819244564564567,
+          "maxMs": 10.716639,
+          "p50Ms": 0.105469,
+          "p95Ms": 1.402388,
+          "p99Ms": 2.975969,
+          "p999Ms": 10.716639
+        },
+        "commit_io": {
+          "count": 4995,
+          "meanMs": 1.6000979253253251,
+          "maxMs": 6.306257,
+          "p50Ms": 1.30885,
+          "p95Ms": 3.642711,
+          "p99Ms": 5.462884,
+          "p999Ms": 6.037457
+        },
+        "apply_dispatch": {
+          "count": 4995,
+          "meanMs": 94.81829174434434,
+          "maxMs": 454.299606,
+          "p50Ms": 85.009187,
+          "p95Ms": 185.475186,
+          "p99Ms": 393.456787,
+          "p999Ms": 414.046203
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-1/4-HYPERRAFT/20261031-051723-normal-stages-6b6b0fb3-0d20-4d32-85dd-4367fed41266"
+    },
+    {
+      "repetition": 2,
+      "order": 1,
+      "engine": "HYPERRAFT",
+      "successful": 5251,
+      "tps": 521.750233325368,
+      "total": {
+        "count": 5251,
+        "meanMs": 121.89316771757761,
+        "maxMs": 282.45162,
+        "p50Ms": 118.239221,
+        "p95Ms": 184.811841,
+        "p99Ms": 249.794008,
+        "p999Ms": 275.747994
+      },
+      "stages": {
+        "admission": {
+          "count": 5251,
+          "meanMs": 2.2289050001904402,
+          "maxMs": 54.359515,
+          "p50Ms": 1.493453,
+          "p95Ms": 6.812406,
+          "p99Ms": 12.187421,
+          "p999Ms": 24.937076
+        },
+        "consensus_apply": {
+          "count": 5251,
+          "meanMs": 118.2266894031613,
+          "maxMs": 271.834885,
+          "p50Ms": 114.727872,
+          "p95Ms": 180.678436,
+          "p99Ms": 239.324627,
+          "p999Ms": 267.257147
+        },
+        "compute": {
+          "count": 5251,
+          "meanMs": 0.03137729213483146,
+          "maxMs": 4.538904,
+          "p50Ms": 0.008927,
+          "p95Ms": 0.063367,
+          "p99Ms": 0.598052,
+          "p999Ms": 1.859095
+        },
+        "install": {
+          "count": 5251,
+          "meanMs": 0.7772787099600076,
+          "maxMs": 23.790276,
+          "p50Ms": 0.399492,
+          "p95Ms": 2.482179,
+          "p99Ms": 3.787032,
+          "p999Ms": 6.628338
+        },
+        "delivery": {
+          "count": 5251,
+          "meanMs": 0.6289173121310226,
+          "maxMs": 17.271319,
+          "p50Ms": 0.289167,
+          "p95Ms": 2.248093,
+          "p99Ms": 4.513599,
+          "p999Ms": 8.083352
+        },
+        "storage_queue": {
+          "count": 5251,
+          "meanMs": 0.377693961340697,
+          "maxMs": 18.561736,
+          "p50Ms": 0.145523,
+          "p95Ms": 1.452459,
+          "p99Ms": 2.851488,
+          "p999Ms": 3.527505
+        },
+        "storage_io": {
+          "count": 5251,
+          "meanMs": 2.324661253856408,
+          "maxMs": 50.497,
+          "p50Ms": 1.699768,
+          "p95Ms": 5.349339,
+          "p99Ms": 9.116881,
+          "p999Ms": 50.497
+        },
+        "replication": {
+          "count": 5251,
+          "meanMs": 11.109053244143972,
+          "maxMs": 33.728822,
+          "p50Ms": 10.140703,
+          "p95Ms": 20.372092,
+          "p99Ms": 29.670783,
+          "p999Ms": 33.728822
+        },
+        "commit_ready": {
+          "count": 5251,
+          "meanMs": 29.6004296827271,
+          "maxMs": 143.028585,
+          "p50Ms": 22.616888,
+          "p95Ms": 75.662009,
+          "p99Ms": 113.05382,
+          "p999Ms": 137.418383
+        },
+        "commit_queue": {
+          "count": 5251,
+          "meanMs": 0.3614634284898115,
+          "maxMs": 4.065917,
+          "p50Ms": 0.118112,
+          "p95Ms": 1.396916,
+          "p99Ms": 2.327905,
+          "p999Ms": 3.743943
+        },
+        "commit_io": {
+          "count": 5251,
+          "meanMs": 1.6440400714149686,
+          "maxMs": 16.312391,
+          "p50Ms": 1.289836,
+          "p95Ms": 3.522591,
+          "p99Ms": 6.07451,
+          "p999Ms": 16.312391
+        },
+        "apply_dispatch": {
+          "count": 5251,
+          "meanMs": 88.6262597204342,
+          "maxMs": 238.18623,
+          "p50Ms": 88.713086,
+          "p95Ms": 153.50255,
+          "p99Ms": 185.139701,
+          "p999Ms": 230.054142
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-2/1-HYPERRAFT/20261031-051759-normal-stages-010f1d08-6450-46fd-8c44-7f398c252085"
+    },
+    {
+      "repetition": 2,
+      "order": 2,
+      "engine": "JRAFT",
+      "successful": 7937,
+      "tps": 786.2366021939722,
+      "total": {
+        "count": 7937,
+        "meanMs": 80.46734836184956,
+        "maxMs": 173.40458,
+        "p50Ms": 78.118616,
+        "p95Ms": 124.851451,
+        "p99Ms": 155.557476,
+        "p999Ms": 169.509055
+      },
+      "stages": {
+        "admission": {
+          "count": 7937,
+          "meanMs": 0.5398703140985259,
+          "maxMs": 17.490783,
+          "p50Ms": 0.172991,
+          "p95Ms": 1.996989,
+          "p99Ms": 5.069895,
+          "p999Ms": 11.215144
+        },
+        "consensus_apply": {
+          "count": 7937,
+          "meanMs": 78.18287091886103,
+          "maxMs": 167.410347,
+          "p50Ms": 75.790844,
+          "p95Ms": 122.232347,
+          "p99Ms": 152.032028,
+          "p999Ms": 165.581552
+        },
+        "compute": {
+          "count": 7937,
+          "meanMs": 0.03324581680735794,
+          "maxMs": 8.151447,
+          "p50Ms": 0.004599,
+          "p95Ms": 0.030637,
+          "p99Ms": 0.733351,
+          "p999Ms": 5.437287
+        },
+        "install": {
+          "count": 7937,
+          "meanMs": 1.1099385386166059,
+          "maxMs": 20.027714,
+          "p50Ms": 0.427063,
+          "p95Ms": 3.469042,
+          "p99Ms": 5.312135,
+          "p999Ms": 13.01525
+        },
+        "delivery": {
+          "count": 7937,
+          "meanMs": 0.6014227734660451,
+          "maxMs": 10.576803,
+          "p50Ms": 0.254004,
+          "p95Ms": 2.057613,
+          "p99Ms": 3.830877,
+          "p999Ms": 9.319138
+        },
+        "storage_queue": {
+          "count": 7937,
+          "meanMs": 0.736814907647726,
+          "maxMs": 58.490146,
+          "p50Ms": 0.254845,
+          "p95Ms": 1.931697,
+          "p99Ms": 4.637462,
+          "p999Ms": 52.490134
+        },
+        "storage_io": {
+          "count": 7937,
+          "meanMs": 1.1834062023434548,
+          "maxMs": 61.391464,
+          "p50Ms": 0.907705,
+          "p95Ms": 3.124242,
+          "p99Ms": 5.202751,
+          "p999Ms": 11.621241
+        },
+        "replication": {
+          "count": 7937,
+          "meanMs": 5.014799922640796,
+          "maxMs": 66.932354,
+          "p50Ms": 3.381319,
+          "p95Ms": 12.448935,
+          "p99Ms": 24.225577,
+          "p999Ms": 58.063654
+        },
+        "commit_ready": {
+          "count": 7937,
+          "meanMs": 5.376185064130024,
+          "maxMs": 67.064429,
+          "p50Ms": 3.621716,
+          "p95Ms": 13.195291,
+          "p99Ms": 25.999892,
+          "p999Ms": 58.113938
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 7937,
+          "meanMs": 72.80668585473101,
+          "maxMs": 165.988767,
+          "p50Ms": 70.952842,
+          "p95Ms": 119.0511,
+          "p99Ms": 148.781021,
+          "p999Ms": 163.718152
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-2/2-JRAFT/20261031-051832-normal-stages-784742d9-ca6b-4002-8bcb-a09c148763ac"
+    },
+    {
+      "repetition": 2,
+      "order": 3,
+      "engine": "JRAFT",
+      "successful": 7660,
+      "tps": 762.9101949428905,
+      "total": {
+        "count": 7660,
+        "meanMs": 83.26478273237598,
+        "maxMs": 185.058673,
+        "p50Ms": 77.940108,
+        "p95Ms": 139.627915,
+        "p99Ms": 162.260436,
+        "p999Ms": 180.772971
+      },
+      "stages": {
+        "admission": {
+          "count": 7660,
+          "meanMs": 0.34588189908616185,
+          "maxMs": 20.939288,
+          "p50Ms": 0.070429,
+          "p95Ms": 1.397719,
+          "p99Ms": 4.778325,
+          "p999Ms": 9.899015
+        },
+        "consensus_apply": {
+          "count": 7660,
+          "meanMs": 81.16323285548303,
+          "maxMs": 181.970488,
+          "p50Ms": 75.955683,
+          "p95Ms": 136.776882,
+          "p99Ms": 159.820473,
+          "p999Ms": 177.692832
+        },
+        "compute": {
+          "count": 7660,
+          "meanMs": 0.028497783028720625,
+          "maxMs": 9.187153,
+          "p50Ms": 0.004769,
+          "p95Ms": 0.030607,
+          "p99Ms": 0.301641,
+          "p999Ms": 3.814514
+        },
+        "install": {
+          "count": 7660,
+          "meanMs": 1.1390784544386423,
+          "maxMs": 21.797149,
+          "p50Ms": 0.464373,
+          "p95Ms": 3.539403,
+          "p99Ms": 5.591545,
+          "p999Ms": 16.472799
+        },
+        "delivery": {
+          "count": 7660,
+          "meanMs": 0.5880917403394256,
+          "maxMs": 19.726798,
+          "p50Ms": 0.230195,
+          "p95Ms": 2.064657,
+          "p99Ms": 4.112899,
+          "p999Ms": 8.649392
+        },
+        "storage_queue": {
+          "count": 7660,
+          "meanMs": 0.5658176562663185,
+          "maxMs": 10.931983,
+          "p50Ms": 0.325454,
+          "p95Ms": 1.94221,
+          "p99Ms": 4.036891,
+          "p999Ms": 7.003079
+        },
+        "storage_io": {
+          "count": 7660,
+          "meanMs": 1.0014409451697128,
+          "maxMs": 14.119959,
+          "p50Ms": 0.709358,
+          "p95Ms": 2.620988,
+          "p99Ms": 4.374616,
+          "p999Ms": 12.853556
+        },
+        "replication": {
+          "count": 7660,
+          "meanMs": 4.296421067885118,
+          "maxMs": 30.899159,
+          "p50Ms": 3.233065,
+          "p95Ms": 10.645247,
+          "p99Ms": 19.521122,
+          "p999Ms": 30.899159
+        },
+        "commit_ready": {
+          "count": 7660,
+          "meanMs": 4.630827055483028,
+          "maxMs": 35.026922,
+          "p50Ms": 3.495583,
+          "p95Ms": 11.33397,
+          "p99Ms": 20.327834,
+          "p999Ms": 35.026922
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 7660,
+          "meanMs": 76.53240579999999,
+          "maxMs": 178.71998,
+          "p50Ms": 71.639153,
+          "p95Ms": 132.722498,
+          "p99Ms": 156.558466,
+          "p999Ms": 174.164849
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-2/3-JRAFT/20261031-051905-normal-stages-a8cd12f9-4926-49c9-83bf-c027dac5261b"
+    },
+    {
+      "repetition": 2,
+      "order": 4,
+      "engine": "HYPERRAFT",
+      "successful": 4980,
+      "tps": 494.92869882597995,
+      "total": {
+        "count": 4980,
+        "meanMs": 127.75670478152611,
+        "maxMs": 241.538179,
+        "p50Ms": 119.277927,
+        "p95Ms": 205.06259,
+        "p99Ms": 229.920587,
+        "p999Ms": 240.645109
+      },
+      "stages": {
+        "admission": {
+          "count": 4980,
+          "meanMs": 2.217615381526105,
+          "maxMs": 87.710028,
+          "p50Ms": 1.37646,
+          "p95Ms": 6.253216,
+          "p99Ms": 18.198968,
+          "p999Ms": 35.164946
+        },
+        "consensus_apply": {
+          "count": 4980,
+          "meanMs": 124.01882084216868,
+          "maxMs": 238.768777,
+          "p50Ms": 115.965397,
+          "p95Ms": 198.49314,
+          "p99Ms": 223.955786,
+          "p999Ms": 234.874793
+        },
+        "compute": {
+          "count": 4980,
+          "meanMs": 0.028035964457831325,
+          "maxMs": 3.244647,
+          "p50Ms": 0.008907,
+          "p95Ms": 0.058769,
+          "p99Ms": 0.57568,
+          "p999Ms": 1.750211
+        },
+        "install": {
+          "count": 4980,
+          "meanMs": 0.845241968875502,
+          "maxMs": 12.25793,
+          "p50Ms": 0.477437,
+          "p95Ms": 2.569844,
+          "p99Ms": 4.738963,
+          "p999Ms": 8.874485
+        },
+        "delivery": {
+          "count": 4980,
+          "meanMs": 0.6469906244979919,
+          "maxMs": 10.655433,
+          "p50Ms": 0.283114,
+          "p95Ms": 2.331489,
+          "p99Ms": 4.932245,
+          "p999Ms": 9.266133
+        },
+        "storage_queue": {
+          "count": 4980,
+          "meanMs": 0.30657417710843377,
+          "maxMs": 4.94699,
+          "p50Ms": 0.122506,
+          "p95Ms": 1.312119,
+          "p99Ms": 2.391833,
+          "p999Ms": 4.064022
+        },
+        "storage_io": {
+          "count": 4980,
+          "meanMs": 2.313957429919679,
+          "maxMs": 80.668507,
+          "p50Ms": 1.793534,
+          "p95Ms": 4.967719,
+          "p99Ms": 9.035094,
+          "p999Ms": 23.924722
+        },
+        "replication": {
+          "count": 4980,
+          "meanMs": 11.190353717068273,
+          "maxMs": 94.648076,
+          "p50Ms": 9.462237,
+          "p95Ms": 21.170849,
+          "p99Ms": 45.255065,
+          "p999Ms": 57.45131
+        },
+        "commit_ready": {
+          "count": 4980,
+          "meanMs": 27.466739649799198,
+          "maxMs": 118.941954,
+          "p50Ms": 21.738962,
+          "p95Ms": 66.170076,
+          "p99Ms": 101.303758,
+          "p999Ms": 115.886854
+        },
+        "commit_queue": {
+          "count": 4980,
+          "meanMs": 0.23214522550200803,
+          "maxMs": 2.733548,
+          "p50Ms": 0.097914,
+          "p95Ms": 0.979111,
+          "p99Ms": 1.690212,
+          "p999Ms": 2.461943
+        },
+        "commit_io": {
+          "count": 4980,
+          "meanMs": 1.8051695562248995,
+          "maxMs": 21.108087,
+          "p50Ms": 1.343396,
+          "p95Ms": 4.517271,
+          "p99Ms": 8.106699,
+          "p999Ms": 21.108087
+        },
+        "apply_dispatch": {
+          "count": 4980,
+          "meanMs": 96.55208119236947,
+          "maxMs": 227.397202,
+          "p50Ms": 92.660674,
+          "p95Ms": 170.582509,
+          "p99Ms": 205.168144,
+          "p999Ms": 223.876438
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-2/4-HYPERRAFT/20261031-051938-normal-stages-7e40c410-cff6-4a57-b49d-186721eb1ac4"
+    },
+    {
+      "repetition": 3,
+      "order": 1,
+      "engine": "HYPERRAFT",
+      "successful": 4763,
+      "tps": 474.0187766737422,
+      "total": {
+        "count": 4763,
+        "meanMs": 134.10807357841696,
+        "maxMs": 245.352006,
+        "p50Ms": 137.851264,
+        "p95Ms": 193.5473,
+        "p99Ms": 223.646034,
+        "p999Ms": 240.808868
+      },
+      "stages": {
+        "admission": {
+          "count": 4763,
+          "meanMs": 2.1091700291832876,
+          "maxMs": 28.342432,
+          "p50Ms": 1.460524,
+          "p95Ms": 6.605802,
+          "p99Ms": 9.907605,
+          "p999Ms": 17.366752
+        },
+        "consensus_apply": {
+          "count": 4763,
+          "meanMs": 130.50340742599204,
+          "maxMs": 239.943581,
+          "p50Ms": 134.362778,
+          "p95Ms": 189.373057,
+          "p99Ms": 220.182332,
+          "p999Ms": 234.729285
+        },
+        "compute": {
+          "count": 4763,
+          "meanMs": 0.026429458534537056,
+          "maxMs": 2.729812,
+          "p50Ms": 0.009318,
+          "p95Ms": 0.043611,
+          "p99Ms": 0.504377,
+          "p999Ms": 1.592458
+        },
+        "install": {
+          "count": 4763,
+          "meanMs": 0.8885563720344322,
+          "maxMs": 8.634691,
+          "p50Ms": 0.493247,
+          "p95Ms": 2.746502,
+          "p99Ms": 4.253241,
+          "p999Ms": 6.306456
+        },
+        "delivery": {
+          "count": 4763,
+          "meanMs": 0.5805102926726853,
+          "maxMs": 7.482841,
+          "p50Ms": 0.269308,
+          "p95Ms": 2.084943,
+          "p99Ms": 3.758905,
+          "p999Ms": 6.733857
+        },
+        "storage_queue": {
+          "count": 4763,
+          "meanMs": 0.3352558897753517,
+          "maxMs": 4.614754,
+          "p50Ms": 0.139297,
+          "p95Ms": 1.37184,
+          "p99Ms": 2.227157,
+          "p999Ms": 3.57458
+        },
+        "storage_io": {
+          "count": 4763,
+          "meanMs": 2.2595331778290992,
+          "maxMs": 27.708875,
+          "p50Ms": 1.775729,
+          "p95Ms": 4.717176,
+          "p99Ms": 8.875528,
+          "p999Ms": 13.24241
+        },
+        "replication": {
+          "count": 4763,
+          "meanMs": 11.371687298341381,
+          "maxMs": 30.281415,
+          "p50Ms": 11.147979,
+          "p95Ms": 18.499557,
+          "p99Ms": 25.610086,
+          "p999Ms": 30.281415
+        },
+        "commit_ready": {
+          "count": 4763,
+          "meanMs": 33.381267757505775,
+          "maxMs": 136.794281,
+          "p50Ms": 24.736343,
+          "p95Ms": 79.847705,
+          "p99Ms": 100.050986,
+          "p999Ms": 131.030423
+        },
+        "commit_queue": {
+          "count": 4763,
+          "meanMs": 0.3605995666596683,
+          "maxMs": 5.447498,
+          "p50Ms": 0.120153,
+          "p95Ms": 1.517827,
+          "p99Ms": 2.599241,
+          "p999Ms": 2.845085
+        },
+        "commit_io": {
+          "count": 4763,
+          "meanMs": 1.7262551385681293,
+          "maxMs": 10.470719,
+          "p50Ms": 1.352212,
+          "p95Ms": 3.953565,
+          "p99Ms": 6.816343,
+          "p999Ms": 7.543355
+        },
+        "apply_dispatch": {
+          "count": 4763,
+          "meanMs": 97.12213966848626,
+          "maxMs": 222.864393,
+          "p50Ms": 106.189466,
+          "p95Ms": 170.929505,
+          "p99Ms": 199.782315,
+          "p999Ms": 218.568242
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-3/1-HYPERRAFT/20261031-052016-normal-stages-1f23e8b2-57aa-495e-a322-f2b2dd746da6"
+    },
+    {
+      "repetition": 3,
+      "order": 2,
+      "engine": "JRAFT",
+      "successful": 8024,
+      "tps": 794.2525054577741,
+      "total": {
+        "count": 8024,
+        "meanMs": 79.6159444451645,
+        "maxMs": 164.869812,
+        "p50Ms": 72.046197,
+        "p95Ms": 133.480517,
+        "p99Ms": 146.635911,
+        "p999Ms": 160.628354
+      },
+      "stages": {
+        "admission": {
+          "count": 8024,
+          "meanMs": 0.49678936951645064,
+          "maxMs": 11.627032,
+          "p50Ms": 0.152014,
+          "p95Ms": 1.844319,
+          "p99Ms": 4.076383,
+          "p999Ms": 10.364271
+        },
+        "consensus_apply": {
+          "count": 8024,
+          "meanMs": 77.36974404548853,
+          "maxMs": 163.05544,
+          "p50Ms": 70.085438,
+          "p95Ms": 130.398775,
+          "p99Ms": 143.290655,
+          "p999Ms": 157.109595
+        },
+        "compute": {
+          "count": 8024,
+          "meanMs": 0.030048262088733797,
+          "maxMs": 7.87471,
+          "p50Ms": 0.005089,
+          "p95Ms": 0.029846,
+          "p99Ms": 0.196835,
+          "p999Ms": 5.026218
+        },
+        "install": {
+          "count": 8024,
+          "meanMs": 1.0683613868394815,
+          "maxMs": 18.067136,
+          "p50Ms": 0.394172,
+          "p95Ms": 3.770815,
+          "p99Ms": 5.58725,
+          "p999Ms": 12.965652
+        },
+        "delivery": {
+          "count": 8024,
+          "meanMs": 0.6510013812313061,
+          "maxMs": 13.248747,
+          "p50Ms": 0.257859,
+          "p95Ms": 2.275029,
+          "p99Ms": 4.445874,
+          "p999Ms": 8.181568
+        },
+        "storage_queue": {
+          "count": 8024,
+          "meanMs": 0.997229015329013,
+          "maxMs": 109.167275,
+          "p50Ms": 0.156801,
+          "p95Ms": 1.986984,
+          "p99Ms": 9.16243,
+          "p999Ms": 98.556478
+        },
+        "storage_io": {
+          "count": 8024,
+          "meanMs": 0.8518503210368893,
+          "maxMs": 105.90371,
+          "p50Ms": 0.499739,
+          "p95Ms": 2.310232,
+          "p99Ms": 4.772186,
+          "p999Ms": 11.189368
+        },
+        "replication": {
+          "count": 8024,
+          "meanMs": 4.952409014705882,
+          "maxMs": 108.026625,
+          "p50Ms": 3.38674,
+          "p95Ms": 11.935114,
+          "p99Ms": 27.222175,
+          "p999Ms": 99.275512
+        },
+        "commit_ready": {
+          "count": 8024,
+          "meanMs": 5.427089189556331,
+          "maxMs": 108.079491,
+          "p50Ms": 3.77401,
+          "p95Ms": 12.895871,
+          "p99Ms": 31.259383,
+          "p999Ms": 100.244222
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 8024,
+          "meanMs": 71.9426548559322,
+          "maxMs": 149.164333,
+          "p50Ms": 66.482538,
+          "p95Ms": 125.469229,
+          "p99Ms": 138.289652,
+          "p999Ms": 144.325529
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-3/2-JRAFT/20261031-052049-normal-stages-e01f9bc2-05d9-4e25-afe5-11f704577fca"
+    },
+    {
+      "repetition": 3,
+      "order": 3,
+      "engine": "JRAFT",
+      "successful": 7434,
+      "tps": 737.7717846590631,
+      "total": {
+        "count": 7434,
+        "meanMs": 85.89030089817057,
+        "maxMs": 157.318568,
+        "p50Ms": 89.044296,
+        "p95Ms": 133.285118,
+        "p99Ms": 140.516991,
+        "p999Ms": 148.481828
+      },
+      "stages": {
+        "admission": {
+          "count": 7434,
+          "meanMs": 0.4930645885122411,
+          "maxMs": 12.718393,
+          "p50Ms": 0.099465,
+          "p95Ms": 2.157629,
+          "p99Ms": 5.95731,
+          "p999Ms": 9.644298
+        },
+        "consensus_apply": {
+          "count": 7434,
+          "meanMs": 83.49604491781007,
+          "maxMs": 150.977125,
+          "p50Ms": 86.742662,
+          "p95Ms": 130.593801,
+          "p99Ms": 138.180445,
+          "p999Ms": 145.594994
+        },
+        "compute": {
+          "count": 7434,
+          "meanMs": 0.040093423594296476,
+          "maxMs": 12.437611,
+          "p50Ms": 0.004448,
+          "p95Ms": 0.031869,
+          "p99Ms": 1.143214,
+          "p999Ms": 4.935632
+        },
+        "install": {
+          "count": 7434,
+          "meanMs": 1.1781916575195048,
+          "maxMs": 27.122582,
+          "p50Ms": 0.422695,
+          "p95Ms": 3.977938,
+          "p99Ms": 5.684749,
+          "p999Ms": 14.444961
+        },
+        "delivery": {
+          "count": 7434,
+          "meanMs": 0.6829063107344633,
+          "maxMs": 12.765311,
+          "p50Ms": 0.285202,
+          "p95Ms": 2.441472,
+          "p99Ms": 4.507145,
+          "p999Ms": 9.061139
+        },
+        "storage_queue": {
+          "count": 7434,
+          "meanMs": 0.6921590282485877,
+          "maxMs": 14.694455,
+          "p50Ms": 0.360743,
+          "p95Ms": 2.446616,
+          "p99Ms": 4.901969,
+          "p999Ms": 6.626322
+        },
+        "storage_io": {
+          "count": 7434,
+          "meanMs": 1.5067056007532957,
+          "maxMs": 22.660302,
+          "p50Ms": 1.113308,
+          "p95Ms": 3.927929,
+          "p99Ms": 5.768359,
+          "p999Ms": 10.688701
+        },
+        "replication": {
+          "count": 7434,
+          "meanMs": 5.9028928626580575,
+          "maxMs": 34.129046,
+          "p50Ms": 4.664104,
+          "p95Ms": 14.60622,
+          "p99Ms": 21.098029,
+          "p999Ms": 31.76324
+        },
+        "commit_ready": {
+          "count": 7434,
+          "meanMs": 6.422656418751681,
+          "maxMs": 36.961981,
+          "p50Ms": 5.113088,
+          "p95Ms": 15.818924,
+          "p99Ms": 22.556705,
+          "p999Ms": 32.345301
+        },
+        "commit_queue": null,
+        "commit_io": null,
+        "apply_dispatch": {
+          "count": 7434,
+          "meanMs": 77.07338849905838,
+          "maxMs": 144.313543,
+          "p50Ms": 79.927343,
+          "p95Ms": 127.524169,
+          "p99Ms": 132.801199,
+          "p999Ms": 139.737663
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-3/3-JRAFT/20261031-052123-normal-stages-e629f860-6d40-4636-8c06-c0dcb62eb257"
+    },
+    {
+      "repetition": 3,
+      "order": 4,
+      "engine": "HYPERRAFT",
+      "successful": 4873,
+      "tps": 484.250640208463,
+      "total": {
+        "count": 4873,
+        "meanMs": 131.29356253580957,
+        "maxMs": 353.384564,
+        "p50Ms": 125.494888,
+        "p95Ms": 218.92264,
+        "p99Ms": 311.837329,
+        "p999Ms": 346.349225
+      },
+      "stages": {
+        "admission": {
+          "count": 4873,
+          "meanMs": 2.224838885286271,
+          "maxMs": 39.034382,
+          "p50Ms": 1.412333,
+          "p95Ms": 6.611685,
+          "p99Ms": 14.413775,
+          "p999Ms": 26.273189
+        },
+        "consensus_apply": {
+          "count": 4873,
+          "meanMs": 127.52490803693823,
+          "maxMs": 344.587875,
+          "p50Ms": 122.042281,
+          "p95Ms": 211.947156,
+          "p99Ms": 306.076077,
+          "p999Ms": 342.393018
+        },
+        "compute": {
+          "count": 4873,
+          "meanMs": 0.02682593104863534,
+          "maxMs": 6.569092,
+          "p50Ms": 0.008807,
+          "p95Ms": 0.049872,
+          "p99Ms": 0.463411,
+          "p999Ms": 1.39918
+        },
+        "install": {
+          "count": 4873,
+          "meanMs": 0.9027938132567207,
+          "maxMs": 9.80312,
+          "p50Ms": 0.445858,
+          "p95Ms": 2.93393,
+          "p99Ms": 4.9096,
+          "p999Ms": 8.702485
+        },
+        "delivery": {
+          "count": 4873,
+          "meanMs": 0.6141958692797045,
+          "maxMs": 11.011511,
+          "p50Ms": 0.269804,
+          "p95Ms": 2.199944,
+          "p99Ms": 4.04162,
+          "p999Ms": 8.747261
+        },
+        "storage_queue": {
+          "count": 4873,
+          "meanMs": 0.348763745331418,
+          "maxMs": 4.420745,
+          "p50Ms": 0.126978,
+          "p95Ms": 1.509525,
+          "p99Ms": 2.616432,
+          "p999Ms": 3.874745
+        },
+        "storage_io": {
+          "count": 4873,
+          "meanMs": 2.292420289554689,
+          "maxMs": 19.410727,
+          "p50Ms": 1.772242,
+          "p95Ms": 5.127357,
+          "p99Ms": 8.366782,
+          "p999Ms": 16.577243
+        },
+        "replication": {
+          "count": 4873,
+          "meanMs": 10.532987301662219,
+          "maxMs": 35.346762,
+          "p50Ms": 9.447189,
+          "p95Ms": 20.114285,
+          "p99Ms": 29.616271,
+          "p999Ms": 31.511412
+        },
+        "commit_ready": {
+          "count": 4873,
+          "meanMs": 29.503611743894933,
+          "maxMs": 141.271119,
+          "p50Ms": 21.772512,
+          "p95Ms": 81.492004,
+          "p99Ms": 118.080472,
+          "p999Ms": 134.616334
+        },
+        "commit_queue": {
+          "count": 4873,
+          "meanMs": 0.40471745885491484,
+          "maxMs": 5.303803,
+          "p50Ms": 0.108912,
+          "p95Ms": 1.678017,
+          "p99Ms": 3.706838,
+          "p999Ms": 5.303803
+        },
+        "commit_io": {
+          "count": 4873,
+          "meanMs": 1.707909037964293,
+          "maxMs": 28.042171,
+          "p50Ms": 1.319913,
+          "p95Ms": 3.77374,
+          "p99Ms": 6.153644,
+          "p999Ms": 28.042171
+        },
+        "apply_dispatch": {
+          "count": 4873,
+          "meanMs": 98.0212962930433,
+          "maxMs": 328.603533,
+          "p50Ms": 95.872029,
+          "p95Ms": 179.170455,
+          "p99Ms": 286.470588,
+          "p999Ms": 327.216196
+        }
+      },
+      "path": "/tmp/hyperraft-phase-a-41171731097/raw/repetition-3/4-HYPERRAFT/20261031-052156-normal-stages-a6cfb260-9c33-4ae3-899f-21bab228e49a"
+    }
+  ]
+}

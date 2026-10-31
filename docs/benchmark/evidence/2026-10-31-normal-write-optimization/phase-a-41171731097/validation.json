@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "artifactSha256": "436f5e0b9e757ea935c308a2270d130ae08d3356c2ed1377040db9564aa4fe9d",
+  "artifactBytes": 74820959,
+  "repetitions": 3,
+  "cases": 12,
+  "completeHyperRaftRequests": 29982,
+  "completeJraftRequests": 46105,
+  "source": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+  "rawManifests": "PASS",
+  "requestCorrelation": "PASS",
+  "nativeDumpInterference": "ABSENT",
+  "asynchronousSamples": "ABSENT",
+  "withinRunEnvironment": "MATCH; only repetition-specific native log output paths normalized",
+  "crossOriginalHardware": "NOT_COMPARABLE: EPYC 7763 vs EPYC 9V74",
+  "formalCapacity": "NOT_COMPARABLE",
+  "optimization": "NONE"
+}

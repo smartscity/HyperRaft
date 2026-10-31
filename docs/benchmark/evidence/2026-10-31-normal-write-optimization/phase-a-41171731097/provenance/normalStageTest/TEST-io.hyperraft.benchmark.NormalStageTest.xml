@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalStageTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-31T05:15:31.377Z" hostname="runnervm48cm3" time="13.024">
+  <properties/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="7.597"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="5.417"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

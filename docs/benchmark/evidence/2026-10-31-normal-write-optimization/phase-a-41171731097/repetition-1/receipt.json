@@ -1,0 +1,124 @@
+{
+  "budgetSeconds": 300,
+  "cases": [
+    {
+      "case": "1-HYPERRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "HYPERRAFT",
+        "/home/runner/work/_temp/normal-repeated/repetition-1/1-HYPERRAFT",
+        "/home/runner/work/_temp/normal-repeated-data/repetition-1/1-HYPERRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 31.037892032000002
+    },
+    {
+      "case": "2-JRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "JRAFT",
+        "/home/runner/work/_temp/normal-repeated/repetition-1/2-JRAFT",
+        "/home/runner/work/_temp/normal-repeated-data/repetition-1/2-JRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 31.732911290000004
+    },
+    {
+      "case": "3-JRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "JRAFT",
+        "/home/runner/work/_temp/normal-repeated/repetition-1/3-JRAFT",
+        "/home/runner/work/_temp/normal-repeated-data/repetition-1/3-JRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 31.337386814000013
+    },
+    {
+      "case": "4-HYPERRAFT",
+      "command": [
+        "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64/bin/java",
+        "-Xms1g",
+        "-Xmx1g",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+        "-Dhyperraft.diagnostics=true",
+        "-Dbenchmark.observe=true",
+        "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+        "-cp",
+        "/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/*",
+        "io.hyperraft.benchmark.NormalStageCase",
+        "HYPERRAFT",
+        "/home/runner/work/_temp/normal-repeated/repetition-1/4-HYPERRAFT",
+        "/home/runner/work/_temp/normal-repeated-data/repetition-1/4-HYPERRAFT"
+      ],
+      "error": null,
+      "exitCode": 0,
+      "wallSeconds": 31.07973118199999
+    }
+  ],
+  "finalSource": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "order": [
+    "HYPERRAFT",
+    "JRAFT",
+    "JRAFT",
+    "HYPERRAFT"
+  ],
+  "source": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "status": "COMPLETE",
+  "timedSeconds": 60,
+  "wallSeconds": 128.829626637
+}

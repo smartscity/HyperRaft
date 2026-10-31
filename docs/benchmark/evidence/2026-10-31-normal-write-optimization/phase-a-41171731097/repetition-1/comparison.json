@@ -1,0 +1,7339 @@
+{
+  "baselineEstablished": false,
+  "cases": [
+    {
+      "engine": "HYPERRAFT",
+      "environment": {
+        "aeronVersion": "1.51.0",
+        "appendBatchEntries": 32,
+        "appendBatchWaitNanos": 0,
+        "architecture": "amd64",
+        "businessStateMachine": "account-transfer-v1",
+        "clientTransport": "embedded-server-ingress-no-client-rpc",
+        "consistency": "majority-durable-commit-and-leader-apply",
+        "cpuCores": 2,
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "dataDirectory": "/home/runner/work/_temp/normal-repeated-data/repetition-1/1-HYPERRAFT",
+        "diagnosticRecording": true,
+        "disk": "/dev/root",
+        "diskTotalBytes": 76887154688,
+        "diskUsableBytes": 12872990720,
+        "electionTimeoutPolicy": "3-6s below 100 Groups;30-60s otherwise;heartbeat=100ms",
+        "engine": "hyperraft",
+        "engineVersion": "source-commit",
+        "environmentFingerprint": "Linux 7.0.0-1017-azure/AMD EPYC 7763 64-Core Processor/2/8317927424/21.0.13+9-LTS/ext4",
+        "environmentId": "UNKNOWN",
+        "executionMode": "NORMAL",
+        "filesystem": "ext4",
+        "gitCommit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+        "gitDirty": false,
+        "gradleVersion": "UNKNOWN",
+        "hardwareId": "UNKNOWN",
+        "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+        "isolation": "shared-client-server-cpu",
+        "jdkVendor": "Eclipse Adoptium",
+        "jdkVersion": "21.0.13+9-LTS",
+        "jvmArguments": [
+          "-Xms1g",
+          "-Xmx1g",
+          "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dhyperraft.diagnostics=true",
+          "-Dbenchmark.observe=true",
+          "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+          "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs"
+        ],
+        "latencyPolicy": "embedded-submit-to-result;success-only;drain-in-TPS",
+        "measurementVersion": "normal-account-stages-v2",
+        "memoryBytes": 8317927424,
+        "os": "Linux 7.0.0-1017-azure",
+        "physicalObservation": true,
+        "readMode": "startup-barrier-only",
+        "recordingProfile": "explicit-stage-events-no-async-sampling",
+        "runnerClass": "github-hosted",
+        "segmentBytes": 16777216,
+        "storageId": "UNKNOWN",
+        "storageSyncMode": "segmented-wal-force-and-atomic-durable-metadata-v1",
+        "timestamp": "2026-10-31T05:15:46.430315362Z",
+        "topology": "same-jvm-loopback-udp",
+        "typedWriteSettings": "one-group;64-inflight;256-admission;30s-timeout",
+        "warmupPolicy": "separate fleet; fresh measured accounts and receipts"
+      },
+      "order": 1,
+      "path": "1-HYPERRAFT/20261031-051546-normal-stages-0c4aa29c-37b4-4d46-a4c0-3e3625231a54",
+      "result": {
+        "acknowledgedHistory": "PASS",
+        "actualRequestsPerEntry": 1.0,
+        "batchLimit": 1,
+        "calculationPlacement": "PASS",
+        "calculations": [
+          {
+            "applyCalculations": 5120,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 5120,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 5120,
+            "preparedRequests": 0
+          }
+        ],
+        "elapsedNanos": 10125786796,
+        "engine": "HYPERRAFT",
+        "errors": 0,
+        "groups": 1,
+        "histogram": [
+          {
+            "count": 1,
+            "index": 3191,
+            "lowerBoundNanos": 32374784
+          },
+          {
+            "count": 1,
+            "index": 3201,
+            "lowerBoundNanos": 33816576
+          },
+          {
+            "count": 1,
+            "index": 3208,
+            "lowerBoundNanos": 35651584
+          },
+          {
+            "count": 1,
+            "index": 3240,
+            "lowerBoundNanos": 44040192
+          },
+          {
+            "count": 1,
+            "index": 3243,
+            "lowerBoundNanos": 44826624
+          },
+          {
+            "count": 2,
+            "index": 3300,
+            "lowerBoundNanos": 59768832
+          },
+          {
+            "count": 1,
+            "index": 3303,
+            "lowerBoundNanos": 60555264
+          },
+          {
+            "count": 1,
+            "index": 3308,
+            "lowerBoundNanos": 61865984
+          },
+          {
+            "count": 3,
+            "index": 3309,
+            "lowerBoundNanos": 62128128
+          },
+          {
+            "count": 5,
+            "index": 3310,
+            "lowerBoundNanos": 62390272
+          },
+          {
+            "count": 3,
+            "index": 3311,
+            "lowerBoundNanos": 62652416
+          },
+          {
+            "count": 9,
+            "index": 3312,
+            "lowerBoundNanos": 62914560
+          },
+          {
+            "count": 4,
+            "index": 3313,
+            "lowerBoundNanos": 63176704
+          },
+          {
+            "count": 10,
+            "index": 3314,
+            "lowerBoundNanos": 63438848
+          },
+          {
+            "count": 8,
+            "index": 3315,
+            "lowerBoundNanos": 63700992
+          },
+          {
+            "count": 7,
+            "index": 3316,
+            "lowerBoundNanos": 63963136
+          },
+          {
+            "count": 10,
+            "index": 3317,
+            "lowerBoundNanos": 64225280
+          },
+          {
+            "count": 16,
+            "index": 3318,
+            "lowerBoundNanos": 64487424
+          },
+          {
+            "count": 8,
+            "index": 3319,
+            "lowerBoundNanos": 64749568
+          },
+          {
+            "count": 8,
+            "index": 3320,
+            "lowerBoundNanos": 65011712
+          },
+          {
+            "count": 10,
+            "index": 3321,
+            "lowerBoundNanos": 65273856
+          },
+          {
+            "count": 11,
+            "index": 3322,
+            "lowerBoundNanos": 65536000
+          },
+          {
+            "count": 15,
+            "index": 3323,
+            "lowerBoundNanos": 65798144
+          },
+          {
+            "count": 5,
+            "index": 3324,
+            "lowerBoundNanos": 66060288
+          },
+          {
+            "count": 9,
+            "index": 3325,
+            "lowerBoundNanos": 66322432
+          },
+          {
+            "count": 6,
+            "index": 3326,
+            "lowerBoundNanos": 66584576
+          },
+          {
+            "count": 7,
+            "index": 3327,
+            "lowerBoundNanos": 66846720
+          },
+          {
+            "count": 17,
+            "index": 3328,
+            "lowerBoundNanos": 67108864
+          },
+          {
+            "count": 17,
+            "index": 3329,
+            "lowerBoundNanos": 67633152
+          },
+          {
+            "count": 10,
+            "index": 3330,
+            "lowerBoundNanos": 68157440
+          },
+          {
+            "count": 15,
+            "index": 3331,
+            "lowerBoundNanos": 68681728
+          },
+          {
+            "count": 9,
+            "index": 3332,
+            "lowerBoundNanos": 69206016
+          },
+          {
+            "count": 7,
+            "index": 3333,
+            "lowerBoundNanos": 69730304
+          },
+          {
+            "count": 20,
+            "index": 3334,
+            "lowerBoundNanos": 70254592
+          },
+          {
+            "count": 10,
+            "index": 3335,
+            "lowerBoundNanos": 70778880
+          },
+          {
+            "count": 19,
+            "index": 3336,
+            "lowerBoundNanos": 71303168
+          },
+          {
+            "count": 20,
+            "index": 3337,
+            "lowerBoundNanos": 71827456
+          },
+          {
+            "count": 16,
+            "index": 3338,
+            "lowerBoundNanos": 72351744
+          },
+          {
+            "count": 20,
+            "index": 3339,
+            "lowerBoundNanos": 72876032
+          },
+          {
+            "count": 14,
+            "index": 3340,
+            "lowerBoundNanos": 73400320
+          },
+          {
+            "count": 19,
+            "index": 3341,
+            "lowerBoundNanos": 73924608
+          },
+          {
+            "count": 26,
+            "index": 3342,
+            "lowerBoundNanos": 74448896
+          },
+          {
+            "count": 24,
+            "index": 3343,
+            "lowerBoundNanos": 74973184
+          },
+          {
+            "count": 30,
+            "index": 3344,
+            "lowerBoundNanos": 75497472
+          },
+          {
+            "count": 28,
+            "index": 3345,
+            "lowerBoundNanos": 76021760
+          },
+          {
+            "count": 26,
+            "index": 3346,
+            "lowerBoundNanos": 76546048
+          },
+          {
+            "count": 18,
+            "index": 3347,
+            "lowerBoundNanos": 77070336
+          },
+          {
+            "count": 33,
+            "index": 3348,
+            "lowerBoundNanos": 77594624
+          },
+          {
+            "count": 25,
+            "index": 3349,
+            "lowerBoundNanos": 78118912
+          },
+          {
+            "count": 35,
+            "index": 3350,
+            "lowerBoundNanos": 78643200
+          },
+          {
+            "count": 30,
+            "index": 3351,
+            "lowerBoundNanos": 79167488
+          },
+          {
+            "count": 36,
+            "index": 3352,
+            "lowerBoundNanos": 79691776
+          },
+          {
+            "count": 30,
+            "index": 3353,
+            "lowerBoundNanos": 80216064
+          },
+          {
+            "count": 25,
+            "index": 3354,
+            "lowerBoundNanos": 80740352
+          },
+          {
+            "count": 40,
+            "index": 3355,
+            "lowerBoundNanos": 81264640
+          },
+          {
+            "count": 43,
+            "index": 3356,
+            "lowerBoundNanos": 81788928
+          },
+          {
+            "count": 31,
+            "index": 3357,
+            "lowerBoundNanos": 82313216
+          },
+          {
+            "count": 22,
+            "index": 3358,
+            "lowerBoundNanos": 82837504
+          },
+          {
+            "count": 31,
+            "index": 3359,
+            "lowerBoundNanos": 83361792
+          },
+          {
+            "count": 36,
+            "index": 3360,
+            "lowerBoundNanos": 83886080
+          },
+          {
+            "count": 28,
+            "index": 3361,
+            "lowerBoundNanos": 84410368
+          },
+          {
+            "count": 35,
+            "index": 3362,
+            "lowerBoundNanos": 84934656
+          },
+          {
+            "count": 23,
+            "index": 3363,
+            "lowerBoundNanos": 85458944
+          },
+          {
+            "count": 30,
+            "index": 3364,
+            "lowerBoundNanos": 85983232
+          },
+          {
+            "count": 25,
+            "index": 3365,
+            "lowerBoundNanos": 86507520
+          },
+          {
+            "count": 41,
+            "index": 3366,
+            "lowerBoundNanos": 87031808
+          },
+          {
+            "count": 37,
+            "index": 3367,
+            "lowerBoundNanos": 87556096
+          },
+          {
+            "count": 25,
+            "index": 3368,
+            "lowerBoundNanos": 88080384
+          },
+          {
+            "count": 28,
+            "index": 3369,
+            "lowerBoundNanos": 88604672
+          },
+          {
+            "count": 30,
+            "index": 3370,
+            "lowerBoundNanos": 89128960
+          },
+          {
+            "count": 25,
+            "index": 3371,
+            "lowerBoundNanos": 89653248
+          },
+          {
+            "count": 33,
+            "index": 3372,
+            "lowerBoundNanos": 90177536
+          },
+          {
+            "count": 26,
+            "index": 3373,
+            "lowerBoundNanos": 90701824
+          },
+          {
+            "count": 21,
+            "index": 3374,
+            "lowerBoundNanos": 91226112
+          },
+          {
+            "count": 25,
+            "index": 3375,
+            "lowerBoundNanos": 91750400
+          },
+          {
+            "count": 17,
+            "index": 3376,
+            "lowerBoundNanos": 92274688
+          },
+          {
+            "count": 26,
+            "index": 3377,
+            "lowerBoundNanos": 92798976
+          },
+          {
+            "count": 17,
+            "index": 3378,
+            "lowerBoundNanos": 93323264
+          },
+          {
+            "count": 20,
+            "index": 3379,
+            "lowerBoundNanos": 93847552
+          },
+          {
+            "count": 21,
+            "index": 3380,
+            "lowerBoundNanos": 94371840
+          },
+          {
+            "count": 24,
+            "index": 3381,
+            "lowerBoundNanos": 94896128
+          },
+          {
+            "count": 15,
+            "index": 3382,
+            "lowerBoundNanos": 95420416
+          },
+          {
+            "count": 17,
+            "index": 3383,
+            "lowerBoundNanos": 95944704
+          },
+          {
+            "count": 38,
+            "index": 3384,
+            "lowerBoundNanos": 96468992
+          },
+          {
+            "count": 35,
+            "index": 3385,
+            "lowerBoundNanos": 96993280
+          },
+          {
+            "count": 31,
+            "index": 3386,
+            "lowerBoundNanos": 97517568
+          },
+          {
+            "count": 34,
+            "index": 3387,
+            "lowerBoundNanos": 98041856
+          },
+          {
+            "count": 30,
+            "index": 3388,
+            "lowerBoundNanos": 98566144
+          },
+          {
+            "count": 30,
+            "index": 3389,
+            "lowerBoundNanos": 99090432
+          },
+          {
+            "count": 29,
+            "index": 3390,
+            "lowerBoundNanos": 99614720
+          },
+          {
+            "count": 25,
+            "index": 3391,
+            "lowerBoundNanos": 100139008
+          },
+          {
+            "count": 25,
+            "index": 3392,
+            "lowerBoundNanos": 100663296
+          },
+          {
+            "count": 45,
+            "index": 3393,
+            "lowerBoundNanos": 101187584
+          },
+          {
+            "count": 36,
+            "index": 3394,
+            "lowerBoundNanos": 101711872
+          },
+          {
+            "count": 30,
+            "index": 3395,
+            "lowerBoundNanos": 102236160
+          },
+          {
+            "count": 27,
+            "index": 3396,
+            "lowerBoundNanos": 102760448
+          },
+          {
+            "count": 27,
+            "index": 3397,
+            "lowerBoundNanos": 103284736
+          },
+          {
+            "count": 44,
+            "index": 3398,
+            "lowerBoundNanos": 103809024
+          },
+          {
+            "count": 29,
+            "index": 3399,
+            "lowerBoundNanos": 104333312
+          },
+          {
+            "count": 27,
+            "index": 3400,
+            "lowerBoundNanos": 104857600
+          },
+          {
+            "count": 35,
+            "index": 3401,
+            "lowerBoundNanos": 105381888
+          },
+          {
+            "count": 32,
+            "index": 3402,
+            "lowerBoundNanos": 105906176
+          },
+          {
+            "count": 21,
+            "index": 3403,
+            "lowerBoundNanos": 106430464
+          },
+          {
+            "count": 20,
+            "index": 3404,
+            "lowerBoundNanos": 106954752
+          },
+          {
+            "count": 31,
+            "index": 3405,
+            "lowerBoundNanos": 107479040
+          },
+          {
+            "count": 22,
+            "index": 3406,
+            "lowerBoundNanos": 108003328
+          },
+          {
+            "count": 23,
+            "index": 3407,
+            "lowerBoundNanos": 108527616
+          },
+          {
+            "count": 17,
+            "index": 3408,
+            "lowerBoundNanos": 109051904
+          },
+          {
+            "count": 25,
+            "index": 3409,
+            "lowerBoundNanos": 109576192
+          },
+          {
+            "count": 24,
+            "index": 3410,
+            "lowerBoundNanos": 110100480
+          },
+          {
+            "count": 30,
+            "index": 3411,
+            "lowerBoundNanos": 110624768
+          },
+          {
+            "count": 30,
+            "index": 3412,
+            "lowerBoundNanos": 111149056
+          },
+          {
+            "count": 28,
+            "index": 3413,
+            "lowerBoundNanos": 111673344
+          },
+          {
+            "count": 23,
+            "index": 3414,
+            "lowerBoundNanos": 112197632
+          },
+          {
+            "count": 25,
+            "index": 3415,
+            "lowerBoundNanos": 112721920
+          },
+          {
+            "count": 19,
+            "index": 3416,
+            "lowerBoundNanos": 113246208
+          },
+          {
+            "count": 30,
+            "index": 3417,
+            "lowerBoundNanos": 113770496
+          },
+          {
+            "count": 28,
+            "index": 3418,
+            "lowerBoundNanos": 114294784
+          },
+          {
+            "count": 24,
+            "index": 3419,
+            "lowerBoundNanos": 114819072
+          },
+          {
+            "count": 33,
+            "index": 3420,
+            "lowerBoundNanos": 115343360
+          },
+          {
+            "count": 19,
+            "index": 3421,
+            "lowerBoundNanos": 115867648
+          },
+          {
+            "count": 14,
+            "index": 3422,
+            "lowerBoundNanos": 116391936
+          },
+          {
+            "count": 21,
+            "index": 3423,
+            "lowerBoundNanos": 116916224
+          },
+          {
+            "count": 9,
+            "index": 3424,
+            "lowerBoundNanos": 117440512
+          },
+          {
+            "count": 18,
+            "index": 3425,
+            "lowerBoundNanos": 117964800
+          },
+          {
+            "count": 38,
+            "index": 3426,
+            "lowerBoundNanos": 118489088
+          },
+          {
+            "count": 27,
+            "index": 3427,
+            "lowerBoundNanos": 119013376
+          },
+          {
+            "count": 21,
+            "index": 3428,
+            "lowerBoundNanos": 119537664
+          },
+          {
+            "count": 33,
+            "index": 3429,
+            "lowerBoundNanos": 120061952
+          },
+          {
+            "count": 29,
+            "index": 3430,
+            "lowerBoundNanos": 120586240
+          },
+          {
+            "count": 23,
+            "index": 3431,
+            "lowerBoundNanos": 121110528
+          },
+          {
+            "count": 32,
+            "index": 3432,
+            "lowerBoundNanos": 121634816
+          },
+          {
+            "count": 21,
+            "index": 3433,
+            "lowerBoundNanos": 122159104
+          },
+          {
+            "count": 22,
+            "index": 3434,
+            "lowerBoundNanos": 122683392
+          },
+          {
+            "count": 28,
+            "index": 3435,
+            "lowerBoundNanos": 123207680
+          },
+          {
+            "count": 25,
+            "index": 3436,
+            "lowerBoundNanos": 123731968
+          },
+          {
+            "count": 27,
+            "index": 3437,
+            "lowerBoundNanos": 124256256
+          },
+          {
+            "count": 20,
+            "index": 3438,
+            "lowerBoundNanos": 124780544
+          },
+          {
+            "count": 34,
+            "index": 3439,
+            "lowerBoundNanos": 125304832
+          },
+          {
+            "count": 20,
+            "index": 3440,
+            "lowerBoundNanos": 125829120
+          },
+          {
+            "count": 24,
+            "index": 3441,
+            "lowerBoundNanos": 126353408
+          },
+          {
+            "count": 26,
+            "index": 3442,
+            "lowerBoundNanos": 126877696
+          },
+          {
+            "count": 23,
+            "index": 3443,
+            "lowerBoundNanos": 127401984
+          },
+          {
+            "count": 23,
+            "index": 3444,
+            "lowerBoundNanos": 127926272
+          },
+          {
+            "count": 16,
+            "index": 3445,
+            "lowerBoundNanos": 128450560
+          },
+          {
+            "count": 11,
+            "index": 3446,
+            "lowerBoundNanos": 128974848
+          },
+          {
+            "count": 24,
+            "index": 3447,
+            "lowerBoundNanos": 129499136
+          },
+          {
+            "count": 30,
+            "index": 3448,
+            "lowerBoundNanos": 130023424
+          },
+          {
+            "count": 18,
+            "index": 3449,
+            "lowerBoundNanos": 130547712
+          },
+          {
+            "count": 12,
+            "index": 3450,
+            "lowerBoundNanos": 131072000
+          },
+          {
+            "count": 15,
+            "index": 3451,
+            "lowerBoundNanos": 131596288
+          },
+          {
+            "count": 27,
+            "index": 3452,
+            "lowerBoundNanos": 132120576
+          },
+          {
+            "count": 32,
+            "index": 3453,
+            "lowerBoundNanos": 132644864
+          },
+          {
+            "count": 26,
+            "index": 3454,
+            "lowerBoundNanos": 133169152
+          },
+          {
+            "count": 24,
+            "index": 3455,
+            "lowerBoundNanos": 133693440
+          },
+          {
+            "count": 33,
+            "index": 3456,
+            "lowerBoundNanos": 134217728
+          },
+          {
+            "count": 31,
+            "index": 3457,
+            "lowerBoundNanos": 135266304
+          },
+          {
+            "count": 35,
+            "index": 3458,
+            "lowerBoundNanos": 136314880
+          },
+          {
+            "count": 25,
+            "index": 3459,
+            "lowerBoundNanos": 137363456
+          },
+          {
+            "count": 31,
+            "index": 3460,
+            "lowerBoundNanos": 138412032
+          },
+          {
+            "count": 35,
+            "index": 3461,
+            "lowerBoundNanos": 139460608
+          },
+          {
+            "count": 32,
+            "index": 3462,
+            "lowerBoundNanos": 140509184
+          },
+          {
+            "count": 39,
+            "index": 3463,
+            "lowerBoundNanos": 141557760
+          },
+          {
+            "count": 49,
+            "index": 3464,
+            "lowerBoundNanos": 142606336
+          },
+          {
+            "count": 42,
+            "index": 3465,
+            "lowerBoundNanos": 143654912
+          },
+          {
+            "count": 27,
+            "index": 3466,
+            "lowerBoundNanos": 144703488
+          },
+          {
+            "count": 30,
+            "index": 3467,
+            "lowerBoundNanos": 145752064
+          },
+          {
+            "count": 27,
+            "index": 3468,
+            "lowerBoundNanos": 146800640
+          },
+          {
+            "count": 31,
+            "index": 3469,
+            "lowerBoundNanos": 147849216
+          },
+          {
+            "count": 28,
+            "index": 3470,
+            "lowerBoundNanos": 148897792
+          },
+          {
+            "count": 18,
+            "index": 3471,
+            "lowerBoundNanos": 149946368
+          },
+          {
+            "count": 17,
+            "index": 3472,
+            "lowerBoundNanos": 150994944
+          },
+          {
+            "count": 24,
+            "index": 3473,
+            "lowerBoundNanos": 152043520
+          },
+          {
+            "count": 17,
+            "index": 3474,
+            "lowerBoundNanos": 153092096
+          },
+          {
+            "count": 20,
+            "index": 3475,
+            "lowerBoundNanos": 154140672
+          },
+          {
+            "count": 19,
+            "index": 3476,
+            "lowerBoundNanos": 155189248
+          },
+          {
+            "count": 9,
+            "index": 3477,
+            "lowerBoundNanos": 156237824
+          },
+          {
+            "count": 13,
+            "index": 3478,
+            "lowerBoundNanos": 157286400
+          },
+          {
+            "count": 18,
+            "index": 3479,
+            "lowerBoundNanos": 158334976
+          },
+          {
+            "count": 15,
+            "index": 3480,
+            "lowerBoundNanos": 159383552
+          },
+          {
+            "count": 11,
+            "index": 3481,
+            "lowerBoundNanos": 160432128
+          },
+          {
+            "count": 10,
+            "index": 3482,
+            "lowerBoundNanos": 161480704
+          },
+          {
+            "count": 15,
+            "index": 3483,
+            "lowerBoundNanos": 162529280
+          },
+          {
+            "count": 16,
+            "index": 3484,
+            "lowerBoundNanos": 163577856
+          },
+          {
+            "count": 20,
+            "index": 3485,
+            "lowerBoundNanos": 164626432
+          },
+          {
+            "count": 14,
+            "index": 3486,
+            "lowerBoundNanos": 165675008
+          },
+          {
+            "count": 8,
+            "index": 3487,
+            "lowerBoundNanos": 166723584
+          },
+          {
+            "count": 13,
+            "index": 3488,
+            "lowerBoundNanos": 167772160
+          },
+          {
+            "count": 10,
+            "index": 3489,
+            "lowerBoundNanos": 168820736
+          },
+          {
+            "count": 17,
+            "index": 3490,
+            "lowerBoundNanos": 169869312
+          },
+          {
+            "count": 10,
+            "index": 3491,
+            "lowerBoundNanos": 170917888
+          },
+          {
+            "count": 15,
+            "index": 3492,
+            "lowerBoundNanos": 171966464
+          },
+          {
+            "count": 16,
+            "index": 3493,
+            "lowerBoundNanos": 173015040
+          },
+          {
+            "count": 23,
+            "index": 3494,
+            "lowerBoundNanos": 174063616
+          },
+          {
+            "count": 17,
+            "index": 3495,
+            "lowerBoundNanos": 175112192
+          },
+          {
+            "count": 28,
+            "index": 3496,
+            "lowerBoundNanos": 176160768
+          },
+          {
+            "count": 23,
+            "index": 3497,
+            "lowerBoundNanos": 177209344
+          },
+          {
+            "count": 26,
+            "index": 3498,
+            "lowerBoundNanos": 178257920
+          },
+          {
+            "count": 31,
+            "index": 3499,
+            "lowerBoundNanos": 179306496
+          },
+          {
+            "count": 18,
+            "index": 3500,
+            "lowerBoundNanos": 180355072
+          },
+          {
+            "count": 23,
+            "index": 3501,
+            "lowerBoundNanos": 181403648
+          },
+          {
+            "count": 23,
+            "index": 3502,
+            "lowerBoundNanos": 182452224
+          },
+          {
+            "count": 13,
+            "index": 3503,
+            "lowerBoundNanos": 183500800
+          },
+          {
+            "count": 17,
+            "index": 3504,
+            "lowerBoundNanos": 184549376
+          },
+          {
+            "count": 13,
+            "index": 3505,
+            "lowerBoundNanos": 185597952
+          },
+          {
+            "count": 12,
+            "index": 3506,
+            "lowerBoundNanos": 186646528
+          },
+          {
+            "count": 12,
+            "index": 3507,
+            "lowerBoundNanos": 187695104
+          },
+          {
+            "count": 22,
+            "index": 3508,
+            "lowerBoundNanos": 188743680
+          },
+          {
+            "count": 14,
+            "index": 3509,
+            "lowerBoundNanos": 189792256
+          },
+          {
+            "count": 14,
+            "index": 3510,
+            "lowerBoundNanos": 190840832
+          },
+          {
+            "count": 15,
+            "index": 3511,
+            "lowerBoundNanos": 191889408
+          },
+          {
+            "count": 10,
+            "index": 3512,
+            "lowerBoundNanos": 192937984
+          },
+          {
+            "count": 11,
+            "index": 3513,
+            "lowerBoundNanos": 193986560
+          },
+          {
+            "count": 12,
+            "index": 3514,
+            "lowerBoundNanos": 195035136
+          },
+          {
+            "count": 11,
+            "index": 3515,
+            "lowerBoundNanos": 196083712
+          },
+          {
+            "count": 16,
+            "index": 3516,
+            "lowerBoundNanos": 197132288
+          },
+          {
+            "count": 18,
+            "index": 3517,
+            "lowerBoundNanos": 198180864
+          },
+          {
+            "count": 20,
+            "index": 3518,
+            "lowerBoundNanos": 199229440
+          },
+          {
+            "count": 27,
+            "index": 3519,
+            "lowerBoundNanos": 200278016
+          },
+          {
+            "count": 25,
+            "index": 3520,
+            "lowerBoundNanos": 201326592
+          },
+          {
+            "count": 23,
+            "index": 3521,
+            "lowerBoundNanos": 202375168
+          },
+          {
+            "count": 30,
+            "index": 3522,
+            "lowerBoundNanos": 203423744
+          },
+          {
+            "count": 14,
+            "index": 3523,
+            "lowerBoundNanos": 204472320
+          },
+          {
+            "count": 20,
+            "index": 3524,
+            "lowerBoundNanos": 205520896
+          },
+          {
+            "count": 9,
+            "index": 3525,
+            "lowerBoundNanos": 206569472
+          },
+          {
+            "count": 10,
+            "index": 3526,
+            "lowerBoundNanos": 207618048
+          },
+          {
+            "count": 13,
+            "index": 3527,
+            "lowerBoundNanos": 208666624
+          },
+          {
+            "count": 11,
+            "index": 3528,
+            "lowerBoundNanos": 209715200
+          },
+          {
+            "count": 12,
+            "index": 3529,
+            "lowerBoundNanos": 210763776
+          },
+          {
+            "count": 4,
+            "index": 3530,
+            "lowerBoundNanos": 211812352
+          },
+          {
+            "count": 6,
+            "index": 3531,
+            "lowerBoundNanos": 212860928
+          },
+          {
+            "count": 8,
+            "index": 3532,
+            "lowerBoundNanos": 213909504
+          },
+          {
+            "count": 5,
+            "index": 3533,
+            "lowerBoundNanos": 214958080
+          },
+          {
+            "count": 9,
+            "index": 3534,
+            "lowerBoundNanos": 216006656
+          },
+          {
+            "count": 4,
+            "index": 3535,
+            "lowerBoundNanos": 217055232
+          },
+          {
+            "count": 2,
+            "index": 3536,
+            "lowerBoundNanos": 218103808
+          },
+          {
+            "count": 10,
+            "index": 3537,
+            "lowerBoundNanos": 219152384
+          },
+          {
+            "count": 7,
+            "index": 3538,
+            "lowerBoundNanos": 220200960
+          },
+          {
+            "count": 11,
+            "index": 3539,
+            "lowerBoundNanos": 221249536
+          },
+          {
+            "count": 4,
+            "index": 3540,
+            "lowerBoundNanos": 222298112
+          },
+          {
+            "count": 5,
+            "index": 3541,
+            "lowerBoundNanos": 223346688
+          },
+          {
+            "count": 8,
+            "index": 3542,
+            "lowerBoundNanos": 224395264
+          },
+          {
+            "count": 5,
+            "index": 3543,
+            "lowerBoundNanos": 225443840
+          },
+          {
+            "count": 4,
+            "index": 3544,
+            "lowerBoundNanos": 226492416
+          },
+          {
+            "count": 3,
+            "index": 3545,
+            "lowerBoundNanos": 227540992
+          },
+          {
+            "count": 3,
+            "index": 3546,
+            "lowerBoundNanos": 228589568
+          },
+          {
+            "count": 5,
+            "index": 3547,
+            "lowerBoundNanos": 229638144
+          },
+          {
+            "count": 1,
+            "index": 3548,
+            "lowerBoundNanos": 230686720
+          },
+          {
+            "count": 5,
+            "index": 3549,
+            "lowerBoundNanos": 231735296
+          },
+          {
+            "count": 2,
+            "index": 3550,
+            "lowerBoundNanos": 232783872
+          },
+          {
+            "count": 1,
+            "index": 3551,
+            "lowerBoundNanos": 233832448
+          },
+          {
+            "count": 2,
+            "index": 3552,
+            "lowerBoundNanos": 234881024
+          },
+          {
+            "count": 5,
+            "index": 3553,
+            "lowerBoundNanos": 235929600
+          },
+          {
+            "count": 5,
+            "index": 3554,
+            "lowerBoundNanos": 236978176
+          },
+          {
+            "count": 2,
+            "index": 3555,
+            "lowerBoundNanos": 238026752
+          },
+          {
+            "count": 9,
+            "index": 3556,
+            "lowerBoundNanos": 239075328
+          },
+          {
+            "count": 3,
+            "index": 3557,
+            "lowerBoundNanos": 240123904
+          },
+          {
+            "count": 8,
+            "index": 3558,
+            "lowerBoundNanos": 241172480
+          },
+          {
+            "count": 5,
+            "index": 3559,
+            "lowerBoundNanos": 242221056
+          },
+          {
+            "count": 3,
+            "index": 3560,
+            "lowerBoundNanos": 243269632
+          },
+          {
+            "count": 3,
+            "index": 3561,
+            "lowerBoundNanos": 244318208
+          },
+          {
+            "count": 3,
+            "index": 3562,
+            "lowerBoundNanos": 245366784
+          },
+          {
+            "count": 8,
+            "index": 3563,
+            "lowerBoundNanos": 246415360
+          },
+          {
+            "count": 1,
+            "index": 3564,
+            "lowerBoundNanos": 247463936
+          },
+          {
+            "count": 4,
+            "index": 3565,
+            "lowerBoundNanos": 248512512
+          },
+          {
+            "count": 2,
+            "index": 3567,
+            "lowerBoundNanos": 250609664
+          },
+          {
+            "count": 3,
+            "index": 3568,
+            "lowerBoundNanos": 251658240
+          },
+          {
+            "count": 4,
+            "index": 3569,
+            "lowerBoundNanos": 252706816
+          },
+          {
+            "count": 1,
+            "index": 3571,
+            "lowerBoundNanos": 254803968
+          },
+          {
+            "count": 1,
+            "index": 3572,
+            "lowerBoundNanos": 255852544
+          },
+          {
+            "count": 1,
+            "index": 3573,
+            "lowerBoundNanos": 256901120
+          },
+          {
+            "count": 1,
+            "index": 3575,
+            "lowerBoundNanos": 258998272
+          },
+          {
+            "count": 1,
+            "index": 3576,
+            "lowerBoundNanos": 260046848
+          },
+          {
+            "count": 3,
+            "index": 3577,
+            "lowerBoundNanos": 261095424
+          },
+          {
+            "count": 1,
+            "index": 3578,
+            "lowerBoundNanos": 262144000
+          },
+          {
+            "count": 1,
+            "index": 3579,
+            "lowerBoundNanos": 263192576
+          },
+          {
+            "count": 5,
+            "index": 3580,
+            "lowerBoundNanos": 264241152
+          },
+          {
+            "count": 3,
+            "index": 3581,
+            "lowerBoundNanos": 265289728
+          },
+          {
+            "count": 3,
+            "index": 3582,
+            "lowerBoundNanos": 266338304
+          },
+          {
+            "count": 4,
+            "index": 3583,
+            "lowerBoundNanos": 267386880
+          },
+          {
+            "count": 4,
+            "index": 3584,
+            "lowerBoundNanos": 268435456
+          },
+          {
+            "count": 3,
+            "index": 3585,
+            "lowerBoundNanos": 270532608
+          },
+          {
+            "count": 2,
+            "index": 3586,
+            "lowerBoundNanos": 272629760
+          },
+          {
+            "count": 2,
+            "index": 3587,
+            "lowerBoundNanos": 274726912
+          },
+          {
+            "count": 3,
+            "index": 3589,
+            "lowerBoundNanos": 278921216
+          },
+          {
+            "count": 6,
+            "index": 3590,
+            "lowerBoundNanos": 281018368
+          },
+          {
+            "count": 2,
+            "index": 3591,
+            "lowerBoundNanos": 283115520
+          },
+          {
+            "count": 2,
+            "index": 3592,
+            "lowerBoundNanos": 285212672
+          },
+          {
+            "count": 1,
+            "index": 3594,
+            "lowerBoundNanos": 289406976
+          },
+          {
+            "count": 2,
+            "index": 3595,
+            "lowerBoundNanos": 291504128
+          },
+          {
+            "count": 1,
+            "index": 3596,
+            "lowerBoundNanos": 293601280
+          },
+          {
+            "count": 1,
+            "index": 3597,
+            "lowerBoundNanos": 295698432
+          }
+        ],
+        "inflight": 64,
+        "measureSeconds": 10,
+        "mode": "NORMAL",
+        "nodes": 3,
+        "p50Nanos": 114819072,
+        "p95Nanos": 209715200,
+        "p999Nanos": 285212672,
+        "p99Nanos": 256901120,
+        "raftEntries": 5120,
+        "replicaAgreement": "PASS",
+        "requestsPerSecond": 505.6397199694703,
+        "status": "PASS",
+        "submitted": 5120,
+        "successful": 5120,
+        "warmupSeconds": 5
+      },
+      "stages": {
+        "correlated": 5120,
+        "engine": "HYPERRAFT",
+        "expected": 5120,
+        "leader": "node-2",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 5120,
+            "maxMs": 23.965137,
+            "meanMs": 2.280411562890625,
+            "p50Ms": 1.500646,
+            "p99Ms": 12.391432,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 232.01312,
+            "meanMs": 88.38615232851562,
+            "p50Ms": 82.024341,
+            "p99Ms": 207.365961,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 8.507687,
+            "meanMs": 1.6228134236328124,
+            "p50Ms": 1.233578,
+            "p99Ms": 6.009737,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 4.093352,
+            "meanMs": 0.3703612990234375,
+            "p50Ms": 0.136285,
+            "p99Ms": 3.249505,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 150.554511,
+            "meanMs": 33.1349051953125,
+            "p50Ms": 25.799369,
+            "p99Ms": 114.31031,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 5120,
+            "maxMs": 2.924046,
+            "meanMs": 0.03065607109375,
+            "p50Ms": 0.008897,
+            "p99Ms": 0.631663,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 5120,
+            "maxMs": 292.166738,
+            "meanMs": 121.52105752382812,
+            "p50Ms": 111.480439,
+            "p99Ms": 245.526298,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 5120,
+            "maxMs": 8.873916,
+            "meanMs": 0.6927591287109375,
+            "p50Ms": 0.321946,
+            "p99Ms": 4.60823,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 5120,
+            "maxMs": 10.055939,
+            "meanMs": 0.8353597822265625,
+            "p50Ms": 0.386537,
+            "p99Ms": 4.428212,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 30.957736,
+            "meanMs": 11.96827208203125,
+            "p50Ms": 11.561885,
+            "p99Ms": 25.820208,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 20.700856,
+            "meanMs": 2.3134492808593747,
+            "p50Ms": 1.756681,
+            "p99Ms": 9.74955,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 5120,
+            "maxMs": 6.378906,
+            "meanMs": 0.3818894521484375,
+            "p50Ms": 0.146955,
+            "p99Ms": 2.725289,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 5120,
+          "maxMs": 295.877523,
+          "meanMs": 125.36024406874999,
+          "p50Ms": 115.292058,
+          "p99Ms": 257.243738
+        }
+      }
+    },
+    {
+      "engine": "JRAFT",
+      "environment": {
+        "aeronVersion": "NOT_APPLICABLE",
+        "appendBatchEntries": 32,
+        "appendBatchWaitNanos": 0,
+        "architecture": "amd64",
+        "businessStateMachine": "account-transfer-v1",
+        "clientTransport": "embedded-server-ingress-no-client-rpc",
+        "consistency": "majority-durable-commit-and-leader-apply",
+        "cpuCores": 2,
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "dataDirectory": "/home/runner/work/_temp/normal-repeated-data/repetition-1/2-JRAFT",
+        "diagnosticRecording": true,
+        "disk": "/dev/root",
+        "diskTotalBytes": 76887154688,
+        "diskUsableBytes": 12800094208,
+        "electionTimeoutPolicy": "native-jraft-electionTimeoutMs=3000",
+        "engine": "jraft",
+        "engineVersion": "1.4.1",
+        "environmentFingerprint": "Linux 7.0.0-1017-azure/AMD EPYC 7763 64-Core Processor/2/8317927424/21.0.13+9-LTS/ext4",
+        "environmentId": "UNKNOWN",
+        "executionMode": "NORMAL",
+        "filesystem": "ext4",
+        "gitCommit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+        "gitDirty": false,
+        "gradleVersion": "UNKNOWN",
+        "hardwareId": "UNKNOWN",
+        "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+        "isolation": "shared-client-server-cpu",
+        "jdkVendor": "Eclipse Adoptium",
+        "jdkVersion": "21.0.13+9-LTS",
+        "jvmArguments": [
+          "-Xms1g",
+          "-Xmx1g",
+          "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dhyperraft.diagnostics=true",
+          "-Dbenchmark.observe=true",
+          "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+          "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs"
+        ],
+        "latencyPolicy": "embedded-submit-to-result;success-only;drain-in-TPS",
+        "measurementVersion": "normal-account-stages-v2",
+        "memoryBytes": 8317927424,
+        "os": "Linux 7.0.0-1017-azure",
+        "physicalObservation": true,
+        "readMode": "startup-barrier-only",
+        "recordingProfile": "explicit-stage-events-no-async-sampling",
+        "runnerClass": "github-hosted",
+        "segmentBytes": "NOT_APPLICABLE",
+        "storageId": "UNKNOWN",
+        "storageSyncMode": "rocksdb-sync-log-and-sync-meta",
+        "timestamp": "2026-10-31T05:16:18.321369862Z",
+        "topology": "same-jvm-loopback-tcp",
+        "typedWriteSettings": "one-group;64-inflight;256-admission;30s-timeout",
+        "warmupPolicy": "separate fleet; fresh measured accounts and receipts"
+      },
+      "order": 2,
+      "path": "2-JRAFT/20261031-051618-normal-stages-79649e7e-d515-4a76-9dd8-2318118537a5",
+      "result": {
+        "acknowledgedHistory": "PASS",
+        "actualRequestsPerEntry": 1.0,
+        "batchLimit": 1,
+        "calculationPlacement": "PASS",
+        "calculations": [
+          {
+            "applyCalculations": 7366,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 7366,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 7366,
+            "preparedRequests": 0
+          }
+        ],
+        "elapsedNanos": 10096686313,
+        "engine": "JRAFT",
+        "errors": 0,
+        "groups": 1,
+        "histogram": [
+          {
+            "count": 1,
+            "index": 3164,
+            "lowerBoundNanos": 28835840
+          },
+          {
+            "count": 1,
+            "index": 3166,
+            "lowerBoundNanos": 29097984
+          },
+          {
+            "count": 1,
+            "index": 3167,
+            "lowerBoundNanos": 29229056
+          },
+          {
+            "count": 1,
+            "index": 3168,
+            "lowerBoundNanos": 29360128
+          },
+          {
+            "count": 1,
+            "index": 3169,
+            "lowerBoundNanos": 29491200
+          },
+          {
+            "count": 1,
+            "index": 3174,
+            "lowerBoundNanos": 30146560
+          },
+          {
+            "count": 1,
+            "index": 3175,
+            "lowerBoundNanos": 30277632
+          },
+          {
+            "count": 1,
+            "index": 3176,
+            "lowerBoundNanos": 30408704
+          },
+          {
+            "count": 1,
+            "index": 3177,
+            "lowerBoundNanos": 30539776
+          },
+          {
+            "count": 2,
+            "index": 3178,
+            "lowerBoundNanos": 30670848
+          },
+          {
+            "count": 6,
+            "index": 3179,
+            "lowerBoundNanos": 30801920
+          },
+          {
+            "count": 1,
+            "index": 3180,
+            "lowerBoundNanos": 30932992
+          },
+          {
+            "count": 2,
+            "index": 3181,
+            "lowerBoundNanos": 31064064
+          },
+          {
+            "count": 1,
+            "index": 3182,
+            "lowerBoundNanos": 31195136
+          },
+          {
+            "count": 1,
+            "index": 3187,
+            "lowerBoundNanos": 31850496
+          },
+          {
+            "count": 1,
+            "index": 3188,
+            "lowerBoundNanos": 31981568
+          },
+          {
+            "count": 1,
+            "index": 3192,
+            "lowerBoundNanos": 32505856
+          },
+          {
+            "count": 1,
+            "index": 3193,
+            "lowerBoundNanos": 32636928
+          },
+          {
+            "count": 4,
+            "index": 3203,
+            "lowerBoundNanos": 34340864
+          },
+          {
+            "count": 2,
+            "index": 3204,
+            "lowerBoundNanos": 34603008
+          },
+          {
+            "count": 4,
+            "index": 3209,
+            "lowerBoundNanos": 35913728
+          },
+          {
+            "count": 7,
+            "index": 3210,
+            "lowerBoundNanos": 36175872
+          },
+          {
+            "count": 4,
+            "index": 3212,
+            "lowerBoundNanos": 36700160
+          },
+          {
+            "count": 2,
+            "index": 3213,
+            "lowerBoundNanos": 36962304
+          },
+          {
+            "count": 1,
+            "index": 3214,
+            "lowerBoundNanos": 37224448
+          },
+          {
+            "count": 1,
+            "index": 3218,
+            "lowerBoundNanos": 38273024
+          },
+          {
+            "count": 2,
+            "index": 3219,
+            "lowerBoundNanos": 38535168
+          },
+          {
+            "count": 10,
+            "index": 3220,
+            "lowerBoundNanos": 38797312
+          },
+          {
+            "count": 1,
+            "index": 3221,
+            "lowerBoundNanos": 39059456
+          },
+          {
+            "count": 1,
+            "index": 3222,
+            "lowerBoundNanos": 39321600
+          },
+          {
+            "count": 4,
+            "index": 3223,
+            "lowerBoundNanos": 39583744
+          },
+          {
+            "count": 3,
+            "index": 3225,
+            "lowerBoundNanos": 40108032
+          },
+          {
+            "count": 1,
+            "index": 3226,
+            "lowerBoundNanos": 40370176
+          },
+          {
+            "count": 4,
+            "index": 3227,
+            "lowerBoundNanos": 40632320
+          },
+          {
+            "count": 7,
+            "index": 3229,
+            "lowerBoundNanos": 41156608
+          },
+          {
+            "count": 4,
+            "index": 3230,
+            "lowerBoundNanos": 41418752
+          },
+          {
+            "count": 2,
+            "index": 3231,
+            "lowerBoundNanos": 41680896
+          },
+          {
+            "count": 4,
+            "index": 3233,
+            "lowerBoundNanos": 42205184
+          },
+          {
+            "count": 2,
+            "index": 3234,
+            "lowerBoundNanos": 42467328
+          },
+          {
+            "count": 5,
+            "index": 3235,
+            "lowerBoundNanos": 42729472
+          },
+          {
+            "count": 1,
+            "index": 3236,
+            "lowerBoundNanos": 42991616
+          },
+          {
+            "count": 5,
+            "index": 3237,
+            "lowerBoundNanos": 43253760
+          },
+          {
+            "count": 2,
+            "index": 3238,
+            "lowerBoundNanos": 43515904
+          },
+          {
+            "count": 4,
+            "index": 3239,
+            "lowerBoundNanos": 43778048
+          },
+          {
+            "count": 1,
+            "index": 3241,
+            "lowerBoundNanos": 44302336
+          },
+          {
+            "count": 2,
+            "index": 3242,
+            "lowerBoundNanos": 44564480
+          },
+          {
+            "count": 1,
+            "index": 3243,
+            "lowerBoundNanos": 44826624
+          },
+          {
+            "count": 5,
+            "index": 3246,
+            "lowerBoundNanos": 45613056
+          },
+          {
+            "count": 12,
+            "index": 3247,
+            "lowerBoundNanos": 45875200
+          },
+          {
+            "count": 8,
+            "index": 3248,
+            "lowerBoundNanos": 46137344
+          },
+          {
+            "count": 4,
+            "index": 3249,
+            "lowerBoundNanos": 46399488
+          },
+          {
+            "count": 9,
+            "index": 3250,
+            "lowerBoundNanos": 46661632
+          },
+          {
+            "count": 19,
+            "index": 3251,
+            "lowerBoundNanos": 46923776
+          },
+          {
+            "count": 11,
+            "index": 3252,
+            "lowerBoundNanos": 47185920
+          },
+          {
+            "count": 11,
+            "index": 3253,
+            "lowerBoundNanos": 47448064
+          },
+          {
+            "count": 10,
+            "index": 3254,
+            "lowerBoundNanos": 47710208
+          },
+          {
+            "count": 8,
+            "index": 3255,
+            "lowerBoundNanos": 47972352
+          },
+          {
+            "count": 7,
+            "index": 3256,
+            "lowerBoundNanos": 48234496
+          },
+          {
+            "count": 17,
+            "index": 3257,
+            "lowerBoundNanos": 48496640
+          },
+          {
+            "count": 14,
+            "index": 3258,
+            "lowerBoundNanos": 48758784
+          },
+          {
+            "count": 7,
+            "index": 3259,
+            "lowerBoundNanos": 49020928
+          },
+          {
+            "count": 10,
+            "index": 3260,
+            "lowerBoundNanos": 49283072
+          },
+          {
+            "count": 15,
+            "index": 3261,
+            "lowerBoundNanos": 49545216
+          },
+          {
+            "count": 15,
+            "index": 3262,
+            "lowerBoundNanos": 49807360
+          },
+          {
+            "count": 25,
+            "index": 3263,
+            "lowerBoundNanos": 50069504
+          },
+          {
+            "count": 24,
+            "index": 3264,
+            "lowerBoundNanos": 50331648
+          },
+          {
+            "count": 27,
+            "index": 3265,
+            "lowerBoundNanos": 50593792
+          },
+          {
+            "count": 16,
+            "index": 3266,
+            "lowerBoundNanos": 50855936
+          },
+          {
+            "count": 13,
+            "index": 3267,
+            "lowerBoundNanos": 51118080
+          },
+          {
+            "count": 25,
+            "index": 3268,
+            "lowerBoundNanos": 51380224
+          },
+          {
+            "count": 31,
+            "index": 3269,
+            "lowerBoundNanos": 51642368
+          },
+          {
+            "count": 13,
+            "index": 3270,
+            "lowerBoundNanos": 51904512
+          },
+          {
+            "count": 19,
+            "index": 3271,
+            "lowerBoundNanos": 52166656
+          },
+          {
+            "count": 29,
+            "index": 3272,
+            "lowerBoundNanos": 52428800
+          },
+          {
+            "count": 16,
+            "index": 3273,
+            "lowerBoundNanos": 52690944
+          },
+          {
+            "count": 33,
+            "index": 3274,
+            "lowerBoundNanos": 52953088
+          },
+          {
+            "count": 19,
+            "index": 3275,
+            "lowerBoundNanos": 53215232
+          },
+          {
+            "count": 37,
+            "index": 3276,
+            "lowerBoundNanos": 53477376
+          },
+          {
+            "count": 26,
+            "index": 3277,
+            "lowerBoundNanos": 53739520
+          },
+          {
+            "count": 27,
+            "index": 3278,
+            "lowerBoundNanos": 54001664
+          },
+          {
+            "count": 23,
+            "index": 3279,
+            "lowerBoundNanos": 54263808
+          },
+          {
+            "count": 29,
+            "index": 3280,
+            "lowerBoundNanos": 54525952
+          },
+          {
+            "count": 38,
+            "index": 3281,
+            "lowerBoundNanos": 54788096
+          },
+          {
+            "count": 12,
+            "index": 3282,
+            "lowerBoundNanos": 55050240
+          },
+          {
+            "count": 65,
+            "index": 3283,
+            "lowerBoundNanos": 55312384
+          },
+          {
+            "count": 45,
+            "index": 3284,
+            "lowerBoundNanos": 55574528
+          },
+          {
+            "count": 20,
+            "index": 3285,
+            "lowerBoundNanos": 55836672
+          },
+          {
+            "count": 30,
+            "index": 3286,
+            "lowerBoundNanos": 56098816
+          },
+          {
+            "count": 26,
+            "index": 3287,
+            "lowerBoundNanos": 56360960
+          },
+          {
+            "count": 51,
+            "index": 3288,
+            "lowerBoundNanos": 56623104
+          },
+          {
+            "count": 50,
+            "index": 3289,
+            "lowerBoundNanos": 56885248
+          },
+          {
+            "count": 31,
+            "index": 3290,
+            "lowerBoundNanos": 57147392
+          },
+          {
+            "count": 47,
+            "index": 3291,
+            "lowerBoundNanos": 57409536
+          },
+          {
+            "count": 16,
+            "index": 3292,
+            "lowerBoundNanos": 57671680
+          },
+          {
+            "count": 23,
+            "index": 3293,
+            "lowerBoundNanos": 57933824
+          },
+          {
+            "count": 22,
+            "index": 3294,
+            "lowerBoundNanos": 58195968
+          },
+          {
+            "count": 37,
+            "index": 3295,
+            "lowerBoundNanos": 58458112
+          },
+          {
+            "count": 28,
+            "index": 3296,
+            "lowerBoundNanos": 58720256
+          },
+          {
+            "count": 19,
+            "index": 3297,
+            "lowerBoundNanos": 58982400
+          },
+          {
+            "count": 13,
+            "index": 3298,
+            "lowerBoundNanos": 59244544
+          },
+          {
+            "count": 23,
+            "index": 3299,
+            "lowerBoundNanos": 59506688
+          },
+          {
+            "count": 17,
+            "index": 3300,
+            "lowerBoundNanos": 59768832
+          },
+          {
+            "count": 21,
+            "index": 3301,
+            "lowerBoundNanos": 60030976
+          },
+          {
+            "count": 21,
+            "index": 3302,
+            "lowerBoundNanos": 60293120
+          },
+          {
+            "count": 13,
+            "index": 3303,
+            "lowerBoundNanos": 60555264
+          },
+          {
+            "count": 21,
+            "index": 3304,
+            "lowerBoundNanos": 60817408
+          },
+          {
+            "count": 23,
+            "index": 3305,
+            "lowerBoundNanos": 61079552
+          },
+          {
+            "count": 29,
+            "index": 3306,
+            "lowerBoundNanos": 61341696
+          },
+          {
+            "count": 24,
+            "index": 3307,
+            "lowerBoundNanos": 61603840
+          },
+          {
+            "count": 17,
+            "index": 3308,
+            "lowerBoundNanos": 61865984
+          },
+          {
+            "count": 27,
+            "index": 3309,
+            "lowerBoundNanos": 62128128
+          },
+          {
+            "count": 26,
+            "index": 3310,
+            "lowerBoundNanos": 62390272
+          },
+          {
+            "count": 29,
+            "index": 3311,
+            "lowerBoundNanos": 62652416
+          },
+          {
+            "count": 24,
+            "index": 3312,
+            "lowerBoundNanos": 62914560
+          },
+          {
+            "count": 28,
+            "index": 3313,
+            "lowerBoundNanos": 63176704
+          },
+          {
+            "count": 27,
+            "index": 3314,
+            "lowerBoundNanos": 63438848
+          },
+          {
+            "count": 26,
+            "index": 3315,
+            "lowerBoundNanos": 63700992
+          },
+          {
+            "count": 37,
+            "index": 3316,
+            "lowerBoundNanos": 63963136
+          },
+          {
+            "count": 28,
+            "index": 3317,
+            "lowerBoundNanos": 64225280
+          },
+          {
+            "count": 41,
+            "index": 3318,
+            "lowerBoundNanos": 64487424
+          },
+          {
+            "count": 47,
+            "index": 3319,
+            "lowerBoundNanos": 64749568
+          },
+          {
+            "count": 30,
+            "index": 3320,
+            "lowerBoundNanos": 65011712
+          },
+          {
+            "count": 21,
+            "index": 3321,
+            "lowerBoundNanos": 65273856
+          },
+          {
+            "count": 23,
+            "index": 3322,
+            "lowerBoundNanos": 65536000
+          },
+          {
+            "count": 31,
+            "index": 3323,
+            "lowerBoundNanos": 65798144
+          },
+          {
+            "count": 42,
+            "index": 3324,
+            "lowerBoundNanos": 66060288
+          },
+          {
+            "count": 24,
+            "index": 3325,
+            "lowerBoundNanos": 66322432
+          },
+          {
+            "count": 17,
+            "index": 3326,
+            "lowerBoundNanos": 66584576
+          },
+          {
+            "count": 32,
+            "index": 3327,
+            "lowerBoundNanos": 66846720
+          },
+          {
+            "count": 53,
+            "index": 3328,
+            "lowerBoundNanos": 67108864
+          },
+          {
+            "count": 87,
+            "index": 3329,
+            "lowerBoundNanos": 67633152
+          },
+          {
+            "count": 64,
+            "index": 3330,
+            "lowerBoundNanos": 68157440
+          },
+          {
+            "count": 62,
+            "index": 3331,
+            "lowerBoundNanos": 68681728
+          },
+          {
+            "count": 73,
+            "index": 3332,
+            "lowerBoundNanos": 69206016
+          },
+          {
+            "count": 45,
+            "index": 3333,
+            "lowerBoundNanos": 69730304
+          },
+          {
+            "count": 52,
+            "index": 3334,
+            "lowerBoundNanos": 70254592
+          },
+          {
+            "count": 64,
+            "index": 3335,
+            "lowerBoundNanos": 70778880
+          },
+          {
+            "count": 84,
+            "index": 3336,
+            "lowerBoundNanos": 71303168
+          },
+          {
+            "count": 76,
+            "index": 3337,
+            "lowerBoundNanos": 71827456
+          },
+          {
+            "count": 67,
+            "index": 3338,
+            "lowerBoundNanos": 72351744
+          },
+          {
+            "count": 81,
+            "index": 3339,
+            "lowerBoundNanos": 72876032
+          },
+          {
+            "count": 78,
+            "index": 3340,
+            "lowerBoundNanos": 73400320
+          },
+          {
+            "count": 89,
+            "index": 3341,
+            "lowerBoundNanos": 73924608
+          },
+          {
+            "count": 101,
+            "index": 3342,
+            "lowerBoundNanos": 74448896
+          },
+          {
+            "count": 117,
+            "index": 3343,
+            "lowerBoundNanos": 74973184
+          },
+          {
+            "count": 108,
+            "index": 3344,
+            "lowerBoundNanos": 75497472
+          },
+          {
+            "count": 94,
+            "index": 3345,
+            "lowerBoundNanos": 76021760
+          },
+          {
+            "count": 110,
+            "index": 3346,
+            "lowerBoundNanos": 76546048
+          },
+          {
+            "count": 111,
+            "index": 3347,
+            "lowerBoundNanos": 77070336
+          },
+          {
+            "count": 73,
+            "index": 3348,
+            "lowerBoundNanos": 77594624
+          },
+          {
+            "count": 67,
+            "index": 3349,
+            "lowerBoundNanos": 78118912
+          },
+          {
+            "count": 92,
+            "index": 3350,
+            "lowerBoundNanos": 78643200
+          },
+          {
+            "count": 105,
+            "index": 3351,
+            "lowerBoundNanos": 79167488
+          },
+          {
+            "count": 84,
+            "index": 3352,
+            "lowerBoundNanos": 79691776
+          },
+          {
+            "count": 64,
+            "index": 3353,
+            "lowerBoundNanos": 80216064
+          },
+          {
+            "count": 58,
+            "index": 3354,
+            "lowerBoundNanos": 80740352
+          },
+          {
+            "count": 49,
+            "index": 3355,
+            "lowerBoundNanos": 81264640
+          },
+          {
+            "count": 47,
+            "index": 3356,
+            "lowerBoundNanos": 81788928
+          },
+          {
+            "count": 39,
+            "index": 3357,
+            "lowerBoundNanos": 82313216
+          },
+          {
+            "count": 33,
+            "index": 3358,
+            "lowerBoundNanos": 82837504
+          },
+          {
+            "count": 34,
+            "index": 3359,
+            "lowerBoundNanos": 83361792
+          },
+          {
+            "count": 25,
+            "index": 3360,
+            "lowerBoundNanos": 83886080
+          },
+          {
+            "count": 26,
+            "index": 3361,
+            "lowerBoundNanos": 84410368
+          },
+          {
+            "count": 32,
+            "index": 3362,
+            "lowerBoundNanos": 84934656
+          },
+          {
+            "count": 37,
+            "index": 3363,
+            "lowerBoundNanos": 85458944
+          },
+          {
+            "count": 34,
+            "index": 3364,
+            "lowerBoundNanos": 85983232
+          },
+          {
+            "count": 35,
+            "index": 3365,
+            "lowerBoundNanos": 86507520
+          },
+          {
+            "count": 31,
+            "index": 3366,
+            "lowerBoundNanos": 87031808
+          },
+          {
+            "count": 38,
+            "index": 3367,
+            "lowerBoundNanos": 87556096
+          },
+          {
+            "count": 45,
+            "index": 3368,
+            "lowerBoundNanos": 88080384
+          },
+          {
+            "count": 51,
+            "index": 3369,
+            "lowerBoundNanos": 88604672
+          },
+          {
+            "count": 41,
+            "index": 3370,
+            "lowerBoundNanos": 89128960
+          },
+          {
+            "count": 39,
+            "index": 3371,
+            "lowerBoundNanos": 89653248
+          },
+          {
+            "count": 40,
+            "index": 3372,
+            "lowerBoundNanos": 90177536
+          },
+          {
+            "count": 31,
+            "index": 3373,
+            "lowerBoundNanos": 90701824
+          },
+          {
+            "count": 21,
+            "index": 3374,
+            "lowerBoundNanos": 91226112
+          },
+          {
+            "count": 35,
+            "index": 3375,
+            "lowerBoundNanos": 91750400
+          },
+          {
+            "count": 29,
+            "index": 3376,
+            "lowerBoundNanos": 92274688
+          },
+          {
+            "count": 21,
+            "index": 3377,
+            "lowerBoundNanos": 92798976
+          },
+          {
+            "count": 23,
+            "index": 3378,
+            "lowerBoundNanos": 93323264
+          },
+          {
+            "count": 15,
+            "index": 3379,
+            "lowerBoundNanos": 93847552
+          },
+          {
+            "count": 20,
+            "index": 3380,
+            "lowerBoundNanos": 94371840
+          },
+          {
+            "count": 13,
+            "index": 3381,
+            "lowerBoundNanos": 94896128
+          },
+          {
+            "count": 14,
+            "index": 3382,
+            "lowerBoundNanos": 95420416
+          },
+          {
+            "count": 14,
+            "index": 3383,
+            "lowerBoundNanos": 95944704
+          },
+          {
+            "count": 24,
+            "index": 3384,
+            "lowerBoundNanos": 96468992
+          },
+          {
+            "count": 15,
+            "index": 3385,
+            "lowerBoundNanos": 96993280
+          },
+          {
+            "count": 17,
+            "index": 3386,
+            "lowerBoundNanos": 97517568
+          },
+          {
+            "count": 17,
+            "index": 3387,
+            "lowerBoundNanos": 98041856
+          },
+          {
+            "count": 14,
+            "index": 3388,
+            "lowerBoundNanos": 98566144
+          },
+          {
+            "count": 12,
+            "index": 3389,
+            "lowerBoundNanos": 99090432
+          },
+          {
+            "count": 12,
+            "index": 3390,
+            "lowerBoundNanos": 99614720
+          },
+          {
+            "count": 19,
+            "index": 3391,
+            "lowerBoundNanos": 100139008
+          },
+          {
+            "count": 19,
+            "index": 3392,
+            "lowerBoundNanos": 100663296
+          },
+          {
+            "count": 10,
+            "index": 3393,
+            "lowerBoundNanos": 101187584
+          },
+          {
+            "count": 13,
+            "index": 3394,
+            "lowerBoundNanos": 101711872
+          },
+          {
+            "count": 14,
+            "index": 3395,
+            "lowerBoundNanos": 102236160
+          },
+          {
+            "count": 11,
+            "index": 3396,
+            "lowerBoundNanos": 102760448
+          },
+          {
+            "count": 27,
+            "index": 3397,
+            "lowerBoundNanos": 103284736
+          },
+          {
+            "count": 20,
+            "index": 3398,
+            "lowerBoundNanos": 103809024
+          },
+          {
+            "count": 19,
+            "index": 3399,
+            "lowerBoundNanos": 104333312
+          },
+          {
+            "count": 14,
+            "index": 3400,
+            "lowerBoundNanos": 104857600
+          },
+          {
+            "count": 14,
+            "index": 3401,
+            "lowerBoundNanos": 105381888
+          },
+          {
+            "count": 16,
+            "index": 3402,
+            "lowerBoundNanos": 105906176
+          },
+          {
+            "count": 13,
+            "index": 3403,
+            "lowerBoundNanos": 106430464
+          },
+          {
+            "count": 18,
+            "index": 3404,
+            "lowerBoundNanos": 106954752
+          },
+          {
+            "count": 18,
+            "index": 3405,
+            "lowerBoundNanos": 107479040
+          },
+          {
+            "count": 19,
+            "index": 3406,
+            "lowerBoundNanos": 108003328
+          },
+          {
+            "count": 17,
+            "index": 3407,
+            "lowerBoundNanos": 108527616
+          },
+          {
+            "count": 16,
+            "index": 3408,
+            "lowerBoundNanos": 109051904
+          },
+          {
+            "count": 14,
+            "index": 3409,
+            "lowerBoundNanos": 109576192
+          },
+          {
+            "count": 20,
+            "index": 3410,
+            "lowerBoundNanos": 110100480
+          },
+          {
+            "count": 17,
+            "index": 3411,
+            "lowerBoundNanos": 110624768
+          },
+          {
+            "count": 15,
+            "index": 3412,
+            "lowerBoundNanos": 111149056
+          },
+          {
+            "count": 23,
+            "index": 3413,
+            "lowerBoundNanos": 111673344
+          },
+          {
+            "count": 19,
+            "index": 3414,
+            "lowerBoundNanos": 112197632
+          },
+          {
+            "count": 25,
+            "index": 3415,
+            "lowerBoundNanos": 112721920
+          },
+          {
+            "count": 24,
+            "index": 3416,
+            "lowerBoundNanos": 113246208
+          },
+          {
+            "count": 21,
+            "index": 3417,
+            "lowerBoundNanos": 113770496
+          },
+          {
+            "count": 19,
+            "index": 3418,
+            "lowerBoundNanos": 114294784
+          },
+          {
+            "count": 33,
+            "index": 3419,
+            "lowerBoundNanos": 114819072
+          },
+          {
+            "count": 19,
+            "index": 3420,
+            "lowerBoundNanos": 115343360
+          },
+          {
+            "count": 35,
+            "index": 3421,
+            "lowerBoundNanos": 115867648
+          },
+          {
+            "count": 31,
+            "index": 3422,
+            "lowerBoundNanos": 116391936
+          },
+          {
+            "count": 26,
+            "index": 3423,
+            "lowerBoundNanos": 116916224
+          },
+          {
+            "count": 15,
+            "index": 3424,
+            "lowerBoundNanos": 117440512
+          },
+          {
+            "count": 37,
+            "index": 3425,
+            "lowerBoundNanos": 117964800
+          },
+          {
+            "count": 20,
+            "index": 3426,
+            "lowerBoundNanos": 118489088
+          },
+          {
+            "count": 27,
+            "index": 3427,
+            "lowerBoundNanos": 119013376
+          },
+          {
+            "count": 26,
+            "index": 3428,
+            "lowerBoundNanos": 119537664
+          },
+          {
+            "count": 34,
+            "index": 3429,
+            "lowerBoundNanos": 120061952
+          },
+          {
+            "count": 23,
+            "index": 3430,
+            "lowerBoundNanos": 120586240
+          },
+          {
+            "count": 31,
+            "index": 3431,
+            "lowerBoundNanos": 121110528
+          },
+          {
+            "count": 23,
+            "index": 3432,
+            "lowerBoundNanos": 121634816
+          },
+          {
+            "count": 21,
+            "index": 3433,
+            "lowerBoundNanos": 122159104
+          },
+          {
+            "count": 26,
+            "index": 3434,
+            "lowerBoundNanos": 122683392
+          },
+          {
+            "count": 21,
+            "index": 3435,
+            "lowerBoundNanos": 123207680
+          },
+          {
+            "count": 30,
+            "index": 3436,
+            "lowerBoundNanos": 123731968
+          },
+          {
+            "count": 19,
+            "index": 3437,
+            "lowerBoundNanos": 124256256
+          },
+          {
+            "count": 30,
+            "index": 3438,
+            "lowerBoundNanos": 124780544
+          },
+          {
+            "count": 32,
+            "index": 3439,
+            "lowerBoundNanos": 125304832
+          },
+          {
+            "count": 30,
+            "index": 3440,
+            "lowerBoundNanos": 125829120
+          },
+          {
+            "count": 26,
+            "index": 3441,
+            "lowerBoundNanos": 126353408
+          },
+          {
+            "count": 26,
+            "index": 3442,
+            "lowerBoundNanos": 126877696
+          },
+          {
+            "count": 33,
+            "index": 3443,
+            "lowerBoundNanos": 127401984
+          },
+          {
+            "count": 17,
+            "index": 3444,
+            "lowerBoundNanos": 127926272
+          },
+          {
+            "count": 28,
+            "index": 3445,
+            "lowerBoundNanos": 128450560
+          },
+          {
+            "count": 26,
+            "index": 3446,
+            "lowerBoundNanos": 128974848
+          },
+          {
+            "count": 13,
+            "index": 3447,
+            "lowerBoundNanos": 129499136
+          },
+          {
+            "count": 33,
+            "index": 3448,
+            "lowerBoundNanos": 130023424
+          },
+          {
+            "count": 28,
+            "index": 3449,
+            "lowerBoundNanos": 130547712
+          },
+          {
+            "count": 28,
+            "index": 3450,
+            "lowerBoundNanos": 131072000
+          },
+          {
+            "count": 32,
+            "index": 3451,
+            "lowerBoundNanos": 131596288
+          },
+          {
+            "count": 20,
+            "index": 3452,
+            "lowerBoundNanos": 132120576
+          },
+          {
+            "count": 14,
+            "index": 3453,
+            "lowerBoundNanos": 132644864
+          },
+          {
+            "count": 28,
+            "index": 3454,
+            "lowerBoundNanos": 133169152
+          },
+          {
+            "count": 20,
+            "index": 3455,
+            "lowerBoundNanos": 133693440
+          },
+          {
+            "count": 69,
+            "index": 3456,
+            "lowerBoundNanos": 134217728
+          },
+          {
+            "count": 42,
+            "index": 3457,
+            "lowerBoundNanos": 135266304
+          },
+          {
+            "count": 45,
+            "index": 3458,
+            "lowerBoundNanos": 136314880
+          },
+          {
+            "count": 38,
+            "index": 3459,
+            "lowerBoundNanos": 137363456
+          },
+          {
+            "count": 40,
+            "index": 3460,
+            "lowerBoundNanos": 138412032
+          },
+          {
+            "count": 31,
+            "index": 3461,
+            "lowerBoundNanos": 139460608
+          },
+          {
+            "count": 24,
+            "index": 3462,
+            "lowerBoundNanos": 140509184
+          },
+          {
+            "count": 16,
+            "index": 3463,
+            "lowerBoundNanos": 141557760
+          },
+          {
+            "count": 13,
+            "index": 3464,
+            "lowerBoundNanos": 142606336
+          },
+          {
+            "count": 14,
+            "index": 3465,
+            "lowerBoundNanos": 143654912
+          },
+          {
+            "count": 9,
+            "index": 3466,
+            "lowerBoundNanos": 144703488
+          },
+          {
+            "count": 6,
+            "index": 3467,
+            "lowerBoundNanos": 145752064
+          },
+          {
+            "count": 7,
+            "index": 3468,
+            "lowerBoundNanos": 146800640
+          },
+          {
+            "count": 19,
+            "index": 3469,
+            "lowerBoundNanos": 147849216
+          },
+          {
+            "count": 10,
+            "index": 3470,
+            "lowerBoundNanos": 148897792
+          },
+          {
+            "count": 11,
+            "index": 3471,
+            "lowerBoundNanos": 149946368
+          },
+          {
+            "count": 9,
+            "index": 3472,
+            "lowerBoundNanos": 150994944
+          },
+          {
+            "count": 22,
+            "index": 3473,
+            "lowerBoundNanos": 152043520
+          },
+          {
+            "count": 13,
+            "index": 3474,
+            "lowerBoundNanos": 153092096
+          },
+          {
+            "count": 12,
+            "index": 3475,
+            "lowerBoundNanos": 154140672
+          },
+          {
+            "count": 13,
+            "index": 3476,
+            "lowerBoundNanos": 155189248
+          },
+          {
+            "count": 12,
+            "index": 3477,
+            "lowerBoundNanos": 156237824
+          },
+          {
+            "count": 15,
+            "index": 3478,
+            "lowerBoundNanos": 157286400
+          },
+          {
+            "count": 11,
+            "index": 3479,
+            "lowerBoundNanos": 158334976
+          },
+          {
+            "count": 18,
+            "index": 3480,
+            "lowerBoundNanos": 159383552
+          },
+          {
+            "count": 10,
+            "index": 3481,
+            "lowerBoundNanos": 160432128
+          },
+          {
+            "count": 15,
+            "index": 3482,
+            "lowerBoundNanos": 161480704
+          },
+          {
+            "count": 20,
+            "index": 3483,
+            "lowerBoundNanos": 162529280
+          },
+          {
+            "count": 11,
+            "index": 3484,
+            "lowerBoundNanos": 163577856
+          },
+          {
+            "count": 11,
+            "index": 3485,
+            "lowerBoundNanos": 164626432
+          },
+          {
+            "count": 12,
+            "index": 3486,
+            "lowerBoundNanos": 165675008
+          },
+          {
+            "count": 8,
+            "index": 3487,
+            "lowerBoundNanos": 166723584
+          },
+          {
+            "count": 10,
+            "index": 3488,
+            "lowerBoundNanos": 167772160
+          },
+          {
+            "count": 8,
+            "index": 3489,
+            "lowerBoundNanos": 168820736
+          },
+          {
+            "count": 6,
+            "index": 3490,
+            "lowerBoundNanos": 169869312
+          },
+          {
+            "count": 7,
+            "index": 3491,
+            "lowerBoundNanos": 170917888
+          },
+          {
+            "count": 2,
+            "index": 3492,
+            "lowerBoundNanos": 171966464
+          },
+          {
+            "count": 5,
+            "index": 3493,
+            "lowerBoundNanos": 173015040
+          },
+          {
+            "count": 4,
+            "index": 3494,
+            "lowerBoundNanos": 174063616
+          },
+          {
+            "count": 1,
+            "index": 3495,
+            "lowerBoundNanos": 175112192
+          },
+          {
+            "count": 3,
+            "index": 3496,
+            "lowerBoundNanos": 176160768
+          },
+          {
+            "count": 2,
+            "index": 3497,
+            "lowerBoundNanos": 177209344
+          },
+          {
+            "count": 1,
+            "index": 3498,
+            "lowerBoundNanos": 178257920
+          },
+          {
+            "count": 1,
+            "index": 3499,
+            "lowerBoundNanos": 179306496
+          },
+          {
+            "count": 1,
+            "index": 3500,
+            "lowerBoundNanos": 180355072
+          }
+        ],
+        "inflight": 64,
+        "measureSeconds": 10,
+        "mode": "NORMAL",
+        "nodes": 3,
+        "p50Nanos": 77070336,
+        "p95Nanos": 140509184,
+        "p999Nanos": 176160768,
+        "p99Nanos": 164626432,
+        "raftEntries": 7366,
+        "replicaAgreement": "PASS",
+        "requestsPerSecond": 729.5462859449143,
+        "status": "PASS",
+        "submitted": 7366,
+        "successful": 7366,
+        "warmupSeconds": 5
+      },
+      "stages": {
+        "correlated": 7366,
+        "engine": "JRAFT",
+        "expected": 7366,
+        "leader": "127.0.0.1:43249",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 7366,
+            "maxMs": 10.727045,
+            "meanMs": 0.390976395465653,
+            "p50Ms": 0.09746,
+            "p99Ms": 3.769369,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 7366,
+            "maxMs": 172.650384,
+            "meanMs": 79.78876997230518,
+            "p50Ms": 72.373013,
+            "p99Ms": 158.45188,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 7366,
+            "maxMs": 31.370181,
+            "meanMs": 4.862685962530546,
+            "p50Ms": 3.516927,
+            "p99Ms": 23.888516,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 7366,
+            "maxMs": 10.62396,
+            "meanMs": 0.03870221653543307,
+            "p50Ms": 0.004889,
+            "p99Ms": 0.95904,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 7366,
+            "maxMs": 176.029867,
+            "meanMs": 84.65145593483574,
+            "p50Ms": 75.885423,
+            "p99Ms": 161.876549,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 7366,
+            "maxMs": 12.667442,
+            "meanMs": 0.5782939084985066,
+            "p50Ms": 0.215308,
+            "p99Ms": 4.152107,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 7366,
+            "maxMs": 21.697416,
+            "meanMs": 1.1814324721694272,
+            "p50Ms": 0.386437,
+            "p99Ms": 6.452047,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 7366,
+            "maxMs": 28.05505,
+            "meanMs": 4.479560373336953,
+            "p50Ms": 3.242801,
+            "p99Ms": 22.124993,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 7366,
+            "maxMs": 14.152767,
+            "meanMs": 0.9269986143089872,
+            "p50Ms": 0.588412,
+            "p99Ms": 4.803105,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 7366,
+            "maxMs": 8.835734,
+            "meanMs": 0.5565410954385012,
+            "p50Ms": 0.284648,
+            "p99Ms": 4.72941,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 7366,
+          "maxMs": 180.983208,
+          "meanMs": 86.84086092750475,
+          "p50Ms": 77.575429,
+          "p99Ms": 165.452152
+        }
+      }
+    },
+    {
+      "engine": "JRAFT",
+      "environment": {
+        "aeronVersion": "NOT_APPLICABLE",
+        "appendBatchEntries": 32,
+        "appendBatchWaitNanos": 0,
+        "architecture": "amd64",
+        "businessStateMachine": "account-transfer-v1",
+        "clientTransport": "embedded-server-ingress-no-client-rpc",
+        "consistency": "majority-durable-commit-and-leader-apply",
+        "cpuCores": 2,
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "dataDirectory": "/home/runner/work/_temp/normal-repeated-data/repetition-1/3-JRAFT",
+        "diagnosticRecording": true,
+        "disk": "/dev/root",
+        "diskTotalBytes": 76887154688,
+        "diskUsableBytes": 12733005824,
+        "electionTimeoutPolicy": "native-jraft-electionTimeoutMs=3000",
+        "engine": "jraft",
+        "engineVersion": "1.4.1",
+        "environmentFingerprint": "Linux 7.0.0-1017-azure/AMD EPYC 7763 64-Core Processor/2/8317927424/21.0.13+9-LTS/ext4",
+        "environmentId": "UNKNOWN",
+        "executionMode": "NORMAL",
+        "filesystem": "ext4",
+        "gitCommit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+        "gitDirty": false,
+        "gradleVersion": "UNKNOWN",
+        "hardwareId": "UNKNOWN",
+        "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+        "isolation": "shared-client-server-cpu",
+        "jdkVendor": "Eclipse Adoptium",
+        "jdkVersion": "21.0.13+9-LTS",
+        "jvmArguments": [
+          "-Xms1g",
+          "-Xmx1g",
+          "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dhyperraft.diagnostics=true",
+          "-Dbenchmark.observe=true",
+          "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+          "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs"
+        ],
+        "latencyPolicy": "embedded-submit-to-result;success-only;drain-in-TPS",
+        "measurementVersion": "normal-account-stages-v2",
+        "memoryBytes": 8317927424,
+        "os": "Linux 7.0.0-1017-azure",
+        "physicalObservation": true,
+        "readMode": "startup-barrier-only",
+        "recordingProfile": "explicit-stage-events-no-async-sampling",
+        "runnerClass": "github-hosted",
+        "segmentBytes": "NOT_APPLICABLE",
+        "storageId": "UNKNOWN",
+        "storageSyncMode": "rocksdb-sync-log-and-sync-meta",
+        "timestamp": "2026-10-31T05:16:50.921388759Z",
+        "topology": "same-jvm-loopback-tcp",
+        "typedWriteSettings": "one-group;64-inflight;256-admission;30s-timeout",
+        "warmupPolicy": "separate fleet; fresh measured accounts and receipts"
+      },
+      "order": 3,
+      "path": "3-JRAFT/20261031-051650-normal-stages-9e3630a0-b5d5-4259-b8de-5ebede117ea2",
+      "result": {
+        "acknowledgedHistory": "PASS",
+        "actualRequestsPerEntry": 1.0,
+        "batchLimit": 1,
+        "calculationPlacement": "PASS",
+        "calculations": [
+          {
+            "applyCalculations": 7684,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 7684,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 7684,
+            "preparedRequests": 0
+          }
+        ],
+        "elapsedNanos": 10088815651,
+        "engine": "JRAFT",
+        "errors": 0,
+        "groups": 1,
+        "histogram": [
+          {
+            "count": 1,
+            "index": 3118,
+            "lowerBoundNanos": 22806528
+          },
+          {
+            "count": 7,
+            "index": 3125,
+            "lowerBoundNanos": 23724032
+          },
+          {
+            "count": 2,
+            "index": 3138,
+            "lowerBoundNanos": 25427968
+          },
+          {
+            "count": 1,
+            "index": 3152,
+            "lowerBoundNanos": 27262976
+          },
+          {
+            "count": 2,
+            "index": 3154,
+            "lowerBoundNanos": 27525120
+          },
+          {
+            "count": 1,
+            "index": 3159,
+            "lowerBoundNanos": 28180480
+          },
+          {
+            "count": 3,
+            "index": 3163,
+            "lowerBoundNanos": 28704768
+          },
+          {
+            "count": 1,
+            "index": 3165,
+            "lowerBoundNanos": 28966912
+          },
+          {
+            "count": 1,
+            "index": 3170,
+            "lowerBoundNanos": 29622272
+          },
+          {
+            "count": 1,
+            "index": 3174,
+            "lowerBoundNanos": 30146560
+          },
+          {
+            "count": 4,
+            "index": 3175,
+            "lowerBoundNanos": 30277632
+          },
+          {
+            "count": 2,
+            "index": 3178,
+            "lowerBoundNanos": 30670848
+          },
+          {
+            "count": 2,
+            "index": 3179,
+            "lowerBoundNanos": 30801920
+          },
+          {
+            "count": 2,
+            "index": 3181,
+            "lowerBoundNanos": 31064064
+          },
+          {
+            "count": 2,
+            "index": 3185,
+            "lowerBoundNanos": 31588352
+          },
+          {
+            "count": 8,
+            "index": 3187,
+            "lowerBoundNanos": 31850496
+          },
+          {
+            "count": 3,
+            "index": 3193,
+            "lowerBoundNanos": 32636928
+          },
+          {
+            "count": 1,
+            "index": 3194,
+            "lowerBoundNanos": 32768000
+          },
+          {
+            "count": 3,
+            "index": 3195,
+            "lowerBoundNanos": 32899072
+          },
+          {
+            "count": 2,
+            "index": 3200,
+            "lowerBoundNanos": 33554432
+          },
+          {
+            "count": 3,
+            "index": 3201,
+            "lowerBoundNanos": 33816576
+          },
+          {
+            "count": 7,
+            "index": 3202,
+            "lowerBoundNanos": 34078720
+          },
+          {
+            "count": 6,
+            "index": 3203,
+            "lowerBoundNanos": 34340864
+          },
+          {
+            "count": 2,
+            "index": 3204,
+            "lowerBoundNanos": 34603008
+          },
+          {
+            "count": 2,
+            "index": 3205,
+            "lowerBoundNanos": 34865152
+          },
+          {
+            "count": 2,
+            "index": 3206,
+            "lowerBoundNanos": 35127296
+          },
+          {
+            "count": 9,
+            "index": 3207,
+            "lowerBoundNanos": 35389440
+          },
+          {
+            "count": 9,
+            "index": 3208,
+            "lowerBoundNanos": 35651584
+          },
+          {
+            "count": 12,
+            "index": 3209,
+            "lowerBoundNanos": 35913728
+          },
+          {
+            "count": 5,
+            "index": 3210,
+            "lowerBoundNanos": 36175872
+          },
+          {
+            "count": 2,
+            "index": 3211,
+            "lowerBoundNanos": 36438016
+          },
+          {
+            "count": 1,
+            "index": 3212,
+            "lowerBoundNanos": 36700160
+          },
+          {
+            "count": 2,
+            "index": 3213,
+            "lowerBoundNanos": 36962304
+          },
+          {
+            "count": 4,
+            "index": 3214,
+            "lowerBoundNanos": 37224448
+          },
+          {
+            "count": 5,
+            "index": 3215,
+            "lowerBoundNanos": 37486592
+          },
+          {
+            "count": 3,
+            "index": 3216,
+            "lowerBoundNanos": 37748736
+          },
+          {
+            "count": 2,
+            "index": 3217,
+            "lowerBoundNanos": 38010880
+          },
+          {
+            "count": 9,
+            "index": 3218,
+            "lowerBoundNanos": 38273024
+          },
+          {
+            "count": 12,
+            "index": 3219,
+            "lowerBoundNanos": 38535168
+          },
+          {
+            "count": 4,
+            "index": 3220,
+            "lowerBoundNanos": 38797312
+          },
+          {
+            "count": 3,
+            "index": 3221,
+            "lowerBoundNanos": 39059456
+          },
+          {
+            "count": 4,
+            "index": 3222,
+            "lowerBoundNanos": 39321600
+          },
+          {
+            "count": 6,
+            "index": 3223,
+            "lowerBoundNanos": 39583744
+          },
+          {
+            "count": 19,
+            "index": 3224,
+            "lowerBoundNanos": 39845888
+          },
+          {
+            "count": 4,
+            "index": 3225,
+            "lowerBoundNanos": 40108032
+          },
+          {
+            "count": 4,
+            "index": 3226,
+            "lowerBoundNanos": 40370176
+          },
+          {
+            "count": 2,
+            "index": 3228,
+            "lowerBoundNanos": 40894464
+          },
+          {
+            "count": 6,
+            "index": 3229,
+            "lowerBoundNanos": 41156608
+          },
+          {
+            "count": 14,
+            "index": 3230,
+            "lowerBoundNanos": 41418752
+          },
+          {
+            "count": 15,
+            "index": 3231,
+            "lowerBoundNanos": 41680896
+          },
+          {
+            "count": 21,
+            "index": 3232,
+            "lowerBoundNanos": 41943040
+          },
+          {
+            "count": 9,
+            "index": 3233,
+            "lowerBoundNanos": 42205184
+          },
+          {
+            "count": 9,
+            "index": 3234,
+            "lowerBoundNanos": 42467328
+          },
+          {
+            "count": 22,
+            "index": 3235,
+            "lowerBoundNanos": 42729472
+          },
+          {
+            "count": 6,
+            "index": 3236,
+            "lowerBoundNanos": 42991616
+          },
+          {
+            "count": 12,
+            "index": 3237,
+            "lowerBoundNanos": 43253760
+          },
+          {
+            "count": 11,
+            "index": 3238,
+            "lowerBoundNanos": 43515904
+          },
+          {
+            "count": 25,
+            "index": 3239,
+            "lowerBoundNanos": 43778048
+          },
+          {
+            "count": 18,
+            "index": 3240,
+            "lowerBoundNanos": 44040192
+          },
+          {
+            "count": 35,
+            "index": 3241,
+            "lowerBoundNanos": 44302336
+          },
+          {
+            "count": 21,
+            "index": 3242,
+            "lowerBoundNanos": 44564480
+          },
+          {
+            "count": 30,
+            "index": 3243,
+            "lowerBoundNanos": 44826624
+          },
+          {
+            "count": 21,
+            "index": 3244,
+            "lowerBoundNanos": 45088768
+          },
+          {
+            "count": 32,
+            "index": 3245,
+            "lowerBoundNanos": 45350912
+          },
+          {
+            "count": 30,
+            "index": 3246,
+            "lowerBoundNanos": 45613056
+          },
+          {
+            "count": 33,
+            "index": 3247,
+            "lowerBoundNanos": 45875200
+          },
+          {
+            "count": 36,
+            "index": 3248,
+            "lowerBoundNanos": 46137344
+          },
+          {
+            "count": 46,
+            "index": 3249,
+            "lowerBoundNanos": 46399488
+          },
+          {
+            "count": 33,
+            "index": 3250,
+            "lowerBoundNanos": 46661632
+          },
+          {
+            "count": 44,
+            "index": 3251,
+            "lowerBoundNanos": 46923776
+          },
+          {
+            "count": 33,
+            "index": 3252,
+            "lowerBoundNanos": 47185920
+          },
+          {
+            "count": 28,
+            "index": 3253,
+            "lowerBoundNanos": 47448064
+          },
+          {
+            "count": 44,
+            "index": 3254,
+            "lowerBoundNanos": 47710208
+          },
+          {
+            "count": 51,
+            "index": 3255,
+            "lowerBoundNanos": 47972352
+          },
+          {
+            "count": 56,
+            "index": 3256,
+            "lowerBoundNanos": 48234496
+          },
+          {
+            "count": 41,
+            "index": 3257,
+            "lowerBoundNanos": 48496640
+          },
+          {
+            "count": 57,
+            "index": 3258,
+            "lowerBoundNanos": 48758784
+          },
+          {
+            "count": 67,
+            "index": 3259,
+            "lowerBoundNanos": 49020928
+          },
+          {
+            "count": 48,
+            "index": 3260,
+            "lowerBoundNanos": 49283072
+          },
+          {
+            "count": 74,
+            "index": 3261,
+            "lowerBoundNanos": 49545216
+          },
+          {
+            "count": 41,
+            "index": 3262,
+            "lowerBoundNanos": 49807360
+          },
+          {
+            "count": 35,
+            "index": 3263,
+            "lowerBoundNanos": 50069504
+          },
+          {
+            "count": 35,
+            "index": 3264,
+            "lowerBoundNanos": 50331648
+          },
+          {
+            "count": 40,
+            "index": 3265,
+            "lowerBoundNanos": 50593792
+          },
+          {
+            "count": 55,
+            "index": 3266,
+            "lowerBoundNanos": 50855936
+          },
+          {
+            "count": 36,
+            "index": 3267,
+            "lowerBoundNanos": 51118080
+          },
+          {
+            "count": 52,
+            "index": 3268,
+            "lowerBoundNanos": 51380224
+          },
+          {
+            "count": 45,
+            "index": 3269,
+            "lowerBoundNanos": 51642368
+          },
+          {
+            "count": 47,
+            "index": 3270,
+            "lowerBoundNanos": 51904512
+          },
+          {
+            "count": 53,
+            "index": 3271,
+            "lowerBoundNanos": 52166656
+          },
+          {
+            "count": 34,
+            "index": 3272,
+            "lowerBoundNanos": 52428800
+          },
+          {
+            "count": 36,
+            "index": 3273,
+            "lowerBoundNanos": 52690944
+          },
+          {
+            "count": 58,
+            "index": 3274,
+            "lowerBoundNanos": 52953088
+          },
+          {
+            "count": 46,
+            "index": 3275,
+            "lowerBoundNanos": 53215232
+          },
+          {
+            "count": 44,
+            "index": 3276,
+            "lowerBoundNanos": 53477376
+          },
+          {
+            "count": 50,
+            "index": 3277,
+            "lowerBoundNanos": 53739520
+          },
+          {
+            "count": 34,
+            "index": 3278,
+            "lowerBoundNanos": 54001664
+          },
+          {
+            "count": 23,
+            "index": 3279,
+            "lowerBoundNanos": 54263808
+          },
+          {
+            "count": 49,
+            "index": 3280,
+            "lowerBoundNanos": 54525952
+          },
+          {
+            "count": 48,
+            "index": 3281,
+            "lowerBoundNanos": 54788096
+          },
+          {
+            "count": 41,
+            "index": 3282,
+            "lowerBoundNanos": 55050240
+          },
+          {
+            "count": 17,
+            "index": 3283,
+            "lowerBoundNanos": 55312384
+          },
+          {
+            "count": 38,
+            "index": 3284,
+            "lowerBoundNanos": 55574528
+          },
+          {
+            "count": 19,
+            "index": 3285,
+            "lowerBoundNanos": 55836672
+          },
+          {
+            "count": 23,
+            "index": 3286,
+            "lowerBoundNanos": 56098816
+          },
+          {
+            "count": 15,
+            "index": 3287,
+            "lowerBoundNanos": 56360960
+          },
+          {
+            "count": 27,
+            "index": 3288,
+            "lowerBoundNanos": 56623104
+          },
+          {
+            "count": 20,
+            "index": 3289,
+            "lowerBoundNanos": 56885248
+          },
+          {
+            "count": 11,
+            "index": 3290,
+            "lowerBoundNanos": 57147392
+          },
+          {
+            "count": 9,
+            "index": 3291,
+            "lowerBoundNanos": 57409536
+          },
+          {
+            "count": 10,
+            "index": 3292,
+            "lowerBoundNanos": 57671680
+          },
+          {
+            "count": 17,
+            "index": 3293,
+            "lowerBoundNanos": 57933824
+          },
+          {
+            "count": 20,
+            "index": 3294,
+            "lowerBoundNanos": 58195968
+          },
+          {
+            "count": 11,
+            "index": 3295,
+            "lowerBoundNanos": 58458112
+          },
+          {
+            "count": 15,
+            "index": 3296,
+            "lowerBoundNanos": 58720256
+          },
+          {
+            "count": 21,
+            "index": 3297,
+            "lowerBoundNanos": 58982400
+          },
+          {
+            "count": 13,
+            "index": 3298,
+            "lowerBoundNanos": 59244544
+          },
+          {
+            "count": 16,
+            "index": 3299,
+            "lowerBoundNanos": 59506688
+          },
+          {
+            "count": 16,
+            "index": 3300,
+            "lowerBoundNanos": 59768832
+          },
+          {
+            "count": 15,
+            "index": 3301,
+            "lowerBoundNanos": 60030976
+          },
+          {
+            "count": 8,
+            "index": 3302,
+            "lowerBoundNanos": 60293120
+          },
+          {
+            "count": 29,
+            "index": 3303,
+            "lowerBoundNanos": 60555264
+          },
+          {
+            "count": 18,
+            "index": 3304,
+            "lowerBoundNanos": 60817408
+          },
+          {
+            "count": 10,
+            "index": 3305,
+            "lowerBoundNanos": 61079552
+          },
+          {
+            "count": 21,
+            "index": 3306,
+            "lowerBoundNanos": 61341696
+          },
+          {
+            "count": 13,
+            "index": 3307,
+            "lowerBoundNanos": 61603840
+          },
+          {
+            "count": 11,
+            "index": 3308,
+            "lowerBoundNanos": 61865984
+          },
+          {
+            "count": 10,
+            "index": 3309,
+            "lowerBoundNanos": 62128128
+          },
+          {
+            "count": 18,
+            "index": 3310,
+            "lowerBoundNanos": 62390272
+          },
+          {
+            "count": 30,
+            "index": 3311,
+            "lowerBoundNanos": 62652416
+          },
+          {
+            "count": 9,
+            "index": 3312,
+            "lowerBoundNanos": 62914560
+          },
+          {
+            "count": 14,
+            "index": 3313,
+            "lowerBoundNanos": 63176704
+          },
+          {
+            "count": 16,
+            "index": 3314,
+            "lowerBoundNanos": 63438848
+          },
+          {
+            "count": 4,
+            "index": 3315,
+            "lowerBoundNanos": 63700992
+          },
+          {
+            "count": 8,
+            "index": 3316,
+            "lowerBoundNanos": 63963136
+          },
+          {
+            "count": 10,
+            "index": 3317,
+            "lowerBoundNanos": 64225280
+          },
+          {
+            "count": 9,
+            "index": 3318,
+            "lowerBoundNanos": 64487424
+          },
+          {
+            "count": 14,
+            "index": 3319,
+            "lowerBoundNanos": 64749568
+          },
+          {
+            "count": 9,
+            "index": 3320,
+            "lowerBoundNanos": 65011712
+          },
+          {
+            "count": 11,
+            "index": 3321,
+            "lowerBoundNanos": 65273856
+          },
+          {
+            "count": 12,
+            "index": 3322,
+            "lowerBoundNanos": 65536000
+          },
+          {
+            "count": 11,
+            "index": 3323,
+            "lowerBoundNanos": 65798144
+          },
+          {
+            "count": 15,
+            "index": 3324,
+            "lowerBoundNanos": 66060288
+          },
+          {
+            "count": 12,
+            "index": 3325,
+            "lowerBoundNanos": 66322432
+          },
+          {
+            "count": 15,
+            "index": 3326,
+            "lowerBoundNanos": 66584576
+          },
+          {
+            "count": 6,
+            "index": 3327,
+            "lowerBoundNanos": 66846720
+          },
+          {
+            "count": 23,
+            "index": 3328,
+            "lowerBoundNanos": 67108864
+          },
+          {
+            "count": 19,
+            "index": 3329,
+            "lowerBoundNanos": 67633152
+          },
+          {
+            "count": 24,
+            "index": 3330,
+            "lowerBoundNanos": 68157440
+          },
+          {
+            "count": 18,
+            "index": 3331,
+            "lowerBoundNanos": 68681728
+          },
+          {
+            "count": 37,
+            "index": 3332,
+            "lowerBoundNanos": 69206016
+          },
+          {
+            "count": 56,
+            "index": 3333,
+            "lowerBoundNanos": 69730304
+          },
+          {
+            "count": 19,
+            "index": 3334,
+            "lowerBoundNanos": 70254592
+          },
+          {
+            "count": 27,
+            "index": 3335,
+            "lowerBoundNanos": 70778880
+          },
+          {
+            "count": 34,
+            "index": 3336,
+            "lowerBoundNanos": 71303168
+          },
+          {
+            "count": 25,
+            "index": 3337,
+            "lowerBoundNanos": 71827456
+          },
+          {
+            "count": 35,
+            "index": 3338,
+            "lowerBoundNanos": 72351744
+          },
+          {
+            "count": 32,
+            "index": 3339,
+            "lowerBoundNanos": 72876032
+          },
+          {
+            "count": 43,
+            "index": 3340,
+            "lowerBoundNanos": 73400320
+          },
+          {
+            "count": 38,
+            "index": 3341,
+            "lowerBoundNanos": 73924608
+          },
+          {
+            "count": 34,
+            "index": 3342,
+            "lowerBoundNanos": 74448896
+          },
+          {
+            "count": 42,
+            "index": 3343,
+            "lowerBoundNanos": 74973184
+          },
+          {
+            "count": 45,
+            "index": 3344,
+            "lowerBoundNanos": 75497472
+          },
+          {
+            "count": 34,
+            "index": 3345,
+            "lowerBoundNanos": 76021760
+          },
+          {
+            "count": 52,
+            "index": 3346,
+            "lowerBoundNanos": 76546048
+          },
+          {
+            "count": 43,
+            "index": 3347,
+            "lowerBoundNanos": 77070336
+          },
+          {
+            "count": 33,
+            "index": 3348,
+            "lowerBoundNanos": 77594624
+          },
+          {
+            "count": 35,
+            "index": 3349,
+            "lowerBoundNanos": 78118912
+          },
+          {
+            "count": 44,
+            "index": 3350,
+            "lowerBoundNanos": 78643200
+          },
+          {
+            "count": 32,
+            "index": 3351,
+            "lowerBoundNanos": 79167488
+          },
+          {
+            "count": 22,
+            "index": 3352,
+            "lowerBoundNanos": 79691776
+          },
+          {
+            "count": 31,
+            "index": 3353,
+            "lowerBoundNanos": 80216064
+          },
+          {
+            "count": 35,
+            "index": 3354,
+            "lowerBoundNanos": 80740352
+          },
+          {
+            "count": 25,
+            "index": 3355,
+            "lowerBoundNanos": 81264640
+          },
+          {
+            "count": 26,
+            "index": 3356,
+            "lowerBoundNanos": 81788928
+          },
+          {
+            "count": 25,
+            "index": 3357,
+            "lowerBoundNanos": 82313216
+          },
+          {
+            "count": 34,
+            "index": 3358,
+            "lowerBoundNanos": 82837504
+          },
+          {
+            "count": 41,
+            "index": 3359,
+            "lowerBoundNanos": 83361792
+          },
+          {
+            "count": 44,
+            "index": 3360,
+            "lowerBoundNanos": 83886080
+          },
+          {
+            "count": 45,
+            "index": 3361,
+            "lowerBoundNanos": 84410368
+          },
+          {
+            "count": 44,
+            "index": 3362,
+            "lowerBoundNanos": 84934656
+          },
+          {
+            "count": 35,
+            "index": 3363,
+            "lowerBoundNanos": 85458944
+          },
+          {
+            "count": 41,
+            "index": 3364,
+            "lowerBoundNanos": 85983232
+          },
+          {
+            "count": 84,
+            "index": 3365,
+            "lowerBoundNanos": 86507520
+          },
+          {
+            "count": 49,
+            "index": 3366,
+            "lowerBoundNanos": 87031808
+          },
+          {
+            "count": 72,
+            "index": 3367,
+            "lowerBoundNanos": 87556096
+          },
+          {
+            "count": 65,
+            "index": 3368,
+            "lowerBoundNanos": 88080384
+          },
+          {
+            "count": 84,
+            "index": 3369,
+            "lowerBoundNanos": 88604672
+          },
+          {
+            "count": 50,
+            "index": 3370,
+            "lowerBoundNanos": 89128960
+          },
+          {
+            "count": 86,
+            "index": 3371,
+            "lowerBoundNanos": 89653248
+          },
+          {
+            "count": 63,
+            "index": 3372,
+            "lowerBoundNanos": 90177536
+          },
+          {
+            "count": 51,
+            "index": 3373,
+            "lowerBoundNanos": 90701824
+          },
+          {
+            "count": 58,
+            "index": 3374,
+            "lowerBoundNanos": 91226112
+          },
+          {
+            "count": 55,
+            "index": 3375,
+            "lowerBoundNanos": 91750400
+          },
+          {
+            "count": 49,
+            "index": 3376,
+            "lowerBoundNanos": 92274688
+          },
+          {
+            "count": 39,
+            "index": 3377,
+            "lowerBoundNanos": 92798976
+          },
+          {
+            "count": 42,
+            "index": 3378,
+            "lowerBoundNanos": 93323264
+          },
+          {
+            "count": 36,
+            "index": 3379,
+            "lowerBoundNanos": 93847552
+          },
+          {
+            "count": 31,
+            "index": 3380,
+            "lowerBoundNanos": 94371840
+          },
+          {
+            "count": 34,
+            "index": 3381,
+            "lowerBoundNanos": 94896128
+          },
+          {
+            "count": 54,
+            "index": 3382,
+            "lowerBoundNanos": 95420416
+          },
+          {
+            "count": 31,
+            "index": 3383,
+            "lowerBoundNanos": 95944704
+          },
+          {
+            "count": 62,
+            "index": 3384,
+            "lowerBoundNanos": 96468992
+          },
+          {
+            "count": 48,
+            "index": 3385,
+            "lowerBoundNanos": 96993280
+          },
+          {
+            "count": 59,
+            "index": 3386,
+            "lowerBoundNanos": 97517568
+          },
+          {
+            "count": 55,
+            "index": 3387,
+            "lowerBoundNanos": 98041856
+          },
+          {
+            "count": 39,
+            "index": 3388,
+            "lowerBoundNanos": 98566144
+          },
+          {
+            "count": 35,
+            "index": 3389,
+            "lowerBoundNanos": 99090432
+          },
+          {
+            "count": 48,
+            "index": 3390,
+            "lowerBoundNanos": 99614720
+          },
+          {
+            "count": 32,
+            "index": 3391,
+            "lowerBoundNanos": 100139008
+          },
+          {
+            "count": 42,
+            "index": 3392,
+            "lowerBoundNanos": 100663296
+          },
+          {
+            "count": 24,
+            "index": 3393,
+            "lowerBoundNanos": 101187584
+          },
+          {
+            "count": 30,
+            "index": 3394,
+            "lowerBoundNanos": 101711872
+          },
+          {
+            "count": 26,
+            "index": 3395,
+            "lowerBoundNanos": 102236160
+          },
+          {
+            "count": 21,
+            "index": 3396,
+            "lowerBoundNanos": 102760448
+          },
+          {
+            "count": 17,
+            "index": 3397,
+            "lowerBoundNanos": 103284736
+          },
+          {
+            "count": 24,
+            "index": 3398,
+            "lowerBoundNanos": 103809024
+          },
+          {
+            "count": 30,
+            "index": 3399,
+            "lowerBoundNanos": 104333312
+          },
+          {
+            "count": 21,
+            "index": 3400,
+            "lowerBoundNanos": 104857600
+          },
+          {
+            "count": 43,
+            "index": 3401,
+            "lowerBoundNanos": 105381888
+          },
+          {
+            "count": 25,
+            "index": 3402,
+            "lowerBoundNanos": 105906176
+          },
+          {
+            "count": 28,
+            "index": 3403,
+            "lowerBoundNanos": 106430464
+          },
+          {
+            "count": 23,
+            "index": 3404,
+            "lowerBoundNanos": 106954752
+          },
+          {
+            "count": 28,
+            "index": 3405,
+            "lowerBoundNanos": 107479040
+          },
+          {
+            "count": 30,
+            "index": 3406,
+            "lowerBoundNanos": 108003328
+          },
+          {
+            "count": 35,
+            "index": 3407,
+            "lowerBoundNanos": 108527616
+          },
+          {
+            "count": 32,
+            "index": 3408,
+            "lowerBoundNanos": 109051904
+          },
+          {
+            "count": 26,
+            "index": 3409,
+            "lowerBoundNanos": 109576192
+          },
+          {
+            "count": 17,
+            "index": 3410,
+            "lowerBoundNanos": 110100480
+          },
+          {
+            "count": 23,
+            "index": 3411,
+            "lowerBoundNanos": 110624768
+          },
+          {
+            "count": 28,
+            "index": 3412,
+            "lowerBoundNanos": 111149056
+          },
+          {
+            "count": 35,
+            "index": 3413,
+            "lowerBoundNanos": 111673344
+          },
+          {
+            "count": 24,
+            "index": 3414,
+            "lowerBoundNanos": 112197632
+          },
+          {
+            "count": 27,
+            "index": 3415,
+            "lowerBoundNanos": 112721920
+          },
+          {
+            "count": 31,
+            "index": 3416,
+            "lowerBoundNanos": 113246208
+          },
+          {
+            "count": 37,
+            "index": 3417,
+            "lowerBoundNanos": 113770496
+          },
+          {
+            "count": 31,
+            "index": 3418,
+            "lowerBoundNanos": 114294784
+          },
+          {
+            "count": 32,
+            "index": 3419,
+            "lowerBoundNanos": 114819072
+          },
+          {
+            "count": 45,
+            "index": 3420,
+            "lowerBoundNanos": 115343360
+          },
+          {
+            "count": 35,
+            "index": 3421,
+            "lowerBoundNanos": 115867648
+          },
+          {
+            "count": 40,
+            "index": 3422,
+            "lowerBoundNanos": 116391936
+          },
+          {
+            "count": 33,
+            "index": 3423,
+            "lowerBoundNanos": 116916224
+          },
+          {
+            "count": 31,
+            "index": 3424,
+            "lowerBoundNanos": 117440512
+          },
+          {
+            "count": 38,
+            "index": 3425,
+            "lowerBoundNanos": 117964800
+          },
+          {
+            "count": 42,
+            "index": 3426,
+            "lowerBoundNanos": 118489088
+          },
+          {
+            "count": 46,
+            "index": 3427,
+            "lowerBoundNanos": 119013376
+          },
+          {
+            "count": 55,
+            "index": 3428,
+            "lowerBoundNanos": 119537664
+          },
+          {
+            "count": 44,
+            "index": 3429,
+            "lowerBoundNanos": 120061952
+          },
+          {
+            "count": 49,
+            "index": 3430,
+            "lowerBoundNanos": 120586240
+          },
+          {
+            "count": 57,
+            "index": 3431,
+            "lowerBoundNanos": 121110528
+          },
+          {
+            "count": 51,
+            "index": 3432,
+            "lowerBoundNanos": 121634816
+          },
+          {
+            "count": 38,
+            "index": 3433,
+            "lowerBoundNanos": 122159104
+          },
+          {
+            "count": 30,
+            "index": 3434,
+            "lowerBoundNanos": 122683392
+          },
+          {
+            "count": 30,
+            "index": 3435,
+            "lowerBoundNanos": 123207680
+          },
+          {
+            "count": 25,
+            "index": 3436,
+            "lowerBoundNanos": 123731968
+          },
+          {
+            "count": 25,
+            "index": 3437,
+            "lowerBoundNanos": 124256256
+          },
+          {
+            "count": 27,
+            "index": 3438,
+            "lowerBoundNanos": 124780544
+          },
+          {
+            "count": 20,
+            "index": 3439,
+            "lowerBoundNanos": 125304832
+          },
+          {
+            "count": 16,
+            "index": 3440,
+            "lowerBoundNanos": 125829120
+          },
+          {
+            "count": 11,
+            "index": 3441,
+            "lowerBoundNanos": 126353408
+          },
+          {
+            "count": 12,
+            "index": 3442,
+            "lowerBoundNanos": 126877696
+          },
+          {
+            "count": 22,
+            "index": 3443,
+            "lowerBoundNanos": 127401984
+          },
+          {
+            "count": 7,
+            "index": 3444,
+            "lowerBoundNanos": 127926272
+          },
+          {
+            "count": 8,
+            "index": 3445,
+            "lowerBoundNanos": 128450560
+          },
+          {
+            "count": 15,
+            "index": 3446,
+            "lowerBoundNanos": 128974848
+          },
+          {
+            "count": 20,
+            "index": 3447,
+            "lowerBoundNanos": 129499136
+          },
+          {
+            "count": 11,
+            "index": 3448,
+            "lowerBoundNanos": 130023424
+          },
+          {
+            "count": 20,
+            "index": 3449,
+            "lowerBoundNanos": 130547712
+          },
+          {
+            "count": 22,
+            "index": 3450,
+            "lowerBoundNanos": 131072000
+          },
+          {
+            "count": 21,
+            "index": 3451,
+            "lowerBoundNanos": 131596288
+          },
+          {
+            "count": 23,
+            "index": 3452,
+            "lowerBoundNanos": 132120576
+          },
+          {
+            "count": 21,
+            "index": 3453,
+            "lowerBoundNanos": 132644864
+          },
+          {
+            "count": 20,
+            "index": 3454,
+            "lowerBoundNanos": 133169152
+          },
+          {
+            "count": 18,
+            "index": 3455,
+            "lowerBoundNanos": 133693440
+          },
+          {
+            "count": 26,
+            "index": 3456,
+            "lowerBoundNanos": 134217728
+          },
+          {
+            "count": 28,
+            "index": 3457,
+            "lowerBoundNanos": 135266304
+          },
+          {
+            "count": 16,
+            "index": 3458,
+            "lowerBoundNanos": 136314880
+          },
+          {
+            "count": 21,
+            "index": 3459,
+            "lowerBoundNanos": 137363456
+          },
+          {
+            "count": 22,
+            "index": 3460,
+            "lowerBoundNanos": 138412032
+          },
+          {
+            "count": 29,
+            "index": 3461,
+            "lowerBoundNanos": 139460608
+          },
+          {
+            "count": 40,
+            "index": 3462,
+            "lowerBoundNanos": 140509184
+          },
+          {
+            "count": 39,
+            "index": 3463,
+            "lowerBoundNanos": 141557760
+          },
+          {
+            "count": 29,
+            "index": 3464,
+            "lowerBoundNanos": 142606336
+          },
+          {
+            "count": 46,
+            "index": 3465,
+            "lowerBoundNanos": 143654912
+          },
+          {
+            "count": 22,
+            "index": 3466,
+            "lowerBoundNanos": 144703488
+          },
+          {
+            "count": 15,
+            "index": 3467,
+            "lowerBoundNanos": 145752064
+          },
+          {
+            "count": 18,
+            "index": 3468,
+            "lowerBoundNanos": 146800640
+          },
+          {
+            "count": 6,
+            "index": 3469,
+            "lowerBoundNanos": 147849216
+          },
+          {
+            "count": 5,
+            "index": 3470,
+            "lowerBoundNanos": 148897792
+          },
+          {
+            "count": 6,
+            "index": 3471,
+            "lowerBoundNanos": 149946368
+          },
+          {
+            "count": 1,
+            "index": 3472,
+            "lowerBoundNanos": 150994944
+          },
+          {
+            "count": 3,
+            "index": 3473,
+            "lowerBoundNanos": 152043520
+          },
+          {
+            "count": 4,
+            "index": 3474,
+            "lowerBoundNanos": 153092096
+          },
+          {
+            "count": 3,
+            "index": 3475,
+            "lowerBoundNanos": 154140672
+          },
+          {
+            "count": 3,
+            "index": 3476,
+            "lowerBoundNanos": 155189248
+          },
+          {
+            "count": 2,
+            "index": 3477,
+            "lowerBoundNanos": 156237824
+          },
+          {
+            "count": 1,
+            "index": 3478,
+            "lowerBoundNanos": 157286400
+          }
+        ],
+        "inflight": 64,
+        "measureSeconds": 10,
+        "mode": "NORMAL",
+        "nodes": 3,
+        "p50Nanos": 83361792,
+        "p95Nanos": 134217728,
+        "p999Nanos": 154140672,
+        "p99Nanos": 144703488,
+        "raftEntries": 7684,
+        "replicaAgreement": "PASS",
+        "requestsPerSecond": 761.6354848587569,
+        "status": "PASS",
+        "submitted": 7684,
+        "successful": 7684,
+        "warmupSeconds": 5
+      },
+      "stages": {
+        "correlated": 7684,
+        "engine": "JRAFT",
+        "expected": 7684,
+        "leader": "127.0.0.1:40857",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 7684,
+            "maxMs": 11.769002,
+            "meanMs": 0.42791955426861006,
+            "p50Ms": 0.08603,
+            "p99Ms": 4.667844,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 7684,
+            "maxMs": 153.505244,
+            "meanMs": 76.12235489328475,
+            "p50Ms": 76.342306,
+            "p99Ms": 140.06128,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 7684,
+            "maxMs": 44.999666,
+            "meanMs": 4.697571419182718,
+            "p50Ms": 3.319986,
+            "p99Ms": 28.159159,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 7684,
+            "maxMs": 11.649203,
+            "meanMs": 0.02946523906819365,
+            "p50Ms": 0.004398,
+            "p99Ms": 0.361582,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 7684,
+            "maxMs": 154.826926,
+            "meanMs": 80.81992631246747,
+            "p50Ms": 80.981259,
+            "p99Ms": 142.421769,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 7684,
+            "maxMs": 14.721544,
+            "meanMs": 0.7272844993492973,
+            "p50Ms": 0.326053,
+            "p99Ms": 4.706153,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 7684,
+            "maxMs": 18.978074,
+            "meanMs": 1.1440704476834982,
+            "p50Ms": 0.442712,
+            "p99Ms": 5.553578,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 7684,
+            "maxMs": 44.758576,
+            "meanMs": 4.321765122071838,
+            "p50Ms": 3.057106,
+            "p99Ms": 19.587108,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 7684,
+            "maxMs": 35.638429,
+            "meanMs": 0.9242945809474232,
+            "p50Ms": 0.488757,
+            "p99Ms": 6.678165,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 7684,
+            "maxMs": 32.563734,
+            "meanMs": 0.6231230441176471,
+            "p50Ms": 0.286454,
+            "p99Ms": 6.576677,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 7684,
+          "maxMs": 158.159777,
+          "meanMs": 83.14866605283706,
+          "p50Ms": 83.570706,
+          "p99Ms": 145.168182
+        }
+      }
+    },
+    {
+      "engine": "HYPERRAFT",
+      "environment": {
+        "aeronVersion": "1.51.0",
+        "appendBatchEntries": 32,
+        "appendBatchWaitNanos": 0,
+        "architecture": "amd64",
+        "businessStateMachine": "account-transfer-v1",
+        "clientTransport": "embedded-server-ingress-no-client-rpc",
+        "consistency": "majority-durable-commit-and-leader-apply",
+        "cpuCores": 2,
+        "cpuModel": "AMD EPYC 7763 64-Core Processor",
+        "dataDirectory": "/home/runner/work/_temp/normal-repeated-data/repetition-1/4-HYPERRAFT",
+        "diagnosticRecording": true,
+        "disk": "/dev/root",
+        "diskTotalBytes": 76887154688,
+        "diskUsableBytes": 12663504896,
+        "electionTimeoutPolicy": "3-6s below 100 Groups;30-60s otherwise;heartbeat=100ms",
+        "engine": "hyperraft",
+        "engineVersion": "source-commit",
+        "environmentFingerprint": "Linux 7.0.0-1017-azure/AMD EPYC 7763 64-Core Processor/2/8317927424/21.0.13+9-LTS/ext4",
+        "environmentId": "UNKNOWN",
+        "executionMode": "NORMAL",
+        "filesystem": "ext4",
+        "gitCommit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+        "gitDirty": false,
+        "gradleVersion": "UNKNOWN",
+        "hardwareId": "UNKNOWN",
+        "histogramPolicy": "log2-128-bins;lower-bound;exact-max;v2",
+        "isolation": "shared-client-server-cpu",
+        "jdkVendor": "Eclipse Adoptium",
+        "jdkVersion": "21.0.13+9-LTS",
+        "jvmArguments": [
+          "-Xms1g",
+          "-Xmx1g",
+          "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dhyperraft.diagnostics=true",
+          "-Dbenchmark.observe=true",
+          "-javaagent:/home/runner/work/HyperRaft/HyperRaft/measured/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+          "-Djraft.signal.node.describe.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.node.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs",
+          "-Djraft.signal.thread.pool.metrics.dir=/home/runner/work/_temp/normal-repeated/repetition-1/native-logs"
+        ],
+        "latencyPolicy": "embedded-submit-to-result;success-only;drain-in-TPS",
+        "measurementVersion": "normal-account-stages-v2",
+        "memoryBytes": 8317927424,
+        "os": "Linux 7.0.0-1017-azure",
+        "physicalObservation": true,
+        "readMode": "startup-barrier-only",
+        "recordingProfile": "explicit-stage-events-no-async-sampling",
+        "runnerClass": "github-hosted",
+        "segmentBytes": 16777216,
+        "storageId": "UNKNOWN",
+        "storageSyncMode": "segmented-wal-force-and-atomic-durable-metadata-v1",
+        "timestamp": "2026-10-31T05:17:23.141527744Z",
+        "topology": "same-jvm-loopback-udp",
+        "typedWriteSettings": "one-group;64-inflight;256-admission;30s-timeout",
+        "warmupPolicy": "separate fleet; fresh measured accounts and receipts"
+      },
+      "order": 4,
+      "path": "4-HYPERRAFT/20261031-051723-normal-stages-6b6b0fb3-0d20-4d32-85dd-4367fed41266",
+      "result": {
+        "acknowledgedHistory": "PASS",
+        "actualRequestsPerEntry": 1.0,
+        "batchLimit": 1,
+        "calculationPlacement": "PASS",
+        "calculations": [
+          {
+            "applyCalculations": 4995,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 4995,
+            "preparedRequests": 0
+          },
+          {
+            "applyCalculations": 4995,
+            "preparedRequests": 0
+          }
+        ],
+        "elapsedNanos": 10100655253,
+        "engine": "HYPERRAFT",
+        "errors": 0,
+        "groups": 1,
+        "histogram": [
+          {
+            "count": 1,
+            "index": 3265,
+            "lowerBoundNanos": 50593792
+          },
+          {
+            "count": 1,
+            "index": 3266,
+            "lowerBoundNanos": 50855936
+          },
+          {
+            "count": 1,
+            "index": 3267,
+            "lowerBoundNanos": 51118080
+          },
+          {
+            "count": 1,
+            "index": 3269,
+            "lowerBoundNanos": 51642368
+          },
+          {
+            "count": 1,
+            "index": 3270,
+            "lowerBoundNanos": 51904512
+          },
+          {
+            "count": 2,
+            "index": 3271,
+            "lowerBoundNanos": 52166656
+          },
+          {
+            "count": 4,
+            "index": 3272,
+            "lowerBoundNanos": 52428800
+          },
+          {
+            "count": 3,
+            "index": 3273,
+            "lowerBoundNanos": 52690944
+          },
+          {
+            "count": 1,
+            "index": 3275,
+            "lowerBoundNanos": 53215232
+          },
+          {
+            "count": 3,
+            "index": 3276,
+            "lowerBoundNanos": 53477376
+          },
+          {
+            "count": 1,
+            "index": 3277,
+            "lowerBoundNanos": 53739520
+          },
+          {
+            "count": 4,
+            "index": 3278,
+            "lowerBoundNanos": 54001664
+          },
+          {
+            "count": 5,
+            "index": 3279,
+            "lowerBoundNanos": 54263808
+          },
+          {
+            "count": 6,
+            "index": 3280,
+            "lowerBoundNanos": 54525952
+          },
+          {
+            "count": 3,
+            "index": 3281,
+            "lowerBoundNanos": 54788096
+          },
+          {
+            "count": 3,
+            "index": 3282,
+            "lowerBoundNanos": 55050240
+          },
+          {
+            "count": 5,
+            "index": 3283,
+            "lowerBoundNanos": 55312384
+          },
+          {
+            "count": 8,
+            "index": 3284,
+            "lowerBoundNanos": 55574528
+          },
+          {
+            "count": 6,
+            "index": 3285,
+            "lowerBoundNanos": 55836672
+          },
+          {
+            "count": 9,
+            "index": 3286,
+            "lowerBoundNanos": 56098816
+          },
+          {
+            "count": 7,
+            "index": 3287,
+            "lowerBoundNanos": 56360960
+          },
+          {
+            "count": 9,
+            "index": 3288,
+            "lowerBoundNanos": 56623104
+          },
+          {
+            "count": 3,
+            "index": 3289,
+            "lowerBoundNanos": 56885248
+          },
+          {
+            "count": 6,
+            "index": 3290,
+            "lowerBoundNanos": 57147392
+          },
+          {
+            "count": 4,
+            "index": 3291,
+            "lowerBoundNanos": 57409536
+          },
+          {
+            "count": 4,
+            "index": 3292,
+            "lowerBoundNanos": 57671680
+          },
+          {
+            "count": 2,
+            "index": 3293,
+            "lowerBoundNanos": 57933824
+          },
+          {
+            "count": 3,
+            "index": 3294,
+            "lowerBoundNanos": 58195968
+          },
+          {
+            "count": 1,
+            "index": 3295,
+            "lowerBoundNanos": 58458112
+          },
+          {
+            "count": 4,
+            "index": 3297,
+            "lowerBoundNanos": 58982400
+          },
+          {
+            "count": 4,
+            "index": 3298,
+            "lowerBoundNanos": 59244544
+          },
+          {
+            "count": 3,
+            "index": 3299,
+            "lowerBoundNanos": 59506688
+          },
+          {
+            "count": 3,
+            "index": 3301,
+            "lowerBoundNanos": 60030976
+          },
+          {
+            "count": 3,
+            "index": 3302,
+            "lowerBoundNanos": 60293120
+          },
+          {
+            "count": 2,
+            "index": 3303,
+            "lowerBoundNanos": 60555264
+          },
+          {
+            "count": 5,
+            "index": 3304,
+            "lowerBoundNanos": 60817408
+          },
+          {
+            "count": 5,
+            "index": 3306,
+            "lowerBoundNanos": 61341696
+          },
+          {
+            "count": 2,
+            "index": 3307,
+            "lowerBoundNanos": 61603840
+          },
+          {
+            "count": 2,
+            "index": 3308,
+            "lowerBoundNanos": 61865984
+          },
+          {
+            "count": 2,
+            "index": 3309,
+            "lowerBoundNanos": 62128128
+          },
+          {
+            "count": 9,
+            "index": 3310,
+            "lowerBoundNanos": 62390272
+          },
+          {
+            "count": 4,
+            "index": 3311,
+            "lowerBoundNanos": 62652416
+          },
+          {
+            "count": 3,
+            "index": 3312,
+            "lowerBoundNanos": 62914560
+          },
+          {
+            "count": 3,
+            "index": 3313,
+            "lowerBoundNanos": 63176704
+          },
+          {
+            "count": 1,
+            "index": 3314,
+            "lowerBoundNanos": 63438848
+          },
+          {
+            "count": 3,
+            "index": 3315,
+            "lowerBoundNanos": 63700992
+          },
+          {
+            "count": 1,
+            "index": 3316,
+            "lowerBoundNanos": 63963136
+          },
+          {
+            "count": 5,
+            "index": 3317,
+            "lowerBoundNanos": 64225280
+          },
+          {
+            "count": 8,
+            "index": 3318,
+            "lowerBoundNanos": 64487424
+          },
+          {
+            "count": 8,
+            "index": 3319,
+            "lowerBoundNanos": 64749568
+          },
+          {
+            "count": 6,
+            "index": 3320,
+            "lowerBoundNanos": 65011712
+          },
+          {
+            "count": 10,
+            "index": 3321,
+            "lowerBoundNanos": 65273856
+          },
+          {
+            "count": 2,
+            "index": 3322,
+            "lowerBoundNanos": 65536000
+          },
+          {
+            "count": 5,
+            "index": 3323,
+            "lowerBoundNanos": 65798144
+          },
+          {
+            "count": 14,
+            "index": 3324,
+            "lowerBoundNanos": 66060288
+          },
+          {
+            "count": 5,
+            "index": 3325,
+            "lowerBoundNanos": 66322432
+          },
+          {
+            "count": 6,
+            "index": 3326,
+            "lowerBoundNanos": 66584576
+          },
+          {
+            "count": 4,
+            "index": 3327,
+            "lowerBoundNanos": 66846720
+          },
+          {
+            "count": 23,
+            "index": 3328,
+            "lowerBoundNanos": 67108864
+          },
+          {
+            "count": 23,
+            "index": 3329,
+            "lowerBoundNanos": 67633152
+          },
+          {
+            "count": 28,
+            "index": 3330,
+            "lowerBoundNanos": 68157440
+          },
+          {
+            "count": 9,
+            "index": 3331,
+            "lowerBoundNanos": 68681728
+          },
+          {
+            "count": 29,
+            "index": 3332,
+            "lowerBoundNanos": 69206016
+          },
+          {
+            "count": 25,
+            "index": 3333,
+            "lowerBoundNanos": 69730304
+          },
+          {
+            "count": 17,
+            "index": 3334,
+            "lowerBoundNanos": 70254592
+          },
+          {
+            "count": 12,
+            "index": 3335,
+            "lowerBoundNanos": 70778880
+          },
+          {
+            "count": 22,
+            "index": 3336,
+            "lowerBoundNanos": 71303168
+          },
+          {
+            "count": 27,
+            "index": 3337,
+            "lowerBoundNanos": 71827456
+          },
+          {
+            "count": 30,
+            "index": 3338,
+            "lowerBoundNanos": 72351744
+          },
+          {
+            "count": 26,
+            "index": 3339,
+            "lowerBoundNanos": 72876032
+          },
+          {
+            "count": 29,
+            "index": 3340,
+            "lowerBoundNanos": 73400320
+          },
+          {
+            "count": 26,
+            "index": 3341,
+            "lowerBoundNanos": 73924608
+          },
+          {
+            "count": 21,
+            "index": 3342,
+            "lowerBoundNanos": 74448896
+          },
+          {
+            "count": 23,
+            "index": 3343,
+            "lowerBoundNanos": 74973184
+          },
+          {
+            "count": 21,
+            "index": 3344,
+            "lowerBoundNanos": 75497472
+          },
+          {
+            "count": 17,
+            "index": 3345,
+            "lowerBoundNanos": 76021760
+          },
+          {
+            "count": 14,
+            "index": 3346,
+            "lowerBoundNanos": 76546048
+          },
+          {
+            "count": 11,
+            "index": 3347,
+            "lowerBoundNanos": 77070336
+          },
+          {
+            "count": 16,
+            "index": 3348,
+            "lowerBoundNanos": 77594624
+          },
+          {
+            "count": 19,
+            "index": 3349,
+            "lowerBoundNanos": 78118912
+          },
+          {
+            "count": 26,
+            "index": 3350,
+            "lowerBoundNanos": 78643200
+          },
+          {
+            "count": 28,
+            "index": 3351,
+            "lowerBoundNanos": 79167488
+          },
+          {
+            "count": 40,
+            "index": 3352,
+            "lowerBoundNanos": 79691776
+          },
+          {
+            "count": 30,
+            "index": 3353,
+            "lowerBoundNanos": 80216064
+          },
+          {
+            "count": 22,
+            "index": 3354,
+            "lowerBoundNanos": 80740352
+          },
+          {
+            "count": 37,
+            "index": 3355,
+            "lowerBoundNanos": 81264640
+          },
+          {
+            "count": 25,
+            "index": 3356,
+            "lowerBoundNanos": 81788928
+          },
+          {
+            "count": 27,
+            "index": 3357,
+            "lowerBoundNanos": 82313216
+          },
+          {
+            "count": 24,
+            "index": 3358,
+            "lowerBoundNanos": 82837504
+          },
+          {
+            "count": 20,
+            "index": 3359,
+            "lowerBoundNanos": 83361792
+          },
+          {
+            "count": 25,
+            "index": 3360,
+            "lowerBoundNanos": 83886080
+          },
+          {
+            "count": 30,
+            "index": 3361,
+            "lowerBoundNanos": 84410368
+          },
+          {
+            "count": 28,
+            "index": 3362,
+            "lowerBoundNanos": 84934656
+          },
+          {
+            "count": 16,
+            "index": 3363,
+            "lowerBoundNanos": 85458944
+          },
+          {
+            "count": 18,
+            "index": 3364,
+            "lowerBoundNanos": 85983232
+          },
+          {
+            "count": 21,
+            "index": 3365,
+            "lowerBoundNanos": 86507520
+          },
+          {
+            "count": 25,
+            "index": 3366,
+            "lowerBoundNanos": 87031808
+          },
+          {
+            "count": 22,
+            "index": 3367,
+            "lowerBoundNanos": 87556096
+          },
+          {
+            "count": 30,
+            "index": 3368,
+            "lowerBoundNanos": 88080384
+          },
+          {
+            "count": 20,
+            "index": 3369,
+            "lowerBoundNanos": 88604672
+          },
+          {
+            "count": 24,
+            "index": 3370,
+            "lowerBoundNanos": 89128960
+          },
+          {
+            "count": 23,
+            "index": 3371,
+            "lowerBoundNanos": 89653248
+          },
+          {
+            "count": 19,
+            "index": 3372,
+            "lowerBoundNanos": 90177536
+          },
+          {
+            "count": 31,
+            "index": 3373,
+            "lowerBoundNanos": 90701824
+          },
+          {
+            "count": 33,
+            "index": 3374,
+            "lowerBoundNanos": 91226112
+          },
+          {
+            "count": 24,
+            "index": 3375,
+            "lowerBoundNanos": 91750400
+          },
+          {
+            "count": 34,
+            "index": 3376,
+            "lowerBoundNanos": 92274688
+          },
+          {
+            "count": 31,
+            "index": 3377,
+            "lowerBoundNanos": 92798976
+          },
+          {
+            "count": 26,
+            "index": 3378,
+            "lowerBoundNanos": 93323264
+          },
+          {
+            "count": 36,
+            "index": 3379,
+            "lowerBoundNanos": 93847552
+          },
+          {
+            "count": 33,
+            "index": 3380,
+            "lowerBoundNanos": 94371840
+          },
+          {
+            "count": 20,
+            "index": 3381,
+            "lowerBoundNanos": 94896128
+          },
+          {
+            "count": 29,
+            "index": 3382,
+            "lowerBoundNanos": 95420416
+          },
+          {
+            "count": 25,
+            "index": 3383,
+            "lowerBoundNanos": 95944704
+          },
+          {
+            "count": 31,
+            "index": 3384,
+            "lowerBoundNanos": 96468992
+          },
+          {
+            "count": 39,
+            "index": 3385,
+            "lowerBoundNanos": 96993280
+          },
+          {
+            "count": 32,
+            "index": 3386,
+            "lowerBoundNanos": 97517568
+          },
+          {
+            "count": 33,
+            "index": 3387,
+            "lowerBoundNanos": 98041856
+          },
+          {
+            "count": 23,
+            "index": 3388,
+            "lowerBoundNanos": 98566144
+          },
+          {
+            "count": 33,
+            "index": 3389,
+            "lowerBoundNanos": 99090432
+          },
+          {
+            "count": 26,
+            "index": 3390,
+            "lowerBoundNanos": 99614720
+          },
+          {
+            "count": 26,
+            "index": 3391,
+            "lowerBoundNanos": 100139008
+          },
+          {
+            "count": 22,
+            "index": 3392,
+            "lowerBoundNanos": 100663296
+          },
+          {
+            "count": 25,
+            "index": 3393,
+            "lowerBoundNanos": 101187584
+          },
+          {
+            "count": 19,
+            "index": 3394,
+            "lowerBoundNanos": 101711872
+          },
+          {
+            "count": 32,
+            "index": 3395,
+            "lowerBoundNanos": 102236160
+          },
+          {
+            "count": 24,
+            "index": 3396,
+            "lowerBoundNanos": 102760448
+          },
+          {
+            "count": 24,
+            "index": 3397,
+            "lowerBoundNanos": 103284736
+          },
+          {
+            "count": 22,
+            "index": 3398,
+            "lowerBoundNanos": 103809024
+          },
+          {
+            "count": 17,
+            "index": 3399,
+            "lowerBoundNanos": 104333312
+          },
+          {
+            "count": 25,
+            "index": 3400,
+            "lowerBoundNanos": 104857600
+          },
+          {
+            "count": 26,
+            "index": 3401,
+            "lowerBoundNanos": 105381888
+          },
+          {
+            "count": 21,
+            "index": 3402,
+            "lowerBoundNanos": 105906176
+          },
+          {
+            "count": 14,
+            "index": 3403,
+            "lowerBoundNanos": 106430464
+          },
+          {
+            "count": 16,
+            "index": 3404,
+            "lowerBoundNanos": 106954752
+          },
+          {
+            "count": 18,
+            "index": 3405,
+            "lowerBoundNanos": 107479040
+          },
+          {
+            "count": 19,
+            "index": 3406,
+            "lowerBoundNanos": 108003328
+          },
+          {
+            "count": 20,
+            "index": 3407,
+            "lowerBoundNanos": 108527616
+          },
+          {
+            "count": 18,
+            "index": 3408,
+            "lowerBoundNanos": 109051904
+          },
+          {
+            "count": 26,
+            "index": 3409,
+            "lowerBoundNanos": 109576192
+          },
+          {
+            "count": 22,
+            "index": 3410,
+            "lowerBoundNanos": 110100480
+          },
+          {
+            "count": 22,
+            "index": 3411,
+            "lowerBoundNanos": 110624768
+          },
+          {
+            "count": 30,
+            "index": 3412,
+            "lowerBoundNanos": 111149056
+          },
+          {
+            "count": 22,
+            "index": 3413,
+            "lowerBoundNanos": 111673344
+          },
+          {
+            "count": 21,
+            "index": 3414,
+            "lowerBoundNanos": 112197632
+          },
+          {
+            "count": 16,
+            "index": 3415,
+            "lowerBoundNanos": 112721920
+          },
+          {
+            "count": 23,
+            "index": 3416,
+            "lowerBoundNanos": 113246208
+          },
+          {
+            "count": 19,
+            "index": 3417,
+            "lowerBoundNanos": 113770496
+          },
+          {
+            "count": 15,
+            "index": 3418,
+            "lowerBoundNanos": 114294784
+          },
+          {
+            "count": 35,
+            "index": 3419,
+            "lowerBoundNanos": 114819072
+          },
+          {
+            "count": 21,
+            "index": 3420,
+            "lowerBoundNanos": 115343360
+          },
+          {
+            "count": 28,
+            "index": 3421,
+            "lowerBoundNanos": 115867648
+          },
+          {
+            "count": 21,
+            "index": 3422,
+            "lowerBoundNanos": 116391936
+          },
+          {
+            "count": 26,
+            "index": 3423,
+            "lowerBoundNanos": 116916224
+          },
+          {
+            "count": 24,
+            "index": 3424,
+            "lowerBoundNanos": 117440512
+          },
+          {
+            "count": 24,
+            "index": 3425,
+            "lowerBoundNanos": 117964800
+          },
+          {
+            "count": 16,
+            "index": 3426,
+            "lowerBoundNanos": 118489088
+          },
+          {
+            "count": 25,
+            "index": 3427,
+            "lowerBoundNanos": 119013376
+          },
+          {
+            "count": 22,
+            "index": 3428,
+            "lowerBoundNanos": 119537664
+          },
+          {
+            "count": 24,
+            "index": 3429,
+            "lowerBoundNanos": 120061952
+          },
+          {
+            "count": 13,
+            "index": 3430,
+            "lowerBoundNanos": 120586240
+          },
+          {
+            "count": 17,
+            "index": 3431,
+            "lowerBoundNanos": 121110528
+          },
+          {
+            "count": 13,
+            "index": 3432,
+            "lowerBoundNanos": 121634816
+          },
+          {
+            "count": 18,
+            "index": 3433,
+            "lowerBoundNanos": 122159104
+          },
+          {
+            "count": 24,
+            "index": 3434,
+            "lowerBoundNanos": 122683392
+          },
+          {
+            "count": 19,
+            "index": 3435,
+            "lowerBoundNanos": 123207680
+          },
+          {
+            "count": 16,
+            "index": 3436,
+            "lowerBoundNanos": 123731968
+          },
+          {
+            "count": 21,
+            "index": 3437,
+            "lowerBoundNanos": 124256256
+          },
+          {
+            "count": 16,
+            "index": 3438,
+            "lowerBoundNanos": 124780544
+          },
+          {
+            "count": 18,
+            "index": 3439,
+            "lowerBoundNanos": 125304832
+          },
+          {
+            "count": 16,
+            "index": 3440,
+            "lowerBoundNanos": 125829120
+          },
+          {
+            "count": 16,
+            "index": 3441,
+            "lowerBoundNanos": 126353408
+          },
+          {
+            "count": 22,
+            "index": 3442,
+            "lowerBoundNanos": 126877696
+          },
+          {
+            "count": 13,
+            "index": 3443,
+            "lowerBoundNanos": 127401984
+          },
+          {
+            "count": 14,
+            "index": 3444,
+            "lowerBoundNanos": 127926272
+          },
+          {
+            "count": 13,
+            "index": 3445,
+            "lowerBoundNanos": 128450560
+          },
+          {
+            "count": 16,
+            "index": 3446,
+            "lowerBoundNanos": 128974848
+          },
+          {
+            "count": 16,
+            "index": 3447,
+            "lowerBoundNanos": 129499136
+          },
+          {
+            "count": 18,
+            "index": 3448,
+            "lowerBoundNanos": 130023424
+          },
+          {
+            "count": 31,
+            "index": 3449,
+            "lowerBoundNanos": 130547712
+          },
+          {
+            "count": 24,
+            "index": 3450,
+            "lowerBoundNanos": 131072000
+          },
+          {
+            "count": 21,
+            "index": 3451,
+            "lowerBoundNanos": 131596288
+          },
+          {
+            "count": 13,
+            "index": 3452,
+            "lowerBoundNanos": 132120576
+          },
+          {
+            "count": 26,
+            "index": 3453,
+            "lowerBoundNanos": 132644864
+          },
+          {
+            "count": 20,
+            "index": 3454,
+            "lowerBoundNanos": 133169152
+          },
+          {
+            "count": 17,
+            "index": 3455,
+            "lowerBoundNanos": 133693440
+          },
+          {
+            "count": 35,
+            "index": 3456,
+            "lowerBoundNanos": 134217728
+          },
+          {
+            "count": 38,
+            "index": 3457,
+            "lowerBoundNanos": 135266304
+          },
+          {
+            "count": 30,
+            "index": 3458,
+            "lowerBoundNanos": 136314880
+          },
+          {
+            "count": 31,
+            "index": 3459,
+            "lowerBoundNanos": 137363456
+          },
+          {
+            "count": 42,
+            "index": 3460,
+            "lowerBoundNanos": 138412032
+          },
+          {
+            "count": 25,
+            "index": 3461,
+            "lowerBoundNanos": 139460608
+          },
+          {
+            "count": 23,
+            "index": 3462,
+            "lowerBoundNanos": 140509184
+          },
+          {
+            "count": 38,
+            "index": 3463,
+            "lowerBoundNanos": 141557760
+          },
+          {
+            "count": 37,
+            "index": 3464,
+            "lowerBoundNanos": 142606336
+          },
+          {
+            "count": 21,
+            "index": 3465,
+            "lowerBoundNanos": 143654912
+          },
+          {
+            "count": 45,
+            "index": 3466,
+            "lowerBoundNanos": 144703488
+          },
+          {
+            "count": 30,
+            "index": 3467,
+            "lowerBoundNanos": 145752064
+          },
+          {
+            "count": 25,
+            "index": 3468,
+            "lowerBoundNanos": 146800640
+          },
+          {
+            "count": 33,
+            "index": 3469,
+            "lowerBoundNanos": 147849216
+          },
+          {
+            "count": 45,
+            "index": 3470,
+            "lowerBoundNanos": 148897792
+          },
+          {
+            "count": 37,
+            "index": 3471,
+            "lowerBoundNanos": 149946368
+          },
+          {
+            "count": 33,
+            "index": 3472,
+            "lowerBoundNanos": 150994944
+          },
+          {
+            "count": 42,
+            "index": 3473,
+            "lowerBoundNanos": 152043520
+          },
+          {
+            "count": 36,
+            "index": 3474,
+            "lowerBoundNanos": 153092096
+          },
+          {
+            "count": 28,
+            "index": 3475,
+            "lowerBoundNanos": 154140672
+          },
+          {
+            "count": 32,
+            "index": 3476,
+            "lowerBoundNanos": 155189248
+          },
+          {
+            "count": 34,
+            "index": 3477,
+            "lowerBoundNanos": 156237824
+          },
+          {
+            "count": 22,
+            "index": 3478,
+            "lowerBoundNanos": 157286400
+          },
+          {
+            "count": 23,
+            "index": 3479,
+            "lowerBoundNanos": 158334976
+          },
+          {
+            "count": 22,
+            "index": 3480,
+            "lowerBoundNanos": 159383552
+          },
+          {
+            "count": 20,
+            "index": 3481,
+            "lowerBoundNanos": 160432128
+          },
+          {
+            "count": 16,
+            "index": 3482,
+            "lowerBoundNanos": 161480704
+          },
+          {
+            "count": 13,
+            "index": 3483,
+            "lowerBoundNanos": 162529280
+          },
+          {
+            "count": 29,
+            "index": 3484,
+            "lowerBoundNanos": 163577856
+          },
+          {
+            "count": 23,
+            "index": 3485,
+            "lowerBoundNanos": 164626432
+          },
+          {
+            "count": 13,
+            "index": 3486,
+            "lowerBoundNanos": 165675008
+          },
+          {
+            "count": 21,
+            "index": 3487,
+            "lowerBoundNanos": 166723584
+          },
+          {
+            "count": 17,
+            "index": 3488,
+            "lowerBoundNanos": 167772160
+          },
+          {
+            "count": 22,
+            "index": 3489,
+            "lowerBoundNanos": 168820736
+          },
+          {
+            "count": 26,
+            "index": 3490,
+            "lowerBoundNanos": 169869312
+          },
+          {
+            "count": 15,
+            "index": 3491,
+            "lowerBoundNanos": 170917888
+          },
+          {
+            "count": 22,
+            "index": 3492,
+            "lowerBoundNanos": 171966464
+          },
+          {
+            "count": 15,
+            "index": 3493,
+            "lowerBoundNanos": 173015040
+          },
+          {
+            "count": 14,
+            "index": 3494,
+            "lowerBoundNanos": 174063616
+          },
+          {
+            "count": 15,
+            "index": 3495,
+            "lowerBoundNanos": 175112192
+          },
+          {
+            "count": 15,
+            "index": 3496,
+            "lowerBoundNanos": 176160768
+          },
+          {
+            "count": 12,
+            "index": 3497,
+            "lowerBoundNanos": 177209344
+          },
+          {
+            "count": 10,
+            "index": 3498,
+            "lowerBoundNanos": 178257920
+          },
+          {
+            "count": 22,
+            "index": 3499,
+            "lowerBoundNanos": 179306496
+          },
+          {
+            "count": 19,
+            "index": 3500,
+            "lowerBoundNanos": 180355072
+          },
+          {
+            "count": 18,
+            "index": 3501,
+            "lowerBoundNanos": 181403648
+          },
+          {
+            "count": 19,
+            "index": 3502,
+            "lowerBoundNanos": 182452224
+          },
+          {
+            "count": 14,
+            "index": 3503,
+            "lowerBoundNanos": 183500800
+          },
+          {
+            "count": 10,
+            "index": 3504,
+            "lowerBoundNanos": 184549376
+          },
+          {
+            "count": 10,
+            "index": 3505,
+            "lowerBoundNanos": 185597952
+          },
+          {
+            "count": 17,
+            "index": 3506,
+            "lowerBoundNanos": 186646528
+          },
+          {
+            "count": 16,
+            "index": 3507,
+            "lowerBoundNanos": 187695104
+          },
+          {
+            "count": 15,
+            "index": 3508,
+            "lowerBoundNanos": 188743680
+          },
+          {
+            "count": 10,
+            "index": 3509,
+            "lowerBoundNanos": 189792256
+          },
+          {
+            "count": 17,
+            "index": 3510,
+            "lowerBoundNanos": 190840832
+          },
+          {
+            "count": 14,
+            "index": 3511,
+            "lowerBoundNanos": 191889408
+          },
+          {
+            "count": 9,
+            "index": 3512,
+            "lowerBoundNanos": 192937984
+          },
+          {
+            "count": 15,
+            "index": 3513,
+            "lowerBoundNanos": 193986560
+          },
+          {
+            "count": 13,
+            "index": 3514,
+            "lowerBoundNanos": 195035136
+          },
+          {
+            "count": 14,
+            "index": 3515,
+            "lowerBoundNanos": 196083712
+          },
+          {
+            "count": 14,
+            "index": 3516,
+            "lowerBoundNanos": 197132288
+          },
+          {
+            "count": 14,
+            "index": 3517,
+            "lowerBoundNanos": 198180864
+          },
+          {
+            "count": 14,
+            "index": 3518,
+            "lowerBoundNanos": 199229440
+          },
+          {
+            "count": 10,
+            "index": 3519,
+            "lowerBoundNanos": 200278016
+          },
+          {
+            "count": 9,
+            "index": 3520,
+            "lowerBoundNanos": 201326592
+          },
+          {
+            "count": 13,
+            "index": 3521,
+            "lowerBoundNanos": 202375168
+          },
+          {
+            "count": 14,
+            "index": 3522,
+            "lowerBoundNanos": 203423744
+          },
+          {
+            "count": 11,
+            "index": 3523,
+            "lowerBoundNanos": 204472320
+          },
+          {
+            "count": 10,
+            "index": 3524,
+            "lowerBoundNanos": 205520896
+          },
+          {
+            "count": 15,
+            "index": 3525,
+            "lowerBoundNanos": 206569472
+          },
+          {
+            "count": 8,
+            "index": 3526,
+            "lowerBoundNanos": 207618048
+          },
+          {
+            "count": 8,
+            "index": 3527,
+            "lowerBoundNanos": 208666624
+          },
+          {
+            "count": 3,
+            "index": 3528,
+            "lowerBoundNanos": 209715200
+          },
+          {
+            "count": 3,
+            "index": 3529,
+            "lowerBoundNanos": 210763776
+          },
+          {
+            "count": 4,
+            "index": 3530,
+            "lowerBoundNanos": 211812352
+          },
+          {
+            "count": 3,
+            "index": 3531,
+            "lowerBoundNanos": 212860928
+          },
+          {
+            "count": 4,
+            "index": 3532,
+            "lowerBoundNanos": 213909504
+          },
+          {
+            "count": 1,
+            "index": 3533,
+            "lowerBoundNanos": 214958080
+          },
+          {
+            "count": 2,
+            "index": 3534,
+            "lowerBoundNanos": 216006656
+          },
+          {
+            "count": 2,
+            "index": 3535,
+            "lowerBoundNanos": 217055232
+          },
+          {
+            "count": 5,
+            "index": 3536,
+            "lowerBoundNanos": 218103808
+          },
+          {
+            "count": 3,
+            "index": 3537,
+            "lowerBoundNanos": 219152384
+          },
+          {
+            "count": 1,
+            "index": 3538,
+            "lowerBoundNanos": 220200960
+          },
+          {
+            "count": 3,
+            "index": 3539,
+            "lowerBoundNanos": 221249536
+          },
+          {
+            "count": 2,
+            "index": 3540,
+            "lowerBoundNanos": 222298112
+          },
+          {
+            "count": 3,
+            "index": 3541,
+            "lowerBoundNanos": 223346688
+          },
+          {
+            "count": 4,
+            "index": 3542,
+            "lowerBoundNanos": 224395264
+          },
+          {
+            "count": 1,
+            "index": 3543,
+            "lowerBoundNanos": 225443840
+          },
+          {
+            "count": 6,
+            "index": 3544,
+            "lowerBoundNanos": 226492416
+          },
+          {
+            "count": 9,
+            "index": 3545,
+            "lowerBoundNanos": 227540992
+          },
+          {
+            "count": 6,
+            "index": 3546,
+            "lowerBoundNanos": 228589568
+          },
+          {
+            "count": 3,
+            "index": 3547,
+            "lowerBoundNanos": 229638144
+          },
+          {
+            "count": 3,
+            "index": 3548,
+            "lowerBoundNanos": 230686720
+          },
+          {
+            "count": 3,
+            "index": 3549,
+            "lowerBoundNanos": 231735296
+          },
+          {
+            "count": 4,
+            "index": 3550,
+            "lowerBoundNanos": 232783872
+          },
+          {
+            "count": 1,
+            "index": 3551,
+            "lowerBoundNanos": 233832448
+          },
+          {
+            "count": 5,
+            "index": 3552,
+            "lowerBoundNanos": 234881024
+          },
+          {
+            "count": 3,
+            "index": 3553,
+            "lowerBoundNanos": 235929600
+          },
+          {
+            "count": 3,
+            "index": 3556,
+            "lowerBoundNanos": 239075328
+          },
+          {
+            "count": 5,
+            "index": 3557,
+            "lowerBoundNanos": 240123904
+          },
+          {
+            "count": 3,
+            "index": 3558,
+            "lowerBoundNanos": 241172480
+          },
+          {
+            "count": 3,
+            "index": 3559,
+            "lowerBoundNanos": 242221056
+          },
+          {
+            "count": 2,
+            "index": 3561,
+            "lowerBoundNanos": 244318208
+          },
+          {
+            "count": 1,
+            "index": 3562,
+            "lowerBoundNanos": 245366784
+          },
+          {
+            "count": 2,
+            "index": 3563,
+            "lowerBoundNanos": 246415360
+          },
+          {
+            "count": 6,
+            "index": 3565,
+            "lowerBoundNanos": 248512512
+          },
+          {
+            "count": 6,
+            "index": 3566,
+            "lowerBoundNanos": 249561088
+          },
+          {
+            "count": 6,
+            "index": 3567,
+            "lowerBoundNanos": 250609664
+          },
+          {
+            "count": 2,
+            "index": 3568,
+            "lowerBoundNanos": 251658240
+          },
+          {
+            "count": 4,
+            "index": 3569,
+            "lowerBoundNanos": 252706816
+          },
+          {
+            "count": 2,
+            "index": 3570,
+            "lowerBoundNanos": 253755392
+          },
+          {
+            "count": 3,
+            "index": 3571,
+            "lowerBoundNanos": 254803968
+          },
+          {
+            "count": 4,
+            "index": 3572,
+            "lowerBoundNanos": 255852544
+          },
+          {
+            "count": 3,
+            "index": 3573,
+            "lowerBoundNanos": 256901120
+          },
+          {
+            "count": 8,
+            "index": 3574,
+            "lowerBoundNanos": 257949696
+          },
+          {
+            "count": 13,
+            "index": 3575,
+            "lowerBoundNanos": 258998272
+          },
+          {
+            "count": 10,
+            "index": 3576,
+            "lowerBoundNanos": 260046848
+          },
+          {
+            "count": 11,
+            "index": 3577,
+            "lowerBoundNanos": 261095424
+          },
+          {
+            "count": 10,
+            "index": 3578,
+            "lowerBoundNanos": 262144000
+          },
+          {
+            "count": 12,
+            "index": 3579,
+            "lowerBoundNanos": 263192576
+          },
+          {
+            "count": 11,
+            "index": 3580,
+            "lowerBoundNanos": 264241152
+          },
+          {
+            "count": 11,
+            "index": 3581,
+            "lowerBoundNanos": 265289728
+          },
+          {
+            "count": 1,
+            "index": 3582,
+            "lowerBoundNanos": 266338304
+          },
+          {
+            "count": 2,
+            "index": 3583,
+            "lowerBoundNanos": 267386880
+          },
+          {
+            "count": 4,
+            "index": 3584,
+            "lowerBoundNanos": 268435456
+          },
+          {
+            "count": 4,
+            "index": 3585,
+            "lowerBoundNanos": 270532608
+          },
+          {
+            "count": 1,
+            "index": 3586,
+            "lowerBoundNanos": 272629760
+          },
+          {
+            "count": 3,
+            "index": 3587,
+            "lowerBoundNanos": 274726912
+          },
+          {
+            "count": 2,
+            "index": 3588,
+            "lowerBoundNanos": 276824064
+          },
+          {
+            "count": 1,
+            "index": 3590,
+            "lowerBoundNanos": 281018368
+          },
+          {
+            "count": 1,
+            "index": 3594,
+            "lowerBoundNanos": 289406976
+          },
+          {
+            "count": 1,
+            "index": 3647,
+            "lowerBoundNanos": 400556032
+          },
+          {
+            "count": 2,
+            "index": 3648,
+            "lowerBoundNanos": 402653184
+          },
+          {
+            "count": 2,
+            "index": 3650,
+            "lowerBoundNanos": 406847488
+          },
+          {
+            "count": 1,
+            "index": 3653,
+            "lowerBoundNanos": 413138944
+          },
+          {
+            "count": 1,
+            "index": 3654,
+            "lowerBoundNanos": 415236096
+          },
+          {
+            "count": 3,
+            "index": 3655,
+            "lowerBoundNanos": 417333248
+          },
+          {
+            "count": 4,
+            "index": 3656,
+            "lowerBoundNanos": 419430400
+          },
+          {
+            "count": 14,
+            "index": 3657,
+            "lowerBoundNanos": 421527552
+          },
+          {
+            "count": 8,
+            "index": 3658,
+            "lowerBoundNanos": 423624704
+          },
+          {
+            "count": 7,
+            "index": 3659,
+            "lowerBoundNanos": 425721856
+          },
+          {
+            "count": 3,
+            "index": 3660,
+            "lowerBoundNanos": 427819008
+          },
+          {
+            "count": 3,
+            "index": 3661,
+            "lowerBoundNanos": 429916160
+          },
+          {
+            "count": 2,
+            "index": 3663,
+            "lowerBoundNanos": 434110464
+          },
+          {
+            "count": 2,
+            "index": 3672,
+            "lowerBoundNanos": 452984832
+          },
+          {
+            "count": 5,
+            "index": 3674,
+            "lowerBoundNanos": 457179136
+          },
+          {
+            "count": 4,
+            "index": 3675,
+            "lowerBoundNanos": 459276288
+          },
+          {
+            "count": 1,
+            "index": 3676,
+            "lowerBoundNanos": 461373440
+          },
+          {
+            "count": 1,
+            "index": 3678,
+            "lowerBoundNanos": 465567744
+          }
+        ],
+        "inflight": 64,
+        "measureSeconds": 10,
+        "mode": "NORMAL",
+        "nodes": 3,
+        "p50Nanos": 115867648,
+        "p95Nanos": 228589568,
+        "p999Nanos": 459276288,
+        "p99Nanos": 421527552,
+        "raftEntries": 4995,
+        "replicaAgreement": "PASS",
+        "requestsPerSecond": 494.52237254770506,
+        "status": "PASS",
+        "submitted": 4995,
+        "successful": 4995,
+        "warmupSeconds": 5
+      },
+      "stages": {
+        "correlated": 4995,
+        "engine": "HYPERRAFT",
+        "expected": 4995,
+        "leader": "node-1",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 4995,
+            "maxMs": 272.648084,
+            "meanMs": 2.2185875925925926,
+            "p50Ms": 1.440296,
+            "p99Ms": 11.585481,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 454.299606,
+            "meanMs": 94.81829174434434,
+            "p50Ms": 85.009187,
+            "p99Ms": 393.456787,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 6.306257,
+            "meanMs": 1.6000979253253251,
+            "p50Ms": 1.30885,
+            "p99Ms": 5.462884,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 10.716639,
+            "meanMs": 0.34819244564564567,
+            "p50Ms": 0.105469,
+            "p99Ms": 2.975969,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 289.371413,
+            "meanMs": 29.865151994794793,
+            "p50Ms": 23.812591,
+            "p99Ms": 108.918084,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 4995,
+            "maxMs": 4.418776,
+            "meanMs": 0.024189932132132132,
+            "p50Ms": 0.008396,
+            "p99Ms": 0.427664,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 4995,
+            "maxMs": 464.668838,
+            "meanMs": 124.68344373913914,
+            "p50Ms": 113.092187,
+            "p99Ms": 417.178559,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 4995,
+            "maxMs": 12.389266,
+            "meanMs": 0.6104808356356356,
+            "p50Ms": 0.303396,
+            "p99Ms": 3.647477,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 4995,
+            "maxMs": 9.28573,
+            "meanMs": 0.8581279637637638,
+            "p50Ms": 0.436631,
+            "p99Ms": 4.158281,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 44.649624,
+            "meanMs": 10.435244552352351,
+            "p50Ms": 9.612226,
+            "p99Ms": 23.19391,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 272.892345,
+            "meanMs": 2.3073987543543546,
+            "p50Ms": 1.72736,
+            "p99Ms": 7.419408,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 4995,
+            "maxMs": 4.436849,
+            "meanMs": 0.3568728780780781,
+            "p50Ms": 0.138399,
+            "p99Ms": 2.161231,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 4995,
+          "maxMs": 465.792568,
+          "meanMs": 128.39483006326327,
+          "p50Ms": 116.058456,
+          "p99Ms": 421.759895
+        }
+      }
+    }
+  ],
+  "formalComparison": "NOT_COMPARABLE",
+  "pooled": {
+    "HYPERRAFT": {
+      "count": 10115,
+      "stages": {
+        "admission": {
+          "additive": true,
+          "count": 10115,
+          "maxMs": 272.648084,
+          "meanMs": 2.2498815844784974,
+          "p50Ms": 1.476931,
+          "p99Ms": 11.756308,
+          "status": "MEASURED",
+          "title": "Submission / admission queue"
+        },
+        "apply_dispatch": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 454.299606,
+          "meanMs": 91.56247821898171,
+          "p50Ms": 83.308531,
+          "p99Ms": 226.875618,
+          "status": "MEASURED",
+          "title": "Commit dispatch to business Apply"
+        },
+        "commit_io": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 8.507687,
+          "meanMs": 1.6115960322293623,
+          "p50Ms": 1.272765,
+          "p99Ms": 5.571346,
+          "status": "MEASURED",
+          "title": "Commit metadata persistence"
+        },
+        "commit_queue": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 10.716639,
+          "meanMs": 0.35941385239742957,
+          "p50Ms": 0.118783,
+          "p99Ms": 2.975969,
+          "status": "MEASURED",
+          "title": "Commit storage queue"
+        },
+        "commit_ready": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 289.371413,
+          "meanMs": 31.520232210973802,
+          "p50Ms": 24.797952,
+          "p99Ms": 110.04708,
+          "status": "MEASURED",
+          "title": "Accepted to commit dispatch"
+        },
+        "compute": {
+          "additive": true,
+          "count": 10115,
+          "maxMs": 4.418776,
+          "meanMs": 0.027462955511616413,
+          "p50Ms": 0.008666,
+          "p99Ms": 0.52292,
+          "status": "MEASURED",
+          "title": "Business computation"
+        },
+        "consensus_apply": {
+          "additive": true,
+          "count": 10115,
+          "maxMs": 464.668838,
+          "meanMs": 123.08271042995551,
+          "p50Ms": 112.411255,
+          "p99Ms": 261.508197,
+          "status": "MEASURED",
+          "title": "Accepted to business Apply"
+        },
+        "delivery": {
+          "additive": true,
+          "count": 10115,
+          "maxMs": 12.389266,
+          "meanMs": 0.6521283749876422,
+          "p50Ms": 0.311731,
+          "p99Ms": 4.227509,
+          "status": "MEASURED",
+          "title": "Applied result to observed completion"
+        },
+        "install": {
+          "additive": true,
+          "count": 10115,
+          "maxMs": 10.055939,
+          "meanMs": 0.8466031897182403,
+          "p50Ms": 0.418718,
+          "p99Ms": 4.303249,
+          "status": "MEASURED",
+          "title": "Immutable state installation"
+        },
+        "replication": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 44.649624,
+          "meanMs": 11.211230805635195,
+          "p50Ms": 10.265332,
+          "p99Ms": 25.080273,
+          "status": "MEASURED",
+          "title": "First send to first successful ACK"
+        },
+        "storage_io": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 272.892345,
+          "meanMs": 2.3104614034602076,
+          "p50Ms": 1.740625,
+          "p99Ms": 9.74955,
+          "status": "MEASURED",
+          "title": "Leader synchronous log persistence"
+        },
+        "storage_queue": {
+          "additive": false,
+          "count": 10115,
+          "maxMs": 6.378906,
+          "meanMs": 0.3695357410776075,
+          "p50Ms": 0.142767,
+          "p99Ms": 2.417973,
+          "status": "MEASURED",
+          "title": "Storage setup / queue"
+        }
+      },
+      "total": {
+        "count": 10115,
+        "maxMs": 465.792568,
+        "meanMs": 126.8587865346515,
+        "p50Ms": 115.630359,
+        "p99Ms": 270.421633
+      }
+    },
+    "JRAFT": {
+      "count": 15050,
+      "stages": {
+        "admission": {
+          "additive": true,
+          "count": 15050,
+          "maxMs": 11.769002,
+          "meanMs": 0.40983827136212625,
+          "p50Ms": 0.090348,
+          "p99Ms": 4.25488,
+          "status": "MEASURED",
+          "title": "Submission / admission queue"
+        },
+        "apply_dispatch": {
+          "additive": false,
+          "count": 15050,
+          "maxMs": 172.650384,
+          "meanMs": 77.91682754923588,
+          "p50Ms": 73.363239,
+          "p99Ms": 153.313624,
+          "status": "MEASURED",
+          "title": "Commit dispatch to business Apply"
+        },
+        "commit_io": {
+          "additive": false,
+          "status": "NOT_APPLICABLE",
+          "title": "Commit metadata persistence"
+        },
+        "commit_queue": {
+          "additive": false,
+          "status": "NOT_APPLICABLE",
+          "title": "Commit storage queue"
+        },
+        "commit_ready": {
+          "additive": false,
+          "count": 15050,
+          "maxMs": 44.999666,
+          "meanMs": 4.778384291362126,
+          "p50Ms": 3.423597,
+          "p99Ms": 25.014946,
+          "status": "MEASURED",
+          "title": "Accepted to commit dispatch"
+        },
+        "compute": {
+          "additive": true,
+          "count": 15050,
+          "maxMs": 11.649203,
+          "meanMs": 0.033986141129568104,
+          "p50Ms": 0.004669,
+          "p99Ms": 0.565269,
+          "status": "MEASURED",
+          "title": "Business computation"
+        },
+        "consensus_apply": {
+          "additive": true,
+          "count": 15050,
+          "maxMs": 176.029867,
+          "meanMs": 82.695211840598,
+          "p50Ms": 77.136037,
+          "p99Ms": 155.986943,
+          "status": "MEASURED",
+          "title": "Accepted to business Apply"
+        },
+        "delivery": {
+          "additive": true,
+          "count": 15050,
+          "maxMs": 14.721544,
+          "meanMs": 0.6543632573421927,
+          "p50Ms": 0.25825,
+          "p99Ms": 4.45004,
+          "status": "MEASURED",
+          "title": "Applied result to observed completion"
+        },
+        "install": {
+          "additive": true,
+          "count": 15050,
+          "maxMs": 21.697416,
+          "meanMs": 1.16235673820598,
+          "p50Ms": 0.404762,
+          "p99Ms": 6.09847,
+          "status": "MEASURED",
+          "title": "Immutable state installation"
+        },
+        "replication": {
+          "additive": false,
+          "count": 15050,
+          "maxMs": 44.758576,
+          "meanMs": 4.398995674950165,
+          "p50Ms": 3.151338,
+          "p99Ms": 19.74431,
+          "status": "MEASURED",
+          "title": "First send to first successful ACK"
+        },
+        "storage_io": {
+          "additive": false,
+          "count": 15050,
+          "maxMs": 35.638429,
+          "meanMs": 0.9256180300996677,
+          "p50Ms": 0.544901,
+          "p99Ms": 4.815559,
+          "status": "MEASURED",
+          "title": "Leader synchronous log persistence"
+        },
+        "storage_queue": {
+          "additive": false,
+          "count": 15050,
+          "maxMs": 32.563734,
+          "meanMs": 0.5905354936877077,
+          "p50Ms": 0.285352,
+          "p99Ms": 4.828673,
+          "status": "MEASURED",
+          "title": "Storage setup / queue"
+        }
+      },
+      "total": {
+        "count": 15050,
+        "maxMs": 180.983208,
+        "meanMs": 84.95575624863787,
+        "p50Ms": 79.222073,
+        "p99Ms": 159.482473
+      }
+    }
+  },
+  "problems": [],
+  "source": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "status": "COMPLETE"
+}
