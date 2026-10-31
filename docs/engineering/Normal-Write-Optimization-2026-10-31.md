@@ -28,7 +28,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
 | B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
-| C | Pre-send waiting, peer flow control and replication scheduling | IN_PROGRESS: opt-in gate diagnostics; fixed-work validation PASS, timed diagnosis pending | Runtime candidate requires evidence |
+| C | Pre-send waiting, peer flow control and replication scheduling | IN_PROGRESS: gate diagnosis COMPLETE; isolated fair-scheduling candidate correctness PASS; timing pending | Runtime retention requires repeated timing |
 | D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
 | E | Admission/owner scheduling | NOT_RUN | Evidence required |
 | F | Cross-scenario correctness, repeated comparisons, final report | NOT_RUN | Evidence required |
@@ -372,3 +372,166 @@ sources match d301fd7, so both runtime sides expose the same instrumented shapes
 Post-I/O owner-return markers are bounded observations, not exact OS scheduler
 measurements. Timed diagnosis still must pass complete raw coverage and provenance
 before selecting any runtime candidate.
+
+## Phase C candidate: fair replication-read opportunity
+
+Diagnostic Actions 41179560531 completed eighteen cases. The full ZIP size and
+SHA256 match the published artifact; strict local trace revalidation passed
+for all eighteen cases, source/binary identities and gate coverage. Cache-runtime pre-send mean is
+20.046 ms: 15.556 ms intersects APPEND storage slots, 1.547 COMMIT, 0.808 READ,
+and 2.135 outside slots. Of two-peer entry preparation opportunities, 67.216%
+find progress behind with no data request retained, 32.639% find both progress
+behind and a retained request, and 0.145% directly offer the prepared append.
+Per-peer data-flight occupancy is 36.4–45.8%. These are overlapping constraints,
+not proof that all append-slot time is avoidable or pure device latency.
+
+The source supplies a concrete starvation mechanism: `ReplicaAgent.step` tries
+inbox work before `scheduleReplication`, and returns as soon as a new append
+occupies the one storage slot. A continuously nonempty append mailbox can prevent
+queued, ready catch-up reads from getting a turn even while the peer window is
+empty. The next candidate changes only this scheduling order, before considering
+multiple flights. A two-flight window adds sent/confirmed cursors, suffix
+invalidation and response retirement complexity without addressing the observed
+majority of idle-window opportunities; it is deferred, not declared ineffective.
+
+### Object and pattern decision
+
+`ReplicaAgent` already owns dispatcher execution order and lifecycle orchestration.
+It will own one round-robin preference bit, initially ingress-first. After actual
+inbox progress it gives the next eligible turn to queued replication; after actual
+replication progress it gives the next turn to ingress. A failed replication
+attempt does not consume the ingress opportunity. Existing read/heartbeat,
+storage-completion, transfer, snapshot, membership and governance ordering stays
+before this choice. Existing election fallback stays after inbox. Neither lane
+can claim an unbounded series of preferred successful turns while the other is
+ready; the inbox's own peer/append alternation remains unchanged.
+
+| Pattern candidate | Decision | Reason |
+|---|---|---|
+| Policy Object / Strategy | No new collaborator in this bounded trial | No configurable algorithm variation or independent lifecycle; two-lane dispatch order is the existing Agent responsibility |
+| State | No lifecycle expansion | One scheduling preference, not a new protocol or lifecycle state machine |
+| Command / bounded mailbox | Reuse | Existing typed inbox, bounded append mailbox and deduplicated peer queue keep ownership |
+| Adapter / Observer | Reuse benchmark interceptors | Runtime receives no metrics state or diagnostic API |
+| Factory / Builder / Composite / Facade / Template / Chain / Decorator / Specification / Value Object | No new abstraction | Construction, protocol values, validation and subsystem composition do not change |
+
+No new thread, worker, queue, public setting, API, format, force or success boundary.
+No peer progress/window change. Storage still owns one operation; the owner still
+waits for local durability before consuming ACKs. Higher-term messages can wait
+behind at most one preferred replication operation, which is already possible
+behind an admitted append; existing heartbeat/read progress remains ahead.
+Replication reads may become smaller and more frequent, increasing follower
+force/callback work and admission latency. This is a measured risk, not a promised
+improvement. Snapshot/membership storage gates keep their existing precedence.
+
+### Verification and timing decision
+
+Add a deterministic real-owner fixture with controlled storage completion:
+while new appends remain queued and a peer has acknowledged an earlier batch,
+catch-up must send before draining the entire append backlog; accepted appends
+must also keep progressing. Existing tests cover local-force-before-ACK, current
+term/quorum, stale ACK/retry, shutdown, saturation, snapshot and recovery. Run the
+runtime tests and the full clean build/integration/gate suite for this runtime
+candidate, plus fixed-work probe tests and offline reducers.
+
+Compare cache-runtime baseline 9942c13 against this sole runtime change using one
+candidate harness, three B/C/J/J/C/B rounds and the same 900-second measurement /
+30-minute workflow envelope. Both HyperRaft runtimes now contain RecentLogEntries:
+record cache class presence from each hashed storage JAR and validate it explicitly
+instead of assuming every BASELINE variant must perform a cold read. Preserve the
+old cold-read guard for prior receipts and for any runtime without that class.
+No diagnostics are removed to make the comparison pass.
+
+Retain only if repeated end-to-end results support the change and ACK/admission
+and high-percentile regressions are acceptable; pre-send improvement alone is
+insufficient. Inspect actual send/append batches, slot categories, retry rate,
+force observations and all twelve stages. Otherwise revert the scheduling trial
+and retain its evidence before proceeding to Phase D.
+
+### Phase C full-build interruption: native test ports
+
+The first candidate clean build failed in `JraftMultiGroupTest` (five nodes,
+two Groups) with `BindException: Address already in use` during listener startup.
+This failure is preserved, not reported as a passing clean build. The test port
+selector currently probes and closes every ephemeral socket before starting any
+node. A later node's chosen port is therefore unreserved while earlier nodes
+start outbound connections. The observed log does not identify which process
+occupied the port; the selection/start race is confirmed in source, not a proven
+attribution of this individual collision.
+
+Repair only benchmark startup resource ownership: a bounded `BenchmarkTcpPorts`
+owner retains up to five socket reservations and releases each immediately before
+its listener is started. Both existing JRaft counter and account fleets reuse it.
+The owner closes remaining reservations on success or partial failure. No retry,
+port fallback after failure, extra worker, measurement omission or Raft setting
+change. The final release/bind handoff cannot exclude a race with an external
+process; any resulting failure still fails the run. Reservation sockets can accept
+connection backlog during startup, so readiness/barrier validation remains required.
+
+Pattern review: scoped resource owner / RAII and existing fleet composition; the
+port lifetime cannot belong to an unowned primitive list. No Strategy or State
+hierarchy is needed. Add a deterministic socket test showing that unreleased
+ports cannot be rebound, releasing one leaves the others held, and close frees
+all reservations. Re-run the failed native isolation suite, then the complete
+clean build after this fixture repair. This is startup reliability, not a measured
+HyperRaft performance optimization.
+
+
+### Phase C diagnostic artifact and candidate checks
+
+The [Chinese diagnostic](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-c-diagnostic.zh-CN.md)
+and [English diagnostic](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-c-diagnostic.en.md)
+retain all twelve positions, left/right slot-intersection figures, actual peer
+occupancy and the candidate scheduling diagram. The full raw archive is locally
+retained and SHA-verified; [evidence and frozen renderer](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-c-41179560531/README.md)
+reproduce the tables. Both language figures and Mermaid layout were visually
+checked in the browser; 1,290 documentation links and SVG XML validation passed.
+
+The isolated scheduling regression passes with the candidate and fails with the
+old 9942c13 Agent at the ready-peer catch-up assertion. The old-source negative
+control was restored automatically before subsequent builds. Offline Python:
+69 passed, including explicit cache-baseline provenance and unchanged legacy
+cold-read guards. This does not prove a latency gain.
+
+After the native port repair, the port reservation test (1), JRaft multi-Group
+suite (4), and explicit native fixed-work timeline tests (3) passed without skips
+in 1m23s. The earlier full-build BindException and negative-control failure are
+retained separately. The fresh full clean build passed in 24m50s: 725 standard tests, zero
+failures/errors, two opt-in skips; the separate native timeline task passed all
+three tests without skips. All 198 integration, 133 Runtime and 59 Storage tests
+passed. The 153 mapped gates passed (131 ACTIVE, 22 ARCHITECTURE, zero missing).
+Both native fixtures correlate 128/128 requests; replication gates cover both
+peers with balanced storage slots and no UNKNOWN operation type.
+[Retained local evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-c-scheduler-local/README.md).
+Candidate timed comparison remains NOT_RUN at this checkpoint.
+
+### Phase C post-implementation architecture review
+
+The scheduling change adds one owner-confined preference field to ReplicaAgent,
+whose existing responsibility is dispatch order. It does not own peer progress,
+log identity, queues, timers or diagnostics. The pre-inbox opportunity remains
+behind read/heartbeat and all existing storage/snapshot/membership/governance
+gates. A successful scheduled read hands preference back to ingress; a failed
+attempt falls through. The existing late scheduling opportunity is retained.
+One bounded read may precede an inbound higher-term message, just as one bounded
+append could already do; term handling and durable completion remain authoritative.
+Lifecycle transition rules, quorum, retry IDs and flight capacity are unchanged.
+The existing inbox continues to alternate peer messages and append batches.
+
+No existing core class gains three mutable fields, a new lifecycle state machine,
+a cross-layer dependency, metrics counters or a new collection owner. The added
+conditionals implement one two-lane round-robin order; Strategy/State were reviewed
+and deliberately not introduced because there is no variable algorithm or protocol
+state transition to delegate. This is orchestration in its natural owner rather
+than an independent replication algorithm moved into Agent.
+
+BenchmarkTcpPorts separately owns the new socket lifetime and closes all retained
+reservations on ordinary and exceptional exit. Existing fleet orchestration owns
+native nodes; no unmanaged worker or native protocol alteration is introduced.
+The common harness reports each runtime's cache class presence tied to the hashed
+storage JAR; legacy non-cache baseline validation remains strict. All observer
+and interval reconstruction state stays outside production protocol objects.
+
+Known trial risks remain smaller catch-up batches, extra read submissions,
+Follower force frequency, altered admission waiting and ACK/P99 tails. Correctness
+checks do not establish their performance outcome. Retention awaits the documented
+same-runner experiment after full correctness and fixed-work trace validation.

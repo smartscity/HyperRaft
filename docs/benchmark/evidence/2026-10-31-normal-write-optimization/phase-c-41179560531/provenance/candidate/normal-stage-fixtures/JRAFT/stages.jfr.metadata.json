@@ -1,0 +1,1 @@
+{"exportTruncated":false,"eventTypes":{"jdk.JavaMonitorWait":15,"jdk.ThreadPark":15,"io.hyperraft.AccountStage":1686,"jdk.SafepointBegin":1},"recordingMaxBytes":268435456,"exportedEvents":1717,"coverageRequiresRequestAccounting":true}

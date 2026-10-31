@@ -5,12 +5,10 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.tools.concurrent.ManagedExecutor;
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -38,18 +36,11 @@ final class JraftBenchmarkCluster implements BenchmarkTarget {
         groups = IntStream.rangeClosed(1, scenario.groups())
                 .mapToObj(index -> new GroupId("group-" + index)).toList();
         this.root = root;
-        try {
-            Set<Integer> ports = new HashSet<>();
-            while (ports.size() < scenario.nodes()) {
-                try (ServerSocket socket = new ServerSocket(0)) {
-                    int port = socket.getLocalPort();
-                    if (ports.add(port)) {
-                        peers.add(new PeerId("127.0.0.1", port));
-                    }
-                }
-            }
+        try (var ports = new BenchmarkTcpPorts(scenario.nodes())) {
+            ports.ports().forEach(port -> peers.add(new PeerId("127.0.0.1", port)));
             for (int i = 0; i < peers.size(); i++) {
                 Path directory = Files.createDirectories(root.resolve("node-" + (i + 1)));
+                ports.release(i);
                 hosts.add(new JraftBenchmarkNode(directory, peers.get(i),
                         peers, groups, requests.executor()));
             }

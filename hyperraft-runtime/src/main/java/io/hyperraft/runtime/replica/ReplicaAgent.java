@@ -35,6 +35,7 @@ final class ReplicaAgent {
     private final ReplicaStateSampler stateSampler;
     private final AgentObservation observation;
     private java.util.concurrent.CompletionStage<Void> termination;
+    private boolean preferReplication;
 
     CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
@@ -87,8 +88,18 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
+            // A ready catch-up read must not wait for a continuously replenished
+            // append mailbox to empty. Successful turns alternate with ingress;
+            // an unavailable peer never consumes the ingress opportunity.
+            if (preferReplication && protocol.scheduleReplication()) {
+                preferReplication = false;
+                return true;
+            }
             boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
                     protocol::change, protocol::transferLeadership);
+            if (inboundProgress) {
+                preferReplication = true;
+            }
             if (storage.busy()) {
                 return true;
             }
@@ -97,6 +108,9 @@ final class ReplicaAgent {
                 return true;
             }
             boolean replicationProgress = protocol.scheduleReplication();
+            if (replicationProgress) {
+                preferReplication = false;
+            }
             return electionProgress
                     || heartbeatProgress
                     || snapshotProgress

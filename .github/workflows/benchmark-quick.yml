@@ -279,10 +279,10 @@ jobs:
         run: |
           ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist :hyperraft-benchmark:normalStageTest --no-daemon --console=plain
           python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
-      - name: Build candidate and verify storage safety and probes
+      - name: Build candidate and verify runtime storage native startup and probes
         working-directory: candidate
         run: |
-          ./gradlew -PincludeBenchmark=true :hyperraft-storage:test :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --no-daemon --console=plain
+          ./gradlew -PincludeBenchmark=true :hyperraft-runtime:test :hyperraft-storage:test :hyperraft-benchmark:test --tests io.hyperraft.benchmark.BenchmarkTcpPortsTest --tests io.hyperraft.benchmark.JraftMultiGroupTest :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --no-daemon --console=plain
           python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py'
       - name: Retain source, binary and correctness provenance
@@ -298,6 +298,8 @@ jobs:
             cp -R "$source/hyperraft-benchmark/build/test-results/normalStageTest" "$destination/"
           done
           cp -R candidate/hyperraft-storage/build/test-results/test "$RUNNER_TEMP/normal-compare/provenance/storage-tests"
+          cp -R candidate/hyperraft-runtime/build/test-results/test "$RUNNER_TEMP/normal-compare/provenance/runtime-tests"
+          cp -R candidate/hyperraft-benchmark/build/test-results/test "$RUNNER_TEMP/normal-compare/provenance/native-startup-tests"
           lscpu > "$RUNNER_TEMP/normal-compare/provenance/cpu.txt"
           free -b > "$RUNNER_TEMP/normal-compare/provenance/memory.txt"
           df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/normal-compare/provenance/filesystem.txt"

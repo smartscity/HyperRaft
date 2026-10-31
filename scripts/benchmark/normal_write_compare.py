@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import time
+import zipfile
 
 from account_comparison import COMMON_KEYS, result_problems
 from execution import preflight, run_process, source_snapshot
@@ -23,6 +24,17 @@ from normal_replication_analysis import analyze as replication_analysis
 from plan import read_json, write_json
 
 ORDER = ['BASELINE', 'CANDIDATE', 'JRAFT', 'JRAFT', 'CANDIDATE', 'BASELINE']
+
+
+def storage_features(files):
+    """Bind cache capability to the actual hashed runtime storage JAR."""
+    jars = [path for path in files if Path(path).name.startswith('hyperraft-storage-')]
+    if len(jars) != 1:
+        raise ValueError('missing or ambiguous storage feature provenance')
+    jar = jars[0]
+    with zipfile.ZipFile(jar) as archive:
+        present = 'io/hyperraft/storage/log/RecentLogEntries.class' in archive.namelist()
+    return dict(storageJar=jar, storageSha256=files[jar], recentLogCache=present)
 
 
 def binaries(root, harness):
@@ -58,6 +70,7 @@ def execute(baseline, candidate, output, data_root):
     require_matching_dependencies(installations['BASELINE'][1], installations['CANDIDATE'][1])
     receipt = dict(status='RUNNING', sources=sources, order=ORDER, repetitions=3,
                    replicationProbes=True,
+                   runtimeFeatures={key: storage_features(value[1]) for key, value in installations.items()},
                    harnessSource=sources['CANDIDATE'], harnessJar=str(harness),
                    harnessSha256=hashlib.sha256(harness.read_bytes()).hexdigest(),
                    binaries={key: value[1] for key, value in installations.items()}, cases=[],
@@ -134,6 +147,15 @@ def validate_receipt(receipt):
         if files.get(receipt.get('harnessJar')) != receipt.get('harnessSha256'):
             raise ValueError('common harness binary mismatch')
     require_matching_dependencies(receipt['binaries']['BASELINE'], receipt['binaries']['CANDIDATE'])
+    if 'runtimeFeatures' in receipt:
+        if set(receipt['runtimeFeatures']) != {'BASELINE', 'CANDIDATE'}:
+            raise ValueError('missing runtime cache provenance')
+        for runtime, feature in receipt['runtimeFeatures'].items():
+            if (type(feature.get('recentLogCache')) is not bool
+                    or not Path(feature.get('storageJar', '')).name.startswith('hyperraft-storage-')
+                    or receipt['binaries'][runtime].get(feature.get('storageJar')) != feature.get('storageSha256')
+                    or not feature.get('storageSha256')):
+                raise ValueError('invalid runtime cache provenance')
     if any(s.get('dirty') is not False for s in receipt['sources'].values()):
         raise ValueError('dirty runtime source')
     for n, sample in enumerate(receipt['cases']):
@@ -197,7 +219,8 @@ def summarize(root):
                           total=distribution([r['total'] for r in requests]),
                           tps=result['requestsPerSecond'], stages=stages['stages'], requests=requests,
                           leader=stages['leader'], retrieval=retrieval(folder, sample['variant'],
-                              stages['leader'], [r['index'] for r in requests]),
+                              stages['leader'], [r['index'] for r in requests],
+                              receipt.get('runtimeFeatures', {}).get(runtime, {}).get('recentLogCache')),
                           attribution=attribution(folder),
                           replicationGates=(replication_analysis(folder)
                                             if receipt.get('replicationProbes') else None)))

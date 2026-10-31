@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="700" viewBox="0 0 1320 700">
+<rect width="1320" height="700" fill="#f6f8fc"/>
+<text x="35" y="45" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#1e293b">首发前等待的存储槽交集</text>
+<text x="35" y="79" font-family="Arial, PingFang SC, sans-serif" font-size="20" fill="#1e293b">同一时间比例；表示等待期间槽的用途，不是纯磁盘服务时间。</text>
+<text x="35" y="130" font-family="Arial, PingFang SC, sans-serif" font-size="25" fill="#1e293b">原始 HyperRaft</text>
+<text x="35" y="165" font-family="Arial, PingFang SC, sans-serif" font-size="23" fill="#1e293b">RESERVED → SENT mean 18.852 ms</text>
+<rect x="35.000" y="190" width="403.422" height="70" fill="#d97706"/>
+<rect x="438.422" y="190" width="33.555" height="70" fill="#b45309"/>
+<rect x="471.977" y="190" width="19.789" height="70" fill="#2563eb"/>
+<rect x="491.766" y="190" width="40.239" height="70" fill="#64748b"/>
+<rect x="35" y="299" width="14" height="14" fill="#d97706"/>
+<text x="59" y="315" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Append 槽 · WAL / 元数据 / 排队</text>
+<text x="530" y="315" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">15.302 ms</text>
+<rect x="35" y="354" width="14" height="14" fill="#b45309"/>
+<text x="59" y="370" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Commit 槽 · 元数据 / 排队</text>
+<text x="530" y="370" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">1.273 ms</text>
+<rect x="35" y="409" width="14" height="14" fill="#2563eb"/>
+<text x="59" y="425" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Read 槽 · 内存或冷读 / 排队</text>
+<text x="530" y="425" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">0.751 ms</text>
+<rect x="35" y="464" width="14" height="14" fill="#64748b"/>
+<text x="59" y="480" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">槽外 · owner / 其他待分解</text>
+<text x="530" y="480" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">1.526 ms</text>
+<text x="35" y="565" font-family="Arial, PingFang SC, sans-serif" font-size="20" fill="#1e293b">peer 数据在途占用率 32.9%–43.5%</text>
+<text x="35" y="602" font-family="Arial, PingFang SC, sans-serif" font-size="20" fill="#1e293b">进度落后但无数据在途 67.89%</text>
+<text x="685" y="130" font-family="Arial, PingFang SC, sans-serif" font-size="25" fill="#1e293b">缓存 HyperRaft</text>
+<text x="685" y="165" font-family="Arial, PingFang SC, sans-serif" font-size="23" fill="#1e293b">RESERVED → SENT mean 20.046 ms</text>
+<rect x="685.000" y="190" width="410.111" height="70" fill="#d97706"/>
+<rect x="1095.111" y="190" width="40.779" height="70" fill="#b45309"/>
+<rect x="1135.891" y="190" width="21.309" height="70" fill="#2563eb"/>
+<rect x="1157.200" y="190" width="56.296" height="70" fill="#64748b"/>
+<rect x="685" y="299" width="14" height="14" fill="#d97706"/>
+<text x="709" y="315" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Append 槽 · WAL / 元数据 / 排队</text>
+<text x="1180" y="315" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">15.556 ms</text>
+<rect x="685" y="354" width="14" height="14" fill="#b45309"/>
+<text x="709" y="370" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Commit 槽 · 元数据 / 排队</text>
+<text x="1180" y="370" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">1.547 ms</text>
+<rect x="685" y="409" width="14" height="14" fill="#2563eb"/>
+<text x="709" y="425" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">Read 槽 · 内存或冷读 / 排队</text>
+<text x="1180" y="425" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">0.808 ms</text>
+<rect x="685" y="464" width="14" height="14" fill="#64748b"/>
+<text x="709" y="480" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">槽外 · owner / 其他待分解</text>
+<text x="1180" y="480" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">2.135 ms</text>
+<text x="685" y="565" font-family="Arial, PingFang SC, sans-serif" font-size="20" fill="#1e293b">peer 数据在途占用率 36.4%–45.8%</text>
+<text x="685" y="602" font-family="Arial, PingFang SC, sans-serif" font-size="20" fill="#1e293b">进度落后但无数据在途 67.22%</text>
+<text x="35" y="658" font-family="Arial, PingFang SC, sans-serif" font-size="18" fill="#1e293b">槽交集与 peer 占用互相重叠，不能相加。JRaft 对应内部探针缺失：N/A。</text>
+</svg>

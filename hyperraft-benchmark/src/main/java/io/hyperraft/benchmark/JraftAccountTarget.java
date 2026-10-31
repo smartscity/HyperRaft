@@ -6,12 +6,10 @@ import io.hyperraft.benchmark.account.AccountModel.Result;
 import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.core.identity.GroupId;
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.LockSupport;
@@ -29,18 +27,12 @@ final class JraftAccountTarget implements AccountComparisonTarget {
     private final JraftAccountLane lane;
 
     JraftAccountTarget(Path root, Mode mode, long balance) {
-        try {
-            var ports = new HashSet<Integer>();
-            var peers = new ArrayList<PeerId>();
-            while (peers.size() < 3) {
-                try (var socket = new ServerSocket(0)) {
-                    if (ports.add(socket.getLocalPort())) {
-                        peers.add(new PeerId("127.0.0.1", socket.getLocalPort()));
-                    }
-                }
-            }
+        try (var ports = new BenchmarkTcpPorts(3)) {
+            var peers = ports.ports().stream().map(port -> new PeerId("127.0.0.1", port)).toList();
             for (int i = 0; i < peers.size(); i++) {
-                nodes.add(new JraftAccountNode(Files.createDirectories(root.resolve("node-" + i)),
+                Path directory = Files.createDirectories(root.resolve("node-" + i));
+                ports.release(i);
+                nodes.add(new JraftAccountNode(directory,
                         peers.get(i), peers, balance));
             }
             leader = awaitLeader();

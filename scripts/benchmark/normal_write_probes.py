@@ -7,7 +7,7 @@ from pathlib import Path
 from normal_repeated_analysis import distribution
 
 
-def retrieval(folder, variant, leader, indices):
+def retrieval(folder, variant, leader, indices, cache_present=None):
     if variant == 'JRAFT':
         return None
     if not indices or len(set(indices)) != len(indices):
@@ -65,7 +65,10 @@ def retrieval(folder, variant, leader, indices):
         cold += bool(contained)
         calls += len(contained)
         byte_count += sum(span['bytes'] for span in contained)
-    if variant == 'BASELINE' and cold != len(reads):
+    if cache_present is None:
+        # Legacy comparisons explicitly used the original non-cache baseline.
+        cache_present = variant != 'BASELINE'
+    if not cache_present and cold != len(reads):
         raise ValueError('baseline cold-read probe coverage incomplete')
     batches = [p for p in probes if p['stage'] == 'APPLY_BATCH' and p['thread'].startswith(prefix)]
     queues = [p for p in probes if p['stage'] == 'APPLY_QUEUE' and p['thread'].startswith(prefix)]
@@ -74,6 +77,7 @@ def retrieval(folder, variant, leader, indices):
     if not queues or any(p['queueWaitNanos'] < 0 for p in queues):
         raise ValueError('Apply queue residence unobserved')
     return dict(
+        runtimeCachePresent=cache_present,
         logicalReads=len(reads), coldLogicalReads=cold, cacheHitLogicalReads=len(reads)-cold,
         inferredLeaderApplyCacheHitRate=(len(reads)-cold)/len(reads),
         segmentReadCalls=calls, segmentRecordBytes=byte_count, readsPerCompletedRequest=calls/len(indices),

@@ -22,6 +22,7 @@ import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.config.AppendSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadata;
@@ -433,6 +434,63 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void queuedCatchupAndAppendsBothProgressWithoutDrainingTheOtherLane(
+            @TempDir Path directory) throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        var settings = new AppendSettings(128, 1024 * 1024, 1, 48 * 1024, Duration.ZERO);
+        try (Fixture fixture = new Fixture(directory, timing, settings)) {
+            fixture.electAndCommitNoOp();
+            var first = fixture.replica.append(new byte[] {42});
+            for (int step = 0; step < 12 && !first.isDone(); step++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, first.join().index());
+            PeerMessage firstSend = fixture.transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().stream()
+                            .anyMatch(entry -> entry.index() == 2))
+                    .findFirst().orElseThrow();
+            var backlog = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int index = 0; index < 32; index++) {
+                backlog.add(fixture.replica.append(new byte[] {(byte) index}));
+            }
+            for (int step = 0; step < 20 && fixture.log.lastIndex() < 6; step++) {
+                fixture.stepWithIo();
+            }
+            assertTrue(fixture.log.lastIndex() >= 6);
+            assertEquals(1, fixture.log.commitIndex(), "queued local writes do not prove quorum");
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    firstSend.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 2, 0))));
+            for (int step = 0; step < 16 && fixture.log.commitIndex() < 2; step++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.log.commitIndex());
+            int sendsBeforeCatchup = fixture.transport.toB.size();
+            for (int step = 0; step < 8; step++) {
+                fixture.stepWithIo();
+            }
+            assertTrue(fixture.transport.toB.subList(sendsBeforeCatchup, fixture.transport.toB.size())
+                    .stream().filter(message -> message.type() == MessageType.REPLICATION)
+                    .map(message -> RaftPeerCodec.replication(message.payload()))
+                    .anyMatch(request -> request.entries().stream().anyMatch(entry -> entry.index() == 3)),
+                    "a ready peer must get a read/send turn while append backlog remains");
+            assertTrue(backlog.stream().anyMatch(receipt -> !receipt.isDone()),
+                    "catch-up must not depend on emptying the ingress queue");
+            for (int step = 0; step < 100 && backlog.stream().anyMatch(receipt -> !receipt.isDone()); step++) {
+                fixture.stepWithIo();
+            }
+            assertTrue(backlog.stream().allMatch(CompletableFuture::isDone),
+                    "a peer awaiting acknowledgement must not starve accepted local appends");
+            assertEquals(2, fixture.log.commitIndex(), "no new ACK means no speculative commit");
+            FileLogStorage reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(34, reopened.lastIndex());
+            assertEquals(2, reopened.commitIndex());
+        }
+    }
+
+    @Test
     void stalePreparedTermCannotReserveOrAppendIntoNewLeadership(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
@@ -500,6 +558,15 @@ class ReplicaElectionPersistenceTest {
 
         private Fixture(Path directory, ElectionConfig timing, long initialTerm,
                         boolean committedJoint) {
+            this(directory, timing, initialTerm, committedJoint, AppendSettings.defaults());
+        }
+
+        private Fixture(Path directory, ElectionConfig timing, AppendSettings settings) {
+            this(directory, timing, 0, false, settings);
+        }
+
+        private Fixture(Path directory, ElectionConfig timing, long initialTerm,
+                        boolean committedJoint, AppendSettings settings) {
             log = new FileLogStorage(directory, A, GROUP);
             if (initialTerm > 0) {
                 if (committedJoint) {
@@ -537,6 +604,7 @@ class ReplicaElectionPersistenceTest {
                             log,
                             transport,
                             apply);
+            replica.configureAppends(settings);
             replica.start(executor);
         }
 

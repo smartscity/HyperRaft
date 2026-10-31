@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 
-from normal_write_compare import ORDER, require_matching_dependencies, validate_receipt
+from normal_write_compare import ORDER, require_matching_dependencies, validate_receipt, storage_features
 from normal_write_probes import retrieval
 
 
@@ -63,7 +64,28 @@ class NormalWriteComparisonTest(unittest.TestCase):
             self.assertEqual(35, result['segmentRecordBytes'])
             with self.assertRaisesRegex(ValueError, 'baseline cold-read'):
                 retrieval(temporary, 'BASELINE', 'n1', [1, 2])
+            cached_baseline = retrieval(temporary, 'BASELINE', 'n1', [1, 2], True)
+            self.assertEqual(.5, cached_baseline['inferredLeaderApplyCacheHitRate'])
+            with self.assertRaisesRegex(ValueError, 'baseline cold-read'):
+                retrieval(temporary, 'CANDIDATE', 'n1', [1, 2], False)
             self.assertIsNone(retrieval(temporary, 'JRAFT', 'n1', [1, 2]))
+
+    def test_cache_feature_is_bound_to_the_runtime_storage_binary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            jar = Path(temporary) / 'hyperraft-storage-test.jar'
+            with zipfile.ZipFile(jar, 'w') as archive:
+                archive.writestr('io/hyperraft/storage/log/RecentLogEntries.class', b'fixture')
+            feature = storage_features({str(jar): 'storage-sha'})
+            self.assertTrue(feature['recentLogCache'])
+            receipt = self.receipt()
+            for files in receipt['binaries'].values():
+                files[str(jar)] = 'storage-sha'
+            receipt['finalBinaries'] = copy.deepcopy(receipt['binaries'])
+            receipt['runtimeFeatures'] = {key: copy.deepcopy(feature) for key in receipt['sources']}
+            validate_receipt(receipt)
+            receipt['runtimeFeatures']['BASELINE']['storageSha256'] = 'different-binary'
+            with self.assertRaisesRegex(ValueError, 'cache provenance'):
+                validate_receipt(receipt)
 
 
 if __name__ == '__main__':
