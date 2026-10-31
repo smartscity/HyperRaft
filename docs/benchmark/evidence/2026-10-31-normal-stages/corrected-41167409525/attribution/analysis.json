@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "source": {
+    "commit": "d301fd779fdf8e6f6a351de2ec889f8811866240",
+    "dirty": false,
+    "treeSha256": "1bf0458dabf3db9276cfd1504a1e3c394b2e3e3bdc1699fa0e1550a2159ae899"
+  },
+  "runId": 41167409525,
+  "cases": [
+    {
+      "case": "1-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "count": 5747,
+      "meansMs": {
+        "dispatchToCompute": 77.38590088272143,
+        "leaderReadOverlap": 36.07086803375674,
+        "leaderExecuteOverlap": 36.18376762449974,
+        "previousBusinessOverlap": 35.44956629128241,
+        "uncovered": 5.131265224464938,
+        "acceptedToFirstSend": 21.409745446319818,
+        "durableAndAckToCommitDispatch": 0.021113595267095876,
+        "commitQueue": 0.2822816819210023,
+        "commitIo": 2.034573214198712,
+        "commitCallback": 0.2772134649382287,
+        "afterCallback": 74.79183252166347
+      },
+      "meanPredecessorsUninstalled": 42.295458500087,
+      "readWallTotalMs": 4659.815779,
+      "readCpuTotalMs": 190.260384,
+      "executeWallTotalMs": 4493.300245,
+      "readMonitorWaitMs": 3400.430243,
+      "readMonitorEvents": 1334,
+      "maxReadMonitorWaitMs": 90.891255,
+      "gcPauseTotalMs": 410.190244
+    },
+    {
+      "case": "2-JRAFT",
+      "engine": "JRAFT",
+      "count": 9163,
+      "meansMs": {
+        "dispatchToCompute": 48.19243755756848,
+        "leaderReadOverlap": null,
+        "leaderExecuteOverlap": null,
+        "previousBusinessOverlap": 46.079889277965734,
+        "uncovered": 2.11254827960275,
+        "acceptedToFirstSend": 0.2512297756193386
+      },
+      "meanPredecessorsUninstalled": 52.217068645640076,
+      "readWallTotalMs": null,
+      "readCpuTotalMs": null,
+      "executeWallTotalMs": null,
+      "readMonitorWaitMs": null,
+      "readMonitorEvents": null,
+      "maxReadMonitorWaitMs": null,
+      "gcPauseTotalMs": 156.740105
+    },
+    {
+      "case": "3-JRAFT",
+      "engine": "JRAFT",
+      "count": 8916,
+      "meansMs": {
+        "dispatchToCompute": 48.813813781740684,
+        "leaderReadOverlap": null,
+        "leaderExecuteOverlap": null,
+        "previousBusinessOverlap": 46.78966635789592,
+        "uncovered": 2.0241474238447736,
+        "acceptedToFirstSend": 0.21121671040825482
+      },
+      "meanPredecessorsUninstalled": 49.891543292956484,
+      "readWallTotalMs": null,
+      "readCpuTotalMs": null,
+      "executeWallTotalMs": null,
+      "readMonitorWaitMs": null,
+      "readMonitorEvents": null,
+      "maxReadMonitorWaitMs": null,
+      "gcPauseTotalMs": 162.27213
+    },
+    {
+      "case": "4-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "count": 5353,
+      "meansMs": {
+        "dispatchToCompute": 82.1586528053428,
+        "leaderReadOverlap": 53.75704546104988,
+        "leaderExecuteOverlap": 24.42896842013824,
+        "previousBusinessOverlap": 24.051130350084065,
+        "uncovered": 3.97263892415468,
+        "acceptedToFirstSend": 20.813819669904728,
+        "durableAndAckToCommitDispatch": 0.020934354567532225,
+        "commitQueue": 0.17181166411358118,
+        "commitIo": 1.843301528488698,
+        "commitCallback": 0.288414316644872,
+        "afterCallback": 79.85512529609565
+      },
+      "meanPredecessorsUninstalled": 40.9460115822903,
+      "readWallTotalMs": 6362.134813,
+      "readCpuTotalMs": 156.135765,
+      "executeWallTotalMs": 2910.07048,
+      "readMonitorWaitMs": 5423.530019,
+      "readMonitorEvents": 1055,
+      "maxReadMonitorWaitMs": 302.311599,
+      "gcPauseTotalMs": 86.373266
+    }
+  ],
+  "pooled": {
+    "HYPERRAFT": {
+      "count": 11100,
+      "meansMs": {
+        "dispatchToCompute": 79.68757124684684,
+        "leaderReadOverlap": 44.6000669318018,
+        "leaderExecuteOverlap": 30.514989233423425,
+        "previousBusinessOverlap": 29.952644886486485,
+        "uncovered": 4.572515081621622,
+        "acceptedToFirstSend": 21.12235889846847,
+        "durableAndAckToCommitDispatch": 0.021027156036036037,
+        "commitQueue": 0.22900726702702703,
+        "commitIo": 1.9423320129729729,
+        "commitCallback": 0.28261510090090086,
+        "afterCallback": 77.23361686594595
+      },
+      "readWallTotalMs": 11021.950592,
+      "readCpuTotalMs": 346.396149,
+      "readMonitorWaitMs": 8823.960262,
+      "readMonitorEvents": 2389
+    },
+    "JRAFT": {
+      "count": 18079,
+      "meansMs": {
+        "dispatchToCompute": 48.498880967863265,
+        "leaderReadOverlap": null,
+        "leaderExecuteOverlap": null,
+        "previousBusinessOverlap": 46.429929238398145,
+        "uncovered": 2.068951729465126,
+        "acceptedToFirstSend": 0.2314965774655678
+      }
+    }
+  },
+  "methodology": "Exact intersection of same-JVM monotonic request waiting intervals and serial Leader operation spans. JFR monitor totals are separate thresholded recording totals, not per-request causes.",
+  "jfrMonitorThresholdMs": 1,
+  "formalComparison": "NOT_COMPARABLE",
+  "newTimedBenchmark": "NOT_RUN"
+}

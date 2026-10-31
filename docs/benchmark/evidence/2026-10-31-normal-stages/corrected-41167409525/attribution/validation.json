@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "runId": 41167409525,
+  "offlineOnly": true,
+  "intervalChecks": "PASS",
+  "completeRequestCount": 29179,
+  "existingApplyMeansReproduced": true,
+  "bilingualNumericParity": true,
+  "localLinks": true,
+  "originalReportBytesUnchanged": true,
+  "relevantSourceMatchesMeasuredCommit": "d301fd7",
+  "javaBuild": "NOT_RUN",
+  "runtimeTests": "NOT_RUN",
+  "newTimedBenchmark": "NOT_RUN",
+  "mermaidRendering": "NOT_RUN"
+}

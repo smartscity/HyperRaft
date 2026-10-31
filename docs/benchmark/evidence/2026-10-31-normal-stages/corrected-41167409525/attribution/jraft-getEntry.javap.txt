@@ -1,0 +1,123 @@
+Pinned JRaft 1.4.1; SHA256 bb263a996f3ab831859c579242b6b19eb978d78aaa6d9093e094896e0af26d1b
+Matches retained measured binary-sha256.txt.
+  public com.alipay.sofa.jraft.entity.LogEntry getEntry(long);
+    Code:
+       0: aload_0
+       1: getfield      #18                 // Field readLock:Ljava/util/concurrent/locks/Lock;
+       4: invokeinterface #38,  1           // InterfaceMethod java/util/concurrent/locks/Lock.lock:()V
+       9: lload_1
+      10: aload_0
+      11: getfield      #61                 // Field lastLogIndex:J
+      14: lcmp
+      15: ifgt          27
+      18: lload_1
+      19: aload_0
+      20: getfield      #59                 // Field firstLogIndex:J
+      23: lcmp
+      24: ifge          40
+      27: aconst_null
+      28: astore_3
+      29: aload_0
+      30: getfield      #18                 // Field readLock:Ljava/util/concurrent/locks/Lock;
+      33: invokeinterface #42,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      38: aload_3
+      39: areturn
+      40: aload_0
+      41: lload_1
+      42: invokevirtual #247                // Method getEntryFromMemory:(J)Lcom/alipay/sofa/jraft/entity/LogEntry;
+      45: astore_3
+      46: aload_3
+      47: ifnull        65
+      50: aload_3
+      51: astore        4
+      53: aload_0
+      54: getfield      #18                 // Field readLock:Ljava/util/concurrent/locks/Lock;
+      57: invokeinterface #42,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      62: aload         4
+      64: areturn
+      65: aload_0
+      66: getfield      #18                 // Field readLock:Ljava/util/concurrent/locks/Lock;
+      69: invokeinterface #42,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      74: goto          91
+      77: astore        5
+      79: aload_0
+      80: getfield      #18                 // Field readLock:Ljava/util/concurrent/locks/Lock;
+      83: invokeinterface #42,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      88: aload         5
+      90: athrow
+      91: aload_0
+      92: getfield      #3                  // Field logStorage:Lcom/alipay/sofa/jraft/storage/LogStorage;
+      95: lload_1
+      96: invokeinterface #248,  3          // InterfaceMethod com/alipay/sofa/jraft/storage/LogStorage.getEntry:(J)Lcom/alipay/sofa/jraft/entity/LogEntry;
+     101: astore_3
+     102: aload_3
+     103: ifnonnull     129
+     106: aload_0
+     107: getstatic     #124                // Field com/alipay/sofa/jraft/error/RaftError.EIO:Lcom/alipay/sofa/jraft/error/RaftError;
+     110: invokevirtual #172                // Method com/alipay/sofa/jraft/error/RaftError.getNumber:()I
+     113: ldc           #249                // String Corrupted entry at index=%d, not found
+     115: iconst_1
+     116: anewarray     #126                // class java/lang/Object
+     119: dup
+     120: iconst_0
+     121: lload_1
+     122: invokestatic  #166                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     125: aastore
+     126: invokespecial #1                  // Method reportError:(ILjava/lang/String;[Ljava/lang/Object;)V
+     129: aload_3
+     130: ifnull        227
+     133: aload_0
+     134: getfield      #7                  // Field raftOptions:Lcom/alipay/sofa/jraft/option/RaftOptions;
+     137: invokevirtual #134                // Method com/alipay/sofa/jraft/option/RaftOptions.isEnableLogEntryChecksum:()Z
+     140: ifeq          227
+     143: aload_3
+     144: invokevirtual #250                // Method com/alipay/sofa/jraft/entity/LogEntry.isCorrupted:()Z
+     147: ifeq          227
+     150: ldc           #251                // String Corrupted entry at index=%d, term=%d, expectedChecksum=%d, realChecksum=%d
+     152: iconst_4
+     153: anewarray     #126                // class java/lang/Object
+     156: dup
+     157: iconst_0
+     158: lload_1
+     159: invokestatic  #166                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     162: aastore
+     163: dup
+     164: iconst_1
+     165: aload_3
+     166: invokevirtual #145                // Method com/alipay/sofa/jraft/entity/LogEntry.getId:()Lcom/alipay/sofa/jraft/entity/LogId;
+     169: invokevirtual #233                // Method com/alipay/sofa/jraft/entity/LogId.getTerm:()J
+     172: invokestatic  #166                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     175: aastore
+     176: dup
+     177: iconst_2
+     178: aload_3
+     179: invokevirtual #252                // Method com/alipay/sofa/jraft/entity/LogEntry.getChecksum:()J
+     182: invokestatic  #166                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     185: aastore
+     186: dup
+     187: iconst_3
+     188: aload_3
+     189: invokevirtual #135                // Method com/alipay/sofa/jraft/entity/LogEntry.checksum:()J
+     192: invokestatic  #166                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     195: aastore
+     196: invokestatic  #245                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+     199: astore        4
+     201: aload_0
+     202: getstatic     #124                // Field com/alipay/sofa/jraft/error/RaftError.EIO:Lcom/alipay/sofa/jraft/error/RaftError;
+     205: invokevirtual #172                // Method com/alipay/sofa/jraft/error/RaftError.getNumber:()I
+     208: aload         4
+     210: iconst_0
+     211: anewarray     #126                // class java/lang/Object
+     214: invokespecial #1                  // Method reportError:(ILjava/lang/String;[Ljava/lang/Object;)V
+     217: new           #253                // class com/alipay/sofa/jraft/error/LogEntryCorruptedException
+     220: dup
+     221: aload         4
+     223: invokespecial #254                // Method com/alipay/sofa/jraft/error/LogEntryCorruptedException."<init>":(Ljava/lang/String;)V
+     226: athrow
+     227: aload_3
+     228: areturn
+    Exception table:
+       from    to  target type
+           9    29    77   any
+          40    53    77   any
+          77    79    77   any

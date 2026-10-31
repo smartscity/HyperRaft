@@ -1,6 +1,7 @@
 # Corrected normal-write diagnostic: bilingual report
 
 - [中文报告](report.zh-CN.md) · [English report](report.en.md)
+- [中文归因附录](attribution.zh-CN.md) · [English attribution appendix](attribution.en.md)
 - [中文资源流程图](resource-flow.zh-CN.png) · [English resource flow](resource-flow.en.png)
 - [中文阶段对照图](stage-comparison.zh-CN.png) · [English stage comparison](stage-comparison.en.png)
 - [Validation](../../evidence/2026-10-31-normal-stages/corrected-41167409525/validation.json)
