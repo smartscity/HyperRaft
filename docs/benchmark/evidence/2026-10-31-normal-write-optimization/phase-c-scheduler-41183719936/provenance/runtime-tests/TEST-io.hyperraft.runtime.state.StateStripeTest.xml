@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.StateStripeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:33.887Z" hostname="runnervm48cm3" time="0.054">
+  <properties/>
+  <testcase name="queuedQueriesAreBoundedAndCancelledWorkReturnsItsCredit(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.013"/>
+  <testcase name="runtimeGroupRegistrationRecoversBeforeAdmissionAndStaysBounded(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.011"/>
+  <testcase name="shutdownRejectsAcceptedQueuedQueryAndNeverRunsItsCallback(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.008"/>
+  <testcase name="rejectedWorkerStartClosesAdmission(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.006"/>
+  <testcase name="committedApplyAndQueryRunOnTheSameStripeOwner(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

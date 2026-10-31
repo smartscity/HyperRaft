@@ -1,0 +1,1 @@
+{"coverageRequiresRequestAccounting":true,"exportedEvents":167832,"recordingMaxBytes":268435456,"eventTypes":{"jdk.ThreadPark":15433,"jdk.JavaMonitorEnter":3,"jdk.JavaMonitorWait":18012,"io.hyperraft.AccountStage":134345,"jdk.SafepointBegin":22,"jdk.GCPhasePause":16,"jdk.FileRead":1},"exportTruncated":false}

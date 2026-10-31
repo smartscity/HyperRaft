@@ -1,0 +1,12 @@
+{
+  "runtimeTests": {
+    "tests": 132,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "build": "PASS in 2m13s",
+  "command": ":hyperraft-runtime:test :hyperraft-benchmark:installDist",
+  "productionSourcesIdenticalTo": "5e10100a9c2b6367a335f86463fd0597b774ee3b",
+  "fullRepositoryCleanBuild": "NOT_RERUN for rollback; production identity matches retained Phase B full-build snapshot; candidate full clean proof remains separately recorded"
+}

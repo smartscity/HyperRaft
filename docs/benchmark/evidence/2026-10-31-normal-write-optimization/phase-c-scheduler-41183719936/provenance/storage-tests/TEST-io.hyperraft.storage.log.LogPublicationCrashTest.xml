@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.LogPublicationCrashTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:37.798Z" hostname="runnervm48cm3" time="1.385">
+  <properties/>
+  <testcase name="failedMetadataPublicationPoisonsLiveAdapterAndTrimsUnpublishedBytes(Path)" classname="io.hyperraft.storage.log.LogPublicationCrashTest" time="0.023"/>
+  <testcase name="forcedProcessDeathPreservesPublicationAndCommittedPrefix(Path)" classname="io.hyperraft.storage.log.LogPublicationCrashTest" time="0.613"/>
+  <testcase name="processDeathAtEveryBatchPublicationBoundaryNeverAcceptsAPartialBatch(Path)" classname="io.hyperraft.storage.log.LogPublicationCrashTest" time="0.746"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

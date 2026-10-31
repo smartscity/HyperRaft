@@ -1,0 +1,338 @@
+{
+  "status": "PASS",
+  "rawArchiveBytes": 135277353,
+  "rawArchiveSha256": "fa6e78726fcad94f250c7faca0738b546c6edfd7c6ef0e5b0e7fef6553bfd39f",
+  "strictLocalRevalidation": "normal_write_compare.py report completed with exit 0",
+  "cases": 18,
+  "checks": [
+    "full ZIP checksum",
+    "raw manifest",
+    "source and binary before/after",
+    "common harness and dependency hashes",
+    "full request correlation",
+    "native dump absence",
+    "asynchronous sampling absence",
+    "history and replica agreement",
+    "complete two-peer preparation and tracked-entry coverage",
+    "balanced storage slots",
+    "peer request identity reconstruction"
+  ],
+  "remoteTests": [
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.FileLogStorageTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.BatchDurabilityTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.file.GovernedHostingCatalogTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.snapshot.FileSnapshotStorageTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.ConfigurationCodecTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.RecentLogStorageConcurrencyTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.log.RecentLogEntriesTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.election.ElectionMetadataCodecTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/storage-tests/TEST-io.hyperraft.storage.file.FileReplicaHostingCatalogTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/native-startup-tests/TEST-io.hyperraft.benchmark.JraftMultiGroupTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/native-startup-tests/TEST-io.hyperraft.benchmark.BenchmarkTcpPortsTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.precompute.PrecomputationQueueTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.AppendMailboxTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.StateStripeTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.state.MultiGroupIsolationTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/runtime-tests/TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/baseline/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "provenance/candidate/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "formalCapacity": "NOT_COMPARABLE"
+}

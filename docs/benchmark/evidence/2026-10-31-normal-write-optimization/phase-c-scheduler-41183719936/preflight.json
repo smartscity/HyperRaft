@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/normal-compare-data",
+  "diskFreeBytes": 12654272512,
+  "loadAverage": [
+    2.49609375,
+    1.50927734375,
+    0.638671875
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-10-31T08:17:23.025513+00:00"
+}

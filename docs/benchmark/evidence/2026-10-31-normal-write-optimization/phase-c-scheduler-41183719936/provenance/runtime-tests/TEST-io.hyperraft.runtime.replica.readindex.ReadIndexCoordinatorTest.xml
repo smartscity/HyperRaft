@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:30.770Z" hostname="runnervm48cm3" time="0.248">
+  <properties/>
+  <testcase name="batchQueueObservationFollowsAdmissionRejectionAndInvalidation()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.221"/>
+  <testcase name="cancelledActiveBatchDoesNotBlockAQueuedRound()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.004"/>
+  <testcase name="invalidationReleasesAllBatchCapacityForTheNextTerm()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.008"/>
+  <testcase name="staleDuplicateAndWrongTermResponsesNeverFormQuorum()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.001"/>
+  <testcase name="batchSizeBoundsEachRoundAndQueuesTheRemainder()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.005"/>
+  <testcase name="termChangeAndDeadlineFailPendingReads()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.0"/>
+  <testcase name="batchDelayFlushesAnUnderfilledBatch()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.0"/>
+  <testcase name="oneRoundCompletesHundredReadsAtCapturedBarrier()" classname="io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

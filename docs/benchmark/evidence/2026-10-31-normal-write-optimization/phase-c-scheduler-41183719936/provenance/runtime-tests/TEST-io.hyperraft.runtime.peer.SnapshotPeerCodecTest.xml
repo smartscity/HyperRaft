@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:26.581Z" hostname="runnervm48cm3" time="0.012">
+  <properties/>
+  <testcase name="unknownVersionTruncationAndOversizedChunkFailClosed()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.002"/>
+  <testcase name="chunkAndResultRoundTripAtMaximumBound()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.007"/>
+  <testcase name="jointConfigurationTravelsWithSnapshotChunk()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

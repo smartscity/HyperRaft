@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:26.618Z" hostname="runnervm48cm3" time="0.168">
+  <properties/>
+  <testcase name="publishedSnapshotBeforeCompactionReconcilesAndReplaysCommittedTail(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.028"/>
+  <testcase name="snapshotMembershipMustMatchRetainedConfiguration(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.024"/>
+  <testcase name="durableCommitBeforeApplyReplaysIntoFreshState(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.012"/>
+  <testcase name="corruptMetadataAndStorageIoAreDistinct(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.006"/>
+  <testcase name="missingCommittedEntryAndUnsafeBoundaryFailClosed(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.013"/>
+  <testcase name="matchingJointSnapshotRetainsUncommittedStableSuffixAndCanRollItBack(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.021"/>
+  <testcase name="durableCommittedPrefixReplaysInOrderAndTailNeverApplies(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.011"/>
+  <testcase name="decodeAndStateReplayFailuresRetainTypedPosition(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.009"/>
+  <testcase name="leftoverTemporaryImageIsIgnoredAtCrashBoundary(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.01"/>
+  <testcase name="legacySnapshotCannotEraseARetainedConfiguration(Path)" classname="io.hyperraft.runtime.recovery.ReplicaRecoveryTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.AppendMailboxTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-31T08:16:26.788Z" hostname="runnervm48cm3" time="0.018">
+  <properties/>
+  <testcase name="backlogFormsOrderedBoundedBatchesWithoutEmptyFlushes()" classname="io.hyperraft.runtime.replica.AppendMailboxTest" time="0.013"/>
+  <testcase name="shutdownRejectsStagedRingAndLookAheadAndReleasesCapacity()" classname="io.hyperraft.runtime.replica.AppendMailboxTest" time="0.002"/>
+  <testcase name="byteSplitPreservesLookAheadAndCredits()" classname="io.hyperraft.runtime.replica.AppendMailboxTest" time="0.001"/>
+  <testcase name="deadlineStartsAtAdmissionAndFullBatchDoesNotWait()" classname="io.hyperraft.runtime.replica.AppendMailboxTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

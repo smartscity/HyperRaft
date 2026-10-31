@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1950" viewBox="0 0 1800 1950">
+<rect width="1800" height="1950" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033} .muted{fill:#536175} .num{font-variant-numeric:tabular-nums}</style>
+<text x="40" y="52" font-size="34" style="font-weight:bold;">Phase C 调度试验已回滚：十二位置对照</text>
+<text x="40" y="88" font-size="21" style="">同 runner / 相同探针 / 三轮交错 / 64 在途 / 原生持久化 / 不含 Client RPC</text>
+<text x="40" y="122" font-size="20" style="">条长只比较 Mean，全部行共用比例尺；P50/P99 另列。资源是代码路径角色，不是独占耗时。</text>
+<text x="500" y="171" font-size="25" style="fill:#64748b;font-weight:bold;">缓存基线 HyperRaft</text>
+<text x="500" y="207" font-size="24" style="">Mean 121.210 ms</text>
+<text x="500" y="239" font-size="20" style="">P50 111.941 / P99 305.367</text>
+<text x="920" y="171" font-size="25" style="fill:#0d9488;font-weight:bold;">调度候选 HyperRaft</text>
+<text x="920" y="207" font-size="24" style="">Mean 116.298 ms</text>
+<text x="920" y="239" font-size="20" style="">P50 104.095 / P99 285.672</text>
+<text x="1340" y="171" font-size="25" style="fill:#2563eb;font-weight:bold;">JRaft</text>
+<text x="1340" y="207" font-size="24" style="">Mean 81.435 ms</text>
+<text x="1340" y="239" font-size="20" style="">P50 77.423 / P99 167.572</text>
+<text x="40" y="205" font-size="25" style="font-weight:bold;">全程耗时</text>
+<rect x="24" y="270" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="297" font-size="20" style="font-weight:bold;">1. 请求提交 / 准入排队</text>
+<text x="40" y="330" font-size="17" style="fill:#64748b;">CPU / 内存 / 准入队列</text>
+<text x="40" y="362" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +1.566 ms</text>
+<rect x="500" y="287" width="10.942" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="334" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 3.511 ms</text>
+<text x="500" y="367" font-size="19" style="">P50 1.711 / P99 27.656</text>
+<rect x="920" y="287" width="15.821" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="334" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 5.077 ms</text>
+<text x="920" y="367" font-size="19" style="">P50 3.547 / P99 27.135</text>
+<rect x="1340" y="287" width="1.509" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="334" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.484 ms</text>
+<text x="1340" y="367" font-size="19" style="">P50 0.148 / P99 4.319</text>
+<rect x="24" y="396" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="423" font-size="20" style="font-weight:bold;">2. 日志接纳至业务 Apply 开始</text>
+<text x="40" y="456" font-size="17" style="fill:#64748b;">共识与 Apply 总区间（父区间）</text>
+<text x="40" y="488" font-size="18" style="fill:#047857;">候选 Mean 变化 -6.635 ms</text>
+<rect x="500" y="413" width="360.000" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="460" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 115.520 ms</text>
+<text x="500" y="493" font-size="19" style="">P50 106.962 / P99 285.659</text>
+<rect x="920" y="413" width="339.324" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="460" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 108.886 ms</text>
+<text x="920" y="493" font-size="19" style="">P50 96.679 / P99 274.464</text>
+<rect x="1340" y="413" width="246.643" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="460" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 79.145 ms</text>
+<text x="1340" y="493" font-size="19" style="">P50 75.026 / P99 164.412</text>
+<rect x="24" y="522" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="549" font-size="20" style="font-weight:bold;">3. 业务计算</text>
+<text x="40" y="582" font-size="17" style="fill:#64748b;">CPU / 内存</text>
+<text x="40" y="614" font-size="18" style="fill:#047857;">候选 Mean 变化 -0.000 ms</text>
+<rect x="500" y="539" width="0.146" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="586" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.047 ms</text>
+<text x="500" y="619" font-size="19" style="">P50 0.010 / P99 0.855</text>
+<rect x="920" y="539" width="0.144" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="586" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.046 ms</text>
+<text x="920" y="619" font-size="19" style="">P50 0.011 / P99 0.811</text>
+<rect x="1340" y="539" width="0.115" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="586" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.037 ms</text>
+<text x="1340" y="619" font-size="19" style="">P50 0.005 / P99 0.895</text>
+<rect x="24" y="648" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="675" font-size="20" style="font-weight:bold;">4. 不可变状态安装</text>
+<text x="40" y="708" font-size="17" style="fill:#64748b;">内存分配 / 历史复制 / CPU</text>
+<text x="40" y="740" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.047 ms</text>
+<rect x="500" y="665" width="4.387" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="712" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 1.408 ms</text>
+<text x="500" y="745" font-size="19" style="">P50 1.053 / P99 5.998</text>
+<rect x="920" y="665" width="4.535" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="712" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 1.455 ms</text>
+<text x="920" y="745" font-size="19" style="">P50 1.096 / P99 5.789</text>
+<rect x="1340" y="665" width="3.440" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="712" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 1.104 ms</text>
+<text x="1340" y="745" font-size="19" style="">P50 0.457 / P99 5.491</text>
+<rect x="24" y="774" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="801" font-size="20" style="font-weight:bold;">5. 状态安装至观察到完成</text>
+<text x="40" y="834" font-size="17" style="fill:#64748b;">回执 / 轮询观察</text>
+<text x="40" y="866" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.111 ms</text>
+<rect x="500" y="791" width="2.255" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="838" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.724 ms</text>
+<text x="500" y="871" font-size="19" style="">P50 0.305 / P99 5.171</text>
+<rect x="920" y="791" width="2.600" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="838" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.834 ms</text>
+<text x="920" y="871" font-size="19" style="">P50 0.429 / P99 4.963</text>
+<rect x="1340" y="791" width="2.073" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="838" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.665 ms</text>
+<text x="1340" y="871" font-size="19" style="">P50 0.255 / P99 4.610</text>
+<text x="40" y="934" font-size="22" style="fill:#9a3412;">以下为重叠细节，已计入上方 1–5 项，不能再次相加。</text>
+<rect x="24" y="948" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="975" font-size="20" style="font-weight:bold;">6. 存储准备 / 排队</text>
+<text x="40" y="1008" font-size="17" style="fill:#64748b;">存储队列 / 调度</text>
+<text x="40" y="1040" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.242 ms</text>
+<rect x="500" y="965" width="1.346" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1012" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.432 ms</text>
+<text x="500" y="1045" font-size="19" style="">P50 0.164 / P99 3.641</text>
+<rect x="920" y="965" width="2.099" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1012" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.674 ms</text>
+<text x="920" y="1045" font-size="19" style="">P50 0.206 / P99 4.344</text>
+<rect x="1340" y="965" width="2.255" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1012" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 0.724 ms</text>
+<text x="1340" y="1045" font-size="19" style="">P50 0.242 / P99 4.520</text>
+<rect x="24" y="1074" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1101" font-size="20" style="font-weight:bold;">7. Leader 日志同步持久化</text>
+<text x="40" y="1134" font-size="17" style="fill:#64748b;">磁盘 / force / 软件与锁</text>
+<text x="40" y="1166" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.611 ms</text>
+<rect x="500" y="1091" width="9.690" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1138" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 3.109 ms</text>
+<text x="500" y="1171" font-size="19" style="">P50 2.316 / P99 10.342</text>
+<rect x="920" y="1091" width="11.595" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1138" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 3.721 ms</text>
+<text x="920" y="1171" font-size="19" style="">P50 2.836 / P99 10.574</text>
+<rect x="1340" y="1091" width="3.264" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1138" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 1.048 ms</text>
+<text x="1340" y="1171" font-size="19" style="">P50 0.650 / P99 4.868</text>
+<rect x="24" y="1200" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1227" font-size="20" style="font-weight:bold;">8. 首次发送至首次成功 ACK</text>
+<text x="40" y="1260" font-size="17" style="fill:#64748b;">网络 / Follower 磁盘 / ACK 消费</text>
+<text x="40" y="1292" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +2.268 ms</text>
+<rect x="500" y="1217" width="41.685" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1264" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 13.376 ms</text>
+<text x="500" y="1297" font-size="19" style="">P50 12.102 / P99 35.581</text>
+<rect x="920" y="1217" width="48.754" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1264" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 15.645 ms</text>
+<text x="920" y="1297" font-size="19" style="">P50 13.607 / P99 39.434</text>
+<rect x="1340" y="1217" width="15.201" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1264" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 4.878 ms</text>
+<text x="1340" y="1297" font-size="19" style="">P50 3.577 / P99 22.180</text>
+<rect x="24" y="1326" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1353" font-size="20" style="font-weight:bold;">9. 日志接纳至提交派发</text>
+<text x="40" y="1386" font-size="17" style="fill:#64748b;">owner / 磁盘 / 复制门禁</text>
+<text x="40" y="1418" font-size="18" style="fill:#047857;">候选 Mean 变化 -17.655 ms</text>
+<rect x="500" y="1343" width="134.560" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1390" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 43.179 ms</text>
+<text x="500" y="1423" font-size="19" style="">P50 36.911 / P99 136.061</text>
+<rect x="920" y="1343" width="79.542" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1390" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 25.524 ms</text>
+<text x="920" y="1423" font-size="19" style="">P50 22.077 / P99 64.365</text>
+<rect x="1340" y="1343" width="16.517" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1390" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 5.300 ms</text>
+<text x="1340" y="1423" font-size="19" style="">P50 3.919 / P99 24.904</text>
+<rect x="24" y="1452" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1479" font-size="20" style="font-weight:bold;">10. 提交元数据存储排队</text>
+<text x="40" y="1512" font-size="17" style="fill:#64748b;">存储队列 / 调度</text>
+<text x="40" y="1544" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.014 ms</text>
+<rect x="500" y="1469" width="0.890" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1516" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 0.286 ms</text>
+<text x="500" y="1549" font-size="19" style="">P50 0.107 / P99 2.245</text>
+<rect x="920" y="1469" width="0.935" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1516" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 0.300 ms</text>
+<text x="920" y="1549" font-size="19" style="">P50 0.113 / P99 2.447</text>
+<text x="1340" y="1504" font-size="18" style="">N/A — 无独立同名文件</text>
+<rect x="24" y="1578" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1605" font-size="20" style="font-weight:bold;">11. 提交元数据持久化</text>
+<text x="40" y="1638" font-size="17" style="fill:#64748b;">磁盘 / 原子发布 / 锁</text>
+<text x="40" y="1670" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +0.078 ms</text>
+<rect x="500" y="1595" width="6.739" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1642" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 2.162 ms</text>
+<text x="500" y="1675" font-size="19" style="">P50 1.544 / P99 6.379</text>
+<rect x="920" y="1595" width="6.982" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1642" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 2.240 ms</text>
+<text x="920" y="1675" font-size="19" style="">P50 1.906 / P99 6.461</text>
+<text x="1340" y="1630" font-size="18" style="">N/A — 无独立同名文件</text>
+<rect x="24" y="1704" width="1752" height="119" rx="12" fill="white"/>
+<text x="40" y="1731" font-size="20" style="font-weight:bold;">12. 提交派发至业务 Apply 开始</text>
+<text x="40" y="1764" font-size="17" style="fill:#64748b;">Apply 队列 / 读取 / 锁 / 前序业务</text>
+<text x="40" y="1796" font-size="18" style="fill:#b91c1c;">候选 Mean 变化 +11.020 ms</text>
+<rect x="500" y="1721" width="225.440" height="17" rx="3" fill="#64748b"/>
+<text x="500" y="1768" font-size="23" style="fill:#64748b;font-weight:bold;">Mean 72.341 ms</text>
+<text x="500" y="1801" font-size="19" style="">P50 58.943 / P99 256.675</text>
+<rect x="920" y="1721" width="259.782" height="17" rx="3" fill="#0d9488"/>
+<text x="920" y="1768" font-size="23" style="fill:#0d9488;font-weight:bold;">Mean 83.361 ms</text>
+<text x="920" y="1801" font-size="19" style="">P50 72.552 / P99 249.734</text>
+<rect x="1340" y="1721" width="230.126" height="17" rx="3" fill="#2563eb"/>
+<text x="1340" y="1768" font-size="23" style="fill:#2563eb;font-weight:bold;">Mean 73.845 ms</text>
+<text x="1340" y="1801" font-size="19" style="">P50 69.441 / P99 159.660</text>
+<text x="40" y="1900" font-size="21" style="fill:#6d28d9;">JVM / OS 抖动可能跨越所有步骤；高 P99 不能单独归因为 GC。分位数不可相加；N/A 不是零。</text>
+</svg>

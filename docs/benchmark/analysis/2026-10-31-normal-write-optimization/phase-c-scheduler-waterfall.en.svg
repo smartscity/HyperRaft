@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640">
+<rect width="1600" height="640" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC",sans-serif;fill:#172033}</style>
+<text x="35" y="45" font-size="30">Phase C: decomposition of the end-to-end mean change</text>
+<text x="35" y="82" font-size="20">Same-runner experiment: one scheduling change; interval deltas are not independent optimization gains.</text>
+<path d="M75 490.000 H1560" stroke="#e2e8f0"/>
+<text x="20" y="496.0" font-size="18">0</text>
+<path d="M75 467.280 H1560" stroke="#e2e8f0"/>
+<text x="20" y="473.27960640592" font-size="18">10</text>
+<path d="M75 444.559 H1560" stroke="#e2e8f0"/>
+<text x="20" y="450.55921281184" font-size="18">20</text>
+<path d="M75 421.839 H1560" stroke="#e2e8f0"/>
+<text x="20" y="427.83881921776003" font-size="18">30</text>
+<path d="M75 399.118 H1560" stroke="#e2e8f0"/>
+<text x="20" y="405.11842562368" font-size="18">40</text>
+<path d="M75 376.398 H1560" stroke="#e2e8f0"/>
+<text x="20" y="382.3980320296" font-size="18">50</text>
+<path d="M75 353.678 H1560" stroke="#e2e8f0"/>
+<text x="20" y="359.67763843552" font-size="18">60</text>
+<path d="M75 330.957 H1560" stroke="#e2e8f0"/>
+<text x="20" y="336.95724484144" font-size="18">70</text>
+<path d="M75 308.237 H1560" stroke="#e2e8f0"/>
+<text x="20" y="314.23685124736005" font-size="18">80</text>
+<path d="M75 285.516 H1560" stroke="#e2e8f0"/>
+<text x="20" y="291.51645765328004" font-size="18">90</text>
+<path d="M75 262.796 H1560" stroke="#e2e8f0"/>
+<text x="20" y="268.79606405920003" font-size="18">100</text>
+<path d="M75 240.076 H1560" stroke="#e2e8f0"/>
+<text x="20" y="246.07567046512006" font-size="18">110</text>
+<path d="M75 217.355 H1560" stroke="#e2e8f0"/>
+<text x="20" y="223.35527687104002" font-size="18">120</text>
+<path d="M75 194.635 H1560" stroke="#e2e8f0"/>
+<text x="20" y="200.63488327696007" font-size="18">130</text>
+<path d="M75 171.914 H1560" stroke="#e2e8f0"/>
+<text x="20" y="177.91448968288006" font-size="18">140</text>
+<path d="M75 149.194 H1560" stroke="#e2e8f0"/>
+<text x="20" y="155.19409608880005" font-size="18">150</text>
+<rect x="90" y="214.607" width="110" height="275.393" fill="#64748b" rx="3"/>
+<text x="90" y="202.60722494427228" font-size="22">121.210</text>
+<text x="78" y="525" font-size="18">Cache baseline</text>
+<path d="M215 214.607 H365" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="255" y="211.050" width="110" height="3.557" fill="#dc2626" rx="3"/>
+<text x="255" y="199.04984000862737" font-size="22">+1.566</text>
+<text x="243" y="525" font-size="18">1 Admission</text>
+<path d="M380 211.050 H530" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="420" y="211.050" width="110" height="40.112" fill="#0d9488" rx="3"/>
+<text x="420" y="199.04984000862737" font-size="22">-17.655</text>
+<text x="408" y="525" font-size="18">9 Pre-commit</text>
+<path d="M545 251.162 H695" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="585" y="226.124" width="110" height="25.038" fill="#dc2626" rx="3"/>
+<text x="585" y="214.12396397576958" font-size="22">+11.020</text>
+<text x="573" y="525" font-size="18">12 Apply wait</text>
+<path d="M710 226.124 H860" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="750" y="226.124" width="110" height="0.500" fill="#0d9488" rx="3"/>
+<text x="750" y="214.12396397576958" font-size="22">-0.000</text>
+<text x="738" y="525" font-size="18">3 Compute</text>
+<path d="M875 226.125 H1025" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="915" y="226.017" width="110" height="0.500" fill="#dc2626" rx="3"/>
+<text x="915" y="214.0171822776298" font-size="22">+0.047</text>
+<text x="903" y="525" font-size="18">4 Install</text>
+<path d="M1040 226.017 H1190" stroke="#64748b" stroke-dasharray="4 4"/>
+<rect x="1080" y="225.765" width="110" height="0.500" fill="#dc2626" rx="3"/>
+<text x="1080" y="213.76532637308424" font-size="22">+0.111</text>
+<text x="1068" y="525" font-size="18">5 Delivery</text>
+<rect x="1245" y="225.765" width="110" height="264.235" fill="#0d9488" rx="3"/>
+<text x="1245" y="213.76532637308424" font-size="22">116.298</text>
+<text x="1233" y="525" font-size="18">Candidate</text>
+<rect x="1410" y="304.977" width="110" height="185.023" fill="#2563eb" rx="3"/>
+<text x="1410" y="292.9765370362368" font-size="22">81.435</text>
+<text x="1398" y="525" font-size="18">JRaft</text>
+<text x="35" y="580" font-size="20">Milliseconds; rows 1, 9, 12, 3, 4, 5 partition the request. Do not add row 2 or percentiles.</text>
+<text x="35" y="614" font-size="20">Trial rejected: inconsistent round outcomes and worse P99.9. All tails retained.</text>
+</svg>

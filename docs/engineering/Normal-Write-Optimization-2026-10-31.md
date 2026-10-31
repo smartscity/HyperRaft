@@ -28,7 +28,7 @@ change is presumed; a proposed incompatible change gets its own design decision.
 |---|---|---|---|
 | A | Boundary audit, code/thread diagrams, original-condition repetitions | COMPLETE (hosted diagnostics) | No production optimization; original hardware not reproduced |
 | B | Bounded log-owner recent entries and safe Apply retrieval | COMPLETE (same-runner diagnostic); Phase F generalization pending | RETAIN for subsequent phases; mean −9.60%, pooled P99 −13.32%; admission/replication regressions retained |
-| C | Pre-send waiting, peer flow control and replication scheduling | IN_PROGRESS: gate diagnosis COMPLETE; isolated fair-scheduling candidate correctness PASS; timing pending | Runtime retention requires repeated timing |
+| C | Pre-send waiting, peer flow control and replication scheduling | COMPLETE: diagnosis and fair-scheduling trial verified | ROLLBACK scheduling; E2E improvement inconsistent and P99.9 regresses |
 | D | Commit publication and WAL lifecycle, preserving recovery | NOT_RUN | Evidence required |
 | E | Admission/owner scheduling | NOT_RUN | Evidence required |
 | F | Cross-scenario correctness, repeated comparisons, final report | NOT_RUN | Evidence required |
@@ -535,3 +535,36 @@ Known trial risks remain smaller catch-up batches, extra read submissions,
 Follower force frequency, altered admission waiting and ACK/P99 tails. Correctness
 checks do not establish their performance outcome. Retention awaits the documented
 same-runner experiment after full correctness and fixed-work trace validation.
+
+## Phase C retention decision after Actions 41183719936
+
+Trial7ee17c9 versus cache baseline9942c13 completed18same-runner samples. Full
+archive SHA256,raw manifests,source/binaries,complete timelines and gate coverage
+passed independent local revalidation. This EPYC7763 host differs from the earlier
+EPYC9V45 job,so absolute cross-job differences are not optimization evidence.
+
+Pre-send mean29.726→9.807ms validates the scheduling mechanism. E2E pooled mean
+121.210→116.298ms does not establish consistent improvement: round sample-mean
+changes−11.88%,+1.23%,+0.16%; P99.9 rises358.196→470.888ms. Admission and ACK
+waiting regress. Earlier commit dispatch also moves the start of stage12,so its
+11.020ms increase is not proof of11ms additional execution per Apply.
+
+Decision: ROLLBACK only ReplicaAgent scheduling and the candidate-specific
+fairness assertion; retain cache/probes/port reservations and the reproducible
+trial commit. Peer occupancy rises to78.7–81.2%,while actual replication batches
+shrink17.070→9.819. This exposes a possible next single-flight constraint,not
+proof that multiple flights have no value. Do not stack additional protocol
+complexity before equal-history/fixed-arrival controls establish the residual
+critical path. More commits also do not mean more total Leader force: append
+batches grow and total observed forces/request fall1.4725→1.1746.
+
+[Chinese twelve-position review](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-c-scheduler.zh-CN.md) ·
+[English review](../benchmark/analysis/2026-10-31-normal-write-optimization/phase-c-scheduler.en.md) ·
+[Complete raw/provenance/rollback evidence](../benchmark/evidence/2026-10-31-normal-write-optimization/phase-c-scheduler-41183719936/README.md).
+
+Post-rollback Runtime132tests pass without failures/errors/skips; distribution
+rebuild passes in2m13s. Production main sources outside benchmark are byte-identical
+to the retained5e10100full-build snapshot. This targeted rollback check is not a
+new whole-repository clean build. Candidate7ee17c9's full clean results and rejected
+performance remain preserved. Bilingual SVGs were visually reviewed; no protocol
+window,force,success semantics or resource bounds changed in the retained runtime.

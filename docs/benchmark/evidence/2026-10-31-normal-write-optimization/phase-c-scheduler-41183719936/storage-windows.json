@@ -1,0 +1,953 @@
+{
+  "semantics": "Leader operation wall spans, with contained sequential force wall spans and residual. Residual is not exclusively open/write/close or CPU. Forces are software wall time, not isolated device service. Per-operation and per-request statistics differ. No timing rerun.",
+  "cases": [
+    {
+      "variant": "BASELINE",
+      "sample": "1-1",
+      "completed": 5167,
+      "appendBatches": 2348,
+      "appendEntries": 5167,
+      "meanAppendEntries": 2.200596252129472,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2348,
+          "wall": {
+            "count": 2348,
+            "meanMs": 2.5824282291311755,
+            "maxMs": 73.797632,
+            "p50Ms": 2.029157,
+            "p95Ms": 5.656851,
+            "p99Ms": 8.116007,
+            "p999Ms": 14.386154
+          },
+          "force": {
+            "count": 2348,
+            "meanMs": 1.8445134186541738,
+            "maxMs": 68.312724,
+            "p50Ms": 1.396391,
+            "p95Ms": 4.211482,
+            "p99Ms": 5.896406,
+            "p999Ms": 13.911627
+          },
+          "remaining": {
+            "count": 2348,
+            "meanMs": 0.7379148104770017,
+            "maxMs": 12.677396,
+            "p50Ms": 0.476078,
+            "p95Ms": 2.020802,
+            "p99Ms": 4.087342,
+            "p999Ms": 8.326864
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2348,
+            "FORCE_METADATA": 2348,
+            "FORCE_DIRECTORY": 2348
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 483,
+          "wall": {
+            "count": 483,
+            "meanMs": 1.784879265010352,
+            "maxMs": 6.865241,
+            "p50Ms": 1.412998,
+            "p95Ms": 4.023981,
+            "p99Ms": 6.028552,
+            "p999Ms": 6.865241
+          },
+          "force": {
+            "count": 483,
+            "meanMs": 1.1990317101449275,
+            "maxMs": 5.723625,
+            "p50Ms": 0.916694,
+            "p95Ms": 2.75409,
+            "p99Ms": 4.454641,
+            "p999Ms": 5.723625
+          },
+          "remaining": {
+            "count": 483,
+            "meanMs": 0.5858475548654244,
+            "maxMs": 5.182135,
+            "p50Ms": 0.374119,
+            "p95Ms": 1.630653,
+            "p99Ms": 2.802337,
+            "p999Ms": 5.182135
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 483,
+            "FORCE_DIRECTORY": 483
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "1-2",
+      "completed": 6535,
+      "appendBatches": 1396,
+      "appendEntries": 6535,
+      "meanAppendEntries": 4.6812320916905446,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 1396,
+          "wall": {
+            "count": 1396,
+            "meanMs": 3.4725354849570205,
+            "maxMs": 349.704973,
+            "p50Ms": 2.751702,
+            "p95Ms": 6.410942,
+            "p99Ms": 8.978557,
+            "p999Ms": 54.394543
+          },
+          "force": {
+            "count": 1396,
+            "meanMs": 2.5028466146131807,
+            "maxMs": 347.769163,
+            "p50Ms": 1.80778,
+            "p95Ms": 4.819972,
+            "p99Ms": 6.941911,
+            "p999Ms": 51.317859
+          },
+          "remaining": {
+            "count": 1396,
+            "meanMs": 0.9696888703438395,
+            "maxMs": 10.469623,
+            "p50Ms": 0.65314,
+            "p95Ms": 2.677718,
+            "p99Ms": 5.331098,
+            "p999Ms": 9.195769
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1396,
+            "FORCE_METADATA": 1396,
+            "FORCE_DIRECTORY": 1396
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 1023,
+          "wall": {
+            "count": 1023,
+            "meanMs": 2.235056363636364,
+            "maxMs": 52.464729,
+            "p50Ms": 1.843216,
+            "p95Ms": 4.821123,
+            "p99Ms": 6.564773,
+            "p999Ms": 11.72705
+          },
+          "force": {
+            "count": 1023,
+            "meanMs": 1.5430245122189639,
+            "maxMs": 51.84001,
+            "p50Ms": 1.167864,
+            "p95Ms": 3.566316,
+            "p99Ms": 5.446964,
+            "p999Ms": 11.331911
+          },
+          "remaining": {
+            "count": 1023,
+            "meanMs": 0.6920318514173999,
+            "maxMs": 7.194231,
+            "p50Ms": 0.435233,
+            "p95Ms": 1.937282,
+            "p99Ms": 3.410025,
+            "p999Ms": 5.343181
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1023,
+            "FORCE_DIRECTORY": 1023
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "1-5",
+      "completed": 5395,
+      "appendBatches": 1567,
+      "appendEntries": 5395,
+      "meanAppendEntries": 3.4428844926611357,
+      "operations": {
+        "COMMIT_IO_BEGIN": {
+          "count": 1203,
+          "wall": {
+            "count": 1203,
+            "meanMs": 2.075662502078138,
+            "maxMs": 29.495042,
+            "p50Ms": 1.722861,
+            "p95Ms": 4.675982,
+            "p99Ms": 6.291422,
+            "p999Ms": 21.50241
+          },
+          "force": {
+            "count": 1203,
+            "meanMs": 1.4549753890274313,
+            "maxMs": 26.331599,
+            "p50Ms": 1.123661,
+            "p95Ms": 3.489166,
+            "p99Ms": 5.546275,
+            "p999Ms": 14.381919
+          },
+          "remaining": {
+            "count": 1203,
+            "meanMs": 0.6206871130507066,
+            "maxMs": 7.120491,
+            "p50Ms": 0.40162,
+            "p95Ms": 1.723792,
+            "p99Ms": 3.269453,
+            "p999Ms": 5.719533
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1203,
+            "FORCE_DIRECTORY": 1203
+          }
+        },
+        "IO_BEGIN": {
+          "count": 1567,
+          "wall": {
+            "count": 1567,
+            "meanMs": 2.791160188257818,
+            "maxMs": 32.521879,
+            "p50Ms": 2.339183,
+            "p95Ms": 5.841548,
+            "p99Ms": 8.595539,
+            "p999Ms": 24.50424
+          },
+          "force": {
+            "count": 1567,
+            "meanMs": 1.992559897255903,
+            "maxMs": 29.811032,
+            "p50Ms": 1.62517,
+            "p95Ms": 4.49845,
+            "p99Ms": 6.323349,
+            "p999Ms": 8.57996
+          },
+          "remaining": {
+            "count": 1567,
+            "meanMs": 0.7986002910019145,
+            "maxMs": 21.549845,
+            "p50Ms": 0.522517,
+            "p95Ms": 2.028212,
+            "p99Ms": 4.540931,
+            "p999Ms": 14.617677
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1567,
+            "FORCE_METADATA": 1567,
+            "FORCE_DIRECTORY": 1567
+          }
+        }
+      }
+    },
+    {
+      "variant": "BASELINE",
+      "sample": "1-6",
+      "completed": 5177,
+      "appendBatches": 2195,
+      "appendEntries": 5177,
+      "meanAppendEntries": 2.3585421412300684,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2195,
+          "wall": {
+            "count": 2195,
+            "meanMs": 2.605724748974943,
+            "maxMs": 80.26552,
+            "p50Ms": 1.997154,
+            "p95Ms": 5.761952,
+            "p99Ms": 8.134328,
+            "p999Ms": 11.650001
+          },
+          "force": {
+            "count": 2195,
+            "meanMs": 1.8682509890660592,
+            "maxMs": 79.186449,
+            "p50Ms": 1.348594,
+            "p95Ms": 4.438314,
+            "p99Ms": 6.528355,
+            "p999Ms": 10.355078
+          },
+          "remaining": {
+            "count": 2195,
+            "meanMs": 0.7374737599088839,
+            "maxMs": 7.760632,
+            "p50Ms": 0.490711,
+            "p95Ms": 1.998337,
+            "p99Ms": 3.876859,
+            "p999Ms": 6.302955
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2195,
+            "FORCE_METADATA": 2195,
+            "FORCE_DIRECTORY": 2195
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 466,
+          "wall": {
+            "count": 466,
+            "meanMs": 2.514516534334764,
+            "maxMs": 297.956321,
+            "p50Ms": 1.358365,
+            "p95Ms": 4.120098,
+            "p99Ms": 6.562817,
+            "p999Ms": 297.956321
+          },
+          "force": {
+            "count": 466,
+            "meanMs": 1.9007856759656652,
+            "maxMs": 285.57412,
+            "p50Ms": 0.874424,
+            "p95Ms": 3.050461,
+            "p99Ms": 5.357808,
+            "p999Ms": 285.57412
+          },
+          "remaining": {
+            "count": 466,
+            "meanMs": 0.6137308583690988,
+            "maxMs": 12.382201,
+            "p50Ms": 0.365853,
+            "p95Ms": 1.788514,
+            "p99Ms": 3.024957,
+            "p999Ms": 12.382201
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 466,
+            "FORCE_DIRECTORY": 466
+          }
+        }
+      }
+    },
+    {
+      "variant": "BASELINE",
+      "sample": "2-1",
+      "completed": 5846,
+      "appendBatches": 2299,
+      "appendEntries": 5846,
+      "meanAppendEntries": 2.5428447150935187,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2299,
+          "wall": {
+            "count": 2299,
+            "meanMs": 2.558350739886907,
+            "maxMs": 122.238018,
+            "p50Ms": 1.993677,
+            "p95Ms": 5.324405,
+            "p99Ms": 7.950212,
+            "p999Ms": 36.260858
+          },
+          "force": {
+            "count": 2299,
+            "meanMs": 1.7536481444106131,
+            "maxMs": 54.602432,
+            "p50Ms": 1.306292,
+            "p95Ms": 4.012973,
+            "p99Ms": 6.239513,
+            "p999Ms": 34.393596
+          },
+          "remaining": {
+            "count": 2299,
+            "meanMs": 0.8047025954762941,
+            "maxMs": 119.108209,
+            "p50Ms": 0.505437,
+            "p95Ms": 2.140442,
+            "p99Ms": 3.520782,
+            "p999Ms": 7.533586
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2299,
+            "FORCE_METADATA": 2299,
+            "FORCE_DIRECTORY": 2299
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 465,
+          "wall": {
+            "count": 465,
+            "meanMs": 1.9476245010752686,
+            "maxMs": 37.753138,
+            "p50Ms": 1.496929,
+            "p95Ms": 4.295209,
+            "p99Ms": 6.114372,
+            "p999Ms": 37.753138
+          },
+          "force": {
+            "count": 465,
+            "meanMs": 1.3495354795698924,
+            "maxMs": 36.923687,
+            "p50Ms": 0.931892,
+            "p95Ms": 3.201356,
+            "p99Ms": 5.441674,
+            "p999Ms": 36.923687
+          },
+          "remaining": {
+            "count": 465,
+            "meanMs": 0.5980890215053764,
+            "maxMs": 4.005068,
+            "p50Ms": 0.382104,
+            "p95Ms": 1.687414,
+            "p99Ms": 2.813942,
+            "p999Ms": 4.005068
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 465,
+            "FORCE_DIRECTORY": 465
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "2-2",
+      "completed": 5259,
+      "appendBatches": 1464,
+      "appendEntries": 5259,
+      "meanAppendEntries": 3.5922131147540983,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 1464,
+          "wall": {
+            "count": 1464,
+            "meanMs": 3.0204159030054645,
+            "maxMs": 93.076701,
+            "p50Ms": 2.606722,
+            "p95Ms": 5.816013,
+            "p99Ms": 7.755592,
+            "p999Ms": 12.472884
+          },
+          "force": {
+            "count": 1464,
+            "meanMs": 2.1484510778688524,
+            "maxMs": 92.347657,
+            "p50Ms": 1.764931,
+            "p95Ms": 4.511525,
+            "p99Ms": 6.102819,
+            "p999Ms": 9.026549
+          },
+          "remaining": {
+            "count": 1464,
+            "meanMs": 0.871964825136612,
+            "maxMs": 9.256296,
+            "p50Ms": 0.590153,
+            "p95Ms": 2.338575,
+            "p99Ms": 3.63099,
+            "p999Ms": 5.260968
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1464,
+            "FORCE_METADATA": 1464,
+            "FORCE_DIRECTORY": 1464
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 1103,
+          "wall": {
+            "count": 1103,
+            "meanMs": 2.1092306464188577,
+            "maxMs": 14.630245,
+            "p50Ms": 1.783382,
+            "p95Ms": 4.539516,
+            "p99Ms": 6.388975,
+            "p999Ms": 10.457092
+          },
+          "force": {
+            "count": 1103,
+            "meanMs": 1.4449360208522213,
+            "maxMs": 9.281265,
+            "p50Ms": 1.13399,
+            "p95Ms": 3.584821,
+            "p99Ms": 4.889975,
+            "p999Ms": 8.401819
+          },
+          "remaining": {
+            "count": 1103,
+            "meanMs": 0.6642946255666364,
+            "maxMs": 10.976164,
+            "p50Ms": 0.436734,
+            "p95Ms": 1.765963,
+            "p99Ms": 2.951398,
+            "p999Ms": 5.731507
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1103,
+            "FORCE_DIRECTORY": 1103
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "2-5",
+      "completed": 5779,
+      "appendBatches": 1289,
+      "appendEntries": 5779,
+      "meanAppendEntries": 4.483320403413499,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 1289,
+          "wall": {
+            "count": 1289,
+            "meanMs": 3.382588168347556,
+            "maxMs": 19.584895,
+            "p50Ms": 2.981017,
+            "p95Ms": 6.713395,
+            "p99Ms": 9.126056,
+            "p999Ms": 12.996725
+          },
+          "force": {
+            "count": 1289,
+            "meanMs": 2.295863521334368,
+            "maxMs": 18.443733,
+            "p50Ms": 1.961916,
+            "p95Ms": 4.787141,
+            "p99Ms": 6.61104,
+            "p999Ms": 9.551029
+          },
+          "remaining": {
+            "count": 1289,
+            "meanMs": 1.0867246470131886,
+            "maxMs": 7.589663,
+            "p50Ms": 0.720798,
+            "p95Ms": 2.781151,
+            "p99Ms": 5.48098,
+            "p999Ms": 7.288601
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1289,
+            "FORCE_METADATA": 1289,
+            "FORCE_DIRECTORY": 1289
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 1022,
+          "wall": {
+            "count": 1022,
+            "meanMs": 2.4021233189823876,
+            "maxMs": 11.075703,
+            "p50Ms": 2.099606,
+            "p95Ms": 4.872289,
+            "p99Ms": 6.666508,
+            "p999Ms": 10.616767
+          },
+          "force": {
+            "count": 1022,
+            "meanMs": 1.589055321917808,
+            "maxMs": 8.987848,
+            "p50Ms": 1.28998,
+            "p95Ms": 3.685599,
+            "p99Ms": 5.056565,
+            "p999Ms": 7.362827
+          },
+          "remaining": {
+            "count": 1022,
+            "meanMs": 0.8130679970645793,
+            "maxMs": 5.843575,
+            "p50Ms": 0.527166,
+            "p95Ms": 2.27908,
+            "p99Ms": 3.592498,
+            "p999Ms": 5.484337
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1022,
+            "FORCE_DIRECTORY": 1022
+          }
+        }
+      }
+    },
+    {
+      "variant": "BASELINE",
+      "sample": "2-6",
+      "completed": 5340,
+      "appendBatches": 2127,
+      "appendEntries": 5340,
+      "meanAppendEntries": 2.5105782792665727,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2127,
+          "wall": {
+            "count": 2127,
+            "meanMs": 2.81538643206394,
+            "maxMs": 183.601188,
+            "p50Ms": 2.262381,
+            "p95Ms": 5.779827,
+            "p99Ms": 8.359974,
+            "p999Ms": 12.757718
+          },
+          "force": {
+            "count": 2127,
+            "meanMs": 1.973704540197461,
+            "maxMs": 117.845017,
+            "p50Ms": 1.55111,
+            "p95Ms": 4.334743,
+            "p99Ms": 6.155149,
+            "p999Ms": 8.605214
+          },
+          "remaining": {
+            "count": 2127,
+            "meanMs": 0.8416818918664786,
+            "maxMs": 65.756171,
+            "p50Ms": 0.510886,
+            "p95Ms": 2.308738,
+            "p99Ms": 4.167625,
+            "p999Ms": 8.962421
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2127,
+            "FORCE_METADATA": 2127,
+            "FORCE_DIRECTORY": 2127
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 440,
+          "wall": {
+            "count": 440,
+            "meanMs": 1.9380386568181818,
+            "maxMs": 8.980104,
+            "p50Ms": 1.548686,
+            "p95Ms": 4.417211,
+            "p99Ms": 5.908858,
+            "p999Ms": 8.980104
+          },
+          "force": {
+            "count": 440,
+            "meanMs": 1.3192223204545455,
+            "maxMs": 8.631542,
+            "p50Ms": 1.013025,
+            "p95Ms": 3.294411,
+            "p99Ms": 5.141353,
+            "p999Ms": 8.631542
+          },
+          "remaining": {
+            "count": 440,
+            "meanMs": 0.6188163363636363,
+            "maxMs": 3.782985,
+            "p50Ms": 0.415187,
+            "p95Ms": 1.789135,
+            "p99Ms": 3.173936,
+            "p999Ms": 3.782985
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 440,
+            "FORCE_DIRECTORY": 440
+          }
+        }
+      }
+    },
+    {
+      "variant": "BASELINE",
+      "sample": "3-1",
+      "completed": 4861,
+      "appendBatches": 2249,
+      "appendEntries": 4861,
+      "meanAppendEntries": 2.1614050689195197,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2249,
+          "wall": {
+            "count": 2249,
+            "meanMs": 2.522102646954202,
+            "maxMs": 46.856441,
+            "p50Ms": 2.048561,
+            "p95Ms": 5.343381,
+            "p99Ms": 7.678977,
+            "p999Ms": 12.099191
+          },
+          "force": {
+            "count": 2249,
+            "meanMs": 1.7947801498443752,
+            "maxMs": 45.983469,
+            "p50Ms": 1.345725,
+            "p95Ms": 4.175155,
+            "p99Ms": 5.964118,
+            "p999Ms": 9.85594
+          },
+          "remaining": {
+            "count": 2249,
+            "meanMs": 0.7273224971098265,
+            "maxMs": 8.547793,
+            "p50Ms": 0.479095,
+            "p95Ms": 2.000733,
+            "p99Ms": 3.326093,
+            "p999Ms": 6.988506
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2249,
+            "FORCE_METADATA": 2249,
+            "FORCE_DIRECTORY": 2249
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 519,
+          "wall": {
+            "count": 519,
+            "meanMs": 1.9827739807321771,
+            "maxMs": 72.53347,
+            "p50Ms": 1.389017,
+            "p95Ms": 4.649116,
+            "p99Ms": 6.830128,
+            "p999Ms": 72.53347
+          },
+          "force": {
+            "count": 519,
+            "meanMs": 1.4068784701348749,
+            "maxMs": 71.956263,
+            "p50Ms": 0.896736,
+            "p95Ms": 3.459923,
+            "p99Ms": 6.126592,
+            "p999Ms": 71.956263
+          },
+          "remaining": {
+            "count": 519,
+            "meanMs": 0.5758955105973025,
+            "maxMs": 4.947526,
+            "p50Ms": 0.365121,
+            "p95Ms": 1.573351,
+            "p99Ms": 2.916627,
+            "p999Ms": 4.947526
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 519,
+            "FORCE_DIRECTORY": 519
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "3-2",
+      "completed": 5115,
+      "appendBatches": 1527,
+      "appendEntries": 5115,
+      "meanAppendEntries": 3.349705304518664,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 1527,
+          "wall": {
+            "count": 1527,
+            "meanMs": 2.8302102167648986,
+            "maxMs": 93.772124,
+            "p50Ms": 2.398023,
+            "p95Ms": 5.629559,
+            "p99Ms": 8.509333,
+            "p999Ms": 25.572155
+          },
+          "force": {
+            "count": 1527,
+            "meanMs": 2.057392762933857,
+            "maxMs": 92.900763,
+            "p50Ms": 1.637339,
+            "p95Ms": 4.268292,
+            "p99Ms": 6.653282,
+            "p999Ms": 24.537551
+          },
+          "remaining": {
+            "count": 1527,
+            "meanMs": 0.7728174538310413,
+            "maxMs": 9.970953,
+            "p50Ms": 0.526435,
+            "p95Ms": 2.097704,
+            "p99Ms": 3.708167,
+            "p999Ms": 6.891709
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1527,
+            "FORCE_METADATA": 1527,
+            "FORCE_DIRECTORY": 1527
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 1123,
+          "wall": {
+            "count": 1123,
+            "meanMs": 1.9974227640249331,
+            "maxMs": 30.332812,
+            "p50Ms": 1.656248,
+            "p95Ms": 3.990501,
+            "p99Ms": 5.990252,
+            "p999Ms": 27.870085
+          },
+          "force": {
+            "count": 1123,
+            "meanMs": 1.406649926090828,
+            "maxMs": 28.6959,
+            "p50Ms": 1.074831,
+            "p95Ms": 3.148696,
+            "p99Ms": 4.690813,
+            "p999Ms": 27.483902
+          },
+          "remaining": {
+            "count": 1123,
+            "meanMs": 0.5907728379341051,
+            "maxMs": 4.140294,
+            "p50Ms": 0.381602,
+            "p95Ms": 1.64651,
+            "p99Ms": 2.922435,
+            "p999Ms": 3.677759
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1123,
+            "FORCE_DIRECTORY": 1123
+          }
+        }
+      }
+    },
+    {
+      "variant": "CANDIDATE",
+      "sample": "3-5",
+      "completed": 5006,
+      "appendBatches": 1342,
+      "appendEntries": 5006,
+      "meanAppendEntries": 3.730253353204173,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 1342,
+          "wall": {
+            "count": 1342,
+            "meanMs": 3.157977086438152,
+            "maxMs": 130.840094,
+            "p50Ms": 2.479698,
+            "p95Ms": 6.269009,
+            "p99Ms": 8.953217,
+            "p999Ms": 86.180536
+          },
+          "force": {
+            "count": 1342,
+            "meanMs": 2.2663359157973173,
+            "maxMs": 129.981979,
+            "p50Ms": 1.662338,
+            "p95Ms": 4.649516,
+            "p99Ms": 6.312507,
+            "p999Ms": 85.534227
+          },
+          "remaining": {
+            "count": 1342,
+            "meanMs": 0.8916411706408346,
+            "maxMs": 13.610088,
+            "p50Ms": 0.530703,
+            "p95Ms": 2.691404,
+            "p99Ms": 5.185107,
+            "p999Ms": 9.767462
+          },
+          "forceCounts": {
+            "FORCE_DATA": 1342,
+            "FORCE_METADATA": 1342,
+            "FORCE_DIRECTORY": 1342
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 1081,
+          "wall": {
+            "count": 1081,
+            "meanMs": 2.1504329768732657,
+            "maxMs": 10.307111,
+            "p50Ms": 1.749109,
+            "p95Ms": 4.767178,
+            "p99Ms": 6.207629,
+            "p999Ms": 9.083959
+          },
+          "force": {
+            "count": 1081,
+            "meanMs": 1.503394382053654,
+            "maxMs": 7.893435,
+            "p50Ms": 1.114424,
+            "p95Ms": 3.736146,
+            "p99Ms": 5.25615,
+            "p999Ms": 7.332675
+          },
+          "remaining": {
+            "count": 1081,
+            "meanMs": 0.6470385948196116,
+            "maxMs": 4.200508,
+            "p50Ms": 0.397753,
+            "p95Ms": 1.922357,
+            "p99Ms": 3.253645,
+            "p999Ms": 4.145765
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 1081,
+            "FORCE_DIRECTORY": 1081
+          }
+        }
+      }
+    },
+    {
+      "variant": "BASELINE",
+      "sample": "3-6",
+      "completed": 5273,
+      "appendBatches": 2415,
+      "appendEntries": 5273,
+      "meanAppendEntries": 2.1834368530020702,
+      "operations": {
+        "IO_BEGIN": {
+          "count": 2415,
+          "wall": {
+            "count": 2415,
+            "meanMs": 2.498173968944099,
+            "maxMs": 67.635754,
+            "p50Ms": 2.017213,
+            "p95Ms": 5.28875,
+            "p99Ms": 7.332075,
+            "p999Ms": 26.113977
+          },
+          "force": {
+            "count": 2415,
+            "meanMs": 1.8227515855072465,
+            "maxMs": 66.903545,
+            "p50Ms": 1.381302,
+            "p95Ms": 4.150683,
+            "p99Ms": 5.613201,
+            "p999Ms": 21.547315
+          },
+          "remaining": {
+            "count": 2415,
+            "meanMs": 0.6754223834368529,
+            "maxMs": 7.51567,
+            "p50Ms": 0.456714,
+            "p95Ms": 1.836335,
+            "p99Ms": 3.082964,
+            "p999Ms": 7.135147
+          },
+          "forceCounts": {
+            "FORCE_DATA": 2415,
+            "FORCE_METADATA": 2415,
+            "FORCE_DIRECTORY": 2415
+          }
+        },
+        "COMMIT_IO_BEGIN": {
+          "count": 490,
+          "wall": {
+            "count": 490,
+            "meanMs": 1.9137162163265307,
+            "maxMs": 57.435441,
+            "p50Ms": 1.421649,
+            "p95Ms": 4.403985,
+            "p99Ms": 5.776213,
+            "p999Ms": 57.435441
+          },
+          "force": {
+            "count": 490,
+            "meanMs": 1.2886549387755102,
+            "maxMs": 6.067621,
+            "p50Ms": 0.918187,
+            "p95Ms": 3.408454,
+            "p99Ms": 4.626164,
+            "p999Ms": 6.067621
+          },
+          "remaining": {
+            "count": 490,
+            "meanMs": 0.6250612775510204,
+            "maxMs": 53.847598,
+            "p50Ms": 0.349814,
+            "p95Ms": 1.508452,
+            "p99Ms": 2.204691,
+            "p999Ms": 53.847598
+          },
+          "forceCounts": {
+            "FORCE_METADATA": 490,
+            "FORCE_DIRECTORY": 490
+          }
+        }
+      }
+    }
+  ]
+}
