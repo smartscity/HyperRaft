@@ -122,3 +122,15 @@ Node-1
 ```
 
 </details>
+
+## Replication request retention experiments
+
+Replication windows are Runtime settings, not a storage force policy.
+`ServerConfig.withReplication(new ReplicationWindowSettings(requests, bytes))`
+selects a per-peer bounded window before startup. Supported experimental request
+counts are 1, 2, 4 and 8; byte budgets range from 48 KiB to 384 KiB. The default
+remains 1 request / 48 KiB. Sending reserves room for a maximum batch and releases
+retained bytes on acknowledgement or invalidation. These settings do not change
+local durability, quorum or client completion semantics. No performance-optimal
+window has been established. The benchmark harness alone maps
+`benchmark.replication.requests` to these explicit startup settings.

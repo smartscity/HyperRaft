@@ -106,6 +106,11 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
                                 ? new io.hyperraft.observability.ObservationSettings(true,
                                         new java.net.InetSocketAddress("127.0.0.1", 0), false)
                                 : io.hyperraft.observability.ObservationSettings.disabled());
+                int window = Integer.getInteger("benchmark.replication.requests", 1);
+                if (window != 1) {
+                    config = config.withReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
+                            window, window * 48 * 1024));
+                }
                 HyperRaftServer server = HyperRaftServer.createTyped(config, machines, codec, settings);
                 servers.add(server);
                 server.start();

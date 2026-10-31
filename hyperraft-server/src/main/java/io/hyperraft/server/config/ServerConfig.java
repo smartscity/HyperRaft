@@ -26,7 +26,8 @@ public record ServerConfig(
         StorageConfig storage,
         ObservationSettings observability,
         CodecFormat codec,
-        GovernanceSettings governance
+        GovernanceSettings governance,
+        io.hyperraft.runtime.config.ReplicationWindowSettings replication
 ) {
     public ServerConfig {
         Objects.requireNonNull(clusterId, "clusterId");
@@ -42,6 +43,7 @@ public record ServerConfig(
         Objects.requireNonNull(storage, "storage");
         Objects.requireNonNull(observability, "observability");
         Objects.requireNonNull(codec, "codec");
+        Objects.requireNonNull(replication, "replication");
         Registry registry = Objects.requireNonNull(discovery.registry(), "registry");
         if (!node.equals(registry.nodes().get(node.nodeId()))) {
             throw new IllegalArgumentException("local Node conflicts with Discovery");
@@ -71,6 +73,22 @@ public record ServerConfig(
     public ServerConfig(ClusterId clusterId, Node node, Map<GroupId, GroupMembership> groups,
                         HyperRaftDiscovery discovery, ElectionConfig election,
                         TransportConfig transport, StorageConfig storage,
+                        ObservationSettings observability, CodecFormat codec, GovernanceSettings governance) {
+        this(clusterId, node, groups, discovery, election, transport, storage, observability,
+                codec, governance, io.hyperraft.runtime.config.ReplicationWindowSettings.defaults());
+    }
+
+    /**
+     * Selects bounded replication experiments without changing the single-flight default.
+     */
+    public ServerConfig withReplication(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        return new ServerConfig(clusterId, node, groups, discovery, election, transport, storage,
+                observability, codec, governance, settings);
+    }
+
+    public ServerConfig(ClusterId clusterId, Node node, Map<GroupId, GroupMembership> groups,
+                        HyperRaftDiscovery discovery, ElectionConfig election,
+                        TransportConfig transport, StorageConfig storage,
                         ObservationSettings observability, CodecFormat codec) {
         this(clusterId, node, groups, discovery, election, transport, storage, observability, codec, null);
     }
@@ -91,7 +109,7 @@ public record ServerConfig(
      */
     public ServerConfig withCodec(CodecFormat format) {
         return new ServerConfig(clusterId, node, groups, discovery, election,
-                transport, storage, observability, format, governance);
+                transport, storage, observability, format, governance, replication);
     }
 
     /**
@@ -99,7 +117,7 @@ public record ServerConfig(
      */
     public ServerConfig withGovernance(GovernanceSettings settings) {
         return new ServerConfig(clusterId, node, groups, discovery, election,
-                transport, storage, observability, codec, Objects.requireNonNull(settings));
+                transport, storage, observability, codec, Objects.requireNonNull(settings), replication);
     }
 
     public ServerConfig(ClusterId clusterId, Node node,

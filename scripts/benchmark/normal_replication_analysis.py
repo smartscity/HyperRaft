@@ -51,64 +51,87 @@ def storage_slots(events, begin, end):
     return slots, dict(leftCensoredCompletions=left, rightCensoredSlots=right)
 
 
-def peer_windows(events, begin, end):
-    pending, spans = {}, defaultdict(list)
+def peer_windows(events, begin, end, max_requests=1, max_bytes=48*1024):
+    pending, spans = defaultdict(dict), defaultdict(list)
     peers = set()
     retries, empty_retries, stale, left, right = 0, 0, 0, 0, 0
     batches, byte_sizes, roundtrips = [], [], []
-    def retire(peer, until):
-        request = pending.pop(peer)
+    peak_count, peak_bytes = 0, 0
+
+    def retire(peer, identity, until):
+        request = pending[peer].pop(identity)
         if request['lastIndex'] >= request['firstIndex']:
-            start = max(begin, request['atNanos'])
-            stop = min(end, until)
+            start, stop = max(begin, request['atNanos']), min(end, until)
             if start < stop:
                 spans[peer].append((start, stop))
         return request
+
     for event in sorted(events, key=lambda e: e['atNanos']):
         if event['atNanos'] > end:
             break
         stage, peer = event['stage'], event['peer']
         peers.add(peer)
+        identity = (event.get('term'), event.get('requestId'))
+        flights = pending[peer]
         if stage == 'TRACK':
-            if peer in pending:
-                previous = pending[peer]
-                if previous['lastIndex'] >= previous['firstIndex']:
-                    raise ValueError('data flight replaced before acknowledgement')
-                retire(peer, event['atNanos'])
-            pending[peer] = event
+            for key, previous in list(flights.items()):
+                if previous['lastIndex'] < previous['firstIndex']:
+                    retire(peer, key, event['atNanos'])
+            if identity in flights or len(flights) >= max_requests:
+                raise ValueError('data flight replaced before acknowledgement or window count exceeded')
+            if flights and event['firstIndex'] != max(r['lastIndex'] for r in flights.values())+1:
+                raise ValueError('noncontiguous retained data window')
+            flights[identity] = event
+            retained_bytes = sum(r['bytes'] + 21*max(0, r['lastIndex']-r['firstIndex']+1)
+                                 for r in flights.values())
+            if retained_bytes > max_bytes:
+                raise ValueError('retained window byte budget exceeded')
+            peak_count, peak_bytes = max(peak_count, len(flights)), max(peak_bytes, retained_bytes)
             if event['lastIndex'] >= event['firstIndex'] and event['atNanos'] >= begin:
                 batches.append(event['lastIndex']-event['firstIndex']+1)
                 byte_sizes.append(event['bytes'])
         elif stage == 'ACK':
-            request = pending.get(peer)
-            if (request is None or request['requestId'] != event['requestId']
-                    or request['term'] != event['term']):
+            request = flights.get(identity)
+            if request is None or event.get('status') == 'IGNORED':
                 stale += event['atNanos'] >= begin
                 continue
-            request = retire(peer, event['atNanos'])
-            if request['lastIndex'] >= request['firstIndex'] and request['atNanos'] >= begin:
-                roundtrips.append(event['atNanos']-request['atNanos'])
+            matched = min(event.get('ackMatch', request['lastIndex']), request['lastIndex'])
+            reset = event.get('status') == 'REWOUND' or matched < request['lastIndex']
+            for key, prior in list(flights.items()):
+                if reset or prior['lastIndex'] <= matched:
+                    retired = retire(peer, key, event['atNanos'])
+                    if (event.get('status') != 'REWOUND' and retired['lastIndex'] >= retired['firstIndex']
+                            and retired['atNanos'] >= begin):
+                        roundtrips.append(event['atNanos']-retired['atNanos'])
         elif stage == 'RETRY':
             if event['atNanos'] >= begin:
                 if event['lastIndex'] >= event['firstIndex']:
                     retries += 1
                 else:
                     empty_retries += 1
-            request = pending.get(peer)
-            if request is None:
-                # The recording can start inside a request retained before it.
+            if identity not in flights:
+                if flights:
+                    raise ValueError('retry identity changed inside the retained window')
                 left += 1
-                pending[peer] = dict(event, atNanos=begin)
-            elif (request['requestId'], request['term']) != (event['requestId'], event['term']):
-                raise ValueError('retry identity changed inside the retained window')
-    for peer in list(pending):
-        if pending[peer]['lastIndex'] >= pending[peer]['firstIndex']:
-            right += 1
-        retire(peer, end)
+                flights[identity] = dict(event, atNanos=begin)
+    for peer, flights in pending.items():
+        for identity in list(flights):
+            if flights[identity]['lastIndex'] >= flights[identity]['firstIndex']:
+                right += 1
+            retire(peer, identity, end)
     if len(peers) != 2 or not batches or not roundtrips:
         raise ValueError('incomplete two-peer window observations')
-    occupancy = {peer: Intervals(spans[peer]).overlap(begin, end)/(end-begin) for peer in peers}
-    return dict(dataFlightOccupancy=occupancy, configuredDataWindow=1,
+    def occupied(intervals):
+        merged = []
+        for start, stop in sorted(intervals):
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], stop))
+            else:
+                merged.append((start, stop))
+        return Intervals(merged).overlap(begin, end)/(end-begin)
+    occupancy = {peer: occupied(spans[peer]) for peer in peers}
+    return dict(dataFlightOccupancy=occupancy, configuredDataWindow=max_requests,
+                configuredWindowBytes=max_bytes, observedPeakFlights=peak_count, observedPeakRetainedBytes=peak_bytes,
                 sendBatchEntries=counts(batches), sendBatchPayloadBytes=counts(byte_sizes),
                 trackedDataRequests=len(batches), retries=retries,
                 emptyProbeRetries=empty_retries,
@@ -122,6 +145,7 @@ def analyze(folder):
     summary = json.loads((folder/'stage-summary.json').read_text())
     if summary['engine'] == 'JRAFT':
         return None
+    account = {}
     if (folder/'account.json').exists():
         account = json.loads((folder/'account.json').read_text())
         if account.get('groups') != 1 or account.get('nodes') != 3:
@@ -246,7 +270,11 @@ def analyze(folder):
                 operationEndAfterMeasurement=right_clipped_operations,
                 waitIntersections={key: distribution(value) for key, value in waits.items()},
                 prepareBatchOpportunities=dict(reasons), prepareEntryOpportunities=dict(weights),
-                peerWindows=peer_windows(peer, begin, end),
+                peerWindows=peer_windows(peer, begin, end, account.get('replicationWindowRequested', 1),
+                    account.get('replicationWindowRequested', 1)*48*1024),
+                replicationMemory=dict(
+                    calls=sum(e['stage'] == 'REPLICATION_MEMORY' for e in probes),
+                    hits=sum(e['stage'] == 'REPLICATION_MEMORY' and e['count'] > 0 for e in probes)),
                 replicationReads=dict(calls=len(reads), entries=sum(e['count'] for e in reads),
                     payloadBytes=sum(e['bytes'] for e in reads),
                     wall=distribution([e['endNanos']-e['startNanos'] for e in reads]) if reads else None),

@@ -50,6 +50,26 @@ class ReplicationObservationTest(unittest.TestCase):
         self.assertEqual({'a': .3, 'b': .3}, result['dataFlightOccupancy'])
         self.assertEqual(2, result['sendBatchEntries']['count'])
 
+    def test_two_flights_later_ack_retires_prefix_and_stale_conflict_cannot_rewind(self):
+        e = self.event
+        events = [e('TRACK', 'a', 10, 1, 2, 3), e('TRACK', 'a', 20, 2, 4, 5),
+                  e('TRACK', 'b', 20, 3, 2, 3), e('ACK', 'a', 40, 2, 4, 5),
+                  dict(e('ACK', 'a', 45, 1), status='IGNORED'), e('ACK', 'b', 60, 3)]
+        result = peer_windows(events, 0, 100, 2, 96*1024)
+        self.assertEqual(2, result['observedPeakFlights'])
+        self.assertEqual({'a': .3, 'b': .4}, result['dataFlightOccupancy'])
+        self.assertEqual(0, result['rightCensoredFlights'])
+        self.assertEqual(1, result['ignoredOrUntrackedAcks'])
+        with self.assertRaisesRegex(ValueError, 'byte budget'):
+            peer_windows(events, 0, 100, 2, 100)
+
+    def test_ignored_matching_ack_does_not_release_request(self):
+        e = self.event
+        events = [e('TRACK', 'a', 10, 1), e('TRACK', 'b', 20, 2),
+                  dict(e('ACK', 'a', 25, 1), status='IGNORED'),
+                  dict(e('ACK', 'a', 50, 1), status='DEFERRED'), e('ACK', 'b', 80, 2)]
+        self.assertEqual({'a': .4, 'b': .6}, peer_windows(events, 0, 100)['dataFlightOccupancy'])
+
 
 if __name__ == '__main__':
     unittest.main()

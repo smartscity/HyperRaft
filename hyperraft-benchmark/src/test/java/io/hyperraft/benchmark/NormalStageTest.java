@@ -87,7 +87,11 @@ class NormalStageTest {
                         && event.getLong("lastIndex") >= event.getLong("firstIndex")));
                 assertTrue(peers.stream().anyMatch(event -> event.getString("stage").equals("ACK")
                         && event.getString("status").equals("ADVANCED")));
-                for (String stage : List.of("STORAGE_SUBMIT", "STORAGE_COMPLETE", "REPLICATION_READ")) {
+                assertTrue(probes.stream().anyMatch(event ->
+                        (event.getString("stage").equals("REPLICATION_READ")
+                                || event.getString("stage").equals("REPLICATION_MEMORY"))
+                                && event.getLong("count") > 0), "cold or memory batch must be observed");
+                for (String stage : List.of("STORAGE_SUBMIT", "STORAGE_COMPLETE")) {
                     assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals(stage)), stage);
                 }
             }

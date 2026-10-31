@@ -45,6 +45,10 @@ final class LeaderReplicationFlow {
         this.queuedPeers = new PeerSendQueue(1024, peerOutbound);
     }
 
+    void configure(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        session.configure(settings);
+    }
+
     void start() {
         session.start();
         var log = storage.log();
@@ -114,7 +118,7 @@ final class LeaderReplicationFlow {
         long now = System.nanoTime();
         for (NodeId peer : peers.peers()) {
             ReplicationProgress progress = session.progress(peer);
-            if (progress != null && progress.nextIndex() == entries.getFirst().index()
+            if (progress != null && session.nextIndex(peer) == entries.getFirst().index()
                     && session.readyForAppend(peer, now) && !session.needsSnapshot(peer)) {
                 offers.add(new AppendReplicationPlan.Offer(peer,
                         session.next(peer, election.currentTerm(), storage.log().commitIndex(), entries)));
@@ -198,6 +202,9 @@ final class LeaderReplicationFlow {
                 long id = peers.nextRequestId();
                 session.track(peer, id, hot, now);
                 transmit(peer, id, hot);
+                if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
+                    send(peer);
+                }
                 sent = true;
                 continue;
             }
@@ -205,9 +212,14 @@ final class LeaderReplicationFlow {
                 send(peer);
                 continue;
             }
-            long nextIndex = progress.nextIndex();
+            long nextIndex = session.nextIndex(peer);
             if (nextIndex > storage.log().lastIndex()) {
-                replicate(peer, List.of());
+                if (!session.hasInflight(peer)) {
+                    replicate(peer, List.of());
+                }
+                continue;
+            }
+            if (!session.readyForAppend(peer, now)) {
                 continue;
             }
             AtomicReference<List<LogEntry>> batch = new AtomicReference<>();

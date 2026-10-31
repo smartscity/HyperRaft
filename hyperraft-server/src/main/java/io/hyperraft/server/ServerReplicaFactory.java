@@ -128,7 +128,7 @@ final class ServerReplicaFactory {
                     log, transport, apply, reads, store,
                     machine instanceof SnapshotStateMachine snapshot ? snapshot : null,
                     observation, config.governance() == null ? null : config.governance().authorityId(), admissionFloor)
-                    .configureAppends(appends);
+                    .configureAppends(appends).configureReplication(config.replication());
             if (machine != null) {
                 machineOwners.put(machine, groupId);
             }

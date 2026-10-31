@@ -142,6 +142,28 @@ class NormalMatrixTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 4, 8})
+    @Timeout(120)
+    void nativeReplicationWindowsPreserveCompleteHistory(int window, @TempDir Path root) {
+        String previous = System.getProperty("benchmark.replication.requests");
+        System.setProperty("benchmark.replication.requests", Integer.toString(window));
+        try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 4096)) {
+            var result = new FixedAccountDriver().drive(fleet, 128, 1, 64, 0);
+            assertTrue(result.valid(), result.rows().toString());
+            fleet.verify(Duration.ofSeconds(20));
+            fleet.verifyHistory(result.issuedPerGroup());
+            assertEquals(128, result.rows().size());
+            assertEquals(window, fleet.nativeSettings().get("replicationWindowRequested"));
+        } finally {
+            if (previous == null) {
+                System.clearProperty("benchmark.replication.requests");
+            } else {
+                System.setProperty("benchmark.replication.requests", previous);
+            }
+        }
+    }
+
     @Test
     void unavailableAndDecreasingCountersStayUnknown() {
         assertEquals(Map.of("a", 4L, "b", "UNKNOWN", "c", "UNKNOWN"), MatrixResources.delta(

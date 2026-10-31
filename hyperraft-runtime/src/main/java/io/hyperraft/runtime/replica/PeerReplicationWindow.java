@@ -1,0 +1,100 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.runtime.config.ReplicationWindowSettings;
+import java.util.LinkedHashMap;
+
+/**
+ * Owner-confined bounded contiguous requests for one peer and leadership epoch.
+ *
+ * <p>Sent progress is independent of confirmed match progress. Requests retain
+ * immutable payloads and correlation IDs until acknowledgement, conflict,
+ * snapshot or epoch invalidation. No retries allocate an additional flight.
+ */
+final class PeerReplicationWindow {
+    private static final int BATCH_BYTES = 48 * 1024;
+    private final ReplicationWindowSettings limits;
+    private final LinkedHashMap<Long, LeaderReplicationSession.Request> requests = new LinkedHashMap<>();
+    private long bytes;
+
+    PeerReplicationWindow(ReplicationWindowSettings limits) {
+        this.limits = limits;
+    }
+
+    boolean canSend() {
+        return probeOnly() || requests.size() < limits.maxRequests()
+                && bytes + BATCH_BYTES <= limits.maxBytes();
+    }
+
+    boolean ready(long now) {
+        return canSend() || requests.values().stream().anyMatch(request -> now >= request.deadline());
+    }
+
+    long nextIndex(long confirmedNext) {
+        return requests.isEmpty() ? confirmedNext
+                : Math.max(confirmedNext, requests.lastEntry().getValue().sentThrough() + 1);
+    }
+
+    void track(LeaderReplicationSession.Request request) {
+        if (probeOnly()) {
+            clear();
+        }
+        long size = size(request.replication());
+        if (requests.size() >= limits.maxRequests() || bytes + size > limits.maxBytes()
+                || requests.containsKey(request.id())) {
+            throw new IllegalStateException("replication window capacity or duplicate identity");
+        }
+        if (!requests.isEmpty()) {
+            var last = requests.lastEntry().getValue();
+            if (request.previous() != last.sentThrough() || request.replication().entries().isEmpty()) {
+                throw new IllegalStateException("replication window must be contiguous data");
+            }
+        }
+        requests.put(request.id(), request);
+        bytes += size;
+    }
+
+    LeaderReplicationSession.Request get(long id) {
+        return requests.get(id);
+    }
+
+    LeaderReplicationSession.Request retry(long now, long timeout) {
+        for (var entry : requests.entrySet()) {
+            var request = entry.getValue();
+            if (now >= request.deadline()) {
+                var renewed = new LeaderReplicationSession.Request(request.id(), request.replication(), now + timeout);
+                entry.setValue(renewed);
+                return renewed;
+            }
+        }
+        return null;
+    }
+
+    void retireThrough(long index) {
+        var iterator = requests.values().iterator();
+        while (iterator.hasNext()) {
+            var request = iterator.next();
+            if (request.sentThrough() <= index) {
+                bytes -= size(request.replication());
+                iterator.remove();
+            }
+        }
+    }
+
+    boolean isEmpty() {
+        return requests.isEmpty();
+    }
+
+    private boolean probeOnly() {
+        return requests.size() == 1 && requests.firstEntry().getValue().replication().entries().isEmpty();
+    }
+
+    void clear() {
+        requests.clear();
+        bytes = 0;
+    }
+
+    private static long size(Replication request) {
+        return request.entries().stream().mapToLong(entry -> entry.payloadLength() + 21L).sum();
+    }
+}

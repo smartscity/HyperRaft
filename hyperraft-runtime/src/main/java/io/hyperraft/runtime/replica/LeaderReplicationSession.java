@@ -12,13 +12,12 @@ import java.util.Map;
 import io.hyperraft.core.log.LogEntry;
 
 /**
- * A leadership epoch owns at most one in-flight replication request per
- * effective peer.
+ * A leadership epoch owns one bounded request window per effective peer.
  *
  * <p>Timeouts retransmit the same immutable request and correlation id. Slow
  * persistence must not invalidate an acknowledgement merely because a retry
  * was scheduled before the Replica owner consumed it. Retained payloads are
- * bounded by one existing replication batch per effective peer.
+ * bounded by explicit request and byte limits per effective peer.
  */
 final class LeaderReplicationSession {
     enum Acknowledgement {
@@ -28,7 +27,9 @@ final class LeaderReplicationSession {
     private final LeaderReplication replication;
     private final long heartbeatInterval;
     private final long requestTimeout;
-    private final Map<NodeId, Request> inflight = new HashMap<>();
+    private final Map<NodeId, PeerReplicationWindow> windows = new HashMap<>();
+    private io.hyperraft.runtime.config.ReplicationWindowSettings windowSettings =
+            io.hyperraft.runtime.config.ReplicationWindowSettings.defaults();
     private final PendingDurableAcknowledgements durableAcks = new PendingDurableAcknowledgements();
     private volatile Map<NodeId, ReplicationProgress> snapshot = Map.of();
     private long nextHeartbeat;
@@ -41,7 +42,7 @@ final class LeaderReplicationSession {
 
     void start() {
         replication.start();
-        inflight.clear();
+        windows.clear();
         durableAcks.clear();
         publish();
     }
@@ -51,13 +52,13 @@ final class LeaderReplicationSession {
      */
     void reconfigure() {
         publish();
-        inflight.keySet().removeIf(peer -> !snapshot.containsKey(peer));
+        windows.keySet().removeIf(peer -> !snapshot.containsKey(peer));
         durableAcks.retainPeers(snapshot.keySet());
     }
 
     void stop() {
         replication.stop();
-        inflight.clear();
+        windows.clear();
         durableAcks.clear();
         snapshot = Map.of();
     }
@@ -70,47 +71,51 @@ final class LeaderReplicationSession {
         nextHeartbeat = now + heartbeatInterval;
     }
 
+    void configure(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        if (!snapshot.isEmpty() || !windows.isEmpty()) {
+            throw new IllegalStateException("replication settings are immutable while active");
+        }
+        windowSettings = java.util.Objects.requireNonNull(settings, "settings");
+    }
+
+    private PeerReplicationWindow window(NodeId peer) {
+        return windows.computeIfAbsent(peer, ignored -> new PeerReplicationWindow(windowSettings));
+    }
+
     boolean ready(NodeId peer, long now) {
-        Request pending = inflight.get(peer);
-        return !durableAcks.contains(peer) && (pending == null || now >= pending.deadline());
+        return !durableAcks.contains(peer) && window(peer).ready(now);
     }
 
-    /**
-     * A data-bearing request may supersede an empty probe at the same next index.
-     * Late responses to the superseded request fail the normal request-id check.
-     */
     boolean readyForAppend(NodeId peer, long now) {
-        Request pending = inflight.get(peer);
-        return !durableAcks.contains(peer) && (pending == null || pending.sentThrough() == pending.previous());
+        return !durableAcks.contains(peer) && window(peer).canSend();
+    }
+
+    boolean hasInflight(NodeId peer) {
+        return !window(peer).isEmpty();
+    }
+
+    long nextIndex(NodeId peer) {
+        return window(peer).nextIndex(snapshot.get(peer).nextIndex());
     }
 
     /**
-     * Renews the retry deadline while preserving the original durable claim.
-     *
-     * <p>Called only by the Replica owner. The payload, term and correlation id
-     * remain unchanged until a response, snapshot or leadership transition
-     * releases this peer's single retained request.
+     * Renews one expired identity without allocating another flight.
      */
     Request retry(NodeId peer, long now) {
-        Request pending = inflight.get(peer);
-        if (pending == null || now < pending.deadline()) {
-            return null;
-        }
-        Request renewed = new Request(pending.id(), pending.replication(), now + requestTimeout);
-        inflight.put(peer, renewed);
-        return renewed;
+        return window(peer).retry(now, requestTimeout);
     }
 
     Replication next(NodeId peer, long term, long commitIndex) {
-        return replication.next(peer, term, commitIndex);
+        return replication.next(peer, term, commitIndex, readBatch(nextIndex(peer)), nextIndex(peer));
     }
 
     Replication next(NodeId peer, long term, long commitIndex, List<LogEntry> entries) {
-        return replication.next(peer, term, commitIndex, entries);
+        return replication.next(peer, term, commitIndex, entries, nextIndex(peer));
     }
 
     Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
-        return replication.tryNextInMemory(peer, term, commitIndex);
+        return window(peer).canSend()
+                ? replication.tryNextInMemory(peer, term, commitIndex, nextIndex(peer)) : null;
     }
 
     List<LogEntry> readBatch(long nextIndex) {
@@ -122,22 +127,22 @@ final class LeaderReplicationSession {
     }
 
     void snapshotInstalled(NodeId peer, long index) {
-        inflight.remove(peer);
+        windows.remove(peer);
         durableAcks.remove(peer);
         replication.advance(peer, index);
         publish();
     }
 
     void track(NodeId peer, long id, Replication request, long now) {
-        Request pending = inflight.get(peer);
-        if (durableAcks.contains(peer) || pending != null && pending.sentThrough() != pending.previous()) {
-            throw new IllegalStateException("cannot replace an unacknowledged data batch");
+        if (durableAcks.contains(peer)) {
+            throw new IllegalStateException("peer waiting for local durability");
         }
-        inflight.put(peer, new Request(id, request, now + requestTimeout));
+        window(peer).track(new Request(id, request, now + requestTimeout));
     }
 
     Acknowledgement acknowledge(PeerRequest<ReplicationResult> reply, long term) {
-        Request pending = inflight.get(reply.source());
+        PeerReplicationWindow window = windows.get(reply.source());
+        Request pending = window == null ? null : window.get(reply.id());
         if (pending == null || !pending.matches(reply.id(), term) || reply.payload().term() != term) {
             return Acknowledgement.IGNORED;
         }
@@ -147,7 +152,11 @@ final class LeaderReplicationSession {
                 return Acknowledgement.IGNORED;
             }
             long acknowledged = Math.min(result.matchIndex(), pending.sentThrough());
-            inflight.remove(reply.source());
+            if (acknowledged < pending.sentThrough()) {
+                window.clear();
+            } else {
+                window.retireThrough(acknowledged);
+            }
             if (acknowledged > replication.durableIndex()) {
                 durableAcks.retain(reply.source(), term, reply.id(), acknowledged);
                 return Acknowledgement.DEFERRED;
@@ -156,7 +165,7 @@ final class LeaderReplicationSession {
             publish();
             return Acknowledgement.ADVANCED;
         }
-        inflight.remove(reply.source());
+        window.clear();
         durableAcks.remove(reply.source());
         replication.rewind(reply.source(), result.conflictIndex());
         publish();
@@ -180,7 +189,7 @@ final class LeaderReplicationSession {
 
     boolean behind(NodeId peer, long lastIndex) {
         ReplicationProgress state = snapshot.get(peer);
-        return state != null && state.nextIndex() <= lastIndex;
+        return state != null && nextIndex(peer) <= lastIndex;
     }
 
     ReplicationProgress progress(NodeId peer) {

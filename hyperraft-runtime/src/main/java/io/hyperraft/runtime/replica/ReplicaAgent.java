@@ -41,6 +41,11 @@ final class ReplicaAgent {
         return inbox.append(payload, application, expectedTerm);
     }
 
+    synchronized void configureReplication(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        lifecycle.requireNew();
+        protocol.configureReplication(settings);
+    }
+
     synchronized void configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
         inbox.configureAppends(settings);
     }

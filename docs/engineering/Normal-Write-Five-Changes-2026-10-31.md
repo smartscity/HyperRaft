@@ -144,3 +144,27 @@ retain their default behavior. Settings are immutable once the Replica starts.
 Server assembly applies the same setting to initially hosted and later joined
 replicas. Benchmark-only system properties select experiments and reports record
 the effective setting. No global production system-property switch is added.
+
+### Phase 4 implementation review
+
+The bounded peer window and explicit startup configuration are connected to
+initial and dynamic replica assembly. Default remains 1. Six window tests cover
+1/2/4/8, count and byte caps, immutable retry identity, later-ACK prefix retirement,
+stale conflict, snapshot and epoch cleanup. Runtime 140, Replication 10 and Server
+7 tests passed (157 total, zero failures/errors/skips, 2m13s). Four real three-node
+128-request fixtures passed for 1/2/4/8 (33s), preserving every replica's complete
+history. Native diagnostic tests passed in 23s, including both engines and storage
+probe validation. No timing comparison has run.
+
+Observers now support old and new storage submit signatures and explicitly record
+memory hits. Offline reconstruction supports multiple identities, count/byte bounds
+and cumulative ACK retirement; occupancy uses interval union. The initial new
+multi-flight reducer test caught overlapping intervals; it was corrected and all
+77 Python tests passed. The old single-flight assertions remain supported.
+
+Architecture/pattern review: PeerReplicationWindow owns request resources and
+send progress; PendingDurableAcknowledgements owns local-durability qualification;
+ReplicationProgress remains confirmed quorum state. Existing factories/immutable
+configuration are reused. No worker, protocol type, wire or durable format changes.
+Public configuration construction remains source/binary callable through retained
+constructor overloads; the new record component participates in value equality.

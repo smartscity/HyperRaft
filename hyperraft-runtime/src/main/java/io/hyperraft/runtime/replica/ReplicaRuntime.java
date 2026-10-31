@@ -166,10 +166,19 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     /**
-     * Configures bounded append batching before starting this Replica lifetime.
+     * Configures bounded replication windows before starting this Replica lifetime.
      *
      * <p>The server composition root uses this before publication. Live changes
-     * are rejected so no accepted queue can be discarded by reconfiguration.
+     * are rejected so no retained peer request can be discarded by reconfiguration.
+     */
+    public synchronized ReplicaRuntime configureReplication(
+            io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        agent.configureReplication(settings);
+        return this;
+    }
+
+    /**
+     * Configures bounded append admission before the replica starts.
      */
     public synchronized ReplicaRuntime configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
         agent.configureAppends(settings);

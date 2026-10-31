@@ -37,6 +37,10 @@ final class ReplicaProtocol {
         return leader.tick(now);
     }
 
+    void configureReplication(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        leader.configure(settings);
+    }
+
     boolean canObserveReplication(PeerMessage message) {
         return leader.canObserve(message);
     }

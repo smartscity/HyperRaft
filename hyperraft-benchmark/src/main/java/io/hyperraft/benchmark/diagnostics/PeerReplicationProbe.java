@@ -47,7 +47,8 @@ public final class PeerReplicationProbe {
         }
         try {
             Map<?, ?> progress = (Map<?, ?>) field(session, "snapshot");
-            Map<?, ?> inflight = (Map<?, ?>) field(session, "inflight");
+            boolean windowed = FIELDS.get(session.getClass()).containsKey("windows");
+            Map<?, ?> inflight = (Map<?, ?>) field(session, windowed ? "windows" : "inflight");
             List<?> offers = (List<?>) field(plan, "offers");
             for (var value : progress.entrySet()) {
                 NodeId peer = (NodeId) value.getKey();
@@ -59,7 +60,16 @@ public final class PeerReplicationProbe {
                 sample.bytes = bytes(entries);
                 sample.nextIndex = position.nextIndex();
                 sample.matchIndex = position.matchIndex();
-                pending(sample, inflight.get(peer));
+                Object retained = inflight.get(peer);
+                if (windowed && retained != null) {
+                    Map<?, ?> flights = (Map<?, ?>) field(retained, "requests");
+                    sample.pendingCount = flights.size();
+                    for (Object flight : flights.values()) {
+                        sample.windowBytes += bytes(((Replication) field(flight, "replication")).entries());
+                    }
+                    retained = flights.isEmpty() ? null : flights.values().iterator().next();
+                }
+                pending(sample, retained);
                 for (Object offer : offers) {
                     if (peer.equals(field(offer, "peer"))) {
                         sample.offered = true;
@@ -98,6 +108,7 @@ public final class PeerReplicationProbe {
             sample.requestId = (long) field(reply, "id");
             sample.term = term;
             sample.status = decision.toString();
+            sample.ackMatch = ((io.hyperraft.core.protocol.ReplicationResult) field(reply, "payload")).matchIndex();
             sample.commit();
         } catch (ReflectiveOperationException | RuntimeException failure) {
             failed("ACK", failure);
@@ -177,6 +188,9 @@ public final class PeerReplicationProbe {
     @Enabled(false)
     @StackTrace(false)
     public static final class Sample extends Event {
+        public long ackMatch;
+        public int pendingCount;
+        public long windowBytes;
         public String stage;
         public String peer;
         public String status;

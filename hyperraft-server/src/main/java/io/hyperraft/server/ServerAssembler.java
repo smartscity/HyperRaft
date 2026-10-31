@@ -407,7 +407,8 @@ final class ServerAssembler {
                             stores.get(id),
                             machines.get(id),
                             observation, config.governance() == null ? null : config.governance().authorityId(),
-                            catalog.hosted().get(id).admissionAfterConfigurationIndex()));
+                            catalog.hosted().get(id).admissionAfterConfigurationIndex())
+                                .configureReplication(config.replication()));
             } catch (RuntimeException failure) {
                 observation.close();
                 throw failure;

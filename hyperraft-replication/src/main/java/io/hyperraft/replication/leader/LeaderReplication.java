@@ -60,8 +60,17 @@ public final class LeaderReplication {
     public Replication next(NodeId peer, long term, long commitIndex,
                             List<LogEntry> entries) {
         reconfigure();
-        ReplicationProgress state = progress.require(peer);
-        long prevIndex = state.nextIndex() - 1;
+        return next(peer, term, commitIndex, entries, progress.require(peer).nextIndex());
+    }
+
+    /**
+     * Builds from a session-owned send cursor without advancing confirmed progress.
+     */
+    public Replication next(NodeId peer, long term, long commitIndex,
+                            List<LogEntry> entries, long nextIndex) {
+        reconfigure();
+        progress.require(peer);
+        long prevIndex = nextIndex - 1;
         long prevTerm = log.term(prevIndex);
         return new Replication(
                 term,
@@ -85,8 +94,16 @@ public final class LeaderReplication {
      */
     public Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
         reconfigure();
-        long next = progress.require(peer).nextIndex();
-        return log.tryReadReplicationBatch(next, ReplicationBatch.MAX_ENTRIES, ReplicationBatch.MAX_BYTES)
+        return tryNextInMemory(peer, term, commitIndex, progress.require(peer).nextIndex());
+    }
+
+    /**
+     * Captures a durable batch at the bounded window's independent send cursor.
+     */
+    public Replication tryNextInMemory(NodeId peer, long term, long commitIndex, long nextIndex) {
+        reconfigure();
+        progress.require(peer);
+        return log.tryReadReplicationBatch(nextIndex, ReplicationBatch.MAX_ENTRIES, ReplicationBatch.MAX_BYTES)
                 .map(batch -> new Replication(term, localNode, batch.previousIndex(),
                         batch.previousTerm(), commitIndex, batch.entries()))
                 .orElse(null);
