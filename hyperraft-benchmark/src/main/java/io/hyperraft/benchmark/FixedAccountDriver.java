@@ -93,6 +93,10 @@ final class FixedAccountDriver {
                     boolean success = terminal.failure() == null && terminal.result() != null
                             && terminal.result().id() == write.request().id()
                             && terminal.result().status() == Status.SUCCESS;
+                    if (success && io.hyperraft.benchmark.diagnostics.AccountStageTrace.enabled()) {
+                        io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("REQUEST", "",
+                                write.request().id(), 0, 0, write.issued(), terminal.completed());
+                    }
                     rows.add(new Row(write.intent(), write.group().value(), write.request().id(),
                             write.scheduled() - start, write.issued() - start, terminal.completed() - start,
                             success ? "SUCCESS" : "FAILED", success ? "" : String.valueOf(terminal.failure())));

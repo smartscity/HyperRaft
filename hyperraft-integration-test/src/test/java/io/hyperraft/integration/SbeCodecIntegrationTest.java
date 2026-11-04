@@ -7,6 +7,7 @@ import io.hyperraft.client.QueryFailure;
 import io.hyperraft.client.WriteRetryPolicy;
 import io.hyperraft.core.command.Command;
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.query.Query;
 import io.hyperraft.core.query.ReadConsistency;
@@ -126,14 +127,21 @@ class SbeCodecIntegrationTest {
     }
 
     private HyperRaftClient client(ClusterHarness cluster, int node, CodecFormat encoding) {
-        return HyperRaftClient.builder()
-                .clusterId(ClusterHarness.CLUSTER)
-                .discovery(cluster.discovery())
-                .transport(new AeronTransportConfig(cluster.aeronDirectory(), 2001, 2048, 2000, false))
-                .bootstrapNodes(List.of(cluster.id(node)))
-                .codec(encoding)
-                .writeRetryPolicy(WriteRetryPolicy.NONE)
-                .build();
+        try (var endpoints = new ReservedEndpoints()) {
+            NodeId lease = new NodeId("sbe-client-reply");
+            Endpoint reply = new Endpoint("127.0.0.1", endpoints.reserve(lease));
+            // Keep the reply listener outside Aeron's ephemeral publication range.
+            endpoints.release(lease);
+            return HyperRaftClient.builder()
+                    .replyEndpoint(reply)
+                    .clusterId(ClusterHarness.CLUSTER)
+                    .discovery(cluster.discovery())
+                    .transport(new AeronTransportConfig(cluster.aeronDirectory(), 2001, 2048, 2000, false))
+                    .bootstrapNodes(List.of(cluster.id(node)))
+                    .codec(encoding)
+                    .writeRetryPolicy(WriteRetryPolicy.NONE)
+                    .build();
+        }
     }
 
     private int awaitLeader(ClusterHarness cluster) {

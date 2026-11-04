@@ -25,6 +25,12 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    // Correctness JFR tests can invoke JRaft's native diagnostics on supported hosts.
+    // Retain these test-only files below build, away from source identity checks.
+    for (property in listOf("jraft.signal.node.describe.dir", "jraft.signal.node.metrics.dir",
+            "jraft.signal.thread.pool.metrics.dir")) {
+        systemProperty(property, layout.buildDirectory.dir("test-native-logs").get().asFile.absolutePath)
+    }
 }
 
 val benchmarkJvmArgs = listOf(

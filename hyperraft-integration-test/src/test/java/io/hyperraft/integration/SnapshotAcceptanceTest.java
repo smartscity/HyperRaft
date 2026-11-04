@@ -5,7 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.hyperraft.client.HyperRaftClient;
+import io.hyperraft.client.WriteRetryPolicy;
+import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.discovery.Registry;
+import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
@@ -237,6 +242,15 @@ class SnapshotAcceptanceTest {
     @Test
     void threeGroupsCaptureWriteAndInstallIndependently(@TempDir Path root)
             throws Exception {
+        for (int repetition = 1; repetition <= 5; repetition++) {
+            verifyThreeGroupSnapshot(Files.createDirectory(root.resolve("repetition-" + repetition)));
+        }
+    }
+
+    /**
+     * Exercises one fresh three-Group snapshot scenario with a committed setup.
+     */
+    private void verifyThreeGroupSnapshot(Path root) throws Exception {
         GroupId a = new GroupId("snapshot-a");
         GroupId b = new GroupId("snapshot-b");
         GroupId c = new GroupId("snapshot-c");
@@ -253,22 +267,22 @@ class SnapshotAcceptanceTest {
             }
             cluster.startAll();
             for (GroupId group : List.of(a, b, c)) {
-                cluster.await(() -> cluster.leaderIndex(group) >= 0, WAIT);
+                awaitLeader(cluster, group);
             }
-            append(cluster, a, cluster.leaderIndex(a), 10);
-            append(cluster, b, cluster.leaderIndex(b), 20);
-            append(cluster, c, cluster.leaderIndex(c), 1);
+            write(cluster, a, awaitLeader(cluster, a), 10);
+            write(cluster, b, awaitLeader(cluster, b), 20);
+            write(cluster, c, awaitLeader(cluster, c), 1);
             cluster.await(() -> allCounters(cluster, counters, c, 1,
                     List.of(1L)), WAIT);
 
-            int cLeader = cluster.leaderIndex(c);
+            int cLeader = awaitLeader(cluster, c);
             int lagging = (cLeader + 1) % 3;
             int otherVoter = 3 - cLeader - lagging;
             network.partition(c, cluster.id(lagging), cluster.id(cLeader));
             network.partition(c, cluster.id(lagging), cluster.id(otherVoter));
             cluster.stop(lagging);
             for (long amount = 2; amount <= 5; amount++) {
-                append(cluster, c, cLeader, amount);
+                write(cluster, c, cLeader, amount);
             }
             cluster.await(() -> counters.get(cluster.id(otherVoter).value() + ":" + c.value())
                     .observedValue() == 15, WAIT);
@@ -278,15 +292,23 @@ class SnapshotAcceptanceTest {
             network.heal();
             cluster.await(() -> cluster.leaderIndex(a) >= 0
                     && cluster.leaderIndex(b) >= 0, WAIT);
-            int aLeader = cluster.leaderIndex(a);
+            int aLeader = awaitLeader(cluster, a);
             CompletableFuture<?> aCapture = cluster.server(aLeader).captureSnapshot(a);
-            append(cluster, b, cluster.leaderIndex(b), 3);
+            write(cluster, b, awaitLeader(cluster, b), 3);
             aCapture.get(WAIT.toSeconds(), TimeUnit.SECONDS);
 
-            cluster.await(() -> allCounters(cluster, counters, a, 10, List.of(10L))
-                    && allCounters(cluster, counters, b, 23, List.of(20L, 3L))
-                    && allCounters(cluster, counters, c, 15,
-                            List.of(1L, 2L, 3L, 4L, 5L)), WAIT);
+            try {
+                cluster.await(() -> allCounters(cluster, counters, a, 10, List.of(10L))
+                        && allCounters(cluster, counters, b, 23, List.of(20L, 3L))
+                        && allCounters(cluster, counters, c, 15,
+                                List.of(1L, 2L, 3L, 4L, 5L)), WAIT);
+            } catch (AssertionError failure) {
+                throw new AssertionError("Snapshot convergence; groups=" + List.of(a, b, c).stream()
+                        .map(group -> group + "=" + cluster.activeViews(group)).toList()
+                        + "; business=" + counters.entrySet().stream()
+                        .map(entry -> entry.getKey() + "=" + entry.getValue().observedValue()
+                                + "/" + entry.getValue().appliedAmounts()).toList(), failure);
+            }
             assertTrue(new FileSnapshotStorage(root.resolve("storage"),
                     cluster.id(lagging), c).latest().isPresent(), () ->
                     "Group C catch-up: leader=" + cluster.leaderIndex(c)
@@ -303,13 +325,68 @@ class SnapshotAcceptanceTest {
         }
     }
 
-    private static void append(ClusterHarness cluster, GroupId group,
-                               int leader, long amount) throws Exception {
-        byte[] encoded = new DefaultCommandCodec().encode(new CounterStateMachine.Add(amount));
-        var entry = cluster.server(leader).append(group, encoded)
-                .get(WAIT.toSeconds(), TimeUnit.SECONDS);
-        cluster.await(() -> cluster.server(leader).applyView(group).appliedIndex()
-                >= entry.index(), WAIT);
+    /**
+     * Captures an initialized Leader after all live fixture replicas agree on its epoch.
+     *
+     * <p>Observing the LEADER role alone can precede its current-term NO_OP commit
+     * and leave startup elections in flight. Setup writes require the committed
+     * current-term prefix, while the fault scenario still controls later failures.
+     * No accepted request is retried and the existing wait bound is unchanged.
+     */
+    private static int awaitLeader(ClusterHarness cluster, GroupId group) {
+        int[] observed = {-1};
+        cluster.await(() -> {
+            int leader = cluster.leaderIndex(group);
+            if (leader < 0) {
+                return false;
+            }
+            var view = cluster.server(leader).view(group);
+            var peers = cluster.activeViews(group);
+            boolean ready = view.lastLogIndex() > 0
+                    && view.lastLogTerm() == view.currentTerm()
+                    && view.commitIndex() == view.lastLogIndex()
+                    && peers.size() == cluster.size()
+                    && peers.stream().allMatch(peer -> peer.currentTerm() == view.currentTerm()
+                            && view.nodeId().equals(peer.leaderId())
+                            && peer.commitIndex() >= view.commitIndex());
+            if (ready) {
+                observed[0] = leader;
+            }
+            return ready;
+        }, WAIT);
+        return observed[0];
+    }
+
+    /**
+     * Waits for the specific business command's committed Apply result.
+     *
+     * <p>A local durable append and an applied-index threshold cannot identify a
+     * command after a leadership change can replace an uncommitted log position.
+     * The snapshot fixture therefore uses the real client success boundary, with
+     * retries disabled and a reply listener outside the ephemeral sender range.
+     */
+    private static void write(ClusterHarness cluster, GroupId group,
+                              int leader, long amount) throws Exception {
+        var topology = cluster.discovery().registry();
+        var providers = topology.nodes().keySet().stream().collect(
+                java.util.stream.Collectors.toMap(node -> node, node -> "aeron"));
+        var rpcTopology = new Registry(topology.clusterNodes(), topology.nodes(), providers);
+        try (var endpoints = new ReservedEndpoints()) {
+            NodeId lease = new NodeId("snapshot-client-reply");
+            Endpoint reply = new Endpoint("127.0.0.1", endpoints.reserve(lease));
+            endpoints.release(lease);
+            try (var client = HyperRaftClient.builder()
+                    .clusterId(ClusterHarness.CLUSTER)
+                    .discovery(() -> rpcTopology)
+                    .transport(new AeronTransportConfig(cluster.aeronDirectory(), 2001, 2048, 2000, false))
+                    .bootstrapNodes(List.of(cluster.id(leader)))
+                    .replyEndpoint(reply)
+                    .writeRetryPolicy(WriteRetryPolicy.NONE)
+                    .build()) {
+                client.execute(group, new CounterStateMachine.Add(amount), WAIT)
+                        .toCompletableFuture().get(WAIT.toSeconds(), TimeUnit.SECONDS);
+            }
+        }
     }
 
     private static boolean allCounters(ClusterHarness cluster,

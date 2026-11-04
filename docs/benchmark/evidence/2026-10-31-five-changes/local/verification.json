@@ -1,0 +1,161 @@
+{
+  "recordedAt": "2026-10-31T15:16:59.473364+00:00",
+  "productionHead": "a337f0974810b24881057aeb9bd28d5930442427",
+  "finalCommand": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew -PincludeBenchmark=true build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --continue --console=plain",
+  "finalBuildLog": "logs/hyperraft-five-complete-build.log",
+  "buildOutcome": [
+    "BUILD FAILED in 21m 17s"
+  ],
+  "counts": {
+    "hyperraft-tools/test": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport-aeron/test": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-spring-boot-starter/test": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-plane/test": {
+      "tests": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test/test": {
+      "tests": 198,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-client/test": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-benchmark/test": {
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "hyperraft-benchmark/normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-replication/test": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-consensus/test": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-app/test": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport/test": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-core/test": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-observability/test": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-storage/test": {
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-server/test": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-runtime/test": {
+      "tests": 143,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "module": "hyperraft-integration-test/test",
+      "test": "io.hyperraft.integration.FaultRaftAcceptanceTest#distinctGroupLeadersAndGroupScopedFailoverStayIsolated(Path)",
+      "kind": "failure",
+      "message": "org.opentest4j.AssertionFailedError: expected: <2> but was: <1>",
+      "trace": "org.opentest4j.AssertionFailedError: expected: <2> but was: <1>\n\tat app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)\n\tat app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)\n\tat app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)\n\tat app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)\n\tat app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)\n\tat app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)\n\tat app//io.hyperraft.integration.FaultRaftAcceptanceTest.distinctGroupLeadersAndGroupScopedFailoverStayIsolated(FaultRaftAcceptanceTest.java:238)\n\tat java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)\n"
+    }
+  ],
+  "phaseResults": "See engineering ledger; per-phase counts were observed at each commit and are not deduplicated. The clean build later replaced their XML; retained logs are not original phase XML.",
+  "benchmark": "NOT_RUN",
+  "remote": "NOT_VERIFIED; connector/HTTPS unavailable; SSH read available",
+  "evidenceArchive": {
+    "file": "verification-evidence.tar.gz",
+    "bytes": 159582,
+    "sha256": "bbeab455476f10031942227926020e5160f9924ebe4894e1ff684b2425b95845"
+  },
+  "buildStatus": "FAIL",
+  "gate": {
+    "total": 153,
+    "passed": 152,
+    "failed": 1,
+    "missingTest": 0,
+    "misclassified": 0
+  },
+  "independentChecks": {
+    "analysisPython": 79,
+    "gateGeneratorPython": 6,
+    "explicitProbeJUnit": 6
+  },
+  "taskChangesPushed": false,
+  "timingRequestCommitted": false,
+  "testedWorkingTreeNote": "Production HEAD a337f09; uncommitted benchmark and integration fixture Java changes were included in this full build. No production or test Java edits after that build.",
+  "limitation": "Existing failure trace does not determine whether Group C leadership changed during setup or after Group A isolation. Cause UNKNOWN.",
+  "workingTreeSourceSha256": {
+    ".github/workflows/benchmark-quick.yml": "4656b6298d7fd69fe1ea095c4a4a1ca217c87e83e87885ad0fb9db01292bd5a9",
+    "hyperraft-benchmark/build.gradle.kts": "05cedcac6e90fc1f9d7c344b2fde4bfea2872b934d66a0db992306d47a242b9a",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/FixedAccountDriver.java": "bd72bf07b9fa20d266a62047159547d7854103aa914f5f220ede10e510ccb8f6",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/NormalStageCase.java": "5feede15183df484c22c4fc304274913e4316af35974f99ee4a654c5a8d598f8",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/NormalStageTest.java": "f5e48adeed91267c8a23f1143a287d161cc95ba4ce6a026d9b2e1be0bb968e31",
+    "hyperraft-integration-test/src/test/java/io/hyperraft/integration/SbeCodecIntegrationTest.java": "3d2a8b250dd6b04dd228cdf06e9abf465ec5db5a6310cb97a17ac7d160df6cf5",
+    "hyperraft-integration-test/src/test/java/io/hyperraft/integration/SnapshotAcceptanceTest.java": "17b6f04c8b633360111e29f2f66ce895225f48ede82623f9da72c32200c7cc69",
+    "scripts/benchmark/normal_replication_analysis.py": "a2c3d193c073fcb7d5db87f6a718cd79fdc8cc7771c91dfa57f316742dba0414",
+    ".github/workflows/benchmark-write-five.yml": "f76fd6b6365fcbba12be0958876a4bd6971dd53c08cb1dceea11a2395e1a1725",
+    "scripts/benchmark/normal_five_changes.py": "489b3d43b67d1853debd2b2a27e6e6b5b492a7f9852dedbde78277e193d0a2a4",
+    "scripts/benchmark/normal_five_report.py": "e73fd84d1ab9c38d849e46de310c5a3d5d35dc098ff3f925a8a73ec1daa32d62",
+    "scripts/benchmark/test_normal_five_changes.py": "fcf82058b4da2ff222a41c94fcff8978fda5c791fe035d1ecfc52dbc5a8871d5"
+  }
+}

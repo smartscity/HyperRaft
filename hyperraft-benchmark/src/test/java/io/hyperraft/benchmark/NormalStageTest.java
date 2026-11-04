@@ -100,6 +100,31 @@ class NormalStageTest {
                 "engine", engine.name(), "successful", 128, "status", "PASS")));
     }
 
+    @ParameterizedTest
+    @EnumSource(BenchmarkEngine.class)
+    void fixedWorkCaseKeepsExactly128Requests(BenchmarkEngine engine,
+            @org.junit.jupiter.api.io.TempDir Path data) throws Exception {
+        String old = System.getProperty("benchmark.stage.requests");
+        System.setProperty("benchmark.stage.requests", "128");
+        Path output = Path.of("build/fixed-stage-case-fixtures", engine.name());
+        try {
+            NormalStageCase.main(new String[] {engine.name(), output.toString(), data.toString()});
+            try (var files = Files.walk(output)) {
+                var recordings = files.filter(path -> path.getFileName().toString().equals("stages.jfr")).toList();
+                assertFalse(recordings.isEmpty());
+                var events = RecordingFile.readAllEvents(recordings.getLast());
+                assertEquals(128, events.stream().filter(event -> event.getEventType().getName()
+                        .equals("io.hyperraft.AccountStage") && event.getString("stage").equals("REQUEST")).count());
+            }
+        } finally {
+            if (old == null) {
+                System.clearProperty("benchmark.stage.requests");
+            } else {
+                System.setProperty("benchmark.stage.requests", old);
+            }
+        }
+    }
+
     @org.junit.jupiter.api.Test
     void retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(
             @org.junit.jupiter.api.io.TempDir Path data) throws Exception {

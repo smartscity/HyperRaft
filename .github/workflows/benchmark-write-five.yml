@@ -1,0 +1,153 @@
+name: Normal write five-change verification
+
+on:
+  push:
+    branches: ['codex/benchmark-account-four-way-20261030']
+    paths: ['docs/benchmark/dispatch/2026-10-31-five-changes.json']
+  workflow_call:
+    inputs:
+      run_benchmark:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded 99-case fixed-work comparison after correctness gates'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: normal-write-five-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch bounded five-change experiment')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate explicit push request
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PYREQUEST'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/benchmark')
+          from normal_five_changes import schedule, BUDGET_SECONDS
+          request = json.loads(Path('docs/benchmark/dispatch/2026-10-31-five-changes.json').read_text())
+          assert request == {'experiment': 'normal-write-five-changes', 'cases': len(schedule()),
+                             'budgetSeconds': BUDGET_SECONDS, 'automaticRetry': False}
+          PYREQUEST
+      - name: Verify candidate correctness and fixed-work probes
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PYGATE'
+          import os, pathlib, sys
+          sys.path.insert(0, 'scripts')
+          from generate_gate_results import render, require_pass
+          report = render('PASS; workflow checkout build and explicit probes', pathlib.Path.cwd(),
+                          'NOT RUN; correctness prerequisite')
+          destination = pathlib.Path(os.environ['RUNNER_TEMP'])/'write-five/provenance/gate-results.md'
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          destination.write_text(report)
+          require_pass(report)
+          PYGATE
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B scripts/benchmark/normal_five_changes.py fixtures --output hyperraft-benchmark/build/fixed-stage-case-fixtures
+      - name: Build isolated runtime revisions with one common final harness
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          mkdir -p "$RUNNER_TEMP/write-five/provenance"
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          refs = {
+              'r0': '52f3728277a8835bfac44ee1aaef85e066aec318',
+              'r1': '5d91d7f13597570138197539c136c3239c760407',
+              'r3': 'db43e6472a4386808881ffdc2ea44e5adbec476f',
+              'r4': '3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09'}
+          roots = {'r5': str(root)}
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP'])/'write-five/provenance'
+          for key, ref in refs.items():
+              checkout = pathlib.Path(os.environ['RUNNER_TEMP'])/('write-five-'+key)
+              subprocess.run(['git', 'worktree', 'add', '--detach', str(checkout), ref], check=True)
+              with (evidence/(key+'-build.log')).open('w') as log:
+                  subprocess.run(['./gradlew', '-PincludeBenchmark=true', ':hyperraft-benchmark:installDist',
+                                  '--no-daemon', '--console=plain'], cwd=checkout,
+                                 stdout=log, stderr=subprocess.STDOUT, check=True)
+              roots[key] = str(checkout)
+          (evidence/'roots.json').write_text(json.dumps(roots, indent=2)+'\n')
+          PY
+      - name: Verify the common harness against every historical runtime before timing
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_five_changes.py compatibility \
+            --roots "$RUNNER_TEMP/write-five/provenance/roots.json" \
+            --output "$RUNNER_TEMP/write-five/compatibility" \
+            --data-root "$RUNNER_TEMP/write-five-compatibility-data"
+      - name: Capture test and runner evidence
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/write-five/provenance"
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          destination = pathlib.Path(os.environ['RUNNER_TEMP'])/'write-five/provenance/tests'
+          for file in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target = destination/file
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(file, target)
+          for name in ['normal-stage-fixtures', 'fixed-stage-case-fixtures', 'test-native-logs', 'normal-stage-native-logs']:
+              source = pathlib.Path('hyperraft-benchmark/build')/name
+              if source.exists():
+                  shutil.copytree(source, destination/name)
+          PY
+          lscpu > "$RUNNER_TEMP/write-five/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/write-five/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/write-five/provenance/filesystem.txt"
+          if test -f docs/benchmark/dispatch/2026-10-31-five-changes.json; then
+            cp docs/benchmark/dispatch/2026-10-31-five-changes.json "$RUNNER_TEMP/write-five/provenance/request.json"
+          fi
+          git rev-parse HEAD > "$RUNNER_TEMP/write-five/provenance/harness-source.txt"
+          git status --porcelain > "$RUNNER_TEMP/write-five/provenance/dirty.txt"
+      - name: Run three ordered rounds with complete raw outcomes
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 72
+        run: |
+          python3 -B scripts/benchmark/normal_five_changes.py run \
+            --roots "$RUNNER_TEMP/write-five/provenance/roots.json" \
+            --output "$RUNNER_TEMP/write-five/measurement" \
+            --data-root "$RUNNER_TEMP/write-five-data"
+      - name: Independently revalidate complete evidence
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_five_changes.py validate \
+            --output "$RUNNER_TEMP/write-five/measurement"
+      - name: Generate Chinese and English reports from fully revalidated requests
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_five_report.py \
+            --input "$RUNNER_TEMP/write-five/measurement" \
+            --output "$RUNNER_TEMP/write-five/report"
+      - name: Retain raw evidence including incomplete runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normal-write-five-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/write-five/
+          retention-days: 90
+          if-no-files-found: warn

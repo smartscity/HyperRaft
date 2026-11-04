@@ -272,6 +272,8 @@ def analyze(folder):
                 prepareBatchOpportunities=dict(reasons), prepareEntryOpportunities=dict(weights),
                 peerWindows=peer_windows(peer, begin, end, account.get('replicationWindowRequested', 1),
                     account.get('replicationWindowRequested', 1)*48*1024),
+                acknowledgementOutcomes=dict(Counter(e['status'] for e in peer
+                    if e['stage'] == 'ACK' and begin <= e['atNanos'] <= end)),
                 replicationMemory=dict(
                     calls=sum(e['stage'] == 'REPLICATION_MEMORY' for e in probes),
                     hits=sum(e['stage'] == 'REPLICATION_MEMORY' and e['count'] > 0 for e in probes)),

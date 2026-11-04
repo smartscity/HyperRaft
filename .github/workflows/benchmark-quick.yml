@@ -23,6 +23,7 @@ on:
           - normal-repeated
           - normal-compare
           - normal-matrix
+          - normal-five
         default: counter
       baseline_run_id:
         description: 'Run ID containing the pinned baseline report (empty = collect only)'
@@ -93,7 +94,7 @@ jobs:
           if-no-files-found: warn
 
   measure:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile != 'normal-repeated' && inputs.profile != 'normal-compare' && inputs.profile != 'normal-matrix'
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile != 'normal-repeated' && inputs.profile != 'normal-compare' && inputs.profile != 'normal-matrix' && inputs.profile != 'normal-five'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
@@ -492,3 +493,9 @@ jobs:
           path: benchmark-results/report/
           retention-days: 90
           if-no-files-found: warn
+
+  normal-five:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmark && inputs.profile == 'normal-five'
+    uses: ./.github/workflows/benchmark-write-five.yml
+    with:
+      run_benchmark: true

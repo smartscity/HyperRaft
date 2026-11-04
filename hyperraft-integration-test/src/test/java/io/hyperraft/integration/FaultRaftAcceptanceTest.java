@@ -188,6 +188,12 @@ final class FaultRaftAcceptanceTest {
     @Test
     void distinctGroupLeadersAndGroupScopedFailoverStayIsolated(@TempDir Path temporary)
             throws Exception {
+        for (int repetition = 0; repetition < 5; repetition++) {
+            verifyIndependentLeaders(temporary.resolve("repetition-" + repetition));
+        }
+    }
+
+    private void verifyIndependentLeaders(Path temporary) throws Exception {
         Map<GroupId, Integer> preferred = Map.of(A, 0, B, 1, C, 2);
         try (FaultClusterHarness cluster = new FaultClusterHarness(
                 "HR-MULTI-005", temporary, 3, List.of(A, B, C))) {
@@ -196,7 +202,26 @@ final class FaultRaftAcceptanceTest {
                             .equals(cluster.node(preferred.get(envelope.message().groupId()))));
             cluster.start();
             for (GroupId group : List.of(A, B, C)) {
-                assertEquals(preferred.get(group), cluster.awaitLeader(group));
+                int expectedLeader = preferred.get(group);
+                cluster.await("preferred leader committed and acknowledged by every replica", group, () -> {
+                    if (cluster.leader(group) != expectedLeader) {
+                        return false;
+                    }
+                    var leader = cluster.view(expectedLeader, group);
+                    if (leader.lastLogIndex() == 0 || leader.lastLogTerm() != leader.currentTerm()
+                            || leader.commitIndex() != leader.lastLogIndex()) {
+                        return false;
+                    }
+                    for (int node = 0; node < cluster.size(); node++) {
+                        var peer = cluster.view(node, group);
+                        if (peer.currentTerm() != leader.currentTerm()
+                                || !leader.nodeId().equals(peer.leaderId())
+                                || peer.commitIndex() < leader.commitIndex()) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
             }
             cluster.clearRules();
             byte[] a = bytes("a");
@@ -208,6 +233,10 @@ final class FaultRaftAcceptanceTest {
             cluster.awaitConverged(A, a);
             cluster.awaitConverged(B, b);
             cluster.awaitConverged(C, c);
+            for (GroupId group : List.of(A, B, C)) {
+                assertEquals(preferred.get(group), cluster.leader(group),
+                        () -> cluster.diagnostics("before fault injection", group));
+            }
             long bTerm = cluster.view(1, B).currentTerm();
             long cTerm = cluster.view(2, C).currentTerm();
             long bLast = cluster.view(1, B).lastLogIndex();
@@ -234,8 +263,8 @@ final class FaultRaftAcceptanceTest {
             cluster.write(C, c2);
             assertEquals(bTerm, cluster.view(1, B).currentTerm());
             assertEquals(cTerm, cluster.view(2, C).currentTerm());
-            assertEquals(1, cluster.leader(B));
-            assertEquals(2, cluster.leader(C));
+            assertEquals(1, cluster.leader(B), () -> cluster.diagnostics("after A isolation", B));
+            assertEquals(2, cluster.leader(C), () -> cluster.diagnostics("after A isolation", C));
             cluster.heal();
             cluster.awaitConverged(A, a, a2);
             cluster.awaitConverged(B, b, b2);
