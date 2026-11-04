@@ -43,3 +43,33 @@ Python analysis tests passed. See verification.json and local-verification.tar.g
 GitHub CLI 2.103.3 was downloaded from the official release, verified against
 the official SHA-256 and authenticated by the user. Private repository and
 Actions reads now succeed. No timed result exists at this checkpoint.
+
+## Final measurement outcome
+
+[Actions 41851409581](https://github.com/smartscity/HyperRaft/actions/runs/41851409581):
+PASS, 99/99 samples, full remote correctness and independent raw validation.
+Local download digest and raw revalidation also pass. Original generated files
+were reproduced byte for byte before adding the final reports' explicit
+interpretation section. See [verification](remote/verification.json),
+[run metadata](remote/run.json), [receipt](remote/receipt.json) and
+[raw-file manifest](remote/manifest.json). The original October 31 report and
+failed verification evidence remain unchanged.
+
+The full verified ZIP is retained locally under
+`benchmark-results/five-changes-41851409581/verified.zip`; extracted raw data is
+in its sibling `raw/` directory. These ignored raw files are not Git artifacts.
+GitHub retains the `normal-write-five-1` artifact for the configured 90 days.
+Final reports are [Chinese](../../analysis/2026-11-04-five-changes/final-report.zh-CN.md)
+and [English](../../analysis/2026-11-04-five-changes/final-report.en.md).
+
+Reproduce the automatic report from the extracted artifact:
+
+```sh
+python3 -B scripts/benchmark/normal_five_changes.py validate --output benchmark-results/five-changes-41851409581/raw/measurement
+python3 -B scripts/benchmark/normal_five_report.py --input benchmark-results/five-changes-41851409581/raw/measurement --output /tmp/five-reproduced-report
+```
+
+Run these commands from the repository root. They regenerate the numerical
+report, not the final Markdown's explicitly identified editorial interpretation.
+Performance outcomes are mixed; see the five-change assessment rather than
+reading experiment validation PASS as proof that every optimization wins.

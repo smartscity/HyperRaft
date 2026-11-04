@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "runId": 41851409581,
+  "source": "dccd50191be7eab0bab8738cc63e41541409f86e",
+  "samples": 99,
+  "artifact": {
+    "id": 13338028616,
+    "bytes": 75681088,
+    "sha256": "f230a5770232723d4e8166b74e86475fff00ae064a5607bcc8c6398f2c24a2f9"
+  },
+  "localRawRevalidation": "PASS",
+  "remoteLocalGeneratedFilesByteIdentical": true,
+  "generatedFileSha256": {
+    "stages.zh-CN.svg": "143d8aaf5b5cdf8b2354b0f4a117801abd389fa43a99524bdf9db9ccbd87a112",
+    "stages.en.svg": "d5541120c88c834587dec5297451a732afc1dfb85301a5df4beae11457f9bc93",
+    "final-report.zh-CN.md": "48b09055ed7902a875371def83e12ebee5bac38f451c320a0af59a3cb7f1e85a",
+    "review-data.json": "455c7154cbefdd10e8af1ae4ebdf09402ea59c99066528bf2bbfa5f1bcb0db61",
+    "final-report.en.md": "0b04fabc99cb436b023a63a37b8d71df89530d940f02d558c3379c6cba7c2c48"
+  },
+  "finalReports": "Generated content plus explicit run-specific interpretation; original generated files retained in artifact",
+  "remoteJUnit": {
+    "test": {
+      "tests": 759,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "visualReview": "Both generated SVG charts rasterized and inspected; Mermaid source retained, browser rendering not claimed",
+  "scope": "Hosted same-JVM three-replica controlled experiment; not dedicated capacity; mixed per-change performance outcomes",
+  "finalFileSha256": {
+    "stages.zh-CN.svg": "143d8aaf5b5cdf8b2354b0f4a117801abd389fa43a99524bdf9db9ccbd87a112",
+    "stages.en.svg": "d5541120c88c834587dec5297451a732afc1dfb85301a5df4beae11457f9bc93",
+    "final-report.zh-CN.md": "92c5974fc2d52db1c72cd61ce76e45f26fd11490ba5926f882ed46bc9269d40b",
+    "review-data.json": "455c7154cbefdd10e8af1ae4ebdf09402ea59c99066528bf2bbfa5f1bcb0db61",
+    "final-report.en.md": "73b35753b12aaa1910cd7e184e854e03cac3f87b7406d3b347fa0346c6beb189"
+  }
+}

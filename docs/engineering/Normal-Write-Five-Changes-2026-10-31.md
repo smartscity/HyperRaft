@@ -368,3 +368,25 @@ are reused. GitHub CLI repository/Actions access is verified after user login.
 Benchmark remains NOT_RUN until the bounded workflow dispatch.
 
 [Continuation evidence](../benchmark/evidence/2026-11-04-five-changes/README.md).
+
+## Completed hosted Benchmark verification — 2026-11-04
+
+Actions run 41851409581 at dccd501 completed successfully. Candidate correctness,
+all historical-runtime compatibility fixtures, 99/99 measurements, independent
+raw revalidation and bilingual report generation passed. Measurement step took
+1,454 seconds (runner loop 1,429.14 seconds). The 75,681,088-byte artifact matches
+GitHub SHA-256 f230a5770232723d4e8166b74e86475fff00ae064a5607bcc8c6398f2c24a2f9.
+Local raw revalidation passed and reproduced all five generated files byte for
+byte. Both SVG charts were visually inspected; final Markdown adds run-specific
+interpretation after that reproduction check. No measurement was retried.
+
+Validation PASS is not universal optimization acceptance: SHARED history gives
+the clearest gains, while early ACK, window size and owner continuation show
+workload/tail tradeoffs. Final default-window HyperRaft Mean falls 60.32%/78.86%
+versus its old COPY baseline, but remains 2.23/2.97 times JRaft SHARED Mean in
+the empty/preloaded-history cells. The main diagnostic gaps remain stages 9 and
+1; no dedicated-hardware capacity or architectural-superiority claim is made.
+
+[Chinese final report](../benchmark/analysis/2026-11-04-five-changes/final-report.zh-CN.md),
+[English final report](../benchmark/analysis/2026-11-04-five-changes/final-report.en.md),
+and [remote verification](../benchmark/evidence/2026-11-04-five-changes/remote/verification.json).
