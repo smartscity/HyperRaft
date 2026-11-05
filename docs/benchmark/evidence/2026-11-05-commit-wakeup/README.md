@@ -18,3 +18,13 @@ performance result. No old report was overwritten.
 
 Hosted Benchmark NOT_RUN pending the bounded 63-case request. No merge, release
 or deployment is included.
+
+Run 42038325457 was cancelled in correctness before timing. A deterministic new
+regression reproduces local receipts left pending when the earlier commit check
+encounters rejected I/O submission. See rejection-regression-before.xml. The
+implementation now rejects all those receipts before failing the owner. The full
+local build above predates this correction; final remote full verification remains
+required, so it must not be used as final corrected-source acceptance.
+
+Corrected Runtime suite: 148 tests PASS, zero failures/errors/skips, 2m09s.
+Final corrected-source full build and Benchmark remain pending remote validation.

@@ -45,7 +45,7 @@ jobs:
           from normal_five_changes import schedule, BUDGET_SECONDS
           request = json.loads(Path('docs/benchmark/dispatch/2026-11-05-commit-wakeup.json').read_text())
           assert request == {'experiment':'normal-write-commit-wakeup', 'cases':len(schedule(EXPERIMENT)),
-                             'budgetSeconds':BUDGET_SECONDS, 'automaticRetry':False}
+                             'budgetSeconds':BUDGET_SECONDS, 'automaticRetry':False, 'revision':2}
           PY
       - name: Verify candidate correctness and complete probes
         run: |

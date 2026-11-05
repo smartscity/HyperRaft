@@ -50,3 +50,16 @@ barrier, and each shared-dispatch pass stays bounded. Observer/Command ownership
 is reused; a new strategy hierarchy or executor factory is unnecessary because
 neither an algorithm mode nor a worker is added. Native options are exposed only
 through the package-private Benchmark evidence interface.
+
+## Pre-measurement rejection-path correction
+
+Run 42038325457 was cancelled during correctness; measurement and report steps
+were skipped. Review found that an early commit submission rejection could throw
+before delivering the durable local append receipts. A deterministic eight-receipt
+fault test reproduces the failure. LeaderAppendFlow now completes those receipts
+exceptionally before propagating the fatal owner failure. This does not turn
+durable append into committed success. The prior 31m23s full build predates this
+correction; final full correctness must be re-established remotely before timing.
+
+Corrected Runtime suite: 148 tests PASS, zero failures/errors/skips, 2m09s.
+Final corrected-source full build and Benchmark remain pending remote validation.

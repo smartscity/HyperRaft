@@ -539,6 +539,35 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void rejectedEarlyCommitCompletesEveryDurableAppendReceipt(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long before = fixture.log.commitIndex();
+            var receipts = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < 8; i++) {
+                receipts.add(fixture.replica.append(new byte[] {(byte) i}));
+            }
+            fixture.replica.step();
+            PeerMessage sent = fixture.transport.toB.getLast();
+            Replication batch = RaftPeerCodec.replication(sent.payload());
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    sent.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(batch.term(), true, before + 8, 0))));
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.executor.shutdown();
+            fixture.replica.step();
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally),
+                    "commit admission failure must not abandon already-durable local receipts");
+            assertEquals(before, fixture.log.commitIndex());
+            assertFalse(fixture.replica.running());
+        }
+    }
+
+    @Test
     void stalePreparedTermCannotReserveOrAppendIntoNewLeadership(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
