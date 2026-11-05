@@ -1,0 +1,127 @@
+name: Normal write commit wakeup verification
+
+on:
+  push:
+    branches: ['codex/benchmark-account-four-way-20261030']
+    paths: ['docs/benchmark/dispatch/2026-11-05-commit-wakeup.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded 63-case commit-wakeup comparison after correctness gates'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: normal-write-commit-wakeup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch matched commit-wakeup experiment')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate explicit request and matrix
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/benchmark')
+          from normal_commit_wakeup import EXPERIMENT
+          from normal_five_changes import schedule, BUDGET_SECONDS
+          request = json.loads(Path('docs/benchmark/dispatch/2026-11-05-commit-wakeup.json').read_text())
+          assert request == {'experiment':'normal-write-commit-wakeup', 'cases':len(schedule(EXPERIMENT)),
+                             'budgetSeconds':BUDGET_SECONDS, 'automaticRetry':False}
+          PY
+      - name: Verify candidate correctness and complete probes
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, 'scripts')
+          from generate_gate_results import render, require_pass
+          report = render('PASS; commit-wakeup clean build and native probes', pathlib.Path.cwd(),
+                          'NOT RUN; correctness prerequisite')
+          output = pathlib.Path(os.environ['RUNNER_TEMP'])/'commit-wakeup/provenance/gate-results.md'
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(report)
+          require_pass(report)
+          PY
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B scripts/benchmark/normal_five_changes.py fixtures --output hyperraft-benchmark/build/fixed-stage-case-fixtures
+      - name: Build explicit factorial source controls with the common harness
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_commit_wakeup.py build --output "$RUNNER_TEMP/commit-controls"
+          cp "$RUNNER_TEMP/commit-controls/control-sources.json" "$RUNNER_TEMP/commit-wakeup/provenance/"
+          cp "$RUNNER_TEMP/commit-controls/roots.json" "$RUNNER_TEMP/commit-wakeup/provenance/"
+      - name: Verify every control before timing
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_commit_wakeup.py compatibility \
+            --roots "$RUNNER_TEMP/commit-controls/roots.json" \
+            --output "$RUNNER_TEMP/commit-wakeup/compatibility" \
+            --data-root "$RUNNER_TEMP/commit-compatibility-data"
+      - name: Measure three ordered rounds without automatic retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 72
+        run: |
+          python3 -B scripts/benchmark/normal_commit_wakeup.py run \
+            --roots "$RUNNER_TEMP/commit-controls/roots.json" \
+            --output "$RUNNER_TEMP/commit-wakeup/measurement" \
+            --data-root "$RUNNER_TEMP/commit-measurement-data"
+      - name: Independently validate raw evidence and generate bilingual reports
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_commit_wakeup.py validate --output "$RUNNER_TEMP/commit-wakeup/measurement"
+          python3 -B scripts/benchmark/normal_commit_report.py \
+            --input "$RUNNER_TEMP/commit-wakeup/measurement" --output "$RUNNER_TEMP/commit-wakeup/report"
+      - name: Capture evidence including incomplete runs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/commit-wakeup/provenance"
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          destination = base/'commit-wakeup/provenance'
+          for file in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target = destination/'tests'/file
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(file, target)
+          for pattern in ['*-build.log', 'control-sources.json', 'roots.json']:
+              for file in (base/'commit-controls').glob(pattern):
+                  shutil.copy2(file, destination/file.name)
+          for name in ['normal-stage-fixtures', 'fixed-stage-case-fixtures', 'normal-stage-native-logs']:
+              source = pathlib.Path('hyperraft-benchmark/build')/name
+              if source.exists():
+                  shutil.copytree(source, destination/name)
+          PY
+          lscpu > "$RUNNER_TEMP/commit-wakeup/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/commit-wakeup/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/commit-wakeup/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/commit-wakeup/provenance/harness-source.txt"
+          git status --porcelain > "$RUNNER_TEMP/commit-wakeup/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-05-commit-wakeup.json "$RUNNER_TEMP/commit-wakeup/provenance/request.json"
+      - name: Retain complete raw artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normal-write-commit-wakeup-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/commit-wakeup/
+          retention-days: 90
+          if-no-files-found: warn

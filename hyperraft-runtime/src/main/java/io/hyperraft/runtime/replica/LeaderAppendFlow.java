@@ -71,11 +71,12 @@ final class LeaderAppendFlow {
                             }
                         },
                         () -> {
+                            // Durable quorum progress precedes caller-owned receipt callbacks.
+                            replication.advanceCommit();
                             for (int i = 0; i < requests.size(); i++) {
                                 requests.get(i).result().complete(batch.get(i));
                             }
                             replication.sendAll();
-                            replication.advanceCommit();
                         },
                         failure -> fail(requests, failure));
             } catch (RuntimeException failure) {

@@ -41,6 +41,7 @@ class Experiment:
     """An immutable bounded variant matrix; execution and validation share it."""
     variants: tuple
     admission: bool = False
+    align_jraft: bool = False
 
 
 def schedule(experiment=None):
@@ -194,6 +195,30 @@ def compatibility(roots, output, data, experiment=None):
             admission=bool(experiment and experiment.admission))
         print(key+': common harness and all 128 timelines PASS', flush=True)
         shutil.rmtree(data/key)
+    if experiment and experiment.align_jraft:
+        # Verify the aligned native JRaft options before any timed sample.
+        key = 'r5'
+        cp, _ = binaries(roots[key], harness)
+        folder = output/'jraft-aligned'
+        options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.replication.requests=1',
+                    '-Dbenchmark.append.entries=32']
+        command = [java, *options, '-cp', cp, 'io.hyperraft.benchmark.NormalStageCase',
+                   'JRAFT', str(folder), str(data/'jraft-aligned')]
+        code, error = run_process(command, output/'jraft-aligned.log', 120, cwd=roots[key])
+        if code != 0 or error:
+            raise ValueError('aligned JRaft compatibility failed')
+        files = list(folder.glob('*/account.json'))
+        if len(files) != 1:
+            raise ValueError('missing aligned JRaft fixture')
+        validate_case(files[0].parent, dict(kind='diagnostic',engine='JRAFT',history='SHARED',window=1),
+                      source_snapshot(roots[key]),expected=128)
+        native = read_json(files[0])['nativeSettings']
+        expected = dict(maxReplicatorInflightMsgs=1,maxEntriesSize=32,maxByteCountPerRpc=49152,
+                        applyBatch=32,pipeline=True,sync=True,syncMeta=True)
+        if any(native.get(k) != v for k,v in expected.items()):
+            raise ValueError('aligned JRaft fixture options differ')
+        shutil.rmtree(data/'jraft-aligned')
+        print('JRaft: aligned options and all 128 timelines PASS',flush=True)
 
 
 def execute(roots, output, data, experiment=None):
@@ -230,6 +255,8 @@ def execute(roots, output, data, experiment=None):
             name = sample['name']
             options = [f'-Dhyperraft.benchmark.accountHistory={sample["history"]}',
                        f'-Dbenchmark.replication.requests={sample["window"]}']
+            if experiment and experiment.align_jraft:
+                options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.append.entries=32']
             if sample['kind'] == 'diagnostic':
                 if experiment and experiment.admission:
                     options += ['-Dbenchmark.admissionProbes=true']

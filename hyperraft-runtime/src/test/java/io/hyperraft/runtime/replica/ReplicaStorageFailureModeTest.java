@@ -22,6 +22,55 @@ import org.junit.jupiter.api.io.TempDir;
 /** Distinguishes retryable staging failures from authoritative storage failures. */
 class ReplicaStorageFailureModeTest {
     @Test
+    void ioCompletionWakesParkedOwnerWithoutRunningContinuationOnIoThread(@TempDir Path root)
+            throws Exception {
+        var node = new NodeId("node");
+        var group = new GroupId("group");
+        var storage = new ReplicaStorage(new FileElectionMetadataStorage(root, node, group),
+                new FileLogStorage(root, node, group), () -> {}, new ElectionMetadata(0, null));
+        var io = Executors.newSingleThreadExecutor();
+        var owner = Executors.newSingleThreadExecutor();
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var ownerThread = new java.util.concurrent.atomic.AtomicReference<Thread>();
+        var callbackThread = new java.util.concurrent.atomic.AtomicReference<Thread>();
+        try {
+            storage.start(io);
+            var work = owner.submit(() -> {
+                ownerThread.set(Thread.currentThread());
+                storage.submitCommit(() -> {
+                    entered.countDown();
+                    try {
+                        release.await();
+                    } catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException(error);
+                    }
+                }, () -> callbackThread.set(Thread.currentThread()), ignored -> {});
+                while (!storage.complete()) {
+                    java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.SECONDS.toNanos(5));
+                }
+            });
+            org.junit.jupiter.api.Assertions.assertTrue(entered.await(5, TimeUnit.SECONDS));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            while (ownerThread.get().getState() != Thread.State.TIMED_WAITING && System.nanoTime() < deadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(Thread.State.TIMED_WAITING, ownerThread.get().getState());
+            org.junit.jupiter.api.Assertions.assertNull(callbackThread.get());
+            release.countDown();
+            work.get(2, TimeUnit.SECONDS);
+            assertEquals(ownerThread.get(), callbackThread.get());
+        } finally {
+            release.countDown();
+            owner.shutdownNow();
+            owner.awaitTermination(5, TimeUnit.SECONDS);
+            storage.stop(new IllegalStateException("test stopped"));
+            io.shutdownNow();
+        }
+    }
+
+    @Test
     void failedCommitAllowsOnlyMemoryProgressAndNeverInvokesApply(@TempDir Path root) throws Exception {
         var node = new NodeId("node");
         var group = new GroupId("group");

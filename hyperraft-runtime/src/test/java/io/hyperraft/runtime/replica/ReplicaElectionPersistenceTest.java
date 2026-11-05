@@ -410,7 +410,7 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
-    void safeHeadAckCommitsBeforeAnotherAppendAndReplicatesDuringHeldCommit(@TempDir Path directory)
+    void commitOnlyReplicatesDuringHeldCommitAndRechecksLaterAcknowledgements(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
                 Duration.ofMillis(35));
@@ -427,13 +427,13 @@ class ReplicaElectionPersistenceTest {
                     .filter(message -> RaftPeerCodec.replication(message.payload()).entries().size() == 32)
                     .findFirst().orElseThrow();
             assertEquals(2, RaftPeerCodec.replication(first.payload()).entries().getFirst().index());
-            var waiting = fixture.replica.append(new byte[] {66});
             fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
                     first.requestId(), CLUSTER, GROUP, B,
                     RaftPeerCodec.encode(new ReplicationResult(1, true, 33, 0))));
             fixture.replica.step();
             assertEquals(1, fixture.log.commitIndex());
             assertTrue(fixture.executor.pending != null, "commit is queued but deliberately not run");
+            var waiting = fixture.replica.append(new byte[] {66});
             int before = fixture.transport.toB.size();
             for (int i = 0; i < 4; i++) {
                 fixture.replica.step();

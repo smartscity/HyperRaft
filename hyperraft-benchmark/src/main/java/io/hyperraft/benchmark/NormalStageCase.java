@@ -62,6 +62,7 @@ public final class NormalStageCase {
             }
             try (var measured = AccountComparisonCase.open(engine, mode,
                     Files.createDirectories(reporter.dataDirectory().resolve("measure")))) {
+                report.put("nativeSettings", measured.nativeSettings());
                 long before = measured.committedIndex();
                 Map<String, Object> result;
                 try (var recording = BenchmarkRecording.startStages(reporter.directory().resolve("stages.jfr"))) {

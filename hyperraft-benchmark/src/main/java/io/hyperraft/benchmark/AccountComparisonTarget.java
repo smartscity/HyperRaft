@@ -10,6 +10,13 @@ import java.util.List;
 interface AccountComparisonTarget extends AccountLoadTarget {
     enum Mode { NORMAL, PRECOMPUTED }
 
+    /**
+     * Returns actual native options when the adapter exposes them for validation.
+     */
+    default java.util.Map<String, Object> nativeSettings() {
+        return java.util.Map.of();
+    }
+
     long committedIndex();
 
     List<AccountStateMachine> machines();

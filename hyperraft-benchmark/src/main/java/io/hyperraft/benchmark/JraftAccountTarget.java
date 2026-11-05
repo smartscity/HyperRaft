@@ -79,6 +79,18 @@ final class JraftAccountTarget implements AccountComparisonTarget {
         throw new IllegalStateException("JRaft account startup apply barrier timeout");
     }
 
+    /**
+     * Reads effective Leader options rather than echoing requested system properties.
+     */
+    @Override
+    public java.util.Map<String, Object> nativeSettings() {
+        var raft = leader.node().getOptions().getRaftOptions();
+        return java.util.Map.of("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs(),
+                "maxEntriesSize", raft.getMaxEntriesSize(), "maxByteCountPerRpc", raft.getMaxByteCountPerRpc(),
+                "applyBatch", raft.getApplyBatch(), "pipeline", raft.isReplicatorPipeline(),
+                "sync", raft.isSync(), "syncMeta", raft.isSyncMeta());
+    }
+
     @Override
     public List<GroupId> groups() {
         return List.of(GROUP);

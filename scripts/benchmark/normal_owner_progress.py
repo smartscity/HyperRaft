@@ -58,27 +58,30 @@ def recipe(kind, head):
     return refs
 
 
-def build_controls(root, output):
+def build_controls(root, output, baseline=BASE, control_recipes=None, extra_files=()):
     """Materialize auditable source controls, not additional user worktrees."""
     output.mkdir(parents=True, exist_ok=False)
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
-    changed = subprocess.check_output(['git', 'diff', '--name-only', BASE, head, '--',
+    changed = subprocess.check_output(['git', 'diff', '--name-only', baseline, head, '--',
                                       ':(glob)hyperraft-*/src/main/**'], cwd=root, text=True).splitlines()
-    allowed = {PACKAGE+name for name in FILES}
+    allowed = {PACKAGE+name for name in (*FILES, *extra_files)}
     if any(path not in allowed and not path.startswith('hyperraft-benchmark/') for path in changed):
         raise ValueError('unmodelled production change would contaminate source controls')
     archive = output/'source.tar'
     subprocess.run(['git', 'archive', '--format=tar', '-o', str(archive), head], cwd=root, check=True)
     roots = {'r5': str(root)}
-    provenance = {'harnessCommit': head, 'baselineCommit': BASE, 'prePhase5Commit': R4,
+    provenance = {'harnessCommit': head, 'baselineCommit': baseline, 'prePhase5Commit': R4,
                   'controls': {}, 'note': 'Derived local commits identify source controls, not upstream revisions.'}
-    for key in ['f00', 'f10', 'f01', 'base', 'ack', 'commit']:
+    if control_recipes:
+        provenance.pop('prePhase5Commit')
+    recipes = control_recipes(head) if control_recipes else {key: recipe(key, head) for key in ['f00', 'f10', 'f01', 'base', 'ack', 'commit']}
+    for key, refs in recipes.items():
         checkout = output/key
         checkout.mkdir()
         with tarfile.open(archive) as source:
             source.extractall(checkout, filter='data')
         files = {}
-        for name, ref in recipe(key, head).items():
+        for name, ref in refs.items():
             data = subprocess.check_output(['git', 'show', f'{ref}:{PACKAGE}{name}'], cwd=root)
             (checkout/PACKAGE/name).write_bytes(data)
             files[PACKAGE+name] = dict(sourceCommit=ref, sha256=hashlib.sha256(data).hexdigest())

@@ -25,6 +25,7 @@ final class ReplicaStorage {
     private final StorageIoObservation observation;
     private ExecutorService executor;
     private Operation pending;
+    private final StorageCompletionSignal completionSignal = new StorageCompletionSignal();
 
     ReplicaStorage(
             ElectionMetadataStorage metadata,
@@ -100,8 +101,10 @@ final class ReplicaStorage {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
-            pending = new Operation(CompletableFuture.runAsync(observation.queued(io), executor),
-                    after, failed, fatal, memoryReplication);
+            completionSignal.observeOwner();
+            CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
+            pending = new Operation(future, after, failed, fatal, memoryReplication);
+            future.whenComplete((ignored, failure) -> completionSignal.signal());
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
@@ -138,6 +141,7 @@ final class ReplicaStorage {
     }
 
     void stop(Throwable cause) {
+        completionSignal.clear();
         Operation abandoned = pending;
         pending = null;
         if (abandoned != null) {

@@ -46,8 +46,8 @@ the configured timeout bounds nor the persist-before-grant safety boundary.
 
 After pending I/O completes, the dispatcher checks due Leader heartbeats before
 admitting another local append, so continuous writes cannot place every heartbeat
-behind another durable operation. After the control ticks it can retire one safe
-head ACK, then process at most one ordinary inbox event if storage remains idle.
+behind another durable operation. After control ticks it processes at most one
+ordinary inbox event if storage remains idle.
 Follower election timeouts are checked after ordinary ingress, unless it starts
 I/O: a queued leader contact or correlated vote response gets a chance to update
 election state before a delayed dispatcher starts a new round. These are distinct
@@ -77,7 +77,9 @@ barriers. Commit completion rechecks quorum eligibility once because later ACKs
 may have arrived during its I/O; it does not require retransmission to resume.
 Apply notification still follows successful commit persistence.
 
-With an empty slot, after the existing control ticks, the owner may consume one
-eligible head ACK before selecting ordinary inbox work. It never searches past
-a higher-term, conflict or other peer message. If this ACK submits persistence,
-the ordinary inbox waits. Each pass remains bounded and shared across Groups.
+Storage completion signals unpark the already existing owner thread. The signal
+never executes protocol continuations; failure and success are consumed by the
+owner as before. This avoids waiting for the next idle polling timeout while
+preserving the single storage slot. Local append completion checks durable quorum
+eligibility before delivering local receipt callbacks. Empty-slot ACK priority
+from the earlier experiment is removed; ordinary inbox fairness remains intact.
