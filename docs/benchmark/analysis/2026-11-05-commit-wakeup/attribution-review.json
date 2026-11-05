@@ -1,0 +1,426 @@
+{
+  "variants": {
+    "COMMIT_BASE": {
+      "admission": {
+        "driverToRuntime": 0.07431667008463543,
+        "extractedToReserved": 0.8813890699869792,
+        "mailboxResidence": 8.431312241210938,
+        "serverToOffer": 0.11449704736328126
+      },
+      "attribution": {
+        "acceptedToFirstSend": 9.967359324869792,
+        "afterCallbackOverlap": 7.519348560221354,
+        "commitCallbackOverlap": 0.6686912058919271,
+        "commitIoOverlap": 2.4370979296875,
+        "commitQueueOverlap": 0.7024666217447916,
+        "dispatchToCompute": 11.327604317545573,
+        "durableAndAckToCommitDispatch": 3.14856461328125,
+        "leaderExecuteOverlap": 3.6237756997070307,
+        "leaderReadOverlap": 0.24422199414062504,
+        "previousBusinessOverlap": 2.218220670247396,
+        "uncovered": 7.459606623697916
+      },
+      "wait": {
+        "admissionOutsideStorageSlots": 3.671366796875,
+        "admissionPostIoOwnerReturnOverlap": 1.011475446451823,
+        "admissionStorageAPPEND": 3.042232356282552,
+        "admissionStorageCOMMIT": 2.787915875488281,
+        "admissionStorageREAD": 0.0,
+        "admissionStorageUNKNOWN": 0.0,
+        "admissionTotal": 9.501515028645834,
+        "preSendOutsideStorageSlots": 2.347538779785156,
+        "preSendPostIoOwnerReturnOverlap": 0.760033552734375,
+        "preSendStorageAPPEND": 6.4756089803059895,
+        "preSendStorageCOMMIT": 1.1442115647786457,
+        "preSendStorageREAD": 0.0,
+        "preSendStorageUNKNOWN": 0.0,
+        "preSendTotal": 9.967359324869792
+      },
+      "ownerReturnMeanMs": 0.6951306661764706,
+      "slots": {
+        "APPEND": 360,
+        "COMMIT": 320
+      }
+    },
+    "WAKE_ONLY": {
+      "admission": {
+        "driverToRuntime": 0.10554945247395835,
+        "extractedToReserved": 1.0064564324544272,
+        "mailboxResidence": 8.590035654296875,
+        "serverToOffer": 0.15798956005859374
+      },
+      "attribution": {
+        "acceptedToFirstSend": 11.804117547688803,
+        "afterCallbackOverlap": 9.84548951936849,
+        "commitCallbackOverlap": 0.41597791536458334,
+        "commitIoOverlap": 2.5921153136393227,
+        "commitQueueOverlap": 0.697497326171875,
+        "dispatchToCompute": 13.551080074544272,
+        "durableAndAckToCommitDispatch": 3.697860543782552,
+        "leaderExecuteOverlap": 4.873922377766927,
+        "leaderReadOverlap": 0.29247170377604165,
+        "previousBusinessOverlap": 2.794623395670573,
+        "uncovered": 8.384685993001302
+      },
+      "wait": {
+        "admissionOutsideStorageSlots": 3.6890207307942706,
+        "admissionPostIoOwnerReturnOverlap": 0.7165969396158854,
+        "admissionStorageAPPEND": 3.3530542666015624,
+        "admissionStorageCOMMIT": 2.817956101888021,
+        "admissionStorageREAD": 0.0,
+        "admissionStorageUNKNOWN": 0.0,
+        "admissionTotal": 9.860031099283853,
+        "preSendOutsideStorageSlots": 2.4480445717773436,
+        "preSendPostIoOwnerReturnOverlap": 0.5780512032877604,
+        "preSendStorageAPPEND": 8.043032342936199,
+        "preSendStorageCOMMIT": 1.3130406329752604,
+        "preSendStorageREAD": 0.0,
+        "preSendStorageUNKNOWN": 0.0,
+        "preSendTotal": 11.804117547688803
+      },
+      "ownerReturnMeanMs": 0.4541571992238034,
+      "slots": {
+        "APPEND": 422,
+        "COMMIT": 351
+      }
+    },
+    "ORDER_ONLY": {
+      "admission": {
+        "driverToRuntime": 0.0708980244140625,
+        "extractedToReserved": 0.751127442545573,
+        "mailboxResidence": 9.614265611490884,
+        "serverToOffer": 0.13105804182942707
+      },
+      "attribution": {
+        "acceptedToFirstSend": 10.521451328613281,
+        "afterCallbackOverlap": 7.716438931966146,
+        "commitCallbackOverlap": 0.6100810255533854,
+        "commitIoOverlap": 2.7053791422526046,
+        "commitQueueOverlap": 0.5781107521158854,
+        "dispatchToCompute": 11.610009851888021,
+        "durableAndAckToCommitDispatch": 3.261257737955729,
+        "leaderExecuteOverlap": 3.931627199544271,
+        "leaderReadOverlap": 0.27449352311197917,
+        "previousBusinessOverlap": 2.5395603059895833,
+        "uncovered": 7.4038891292317714
+      },
+      "wait": {
+        "admissionOutsideStorageSlots": 3.2087886306966147,
+        "admissionPostIoOwnerReturnOverlap": 1.012390078938802,
+        "admissionStorageAPPEND": 3.4503775685221356,
+        "admissionStorageCOMMIT": 3.9081829210611976,
+        "admissionStorageREAD": 0.0,
+        "admissionStorageUNKNOWN": 0.0,
+        "admissionTotal": 10.567349120279948,
+        "preSendOutsideStorageSlots": 2.159357201497396,
+        "preSendPostIoOwnerReturnOverlap": 0.6739732975260417,
+        "preSendStorageAPPEND": 7.181032714518229,
+        "preSendStorageCOMMIT": 1.1810614125976562,
+        "preSendStorageREAD": 0.0,
+        "preSendStorageUNKNOWN": 0.0,
+        "preSendTotal": 10.521451328613281
+      },
+      "ownerReturnMeanMs": 0.6789471744680851,
+      "slots": {
+        "APPEND": 376,
+        "COMMIT": 329
+      }
+    },
+    "CANDIDATE_W1": {
+      "admission": {
+        "driverToRuntime": 0.07571175634765624,
+        "extractedToReserved": 0.7968560722656249,
+        "mailboxResidence": 7.908754122070312,
+        "serverToOffer": 0.12346405126953125
+      },
+      "attribution": {
+        "acceptedToFirstSend": 10.225588166178385,
+        "afterCallbackOverlap": 9.062463372395834,
+        "commitCallbackOverlap": 0.6120394767252605,
+        "commitIoOverlap": 2.286103622558594,
+        "commitQueueOverlap": 0.5765460377604167,
+        "dispatchToCompute": 12.537152509440105,
+        "durableAndAckToCommitDispatch": 2.6178700455729165,
+        "leaderExecuteOverlap": 4.532089129882812,
+        "leaderReadOverlap": 0.3756067071940104,
+        "previousBusinessOverlap": 2.901074186197917,
+        "uncovered": 7.62945667236328
+      },
+      "wait": {
+        "admissionOutsideStorageSlots": 3.7125586171875002,
+        "admissionPostIoOwnerReturnOverlap": 0.8808306611328125,
+        "admissionStorageAPPEND": 2.7967491840820315,
+        "admissionStorageCOMMIT": 2.3954782006835935,
+        "admissionStorageREAD": 0.0,
+        "admissionStorageUNKNOWN": 0.0,
+        "admissionTotal": 8.904786001953125,
+        "preSendOutsideStorageSlots": 2.5329001516927083,
+        "preSendPostIoOwnerReturnOverlap": 0.6718708219401042,
+        "preSendStorageAPPEND": 6.541185057291666,
+        "preSendStorageCOMMIT": 1.1515029571940103,
+        "preSendStorageREAD": 0.0,
+        "preSendStorageUNKNOWN": 0.0,
+        "preSendTotal": 10.225588166178385
+      },
+      "ownerReturnMeanMs": 0.6106880874831763,
+      "slots": {
+        "APPEND": 412,
+        "COMMIT": 331
+      }
+    },
+    "CANDIDATE_W2": {
+      "admission": {
+        "driverToRuntime": 0.08840421761067709,
+        "extractedToReserved": 0.78547877734375,
+        "mailboxResidence": 8.78194275813802,
+        "serverToOffer": 0.13728655696614583
+      },
+      "attribution": {
+        "acceptedToFirstSend": 3.0916479386393227,
+        "afterCallbackOverlap": 9.835642613769531,
+        "commitCallbackOverlap": 0.6557063251953125,
+        "commitIoOverlap": 2.4012488517252604,
+        "commitQueueOverlap": 0.6792987713216146,
+        "dispatchToCompute": 13.571896562011718,
+        "durableAndAckToCommitDispatch": 2.6634356645507813,
+        "leaderExecuteOverlap": 4.659572948404947,
+        "leaderReadOverlap": 0.21551370524088542,
+        "previousBusinessOverlap": 2.794442239908854,
+        "uncovered": 8.696809908365886
+      },
+      "wait": {
+        "admissionOutsideStorageSlots": 3.3657415325520836,
+        "admissionPostIoOwnerReturnOverlap": 1.0790904373372396,
+        "admissionStorageAPPEND": 3.4256701505533855,
+        "admissionStorageCOMMIT": 3.001700626953125,
+        "admissionStorageREAD": 0.0,
+        "admissionStorageUNKNOWN": 0.0,
+        "admissionTotal": 9.793112310058595,
+        "preSendOutsideStorageSlots": 1.1016045133463541,
+        "preSendPostIoOwnerReturnOverlap": 0.1404697111002604,
+        "preSendStorageAPPEND": 1.8643052016601562,
+        "preSendStorageCOMMIT": 0.1257382236328125,
+        "preSendStorageREAD": 0.0,
+        "preSendStorageUNKNOWN": 0.0,
+        "preSendTotal": 3.0916479386393227
+      },
+      "ownerReturnMeanMs": 0.70650182284041,
+      "slots": {
+        "APPEND": 353,
+        "COMMIT": 330
+      }
+    }
+  },
+  "effects": [
+    {
+      "cell": "fixed-default",
+      "before": "COMMIT_BASE",
+      "after": "WAKE_ONLY",
+      "percent": {
+        "meanMs": -2.171083115182515,
+        "p99Ms": -10.288165256552462,
+        "p999Ms": -2.178432785531048
+      },
+      "roundMeanPercent": [
+        3.1199898135314763,
+        -3.5834422315374814,
+        -6.068610042303691
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "COMMIT_BASE",
+      "after": "ORDER_ONLY",
+      "percent": {
+        "meanMs": 0.7358027150820678,
+        "p99Ms": -7.70782353706122,
+        "p999Ms": -4.981422850569805
+      },
+      "roundMeanPercent": [
+        0.6366340943626536,
+        7.965847589523656,
+        -5.770515461001702
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "COMMIT_BASE",
+      "after": "CANDIDATE_W1",
+      "percent": {
+        "meanMs": -1.024442223910016,
+        "p99Ms": -8.981437153547024,
+        "p999Ms": 9.226592966875202
+      },
+      "roundMeanPercent": [
+        -2.390346474938243,
+        2.995500949155372,
+        -3.3568813391363306
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "COMMIT_BASE",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": -8.64818612096736,
+        "p99Ms": -19.33606374285318,
+        "p999Ms": -5.111939619737704
+      },
+      "roundMeanPercent": [
+        -3.591602915003844,
+        -1.934066702360504,
+        -19.738114700326847
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "CANDIDATE_W1",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": -7.702653128062542,
+        "p99Ms": -11.376389898370798,
+        "p999Ms": -13.127327509850362
+      },
+      "roundMeanPercent": [
+        -1.2306738080544277,
+        -4.786197072772536,
+        -16.950232554761513
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "J_SHARED",
+      "after": "CANDIDATE_W1",
+      "percent": {
+        "meanMs": 103.02281733584282,
+        "p99Ms": 128.26617278646833,
+        "p999Ms": 153.2774697528849
+      },
+      "roundMeanPercent": [
+        114.41543631673623,
+        89.66007711792925,
+        106.31699357769895
+      ]
+    },
+    {
+      "cell": "fixed-default",
+      "before": "J_W2",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": 68.03834409057332,
+        "p99Ms": 90.49043881295273,
+        "p999Ms": 83.25950020408519
+      },
+      "roundMeanPercent": [
+        60.8516687278724,
+        76.62911381047002,
+        67.75981186066211
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "COMMIT_BASE",
+      "after": "WAKE_ONLY",
+      "percent": {
+        "meanMs": 4.0783459221535034,
+        "p99Ms": 2.683886816493697,
+        "p999Ms": -16.618460399451784
+      },
+      "roundMeanPercent": [
+        -8.650357838245926,
+        11.32647748122999,
+        10.28022372054127
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "COMMIT_BASE",
+      "after": "ORDER_ONLY",
+      "percent": {
+        "meanMs": 6.2529774071176325,
+        "p99Ms": 85.6128888070935,
+        "p999Ms": 74.83017512259073
+      },
+      "roundMeanPercent": [
+        8.49180109191565,
+        10.579028730550144,
+        -0.2210792001580031
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "COMMIT_BASE",
+      "after": "CANDIDATE_W1",
+      "percent": {
+        "meanMs": 1.7466064111603785,
+        "p99Ms": -8.504108964331536,
+        "p999Ms": -23.686547224699993
+      },
+      "roundMeanPercent": [
+        -0.40941203035237406,
+        7.519996518984295,
+        -1.5719143384745227
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "COMMIT_BASE",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": -8.09565289116293,
+        "p99Ms": -4.006247241230354,
+        "p999Ms": -6.185171368483422
+      },
+      "roundMeanPercent": [
+        -10.90150315584031,
+        -6.1862083184581635,
+        -7.028131487621215
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "CANDIDATE_W1",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": -9.673304741536548,
+        "p99Ms": 4.915916629903894,
+        "p999Ms": 22.933539526442658
+      },
+      "roundMeanPercent": [
+        -10.535223598323995,
+        -12.747586757057238,
+        -5.543353924315397
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "J_SHARED",
+      "after": "CANDIDATE_W1",
+      "percent": {
+        "meanMs": 95.97929036483706,
+        "p99Ms": 55.97732668077449,
+        "p999Ms": 6.788791386157467
+      },
+      "roundMeanPercent": [
+        60.75165183595877,
+        106.27047023343574,
+        138.13000725269356
+      ]
+    },
+    {
+      "cell": "fixed-history",
+      "before": "J_W2",
+      "after": "CANDIDATE_W2",
+      "percent": {
+        "meanMs": 95.20952319279243,
+        "p99Ms": 52.25554917761697,
+        "p999Ms": 80.5587920714012
+      },
+      "roundMeanPercent": [
+        95.87794964679179,
+        88.77065064752516,
+        101.18417585518466
+      ]
+    }
+  ]
+}

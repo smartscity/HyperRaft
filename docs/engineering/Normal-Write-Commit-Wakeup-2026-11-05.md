@@ -40,7 +40,7 @@ Six native probes and 87 Python analysis tests pass; all 153 gates pass. Both
 engines correlate 128/128 requests. Source inventory: 660 production Java files;
 limited Core infrastructure-import scan has no findings (not a whole-protocol proof).
 Two thread snapshots diagnose only local correctness, never timed measurement.
-New hosted Benchmark NOT_RUN pending dispatch.
+At this local checkpoint the new hosted Benchmark was NOT_RUN; final evidence follows below.
 
 Final architecture review: one cohesive signal owns a volatile reference to the
 existing worker; ReplicaStorage adds only its final signal collaborator. No new
@@ -62,4 +62,41 @@ durable append into committed success. The prior 31m23s full build predates this
 correction; final full correctness must be re-established remotely before timing.
 
 Corrected Runtime suite: 148 tests PASS, zero failures/errors/skips, 2m09s.
-Final corrected-source full build and Benchmark remain pending remote validation.
+Final corrected-source full build and Benchmark are recorded below.
+
+## Final remote acceptance and performance decision
+
+Actions [42042523520 attempt 2](https://github.com/smartscity/HyperRaft/actions/runs/42042523520)
+measured source `7a8dd64bf4d99691ca7233a4434320172c76f513`. Clean build PASS in
+16m38s: 764 standard tests, zero failures/errors, four skips, including 198
+integration and 148 Runtime tests; six native probes, 87 Python analysis tests,
+and all 153 gates pass. Four HyperRaft control/candidate compatibility fixtures
+and one aligned JRaft fixture pass before measurement. The prior Gradle HTTP 500
+was a prerequisite download failure; only attempt 2 executed timing.
+
+All 63 samples / 215,040 measured requests and raw/native-setting/source/JAR
+validation PASS. The artifact hash matches GitHub; local reconstruction matches
+all five generated report files byte for byte. Six final bilingual SVGs render
+successfully; all 13 old report files retain their hashes.
+
+Performance acceptance at window 1 is NOT_MET: admission mean improves 6.28%
+but P99 regresses 8.13%; observed durable-and-ACK dispatch lag improves 16.86%,
+but the whole position-9 mean regresses 0.93%. Probe-free empty-history mean
+improves only 1.02% while P99.9 regresses 9.23%; history mean regresses 1.75%.
+Window 2 is promising but its history tails regress relative to combined W1.
+Matched JRaft remains faster. Do not promote the combined candidate or change
+the default window on these results. Keep COMMIT_ONLY as the next control.
+
+Architecture/pattern review remains PASS for this bounded internal change:
+one completion-signal object, existing shared workers, owner-only protocol
+continuations, unchanged durability/commit/apply semantics, and explicit batch
+failure completion under submission rejection. The performance tradeoff is
+observed batching behavior, not permission to bypass the storage barrier.
+No public API, wire/storage format, pool, thread-per-group or protocol scope was
+introduced. These passing gates do not prove all protocol behavior.
+
+Detailed per-position gains/regressions, batch counts, limits and proposed next
+experiments: [Chinese report](../benchmark/analysis/2026-11-05-commit-wakeup/final-report.zh-CN.md),
+[English report](../benchmark/analysis/2026-11-05-commit-wakeup/final-report.en.md),
+[evidence](../benchmark/evidence/2026-11-05-commit-wakeup/README.md).
+No further timed run, merge, tag, release or deployment was performed.

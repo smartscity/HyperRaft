@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920">
+<rect width="1440" height="920" fill="#f1f5f9"/>
+<g font-family="Arial, PingFang SC, sans-serif">
+<text x="35" y="44" font-size="27" fill="#1e293b">Where do the two isolated changes help?</text>
+<text x="35" y="77" font-size="16" fill="#1e293b">Bar length shows the mean on a separate linear scale in each panel. Labels: Mean / P99 ms.</text>
+<rect x="30" y="110" width="690" height="345" rx="14" fill="white"/>
+<text x="50" y="144" font-size="21" fill="#1e293b">1. Admission wait · diagnostic</text>
+<text x="50" y="182" font-size="15" fill="#1e293b">COMMIT_ONLY baseline</text>
+<text x="485" y="182" font-size="15" fill="#64748b">9.502 / 51.645</text>
+<rect x="50" y="190" width="368.65" height="13" rx="4" fill="#64748b"/>
+<text x="50" y="234" font-size="15" fill="#1e293b">Completion wakeup only</text>
+<text x="485" y="234" font-size="15" fill="#8b5cf6">9.860 / 42.632</text>
+<rect x="50" y="242" width="382.56" height="13" rx="4" fill="#8b5cf6"/>
+<text x="50" y="286" font-size="15" fill="#1e293b">Earlier commit check only</text>
+<text x="485" y="286" font-size="15" fill="#0891b2">10.567 / 68.016</text>
+<rect x="50" y="294" width="410.00" height="13" rx="4" fill="#0891b2"/>
+<text x="50" y="338" font-size="15" fill="#1e293b">Combined · window 1</text>
+<text x="485" y="338" font-size="15" fill="#2563eb">8.905 / 55.844</text>
+<rect x="50" y="346" width="345.49" height="13" rx="4" fill="#2563eb"/>
+<text x="50" y="390" font-size="15" fill="#1e293b">JRaft · window 1</text>
+<text x="485" y="390" font-size="15" fill="#d97706">1.172 / 7.467</text>
+<rect x="50" y="398" width="45.46" height="13" rx="4" fill="#d97706"/>
+<rect x="740" y="110" width="690" height="345" rx="14" fill="white"/>
+<text x="760" y="144" font-size="21" fill="#1e293b">9. Admission to commit dispatch · diagnostic</text>
+<text x="760" y="182" font-size="15" fill="#1e293b">COMMIT_ONLY baseline</text>
+<text x="1195" y="182" font-size="15" fill="#64748b">25.456 / 49.153</text>
+<rect x="760" y="190" width="355.65" height="13" rx="4" fill="#64748b"/>
+<text x="760" y="234" font-size="15" fill="#1e293b">Completion wakeup only</text>
+<text x="1195" y="234" font-size="15" fill="#8b5cf6">29.346 / 66.022</text>
+<rect x="760" y="242" width="410.00" height="13" rx="4" fill="#8b5cf6"/>
+<text x="760" y="286" font-size="15" fill="#1e293b">Earlier commit check only</text>
+<text x="1195" y="286" font-size="15" fill="#0891b2">27.041 / 59.492</text>
+<rect x="760" y="294" width="377.80" height="13" rx="4" fill="#0891b2"/>
+<text x="760" y="338" font-size="15" fill="#1e293b">Combined · window 1</text>
+<text x="1195" y="338" font-size="15" fill="#2563eb">25.692 / 48.357</text>
+<rect x="760" y="346" width="358.96" height="13" rx="4" fill="#2563eb"/>
+<text x="760" y="390" font-size="15" fill="#1e293b">JRaft · window 1</text>
+<text x="1195" y="390" font-size="15" fill="#d97706">11.846 / 27.058</text>
+<rect x="760" y="398" width="165.50" height="13" rx="4" fill="#d97706"/>
+<rect x="30" y="475" width="690" height="345" rx="14" fill="white"/>
+<text x="50" y="509" font-size="21" fill="#1e293b">Probe-free E2E · empty history</text>
+<text x="50" y="547" font-size="15" fill="#1e293b">COMMIT_ONLY baseline</text>
+<text x="485" y="547" font-size="15" fill="#64748b">20.407 / 61.973</text>
+<rect x="50" y="555" width="407.01" height="13" rx="4" fill="#64748b"/>
+<text x="50" y="599" font-size="15" fill="#1e293b">Completion wakeup only</text>
+<text x="485" y="599" font-size="15" fill="#8b5cf6">19.964 / 55.597</text>
+<rect x="50" y="607" width="398.17" height="13" rx="4" fill="#8b5cf6"/>
+<text x="50" y="651" font-size="15" fill="#1e293b">Earlier commit check only</text>
+<text x="485" y="651" font-size="15" fill="#0891b2">20.557 / 57.196</text>
+<rect x="50" y="659" width="410.00" height="13" rx="4" fill="#0891b2"/>
+<text x="50" y="703" font-size="15" fill="#1e293b">Combined · window 1</text>
+<text x="485" y="703" font-size="15" fill="#2563eb">20.198 / 56.407</text>
+<rect x="50" y="711" width="402.84" height="13" rx="4" fill="#2563eb"/>
+<text x="50" y="755" font-size="15" fill="#1e293b">JRaft · window 1</text>
+<text x="485" y="755" font-size="15" fill="#d97706">9.949 / 24.711</text>
+<rect x="50" y="763" width="198.42" height="13" rx="4" fill="#d97706"/>
+<rect x="740" y="475" width="690" height="345" rx="14" fill="white"/>
+<text x="760" y="509" font-size="21" fill="#1e293b">Probe-free E2E · 4096 preloaded entries</text>
+<text x="760" y="547" font-size="15" fill="#1e293b">COMMIT_ONLY baseline</text>
+<text x="1195" y="547" font-size="15" fill="#64748b">14.445 / 26.717</text>
+<rect x="760" y="555" width="385.87" height="13" rx="4" fill="#64748b"/>
+<text x="760" y="599" font-size="15" fill="#1e293b">Completion wakeup only</text>
+<text x="1195" y="599" font-size="15" fill="#8b5cf6">15.034 / 27.434</text>
+<rect x="760" y="607" width="401.61" height="13" rx="4" fill="#8b5cf6"/>
+<text x="760" y="651" font-size="15" fill="#1e293b">Earlier commit check only</text>
+<text x="1195" y="651" font-size="15" fill="#0891b2">15.348 / 49.590</text>
+<rect x="760" y="659" width="410.00" height="13" rx="4" fill="#0891b2"/>
+<text x="760" y="703" font-size="15" fill="#1e293b">Combined · window 1</text>
+<text x="1195" y="703" font-size="15" fill="#2563eb">14.697 / 24.445</text>
+<rect x="760" y="711" width="392.61" height="13" rx="4" fill="#2563eb"/>
+<text x="760" y="755" font-size="15" fill="#1e293b">JRaft · window 1</text>
+<text x="1195" y="755" font-size="15" fill="#d97706">7.499 / 15.672</text>
+<rect x="760" y="763" width="200.33" height="13" rx="4" fill="#d97706"/>
+<text x="35" y="871" font-size="16" fill="#1e293b">Diagnostics: 2048 requests × 3 rounds; probe-free: 4096 × 3. Do not subtract across the two populations.</text>
+<text x="35" y="900" font-size="15" fill="#1e293b">Same Actions runner / three replicas in one JVM. Shorter bars do not establish stable gains; inspect rounds and P99.9.</text>
+</g></svg>

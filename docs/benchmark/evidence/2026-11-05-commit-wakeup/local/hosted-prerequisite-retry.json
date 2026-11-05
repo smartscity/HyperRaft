@@ -1,0 +1,19 @@
+{
+  "runId": 42042523520,
+  "source": "7a8dd64bf4d99691ca7233a4434320172c76f513",
+  "attempt1": {
+    "jobId": 127296751032,
+    "conclusion": "failure",
+    "cause": "Gradle distribution download returned HTTP 500 from github.com/gradle/gradle-distributions",
+    "pythonTests": 87,
+    "javaBuild": "NOT_RUN",
+    "timedBenchmark": "NOT_RUN"
+  },
+  "attempt2": {
+    "reason": "Manual infrastructure retry before any measured sample",
+    "status": "COMPLETED",
+    "conclusion": "success",
+    "jobId": 127300767237,
+    "artifactId": 13425469668
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "runId": 42042523520,
+  "attempt": 2,
+  "measuredSource": "7a8dd64bf4d99691ca7233a4434320172c76f513",
+  "artifactId": 13425469668,
+  "archiveBytes": 50998387,
+  "archiveSha256": "9716d54fe1270518ffa367f290f14c97496cb2e6f030c677114f6d360cfdf218",
+  "zipCrcAndSafePaths": "PASS",
+  "rawValidation": "PASS; normal_commit_report.render invokes normal_commit_wakeup.validate",
+  "samples": 63,
+  "measuredRequests": 215040,
+  "generatedReportMatches": {
+    "stages.zh-CN.svg": "a1abb0220b7873979ee9c3446b5171d3ba6a010474f0627c6bc502e8830d4a5b",
+    "stages.en.svg": "160551faddb599cde76f34097cd85786278f14b57daf2060c029e2092db30ea1",
+    "final-report.zh-CN.md": "254b347d3f3f2a1788ae639a031474934c4d53c9810e527cb23ba5a76c37b93b",
+    "review-data.json": "3f5c09a7e52bc0716b6b4df8bae8a187b5d0bbb7808f8e95194319b99cb8ccf3",
+    "final-report.en.md": "4d4cadacb82471c9298b7e5cf34b4f62573133f7747629011ed0ec661220103e"
+  },
+  "previousReportFilesUnchanged": 13,
+  "compatibility": [
+    {
+      "variant": "order",
+      "correlated": 128,
+      "status": "COMPLETE"
+    },
+    {
+      "variant": "wake",
+      "correlated": 128,
+      "status": "COMPLETE"
+    },
+    {
+      "variant": "jraft-aligned",
+      "correlated": 128,
+      "status": "COMPLETE"
+    },
+    {
+      "variant": "base",
+      "correlated": 128,
+      "status": "COMPLETE"
+    },
+    {
+      "variant": "r5",
+      "correlated": 128,
+      "status": "COMPLETE"
+    }
+  ],
+  "englishHanScan": "PASS",
+  "bilingualDecimalConsistency": "PASS",
+  "reportLocalLinks": "PASS",
+  "finalReportHashes": {
+    "focus.zh-CN.svg": "d248487681fb3de29ba0a3360feb47cb815971a97d5f2861118d05f0257503b7",
+    "focus.en.svg": "4d08037e024902ce30aeb408bbb5de21325e2104a75200d763093ff9d43565ce",
+    "stages.zh-CN.svg": "8f2d7e05e5b31b2c308231954a11fe0f2cf12460fb118256391213a465648412",
+    "attribution-review.json": "ee65e46724acd691e1fe8f0e78b4e9e2ac271d51ab37a6251a4fb4f2c733d8b7",
+    "flow.zh-CN.svg": "4eb3f5828a40983c2ed1beb2d3858bc9d1476ba6345e1f20fb9afec189501457",
+    "stages.en.svg": "95104231ec5ac674653feb0968c932e12861fbac90d6ddf9d0d8361c22834cf2",
+    "final-report.zh-CN.md": "23cc8173736046a38922a39edf3608d484480e283bfb6f7fce597034dedee0fc",
+    "review-data.json": "3f5c09a7e52bc0716b6b4df8bae8a187b5d0bbb7808f8e95194319b99cb8ccf3",
+    "flow.en.svg": "9476e69befadb40dd5fe4029f5735b5533fae84dff7296174afeea86face3669",
+    "final-report.en.md": "2dd36edbe31fcc2294d44abab18e1c001fb89adb822cf1e5f8d106bbb3742ebd"
+  },
+  "performanceAcceptance": "NOT_MET for broad window-1 promotion",
+  "limits": [
+    "Hosted same-JVM three-replica short bursts; not dedicated capacity",
+    "Native storage/transport and realized batches differ",
+    "Observed durability marker is not exact future publication",
+    "No request-aligned pause causality claim"
+  ],
+  "documentationValidation": {
+    "markdown_files": 301,
+    "local_links_checked": 1548,
+    "mermaid_blocks": 73,
+    "errors": []
+  }
+}

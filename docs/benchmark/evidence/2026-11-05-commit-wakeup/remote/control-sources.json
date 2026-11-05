@@ -1,0 +1,58 @@
+{
+  "harnessCommit": "7a8dd64bf4d99691ca7233a4434320172c76f513",
+  "baselineCommit": "4fc6c8a647c0a46545ca2c795f1f083991219c95",
+  "controls": {
+    "base": {
+      "derivedLocalCommit": "ffc79188522acad3ed4e21ff6166e7de6571d73c",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "4fc6c8a647c0a46545ca2c795f1f083991219c95",
+          "sha256": "26eaf7cb4c62afe4fc1f048ee63c5c92b45937ae8ecea99e9677efc7625152ee"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "4fc6c8a647c0a46545ca2c795f1f083991219c95",
+          "sha256": "d18b769845fa34ed1f6a13500894fb0ccb22fdfd0850eee52c900238ef26d5c5"
+        }
+      }
+    },
+    "wake": {
+      "derivedLocalCommit": "1b1eb80e0b34d5c9e87794e70452cae59e6935a3",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "7a8dd64bf4d99691ca7233a4434320172c76f513",
+          "sha256": "3173c6617c1985aa3950ab2fefeb9f8c588337c6fe3f00b6ebde4f8a6592582e"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "4fc6c8a647c0a46545ca2c795f1f083991219c95",
+          "sha256": "d18b769845fa34ed1f6a13500894fb0ccb22fdfd0850eee52c900238ef26d5c5"
+        }
+      }
+    },
+    "order": {
+      "derivedLocalCommit": "4aaa6017a7038e7cf48f097498e539ddbe466a38",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "4fc6c8a647c0a46545ca2c795f1f083991219c95",
+          "sha256": "26eaf7cb4c62afe4fc1f048ee63c5c92b45937ae8ecea99e9677efc7625152ee"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "7a8dd64bf4d99691ca7233a4434320172c76f513",
+          "sha256": "ef05b29a8f272fb54bb8c874c76c6d668e3f9de48d4ee35d497fe9d41f0ff159"
+        }
+      }
+    }
+  },
+  "note": "Derived local commits identify source controls, not upstream revisions."
+}
