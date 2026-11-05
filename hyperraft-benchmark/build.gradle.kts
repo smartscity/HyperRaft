@@ -148,6 +148,7 @@ tasks.register<Test>("normalStageTest") {
     systemProperty("hyperraft.diagnostics", "true")
     systemProperty("benchmark.normalWriteProbes", "true")
     systemProperty("benchmark.replicationProbes", "true")
+    systemProperty("benchmark.admissionProbes", "true")
     systemProperty("benchmark.observe", "true")
     for (property in listOf("jraft.signal.node.describe.dir", "jraft.signal.node.metrics.dir",
             "jraft.signal.thread.pool.metrics.dir")) {

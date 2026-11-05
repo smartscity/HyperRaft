@@ -3,7 +3,7 @@
 `LeaderReplication` owns Group-local follower progress and commit eligibility.
 `ReplicationProgressTracker` retains the effective configuration's peers,
 including Learners for catch-up. Runtime's `LeaderReplicationSession` owns one
-correlated in-flight request per peer; `ReplicationResponseHandler` handles a
+bounded correlated request window per peer (default one); `ReplicationResponseHandler` handles a
 higher term before interpreting ACKs. Stale request IDs and wrong terms do
 not advance progress. An ACK cannot advance beyond the entries actually sent.
 

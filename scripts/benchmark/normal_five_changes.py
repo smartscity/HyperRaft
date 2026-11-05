@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import time
+from dataclasses import dataclass
 
 from execution import preflight, run_process, source_snapshot
 from normal_matrix import validate_result
@@ -35,8 +36,16 @@ BUDGET_SECONDS = 4200
 CHILD_SECONDS = 120
 
 
-def schedule():
-    orders = [VARIANTS, list(reversed(VARIANTS)), VARIANTS[5:] + VARIANTS[:5]]
+@dataclass(frozen=True)
+class Experiment:
+    """An immutable bounded variant matrix; execution and validation share it."""
+    variants: tuple
+    admission: bool = False
+
+
+def schedule(experiment=None):
+    variants = list(experiment.variants) if experiment else VARIANTS
+    orders = [variants, list(reversed(variants)), variants[5:] + variants[:5]]
     result = []
     for kind in ['fixed-default', 'fixed-history', 'diagnostic']:
         for repetition, order in enumerate(orders, 1):
@@ -58,7 +67,7 @@ def manifest(root):
             and p.name not in ('manifest.json', 'summary.json')}
 
 
-def validate_case(folder, sample, source, expected=2048, fixture=False):
+def validate_case(folder, sample, source, expected=2048, fixture=False, admission=False):
     env = read_json(folder / 'environment.json')
     if (env.get('gitCommit') != source['commit'] or (not fixture and env.get('gitDirty') is not False)
             or env.get('engine') != sample['engine'].lower()):
@@ -91,15 +100,19 @@ def validate_case(folder, sample, source, expected=2048, fixture=False):
         for r in requests]))
     summary['attribution'] = attribution(folder)
     if sample['engine'] == 'HYPERRAFT':
+        if admission:
+            from normal_admission_analysis import analyze as admission_analysis
+            summary['admission'] = admission_analysis(folder)
         summary['replication'] = replication_analysis(folder)
         summary['retrieval'] = retrieval(folder, 'CANDIDATE', stages['leader'],
                                          [r['index'] for r in requests], cache_present=True)
     return summary, env
 
 
-def reduce_output(output, verify_manifest=True):
+def reduce_output(output, verify_manifest=True, experiment=None):
     receipt = read_json(output/'receipt.json')
-    if receipt['status'] != 'COMPLETE' or receipt['plan'] != schedule() or len(receipt['cases']) != 99:
+    plan = schedule(experiment)
+    if receipt['status'] != 'COMPLETE' or receipt['plan'] != plan or len(receipt['cases']) != len(plan):
         raise ValueError('incomplete plan')
     if verify_manifest and read_json(output/'manifest.json') != manifest(output):
         raise ValueError('artifact digest mismatch')
@@ -111,7 +124,8 @@ def reduce_output(output, verify_manifest=True):
         if case['name'] != plan['name'] or case['exitCode'] != 0 or case['error']:
             raise ValueError('case order or exit mismatch')
         folder = output/case['folder']
-        summary, env = validate_case(folder, plan, receipt['sources'][plan['runtime']])
+        summary, env = validate_case(folder, plan, receipt['sources'][plan['runtime']],
+                                    admission=bool(experiment and experiment.admission))
         contract = {key: env.get(key) for key in ['jdkVersion', 'jdkVendor', 'os', 'architecture',
                     'cpuModel', 'cpuCores', 'memoryBytes', 'filesystem', 'disk', 'isolation', 'consistency']}
         if common is not None and common != contract:
@@ -143,7 +157,7 @@ def validate_fixtures(root):
         print(engine+': complete 128-request diagnostic/probe fixture', flush=True)
 
 
-def compatibility(roots, output, data):
+def compatibility(roots, output, data, experiment=None):
     """Small fixed-operation correctness fixtures; no performance ranking."""
     output.mkdir(parents=True, exist_ok=False)
     harnesses = list((roots['r5']/'hyperraft-benchmark/build/install/hyperraft-benchmark/lib').glob('hyperraft-benchmark-*.jar'))
@@ -153,7 +167,7 @@ def compatibility(roots, output, data):
     java = str(Path(os.environ['JAVA_HOME'])/'bin/java')
     native = output/'native-logs'
     native.mkdir()
-    for key in ['r0', 'r1', 'r3', 'r4']:
+    for key in (sorted(roots) if experiment else ['r0', 'r1', 'r3', 'r4']):
         history = 'COPY' if key == 'r0' else 'SHARED'
         window = 8 if key == 'r4' else 1
         cp, _ = binaries(roots[key], harness)
@@ -165,6 +179,8 @@ def compatibility(roots, output, data):
             f'-javaagent:{harness}']
         options += [f'-Djraft.signal.{kind}.dir={native}' for kind in
                     ['node.describe', 'node.metrics', 'thread.pool.metrics']]
+        if experiment and experiment.admission:
+            options += ['-Dbenchmark.admissionProbes=true']
         command = [java, *options, '-cp', cp, 'io.hyperraft.benchmark.NormalStageCase', 'HYPERRAFT',
                    str(output/key), str(data/key)]
         code, error = run_process(command, output/(key+'.log'), 120, cwd=roots[key])
@@ -174,12 +190,13 @@ def compatibility(roots, output, data):
         if len(files) != 1:
             raise ValueError('missing compatibility result: '+key)
         validate_case(files[0].parent, dict(kind='diagnostic', engine='HYPERRAFT', history=history,
-            window=window), source_snapshot(roots[key]), expected=128)
+            window=window), source_snapshot(roots[key]), expected=128,
+            admission=bool(experiment and experiment.admission))
         print(key+': common harness and all 128 timelines PASS', flush=True)
         shutil.rmtree(data/key)
 
 
-def execute(roots, output, data):
+def execute(roots, output, data, experiment=None):
     output.mkdir(parents=True, exist_ok=False)
     write_json(output/'preflight.json', preflight(data, False))
     sources = {key: source_snapshot(root) for key, root in roots.items()}
@@ -194,7 +211,7 @@ def execute(roots, output, data):
         require_matching_dependencies(installs['r5'][1], install[1])
     receipt = dict(status='RUNNING', sources=sources, harness=str(harness),
         workflow=dict(runId=os.environ.get('GITHUB_RUN_ID'), attempt=os.environ.get('GITHUB_RUN_ATTEMPT')),
-        binaries={key: value[1] for key, value in installs.items()}, plan=schedule(), cases=[],
+        binaries={key: value[1] for key, value in installs.items()}, plan=schedule(experiment), cases=[],
         budgetSeconds=BUDGET_SECONDS, childBudgetSeconds=CHILD_SECONDS)
     write_json(output/'receipt.json', receipt)
     native = output/'native-logs'
@@ -206,7 +223,7 @@ def execute(roots, output, data):
                ['node.describe', 'node.metrics', 'thread.pool.metrics']]
     started = time.monotonic()
     try:
-        for sample in schedule():
+        for sample in schedule(experiment):
             remaining = BUDGET_SECONDS - (time.monotonic() - started)
             if remaining <= 0:
                 raise TimeoutError('five-change budget exhausted')
@@ -214,6 +231,8 @@ def execute(roots, output, data):
             options = [f'-Dhyperraft.benchmark.accountHistory={sample["history"]}',
                        f'-Dbenchmark.replication.requests={sample["window"]}']
             if sample['kind'] == 'diagnostic':
+                if experiment and experiment.admission:
+                    options += ['-Dbenchmark.admissionProbes=true']
                 options += ['-Dhyperraft.diagnostics=true', '-Dbenchmark.normalWriteProbes=true',
                             '-Dbenchmark.replicationProbes=true', '-Dbenchmark.stage.requests=2048',
                             f'-javaagent:{harness}']
@@ -241,7 +260,8 @@ def execute(roots, output, data):
             if len(files) != 1:
                 raise ValueError('missing or duplicate result')
             case['folder'] = str(files[0].parent.relative_to(output))
-            validate_case(files[0].parent, sample, sources[sample['runtime']])
+            validate_case(files[0].parent, sample, sources[sample['runtime']],
+                          admission=bool(experiment and experiment.admission))
             write_json(output/'receipt.json', receipt)
             shutil.rmtree(data/name)
         receipt['finalSources'] = {key: source_snapshot(root) for key, root in roots.items()}
@@ -254,7 +274,7 @@ def execute(roots, output, data):
         receipt['wallSeconds'] = time.monotonic()-started
         write_json(output/'receipt.json', receipt)
         write_json(output/'manifest.json', manifest(output))
-    return reduce_output(output)
+    return reduce_output(output, experiment=experiment)
 
 
 if __name__ == '__main__':

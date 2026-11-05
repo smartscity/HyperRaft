@@ -65,3 +65,18 @@ not already be exhausted by the I/O that paused protocol dispatch. Empty
 heartbeats with no storage mutation use their acceptance-time reset. Failed
 writes never reset the deadline through a success continuation or send a success
 ACK. Stale-term heartbeats never refresh the timer.
+
+## Bounded normal-write progress
+
+The single storage slot remains the reservation barrier for ordinary appends.
+Leader APPEND and monotonic Leader COMMIT operations permit memory-only durable
+prefix replication and same-term successful head ACK observation while pending.
+Cold reads, snapshot work, election persistence and other operations remain full
+barriers. Commit completion rechecks quorum eligibility once because later ACKs
+may have arrived during its I/O; it does not require retransmission to resume.
+Apply notification still follows successful commit persistence.
+
+With an empty slot, after the existing control ticks, the owner may consume one
+eligible head ACK before selecting ordinary inbox work. It never searches past
+a higher-term, conflict or other peer message. If this ACK submits persistence,
+the ordinary inbox waits. Each pass remains bounded and shared across Groups.

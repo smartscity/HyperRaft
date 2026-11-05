@@ -110,7 +110,10 @@ public final class AccountStageTrace {
         return field.get(owner);
     }
 
-    private static long request(ByteBuffer source) {
+    /**
+     * Decodes only the fixed account command identity for diagnostic correlation.
+     */
+    public static long request(ByteBuffer source) {
         if (source == null || source.remaining() < 13) {
             return 0;
         }

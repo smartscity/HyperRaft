@@ -410,6 +410,60 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void safeHeadAckCommitsBeforeAnotherAppendAndReplicatesDuringHeldCommit(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            fixture.log.append(java.util.stream.LongStream.rangeClosed(2, 65)
+                    .mapToObj(index -> new LogEntry(index, 1, new byte[] {(byte) index})).toList());
+            Thread.sleep(40);
+            for (int i = 0; i < 4; i++) {
+                fixture.replica.step();
+            }
+            PeerMessage first = fixture.transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().size() == 32)
+                    .findFirst().orElseThrow();
+            assertEquals(2, RaftPeerCodec.replication(first.payload()).entries().getFirst().index());
+            var waiting = fixture.replica.append(new byte[] {66});
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    first.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 33, 0))));
+            fixture.replica.step();
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(fixture.executor.pending != null, "commit is queued but deliberately not run");
+            int before = fixture.transport.toB.size();
+            for (int i = 0; i < 4; i++) {
+                fixture.replica.step();
+            }
+            assertFalse(waiting.isDone(), "ordinary admission must retain the storage barrier");
+            assertEquals(65, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex(), "no commit publication before persistence");
+            assertTrue(fixture.transport.toB.subList(before, fixture.transport.toB.size()).stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .map(message -> RaftPeerCodec.replication(message.payload()))
+                    .anyMatch(request -> request.prevLogIndex() == 33 && request.entries().size() == 32),
+                    "next durable memory batch must send while commit I/O is held");
+            PeerMessage second = fixture.transport.toB.getLast();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    second.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 65, 0))));
+            fixture.replica.step();
+            assertEquals(1, fixture.log.commitIndex(), "observed ACK cannot finish held commit I/O");
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(33, new FileLogStorage(directory, A, GROUP).commitIndex());
+            assertFalse(waiting.isDone());
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(65, fixture.log.commitIndex(), "later ACK needs no retransmission or fresh response");
+        }
+    }
+
+    @Test
     void oldDurableEntriesSendWhileNewAppendStorageIsHeld(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),

@@ -22,6 +22,38 @@ import org.junit.jupiter.api.io.TempDir;
 /** Distinguishes retryable staging failures from authoritative storage failures. */
 class ReplicaStorageFailureModeTest {
     @Test
+    void failedCommitAllowsOnlyMemoryProgressAndNeverInvokesApply(@TempDir Path root) throws Exception {
+        var node = new NodeId("node");
+        var group = new GroupId("group");
+        ReplicaStorage storage = new ReplicaStorage(new FileElectionMetadataStorage(root, node, group),
+                new FileLogStorage(root, node, group), () -> {}, new ElectionMetadata(0, null));
+        var worker = Executors.newSingleThreadExecutor();
+        var applied = new AtomicInteger();
+        var failed = new AtomicInteger();
+        try {
+            storage.start(worker);
+            storage.submitCommit(() -> { throw new IllegalStateException("commit force failed"); },
+                    applied::incrementAndGet, ignored -> failed.incrementAndGet());
+            org.junit.jupiter.api.Assertions.assertTrue(storage.permitsMemoryReplication());
+            assertThrows(IllegalStateException.class,
+                    () -> storage.submitAppend(() -> {}, () -> {}, ignored -> {}));
+            assertThrows(ExecutionException.class, () -> storage.pendingCompletion().get(5, TimeUnit.SECONDS));
+            assertThrows(CompletionException.class, storage::complete);
+            assertEquals(0, applied.get());
+            assertEquals(1, failed.get());
+            org.junit.jupiter.api.Assertions.assertFalse(storage.permitsMemoryReplication());
+            storage.submit(() -> {}, () -> {}, ignored -> {});
+            org.junit.jupiter.api.Assertions.assertFalse(storage.permitsMemoryReplication(),
+                    "unclassified/destructive operations remain full barriers");
+            storage.pendingCompletion().get(5, TimeUnit.SECONDS);
+            storage.complete();
+        } finally {
+            storage.stop(new IllegalStateException("test stopped"));
+            worker.shutdownNow();
+        }
+    }
+
+    @Test
     void secondStorageOperationIsRejectedWhileTheSharedWorkerOwnsOne(@TempDir Path root)
             throws Exception {
         ReplicaStorage storage = new ReplicaStorage(

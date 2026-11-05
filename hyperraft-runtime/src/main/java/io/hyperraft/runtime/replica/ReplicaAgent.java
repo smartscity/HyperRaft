@@ -101,6 +101,13 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
+            // Retire one eligible head ACK before selecting another append batch.
+            // Never scan past term/conflict/control traffic or admit across I/O.
+            boolean acknowledgementProgress = inbox.drainAcknowledgement(
+                    protocol::canObserveReplication, protocol::receive);
+            if (storage.busy()) {
+                return true;
+            }
             boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
                     protocol::change, protocol::transferLeadership);
             if (storage.busy()) {
@@ -119,6 +126,7 @@ final class ReplicaAgent {
                     || inboundProgress
                     || transferProgress
                     || governanceProgress
+                    || acknowledgementProgress
                     || replicationProgress
                     || readProgress;
         } catch (Throwable cause) {

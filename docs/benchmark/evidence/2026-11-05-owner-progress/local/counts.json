@@ -1,0 +1,14 @@
+{
+  "test": {
+    "tests": 762,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "normalStageTest": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

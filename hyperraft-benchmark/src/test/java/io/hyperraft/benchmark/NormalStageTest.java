@@ -70,6 +70,14 @@ class NormalStageTest {
         assertEquals(128, events.stream().filter(event -> event.getEventType().getName()
                 .equals("io.hyperraft.AccountStage") && event.getString("stage").equals("REQUEST")).count());
         if (engine == BenchmarkEngine.HYPERRAFT && Boolean.getBoolean("benchmark.normalWriteProbes")) {
+            if (Boolean.getBoolean("benchmark.admissionProbes")) {
+                for (String stage : List.of("SERVER_SUBMIT", "MAILBOX_OFFER", "MAILBOX_DRAIN")) {
+                    var points = events.stream().filter(event -> event.getEventType().getName()
+                            .equals("io.hyperraft.AccountStage") && event.getString("stage").equals(stage))
+                            .mapToLong(event -> event.getLong("requestId")).sorted().toArray();
+                    assertArrayEquals(java.util.stream.LongStream.rangeClosed(1, 128).toArray(), points, stage);
+                }
+            }
             var probes = events.stream().filter(event -> event.getEventType().getName()
                     .equals("io.hyperraft.NormalWriteProbe")).toList();
             assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals("APPLY_BATCH")

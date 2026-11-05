@@ -69,8 +69,19 @@ final class ReplicaStorage {
         submit(io, after, failed, true, true);
     }
 
+    /**
+     * Persists a monotonic Leader commit without replacing its durable log prefix.
+     *
+     * <p>Memory-only replication and validated same-term ACK observation may
+     * proceed. A new append, cold read or second commit still waits for completion.
+     * Failure remains fatal and cannot notify Apply through the success callback.
+     */
+    void submitCommit(Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, true, true);
+    }
+
     boolean permitsMemoryReplication() {
-        return pending != null && pending.append();
+        return pending != null && pending.memoryReplication();
     }
 
     /**
@@ -84,13 +95,13 @@ final class ReplicaStorage {
     }
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
-                        boolean fatal, boolean append) {
+                        boolean fatal, boolean memoryReplication) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
             pending = new Operation(CompletableFuture.runAsync(observation.queued(io), executor),
-                    after, failed, fatal, append);
+                    after, failed, fatal, memoryReplication);
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
@@ -144,5 +155,5 @@ final class ReplicaStorage {
 
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            boolean fatal, boolean append) {}
+            boolean fatal, boolean memoryReplication) {}
 }

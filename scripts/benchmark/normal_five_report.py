@@ -44,16 +44,16 @@ def resource_icon(x, y, kind):
     return start+shape+'</g>'
 
 
-def stages_svg(output, language, stages):
+def stages_svg(output, language, stages, candidate='R5_W1', label='HyperRaft R5 / window 1'):
     zh = language == 'zh-CN'
-    h, j = stages['R5_W1'], stages['J_SHARED']
+    h, j = stages[candidate], stages['J_SHARED']
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1140" viewBox="0 0 1400 1140">',
         '<rect width="1400" height="1140" fill="#f4f7fc"/>',
         '<g font-family="Arial, PingFang SC, sans-serif">',
         text(38, 44, '普通写入：十二位置对照' if zh else 'Normal writes: twelve measured positions', 26),
         text(38, 76, 'SHARED 同业务；每条显示 Mean / P99，单位 ms。条长为对数刻度，细线为 P99。' if zh else
              'Same SHARED business model. Mean / P99 in ms. Bars use a logarithmic scale; thin lines show P99.', 15),
-        text(385, 116, 'HyperRaft R5 / window 1', 20, '#2075bc'), text(890, 116, 'JRaft SHARED', 20, '#ca7632')]
+        text(385, 116, label, 20, '#2075bc'), text(890, 116, 'JRaft SHARED', 20, '#ca7632')]
     maximum = max(row['p99Ms'] for v in [h, j] for row in v.values() if row)
     scale = lambda value: 405 * math.log1p(value*1000)/math.log1p(maximum*1000)
     for i, (key, title, _) in enumerate(STAGES):
@@ -80,9 +80,9 @@ def stages_svg(output, language, stages):
     (output/f'stages.{language}.svg').write_text('\n'.join(parts))
 
 
-def flow_diagram(stages, zh):
+def flow_diagram(stages, zh, candidate='R5_W1', label='HyperRaft R5'):
     lines = ['```mermaid', 'flowchart LR']
-    for prefix, variant, label in [('H', 'R5_W1', 'HyperRaft R5'), ('J', 'J_SHARED', 'JRaft SHARED')]:
+    for prefix, variant, label in [('H', candidate, label), ('J', 'J_SHARED', 'JRaft SHARED')]:
         lines += [f'  subgraph {prefix}["{label}"]', '    direction TB']
         for number in [1, 9, 12, 3, 4, 5]:
             key, title, _ = STAGES[number-1]

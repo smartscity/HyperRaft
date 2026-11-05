@@ -1,0 +1,38 @@
+{
+  "f00": {
+    "ReplicaAgent.java": "d7fc235f71b0fdc0c6c6b6ecbf6dfa82368690a618318583503d13fea3c33323",
+    "ReplicaInbox.java": "75b93677ebcc9e0e242b879b8b90c52b3e366223b8352d91463f989ae27d3db1",
+    "ReplicaStorage.java": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2",
+    "LeaderReplicationFlow.java": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+  },
+  "f10": {
+    "ReplicaAgent.java": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7",
+    "ReplicaInbox.java": "75b93677ebcc9e0e242b879b8b90c52b3e366223b8352d91463f989ae27d3db1",
+    "ReplicaStorage.java": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2",
+    "LeaderReplicationFlow.java": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+  },
+  "f01": {
+    "ReplicaAgent.java": "d7fc235f71b0fdc0c6c6b6ecbf6dfa82368690a618318583503d13fea3c33323",
+    "ReplicaInbox.java": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b",
+    "ReplicaStorage.java": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2",
+    "LeaderReplicationFlow.java": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+  },
+  "base": {
+    "ReplicaAgent.java": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7",
+    "ReplicaInbox.java": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b",
+    "ReplicaStorage.java": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2",
+    "LeaderReplicationFlow.java": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+  },
+  "ack": {
+    "ReplicaAgent.java": "d336046734e65ecac1f5f7eccfcc56b61ff672db013ddf5c8cd9723c2f1133e7",
+    "ReplicaInbox.java": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b",
+    "ReplicaStorage.java": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2",
+    "LeaderReplicationFlow.java": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+  },
+  "commit": {
+    "ReplicaAgent.java": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7",
+    "ReplicaInbox.java": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b",
+    "ReplicaStorage.java": "410510e52670ff78fba749065c599b665b1ff4901a8058d1386488792d6ead97",
+    "LeaderReplicationFlow.java": "e59274d283161248f8cb81a21e813b93860987c1c37805da96ee6850d523099c"
+  }
+}

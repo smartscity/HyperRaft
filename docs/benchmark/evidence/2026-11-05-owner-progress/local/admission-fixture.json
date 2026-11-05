@@ -1,0 +1,43 @@
+{
+  "status": "COMPLETE",
+  "requests": 128,
+  "spans": {
+    "driverToRuntime": {
+      "count": 128,
+      "meanMs": 0.0292966171875,
+      "maxMs": 0.107484,
+      "p50Ms": 0.028792,
+      "p95Ms": 0.055178,
+      "p99Ms": 0.094342,
+      "p999Ms": 0.107484
+    },
+    "serverToOffer": {
+      "count": 128,
+      "meanMs": 0.0330069609375,
+      "maxMs": 0.357706,
+      "p50Ms": 0.0322,
+      "p95Ms": 0.062804,
+      "p99Ms": 0.21308,
+      "p999Ms": 0.357706
+    },
+    "mailboxResidence": {
+      "count": 128,
+      "meanMs": 176.162680765625,
+      "maxMs": 253.416693,
+      "p50Ms": 153.437763,
+      "p95Ms": 252.788829,
+      "p99Ms": 253.321938,
+      "p999Ms": 253.416693
+    },
+    "extractedToReserved": {
+      "count": 128,
+      "meanMs": 0.2963557578125,
+      "maxMs": 0.88037,
+      "p50Ms": 0.220138,
+      "p95Ms": 0.758388,
+      "p99Ms": 0.853742,
+      "p999Ms": 0.88037
+    }
+  },
+  "limit": "serverToOffer includes cloning, monitor acquisition and admission work; mailboxResidence includes batching and blocked/runnable owner time"
+}

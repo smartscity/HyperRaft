@@ -259,7 +259,7 @@ final class LeaderReplicationFlow {
     }
 
     /**
-     * Only same-term successful results can be observed during an append barrier.
+     * Only same-term successful results can be observed during a safe storage barrier.
      * Higher terms and conflicts retain ordinary ordered protocol handling.
      */
     boolean canObserve(io.hyperraft.transport.peer.PeerMessage message) {
@@ -310,7 +310,7 @@ final class LeaderReplicationFlow {
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_SUBMITTED, candidate);
-            storage.submit(
+            storage.submitCommit(
                     () -> {
                         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_IO_BEGIN, candidate);
                         log.commit(candidate);
@@ -320,6 +320,9 @@ final class LeaderReplicationFlow {
                         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMITTED, candidate);
                         committed.run();
                         sendAll();
+                        // ACKs observed during this commit may already qualify a later prefix.
+                        // Recheck once; any new storage task remains the next owner barrier.
+                        advanceCommit();
                     },
                     ignored -> {});
         }

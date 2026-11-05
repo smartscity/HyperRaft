@@ -27,6 +27,29 @@ import java.util.concurrent.atomic.AtomicLong;
 /** Architecture gate: admitted peer work must never disappear on overload. */
 final class ReplicaInboxBackpressureTest {
     @Test
+    void acknowledgementPriorityNeverSkipsHeadTrafficOrDrainsTheBacklog() {
+        var inbox = inbox();
+        var cluster = new ClusterId("inbox");
+        var group = new GroupId("group");
+        var peer = new NodeId("peer");
+        inbox.receive(new PeerMessage(MessageType.VOTE, 1, cluster, group, peer, new byte[0]));
+        inbox.receive(new PeerMessage(MessageType.REPLICATION_RESULT, 2, cluster, group, peer, new byte[0]));
+        inbox.receive(new PeerMessage(MessageType.REPLICATION_RESULT, 3, cluster, group, peer, new byte[0]));
+        List<Long> handled = new ArrayList<>();
+        java.util.function.Predicate<PeerMessage> eligible = message ->
+                message.type() == MessageType.REPLICATION_RESULT;
+        assertFalse(inbox.drainAcknowledgement(eligible, message -> handled.add(message.requestId())));
+        assertTrue(handled.isEmpty());
+        assertTrue(inbox.drain(message -> handled.add(message.requestId()), ignored -> {}));
+        assertEquals(List.of(1L), handled);
+        assertTrue(inbox.drainAcknowledgement(eligible, message -> handled.add(message.requestId())));
+        assertEquals(List.of(1L, 2L), handled, "one priority opportunity cannot consume both ACKs");
+        assertTrue(inbox.drainAcknowledgement(eligible, message -> handled.add(message.requestId())));
+        assertEquals(List.of(1L, 2L, 3L), handled);
+        inbox.stop(new IllegalStateException("test complete"));
+    }
+
+    @Test
     void blockedHandlerDoesNotBlockAdmissionAndStopRejectsOnlyQueuedOwnership() throws Exception {
         ReplicaInbox inbox = inbox();
         var accepted = inbox.append(new byte[] {1});
