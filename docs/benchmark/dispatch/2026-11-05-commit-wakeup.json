@@ -2,5 +2,6 @@
   "experiment": "normal-write-commit-wakeup",
   "cases": 63,
   "budgetSeconds": 4200,
-  "automaticRetry": false
+  "automaticRetry": false,
+  "revision": 2
 }
