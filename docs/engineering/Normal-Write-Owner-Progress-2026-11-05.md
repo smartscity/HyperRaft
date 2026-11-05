@@ -71,7 +71,9 @@ direction; unrelated historical architecture issues are not refactored here.
    intervals are never added. Compare only same-runner controls; historical
    reports remain context, not a cross-run speedup denominator.
 
-Status: local correctness PASS; hosted timing NOT_RUN pending dispatch.
+Status: local and hosted correctness PASS; 90-case hosted Benchmark execution and
+raw revalidation PASS. Combined-candidate broad performance acceptance NOT_MET;
+empty-history E2E regresses. See the final evidence below.
 
 ## Source-control construction
 
@@ -94,8 +96,8 @@ Native diagnostic tests passed (1m18s), including complete 128-request coverage
 of all three new admission markers. Runtime regressions passed (2m09s) before
 the final completion recheck. The final targeted owner/storage tests then passed
 (12s), including later ACK promotion without another response during held commit
-I/O. Full clean build remains in progress. Analysis tests initially passed 81
-cases; new matrix/report tests require the final check.
+I/O. These initial checks are superseded by the final clean build and 85 analysis
+tests recorded below.
 
 Architecture review: no new mutable production fields, public APIs, protocol
 types, persistent format, queues, threads or pools. The storage operation owns
@@ -125,3 +127,42 @@ Markdown/link validation: 292 documents, 1,472 links, zero errors. Report SVG an
 Mermaid rendering will be checked after real measurement artifacts exist.
 
 [Local evidence](../benchmark/evidence/2026-11-05-owner-progress/README.md).
+
+## Hosted result and final review
+
+[Actions 41953438472](https://github.com/smartscity/HyperRaft/actions/runs/41953438472)
+completed successfully on measured source `2f685ce4f9be82ec5aa80a54524c8143950a923f`.
+Implementation: `a071c8b`; dispatch: `2f685ce`. Remote clean build took 17m04s:
+762 standard JUnit tests, zero failures/errors, four skips; 198 integration and
+146 Runtime tests included; six additional native probes pass. All 153 gates
+and 85 analysis tests pass. Each of seven runtime roots passed a 128-request
+compatibility fixture before measurement, not a full suite on every control.
+
+All 90 cases completed without a retry. The timed matrix step took 24m54s,
+including its final reducer; the execution receipt records 1,415.452 seconds.
+The 80,233,448-byte artifact matches GitHub SHA-256. Local raw validation passes,
+and all five generated report files reproduce byte-for-byte. The final reports
+add explicit interpretation and a corrected left/right Mermaid layout; the
+unaltered generated files remain in the raw artifact. Both SVG and Mermaid
+languages are rendered and visually checked before final delivery.
+
+[Chinese step-by-step report](../benchmark/analysis/2026-11-05-owner-progress/final-report.zh-CN.md)
+and [English report](../benchmark/analysis/2026-11-05-owner-progress/final-report.en.md).
+The November 4 report, charts and data remain byte-identical.
+
+Performance decision: retain the experimental candidate on the test branch for
+review; do not promote the combined ACK-priority/commit-overlap change as a
+universal gain or increase the default window. Probe-free empty-history mean
+regresses 15.82%; history mean improves 16.03% but P99.9 regresses 53.99%.
+Diagnostic stage 9 mean improves 15.76%, while stage 1 mean regresses 3.05%.
+COMMIT_ONLY is a useful next isolated control, not an accepted stable winner.
+No new timed rerun, merge, release or deployment followed this outcome.
+
+Final architecture/design-pattern review: the single storage operation owns
+memory-progress eligibility, the owner performs bounded ACK selection, and no
+additional mutable production fields, threads, queues, public API, wire or
+persistent formats were introduced. Durability and Apply success semantics are
+unchanged. Complete probes remain benchmark-owned. The final follow-up only
+clarifies the owning flow documentation and a storage Javadoc sentence; executable
+production behavior is unchanged from the measured SHA. Next-round suggestions
+are proposals, not implemented capabilities or new acceptance evidence.

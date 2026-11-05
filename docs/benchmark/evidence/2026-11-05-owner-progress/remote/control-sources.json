@@ -1,0 +1,134 @@
+{
+  "harnessCommit": "2f685ce4f9be82ec5aa80a54524c8143950a923f",
+  "baselineCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+  "prePhase5Commit": "3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09",
+  "controls": {
+    "f00": {
+      "derivedLocalCommit": "82e02b2774f7be86a78569017853a29b8487e76f",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09",
+          "sha256": "d7fc235f71b0fdc0c6c6b6ecbf6dfa82368690a618318583503d13fea3c33323"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09",
+          "sha256": "75b93677ebcc9e0e242b879b8b90c52b3e366223b8352d91463f989ae27d3db1"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+        }
+      }
+    },
+    "f10": {
+      "derivedLocalCommit": "c9e23fb9bdc33a0c14c469c553b7db8666e78310",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09",
+          "sha256": "75b93677ebcc9e0e242b879b8b90c52b3e366223b8352d91463f989ae27d3db1"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+        }
+      }
+    },
+    "f01": {
+      "derivedLocalCommit": "325a5ca334a5a08a34c042d4a8f5931b4670547e",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "3e4935c474a4343d1e8cd304d7bbd4e8ca5d9c09",
+          "sha256": "d7fc235f71b0fdc0c6c6b6ecbf6dfa82368690a618318583503d13fea3c33323"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+        }
+      }
+    },
+    "base": {
+      "derivedLocalCommit": "a51999be08e7109468b84d0504aa1520524f31bd",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+        }
+      }
+    },
+    "ack": {
+      "derivedLocalCommit": "e21b9817b5dd398be8b32958b1765439daa4a5c4",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "2f685ce4f9be82ec5aa80a54524c8143950a923f",
+          "sha256": "d336046734e65ecac1f5f7eccfcc56b61ff672db013ddf5c8cd9723c2f1133e7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "0198a78de9c8863c7356d02e16e3663de78a564706343c9ae9f1f2f8f5e871e2"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "6c57948377ef30c1c601b9b86a2ea009e09eab76ea42059b3a2cf7320171333e"
+        }
+      }
+    },
+    "commit": {
+      "derivedLocalCommit": "b4835e5e1b2f64d264567e4b9a6a23f2ca8d6d7d",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "dccd50191be7eab0bab8738cc63e41541409f86e",
+          "sha256": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "2f685ce4f9be82ec5aa80a54524c8143950a923f",
+          "sha256": "410510e52670ff78fba749065c599b665b1ff4901a8058d1386488792d6ead97"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "2f685ce4f9be82ec5aa80a54524c8143950a923f",
+          "sha256": "e59274d283161248f8cb81a21e813b93860987c1c37805da96ee6850d523099c"
+        }
+      }
+    }
+  },
+  "note": "Derived local commits identify source controls, not upstream revisions."
+}

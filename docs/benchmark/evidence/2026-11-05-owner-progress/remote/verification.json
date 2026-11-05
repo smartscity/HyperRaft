@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "runId": 41953438472,
+  "source": "2f685ce4f9be82ec5aa80a54524c8143950a923f",
+  "samples": 90,
+  "artifact": {
+    "id": 13383239495,
+    "bytes": 80233448,
+    "sha256": "b0c862369ba1b00981a7d62d7b82b78d923657d896a8d22b3bd4aef773b64d2a",
+    "entries": 792
+  },
+  "localRawRevalidation": "PASS",
+  "remoteLocalGeneratedFilesByteIdentical": true,
+  "generatedFileSha256": {
+    "final-report.en.md": "adce4b8e093144e790e33a12eb83510b4136855bb43f0f338336dfff642e6190",
+    "final-report.zh-CN.md": "c76f333c4ff367a64a12d0f1033dbde6961f6752627a2aab8be4ccddc80e33b3",
+    "review-data.json": "86de90c76c244a18015ad23e76e9e7599c23365d0b0b54e294d1e301e5e2c505",
+    "stages.en.svg": "959cb483df30f4d79b9de9a1a8c724a2dfc8f5b1b8817fe443d75881c29fabc5",
+    "stages.zh-CN.svg": "4ed5fcf974a91994004be4cb74708e48de608c2bc408ba6b65135b7646bc6de1"
+  },
+  "remoteJUnit": {
+    "test": {
+      "tests": 762,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "remoteJUnitByModule": {
+    "hyperraft-runtime": {
+      "tests": 146,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-storage": {
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-consensus": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-benchmark": {
+      "tests": 88,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test": {
+      "tests": 198,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-control-plane": {
+      "tests": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "finalReports": "Generated report plus evidence-bound editorial interpretation and layout review; untouched generated originals retained in artifact",
+  "performanceAcceptance": "NOT_MET: combined W1 regresses probe-free empty-history latency; no universal-win claim",
+  "scope": "Hosted same-JVM three-replica controlled experiment; native engine settings differ; not dedicated capacity",
+  "finalFileSha256": {
+    "attribution-review.json": "e3e18268728a02328ef1a5910aac7370aa360063648f23ecf0c5073b1d691b2b",
+    "final-report.en.md": "c96ccc2f355229f855eb0ba837336c51907d30f643331e24a45b913576f677b2",
+    "final-report.zh-CN.md": "a55150a59edd88b42a62ce2ad6035dd11d6cb466ec18ce5149b09e789af7da27",
+    "flow.en.svg": "923a9fe62d74dd57b1307ec48458b8c33fe68136844bfb90f403e522cec48242",
+    "flow.zh-CN.svg": "3b79f8c3b9abd3ca431229bbe25c5ace5567cacc7ec05c12c16194068eba116d",
+    "review-data.json": "86de90c76c244a18015ad23e76e9e7599c23365d0b0b54e294d1e301e5e2c505",
+    "stages.en.svg": "48dc46f63c8eecee038f7c28ac34593e5c1a77b52b1ac3494f27fac0af807d89",
+    "stages.zh-CN.svg": "70b1058879cc12f31b5043e4666b8739a1806ab3327ac85a9e146fce050211cc"
+  },
+  "visualReview": "PASS: both final twelve-stage SVG charts and Mermaid flows rendered and inspected; side-by-side placement corrected; stage-12 engine boundary difference labelled",
+  "renderVersions": {
+    "mermaid": "11.17.2",
+    "playwright": "1.63.0",
+    "svgRenderer": "8.18.7",
+    "results": [
+      {
+        "language": "zh-CN",
+        "status": "PASS",
+        "width": 646.96875,
+        "height": 1078
+      },
+      {
+        "language": "en",
+        "status": "PASS",
+        "width": 726,
+        "height": 1246
+      }
+    ]
+  },
+  "oldReportsByteIdenticalToPreviousCommit": true,
+  "finalProductionDelta": "Javadoc only after measured SHA; no executable production behavior changed",
+  "pythonAnalysisTests": 85,
+  "activeGate": 131,
+  "architectureGate": 22,
+  "missingTests": 0,
+  "finalReportTableValidation": "PASS: both twelve-stage candidate Mean/P99 tables match review-data.json; both Mermaid blocks enforce side-by-side placement",
+  "finalDocumentValidation": {
+    "markdownFiles": 295,
+    "localLinksChecked": 1502,
+    "mermaidBlocks": 71,
+    "errors": 0
+  }
+}

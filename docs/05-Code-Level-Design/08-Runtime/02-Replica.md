@@ -46,8 +46,9 @@ the configured timeout bounds nor the persist-before-grant safety boundary.
 
 After pending I/O completes, the dispatcher checks due Leader heartbeats before
 admitting another local append, so continuous writes cannot place every heartbeat
-behind another durable operation. It then processes at most one accepted inbox
-event. Follower election timeouts are checked after that event, unless it starts
+behind another durable operation. After the control ticks it can retire one safe
+head ACK, then process at most one ordinary inbox event if storage remains idle.
+Follower election timeouts are checked after ordinary ingress, unless it starts
 I/O: a queued leader contact or correlated vote response gets a chance to update
 election state before a delayed dispatcher starts a new round. These are distinct
 ordering requirements, exposed as separate heartbeat/election steps by ReplicaProtocol.

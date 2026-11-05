@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/owner-measurement-data",
+  "diskFreeBytes": 10569740288,
+  "loadAverage": [
+    2.6630859375,
+    2.921875,
+    2.29541015625
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-11-05T02:31:51.506921+00:00"
+}

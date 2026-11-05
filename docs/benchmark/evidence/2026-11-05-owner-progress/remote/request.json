@@ -1,0 +1,6 @@
+{
+  "experiment": "normal-write-owner-progress",
+  "cases": 90,
+  "budgetSeconds": 4200,
+  "automaticRetry": false
+}

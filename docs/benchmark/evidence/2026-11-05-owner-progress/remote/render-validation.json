@@ -1,0 +1,19 @@
+{
+  "mermaid": "11.17.2",
+  "playwright": "1.63.0",
+  "svgRenderer": "8.18.7",
+  "results": [
+    {
+      "language": "zh-CN",
+      "status": "PASS",
+      "width": 646.96875,
+      "height": 1078
+    },
+    {
+      "language": "en",
+      "status": "PASS",
+      "width": 726,
+      "height": 1246
+    }
+  ]
+}

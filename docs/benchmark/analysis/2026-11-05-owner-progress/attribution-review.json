@@ -1,0 +1,517 @@
+{
+  "ACK_ONLY": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 15.364775095377604,
+      "afterCallbackOverlap": 4.2031062099609375,
+      "commitCallbackOverlap": 0.33086986246744793,
+      "commitIoOverlap": 2.4000107462565103,
+      "commitQueueOverlap": 0.36694245247395835,
+      "dispatchToCompute": 7.3009292711588545,
+      "durableAndAckToCommitDispatch": 3.4256065372721354,
+      "leaderExecuteOverlap": 1.9272870904947916,
+      "leaderReadOverlap": 0.12142007698567708,
+      "previousBusinessOverlap": 1.288040700358073,
+      "uncovered": 5.252222103678386
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.047213364095052085,
+      "extractedToReserved": 0.4992807368164062,
+      "mailboxResidence": 7.456353331542969,
+      "serverToOffer": 0.07254183756510417
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.142901134440104,
+      "admissionPostIoOwnerReturnOverlap": 0.5697374568684896,
+      "admissionStorageAPPEND": 3.8931857797851563,
+      "admissionStorageCOMMIT": 2.0393023557942707,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 8.075389270019532,
+      "preSendOutsideStorageSlots": 3.2611646544596353,
+      "preSendPostIoOwnerReturnOverlap": 0.8131101614583334,
+      "preSendStorageAPPEND": 9.846320610677083,
+      "preSendStorageCOMMIT": 2.2572898302408855,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 15.364775095377604
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "applyStripesPerNode": 2,
+      "appendEntries": 32,
+      "groups": 1,
+      "appendBytes": 49152,
+      "replicationWindowRequested": 1,
+      "nodes": 3,
+      "batchWaitNanos": 0
+    }
+  },
+  "CANDIDATE_W1": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 13.256680196614584,
+      "afterCallbackOverlap": 3.9589574150390625,
+      "commitCallbackOverlap": 0.40557654622395833,
+      "commitIoOverlap": 2.164325243001302,
+      "commitQueueOverlap": 0.3983759485677083,
+      "dispatchToCompute": 6.927235152832031,
+      "durableAndAckToCommitDispatch": 4.544331533040364,
+      "leaderExecuteOverlap": 1.7601020911458334,
+      "leaderReadOverlap": 0.09231648746744792,
+      "previousBusinessOverlap": 1.1671110751953124,
+      "uncovered": 5.07481657421875
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.033145119303385415,
+      "extractedToReserved": 0.43227103938802086,
+      "mailboxResidence": 10.13692244124349,
+      "serverToOffer": 0.05464432942708333
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.239433538248698,
+      "admissionPostIoOwnerReturnOverlap": 0.5922025670572917,
+      "admissionStorageAPPEND": 6.045313003743489,
+      "admissionStorageCOMMIT": 2.372236387369792,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 10.656982929361979,
+      "preSendOutsideStorageSlots": 1.6817339957682291,
+      "preSendPostIoOwnerReturnOverlap": 0.633170208984375,
+      "preSendStorageAPPEND": 10.483308651692708,
+      "preSendStorageCOMMIT": 1.0916375491536459,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 13.256680196614584
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "batchWaitNanos": 0,
+      "nodes": 3,
+      "replicationWindowRequested": 1,
+      "appendBytes": 49152,
+      "groups": 1,
+      "appendEntries": 32,
+      "applyStripesPerNode": 2,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success"
+    }
+  },
+  "CANDIDATE_W2": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 1.9478970509440103,
+      "afterCallbackOverlap": 3.9229681079101564,
+      "commitCallbackOverlap": 0.32804027001953123,
+      "commitIoOverlap": 2.862913396484375,
+      "commitQueueOverlap": 0.39266519596354166,
+      "dispatchToCompute": 7.5065869703776045,
+      "durableAndAckToCommitDispatch": 5.697270601236979,
+      "leaderExecuteOverlap": 1.8826847381184895,
+      "leaderReadOverlap": 0.112344185546875,
+      "previousBusinessOverlap": 1.2776427412109375,
+      "uncovered": 5.511558046712239
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.03496362434895833,
+      "extractedToReserved": 0.38577307845052083,
+      "mailboxResidence": 12.433115141927082,
+      "serverToOffer": 0.04935278190104167
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 1.9998649243164062,
+      "admissionPostIoOwnerReturnOverlap": 0.5428031998697916,
+      "admissionStorageAPPEND": 8.288253330566405,
+      "admissionStorageCOMMIT": 2.6150863717447916,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 12.903204626627604,
+      "preSendOutsideStorageSlots": 0.7297759513346355,
+      "preSendPostIoOwnerReturnOverlap": 0.03806376057942708,
+      "preSendStorageAPPEND": 1.151033846842448,
+      "preSendStorageCOMMIT": 0.06708725276692709,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 1.9478970509440103
+    },
+    "observedPeakFlightsByRound": [
+      2,
+      2,
+      2
+    ],
+    "nativeSettings": {
+      "nodes": 3,
+      "replicationWindowRequested": 2,
+      "appendBytes": 49152,
+      "groups": 1,
+      "appendEntries": 32,
+      "applyStripesPerNode": 2,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "batchWaitNanos": 0
+    }
+  },
+  "CANDIDATE_W4": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 1.476827657877604,
+      "afterCallbackOverlap": 5.266302051106771,
+      "commitCallbackOverlap": 0.5071038204752604,
+      "commitIoOverlap": 2.7280712283528645,
+      "commitQueueOverlap": 0.4217184189453125,
+      "dispatchToCompute": 8.923195518880208,
+      "durableAndAckToCommitDispatch": 2.663399655436198,
+      "leaderExecuteOverlap": 2.599318352864583,
+      "leaderReadOverlap": 0.1715922791341146,
+      "previousBusinessOverlap": 1.7341726349283855,
+      "uncovered": 6.15228488688151
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.04207468310546875,
+      "extractedToReserved": 0.519023109375,
+      "mailboxResidence": 10.481019625,
+      "serverToOffer": 0.07014635091145834
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.5458401707356773,
+      "admissionPostIoOwnerReturnOverlap": 0.8978705345052084,
+      "admissionStorageAPPEND": 5.610428969075521,
+      "admissionStorageCOMMIT": 2.9559946285807293,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 11.112263768391927,
+      "preSendOutsideStorageSlots": 0.8535328631184896,
+      "preSendPostIoOwnerReturnOverlap": 0.00318864599609375,
+      "preSendStorageAPPEND": 0.6232947947591146,
+      "preSendStorageCOMMIT": 0.0,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 1.476827657877604
+    },
+    "observedPeakFlightsByRound": [
+      4,
+      4,
+      4
+    ],
+    "nativeSettings": {
+      "groups": 1,
+      "appendBytes": 49152,
+      "replicationWindowRequested": 4,
+      "nodes": 3,
+      "batchWaitNanos": 0,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "applyStripesPerNode": 2,
+      "appendEntries": 32
+    }
+  },
+  "COMMIT_ONLY": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 9.493239481608073,
+      "afterCallbackOverlap": 5.22174662467448,
+      "commitCallbackOverlap": 0.4388706806640625,
+      "commitIoOverlap": 2.531138499674479,
+      "commitQueueOverlap": 0.41692144514973956,
+      "dispatchToCompute": 8.60867725016276,
+      "durableAndAckToCommitDispatch": 4.712021476074219,
+      "leaderExecuteOverlap": 2.5963139951171876,
+      "leaderReadOverlap": 0.15584115625,
+      "previousBusinessOverlap": 1.7392935865885417,
+      "uncovered": 5.8565220987955735
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.05394077799479167,
+      "extractedToReserved": 0.518785716796875,
+      "mailboxResidence": 9.601789504231771,
+      "serverToOffer": 0.07416155110677083
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.238921514648437,
+      "admissionPostIoOwnerReturnOverlap": 0.6574695673828125,
+      "admissionStorageAPPEND": 3.8863323782552084,
+      "admissionStorageCOMMIT": 4.123423657226563,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 10.248677550130209,
+      "preSendOutsideStorageSlots": 1.8473206857096354,
+      "preSendPostIoOwnerReturnOverlap": 0.5765392026367188,
+      "preSendStorageAPPEND": 6.776344781575521,
+      "preSendStorageCOMMIT": 0.8695740143229167,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 9.493239481608073
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "batchWaitNanos": 0,
+      "nodes": 3,
+      "replicationWindowRequested": 1,
+      "appendBytes": 49152,
+      "groups": 1,
+      "appendEntries": 32,
+      "applyStripesPerNode": 2,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success"
+    }
+  },
+  "F00": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 19.26647366780599,
+      "afterCallbackOverlap": 2.9710225696614585,
+      "commitCallbackOverlap": 0.3041295458984375,
+      "commitIoOverlap": 3.5278136552734374,
+      "commitQueueOverlap": 0.31660947900390624,
+      "dispatchToCompute": 7.119575249837239,
+      "durableAndAckToCommitDispatch": 4.464511208984375,
+      "leaderExecuteOverlap": 1.3099877320963542,
+      "leaderReadOverlap": 0.09816532242838541,
+      "previousBusinessOverlap": 0.8855290055338542,
+      "uncovered": 5.7114221953125
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.03072306510416667,
+      "extractedToReserved": 0.37235454817708336,
+      "mailboxResidence": 11.292788051595052,
+      "serverToOffer": 0.08850378955078125
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 1.4867985179036458,
+      "admissionPostIoOwnerReturnOverlap": 0.4881212019856771,
+      "admissionStorageAPPEND": 8.216152252604166,
+      "admissionStorageCOMMIT": 2.0814186839192708,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 11.784369454427083,
+      "preSendOutsideStorageSlots": 2.9858427556966145,
+      "preSendPostIoOwnerReturnOverlap": 0.765036770670573,
+      "preSendStorageAPPEND": 12.821740578287761,
+      "preSendStorageCOMMIT": 3.4588903338216146,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 19.26647366780599
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "replicationWindowRequested": 1,
+      "nodes": 3,
+      "batchWaitNanos": 0,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "applyStripesPerNode": 2,
+      "appendEntries": 32,
+      "groups": 1,
+      "appendBytes": 49152
+    }
+  },
+  "F01": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 17.89071074674479,
+      "afterCallbackOverlap": 4.658249369303386,
+      "commitCallbackOverlap": 0.2541909959309896,
+      "commitIoOverlap": 3.0984359236653645,
+      "commitQueueOverlap": 0.35266882421875,
+      "dispatchToCompute": 8.363545113118489,
+      "durableAndAckToCommitDispatch": 7.123667500976563,
+      "leaderExecuteOverlap": 2.198541460449219,
+      "leaderReadOverlap": 0.136463546875,
+      "previousBusinessOverlap": 1.438178234700521,
+      "uncovered": 6.028540105794271
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.03645563818359375,
+      "extractedToReserved": 0.45586662597656247,
+      "mailboxResidence": 11.211979524251303,
+      "serverToOffer": 0.06285005029296875
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.588587385253906,
+      "admissionPostIoOwnerReturnOverlap": 0.49083544352213543,
+      "admissionStorageAPPEND": 6.439530720214844,
+      "admissionStorageCOMMIT": 2.739033733235677,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 11.767151838704427,
+      "preSendOutsideStorageSlots": 3.22200208203125,
+      "preSendPostIoOwnerReturnOverlap": 0.7666087154947916,
+      "preSendStorageAPPEND": 12.174431008626302,
+      "preSendStorageCOMMIT": 2.4942776560872395,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 17.89071074674479
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "batchWaitNanos": 0,
+      "nodes": 3,
+      "replicationWindowRequested": 1,
+      "appendBytes": 49152,
+      "groups": 1,
+      "appendEntries": 32,
+      "applyStripesPerNode": 2,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success"
+    }
+  },
+  "F10": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 19.55327938232422,
+      "afterCallbackOverlap": 3.9628853764648437,
+      "commitCallbackOverlap": 0.23816465999348957,
+      "commitIoOverlap": 2.8735140040690106,
+      "commitQueueOverlap": 0.39912949088541666,
+      "dispatchToCompute": 7.47369353141276,
+      "durableAndAckToCommitDispatch": 6.099251837402344,
+      "leaderExecuteOverlap": 1.8678226617838543,
+      "leaderReadOverlap": 0.09631484798177084,
+      "previousBusinessOverlap": 1.2241455581054688,
+      "uncovered": 5.5095560216471355
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.028732135416666665,
+      "extractedToReserved": 0.41815117317708334,
+      "mailboxResidence": 11.812190718098957,
+      "serverToOffer": 0.0938558330078125
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 1.6626244812825521,
+      "admissionPostIoOwnerReturnOverlap": 0.4828658308919271,
+      "admissionStorageAPPEND": 6.956649465657552,
+      "admissionStorageCOMMIT": 3.7336559127604168,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 12.35292985970052,
+      "preSendOutsideStorageSlots": 3.090479805338542,
+      "preSendPostIoOwnerReturnOverlap": 0.8261593621419271,
+      "preSendStorageAPPEND": 12.939287335123698,
+      "preSendStorageCOMMIT": 3.523512241861979,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 19.55327938232422
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "appendBytes": 49152,
+      "groups": 1,
+      "appendEntries": 32,
+      "applyStripesPerNode": 2,
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "batchWaitNanos": 0,
+      "nodes": 3,
+      "replicationWindowRequested": 1
+    }
+  },
+  "J_SHARED": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 0.8369696295572917,
+      "dispatchToCompute": 10.267635866048177,
+      "leaderExecuteOverlap": null,
+      "leaderReadOverlap": null,
+      "previousBusinessOverlap": 3.849713458496094,
+      "uncovered": 6.4179224075520835
+    },
+    "nativeSettings": {
+      "pipeline": true,
+      "disruptorBufferSize": 1024,
+      "maxByteCountPerRpc": 131072,
+      "applyBatch": 32,
+      "syncMeta": true,
+      "maxLogsInMemoryBytes": -1,
+      "rpcListeners": 3,
+      "scope": "configuration; not observed batch size or window occupancy",
+      "enableMetrics": false,
+      "maxAppendBufferSize": 262144,
+      "maxEntriesSize": 1024,
+      "maxReplicatorInflightMsgs": 256,
+      "nodes": 3,
+      "groups": 1,
+      "sync": true
+    }
+  },
+  "R5_W1": {
+    "rounds": 3,
+    "requestsPerRound": 2048,
+    "attributionMeanMs": {
+      "acceptedToFirstSend": 17.68271192529297,
+      "afterCallbackOverlap": 4.400174885904948,
+      "commitCallbackOverlap": 0.258981408203125,
+      "commitIoOverlap": 3.4411871067708333,
+      "commitQueueOverlap": 0.3255149169921875,
+      "dispatchToCompute": 8.425858317871093,
+      "durableAndAckToCommitDispatch": 4.4271255934244795,
+      "leaderExecuteOverlap": 1.9812539467773438,
+      "leaderReadOverlap": 0.1741395685221354,
+      "previousBusinessOverlap": 1.3030509511718749,
+      "uncovered": 6.270464802571615
+    },
+    "admissionMeanMs": {
+      "driverToRuntime": 0.0381460634765625,
+      "extractedToReserved": 0.43659880517578126,
+      "mailboxResidence": 9.804326243164063,
+      "serverToOffer": 0.06224112581380208
+    },
+    "storageIntersectionMeanMs": {
+      "admissionOutsideStorageSlots": 2.1949208224283856,
+      "admissionPostIoOwnerReturnOverlap": 0.49273820670572915,
+      "admissionStorageAPPEND": 6.035886584309896,
+      "admissionStorageCOMMIT": 2.110504830891927,
+      "admissionStorageREAD": 0.0,
+      "admissionStorageUNKNOWN": 0.0,
+      "admissionTotal": 10.34131223763021,
+      "preSendOutsideStorageSlots": 3.093079130859375,
+      "preSendPostIoOwnerReturnOverlap": 0.7739959311523438,
+      "preSendStorageAPPEND": 11.092315169270833,
+      "preSendStorageCOMMIT": 3.4973176251627605,
+      "preSendStorageREAD": 0.0,
+      "preSendStorageUNKNOWN": 0.0,
+      "preSendTotal": 17.68271192529297
+    },
+    "observedPeakFlightsByRound": [
+      1,
+      1,
+      1
+    ],
+    "nativeSettings": {
+      "durability": "WAL force; metadata replace and directory force; committed Apply success",
+      "applyStripesPerNode": 2,
+      "appendEntries": 32,
+      "groups": 1,
+      "appendBytes": 49152,
+      "replicationWindowRequested": 1,
+      "nodes": 3,
+      "batchWaitNanos": 0
+    }
+  }
+}

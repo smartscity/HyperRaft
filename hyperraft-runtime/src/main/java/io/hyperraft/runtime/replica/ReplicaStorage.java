@@ -63,7 +63,7 @@ final class ReplicaStorage {
 
     /**
      * Admits a Leader append whose old durable prefix can be replicated in memory.
-     * Other storage operations remain full protocol barriers.
+     * Term and destructive storage operations remain full protocol barriers.
      */
     void submitAppend(Runnable io, Runnable after, Consumer<Throwable> failed) {
         submit(io, after, failed, true, true);
