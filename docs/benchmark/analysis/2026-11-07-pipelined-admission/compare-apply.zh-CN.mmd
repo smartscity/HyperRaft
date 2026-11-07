@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 12 项 · 15.860 / 71.642 ms"]
+    direction TB
+    H0["COMMIT_SUBMITTED：开始派发"]
+    H1["10. 提交存储任务排队<br/>0.899 / 4.889 ms"]
+    H2["11. 提交位置元数据落盘<br/>3.356 / 9.231 ms"]
+    H3["提交状态可见<br/>业务线程推进 / 调度 / 读日志"]
+    H4["开始业务计算"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft · 第 12 项 · 15.414 / 66.455 ms"]
+    direction TB
+    J0["onCommitted：开始通知"]
+    J1["业务执行事件排队<br/>仍可能等调度和前序工作"]
+    J2["合并通知中的最大提交索引"]
+    J3["读取日志并顺序推进"]
+    J4["开始业务计算"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3,H4 hyper
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H2,H3 focus

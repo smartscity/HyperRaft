@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 6、7 项"]
+    direction TB
+    H0["已预留日志，进入有界待写队列"]
+    H1["6. 待写 / 派发准备 / 共享 I/O 等待<br/>10.658 / 36.710 ms"]
+    H2["7. 段文件写入 + 持久化元数据<br/>6.966 / 17.279 ms"]
+    H3["协议线程收取完成"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft · 第 6、7 项"]
+    direction TB
+    J0["入口请求合批"]
+    J1["6. 日志管理 / 磁盘消费等待<br/>0.967 / 6.164 ms"]
+    J2["第 6 项内部：磁盘消费者二次合批<br/>该子段未单独计时"]
+    J3["7. RocksDB WriteBatch，同步写<br/>1.622 / 7.948 ms"]
+    J0 --> J1 --> J2 --> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3 hyper
+  class J0,J1,J2,J3 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H2 focus

@@ -1,0 +1,1667 @@
+{
+  "pooled": {
+    "fixed-default/BASE_W1": {
+      "count": 12288,
+      "meanMs": 24.122833595621746,
+      "maxMs": 74.247841,
+      "p50Ms": 22.799919,
+      "p95Ms": 36.43814,
+      "p99Ms": 59.813856,
+      "p999Ms": 66.192935
+    },
+    "fixed-default/CANDIDATE_W1": {
+      "count": 12288,
+      "meanMs": 25.16169879695638,
+      "maxMs": 66.047547,
+      "p50Ms": 24.337822,
+      "p95Ms": 36.977477,
+      "p99Ms": 52.839478,
+      "p999Ms": 62.77098
+    },
+    "fixed-default/J_SHARED": {
+      "count": 12288,
+      "meanMs": 14.54898139428711,
+      "maxMs": 41.058427,
+      "p50Ms": 13.468671,
+      "p95Ms": 26.280296,
+      "p99Ms": 32.957338,
+      "p999Ms": 38.124383
+    },
+    "fixed-default/BASE_W2": {
+      "count": 12288,
+      "meanMs": 21.860640031656903,
+      "maxMs": 72.792244,
+      "p50Ms": 20.690914,
+      "p95Ms": 34.404361,
+      "p99Ms": 53.77883,
+      "p999Ms": 69.918298
+    },
+    "fixed-default/CANDIDATE_W2": {
+      "count": 12288,
+      "meanMs": 22.304842026367186,
+      "maxMs": 65.340691,
+      "p50Ms": 21.504688,
+      "p95Ms": 34.015323,
+      "p99Ms": 43.619501,
+      "p999Ms": 58.047366
+    },
+    "fixed-default/J_W2": {
+      "count": 12288,
+      "meanMs": 13.241006263916015,
+      "maxMs": 43.341006,
+      "p50Ms": 11.958852,
+      "p95Ms": 23.447942,
+      "p99Ms": 30.97256,
+      "p999Ms": 42.298293
+    },
+    "fixed-history/BASE_W1": {
+      "count": 12288,
+      "meanMs": 16.32604008251953,
+      "maxMs": 35.381657,
+      "p50Ms": 15.996428,
+      "p95Ms": 23.113565,
+      "p99Ms": 27.364656,
+      "p999Ms": 34.308387
+    },
+    "fixed-history/CANDIDATE_W1": {
+      "count": 12288,
+      "meanMs": 18.4630380633138,
+      "maxMs": 48.602999,
+      "p50Ms": 17.689379,
+      "p95Ms": 27.814305,
+      "p99Ms": 34.452064,
+      "p999Ms": 48.572862
+    },
+    "fixed-history/J_SHARED": {
+      "count": 12288,
+      "meanMs": 7.870787482584635,
+      "maxMs": 19.338213,
+      "p50Ms": 7.494359,
+      "p95Ms": 12.766516,
+      "p99Ms": 15.966894,
+      "p999Ms": 18.514009
+    },
+    "fixed-history/BASE_W2": {
+      "count": 12288,
+      "meanMs": 15.583072295979818,
+      "maxMs": 35.337149,
+      "p50Ms": 14.680399,
+      "p95Ms": 24.383888,
+      "p99Ms": 31.60363,
+      "p999Ms": 34.615409
+    },
+    "fixed-history/CANDIDATE_W2": {
+      "count": 12288,
+      "meanMs": 17.445319420328776,
+      "maxMs": 34.597243,
+      "p50Ms": 17.157099,
+      "p95Ms": 25.174543,
+      "p99Ms": 29.477092,
+      "p999Ms": 34.278151
+    },
+    "fixed-history/J_W2": {
+      "count": 12288,
+      "meanMs": 8.086211693277995,
+      "maxMs": 23.753105,
+      "p50Ms": 7.77592,
+      "p95Ms": 12.244337,
+      "p99Ms": 16.057047,
+      "p999Ms": 20.901846
+    }
+  },
+  "stages": {
+    "BASE_W1": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 15.051807449869791,
+        "maxMs": 90.904118,
+        "p50Ms": 11.940789,
+        "p95Ms": 39.194056,
+        "p99Ms": 68.713072,
+        "p999Ms": 89.569033
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 47.69047422932943,
+        "maxMs": 118.817137,
+        "p50Ms": 41.771737,
+        "p95Ms": 89.642348,
+        "p99Ms": 105.576984,
+        "p999Ms": 116.787712
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.08506027001953125,
+        "maxMs": 8.201841,
+        "p50Ms": 0.017533,
+        "p95Ms": 0.473523,
+        "p99Ms": 1.382686,
+        "p999Ms": 3.21525
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.06941451155598957,
+        "maxMs": 4.407092,
+        "p50Ms": 0.011612,
+        "p95Ms": 0.366762,
+        "p99Ms": 1.369321,
+        "p999Ms": 2.87033
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 2.4184978326822915,
+        "maxMs": 27.328895,
+        "p50Ms": 1.465482,
+        "p95Ms": 7.594297,
+        "p99Ms": 12.439891,
+        "p999Ms": 27.014112
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.438524703125,
+        "maxMs": 30.424817,
+        "p50Ms": 1.971945,
+        "p95Ms": 5.571223,
+        "p99Ms": 9.633548,
+        "p999Ms": 26.937262
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 7.7344824812825514,
+        "maxMs": 27.88742,
+        "p50Ms": 6.741348,
+        "p95Ms": 14.560688,
+        "p99Ms": 21.9335,
+        "p999Ms": 27.88742
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 16.660214740722655,
+        "maxMs": 35.417071,
+        "p50Ms": 15.3151,
+        "p95Ms": 29.11863,
+        "p99Ms": 34.197021,
+        "p999Ms": 35.417071
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 35.09325024609375,
+        "maxMs": 81.568384,
+        "p50Ms": 32.52013,
+        "p95Ms": 58.561364,
+        "p99Ms": 71.706511,
+        "p999Ms": 81.568384
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 0.7821060659179687,
+        "maxMs": 4.903943,
+        "p50Ms": 0.547342,
+        "p95Ms": 2.536067,
+        "p99Ms": 4.261112,
+        "p999Ms": 4.903943
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 3.3835520083007813,
+        "maxMs": 19.087455,
+        "p50Ms": 2.911475,
+        "p95Ms": 6.549589,
+        "p99Ms": 9.036896,
+        "p999Ms": 10.578133
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 12.597223983235677,
+        "maxMs": 77.670217,
+        "p50Ms": 7.747054,
+        "p95Ms": 39.937026,
+        "p99Ms": 56.188266,
+        "p999Ms": 69.847323
+      }
+    },
+    "CANDIDATE_W1": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 6.678061702473958,
+        "maxMs": 68.229767,
+        "p50Ms": 3.55522,
+        "p95Ms": 21.646386,
+        "p99Ms": 53.052903,
+        "p999Ms": 65.893688
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 63.02632526106771,
+        "maxMs": 160.539544,
+        "p50Ms": 56.965235,
+        "p95Ms": 115.023185,
+        "p99Ms": 135.505354,
+        "p999Ms": 151.795633
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.10087091324869792,
+        "maxMs": 21.639172,
+        "p50Ms": 0.018936,
+        "p95Ms": 0.536561,
+        "p99Ms": 1.601237,
+        "p999Ms": 4.155769
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.07380254850260418,
+        "maxMs": 8.508793,
+        "p50Ms": 0.013446,
+        "p95Ms": 0.416124,
+        "p99Ms": 1.274833,
+        "p999Ms": 3.446846
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 2.3761738580729164,
+        "maxMs": 29.227586,
+        "p50Ms": 1.349931,
+        "p95Ms": 8.387288,
+        "p99Ms": 13.16533,
+        "p999Ms": 22.339097
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 10.65806608610026,
+        "maxMs": 74.746111,
+        "p50Ms": 8.578306,
+        "p95Ms": 27.478704,
+        "p99Ms": 36.709531,
+        "p999Ms": 43.708708
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 6.966486825520833,
+        "maxMs": 18.473223,
+        "p50Ms": 6.203508,
+        "p95Ms": 13.487932,
+        "p99Ms": 17.278723,
+        "p999Ms": 18.070795
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 18.023548768880207,
+        "maxMs": 42.895556,
+        "p50Ms": 17.769386,
+        "p95Ms": 30.179093,
+        "p99Ms": 35.070314,
+        "p999Ms": 42.895556
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 47.16635921891276,
+        "maxMs": 125.489609,
+        "p50Ms": 44.954151,
+        "p95Ms": 78.831622,
+        "p99Ms": 92.205354,
+        "p999Ms": 104.22181
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 0.8989975955403646,
+        "maxMs": 6.250305,
+        "p50Ms": 0.624104,
+        "p95Ms": 2.560565,
+        "p99Ms": 4.889444,
+        "p999Ms": 6.250305
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 3.355774064453125,
+        "maxMs": 11.35852,
+        "p50Ms": 2.965297,
+        "p95Ms": 6.983126,
+        "p99Ms": 9.231307,
+        "p999Ms": 11.35852
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 15.859966042154948,
+        "maxMs": 87.441994,
+        "p50Ms": 9.392211,
+        "p95Ms": 52.206985,
+        "p99Ms": 71.641994,
+        "p999Ms": 82.159371
+      }
+    },
+    "J_SHARED": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 1.3433348759765624,
+        "maxMs": 14.18282,
+        "p50Ms": 0.912329,
+        "p95Ms": 3.775796,
+        "p99Ms": 10.258602,
+        "p999Ms": 13.930684
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 30.311579800292968,
+        "maxMs": 97.3502,
+        "p50Ms": 24.483498,
+        "p95Ms": 69.290905,
+        "p99Ms": 84.588663,
+        "p999Ms": 91.475238
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.09901457454427083,
+        "maxMs": 12.139391,
+        "p50Ms": 0.016582,
+        "p95Ms": 0.061416,
+        "p99Ms": 3.104229,
+        "p999Ms": 6.559245
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.07579348095703126,
+        "maxMs": 9.439664,
+        "p50Ms": 0.014497,
+        "p95Ms": 0.044174,
+        "p99Ms": 2.227478,
+        "p999Ms": 6.33975
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 0.14680444482421875,
+        "maxMs": 11.741671,
+        "p50Ms": 0.022282,
+        "p95Ms": 0.161274,
+        "p99Ms": 3.983966,
+        "p999Ms": 7.219061
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 0.9670148128255208,
+        "maxMs": 10.282084,
+        "p50Ms": 0.487852,
+        "p95Ms": 3.392721,
+        "p99Ms": 6.164014,
+        "p999Ms": 9.234602
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 1.6221376079101562,
+        "maxMs": 8.676717,
+        "p50Ms": 1.229657,
+        "p95Ms": 4.123109,
+        "p99Ms": 7.947637,
+        "p999Ms": 8.676717
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.919470153320313,
+        "maxMs": 33.581248,
+        "p50Ms": 11.036462,
+        "p95Ms": 20.626992,
+        "p99Ms": 25.248571,
+        "p999Ms": 33.581248
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 14.897102392089844,
+        "maxMs": 40.892893,
+        "p50Ms": 13.583888,
+        "p95Ms": 26.410128,
+        "p99Ms": 33.667356,
+        "p999Ms": 39.61805
+      },
+      "commit_queue": null,
+      "commit_io": null,
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 15.414477408203124,
+        "maxMs": 79.764887,
+        "p50Ms": 10.505225,
+        "p95Ms": 52.406247,
+        "p99Ms": 66.455182,
+        "p999Ms": 76.036459
+      }
+    },
+    "BASE_W2": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 13.446039383951822,
+        "maxMs": 127.480033,
+        "p50Ms": 10.18916,
+        "p95Ms": 33.890471,
+        "p99Ms": 57.195592,
+        "p999Ms": 127.082685
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 40.06485337304687,
+        "maxMs": 155.620512,
+        "p50Ms": 34.891583,
+        "p95Ms": 77.667658,
+        "p99Ms": 100.219431,
+        "p999Ms": 152.445592
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.09102441048177083,
+        "maxMs": 5.835041,
+        "p50Ms": 0.018225,
+        "p95Ms": 0.476167,
+        "p99Ms": 1.438811,
+        "p999Ms": 3.591588
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.06369569026692709,
+        "maxMs": 3.699038,
+        "p50Ms": 0.012384,
+        "p95Ms": 0.340161,
+        "p99Ms": 1.169373,
+        "p999Ms": 2.502283
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 3.224901333170573,
+        "maxMs": 43.279833,
+        "p50Ms": 1.773412,
+        "p95Ms": 10.135051,
+        "p99Ms": 26.462202,
+        "p999Ms": 35.142659
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.499711337076823,
+        "maxMs": 29.256782,
+        "p50Ms": 2.135474,
+        "p95Ms": 5.708613,
+        "p99Ms": 8.436079,
+        "p999Ms": 13.47833
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 7.38290770719401,
+        "maxMs": 119.922177,
+        "p50Ms": 6.188324,
+        "p95Ms": 14.076445,
+        "p99Ms": 21.349406,
+        "p999Ms": 119.922177
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 18.986530874023437,
+        "maxMs": 125.661545,
+        "p50Ms": 17.880522,
+        "p95Ms": 29.205855,
+        "p99Ms": 40.710444,
+        "p999Ms": 125.661545
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 26.590404514811198,
+        "maxMs": 144.846247,
+        "p50Ms": 24.627206,
+        "p95Ms": 44.436595,
+        "p99Ms": 64.575575,
+        "p999Ms": 144.846247
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 0.8020497534179688,
+        "maxMs": 5.31379,
+        "p50Ms": 0.537422,
+        "p95Ms": 2.327465,
+        "p99Ms": 4.120342,
+        "p999Ms": 5.31379
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 3.146232670247396,
+        "maxMs": 9.69767,
+        "p50Ms": 2.726105,
+        "p95Ms": 6.118236,
+        "p99Ms": 8.597626,
+        "p999Ms": 9.69767
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 13.474448858235677,
+        "maxMs": 78.288099,
+        "p50Ms": 8.762702,
+        "p95Ms": 43.253554,
+        "p99Ms": 60.078557,
+        "p999Ms": 70.085056
+      }
+    },
+    "CANDIDATE_W2": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 8.630088829264322,
+        "maxMs": 56.652306,
+        "p50Ms": 5.753109,
+        "p95Ms": 27.532708,
+        "p99Ms": 44.996925,
+        "p999Ms": 53.65013
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 57.3920664749349,
+        "maxMs": 149.115137,
+        "p50Ms": 48.657712,
+        "p95Ms": 105.994896,
+        "p99Ms": 129.489688,
+        "p999Ms": 140.564237
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.1010476982421875,
+        "maxMs": 25.784945,
+        "p50Ms": 0.02109,
+        "p95Ms": 0.532863,
+        "p99Ms": 1.492362,
+        "p999Ms": 3.88876
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.08103489973958333,
+        "maxMs": 21.59224,
+        "p50Ms": 0.015268,
+        "p95Ms": 0.455697,
+        "p99Ms": 1.343948,
+        "p999Ms": 3.601609
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 3.4079656489257815,
+        "maxMs": 39.270916,
+        "p50Ms": 2.001881,
+        "p95Ms": 11.653584,
+        "p99Ms": 20.745012,
+        "p999Ms": 33.178977
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 10.601759450846354,
+        "maxMs": 52.301085,
+        "p50Ms": 8.794284,
+        "p95Ms": 27.738437,
+        "p99Ms": 34.872983,
+        "p999Ms": 51.811833
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 7.92341579671224,
+        "maxMs": 24.48457,
+        "p50Ms": 6.67389,
+        "p95Ms": 16.495613,
+        "p99Ms": 22.682594,
+        "p999Ms": 24.48457
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 22.044580772786457,
+        "maxMs": 49.853695,
+        "p50Ms": 21.142589,
+        "p95Ms": 37.298276,
+        "p99Ms": 41.284479,
+        "p999Ms": 49.853695
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 39.78925083544922,
+        "maxMs": 89.306461,
+        "p50Ms": 37.441814,
+        "p95Ms": 67.571589,
+        "p99Ms": 77.392321,
+        "p999Ms": 89.306461
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 1.006923403157552,
+        "maxMs": 25.206146,
+        "p50Ms": 0.69497,
+        "p95Ms": 2.580266,
+        "p99Ms": 3.416729,
+        "p999Ms": 25.206146
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 3.5285925846354167,
+        "maxMs": 11.47142,
+        "p50Ms": 3.139844,
+        "p95Ms": 7.007439,
+        "p99Ms": 8.266834,
+        "p999Ms": 11.47142
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 17.602815639485677,
+        "maxMs": 101.799767,
+        "p50Ms": 10.043678,
+        "p95Ms": 56.46622,
+        "p99Ms": 80.843065,
+        "p999Ms": 93.118244
+      }
+    },
+    "J_W2": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 1.2973731416015626,
+        "maxMs": 15.113853,
+        "p50Ms": 0.887212,
+        "p95Ms": 3.544698,
+        "p99Ms": 7.949947,
+        "p999Ms": 14.872959
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 35.88423526790365,
+        "maxMs": 122.679186,
+        "p50Ms": 25.705504,
+        "p95Ms": 78.13062,
+        "p99Ms": 99.263548,
+        "p999Ms": 115.018716
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.12679504427083332,
+        "maxMs": 13.684567,
+        "p50Ms": 0.020198,
+        "p95Ms": 0.070473,
+        "p99Ms": 3.782626,
+        "p999Ms": 8.387971
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.12014937972005207,
+        "maxMs": 13.494199,
+        "p50Ms": 0.017654,
+        "p95Ms": 0.055534,
+        "p99Ms": 3.91253,
+        "p999Ms": 8.265576
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 0.17642051025390626,
+        "maxMs": 12.112022,
+        "p50Ms": 0.025248,
+        "p95Ms": 0.460375,
+        "p99Ms": 4.25508,
+        "p999Ms": 8.449587
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 0.9538889975585938,
+        "maxMs": 13.002186,
+        "p50Ms": 0.432096,
+        "p95Ms": 3.393133,
+        "p99Ms": 7.909431,
+        "p999Ms": 13.002186
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 1.8862297415364582,
+        "maxMs": 11.208574,
+        "p50Ms": 1.541855,
+        "p95Ms": 4.10436,
+        "p99Ms": 7.220832,
+        "p999Ms": 9.105163
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 13.07216696435547,
+        "maxMs": 35.010438,
+        "p50Ms": 12.533629,
+        "p95Ms": 20.673132,
+        "p99Ms": 30.614729,
+        "p999Ms": 35.010438
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 15.097667330240885,
+        "maxMs": 42.356616,
+        "p50Ms": 14.316721,
+        "p95Ms": 24.30238,
+        "p99Ms": 34.014287,
+        "p999Ms": 38.235451
+      },
+      "commit_queue": null,
+      "commit_io": null,
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 20.786567937662763,
+        "maxMs": 95.890703,
+        "p50Ms": 10.289545,
+        "p95Ms": 61.991552,
+        "p99Ms": 81.41405,
+        "p999Ms": 91.818537
+      }
+    }
+  },
+  "joint": {
+    "BASE_W1": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 50.14505769596354,
+        "maxMs": 158.534124,
+        "p50Ms": 45.388197,
+        "p95Ms": 89.801218,
+        "p99Ms": 113.1733,
+        "p999Ms": 140.215505
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 65.31525429345703,
+        "maxMs": 184.332977,
+        "p50Ms": 56.449055,
+        "p95Ms": 121.813825,
+        "p99Ms": 160.252223,
+        "p999Ms": 181.994993
+      }
+    },
+    "CANDIDATE_W1": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 53.84442092138672,
+        "maxMs": 154.819616,
+        "p50Ms": 49.603799,
+        "p95Ms": 97.091722,
+        "p99Ms": 126.675476,
+        "p999Ms": 149.467653
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 72.2552342833659,
+        "maxMs": 210.722426,
+        "p50Ms": 63.77319,
+        "p95Ms": 134.465634,
+        "p99Ms": 173.859954,
+        "p999Ms": 209.46664
+      }
+    },
+    "J_SHARED": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 16.240437268066405,
+        "maxMs": 53.80087,
+        "p50Ms": 14.735847,
+        "p95Ms": 28.166261,
+        "p99Ms": 42.539064,
+        "p999Ms": 53.548734
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 31.976527176595052,
+        "maxMs": 110.03983,
+        "p50Ms": 26.006365,
+        "p95Ms": 71.702782,
+        "p99Ms": 89.806812,
+        "p999Ms": 103.858445
+      }
+    },
+    "BASE_W2": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 40.036443898763025,
+        "maxMs": 151.907996,
+        "p50Ms": 36.170304,
+        "p95Ms": 69.25174,
+        "p99Ms": 130.83955,
+        "p999Ms": 150.278519
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 56.89051419091797,
+        "maxMs": 172.070864,
+        "p50Ms": 50.745158,
+        "p95Ms": 100.894953,
+        "p99Ms": 154.672275,
+        "p999Ms": 163.749802
+      }
+    },
+    "CANDIDATE_W2": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 48.41933966471354,
+        "maxMs": 108.349704,
+        "p50Ms": 44.649432,
+        "p95Ms": 84.576841,
+        "p99Ms": 94.877287,
+        "p999Ms": 105.609492
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 69.61220355110676,
+        "maxMs": 194.022511,
+        "p50Ms": 60.471188,
+        "p95Ms": 127.906822,
+        "p99Ms": 150.906905,
+        "p999Ms": 178.306998
+      }
+    },
+    "J_W2": {
+      "admissionToDispatch": {
+        "count": 6144,
+        "meanMs": 16.395040471842446,
+        "maxMs": 48.962148,
+        "p50Ms": 15.365978,
+        "p95Ms": 26.329235,
+        "p99Ms": 40.371696,
+        "p999Ms": 48.545093
+      },
+      "total": {
+        "count": 6144,
+        "meanMs": 37.60497334375,
+        "maxMs": 130.062956,
+        "p50Ms": 27.418241,
+        "p95Ms": 80.533626,
+        "p99Ms": 104.44538,
+        "p999Ms": 122.554423
+      }
+    }
+  },
+  "appendBatches": [
+    {
+      "variant": "BASE_W1",
+      "repetition": 1,
+      "batches": 108,
+      "entries": 2048,
+      "meanEntries": 18.962962962962962,
+      "entryHistogram": {
+        "1": 1,
+        "2": 2,
+        "3": 1,
+        "4": 1,
+        "5": 3,
+        "6": 2,
+        "7": 5,
+        "8": 1,
+        "9": 3,
+        "10": 6,
+        "11": 1,
+        "12": 3,
+        "13": 2,
+        "14": 5,
+        "15": 5,
+        "16": 4,
+        "18": 5,
+        "19": 3,
+        "20": 7,
+        "21": 1,
+        "22": 5,
+        "23": 4,
+        "24": 6,
+        "25": 3,
+        "26": 5,
+        "28": 1,
+        "29": 6,
+        "30": 4,
+        "32": 13
+      }
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 1,
+      "batches": 130,
+      "entries": 2048,
+      "meanEntries": 15.753846153846155,
+      "entryHistogram": {
+        "1": 10,
+        "2": 2,
+        "3": 4,
+        "4": 3,
+        "5": 2,
+        "6": 5,
+        "7": 5,
+        "8": 5,
+        "9": 5,
+        "10": 4,
+        "11": 7,
+        "12": 4,
+        "13": 3,
+        "14": 4,
+        "15": 2,
+        "16": 7,
+        "17": 2,
+        "18": 1,
+        "19": 11,
+        "20": 3,
+        "21": 5,
+        "22": 3,
+        "23": 2,
+        "24": 7,
+        "25": 1,
+        "28": 2,
+        "29": 2,
+        "30": 2,
+        "31": 1,
+        "32": 16
+      }
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 1,
+      "batches": 101,
+      "entries": 2048,
+      "meanEntries": 20.277227722772277,
+      "entryHistogram": {
+        "1": 4,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 1,
+        "8": 4,
+        "9": 2,
+        "10": 2,
+        "11": 1,
+        "13": 4,
+        "14": 6,
+        "15": 4,
+        "16": 1,
+        "17": 6,
+        "18": 5,
+        "19": 8,
+        "20": 1,
+        "21": 2,
+        "24": 6,
+        "26": 3,
+        "27": 2,
+        "28": 3,
+        "29": 1,
+        "30": 2,
+        "31": 1,
+        "32": 26
+      }
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 1,
+      "batches": 116,
+      "entries": 2048,
+      "meanEntries": 17.655172413793103,
+      "entryHistogram": {
+        "1": 2,
+        "2": 1,
+        "3": 2,
+        "5": 5,
+        "6": 1,
+        "7": 4,
+        "8": 4,
+        "9": 3,
+        "10": 4,
+        "11": 5,
+        "12": 5,
+        "13": 7,
+        "14": 4,
+        "15": 6,
+        "16": 4,
+        "17": 3,
+        "18": 5,
+        "19": 6,
+        "20": 7,
+        "21": 3,
+        "23": 4,
+        "24": 3,
+        "25": 2,
+        "26": 4,
+        "28": 1,
+        "29": 2,
+        "30": 2,
+        "31": 2,
+        "32": 15
+      }
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 2,
+      "batches": 111,
+      "entries": 2048,
+      "meanEntries": 18.45045045045045,
+      "entryHistogram": {
+        "1": 3,
+        "2": 1,
+        "3": 2,
+        "4": 4,
+        "5": 4,
+        "7": 2,
+        "8": 2,
+        "9": 5,
+        "10": 2,
+        "11": 8,
+        "12": 3,
+        "13": 4,
+        "14": 1,
+        "15": 1,
+        "16": 8,
+        "17": 2,
+        "18": 4,
+        "19": 6,
+        "20": 6,
+        "21": 3,
+        "23": 3,
+        "24": 1,
+        "25": 1,
+        "26": 4,
+        "27": 4,
+        "28": 3,
+        "29": 2,
+        "30": 1,
+        "31": 4,
+        "32": 17
+      }
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 2,
+      "batches": 100,
+      "entries": 2048,
+      "meanEntries": 20.48,
+      "entryHistogram": {
+        "1": 2,
+        "2": 1,
+        "6": 4,
+        "8": 1,
+        "9": 2,
+        "10": 5,
+        "11": 3,
+        "12": 1,
+        "13": 4,
+        "14": 4,
+        "15": 3,
+        "16": 3,
+        "17": 4,
+        "18": 6,
+        "19": 4,
+        "20": 6,
+        "21": 3,
+        "22": 5,
+        "23": 2,
+        "24": 3,
+        "25": 1,
+        "26": 1,
+        "27": 4,
+        "28": 1,
+        "29": 2,
+        "30": 3,
+        "31": 4,
+        "32": 18
+      }
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 2,
+      "batches": 155,
+      "entries": 2048,
+      "meanEntries": 13.212903225806452,
+      "entryHistogram": {
+        "1": 7,
+        "2": 6,
+        "3": 10,
+        "4": 5,
+        "5": 3,
+        "6": 6,
+        "7": 5,
+        "8": 6,
+        "9": 11,
+        "10": 5,
+        "11": 10,
+        "12": 9,
+        "13": 2,
+        "14": 5,
+        "15": 14,
+        "16": 4,
+        "17": 9,
+        "18": 5,
+        "20": 4,
+        "21": 5,
+        "22": 3,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 1,
+        "27": 1,
+        "28": 4,
+        "29": 2,
+        "31": 1,
+        "32": 9
+      }
+    },
+    {
+      "variant": "BASE_W1",
+      "repetition": 2,
+      "batches": 107,
+      "entries": 2048,
+      "meanEntries": 19.14018691588785,
+      "entryHistogram": {
+        "1": 1,
+        "2": 3,
+        "3": 6,
+        "4": 1,
+        "5": 1,
+        "6": 4,
+        "7": 2,
+        "8": 7,
+        "9": 2,
+        "10": 1,
+        "11": 1,
+        "12": 3,
+        "13": 2,
+        "14": 7,
+        "15": 2,
+        "16": 7,
+        "17": 1,
+        "18": 2,
+        "19": 2,
+        "20": 3,
+        "21": 2,
+        "22": 5,
+        "23": 3,
+        "24": 2,
+        "27": 1,
+        "28": 1,
+        "29": 5,
+        "31": 1,
+        "32": 29
+      }
+    },
+    {
+      "variant": "BASE_W1",
+      "repetition": 3,
+      "batches": 124,
+      "entries": 2048,
+      "meanEntries": 16.516129032258064,
+      "entryHistogram": {
+        "1": 7,
+        "2": 3,
+        "3": 1,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "7": 3,
+        "8": 1,
+        "9": 2,
+        "10": 4,
+        "11": 6,
+        "12": 9,
+        "13": 4,
+        "14": 7,
+        "15": 4,
+        "16": 2,
+        "17": 5,
+        "18": 8,
+        "19": 4,
+        "20": 5,
+        "21": 8,
+        "22": 4,
+        "23": 2,
+        "24": 2,
+        "25": 2,
+        "26": 1,
+        "27": 2,
+        "28": 1,
+        "30": 1,
+        "31": 3,
+        "32": 14
+      }
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 3,
+      "batches": 130,
+      "entries": 2048,
+      "meanEntries": 15.753846153846155,
+      "entryHistogram": {
+        "1": 6,
+        "2": 2,
+        "3": 6,
+        "4": 4,
+        "5": 4,
+        "6": 3,
+        "7": 8,
+        "8": 5,
+        "9": 3,
+        "10": 1,
+        "11": 3,
+        "12": 3,
+        "13": 10,
+        "14": 4,
+        "15": 4,
+        "16": 8,
+        "17": 6,
+        "18": 2,
+        "19": 8,
+        "20": 1,
+        "21": 3,
+        "23": 3,
+        "24": 4,
+        "25": 4,
+        "26": 3,
+        "27": 1,
+        "28": 1,
+        "29": 4,
+        "30": 3,
+        "31": 3,
+        "32": 10
+      }
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 3,
+      "batches": 116,
+      "entries": 2048,
+      "meanEntries": 17.655172413793103,
+      "entryHistogram": {
+        "2": 2,
+        "3": 1,
+        "4": 1,
+        "5": 4,
+        "6": 1,
+        "7": 6,
+        "8": 3,
+        "9": 6,
+        "10": 7,
+        "11": 3,
+        "12": 5,
+        "13": 4,
+        "14": 6,
+        "15": 4,
+        "16": 3,
+        "17": 3,
+        "18": 7,
+        "19": 5,
+        "20": 5,
+        "21": 4,
+        "22": 3,
+        "24": 3,
+        "25": 2,
+        "26": 3,
+        "27": 6,
+        "28": 1,
+        "30": 1,
+        "31": 2,
+        "32": 15
+      }
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 3,
+      "batches": 115,
+      "entries": 2048,
+      "meanEntries": 17.808695652173913,
+      "entryHistogram": {
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 1,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "10": 5,
+        "11": 3,
+        "12": 4,
+        "13": 5,
+        "14": 11,
+        "15": 3,
+        "16": 5,
+        "17": 6,
+        "18": 5,
+        "19": 1,
+        "20": 8,
+        "21": 1,
+        "22": 2,
+        "23": 4,
+        "24": 4,
+        "25": 8,
+        "26": 1,
+        "27": 3,
+        "28": 1,
+        "30": 1,
+        "31": 5,
+        "32": 10
+      }
+    }
+  ],
+  "storageHandoffs": [
+    {
+      "variant": "BASE_W1",
+      "repetition": 1,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.7192915620117188,
+          "maxMs": 23.707452,
+          "p50Ms": 1.207796,
+          "p95Ms": 4.904394,
+          "p99Ms": 8.633381,
+          "p999Ms": 8.633381
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.1796083754882813,
+          "maxMs": 4.273487,
+          "p50Ms": 0.750867,
+          "p95Ms": 3.315058,
+          "p99Ms": 3.903667,
+          "p999Ms": 4.273487
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 1,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 11.064255361816405,
+          "maxMs": 71.862417,
+          "p50Ms": 8.460383,
+          "p95Ms": 28.988831,
+          "p99Ms": 40.001614,
+          "p999Ms": 43.106606
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.0506097553710938,
+          "maxMs": 5.011534,
+          "p50Ms": 0.791181,
+          "p95Ms": 2.883694,
+          "p99Ms": 3.383507,
+          "p999Ms": 5.011534
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 1,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.43688762109375,
+          "maxMs": 13.16606,
+          "p50Ms": 1.041352,
+          "p95Ms": 4.560203,
+          "p99Ms": 8.276155,
+          "p999Ms": 8.276155
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 0.9770169653320312,
+          "maxMs": 5.264169,
+          "p50Ms": 0.905636,
+          "p95Ms": 2.531523,
+          "p99Ms": 3.80526,
+          "p999Ms": 5.264169
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 1,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 8.982812418945313,
+          "maxMs": 39.559101,
+          "p50Ms": 7.702809,
+          "p95Ms": 21.997537,
+          "p99Ms": 32.067631,
+          "p999Ms": 39.559101
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.1681320415039063,
+          "maxMs": 6.231963,
+          "p50Ms": 0.68686,
+          "p95Ms": 3.699569,
+          "p99Ms": 5.779111,
+          "p999Ms": 6.231963
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 2,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 9.348277435058593,
+          "maxMs": 34.221397,
+          "p50Ms": 7.413386,
+          "p95Ms": 27.070947,
+          "p99Ms": 32.331007,
+          "p999Ms": 34.221397
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.072189205078125,
+          "maxMs": 5.308249,
+          "p50Ms": 0.741769,
+          "p95Ms": 3.180363,
+          "p99Ms": 5.308249,
+          "p999Ms": 5.308249
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 2,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.2718879326171875,
+          "maxMs": 23.02305,
+          "p50Ms": 1.032625,
+          "p95Ms": 3.784379,
+          "p99Ms": 5.030145,
+          "p999Ms": 5.030145
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.3088947412109375,
+          "maxMs": 5.612452,
+          "p50Ms": 0.937856,
+          "p95Ms": 3.660766,
+          "p99Ms": 5.612452,
+          "p999Ms": 5.612452
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 2,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 8.045778158691407,
+          "maxMs": 33.715967,
+          "p50Ms": 6.307845,
+          "p95Ms": 22.48704,
+          "p99Ms": 27.365071,
+          "p999Ms": 30.451564
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 0.8673808872070312,
+          "maxMs": 4.129533,
+          "p50Ms": 0.646398,
+          "p95Ms": 2.533784,
+          "p99Ms": 4.129533,
+          "p999Ms": 4.129533
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "BASE_W1",
+      "repetition": 2,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.3810823823242186,
+          "maxMs": 26.129608,
+          "p50Ms": 1.144107,
+          "p95Ms": 3.376162,
+          "p99Ms": 8.685182,
+          "p999Ms": 26.129608
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 0.9120578090820313,
+          "maxMs": 4.249207,
+          "p50Ms": 0.679971,
+          "p95Ms": 2.427203,
+          "p99Ms": 4.249207,
+          "p999Ms": 4.249207
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "BASE_W1",
+      "repetition": 3,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.1435838344726563,
+          "maxMs": 29.659616,
+          "p50Ms": 0.62623,
+          "p95Ms": 3.933731,
+          "p99Ms": 6.358268,
+          "p999Ms": 29.659616
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 0.9799501459960938,
+          "maxMs": 3.827551,
+          "p50Ms": 0.646017,
+          "p95Ms": 3.174501,
+          "p99Ms": 3.442297,
+          "p999Ms": 3.827551
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W1",
+      "repetition": 3,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 9.931280182617188,
+          "maxMs": 42.14935,
+          "p50Ms": 8.151908,
+          "p95Ms": 24.931452,
+          "p99Ms": 35.617404,
+          "p999Ms": 35.955772
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.0148939125976562,
+          "maxMs": 4.019002,
+          "p50Ms": 0.727899,
+          "p95Ms": 2.961169,
+          "p99Ms": 3.684852,
+          "p999Ms": 4.019002
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "BASE_W2",
+      "repetition": 3,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 1.4168614311523438,
+          "maxMs": 28.611623,
+          "p50Ms": 0.947776,
+          "p95Ms": 4.34823,
+          "p99Ms": 8.150763,
+          "p999Ms": 28.611623
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.0875853198242187,
+          "maxMs": 7.605276,
+          "p50Ms": 0.720898,
+          "p95Ms": 3.327127,
+          "p99Ms": 4.45416,
+          "p999Ms": 7.605276
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    },
+    {
+      "variant": "CANDIDATE_W2",
+      "repetition": 3,
+      "requests": 2048,
+      "spans": {
+        "reservedToSubmitted": {
+          "count": 2048,
+          "meanMs": 10.090493931152343,
+          "maxMs": 51.127232,
+          "p50Ms": 7.564268,
+          "p95Ms": 27.284913,
+          "p99Ms": 34.464555,
+          "p999Ms": 50.401927
+        },
+        "submittedToIo": {
+          "count": 2048,
+          "meanMs": 1.1433733208007812,
+          "maxMs": 5.401622,
+          "p50Ms": 0.802956,
+          "p95Ms": 3.353331,
+          "p99Ms": 5.401622,
+          "p999Ms": 5.401622
+        }
+      },
+      "limit": "Reserved-to-submitted includes pending residence and dispatch preparation; submitted-to-I/O includes remaining submission and shared worker delay. Neither span isolates a pure queue or scheduler cost."
+    }
+  ],
+  "roundMeanChanges": {
+    "fixed-default/W1": [
+      -0.42781840346844957,
+      6.63115405485406,
+      7.170855853844471
+    ],
+    "fixed-default/W2": [
+      -7.408446996214657,
+      1.6559597282692184,
+      13.320455874718151
+    ],
+    "fixed-history/W1": [
+      9.335721014302312,
+      19.11133408210892,
+      11.166194290758757
+    ],
+    "fixed-history/W2": [
+      3.1690257048015535,
+      17.333096424309424,
+      16.468872225226217
+    ]
+  },
+  "decision": {
+    "defaultWindowStableImprovement": "NOT_MET",
+    "criterion": "Both W1 workloads: lower pooled mean, non-regressing P99/P99.9, and lower mean in all three rounds. Descriptive hosted review, not significance or SLA."
+  }
+}

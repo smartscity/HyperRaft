@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1230" viewBox="0 0 1400 1230">
+<rect width="1400" height="1230" fill="#f4f7fc"/>
+<g font-family="Arial, PingFang SC, sans-serif">
+<text x="35" y="40" fill="#23334d" font-size="26" text-anchor="start">核心位置：候选与 JRaft</text>
+<text x="35" y="74" fill="#23334d" font-size="16" text-anchor="start">单位 ms；实心条为平均，细线端点为 P99。共用线性刻度，重叠位置不可求和。</text>
+<text x="410" y="112" fill="#23334d" font-size="20" text-anchor="start">HyperRaft 有界预接纳 W1</text>
+<text x="900" y="112" fill="#23334d" font-size="20" text-anchor="start">JRaft W1</text>
+<rect x="25" y="130" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="155" fill="#23334d" font-size="14" text-anchor="start">1. 准入等待</text>
+<g transform="translate(40,165)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="179" fill="#23334d" font-size="11" text-anchor="start">调度 / 内存</text>
+<text x="410" y="155" fill="#2075bc" font-size="15" text-anchor="start">6.678 / 53.053</text>
+<rect x="410" y="167" width="29.33" height="16" fill="#2075bc"/>
+<path d="M410 175H643.03m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="155" fill="#c07828" font-size="15" text-anchor="start">1.343 / 10.259</text>
+<rect x="900" y="167" width="5.90" height="16" fill="#c07828"/>
+<path d="M900 175H945.06m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="218" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="243" fill="#23334d" font-size="14" text-anchor="start">6. 存储任务排队</text>
+<g transform="translate(40,253)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="267" fill="#23334d" font-size="11" text-anchor="start">待写 / 共享 I/O 调度</text>
+<text x="410" y="243" fill="#2075bc" font-size="15" text-anchor="start">10.658 / 36.710</text>
+<rect x="410" y="255" width="46.81" height="16" fill="#2075bc"/>
+<path d="M410 263H571.24m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="243" fill="#c07828" font-size="15" text-anchor="start">0.967 / 6.164</text>
+<rect x="900" y="255" width="4.25" height="16" fill="#c07828"/>
+<path d="M900 263H927.07m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="306" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="331" fill="#23334d" font-size="14" text-anchor="start">7. Leader 日志持久化</text>
+<g transform="translate(40,341)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="64" y="355" fill="#23334d" font-size="11" text-anchor="start">磁盘 force / 元数据</text>
+<text x="410" y="331" fill="#2075bc" font-size="15" text-anchor="start">6.966 / 17.279</text>
+<rect x="410" y="343" width="30.60" height="16" fill="#2075bc"/>
+<path d="M410 351H485.89m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="331" fill="#c07828" font-size="15" text-anchor="start">1.622 / 7.948</text>
+<rect x="900" y="343" width="7.13" height="16" fill="#c07828"/>
+<path d="M900 351H934.91m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="394" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="419" fill="#23334d" font-size="14" text-anchor="start">8. 首次发送至 ACK</text>
+<g transform="translate(40,429)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="64" y="443" fill="#23334d" font-size="11" text-anchor="start">网络 + Follower 磁盘 + ACK 消费</text>
+<text x="410" y="419" fill="#2075bc" font-size="15" text-anchor="start">18.024 / 35.070</text>
+<rect x="410" y="431" width="79.17" height="16" fill="#2075bc"/>
+<path d="M410 439H564.04m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="419" fill="#c07828" font-size="15" text-anchor="start">11.919 / 25.249</text>
+<rect x="900" y="431" width="52.35" height="16" fill="#c07828"/>
+<path d="M900 439H1010.90m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="482" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="507" fill="#23334d" font-size="14" text-anchor="start">9. 接纳至提交派发</text>
+<g transform="translate(40,517)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<g transform="translate(64,517)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<g transform="translate(88,517)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="112" y="531" fill="#23334d" font-size="11" text-anchor="start">调度 + 磁盘 + 复制</text>
+<text x="410" y="507" fill="#2075bc" font-size="15" text-anchor="start">47.166 / 92.205</text>
+<rect x="410" y="519" width="207.17" height="16" fill="#2075bc"/>
+<path d="M410 527H815.00m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="507" fill="#c07828" font-size="15" text-anchor="start">14.897 / 33.667</text>
+<rect x="900" y="519" width="65.43" height="16" fill="#c07828"/>
+<path d="M900 527H1047.88m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="570" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="595" fill="#23334d" font-size="14" text-anchor="start">10. commit 任务排队</text>
+<g transform="translate(40,605)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="619" fill="#23334d" font-size="11" text-anchor="start">共享 I/O 队列</text>
+<text x="410" y="595" fill="#2075bc" font-size="15" text-anchor="start">0.899 / 4.889</text>
+<rect x="410" y="607" width="3.95" height="16" fill="#2075bc"/>
+<path d="M410 615H431.48m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="595" fill="#23334d" font-size="15" text-anchor="start">N/A</text>
+<rect x="25" y="658" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="683" fill="#23334d" font-size="14" text-anchor="start">11. commit 元数据持久化</text>
+<g transform="translate(40,693)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="64" y="707" fill="#23334d" font-size="11" text-anchor="start">磁盘 / 目录 force</text>
+<text x="410" y="683" fill="#2075bc" font-size="15" text-anchor="start">3.356 / 9.231</text>
+<rect x="410" y="695" width="14.74" height="16" fill="#2075bc"/>
+<path d="M410 703H450.55m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="683" fill="#23334d" font-size="15" text-anchor="start">N/A</text>
+<rect x="25" y="746" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="771" fill="#23334d" font-size="14" text-anchor="start">12. 提交派发至 Apply</text>
+<g transform="translate(40,781)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<g transform="translate(64,781)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="88" y="795" fill="#23334d" font-size="11" text-anchor="start">提交后 / Apply（H 含 commit 落盘）</text>
+<text x="410" y="771" fill="#2075bc" font-size="15" text-anchor="start">15.860 / 71.642</text>
+<rect x="410" y="783" width="69.66" height="16" fill="#2075bc"/>
+<path d="M410 791H724.68m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="771" fill="#c07828" font-size="15" text-anchor="start">15.414 / 66.455</text>
+<rect x="900" y="783" width="67.71" height="16" fill="#c07828"/>
+<path d="M900 791H1191.90m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="834" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="859" fill="#23334d" font-size="14" text-anchor="start">3. 业务计算</text>
+<g transform="translate(40,869)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="64" y="883" fill="#23334d" font-size="11" text-anchor="start">CPU</text>
+<text x="410" y="859" fill="#2075bc" font-size="15" text-anchor="start">0.101 / 1.601</text>
+<rect x="410" y="871" width="0.50" height="16" fill="#2075bc"/>
+<path d="M410 879H417.03m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="859" fill="#c07828" font-size="15" text-anchor="start">0.099 / 3.104</text>
+<rect x="900" y="871" width="0.50" height="16" fill="#c07828"/>
+<path d="M900 879H913.63m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="922" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="947" fill="#23334d" font-size="14" text-anchor="start">4. 状态安装</text>
+<g transform="translate(40,957)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="64" y="971" fill="#23334d" font-size="11" text-anchor="start">CPU / 堆分配</text>
+<text x="410" y="947" fill="#2075bc" font-size="15" text-anchor="start">0.074 / 1.275</text>
+<rect x="410" y="959" width="0.50" height="16" fill="#2075bc"/>
+<path d="M410 967H415.60m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="947" fill="#c07828" font-size="15" text-anchor="start">0.076 / 2.227</text>
+<rect x="900" y="959" width="0.50" height="16" fill="#c07828"/>
+<path d="M900 967H909.78m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="1010" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="1035" fill="#23334d" font-size="14" text-anchor="start">5. 结果交付</text>
+<g transform="translate(40,1045)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="1059" fill="#23334d" font-size="11" text-anchor="start">调度 / 内存</text>
+<text x="410" y="1035" fill="#2075bc" font-size="15" text-anchor="start">2.376 / 13.165</text>
+<rect x="410" y="1047" width="10.44" height="16" fill="#2075bc"/>
+<path d="M410 1055H467.83m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="1035" fill="#c07828" font-size="15" text-anchor="start">0.147 / 3.984</text>
+<rect x="900" y="1047" width="0.64" height="16" fill="#c07828"/>
+<path d="M900 1055H917.50m0 -9v18" stroke="#c07828" fill="none"/>
+<text x="35" y="1150" fill="#23334d" font-size="16" text-anchor="start">2=9+12；6/7/8 位于9内，10/11位于12内。P99 不可相加。</text>
+<text x="35" y="1180" fill="#23334d" font-size="14" text-anchor="start">资源标签不是独占耗时；网络含跟随副本落盘，JVM 尾部原因尚未独立确认。</text>
+</g></svg>

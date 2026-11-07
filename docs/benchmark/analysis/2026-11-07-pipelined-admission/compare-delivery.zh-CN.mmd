@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 5 项 · 2.376 / 13.165 ms"]
+    direction TB
+    H0["业务状态已安装"]
+    H1["等压测驱动再次 poll<br/>并观察提交 / Apply 进度"]
+    H2["校验回执身份 + 结果编解码"]
+    H3["完成 Future → 驱动观察完成"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft · 第 5 项 · 0.147 / 3.984 ms"]
+    direction TB
+    J0["业务状态已安装"]
+    J1["状态机直接编码结果并完成 Future"]
+    J2["结果解码与完成回调传播"]
+    J3["驱动观察最终 Future"]
+    J0 --> J1 --> J2 --> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3 hyper
+  class J0,J1,J2,J3 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1 focus

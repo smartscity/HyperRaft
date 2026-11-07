@@ -1,6 +1,8 @@
 # Bounded pipelined admission
 
-Status: IMPLEMENTED; local correctness and architecture review PASS; hosted Benchmark NOT RUN at this checkpoint.
+Status: IMPLEMENTED; local and hosted correctness PASS; hosted Benchmark COMPLETE;
+performance adoption NOT_MET. Retain on the experiment branch; do not merge on
+these results.
 Authorization: the user approved implementing separate accepted/durable progress
 and a final comparison. Continue the established hosted Actions workflow scope:
 test-branch push, correctness before timing, preserved bilingual reports.
@@ -104,8 +106,63 @@ in Core is introduced. The existing shared-worker lifecycle, Disruptor factory,
 command-like batch handoff and observer completion signal remain in use. No
 additional Strategy or Builder hierarchy is warranted by one internal algorithm.
 
-Current limitation: the protocol owner still collects each storage completion
+Limitation identified before timing: the protocol owner still collects each storage completion
 and submits the next batch. The bounded pending queue can move waiting from
-position 1 into positions 6/9. Throughput and E2E gains are UNKNOWN until the
-same-run baseline/candidate/JRaft experiment completes. Actual batch counts,
-position 1+9 and E2E/tails are required for the final decision.
+position 1 into positions 6/9. At that checkpoint, throughput and E2E gains were
+UNKNOWN. The completed experiment below resolves the performance decision.
+
+## Completed hosted comparison and adoption decision
+
+[Actions 42360281938](https://github.com/smartscity/HyperRaft/actions/runs/42360281938),
+attempt 1, measured `fad99611473869d1bd4553b708557a6200e5fc07` against pinned
+pre-change Runtime `52858aa3f4d273ba2a4166479af01d8fcbb02f6d` and JRaft 1.4.1.
+The Runtime implementation is commit `81214ab`; subsequent report-only analysis
+does not change the measured production code. No timed retry was performed.
+
+Hosted clean build PASS in 17m29s: 773 standard tests, six native probes, zero
+failures/errors; four standard-task opt-in skips are covered by the native task.
+Integration 198, Runtime 157; ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 PASS,
+MISSING_TEST=0. All three baseline/candidate/JRaft compatibility fixtures correlate
+128/128 requests. Hosted Python suite: 91 PASS; final offline report suite: 93 PASS.
+
+All 54 measurement samples completed and passed independent raw validation:
+184,320 successful requests, zero driver drops. Three rounds cover windows 1/2,
+empty and preloaded history, probe-free completion and separate diagnostic runs.
+Entry/message/window/sync settings are aligned; JRaft's actual disk-consumer
+batching and force counts are not assumed identical. This is a shared-JVM,
+GitHub-hosted comparison, not dedicated multi-machine capacity or an SLA.
+
+The default-window probe-free mean regresses 24.123 to 25.162 ms (+4.31%) with
+empty history and 16.326 to 18.463 ms (+13.09%) with preloaded history. JRaft means
+are 14.549 and 7.871 ms respectively. Empty-history P99 improves, but history P99
+regresses 27.365 to 34.452 ms. Performance adoption is **NOT_MET**.
+
+The diagnostic position-1 mean improves 15.052 to 6.678 ms, but position 9 grows
+35.093 to 47.166 ms. Same-request 1+9 increases 50.145 to 53.844 ms. Existing
+event correlation splits position 6: reservation-to-submission grows 1.415 to
+9.680 ms while submission-to-I/O changes 1.024 to 0.978 ms. Most additional
+waiting precedes storage submission; it is not evidence of a slower shared
+storage executor. Neither subspan isolates pure queue time.
+
+For 6,144 diagnostic entries, durable append batches increase 339 to 415
+(+22.42%), and entries per batch fall 18.12 to 14.80. These are actual append
+batches, not fsync counts. Source confirms that already-reserved work is flushed
+before fresh ingress is processed. Coalescing only combines that reserved set.
+Ingress availability at each flush was not independently recorded, so this order
+cannot exclusively explain the regression. Later-of-local-durability/first-ACK
+to commit dispatch also grows 4.989 to 5.921 ms; pure wakeup cost remains unisolated.
+
+Next proposed experiment, NOT RUN: correlate available ingress, pending entries
+and actual append batches at dispatch, then isolate bounded top-up before storage
+submission. Preserve control fairness, count/byte limits and failure ownership.
+Only after that evaluate autonomous ordered disk consumption on shared workers;
+the present candidate retains owner-driven completion and one actual storage
+operation. Do not blindly enlarge queues or remove busy checks. Timed low-load
+and cross-Group fairness comparisons remain NOT RUN; existing correctness gates
+do not substitute for them.
+
+Reports and evidence:
+[Chinese](../benchmark/analysis/2026-11-07-pipelined-admission/final-report.zh-CN.md),
+[English](../benchmark/analysis/2026-11-07-pipelined-admission/final-report.en.md),
+[verification and reproduction](../benchmark/evidence/2026-11-07-pipelined-admission/README.md).
+Old reports are preserved and hash-checked. No merge, tag, release or deployment.

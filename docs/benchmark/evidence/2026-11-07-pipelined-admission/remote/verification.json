@@ -1,0 +1,264 @@
+{
+  "reportDateUtc": "2026-11-07",
+  "measuredSource": "fad99611473869d1bd4553b708557a6200e5fc07",
+  "baselineRuntimeSource": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+  "workflowRunId": 42360281938,
+  "workflowAttempt": 1,
+  "executionStatus": "PASS",
+  "performanceAdoption": "NOT_MET",
+  "checks": {
+    "rawManifest": {
+      "status": "PASS",
+      "files": 308
+    },
+    "oldReports": {
+      "status": "PASS",
+      "files": 128
+    },
+    "runtimeSourceHashes": {
+      "status": "PASS",
+      "files": 47
+    },
+    "measuredProductionBuildAndBenchmarkJava": {
+      "status": "PASS",
+      "diff": "NONE",
+      "base": "fad99611473869d1bd4553b708557a6200e5fc07"
+    },
+    "archive": {
+      "status": "PASS",
+      "sha256": "sha256:61a2007cb88bcaee6d087c56f480f5101cc67ecdc5657e7f040fdac6789334ab",
+      "artifactId": 13570138971
+    },
+    "originalCiReportReconstruction": {
+      "status": "PASS",
+      "files": 5
+    },
+    "samples": {
+      "status": "PASS",
+      "samples": 54,
+      "successful": 184320,
+      "driverDrops": 0,
+      "nonzeroExit": 0
+    },
+    "position6PartitionAndAppendCohorts": {
+      "status": "PASS",
+      "variants": 4,
+      "requestsPerVariant": 6144,
+      "p99Summation": false
+    },
+    "bilingualNumericAndDiagramConsistency": {
+      "status": "PASS",
+      "positionsPerLanguage": 12,
+      "svgFiles": 14,
+      "mermaidFiles": 12,
+      "englishHanCharacters": 0,
+      "visualReview": "PASS; both overviews and all twelve mechanism/flow exports inspected"
+    },
+    "rawIndependentValidation": {
+      "status": "PASS",
+      "command": "python3 -B scripts/benchmark/normal_pipelined_admission.py validate --output /tmp/hyperraft-pipeline-42360281938/measurement",
+      "note": "Completed before final rendering; raw manifest rechecked here."
+    },
+    "render": {
+      "mermaid": "11.17.2",
+      "total": 14,
+      "passed": 14,
+      "results": [
+        {
+          "file": "overview.zh-CN.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "overview.en.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "compare-admission.en.svg",
+          "status": "PASS",
+          "width": 941.859375,
+          "height": 922,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-admission.zh-CN.svg",
+          "status": "PASS",
+          "width": 889,
+          "height": 754,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-apply.en.svg",
+          "status": "PASS",
+          "width": 677.671875,
+          "height": 778,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-apply.zh-CN.svg",
+          "status": "PASS",
+          "width": 649.203125,
+          "height": 706,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-delivery.en.svg",
+          "status": "PASS",
+          "width": 659.859375,
+          "height": 568,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-delivery.zh-CN.svg",
+          "status": "PASS",
+          "width": 655,
+          "height": 520,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-replication.en.svg",
+          "status": "PASS",
+          "width": 1181.734375,
+          "height": 964,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-replication.zh-CN.svg",
+          "status": "PASS",
+          "width": 1091.359375,
+          "height": 844,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-storage.en.svg",
+          "status": "PASS",
+          "width": 655,
+          "height": 664,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "compare-storage.zh-CN.svg",
+          "status": "PASS",
+          "width": 655,
+          "height": 592,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "flow.en.svg",
+          "status": "PASS",
+          "width": 655,
+          "height": 1156,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "flow.zh-CN.svg",
+          "status": "PASS",
+          "width": 601.75,
+          "height": 988,
+          "kind": "Mermaid"
+        }
+      ]
+    }
+  },
+  "javaTestCounts": {
+    "counts": {
+      "test": {
+        "tests": 773,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 4
+      },
+      "normalStageTest": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "modules": {
+      "hyperraft-tools": 10,
+      "hyperraft-transport-aeron": 9,
+      "hyperraft-spring-boot-starter": 11,
+      "hyperraft-control-plane": 128,
+      "hyperraft-integration-test": 198,
+      "hyperraft-client": 12,
+      "hyperraft-benchmark": 88,
+      "hyperraft-replication": 10,
+      "hyperraft-consensus": 1,
+      "hyperraft-control-app": 2,
+      "hyperraft-transport": 48,
+      "hyperraft-core": 9,
+      "hyperraft-observability": 28,
+      "hyperraft-storage": 61,
+      "hyperraft-server": 7,
+      "hyperraft-runtime": 157
+    }
+  },
+  "gates": {
+    "ACTIVE_GATE": "131/131 PASS",
+    "ARCHITECTURE_GATE": "22/22 PASS",
+    "MISSING_TEST": 0
+  },
+  "offlinePythonTests": {
+    "status": "PASS",
+    "count": 93,
+    "log": "offline-report-tests.log.gz"
+  },
+  "hostedPythonTests": {
+    "status": "PASS",
+    "count": 91
+  },
+  "compatibility": {
+    "status": "PASS",
+    "variants": 3,
+    "correlatedRequestsPerVariant": 128
+  },
+  "documents": {
+    "status": "PASS",
+    "markdown_files": 312,
+    "local_links_checked": 1712,
+    "mermaid_blocks": 97,
+    "errors": []
+  },
+  "remaining": [
+    "Candidate E2E means regress; do not merge as a performance improvement.",
+    "Exact ingress availability at every append flush was not instrumented.",
+    "Low-load and multi-Group timed comparisons NOT RUN.",
+    "Dedicated hardware and multi-machine capacity NOT RUN.",
+    "Proposed bounded top-up and autonomous disk consumption NOT RUN."
+  ],
+  "reportSha256": {
+    "compare-admission.en.mmd": "643f8ad4a8a17025197ee29e2d85a762ef6142ee6c885e4da3d1df9b8ca60082",
+    "compare-admission.en.svg": "ec8e4ee7292e2ce0c59b1f388bc8bc0ceedd99f746c87aa1b286435168316c63",
+    "compare-admission.zh-CN.mmd": "9e9f8e7cf8230e449c1c75312b2259ba9d4d0f801292bc111d104d9f6a7695ee",
+    "compare-admission.zh-CN.svg": "2f96b632035b570503d0768a02a664fd65997cf71b662fed80bc3eee0ed4bb01",
+    "compare-apply.en.mmd": "f5cd04674000e9fdfc3656e659fd6879b1626c0b8d592eeb9ea9956c3d5a6116",
+    "compare-apply.en.svg": "2af42d072f942e74516f3b89d2962dc47d629b94f2cfe9ac281362e9b4f98c8f",
+    "compare-apply.zh-CN.mmd": "5f5c1a01d8cb579a0c0fd622a82fe82a22a4524a9d7636cd6f37529ca34b87c4",
+    "compare-apply.zh-CN.svg": "19a8729b85a8bec18c90740be2c3544b55a4104ae2786aa1423ce2209007901d",
+    "compare-delivery.en.mmd": "be578e49badf0fe259e89e7a60b55742e3b4a6d5240047b0df01de1bd62ce433",
+    "compare-delivery.en.svg": "5119db47afd504f9da6e6e4738a05ac5fce044c257159754322e1c5098c8310e",
+    "compare-delivery.zh-CN.mmd": "398b3d3a4d70bd42df78548b4fb8b16ea58a41cbd561818951e431c5cdf9dda0",
+    "compare-delivery.zh-CN.svg": "0ad33d9e45bf228e2a78dd0dc9d3845fa46e0bf41ce800649c3d95da1319c573",
+    "compare-replication.en.mmd": "fb60acc0f24bddaa8ee00f526300bbab437394bb6f9085faafc332f409db5a83",
+    "compare-replication.en.svg": "34b94364cd4653a7c26e632b65a2cec59ab8dfbc49aff388e35af56c2d4620c8",
+    "compare-replication.zh-CN.mmd": "e15543a7c14b8f78dad70dd33d30b5c563da55913903d79886e04ef729945831",
+    "compare-replication.zh-CN.svg": "a62582bef3c8c03c40a421ad05cdbfe23443009dae9c98fa88121f16831f7405",
+    "compare-storage.en.mmd": "ecd00c072a353ab844c94457d848558f23a316fea85134e41700ca9a8805f96b",
+    "compare-storage.en.svg": "77aa77e375aee32d3a80f7d685fbecaaa273e5b746f6018be53b96a7707e674f",
+    "compare-storage.zh-CN.mmd": "51ea186902e6c645370430c7b07e2f01dea3f6f1fb2805af78d023fad5cc38fd",
+    "compare-storage.zh-CN.svg": "f31194ca3140b8650bb6e675cdc06d3a0c9507e601fa43fdb363d236132ca50a",
+    "final-report.en.md": "11cd0d28b1a920129b182d9e7e7d015f79c76055462bbfee0479c29b6894f452",
+    "final-report.zh-CN.md": "2a646e42f705bdda8e82341a6c4158776dff938328d20e4ef9e1c2eb0c82306f",
+    "flow.en.mmd": "6cdc9780622ec2cde5a7af6c3e51ee08c78293f07e3be5ac3b967391a994e244",
+    "flow.en.svg": "c7f842243d891af47398dba0938e2dea1daf4ffd4c292f677f2189a1cf19ac0d",
+    "flow.zh-CN.mmd": "7ecc6afddc9b09c1549aa87db273b89b1d986f77627fdf457ce9bd6f74ac341f",
+    "flow.zh-CN.svg": "76f3026f6aeaf22a138984e892e030beeabbf4a6eadf19e10d39fafad0f54cb7",
+    "jraft-source-review.json": "f7133959d37ab7ab9fde8240bd9257bc755ec3072e09b47892aaa226f5984dc3",
+    "overview.en.svg": "47b3313b13e9cf3dee0fc18d486d197d75b4d2104b52e2390afe7e5a140f1e29",
+    "overview.zh-CN.svg": "458ca43bad0a14ef27848978138cda77620ffe2e4375b98882e78e42c9bbf320",
+    "review-data.json": "0469acc544caf1e273668b42b203d9db6621cf12c28f23f2e4867373a20e60f7",
+    "source-comparison.md": "f6842c56e6f79e70a6067723bd8ba9a71c514fc38eb9f028abca14a2773a25ff"
+  }
+}

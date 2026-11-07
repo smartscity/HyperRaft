@@ -1,0 +1,28 @@
+{
+  "harnessCommit": "fad99611473869d1bd4553b708557a6200e5fc07",
+  "baselineCommit": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+  "controls": {
+    "base": {
+      "derivedLocalCommit": "760882abfcc2903109e8c8cc27c70f2537fffafb",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+          "sha256": "a7cd2b433ebbdb7b1506085c7830debb474f8b414f1968288a8639c189f316d7"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+          "sha256": "1bd01fc782cd798a6709a0324ac3a0d8489ee6b77a9acfff5354290a6d8c027b"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaProtocol.java": {
+          "sourceCommit": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+          "sha256": "11a4c0f8c8d6fa060f4a8c7eae32591c3322d641d9e61cd2a989a70d889542b0"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "52858aa3f4d273ba2a4166479af01d8fcbb02f6d",
+          "sha256": "ef05b29a8f272fb54bb8c874c76c6d668e3f9de48d4ee35d497fe9d41f0ff159"
+        }
+      }
+    }
+  },
+  "note": "Derived local commits identify source controls, not upstream revisions."
+}

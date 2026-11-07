@@ -1,0 +1,34 @@
+{
+  "version": "1.4.1",
+  "sourceArtifact": "https://repo.maven.apache.org/maven2/com/alipay/sofa/jraft-core/1.4.1/jraft-core-1.4.1-sources.jar",
+  "sourceArtifactSha256": "0aa1a58047ae16befbb2ac545d48f41a3f2028d08f7de9f06cddf555160a1ef3",
+  "localBinarySha256": "bb263a996f3ab831859c579242b6b19eb978d78aaa6d9093e094896e0af26d1b",
+  "reviewedHyperRaftHead": "fad99611473869d1bd4553b708557a6200e5fc07",
+  "files": {
+    "core/NodeImpl.java": {
+      "sha256": "900b37e09a90cf45528ae6e2fa662b4def72bac1936dc36d1963f8ad31ca0aac",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/NodeImpl.java"
+    },
+    "storage/impl/LogManagerImpl.java": {
+      "sha256": "f26c5669222aecf495998acec0251b2c42594057330c88e282ae3b219472c041",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/storage/impl/LogManagerImpl.java"
+    },
+    "storage/impl/RocksDBLogStorage.java": {
+      "sha256": "b392269d99580297004cbff8680eafee131a8ade4117ae3715b29b90817880aa",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/storage/impl/RocksDBLogStorage.java"
+    },
+    "core/Replicator.java": {
+      "sha256": "7c082718b8b270b21f20fcb958bfd1eb851cdd6646cd726813abf2cd5fa1a210",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/Replicator.java"
+    },
+    "core/BallotBox.java": {
+      "sha256": "927cfcf572d1013421102d71504fb0513d738970d31d2dc4a3e2439bd83f3d92",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/BallotBox.java"
+    },
+    "core/FSMCallerImpl.java": {
+      "sha256": "708a8f76f4ef2b12b42919726ff032a6dd8aae6b29439178468a825080f08c8e",
+      "reference": "https://github.com/sofastack/sofa-jraft/blob/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/FSMCallerImpl.java"
+    }
+  },
+  "scope": "JRaft 1.4.1 source provenance retained; HyperRaft comparison updated for bounded pipelined admission. Source dependencies are not exclusive timing attribution."
+}

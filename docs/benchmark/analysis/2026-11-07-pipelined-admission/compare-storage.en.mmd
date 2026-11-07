@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · Positions 6 and 7"]
+    direction TB
+    H0["Reserved entries in a bounded pending-write queue"]
+    H1["6. Pending writes / preparation / shared I/O wait<br/>10.658 / 36.710 ms"]
+    H2["7. Segment writes + durable metadata<br/>6.966 / 17.279 ms"]
+    H3["Protocol owner collects completion"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft · Positions 6 and 7"]
+    direction TB
+    J0["Batch incoming tasks"]
+    J1["6. Log-manager / disk-consumer wait<br/>0.967 / 6.164 ms"]
+    J2["Inside position 6: disk-consumer batching<br/>Subspan not separately timed"]
+    J3["7. Synchronous RocksDB WriteBatch<br/>1.622 / 7.948 ms"]
+    J0 --> J1 --> J2 --> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3 hyper
+  class J0,J1,J2,J3 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H2 focus

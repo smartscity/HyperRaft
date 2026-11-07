@@ -1,0 +1,155 @@
+{
+  "rawManifest": {
+    "status": "PASS",
+    "files": 308
+  },
+  "oldReports": {
+    "status": "PASS",
+    "files": 128
+  },
+  "runtimeSourceHashes": {
+    "status": "PASS",
+    "files": 47
+  },
+  "measuredProductionBuildAndBenchmarkJava": {
+    "status": "PASS",
+    "diff": "NONE",
+    "base": "fad99611473869d1bd4553b708557a6200e5fc07"
+  },
+  "archive": {
+    "status": "PASS",
+    "sha256": "sha256:61a2007cb88bcaee6d087c56f480f5101cc67ecdc5657e7f040fdac6789334ab",
+    "artifactId": 13570138971
+  },
+  "originalCiReportReconstruction": {
+    "status": "PASS",
+    "files": 5
+  },
+  "samples": {
+    "status": "PASS",
+    "samples": 54,
+    "successful": 184320,
+    "driverDrops": 0,
+    "nonzeroExit": 0
+  },
+  "position6PartitionAndAppendCohorts": {
+    "status": "PASS",
+    "variants": 4,
+    "requestsPerVariant": 6144,
+    "p99Summation": false
+  },
+  "bilingualNumericAndDiagramConsistency": {
+    "status": "PASS",
+    "positionsPerLanguage": 12,
+    "svgFiles": 14,
+    "mermaidFiles": 12,
+    "englishHanCharacters": 0,
+    "visualReview": "PASS; both overviews and all twelve mechanism/flow exports inspected"
+  },
+  "rawIndependentValidation": {
+    "status": "PASS",
+    "command": "python3 -B scripts/benchmark/normal_pipelined_admission.py validate --output /tmp/hyperraft-pipeline-42360281938/measurement",
+    "note": "Completed before final rendering; raw manifest rechecked here."
+  },
+  "render": {
+    "mermaid": "11.17.2",
+    "total": 14,
+    "passed": 14,
+    "results": [
+      {
+        "file": "overview.zh-CN.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "overview.en.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "compare-admission.en.svg",
+        "status": "PASS",
+        "width": 941.859375,
+        "height": 922,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-admission.zh-CN.svg",
+        "status": "PASS",
+        "width": 889,
+        "height": 754,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-apply.en.svg",
+        "status": "PASS",
+        "width": 677.671875,
+        "height": 778,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-apply.zh-CN.svg",
+        "status": "PASS",
+        "width": 649.203125,
+        "height": 706,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-delivery.en.svg",
+        "status": "PASS",
+        "width": 659.859375,
+        "height": 568,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-delivery.zh-CN.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 520,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-replication.en.svg",
+        "status": "PASS",
+        "width": 1181.734375,
+        "height": 964,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-replication.zh-CN.svg",
+        "status": "PASS",
+        "width": 1091.359375,
+        "height": 844,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-storage.en.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 664,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "compare-storage.zh-CN.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 592,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "flow.en.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 1156,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "flow.zh-CN.svg",
+        "status": "PASS",
+        "width": 601.75,
+        "height": 988,
+        "kind": "Mermaid"
+      }
+    ]
+  }
+}

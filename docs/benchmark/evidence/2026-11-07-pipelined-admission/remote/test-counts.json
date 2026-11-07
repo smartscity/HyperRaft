@@ -1,0 +1,34 @@
+{
+  "counts": {
+    "test": {
+      "tests": 773,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "modules": {
+    "hyperraft-tools": 10,
+    "hyperraft-transport-aeron": 9,
+    "hyperraft-spring-boot-starter": 11,
+    "hyperraft-control-plane": 128,
+    "hyperraft-integration-test": 198,
+    "hyperraft-client": 12,
+    "hyperraft-benchmark": 88,
+    "hyperraft-replication": 10,
+    "hyperraft-consensus": 1,
+    "hyperraft-control-app": 2,
+    "hyperraft-transport": 48,
+    "hyperraft-core": 9,
+    "hyperraft-observability": 28,
+    "hyperraft-storage": 61,
+    "hyperraft-server": 7,
+    "hyperraft-runtime": 157
+  }
+}
