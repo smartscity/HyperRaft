@@ -83,19 +83,17 @@ class ReplicaStorageFailureModeTest {
             storage.start(worker);
             storage.submitCommit(() -> { throw new IllegalStateException("commit force failed"); },
                     applied::incrementAndGet, ignored -> failed.incrementAndGet());
-            org.junit.jupiter.api.Assertions.assertTrue(storage.permitsMemoryReplication());
             assertThrows(IllegalStateException.class,
-                    () -> storage.submitAppend(() -> {}, () -> {}, ignored -> {}));
+                    () -> storage.submit(() -> {}, () -> {}, ignored -> {}));
             assertThrows(ExecutionException.class, () -> storage.pendingCompletion().get(5, TimeUnit.SECONDS));
             assertThrows(CompletionException.class, storage::complete);
             assertEquals(0, applied.get());
             assertEquals(1, failed.get());
             org.junit.jupiter.api.Assertions.assertFalse(storage.permitsMemoryReplication());
-            storage.submit(() -> {}, () -> {}, ignored -> {});
+            assertThrows(IllegalStateException.class,
+                    () -> storage.submit(() -> {}, () -> {}, ignored -> {}));
             org.junit.jupiter.api.Assertions.assertFalse(storage.permitsMemoryReplication(),
-                    "unclassified/destructive operations remain full barriers");
-            storage.pendingCompletion().get(5, TimeUnit.SECONDS);
-            storage.complete();
+                    "fatal persistence failure cannot reopen storage admission");
         } finally {
             storage.stop(new IllegalStateException("test stopped"));
             worker.shutdownNow();

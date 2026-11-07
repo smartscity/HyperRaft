@@ -45,12 +45,8 @@ final class ReplicaProtocol {
         appends.configure(settings);
     }
 
-    boolean canReserveAppend() {
-        return appends.canReserve();
-    }
-
-    boolean flushAppends() {
-        return appends.flush();
+    AppendCapacity appendCapacity() {
+        return appends.capacity();
     }
 
     boolean canObserveReplication(PeerMessage message) {
@@ -133,7 +129,6 @@ final class ReplicaProtocol {
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo, Throwable cause) {
-        appends.stop(cause);
         leadership.stop(cause);
         governed.stop(cause);
         if (changes != null) {

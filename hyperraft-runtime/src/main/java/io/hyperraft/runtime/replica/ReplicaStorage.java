@@ -1,11 +1,13 @@
 package io.hyperraft.runtime.replica;
 
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.observability.metric.StorageIoObservation;
+import io.hyperraft.runtime.config.AppendSettings;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
-import io.hyperraft.observability.metric.StorageIoObservation;
-
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -14,8 +16,10 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
- * One in-flight durable operation, with continuations executed only by the
- * replica dispatcher.
+ * Admits ordered storage work and collects protocol continuations on their owner.
+ *
+ * <p>The queue's shared worker advances disk consumption independently of owner
+ * collection. Term-changing and destructive operations remain exclusive barriers.
  */
 final class ReplicaStorage {
     private final ElectionMetadataStorage metadata;
@@ -23,33 +27,30 @@ final class ReplicaStorage {
     private final Runnable publish;
     private final ElectionMetadata recoveredElection;
     private final StorageIoObservation observation;
-    private ExecutorService executor;
-    private Operation pending;
     private final StorageCompletionSignal completionSignal = new StorageCompletionSignal();
+    private final OrderedStorageQueue queue;
 
-    ReplicaStorage(
-            ElectionMetadataStorage metadata,
-            LogStorage log,
-            Runnable publish,
-            ElectionMetadata recoveredElection) {
+    ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish,
+                   ElectionMetadata recoveredElection) {
         this(metadata, log, publish, recoveredElection, StorageIoObservation.disabled());
     }
 
-    ReplicaStorage(
-            ElectionMetadataStorage metadata,
-            LogStorage log,
-            Runnable publish,
-            ElectionMetadata recoveredElection,
-            StorageIoObservation observation) {
+    ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish,
+                   ElectionMetadata recoveredElection, StorageIoObservation observation) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
         this.publish = publish;
         this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
         this.observation = Objects.requireNonNull(observation, "observation");
+        queue = new OrderedStorageQueue(observation, completionSignal);
+    }
+
+    void configureAppends(AppendSettings settings) {
+        queue.configure(settings);
     }
 
     ElectionMetadata start(ExecutorService executor) {
-        this.executor = Objects.requireNonNull(executor, "resources");
+        queue.start(executor);
         return recoveredElection;
     }
 
@@ -59,53 +60,53 @@ final class ReplicaStorage {
     }
 
     void submit(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, false);
+        submit(new StorageWrite.Action(io), OrderedStorageQueue.Kind.EXCLUSIVE,
+                after, failed, true, () -> {});
     }
 
     /**
-     * Admits a Leader append whose old durable prefix can be replicated in memory.
-     * Term and destructive storage operations remain full protocol barriers.
+     * Queues an immutable Leader append for autonomous ordered consumption.
+     * Adjacent compatible batches may be combined by the storage consumer.
      */
-    void submitAppend(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, true);
+    void submitAppend(List<LogEntry> entries, ReplicaWriteTimeline timeline, Runnable after,
+                      Consumer<Throwable> failed, Runnable released) {
+        submit(new StorageWrite.Append(log, timeline, entries), OrderedStorageQueue.Kind.APPEND,
+                after, failed, true, released);
     }
 
-    /**
-     * Persists a monotonic Leader commit without replacing its durable log prefix.
-     *
-     * <p>Memory-only replication and validated same-term ACK observation may
-     * proceed. A new append, cold read or second commit still waits for completion.
-     * Failure remains fatal and cannot notify Apply through the success callback.
-     */
     void submitCommit(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, true);
+        submit(new StorageWrite.Action(io), OrderedStorageQueue.Kind.COMMIT,
+                after, failed, true, () -> {});
+    }
+
+    boolean canSubmitCommit() {
+        return queue.canCommit();
+    }
+
+    AppendCapacity appendCapacity() {
+        return queue.capacity();
     }
 
     boolean permitsMemoryReplication() {
-        return pending != null && pending.memoryReplication();
+        return queue.permitsMemoryProgress();
     }
 
     /**
-     * Submits temporary I/O whose failure leaves authoritative Raft state intact.
-     *
-     * <p>The failed continuation runs on the Replica owner when an accepted task
-     * completes. It may reject the transfer and let the Replica process retries.
+     * Temporary exclusive I/O may fail without invalidating authoritative state.
      */
     void submitRecoverable(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, false, false);
+        submit(new StorageWrite.Action(io), OrderedStorageQueue.Kind.EXCLUSIVE,
+                after, failed, false, () -> {});
     }
 
-    private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
-                        boolean fatal, boolean memoryReplication) {
-        if (pending != null) {
-            throw new IllegalStateException("storage operation already in flight");
-        }
+    private void submit(StorageWrite write, OrderedStorageQueue.Kind kind, Runnable after,
+                        Consumer<Throwable> failed, boolean fatal, Runnable released) {
         try {
             completionSignal.observeOwner();
-            CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
-            pending = new Operation(future, after, failed, fatal, memoryReplication);
-            future.whenComplete((ignored, failure) -> completionSignal.signal());
+            queue.submit(new OrderedStorageQueue.Ticket(write, kind, after, failed, fatal,
+                    observation.queued(() -> {}), released));
         } catch (RuntimeException failure) {
+            released.run();
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
             }
@@ -117,47 +118,45 @@ final class ReplicaStorage {
     }
 
     boolean complete() {
-        if (pending == null || !pending.future().isDone()) {
+        var completed = queue.completed();
+        if (completed == null) {
             return false;
         }
-        Operation completed = pending;
-        pending = null;
         try {
-            completed.future().join();
+            completed.completion.join();
         } catch (CompletionException failure) {
-            completed.failed().accept(failure.getCause());
-            if (completed.fatal()) {
+            completed.failed.accept(failure.getCause());
+            if (completed.fatal) {
                 throw failure;
             }
             return true;
         }
-        publish.run();
-        completed.after().run();
+        try {
+            publish.run();
+            completed.after.run();
+        } catch (RuntimeException | Error failure) {
+            completed.failed.accept(failure);
+            throw failure;
+        }
         return true;
     }
 
     CompletableFuture<Void> pendingCompletion() {
-        return pending == null ? CompletableFuture.completedFuture(null) : pending.future();
+        return queue.pendingCompletion();
     }
 
     void stop(Throwable cause) {
         completionSignal.clear();
-        Operation abandoned = pending;
-        pending = null;
-        if (abandoned != null) {
-            abandoned.failed().accept(cause);
+        for (var ticket : queue.stop(cause)) {
+            ticket.failed.accept(cause);
         }
     }
 
     boolean busy() {
-        return pending != null;
+        return queue.busy();
     }
 
     LogStorage log() {
         return log;
     }
-
-    private record Operation(
-            CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            boolean fatal, boolean memoryReplication) {}
 }

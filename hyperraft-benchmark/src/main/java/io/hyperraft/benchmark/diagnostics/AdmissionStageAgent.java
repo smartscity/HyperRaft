@@ -33,7 +33,9 @@ public final class AdmissionStageAgent {
                 .type(named("io.hyperraft.runtime.replica.AppendMailbox"))
                 .transform((builder, type, loader, module, domain) -> builder
                         .visit(Advice.to(Offer.class).on(named("offer").and(takesArguments(1))))
-                        .visit(Advice.to(Drain.class).on(named("drain").and(takesArguments(0)))))
+                        .visit(Advice.to(Drain.class).on(named("drain").and(takesArguments(
+                                type.getDeclaredMethods().filter(named("drain")
+                                        .and(takesArguments(1))).isEmpty() ? 0 : 1)))))
                 .installOn(instrumentation);
     }
 

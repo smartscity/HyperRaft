@@ -1,0 +1,127 @@
+name: Normal write autonomous storage verification
+
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-07-autonomous-storage.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded 72-case autonomous-storage comparison after correctness gates'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: normal-write-autonomous-storage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch autonomous storage comparison')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate explicit request and matrix
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/benchmark')
+          from normal_autonomous_storage import EXPERIMENT
+          from normal_five_changes import schedule, BUDGET_SECONDS
+          request = json.loads(Path('docs/benchmark/dispatch/2026-11-07-autonomous-storage.json').read_text())
+          assert request == {'experiment':'normal-write-autonomous-storage', 'cases':len(schedule(EXPERIMENT)),
+                             'budgetSeconds':BUDGET_SECONDS, 'automaticRetry':False, 'revision':1}
+          PY
+      - name: Verify candidate correctness and complete probes
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, 'scripts')
+          from generate_gate_results import render, require_pass
+          report = render('PASS; autonomous-storage clean build and native probes', pathlib.Path.cwd(),
+                          'NOT RUN; correctness prerequisite')
+          output = pathlib.Path(os.environ['RUNNER_TEMP'])/'autonomous-storage/provenance/gate-results.md'
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(report)
+          require_pass(report)
+          PY
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B scripts/benchmark/normal_five_changes.py fixtures --output hyperraft-benchmark/build/fixed-stage-case-fixtures
+      - name: Build pinned baseline with the common harness
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_autonomous_storage.py build --output "$RUNNER_TEMP/autonomous-controls"
+          cp "$RUNNER_TEMP/autonomous-controls/control-sources.json" "$RUNNER_TEMP/autonomous-storage/provenance/"
+          cp "$RUNNER_TEMP/autonomous-controls/roots.json" "$RUNNER_TEMP/autonomous-storage/provenance/"
+      - name: Verify every control before timing
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_autonomous_storage.py compatibility \
+            --roots "$RUNNER_TEMP/autonomous-controls/roots.json" \
+            --output "$RUNNER_TEMP/autonomous-storage/compatibility" \
+            --data-root "$RUNNER_TEMP/autonomous-compatibility-data"
+      - name: Measure three ordered rounds without automatic retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 72
+        run: |
+          python3 -B scripts/benchmark/normal_autonomous_storage.py run \
+            --roots "$RUNNER_TEMP/autonomous-controls/roots.json" \
+            --output "$RUNNER_TEMP/autonomous-storage/measurement" \
+            --data-root "$RUNNER_TEMP/autonomous-measurement-data"
+      - name: Independently validate raw evidence and generate bilingual reports
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_autonomous_storage.py validate --output "$RUNNER_TEMP/autonomous-storage/measurement"
+          python3 -B scripts/benchmark/normal_autonomous_report.py \
+            --input "$RUNNER_TEMP/autonomous-storage/measurement" --output "$RUNNER_TEMP/autonomous-storage/report"
+      - name: Capture evidence including incomplete runs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/autonomous-storage/provenance"
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          destination = base/'autonomous-storage/provenance'
+          for file in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target = destination/'tests'/file
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(file, target)
+          for pattern in ['*-build.log', 'control-sources.json', 'roots.json']:
+              for file in (base/'autonomous-controls').glob(pattern):
+                  shutil.copy2(file, destination/file.name)
+          for name in ['normal-stage-fixtures', 'fixed-stage-case-fixtures', 'normal-stage-native-logs']:
+              source = pathlib.Path('hyperraft-benchmark/build')/name
+              if source.exists():
+                  shutil.copytree(source, destination/name)
+          PY
+          lscpu > "$RUNNER_TEMP/autonomous-storage/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/autonomous-storage/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/autonomous-storage/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/autonomous-storage/provenance/harness-source.txt"
+          git status --porcelain > "$RUNNER_TEMP/autonomous-storage/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-07-autonomous-storage.json "$RUNNER_TEMP/autonomous-storage/provenance/request.json"
+      - name: Retain complete raw artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normal-write-autonomous-storage-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/autonomous-storage/
+          retention-days: 90
+          if-no-files-found: warn

@@ -58,7 +58,7 @@ def recipe(kind, head):
     return refs
 
 
-def build_controls(root, output, baseline=BASE, control_recipes=None, extra_files=()):
+def build_controls(root, output, baseline=BASE, control_recipes=None, extra_files=(), control_transform=None):
     """Materialize auditable source controls, not additional user worktrees."""
     output.mkdir(parents=True, exist_ok=False)
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
@@ -85,6 +85,8 @@ def build_controls(root, output, baseline=BASE, control_recipes=None, extra_file
             data = subprocess.check_output(['git', 'show', f'{ref}:{PACKAGE}{name}'], cwd=root)
             (checkout/PACKAGE/name).write_bytes(data)
             files[PACKAGE+name] = dict(sourceCommit=ref, sha256=hashlib.sha256(data).hexdigest())
+        if control_transform:
+            files.update(control_transform(checkout, key))
         subprocess.run(['git', 'init', '-q', '-b', 'fixture'], cwd=checkout, check=True)
         subprocess.run(['git', 'add', '.'], cwd=checkout, check=True)
         stamp = subprocess.check_output(['git', 'show', '-s', '--format=%cI', head], cwd=root, text=True).strip()

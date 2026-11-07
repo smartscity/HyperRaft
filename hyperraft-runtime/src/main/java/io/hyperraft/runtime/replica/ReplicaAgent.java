@@ -84,7 +84,7 @@ final class ReplicaAgent {
                     boolean replicationProgress = storage.permitsMemoryReplication()
                             && protocol.scheduleReplication();
                     boolean appendProgress = storage.permitsMemoryReplication()
-                            && protocol.canReserveAppend() && inbox.drainAhead(protocol::append);
+                            && inbox.drainAhead(protocol::append, protocol.appendCapacity());
                     return appendProgress || completionProgress || acknowledgementProgress || replicationProgress
                             || heartbeatProgress || readProgress;
                 }
@@ -103,9 +103,6 @@ final class ReplicaAgent {
             }
             boolean governanceProgress = protocol.governanceTick(System.nanoTime());
             if (storage.busy()) {
-                return true;
-            }
-            if (protocol.flushAppends()) {
                 return true;
             }
             boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,

@@ -50,7 +50,8 @@ final class JraftAccountReplica implements AutoCloseable {
         }
         options.getRaftOptions().setSync(true);
         options.getRaftOptions().setSyncMeta(true);
-        options.getRaftOptions().setDisruptorBufferSize(1024);
+        options.getRaftOptions().setDisruptorBufferSize(
+                Boolean.getBoolean("benchmark.alignJraft") ? 4096 : 1024);
         options.setSharedTimerPool(true);
         options.setSharedElectionTimer(true);
         options.setSharedVoteTimer(true);

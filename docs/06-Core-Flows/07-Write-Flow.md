@@ -37,10 +37,10 @@ sequenceDiagram
     Client-->>App: business R
 ```
 
-The local append is asynchronous relative to the Replica Agent. One active
-storage batch and a bounded pending-reservation owner track logical indices
-separately; durable `lastIndex` remains the recovery
-and local-voter boundary. Replication to caught-up peers can overlap that append,
+The local append is asynchronous relative to the Replica Agent. Logical indices
+are reserved by the protocol owner, while an ordered storage queue coalesces and
+persists accepted batches on shared workers without owner collection between
+batches. Durable `lastIndex` remains the recovery and local-voter boundary. Replication to caught-up peers can overlap that append,
 while eligible same-term ACK observations may proceed during classified storage
 work; quorum progress remains capped by local durability. Term/vote persistence
 precedes write admission. Replication and commit obey the current-term quorum rule. A follower rejects a write with
@@ -59,12 +59,16 @@ Ordinary commands share storage batches without requiring business changes. The
 Disruptor-backed append mailbox drains available backlog into at most 32 entries
 and 48 KiB including record envelopes. The default adds zero intentional wait.
 `AppendSettings.maxWait` uses monotonic admission time when explicitly configured.
-A bounded reservation stage can accept up to two additional configured batches
-while a Leader append or commit is in progress. It submits only contiguous work
-when the single storage operation is idle; no pending reservation is sent early.
-Queued peer/control work prevents refill of this stage. One selected list crosses
-Runtime and Storage; per-entry result slots preserve the correct
-business result. A shared storage force does not create cross-entry atomicity.
+The storage queue retains at most AppendSettings.capacity entries and
+AppendSettings.queuedBytes, including completions not yet consumed by the owner;
+ingress has a separate bound. Admission uses remaining count/byte credits.
+Shared storage workers combine adjacent compatible commands and persist them in
+order, yielding after eight physical operations. A commit can queue between
+appends once the durable quorum qualifies; its notification remains owner-only.
+Queued peer/control work suppresses fresh append refill before exclusive barriers.
+Replication uses the already durable prefix; a speculative reservation alone
+cannot supply a new prefix. Per-entry result slots preserve the correct business
+result through storage-side coalescing. A shared storage force does not create cross-entry atomicity.
 
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
 performs ordered COW business preparation, produces one result command per business

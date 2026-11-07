@@ -1,0 +1,309 @@
+package io.hyperraft.runtime.replica;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.runtime.config.AppendSettings;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import io.hyperraft.storage.election.ElectionMetadata;
+import io.hyperraft.storage.election.FileElectionMetadataStorage;
+import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogStorage;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.AbstractExecutorService;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Proves disk progress is autonomous, bounded and ordered independently of callbacks.
+ */
+@Timeout(15)
+class AutonomousStorageConsumptionTest {
+    @Test
+    void consumesAndCoalescesMultipleBatchesWithoutAnyOwnerCollection(@TempDir Path root) {
+        var sizes = new ArrayList<Integer>();
+        var fixture = fixture(root, settings(4, 2, 49152), batch -> sizes.add(batch.size()));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var receipts = new ArrayList<CompletableFuture<Void>>();
+        for (int i = 1; i <= 4; i++) {
+            receipts.add(append(fixture.storage, i, 1));
+        }
+        assertEquals(0, fixture.log.lastIndex());
+        executor.next();
+        assertEquals(4, fixture.log.lastIndex(), "both physical batches must finish without owner steps");
+        assertEquals(List.of(2, 2), sizes, "disk consumer coalesces separate admission batches");
+        assertEquals(0, fixture.log.commitIndex(), "durability is not commit or client success");
+        assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+        assertFalse(fixture.storage.appendCapacity().available(), "uncollected receipts retain credits");
+        assertTrue(fixture.storage.busy(), "control transitions still wait for protocol collection");
+        for (int i = 0; i < 4; i++) {
+            assertTrue(fixture.storage.complete());
+        }
+        assertTrue(receipts.stream().allMatch(CompletableFuture::isDone));
+        assertFalse(fixture.storage.busy());
+        assertEquals(4, fixture.storage.appendCapacity().entries());
+    }
+
+    @Test
+    void commitOccupiesItsOrderedPositionWithoutWaitingForAppendQueueToEmpty(@TempDir Path root) {
+        var order = new ArrayList<String>();
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> order.add("append-" + batch.getFirst().index()));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        append(fixture.storage, 1, 1);
+        var notifications = new AtomicInteger();
+        assertTrue(fixture.storage.canSubmitCommit());
+        fixture.storage.submitCommit(() -> {
+            order.add("commit-1");
+            fixture.log.commit(1);
+        }, notifications::incrementAndGet, error -> fail(error));
+        append(fixture.storage, 2, 1);
+        assertFalse(fixture.storage.canSubmitCommit());
+        assertThrows(IllegalStateException.class, () -> fixture.storage.submit(
+                () -> fixture.log.truncateSuffix(0), () -> {}, error -> {}));
+        executor.next();
+        assertEquals(List.of("append-1", "commit-1", "append-2"), order);
+        assertEquals(2, fixture.log.lastIndex());
+        assertEquals(1, fixture.log.commitIndex());
+        assertEquals(0, notifications.get());
+        assertFalse(fixture.storage.canSubmitCommit(), "one outstanding commit includes its owner notification");
+        fixture.storage.complete();
+        fixture.storage.complete();
+        assertEquals(1, notifications.get());
+        assertTrue(fixture.storage.canSubmitCommit());
+    }
+
+    @Test
+    void byteCreditsCoverQueuedRunningAndUncollectedWork(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 32801), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var first = append(fixture.storage, 1, 32768);
+        assertEquals(0, fixture.storage.appendCapacity().bytes());
+        assertThrows(RuntimeFailure.class, () -> append(fixture.storage, 2, 1));
+        executor.next();
+        assertEquals(0, fixture.storage.appendCapacity().bytes());
+        assertFalse(first.isDone());
+        fixture.storage.complete();
+        assertEquals(32801, fixture.storage.appendCapacity().bytes());
+        assertTrue(first.isDone());
+    }
+
+    @Test
+    void diskFailureStopsLaterCommandsAndRetainsTerminalReceipts(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 1, 49152), batch -> {
+            if (batch.getFirst().index() == 2) {
+                throw new IllegalStateException("injected second force failure");
+            }
+        });
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var first = append(fixture.storage, 1, 1);
+        var second = append(fixture.storage, 2, 1);
+        var third = append(fixture.storage, 3, 1);
+        var io = fixture.storage.pendingCompletion();
+        executor.next();
+        assertThrows(CompletionException.class, io::join);
+        assertEquals(1, fixture.log.lastIndex());
+        assertFalse(fixture.storage.appendCapacity().available());
+        assertTrue(fixture.storage.complete());
+        assertTrue(first.isDone());
+        assertThrows(CompletionException.class, fixture.storage::complete);
+        assertTrue(second.isCompletedExceptionally());
+        fixture.storage.stop(new IllegalStateException("replica failed"));
+        assertTrue(third.isCompletedExceptionally());
+    }
+
+    @Test
+    void stopBeforeWorkerStartsRejectsAllWorkWithoutWriting(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 1, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var first = append(fixture.storage, 1, 1);
+        var second = append(fixture.storage, 2, 1);
+        var io = fixture.storage.pendingCompletion();
+        fixture.storage.stop(new IllegalStateException("shutdown"));
+        assertTrue(first.isCompletedExceptionally());
+        assertTrue(second.isCompletedExceptionally());
+        assertTrue(io.isDone());
+        executor.next();
+        assertEquals(0, fixture.log.lastIndex());
+        assertFalse(fixture.storage.complete());
+    }
+
+    @Test
+    void stopDuringIoWaitsForActiveWriteAndNeverStartsLaterBatch(@TempDir Path root) throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var fixture = fixture(root, settings(4, 1, 49152), batch -> {
+            entered.countDown();
+            try {
+                assertTrue(release.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(error);
+            }
+        });
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            fixture.storage.start(executor);
+            var first = append(fixture.storage, 1, 1);
+            try {
+                assertTrue(entered.await(5, TimeUnit.SECONDS));
+                var second = append(fixture.storage, 2, 1);
+                var io = fixture.storage.pendingCompletion();
+                fixture.storage.stop(new IllegalStateException("shutdown"));
+                assertFalse(io.isDone(), "shutdown must not close the log during active I/O");
+                assertTrue(first.isCompletedExceptionally());
+                assertTrue(second.isCompletedExceptionally());
+                release.countDown();
+                assertThrows(java.util.concurrent.ExecutionException.class, () -> io.get(5, TimeUnit.SECONDS));
+                assertEquals(1, fixture.log.lastIndex());
+                assertFalse(fixture.storage.complete());
+                assertTrue(first.isCompletedExceptionally());
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void busyGroupYieldsSharedWorkerBeforeContinuingItsBacklog(@TempDir Path root) {
+        var fixture = fixture(root, settings(12, 1, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        for (int i = 1; i <= 10; i++) {
+            append(fixture.storage, i, 1);
+        }
+        var cold = new AtomicInteger();
+        executor.execute(cold::incrementAndGet);
+        executor.next();
+        assertEquals(8, fixture.log.lastIndex(), "one shared-worker turn has a finite quantum");
+        executor.next();
+        assertEquals(1, cold.get(), "unrelated shared work runs before the hot Group resumes");
+        executor.next();
+        assertEquals(10, fixture.log.lastIndex());
+    }
+
+    @Test
+    void rejectedRescheduleTerminatesEveryAcceptedRemainder(@TempDir Path root) {
+        var fixture = fixture(root, settings(12, 1, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var receipts = new ArrayList<CompletableFuture<Void>>();
+        for (int i = 1; i <= 10; i++) {
+            receipts.add(append(fixture.storage, i, 1));
+        }
+        var io = fixture.storage.pendingCompletion();
+        executor.stopped = true;
+        executor.next();
+        assertThrows(CompletionException.class, io::join);
+        assertEquals(8, fixture.log.lastIndex());
+        for (int i = 0; i < 8; i++) {
+            fixture.storage.complete();
+        }
+        assertThrows(CompletionException.class, fixture.storage::complete);
+        fixture.storage.stop(new IllegalStateException("executor rejected"));
+        assertTrue(receipts.get(8).isCompletedExceptionally());
+        assertTrue(receipts.get(9).isCompletedExceptionally());
+    }
+
+    private static CompletableFuture<Void> append(ReplicaStorage storage, long index, int bytes) {
+        var receipt = new CompletableFuture<Void>();
+        storage.submitAppend(List.of(new LogEntry(index, 1, new byte[bytes])), TIMELINE,
+                () -> receipt.complete(null), receipt::completeExceptionally, () -> {});
+        return receipt;
+    }
+
+    private static final ReplicaWriteTimeline TIMELINE = new ReplicaWriteTimeline("node", "group");
+
+    private static AppendSettings settings(int capacity, int maxEntries, long bytes) {
+        return new AppendSettings(capacity, bytes, maxEntries, 49152, Duration.ZERO);
+    }
+
+    private record Fixture(ReplicaStorage storage, FileLogStorage log) {}
+
+    @SuppressWarnings("unchecked")
+    private static Fixture fixture(Path root, AppendSettings settings, Consumer<List<LogEntry>> before) {
+        var node = new NodeId("node");
+        var group = new GroupId("group");
+        var log = new FileLogStorage(root, node, group);
+        LogStorage observed = (LogStorage) Proxy.newProxyInstance(LogStorage.class.getClassLoader(),
+                new Class<?>[] {LogStorage.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("append") && args[0] instanceof List<?>) {
+                        before.accept((List<LogEntry>) args[0]);
+                    }
+                    try {
+                        return method.invoke(log, args);
+                    } catch (InvocationTargetException failure) {
+                        throw failure.getCause();
+                    }
+                });
+        var storage = new ReplicaStorage(new FileElectionMetadataStorage(root, node, group),
+                observed, () -> {}, new ElectionMetadata(0, null));
+        storage.configureAppends(settings);
+        return new Fixture(storage, log);
+    }
+
+    private static final class ManualExecutor extends AbstractExecutorService {
+        private final ArrayDeque<Runnable> tasks = new ArrayDeque<>();
+        private boolean stopped;
+
+        @Override
+        public void execute(Runnable command) {
+            if (stopped) {
+                throw new RejectedExecutionException();
+            }
+            tasks.addLast(command);
+        }
+
+        void next() {
+            tasks.removeFirst().run();
+        }
+
+        @Override
+        public void shutdown() {
+            stopped = true;
+        }
+
+        @Override
+        public List<Runnable> shutdownNow() {
+            stopped = true;
+            var remaining = List.copyOf(tasks);
+            tasks.clear();
+            return remaining;
+        }
+
+        @Override
+        public boolean isShutdown() {
+            return stopped;
+        }
+
+        @Override
+        public boolean isTerminated() {
+            return stopped && tasks.isEmpty();
+        }
+
+        @Override
+        public boolean awaitTermination(long timeout, TimeUnit unit) {
+            return isTerminated();
+        }
+    }
+}

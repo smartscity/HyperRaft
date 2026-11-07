@@ -13,6 +13,21 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class AppendMailboxTest {
     @Test
+    void partialStorageCreditsDrainWithoutRequiringAFullMaximumBatch() {
+        var mailbox = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
+        var first = request(1, 1);
+        var second = request(2, 32768);
+        var third = request(3, 1);
+        mailbox.offer(first);
+        mailbox.offer(second);
+        mailbox.offer(third);
+        assertEquals(java.util.List.of(first), mailbox.drain(new AppendCapacity(1, 34)));
+        assertTrue(mailbox.drain(new AppendCapacity(2, 100)).isEmpty());
+        assertEquals(java.util.List.of(second), mailbox.drain(new AppendCapacity(2, 32801)));
+        assertEquals(java.util.List.of(third), mailbox.drain(new AppendCapacity(1, 34)));
+    }
+
+    @Test
     void backlogFormsOrderedBoundedBatchesWithoutEmptyFlushes() {
         AppendMailbox mailbox = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
         var requests = new ArrayList<ReplicaInbox.Append>();

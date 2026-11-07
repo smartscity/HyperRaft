@@ -152,6 +152,10 @@ def analyze(folder):
             raise ValueError('replication reducer requires one Group and three nodes')
     with (folder/'stages.jfr.jsonl').open() as stream:
         events = [json.loads(line) for line in stream]
+    if any(e['type'] == 'io.hyperraft.NormalWriteProbe'
+           and e.get('stage', '').startswith('STORAGE_ENQUEUE_') for e in events):
+        from normal_autonomous_analysis import replication
+        return replication(folder, summary, events, account)
     leader = summary['leader']
     writes = [e for e in events if e['type'] == 'io.hyperraft.WriteStage' and e.get('node') == leader]
     reserved = [e for e in writes if e['stage'] == 'RESERVED']

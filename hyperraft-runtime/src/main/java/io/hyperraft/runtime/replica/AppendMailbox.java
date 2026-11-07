@@ -15,7 +15,7 @@ import java.util.function.LongSupplier;
  *
  * <p>The inbox serializes producers, drain and shutdown. At most one bounded
  * batch and one look-ahead request are retained outside the ring. Credits stay
- * charged until handoff; the Replica then owns at most one storage batch.
+ * charged until handoff to the separately bounded ordered storage queue.
  */
 final class AppendMailbox {
     private record Accepted(ReplicaInbox.Append request, long admittedAt) {}
@@ -57,11 +57,24 @@ final class AppendMailbox {
     }
 
     List<ReplicaInbox.Append> drain() {
-        while (building.size() < settings.maxEntries()) {
+        return drain(new AppendCapacity(settings.maxEntries(), settings.maxBytes()));
+    }
+
+    /**
+     * Drains only the retained-storage credits currently available to the owner.
+     * A partially available window does not require one full maximum-size batch.
+     */
+    List<ReplicaInbox.Append> drain(AppendCapacity capacity) {
+        int entryLimit = Math.min(settings.maxEntries(), capacity.entries());
+        long byteLimit = Math.min(settings.maxBytes(), capacity.bytes());
+        if (!capacity.available() || building.size() > entryLimit || batchBytes > byteLimit) {
+            return List.of();
+        }
+        while (building.size() < entryLimit) {
             if (head == null) {
                 mailbox.drain(value -> head = value);
             }
-            if (head == null || batchBytes + size(head.request()) > settings.maxBytes()) {
+            if (head == null || batchBytes + size(head.request()) > byteLimit) {
                 break;
             }
             building.add(head);
@@ -71,8 +84,8 @@ final class AppendMailbox {
         if (building.isEmpty()) {
             return List.of();
         }
-        boolean full = building.size() == settings.maxEntries()
-                || head != null || batchBytes == settings.maxBytes()
+        boolean full = building.size() == entryLimit
+                || head != null || batchBytes == byteLimit
                 || count == settings.capacity() || bytes == settings.queuedBytes();
         if (!full && clock.getAsLong() - building.getFirst().admittedAt()
                 < settings.maxWait().toNanos()) {

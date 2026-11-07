@@ -88,7 +88,8 @@ final class JraftAccountTarget implements AccountComparisonTarget {
         return java.util.Map.of("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs(),
                 "maxEntriesSize", raft.getMaxEntriesSize(), "maxByteCountPerRpc", raft.getMaxByteCountPerRpc(),
                 "applyBatch", raft.getApplyBatch(), "pipeline", raft.isReplicatorPipeline(),
-                "sync", raft.isSync(), "syncMeta", raft.isSyncMeta());
+                "sync", raft.isSync(), "syncMeta", raft.isSyncMeta(),
+                "disruptorBufferSize", raft.getDisruptorBufferSize());
     }
 
     @Override

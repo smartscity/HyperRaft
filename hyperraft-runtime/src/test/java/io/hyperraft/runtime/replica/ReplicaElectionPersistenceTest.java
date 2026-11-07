@@ -179,13 +179,13 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
-    void shutdownPreventsGrantEvenIfPendingVoteBecomesDurable(@TempDir Path directory) {
+    void shutdownPreventsGrantAfterUncollectedVoteBecomesDurable(@TempDir Path directory) {
         try (Fixture fixture = new Fixture(directory)) {
             fixture.requestVote();
             fixture.replica.step();
             var append = fixture.replica.append(new byte[] {1});
-            fixture.replica.stop();
             fixture.executor.completeNext();
+            fixture.replica.stop();
             assertFalse(fixture.replica.step());
             assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
             assertTrue(fixture.transport.sent.isEmpty());
@@ -616,7 +616,7 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
-    void admitsTwoBoundedBatchesDuringDelayedAppendAndStopsEveryReceipt(@TempDir Path directory)
+    void retainedStorageAndIngressBoundsRejectBeforeShutdown(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
                 Duration.ofMillis(35));
@@ -629,25 +629,18 @@ class ReplicaElectionPersistenceTest {
             fixture.replica.step();
             var second = fixture.replica.append(new byte[] {2});
             fixture.replica.step();
-            var third = fixture.replica.append(new byte[] {3});
-            assertFalse(third.isCompletedExceptionally(), "second moved out of bounded ingress");
-            fixture.replica.step();
-            var fourth = fixture.replica.append(new byte[] {4});
-            fixture.replica.step();
-            var overflow = fixture.replica.append(new byte[] {5});
-            assertTrue(overflow.isCompletedExceptionally(), "two pending batches plus ingress are bounded");
-            assertEquals(durable, fixture.log.lastIndex(), "reservation cannot publish durable progress");
+            var overflow = fixture.replica.append(new byte[] {3});
+            assertTrue(overflow.isCompletedExceptionally(),
+                    "one retained storage entry plus capacity-one ingress is the configured bound");
+            assertEquals(durable, fixture.log.lastIndex());
             assertFalse(first.isDone());
             assertFalse(second.isDone());
-            assertFalse(third.isDone());
             fixture.replica.stop();
-            for (var receipt : List.of(first, second, third, fourth)) {
-                assertTrue(receipt.isCompletedExceptionally());
-            }
+            assertTrue(first.isCompletedExceptionally());
+            assertTrue(second.isCompletedExceptionally());
             fixture.executor.completeNext();
             fixture.replica.step();
-            assertEquals(durable + 1, fixture.log.lastIndex(), "only the active batch may reach disk");
-            assertTrue(second.isCompletedExceptionally());
+            assertEquals(durable, fixture.log.lastIndex(), "unstarted work must be canceled on stop");
         }
     }
 
@@ -667,11 +660,14 @@ class ReplicaElectionPersistenceTest {
             fixture.replica.step();
             assertEquals(before, fixture.log.lastIndex());
             fixture.executor.completeNext();
-            fixture.replica.step();
-            assertEquals(before + 1, first.join().index());
+            assertEquals(before + 3, fixture.log.lastIndex(),
+                    "all admitted storage must progress without protocol completion collection");
+            assertFalse(first.isDone());
             assertFalse(second.isDone());
             assertFalse(third.isDone());
-            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(before + 1, first.join().index());
+            fixture.replica.step();
             fixture.replica.step();
             assertEquals(before + 2, second.join().index());
             assertEquals(before + 3, third.join().index());
@@ -681,7 +677,7 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
-    void rejectedNextStorageSubmissionFailsAllQueuedReservations(@TempDir Path directory)
+    void queuedAppendsNeedNoOwnerResubmissionAfterWorkerFinishes(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
                 Duration.ofMillis(35));
@@ -696,8 +692,11 @@ class ReplicaElectionPersistenceTest {
             fixture.replica.step();
             assertTrue(first.isDone());
             assertFalse(first.isCompletedExceptionally());
-            assertTrue(queued.isCompletedExceptionally());
-            assertEquals(2, fixture.log.lastIndex(), "rejected batch must not write its reservation");
+            fixture.replica.step();
+            assertTrue(queued.isDone());
+            assertFalse(queued.isCompletedExceptionally());
+            assertEquals(3, fixture.log.lastIndex(),
+                    "both queued appends finish before shutdown without owner resubmission");
         }
     }
 

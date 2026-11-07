@@ -67,43 +67,43 @@ heartbeats with no storage mutation use their acceptance-time reset. Failed
 writes never reset the deadline through a success continuation or send a success
 ACK. Stale-term heartbeats never refresh the timer.
 
-## Bounded normal-write progress
+## Autonomous ordered normal-write storage
 
-The single storage slot remains the reservation barrier for ordinary appends.
-Leader APPEND and monotonic Leader COMMIT operations permit memory-only durable
-prefix replication and same-term successful head ACK observation while pending.
-Cold reads, snapshot work, election persistence and other operations remain full
-barriers. Commit completion rechecks quorum eligibility once because later ACKs
-may have arrived during its I/O; it does not require retransmission to resume.
-Apply notification still follows successful commit persistence.
+The Replica protocol owner reserves logical indices and binds request receipts,
+then submits immutable commands to OrderedStorageQueue. LeaderLogReservations
+owns only the term-scoped logical tail; it retains no pending request queue.
+The shared storage worker coalesces adjacent same-term contiguous appends within
+maxEntries/maxBytes and consumes subsequent commands without waiting for owner
+completion collection. ReplicaStorage remains the internal facade for submission
+and owner-only callbacks. No per-Group worker or pool is created.
 
-Storage completion signals unpark the already existing owner thread. The signal
-never executes protocol continuations; failure and success are consumed by the
-owner as before. This avoids waiting for the next idle polling timeout while
-preserving the single storage slot. Local append completion checks durable quorum
-eligibility before delivering local receipt callbacks. Empty-slot ACK priority
-from the earlier experiment is removed; ordinary inbox fairness remains intact.
+Retained append entries and bytes, including running and completed-but-uncollected
+receipts, are bounded by AppendSettings.capacity/queuedBytes. Ingress has its own
+separate bound. Partial remaining credits can admit a smaller batch; admission
+need not wait for an entire maximum batch to fit. The worker yields after eight
+physical commands by resubmitting to the existing shared executor. Executor
+rejection and fatal I/O failure terminate outstanding work without lost receipts.
 
-## Bounded Leader admission ahead of storage
+Leader APPEND and monotonic COMMIT permit memory-only durable-prefix replication
+and correlated same-term ACK observation. One commit may queue behind existing
+appends and before later appends; eligibility still requires local durability and
+the existing current-term quorum. Its completion notification must be collected
+before another commit can be admitted. Apply is notified only after durable
+commit completion. Logical reservation never advances a vote or recovery boundary.
 
-Ordinary append ingress still uses the Tools Disruptor adapter. The Replica owner
-may reserve one additional mailbox batch per dispatcher pass during classified
-Leader APPEND or COMMIT storage operations, provided no peer/control message is
-queued and the pending owner has capacity. Term/vote, snapshot and destructive
-operations remain full admission barriers.
+Term/vote, snapshot, destructive operations and cold reads require a fully drained
+queue and remain exclusive barriers. Queued peer/control messages suppress fresh
+append refill, bounding the old-epoch backlog before a transition. An accepted
+exclusive resource preparation/read/cleanup still drains during shutdown so its
+existing snapshot owner can close the resulting handle. Unstarted append/commit
+commands are rejected on stop; active I/O is awaited; late success callbacks do
+not run. No old-term queued append can cross the persisted new-term barrier.
 
-PendingLeaderAppends owns the logical reservation tail, term and queued receipt
-identities. At most two configured batches (2 * maxEntries and 2 * maxBytes)
-wait beyond the active storage batch. No public or persistent log index is
-advanced by reservation. LeaderAppendFlow submits one contiguous storage batch
-only while storage is idle, coalescing pending requests within the original
-maxEntries/maxBytes limits. Existing disk/replication overlap begins at that
-submission, not at speculative reservation.
-
-ReplicaStorage still owns one actual operation and owner-only continuations.
-A queued control message suppresses refill of the reservation queue, so at most
-the bounded reserved backlog precedes normal control ingress. Role/term changes,
-conflicting durable index advancement, stop and failures reject invalid pending
-receipts. No reservation can count as durable, committed or applied success.
-This adds no worker or pool and does not change protocol, storage formats or
-recovery boundaries. See the [implementation and verification record](../../engineering/Normal-Write-Pipelined-Admission-2026-11-07.md).
+Storage completion signals wake the existing protocol owner but execute no
+protocol work. The owner collects immutable completion receipts in submission
+order; disk progression does not depend on that collection between batches.
+Eligible replication may overlap a submitted append with an already durable
+prefix. If a queued batch's prefix is not yet durable, memory replication resumes
+from the durable view after storage progress; speculative reservation is not a
+new public log view. The wire/storage format and commit/Apply guarantees remain
+unchanged. See [implementation and validation](../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md).

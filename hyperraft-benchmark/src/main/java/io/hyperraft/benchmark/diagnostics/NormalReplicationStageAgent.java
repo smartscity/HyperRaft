@@ -41,6 +41,7 @@ public final class NormalReplicationStageAgent {
                 .type(named("io.hyperraft.runtime.replica.ReplicaStorage"))
                 .transform((builder, type, loader, module, domain) -> builder
                         .visit(Advice.to(Submit.class).on(named("submit").and(takesArguments(4).or(takesArguments(5)))))
+                        .visit(Advice.to(QueuedSubmit.class).on(named("submit").and(takesArguments(6))))
                         .visit(Advice.to(Complete.class).on(named("complete").and(takesArguments(0)))))
                 .installOn(instrumentation);
     }
@@ -151,6 +152,47 @@ public final class NormalReplicationStageAgent {
                     NormalWriteProbe.finish(sample, 1, 0, null);
                 }
             }
+        }
+    }
+
+    /**
+     * Marks retained queue commands separately from historical single storage slots.
+     * Scalar index bounds correlate admission receipts with coalesced physical I/O.
+     */
+    public static class QueuedSubmit {
+        @Advice.OnMethodEnter(suppress = Throwable.class)
+        public static NormalWriteProbe.Sample enter(@Advice.Argument(0) Object write,
+                                                   @Advice.Argument(1) Object kind) {
+            return queued(write, kind.toString());
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)
+        public static void exit(@Advice.Enter NormalWriteProbe.Sample sample,
+                                @Advice.Thrown Throwable failure) {
+            NormalWriteProbe.finish(sample, sample == null ? 0
+                    : Math.max(0, sample.lastIndex - sample.firstIndex + 1), 0, failure);
+        }
+    }
+
+    /**
+     * Reads immutable command shape only; never invokes protocol or I/O behavior.
+     */
+    public static NormalWriteProbe.Sample queued(Object write, String kind) {
+        long first = 0;
+        long last = -1;
+        try {
+            if (kind.equals("APPEND")) {
+                var accessor = write.getClass().getDeclaredMethod("batch");
+                accessor.setAccessible(true);
+                var entries = (List<?>) accessor.invoke(write);
+                first = ((LogEntry) entries.getFirst()).index();
+                last = ((LogEntry) entries.getLast()).index();
+            }
+            return NormalWriteProbe.begin("STORAGE_ENQUEUE_" + kind, first, last, "", "");
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            var sample = NormalWriteProbe.begin("STORAGE_PROBE_FAILED", first, last, "", "");
+            NormalWriteProbe.finish(sample, 0, 0, failure);
+            return null;
         }
     }
 }

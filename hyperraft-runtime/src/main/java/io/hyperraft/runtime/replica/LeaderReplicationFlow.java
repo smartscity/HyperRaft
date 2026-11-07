@@ -115,6 +115,9 @@ final class LeaderReplicationFlow {
     AppendReplicationPlan prepareAppend(List<LogEntry> entries) {
         session.reconfigure();
         var offers = new java.util.ArrayList<AppendReplicationPlan.Offer>();
+        if (entries.getFirst().index() - 1 > storage.log().lastIndex()) {
+            return new AppendReplicationPlan(election.currentTerm(), offers);
+        }
         long now = System.nanoTime();
         for (NodeId peer : peers.peers()) {
             ReplicationProgress progress = session.progress(peer);
@@ -302,7 +305,7 @@ final class LeaderReplicationFlow {
     }
 
     void advanceCommit() {
-        if (!isLeader() || storage.busy()) {
+        if (!isLeader() || !storage.canSubmitCommit()) {
             return;
         }
         session.promoteDurable(election.currentTerm());
