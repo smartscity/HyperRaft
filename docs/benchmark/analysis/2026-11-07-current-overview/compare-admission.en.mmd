@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph H["HyperRaft · Position 1 · 8.905 / 55.844 ms"]
+    direction TB
+    H0["Request enters bounded queue"]
+    H1["Prior storage still busy: next batch waits"]
+    H2["Disk finishes + protocol owner collects it"]
+    H3["Reserve indices and bind requests<br/>RESERVED: position 1 ends"]
+    H4["Submit to storage executor"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft · Position 1 · 1.172 / 7.467 ms"]
+    direction TB
+    J0["Apply Disruptor batches requests"]
+    J1["Check disk-queue capacity<br/>ACCEPT: enter log manager, position 1 ends"]
+    J2["Assign logical indices + retain memory logs"]
+    J3["Publish this batch to diskQueue"]
+    J4["With capacity, admit later batches<br/>No preceding-disk-completion prerequisite"]
+    J0 --> J1 --> J2 --> J3
+    J5["Disk consumer batches and persists"]
+    J3 --> J4
+    J3 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#eaf7ef,stroke:#31805b,color:#163e2b
+  class H0,H1,H2,H3,H4 hyper
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0e9,stroke:#c9683e,color:#692d19
+  class H1,H2 focus

@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 1 项 · 8.905 / 55.844 ms"]
+    direction TB
+    H0["新请求进入有界队列"]
+    H1["上一批存储仍忙：新批次继续等"]
+    H2["落盘完成 + 协议线程收取完成"]
+    H3["索引预留并绑定请求<br/>RESERVED：第 1 项结束"]
+    H4["交给存储执行器"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft · 第 1 项 · 1.172 / 7.467 ms"]
+    direction TB
+    J0["请求进入 apply Disruptor 并攒批"]
+    J1["磁盘队列容量检查<br/>ACCEPT：进入日志管理器，第 1 项结束"]
+    J2["分配逻辑索引 + 保存内存日志"]
+    J3["把这一批发布到 diskQueue"]
+    J4["有容量就可接纳后续批次<br/>不必等前一批落盘"]
+    J0 --> J1 --> J2 --> J3
+    J5["磁盘消费者合批并落盘"]
+    J3 --> J4
+    J3 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#eaf7ef,stroke:#31805b,color:#163e2b
+  class H0,H1,H2,H3,H4 hyper
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0e9,stroke:#c9683e,color:#692d19
+  class H1,H2 focus

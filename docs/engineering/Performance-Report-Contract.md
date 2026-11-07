@@ -45,6 +45,14 @@ An optimization proposal must identify the wait it intends to remove and the
 measurement that would support or reject that explanation. Apply this standard
 to the overview, all twelve positions, experiment ledger and next-step plan.
 
+For slower positions, explain how the competitor handles the same work using
+the benchmark-pinned source version. Show side-by-side dependency diagrams where
+they clarify batching, queue handoffs, disk/network overlap or completion.
+Keep measurement endpoints visible, label untimed internals, and distinguish
+source-confirmed mechanisms from unmeasured causal shares. Do not invent a
+competitor advantage for a tied or faster HyperRaft position. Adapter differences
+must not be described as universal engine behavior.
+
 Do not manufacture a cause where evidence is absent. Missing independent JRaft
 markers mean N/A, not zero. Untested proposals are NOT RUN, never ruled out.
 A workload-specific regression does not permanently disprove an entire mechanism.

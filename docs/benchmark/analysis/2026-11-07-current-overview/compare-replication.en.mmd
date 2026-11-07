@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph H["HyperRaft · Position 9 · 25.692 / 48.357 ms"]
+    direction TB
+    H0["RESERVED: log indices reserved"]
+    H1["Prepare storage and start replication"]
+    H2["Local log persistence"]
+    H3["8. Replication round trip + ACK handling<br/>12.849 / 28.171 ms"]
+    H4["Protocol owner advances<br/>Free storage slot + commit eligibility"]
+    H5["COMMIT_SUBMITTED<br/>Dispatch commit persistence"]
+    H0 --> H1
+    H1 --> H2 --> H4
+    H1 --> H3 --> H4
+    H4 --> H5
+  end
+  subgraph J["JRaft · Position 9 · 11.846 / 27.058 ms"]
+    direction TB
+    J0["ACCEPT: enter log manager"]
+    J1["Assign indices / memory logs / notify replication"]
+    J2["Local persistence grants local ballot"]
+    J3["8. Follower ACK grants peer ballot<br/>9.446 / 22.535 ms"]
+    J4["BallotBox aggregates a durable quorum<br/>Update in-memory commit progress"]
+    J5["onCommitted<br/>Dispatch business-execution event"]
+    J0 --> J1
+    J1 --> J2 --> J4
+    J1 --> J3 --> J4
+    J4 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#eaf7ef,stroke:#31805b,color:#163e2b
+  class H0,H1,H2,H3,H4,H5 hyper
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0e9,stroke:#c9683e,color:#692d19
+  class H4 focus

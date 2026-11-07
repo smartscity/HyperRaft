@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · Position 5 · 2.018 / 11.263 ms"]
+    direction TB
+    H0["Business state installed"]
+    H1["Wait for driver poll<br/>and visible commit / Apply progress"]
+    H2["Validate receipt identity + result codecs"]
+    H3["Complete Future → driver observes it"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft · Position 5 · 0.122 / 3.320 ms"]
+    direction TB
+    J0["Business state installed"]
+    J1["State machine encodes result and completes Future"]
+    J2["Decode and propagate completion"]
+    J3["Driver observes final Future"]
+    J0 --> J1 --> J2 --> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#eaf7ef,stroke:#31805b,color:#163e2b
+  class H0,H1,H2,H3 hyper
+  class J0,J1,J2,J3 jraft
+  classDef focus fill:#fff0e9,stroke:#c9683e,color:#692d19
+  class H1 focus

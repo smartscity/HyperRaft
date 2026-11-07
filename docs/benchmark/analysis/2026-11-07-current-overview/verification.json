@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "reportDate": "2026-11-07",
-  "reviewedHead": "592837bbd94a07f2690abf664cf15e2ec1c9ff79",
+  "reviewedHead": "c59d08a732d39d7856c8d0c1b1a05c7f6643e0e4",
   "measuredSource": "7a8dd64bf4d99691ca7233a4434320172c76f513",
   "productionBuildHarnessDiff": "NONE",
   "newBenchmark": "NOT RUN",
@@ -15,15 +15,37 @@
   "files": {
     "overview.en.svg": "d730237453ba3034fdd1793e727733f1c51be0fe1d1526bcab60de5d24c0d46b",
     "flow.zh-CN.svg": "e1700dc557899b8d93ba2f4c2f570defcd3554205725ba635ea39ca08465cfd8",
-    "final-report.zh-CN.md": "7ed6c79ae68e6d1b7ec9bbad2c2117fb1f9ce8a79ed6038dfa68290fda3144b9",
+    "final-report.zh-CN.md": "30235d210d9fa38b52cece75bf64ef2f79810f04c7e3ef79a8e2efc70f596e9b",
     "flow.en.svg": "a6e9bfb3e15e06a0ac50b8040a47839d8241b011e6a1cb62e75d2a5c82471c95",
     "overview.zh-CN.svg": "7ed722d8e7e651514ce94c0f7a944904c68635b0356ac472e1c250a48edad59a",
-    "final-report.en.md": "7c5e20c23ef263f851af4f7f6ed2031c5a9d8367b265026e9459ca778a8f0f4a"
+    "final-report.en.md": "51c8963e37f2dfd39e902728c8f646d2bfe81c68b1a8442a4d3da6768900032c",
+    "compare-admission.zh-CN.svg": "e3b6b4ba9a517ebe292f3953bfa23abc6ee469d4fa45d41f950e374e370df7c4",
+    "compare-admission.zh-CN.mmd": "f101800fb6c2b0850823a4da6a1771a408a5a399cb00aa529e7ff385169e3073",
+    "compare-delivery.zh-CN.svg": "86813082b9dbfa6b4b75b20c0dec44c5eec6f3f58bb00df8e3eebf2f3b9d0cf0",
+    "compare-storage.en.svg": "04f7153af82ac60182c1c2ee49a6ceddeef8e3ebbc85564f83e7beb7c07813d3",
+    "compare-apply.zh-CN.mmd": "bf5a7b441cafdb166c8caa0477b488ab9f230b59ce84af48c84a68ec57bf363f",
+    "compare-delivery.zh-CN.mmd": "b8c8741fa26225a03e63335e2684b9bc121d060eb85b5d9dda46e721d20d71d1",
+    "compare-storage.en.mmd": "3a3b67ba81a7053c4672e712a2e305383492e3eac5b19e9f85924c5ab4ae035e",
+    "compare-apply.zh-CN.svg": "0344a3bf3f685826dd76e993d0026415cf3fa0cabc16ec8b6daa1fe41e7daf8b",
+    "compare-storage.zh-CN.mmd": "65b0364626ebd13051b26bd5c7cda3853d0f073ffaf20a91512b7700fb6c8ea9",
+    "compare-storage.zh-CN.svg": "afc0228242c381f156399559096d81010ce84716236d6cf7e35e9247a062e7dd",
+    "compare-delivery.en.mmd": "20bd5b5bf90b22bdc50dfefbd673abdf19fe5c62ed381410672f4932346ce273",
+    "source-comparison.md": "c1153efe75bf472cd9f4138468eb606b857ea05e07e218edcaa407cf1188cf8f",
+    "compare-delivery.en.svg": "b71048a09bf13093e4c696e1960fa0d22e3b9ac9a484eb12953d97deca521c55",
+    "compare-admission.en.svg": "913748933b776af71aa140db412a8e1c9cdb1347ff2af91152b7dbcc104d58e6",
+    "compare-admission.en.mmd": "ce7a3ba668ca2a9f097350624e568a8ac58dd26322c77aa0d574357f8a5f8676",
+    "compare-replication.zh-CN.svg": "1c2d819284290c2fe72283845cf0fd2107a6be5ac2ff4b78e87033c4377027f8",
+    "compare-replication.zh-CN.mmd": "a877e751d609d8ab6f921f9292be7fe559c2c9903971bf39a3a83f54629916ec",
+    "jraft-source-review.json": "5a23a08a649bb9f3653a521de1368b9aac7b65f14005b4fe524fd00072280dea",
+    "compare-apply.en.mmd": "db22de19067fc54b0be3f944ba4cb817193dc0f3bf0cdf112c426fa54c32a6c0",
+    "compare-replication.en.mmd": "ead635e9871e07b3ae3b598c061f735554347b86d75615db6e656e37e28c0b27",
+    "compare-apply.en.svg": "63ffd1e8f7323df4bfff6c0930d2f5ee735befc3f01c1b537553d6f31ec95ba5",
+    "compare-replication.en.svg": "e39ce696ff4bffe009db7daec7769d0a261ded335b37e9c313cf53e774ae54b3"
   },
   "documentationValidation": {
-    "markdown_files": 304,
-    "local_links_checked": 1571,
-    "mermaid_blocks": 75,
+    "markdown_files": 305,
+    "local_links_checked": 1621,
+    "mermaid_blocks": 85,
     "errors": []
   },
   "chartCorrection": "Added missing position 9; promoted all step numbers to primary labels; highlighted 9/12 and documented overlapping composite spans. Both localized charts rendered and visually checked; no new measurements.",
@@ -33,8 +55,20 @@
     "comparisonTables": "All non-ledger tables unchanged byte-for-byte against reviewedHead.",
     "diagrams": "All 4 SVG files and both Mermaid blocks unchanged against reviewedHead; prior visual review retained, no new render.",
     "englishHanScan": "PASS",
-    "sectionCoverage": "12 positions, 4 explanatory paragraphs each, both languages.",
+    "sectionCoverage": "Original revision checked 12 positions with four explanatory paragraphs each; this source-comparison revision adds competitor analysis.",
     "codeCorrespondence": "No production/build/harness diff from measuredSource, including worktree.",
+    "newBuildCodeTestsBenchmark": "NOT RUN"
+  },
+  "jraftMechanismComparison": {
+    "status": "PASS",
+    "version": "1.4.1",
+    "sourceEvidence": "source-comparison.md and jraft-source-review.json",
+    "coverage": "All 12 positions; 5 side-by-side diagram pairs for admission, delivery, storage, replication/commit and commit-to-Apply.",
+    "measurements": "All original Markdown tables unchanged; no new timings.",
+    "diagramValidation": "10 Mermaid sources rendered to XML-valid SVG and visually inspected in both languages; standalone source matches embedded source.",
+    "oldDiagrams": "4 original SVGs and the two original Mermaid blocks unchanged.",
+    "englishHanScan": "PASS",
+    "productionBuildHarnessDiff": "NONE",
     "newBuildCodeTestsBenchmark": "NOT RUN"
   }
 }
