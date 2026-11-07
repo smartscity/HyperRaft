@@ -1,77 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1120" viewBox="0 0 1400 1120"><rect width="1400" height="1120" fill="#f3f6fa"/><g font-family="Arial, PingFang SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1220" viewBox="0 0 1400 1220"><rect width="1400" height="1220" fill="#f3f6fa"/><g font-family="Arial, PingFang SC, sans-serif">
 <text x="30" y="40" font-size="26" fill="#203047">总览：核心资源位置耗时</text>
-<text x="30" y="72" font-size="16" fill="#203047">Mean / P99 ms；所有行统一线性刻度；区间重叠，不可相加。</text>
+<text x="30" y="72" font-size="15" fill="#203047">Mean / P99 ms；所有行统一线性刻度；第 9、12 项为复合区间，不与子步骤重复相加。</text>
 <text x="410" y="111" font-size="20" fill="#2563eb">HyperRaft W1</text>
 <text x="915" y="111" font-size="20" fill="#c26a08">JRaft W1</text>
 <rect x="20" y="128" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="151" font-size="14" fill="#203047">内存队列 / 准入</text>
-<text x="35" y="175" font-size="12" fill="#203047">步骤 1</text>
+<text x="35" y="151" font-size="16" fill="#203047">1. 内存队列 / 准入</text>
+<text x="35" y="176" font-size="12" fill="#64748b">测量步骤 1</text>
 <text x="410" y="151" font-size="15" fill="#2563eb">8.905 / 55.844</text>
-<rect x="410" y="163" width="291.08" height="15" rx="3" fill="#2563eb"/>
+<rect x="410" y="163" width="145.57" height="15" rx="3" fill="#2563eb"/>
 <text x="915" y="151" font-size="15" fill="#c26a08">1.172 / 7.467</text>
-<rect x="915" y="163" width="38.30" height="15" rx="3" fill="#c26a08"/>
+<rect x="915" y="163" width="19.15" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="211" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="234" font-size="14" fill="#203047">共享 I/O 排队</text>
-<text x="35" y="258" font-size="12" fill="#203047">步骤 6</text>
+<text x="35" y="234" font-size="16" fill="#203047">6. 共享 I/O 排队</text>
+<text x="35" y="259" font-size="12" fill="#64748b">测量步骤 6</text>
 <text x="410" y="234" font-size="15" fill="#2563eb">1.715 / 9.908</text>
-<rect x="410" y="246" width="56.05" height="15" rx="3" fill="#2563eb"/>
+<rect x="410" y="246" width="28.03" height="15" rx="3" fill="#2563eb"/>
 <text x="915" y="234" font-size="15" fill="#c26a08">0.725 / 4.260</text>
-<rect x="915" y="246" width="23.69" height="15" rx="3" fill="#c26a08"/>
+<rect x="915" y="246" width="11.85" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="294" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="317" font-size="14" fill="#203047">Leader 磁盘持久化</text>
-<text x="35" y="341" font-size="12" fill="#203047">步骤 7</text>
+<text x="35" y="317" font-size="16" fill="#203047">7. Leader 磁盘持久化</text>
+<text x="35" y="342" font-size="12" fill="#64748b">测量步骤 7</text>
 <text x="410" y="317" font-size="15" fill="#2563eb">4.274 / 9.502</text>
-<rect x="410" y="329" width="139.70" height="15" rx="3" fill="#2563eb"/>
+<rect x="410" y="329" width="69.86" height="15" rx="3" fill="#2563eb"/>
 <text x="915" y="317" font-size="15" fill="#c26a08">1.416 / 5.058</text>
-<rect x="915" y="329" width="46.30" height="15" rx="3" fill="#c26a08"/>
+<rect x="915" y="329" width="23.15" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="377" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="400" font-size="14" fill="#203047">网络 + Follower 落盘 + ACK</text>
-<text x="35" y="424" font-size="12" fill="#203047">步骤 8</text>
+<text x="35" y="400" font-size="16" fill="#203047">8. 网络 + Follower 落盘 + ACK</text>
+<text x="35" y="425" font-size="12" fill="#64748b">测量步骤 8</text>
 <text x="410" y="400" font-size="15" fill="#2563eb">12.849 / 28.171</text>
-<rect x="410" y="412" width="420.00" height="15" rx="3" fill="#2563eb"/>
+<rect x="410" y="412" width="210.04" height="15" rx="3" fill="#2563eb"/>
 <text x="915" y="400" font-size="15" fill="#c26a08">9.446 / 22.535</text>
-<rect x="915" y="412" width="308.76" height="15" rx="3" fill="#c26a08"/>
-<rect x="20" y="460" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="483" font-size="14" fill="#203047">commit 任务排队</text>
-<text x="35" y="507" font-size="12" fill="#203047">步骤 10</text>
-<text x="410" y="483" font-size="15" fill="#2563eb">0.577 / 2.984</text>
-<rect x="410" y="495" width="18.85" height="15" rx="3" fill="#2563eb"/>
-<text x="915" y="483" font-size="15" fill="#c26a08">N/A</text>
+<rect x="915" y="412" width="154.41" height="15" rx="3" fill="#c26a08"/>
+<rect x="20" y="460" width="1360" height="76" rx="9" fill="#fff6e5"/>
+<text x="35" y="483" font-size="16" fill="#203047">9. 接纳至提交派发</text>
+<text x="35" y="508" font-size="12" fill="#64748b">复合区间：包含 6 / 7 / 8</text>
+<text x="410" y="483" font-size="15" fill="#2563eb">25.692 / 48.357</text>
+<rect x="410" y="495" width="420.00" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="483" font-size="15" fill="#c26a08">11.846 / 27.058</text>
+<rect x="915" y="495" width="193.65" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="543" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="566" font-size="14" fill="#203047">commit 元数据落盘</text>
-<text x="35" y="590" font-size="12" fill="#203047">步骤 11</text>
-<text x="410" y="566" font-size="15" fill="#2563eb">2.286 / 6.511</text>
-<rect x="410" y="578" width="74.73" height="15" rx="3" fill="#2563eb"/>
+<text x="35" y="566" font-size="16" fill="#203047">10. commit 任务排队</text>
+<text x="35" y="591" font-size="12" fill="#64748b">测量步骤 10</text>
+<text x="410" y="566" font-size="15" fill="#2563eb">0.577 / 2.984</text>
+<rect x="410" y="578" width="9.42" height="15" rx="3" fill="#2563eb"/>
 <text x="915" y="566" font-size="15" fill="#c26a08">N/A</text>
 <rect x="20" y="626" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="649" font-size="14" fill="#203047">提交持久化 / Apply 推进</text>
-<text x="35" y="673" font-size="12" fill="#203047">步骤 12</text>
-<text x="410" y="649" font-size="15" fill="#2563eb">12.537 / 76.518</text>
-<rect x="410" y="661" width="409.81" height="15" rx="3" fill="#2563eb"/>
-<text x="915" y="649" font-size="15" fill="#c26a08">12.134 / 48.810</text>
-<rect x="915" y="661" width="396.62" height="15" rx="3" fill="#c26a08"/>
-<rect x="20" y="709" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="732" font-size="14" fill="#203047">CPU 业务计算</text>
-<text x="35" y="756" font-size="12" fill="#203047">步骤 3</text>
-<text x="410" y="732" font-size="15" fill="#2563eb">0.083 / 1.429</text>
-<rect x="410" y="744" width="2.72" height="15" rx="3" fill="#2563eb"/>
-<text x="915" y="732" font-size="15" fill="#c26a08">0.077 / 2.047</text>
-<rect x="915" y="744" width="2.51" height="15" rx="3" fill="#c26a08"/>
+<text x="35" y="649" font-size="16" fill="#203047">11. commit 元数据落盘</text>
+<text x="35" y="674" font-size="12" fill="#64748b">测量步骤 11</text>
+<text x="410" y="649" font-size="15" fill="#2563eb">2.286 / 6.511</text>
+<rect x="410" y="661" width="37.37" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="649" font-size="15" fill="#c26a08">N/A</text>
+<rect x="20" y="709" width="1360" height="76" rx="9" fill="#fff6e5"/>
+<text x="35" y="732" font-size="16" fill="#203047">12. 提交派发至 Apply</text>
+<text x="35" y="757" font-size="12" fill="#64748b">复合区间：H 包含 10 / 11 与 Apply 等待</text>
+<text x="410" y="732" font-size="15" fill="#2563eb">12.537 / 76.518</text>
+<rect x="410" y="744" width="204.95" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="732" font-size="15" fill="#c26a08">12.134 / 48.810</text>
+<rect x="915" y="744" width="198.35" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="792" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="815" font-size="14" fill="#203047">内存状态安装</text>
-<text x="35" y="839" font-size="12" fill="#203047">步骤 4</text>
-<text x="410" y="815" font-size="15" fill="#2563eb">0.055 / 1.009</text>
-<rect x="410" y="827" width="1.80" height="15" rx="3" fill="#2563eb"/>
-<text x="915" y="815" font-size="15" fill="#c26a08">0.065 / 1.906</text>
-<rect x="915" y="827" width="2.13" height="15" rx="3" fill="#c26a08"/>
+<text x="35" y="815" font-size="16" fill="#203047">3. CPU 业务计算</text>
+<text x="35" y="840" font-size="12" fill="#64748b">测量步骤 3</text>
+<text x="410" y="815" font-size="15" fill="#2563eb">0.083 / 1.429</text>
+<rect x="410" y="827" width="1.36" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="815" font-size="15" fill="#c26a08">0.077 / 2.047</text>
+<rect x="915" y="827" width="1.26" height="15" rx="3" fill="#c26a08"/>
 <rect x="20" y="875" width="1360" height="76" rx="9" fill="white"/>
-<text x="35" y="898" font-size="14" fill="#203047">结果完成 / 驱动观察</text>
-<text x="35" y="922" font-size="12" fill="#203047">步骤 5</text>
-<text x="410" y="898" font-size="15" fill="#2563eb">2.018 / 11.263</text>
-<rect x="410" y="910" width="65.98" height="15" rx="3" fill="#2563eb"/>
-<text x="915" y="898" font-size="15" fill="#c26a08">0.122 / 3.320</text>
-<rect x="915" y="910" width="3.99" height="15" rx="3" fill="#c26a08"/>
-<text x="30" y="1018" font-size="15" fill="#203047">网络含 Follower 落盘；磁盘含软件路径；JVM/GC/抢占独占耗时 UNKNOWN。</text>
-<text x="30" y="1050" font-size="15" fill="#203047">Diagnostic E2E: H 49.291 / 132.162 ms; J 25.415 / 69.102 ms.</text>
-<text x="30" y="1082" font-size="15" fill="#203047">测量 2026-11-05；报告 2026-11-07；生产源码一致，本次未重跑。</text>
+<text x="35" y="898" font-size="16" fill="#203047">4. 内存状态安装</text>
+<text x="35" y="923" font-size="12" fill="#64748b">测量步骤 4</text>
+<text x="410" y="898" font-size="15" fill="#2563eb">0.055 / 1.009</text>
+<rect x="410" y="910" width="1.00" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="898" font-size="15" fill="#c26a08">0.065 / 1.906</text>
+<rect x="915" y="910" width="1.07" height="15" rx="3" fill="#c26a08"/>
+<rect x="20" y="958" width="1360" height="76" rx="9" fill="white"/>
+<text x="35" y="981" font-size="16" fill="#203047">5. 结果完成 / 驱动观察</text>
+<text x="35" y="1006" font-size="12" fill="#64748b">测量步骤 5</text>
+<text x="410" y="981" font-size="15" fill="#2563eb">2.018 / 11.263</text>
+<rect x="410" y="993" width="32.99" height="15" rx="3" fill="#2563eb"/>
+<text x="915" y="981" font-size="15" fill="#c26a08">0.122 / 3.320</text>
+<rect x="915" y="993" width="2.00" height="15" rx="3" fill="#c26a08"/>
+<text x="30" y="1098" font-size="15" fill="#203047">第 2 项 = 第 9 项 + 第 12 项；P99 不可相加。网络项含 Follower 落盘，纯资源耗时未知。</text>
+<text x="30" y="1130" font-size="15" fill="#203047">Diagnostic E2E: H 49.291 / 132.162 ms; J 25.415 / 69.102 ms.</text>
+<text x="30" y="1162" font-size="15" fill="#203047">测量 2026-11-05；报告 2026-11-07；本次仅补全图表，没有新增计时。</text>
 </g></svg>

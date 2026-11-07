@@ -32,9 +32,10 @@ Core positions use separate diagnostic samples, Mean / P99 ms, **not an additive
 | Shared I/O queue | 6 | 1.715 / 9.908 | 0.725 / 4.260 |
 | Leader disk durability | 7 | 4.274 / 9.502 | 1.416 / 5.058 |
 | Network + follower disk + ACK | 8 | 12.849 / 28.171 | 9.446 / 22.535 |
+| Accepted to commit dispatch (composite) | 9 | 25.692 / 48.357 | 11.846 / 27.058 |
 | Commit task queue | 10 | 0.577 / 2.984 | N/A |
 | Commit metadata durability | 11 | 2.286 / 6.511 | N/A |
-| Commit durability / Apply progress | 12 | 12.537 / 76.518 | 12.134 / 48.810 |
+| Commit dispatch to Apply (composite) | 12 | 12.537 / 76.518 | 12.134 / 48.810 |
 | CPU business computation | 3 | 0.083 / 1.429 | 0.077 / 2.047 |
 | Memory state installation | 4 | 0.055 / 1.009 | 0.065 / 1.906 |
 | Result completion / observation | 5 | 2.018 / 11.263 | 0.122 / 3.320 |

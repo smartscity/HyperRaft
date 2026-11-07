@@ -13,17 +13,18 @@
   "visualReview": "4 SVGs rendered; bilingual flows and resource charts inspected",
   "englishHanScan": "PASS",
   "files": {
-    "overview.en.svg": "d7630846aadb3d8a69f41dbb90414b710609488fb6034234b7d3a0d6d06154bc",
+    "overview.en.svg": "d730237453ba3034fdd1793e727733f1c51be0fe1d1526bcab60de5d24c0d46b",
     "flow.zh-CN.svg": "e1700dc557899b8d93ba2f4c2f570defcd3554205725ba635ea39ca08465cfd8",
-    "final-report.zh-CN.md": "5a3a7226b1af0199140fc4a37b2d8fc47698d48f11c4bfcab77fdc7014ed727a",
+    "final-report.zh-CN.md": "2567880b872129e49e4f3d8bf55591f5dad0dd434047407178b8363f5f574572",
     "flow.en.svg": "a6e9bfb3e15e06a0ac50b8040a47839d8241b011e6a1cb62e75d2a5c82471c95",
-    "overview.zh-CN.svg": "180c8abe031e42e44ac88c5e16ac5b5ff83f61a10e00e87d98c55b981e4d67e5",
-    "final-report.en.md": "618b9498bbb72bb9ccc7f3758394eebc1ecdcd5efc72ce515d595f20e22d9574"
+    "overview.zh-CN.svg": "7ed722d8e7e651514ce94c0f7a944904c68635b0356ac472e1c250a48edad59a",
+    "final-report.en.md": "9fa685fbbdf3eb45627739e5b38bb52afa0d6df94f3c5e2a0f22145b309bdaee"
   },
   "documentationValidation": {
     "markdown_files": 304,
     "local_links_checked": 1571,
     "mermaid_blocks": 75,
     "errors": []
-  }
+  },
+  "chartCorrection": "Added missing position 9; promoted all step numbers to primary labels; highlighted 9/12 and documented overlapping composite spans. Both localized charts rendered and visually checked; no new measurements."
 }
