@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "reportDate": "2026-11-07",
-  "reviewedHead": "f934cedc1d7965b4a21256da0632552bd0cb5330",
+  "reviewedHead": "592837bbd94a07f2690abf664cf15e2ec1c9ff79",
   "measuredSource": "7a8dd64bf4d99691ca7233a4434320172c76f513",
   "productionBuildHarnessDiff": "NONE",
   "newBenchmark": "NOT RUN",
@@ -15,10 +15,10 @@
   "files": {
     "overview.en.svg": "d730237453ba3034fdd1793e727733f1c51be0fe1d1526bcab60de5d24c0d46b",
     "flow.zh-CN.svg": "e1700dc557899b8d93ba2f4c2f570defcd3554205725ba635ea39ca08465cfd8",
-    "final-report.zh-CN.md": "2567880b872129e49e4f3d8bf55591f5dad0dd434047407178b8363f5f574572",
+    "final-report.zh-CN.md": "7ed6c79ae68e6d1b7ec9bbad2c2117fb1f9ce8a79ed6038dfa68290fda3144b9",
     "flow.en.svg": "a6e9bfb3e15e06a0ac50b8040a47839d8241b011e6a1cb62e75d2a5c82471c95",
     "overview.zh-CN.svg": "7ed722d8e7e651514ce94c0f7a944904c68635b0356ac472e1c250a48edad59a",
-    "final-report.en.md": "9fa685fbbdf3eb45627739e5b38bb52afa0d6df94f3c5e2a0f22145b309bdaee"
+    "final-report.en.md": "7c5e20c23ef263f851af4f7f6ed2031c5a9d8367b265026e9459ca778a8f0f4a"
   },
   "documentationValidation": {
     "markdown_files": 304,
@@ -26,5 +26,15 @@
     "mermaid_blocks": 75,
     "errors": []
   },
-  "chartCorrection": "Added missing position 9; promoted all step numbers to primary labels; highlighted 9/12 and documented overlapping composite spans. Both localized charts rendered and visually checked; no new measurements."
+  "chartCorrection": "Added missing position 9; promoted all step numbers to primary labels; highlighted 9/12 and documented overlapping composite spans. Both localized charts rendered and visually checked; no new measurements.",
+  "plainLanguageRevision": {
+    "status": "PASS",
+    "scope": "Bilingual overview, all 12 causal explanations, experiment ledger and next-step plan; reporting contract updated.",
+    "comparisonTables": "All non-ledger tables unchanged byte-for-byte against reviewedHead.",
+    "diagrams": "All 4 SVG files and both Mermaid blocks unchanged against reviewedHead; prior visual review retained, no new render.",
+    "englishHanScan": "PASS",
+    "sectionCoverage": "12 positions, 4 explanatory paragraphs each, both languages.",
+    "codeCorrespondence": "No production/build/harness diff from measuredSource, including worktree.",
+    "newBuildCodeTestsBenchmark": "NOT RUN"
+  }
 }

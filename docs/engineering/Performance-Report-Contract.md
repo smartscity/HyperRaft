@@ -34,6 +34,17 @@ Each position must state:
 4. Candidate solution, necessary correctness invariant and falsifiable validation.
 5. Tried options, experiment IDs, gains/regressions and scope of rejection.
 
+Write the causal explanation as readable prose, not as a list of probe names or
+compressed technical labels. Start with what the request is doing or waiting for,
+which component must act next, and why that dependency exists. Then explain the
+measured gap, what the experiment establishes, and what remains unresolved.
+Define technical terms on first use; translate explanatory prose in the Chinese
+report rather than leaving English shorthand. Use explicit controls for every
+gain/regression and explain how a local gain can coexist with an E2E regression.
+An optimization proposal must identify the wait it intends to remove and the
+measurement that would support or reject that explanation. Apply this standard
+to the overview, all twelve positions, experiment ledger and next-step plan.
+
 Do not manufacture a cause where evidence is absent. Missing independent JRaft
 markers mean N/A, not zero. Untested proposals are NOT RUN, never ruled out.
 A workload-specific regression does not permanently disprove an entire mechanism.

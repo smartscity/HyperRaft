@@ -1,12 +1,16 @@
 # Current normal-write performance: overview → twelve positions
 
-Report date 2026-11-07; HEAD f934ced, measured source 7a8dd64 on 2026-11-05. Commit/worktree comparison confirms identical production, build and harness; documentation differs. Existing measurements apply to current code; no new benchmark. Default is combined W1; W2 and COMMIT_ONLY are controls.
+Report date 2026-11-07. Reviewed code: 592837b; measured source: 7a8dd64, measured on 2026-11-05. Production code, build configuration and benchmark harness match; intervening changes are documentation only. This report reuses those measurements and does not represent a new Benchmark.
+
+The current default adds completion wakeup and an earlier commit check to COMMIT_ONLY, with replication window 1; this is “combined W1.” COMMIT_ONLY prioritizes commit work alone; COMMIT_BASE denotes its window-1 control. W1 / W2 mean replication-window limits of 1 / 2. W2 and standalone COMMIT_ONLY are comparison variants, not the current default.
 
 [Actions 42042523520 · attempt 2](https://github.com/smartscity/HyperRaft/actions/runs/42042523520)
 
 ## 1. Overview: E2E and core resource positions
 
-W1 probe-free mean is about twice JRaft. Execution PASS; broad combined gains NOT_MET. Main diagnostic gaps are admission and pre-commit progress; neither network nor disk alone is established as the cause.
+**The default configuration takes about twice as long as JRaft on average. The largest diagnostic gaps are position 1, waiting for admission, and position 9, waiting from admission to commit dispatch.** Execution and data-completeness checks passed (PASS), but the goal of consistent overall improvement from the combined changes was not met (NOT_MET). Earlier commit processing shortened one interval without offsetting increases elsewhere. Position 12 tails and position 5 completion delivery also need further investigation.
+
+Start with end-to-end results without diagnostic probes, then inspect the separately measured positions. Mean is the average; P99 / P99.9 are latencies below which 99% / 99.9% of requests fall. fixed-default starts without preloaded history; fixed-history starts with 4096 historical records. H means HyperRaft, J means JRaft; a positive latency delta means HyperRaft is slower.
 
 | Load / window | HyperRaft Mean / P99 / P99.9 ms | JRaft Mean / P99 / P99.9 ms | H Mean Δ |
 |---|---:|---:|---:|
@@ -24,7 +28,9 @@ W1 probe-free mean is about twice JRaft. Execution PASS; broad combined gains NO
 
 Throughput is total successes / total measured duration across three rounds, not peak capacity.
 
-Core positions use separate diagnostic samples, Mean / P99 ms, **not an additive resource bill**. Network includes follower persistence/ACK handling; disk includes software. Pure RTT, device service and exclusive JVM/GC/preemption time UNKNOWN.
+The resource chart shows where elapsed time is observed. Values are Mean / P99 in milliseconds. The Leader is the primary replica; Followers replicate its log; an ACK is a returned acknowledgment. Apply means executing business logic and updating business state after commitment.
+
+**The rows overlap and cannot be added into a total.** Position 8 includes transport, follower persistence and acknowledgment processing, not just network transit. Positions 7 and 11 include storage software work, not just device service. The measurements do not isolate network round-trip time, device service, JVM garbage collection or thread preemption. A tall bar alone cannot identify which resource caused the delay.
 
 | Core position | Step | HyperRaft | JRaft |
 |---|---:|---:|---:|
@@ -42,7 +48,9 @@ Core positions use separate diagnostic samples, Mean / P99 ms, **not an additive
 
 ![Overview](overview.en.svg)
 
-Diagnostic E2E H 49.291 / 132.162 ms, J 25.415 / 69.102 ms. Same-request means on 1→9→12→3→4→5 are additive; 2=9+12. Mean gap about 23.876 ms; 1/9 contribute 7.733/13.846 ms, about 90.4%. This locates gaps, not exclusive resource causes. 6/7/8 nest in 9, 10/11 in 12; do not double-count/add P99 or subtract diagnostics from probe-free results.
+Diagnostic end-to-end Mean / P99 is 49.291 / 132.162 ms for HyperRaft and 25.415 / 69.102 ms for JRaft. Of the 23.876 ms mean gap, positions 1 and 9 contribute 7.733 and 13.846 ms, together about 90.4%. That supports prioritizing these positions, while leaving the individual network, disk and scheduling contributions unresolved.
+
+The side-by-side flow follows the same request through 1→9→12→3→4→5; their means are additive. Position 2 encompasses 9+12. Positions 6/7/8 lie within 9, and 10/11 within 12, so showing them again in the sequential path would double-count time. Percentiles are not additive because each position can have different slow requests. Diagnostic and probe-free results also use different samples; subtracting them does not measure probe overhead.
 
 ```mermaid
 flowchart LR
@@ -82,7 +90,7 @@ flowchart LR
 
 ## 2. Detail: twelve causes, proposals and dispositions
 
-Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no equivalent measurement, not zero. **No gain here is not permanent rejection.** T IDs refer to section 3.
+Each position explains the work and waiting, what the evidence establishes, previous attempts and the next experiment. Explaining why a code path waits does not prove that it causes the entire gap against JRaft. Unresolved causes are stated explicitly. N/A means no equivalent independent measurement, not zero. A regression in one configuration does not permanently rule out a whole approach. Section 3 identifies the experiments and controls.
 
 ### 1. Submission / admission queue
 
@@ -90,9 +98,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 8.905 / 55.844 | 1.172 / 7.467 | +7.733 ms / +659.99% |
 
-- **Cause status/evidence**：Partly confirmed: one storage slot blocks ordinary appends; residence 7.909 ms (88.81%), APPEND/COMMIT intersections 2.797/2.395 ms. Not exclusive causation of the cross-engine gap; endpoints differ.
-- **Candidate/verification**：Correlate batches, slot release, future publication and owner consumption before bounded coalescing/pipelining; verify ownership, failures and fairness.
-- **Tried/rejection scope**：T1 raises 9.502→9.860 ms; T3 improves mean but worsens P99; T6 does not establish pure lock causation.
+**Work and waiting.** It is already queued but cannot start its write. Each replica currently permits one storage operation at a time: writing a log batch or persisting how far the log has committed. Until that operation finishes and the Raft-driving thread recognizes completion, the next ordinary batch remains queued.
+
+**Gap and cause.** That serialization is a confirmed source of waiting. Admission averages 8.905 ms, including 7.909 ms of queue residence, or 88.81%. The admission interval intersects append and commit storage operations for 2.797 and 2.395 ms respectively. Those operations also contain task queueing and completion collection, so these are not pure disk-service times. JRaft ends its admission measurement at a different point; serialization has not been shown to explain its entire advantage.
+
+**Evidence and limitations.** Completion notification makes the protocol thread learn about finished work sooner; it does not remove the batch-to-batch restriction. Actual batches fell from 17.07 to 14.56 entries with wakeup alone, creating more writes for the same workload. Admission rose from 9.502 to 9.860 ms. Smaller batches are confirmed; how much they offset wakeup savings is unresolved. The combination improves mean but worsens P99, and earlier lock-shortening experiments did not establish stable gains.
+
+**Next validation.** Correlate actual batch sizes and write counts with I/O completion and protocol-thread collection, then test bounded coalescing. Overlapping next-batch admission with prior persistence requires explicit index reservation, leadership-change and failure ownership. Accept changes only with E2E, low-load tails and other-group fairness checks.
 
 ### 2. Accepted to business Apply
 
@@ -100,9 +112,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 38.230 / 106.513 | 23.980 / 64.071 | +14.250 ms / +59.42% |
 
-- **Cause status/evidence**：Confirmed 9+12, mostly position 9; no independent cause or double-counting.
-- **Candidate/verification**：Use same-request joint waits and probe-free E2E; check waiting transfer.
-- **Tried/rejection scope**：T3 adds 1.446 ms, rejecting shorter-subsegment implies shorter-whole.
+**Work and waiting.** After admission, a request still needs replication, commit eligibility, commit persistence and scheduling before business execution starts. This is the encompassing wait for positions 9 and 12.
+
+**Gap and cause.** HyperRaft averages 38.230 ms versus JRaft 23.980 ms, a 14.250 ms gap. Position 9 contributes 13.846 ms and position 12 contributes 0.404 ms. Most of the gap is therefore before commit dispatch, not in business computation. This locates the delay without yet separating every network, disk and scheduling cause.
+
+**Evidence and limitations.** The wakeup-plus-earlier-check combination adds 1.446 ms versus COMMIT_ONLY here. Its last pre-dispatch segment improves, but admission-to-business-start does not. A local saving alone is insufficient evidence of an overall improvement.
+
+**Next validation.** Review positions 9 and 12 together for the same requests, alongside probe-free E2E and tails. Otherwise waiting can simply move downstream. Their means can be reconciled with the total; their P99s cannot be added.
 
 ### 3. Business computation
 
@@ -110,9 +126,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 0.083 / 1.429 | 0.077 / 2.047 | +0.006 ms / +8.08% |
 
-- **Cause status/evidence**：UNKNOWN: tiny mean gap about 0.006 ms, lower P99, same SHARED business; no CPU/compilation/pause attribution.
-- **Candidate/verification**：Profile equal inputs; preserve balances, receipts, outbox and outcomes.
-- **Tried/rejection scope**：T1/T2/T3 do not isolate computation; no specific algorithm ruled out.
+**Work and waiting.** Account business logic computes the operation's result. The measurement is elapsed wall-clock time, not exclusive CPU consumption.
+
+**Gap and cause.** HyperRaft averages 0.083 ms, JRaft 0.077 ms, about 0.006 ms apart; HyperRaft has lower P99. This is much smaller than admission, commit progress or delivery gaps. Both execute the same SHARED business logic; no evidence currently identifies a substantial HyperRaft algorithm defect here.
+
+**Evidence and limitations.** The cause is unresolved. Execution, JIT compilation, scheduling or observation may affect such a small difference, but their contributions were not isolated. Wakeup and commit-order trials do not independently change business computation and cannot establish algorithmic causality. No specific computation optimization has been ruled out.
+
+**Next validation.** Deprioritize this position until CPU profiling identifies a concrete hotspot. Test that hotspot with identical inputs while preserving balances, receipts, pending business events and complete outcome equivalence.
 
 ### 4. Immutable state installation
 
@@ -120,9 +140,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 0.055 / 1.009 | 0.065 / 1.906 | -0.010 ms / -15.66% |
 
-- **Cause status/evidence**：Observed advantage; causal explanation UNKNOWN. Sharing exists but does not establish the cross-engine cause.
-- **Candidate/verification**：Preserve immutable roots/history and require allocation/CPU evidence.
-- **Tried/rejection scope**：Historical COPY/SHARED measures copy costs, not this exact gap; no installation option ruled out.
+**Work and waiting.** The newly computed business state becomes available for subsequent requests. This involves in-memory state installation and related work, not one isolated memory access.
+
+**Gap and cause.** HyperRaft averages 0.055 ms versus JRaft 0.065 ms and also has lower P99. There is currently no cross-engine deficit to recover here. Changing every position merely to claim an optimization would be unjustified.
+
+**Evidence and limitations.** The isolated cause remains unproven. Immutable state and structural sharing are implemented, but their existence does not prove they explain the roughly 0.010 ms advantage. Historical COPY/SHARED controls examine copying costs rather than this exact cross-engine delta. No installation proposal was independently falsified this round.
+
+**Next validation.** Preserve current semantics. If growing history exposes allocation or CPU costs, measure objects allocated and CPU spent per installation; then verify that previous states remain immutable and history has not been removed.
 
 ### 5. Applied result to observed completion
 
@@ -130,9 +154,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 2.018 / 11.263 | 0.122 / 3.320 | +1.896 ms / +1553.58% |
 
-- **Cause status/evidence**：UNKNOWN: 2.018 versus 0.122 ms mixes results, futures, callbacks and driver observation; not all network.
-- **Candidate/verification**：Split encoding, future completion, callback and observation timing/threads; retain success after Apply.
-- **Tried/rejection scope**：T3 barely changes 2.020→2.018 ms; T4 W2 2.750 ms; other future policies remain open.
+**Work and waiting.** Business state is installed, but the caller has not yet observed completion. This includes result handling and propagation through futures, callbacks and the benchmark driver's observation. A future is the object carrying an asynchronous operation's completion result.
+
+**Gap and cause.** HyperRaft averages 2.018 ms against JRaft 0.122 ms, about 1.896 ms extra after business execution. Calling that a network delay would be misleading: this benchmark invokes a local API without a separate client RPC connection.
+
+**Evidence and limitations.** Existing markers identify installation end and driver-observed completion, not each intermediate handoff. Result processing, future completion, callbacks and observation scheduling have not been isolated. The combination barely changes 2.020 to 2.018 ms; window 2 raises it to 2.750 ms. These trials do not solve delivery, but do not rule out all completion-notification strategies.
+
+**Next validation.** Timestamp result-processing completion, future completion, callback start/end and driver observation. Locate the longest handoff before reducing thread switches or changing notification. Caller-visible success must still follow business Apply.
 
 ### 6. Storage setup / queue
 
@@ -140,9 +168,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 1.715 / 9.908 | 0.725 / 4.260 | +0.990 ms / +136.59% |
 
-- **Cause status/evidence**：Known shared I/O queue/setup; batch frequency, preemption/probe shares UNKNOWN, not physical disk service.
-- **Candidate/verification**：Correlate task submission/start, depth and batch bytes/entries before bounded executor changes.
-- **Tried/rejection scope**：T1 raises 1.642→1.763 ms; T3 1.715 ms; earlier wakeup is not automatically better.
+**Work and waiting.** Its log-storage task has been submitted, but the disk-work thread has not started it. The measured interval also includes preparation between submission and execution; it is not exclusively time inside an executor queue.
+
+**Gap and cause.** Shared workers execute storage tasks asynchronously. Earlier tasks, unavailable CPU time and task setup can all delay execution. HyperRaft averages 1.715 ms versus JRaft 0.725 ms. The code explains the handoff, but not which contributor dominates the extra 0.990 ms.
+
+**Evidence and limitations.** The tested changes did not resolve this wait. Wakeup alone changes 1.642 to 1.763 ms; the combination is 1.715 ms. It wakes the protocol-driving thread rather than letting storage work bypass its executor. More small batches may also increase task counts, but that effect is not independently quantified.
+
+**Next validation.** Record task submission, queue entry and execution start with queue depth and batch size. Change executor policy only after identifying the main delay. Keep bounded admission and shared workers rather than adding a thread per Group or allowing unlimited accumulation.
 
 ### 7. Leader synchronous log persistence
 
@@ -150,9 +182,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 4.274 / 9.502 | 1.416 / 5.058 | +2.857 ms / +201.74% |
 
-- **Cause status/evidence**：Known FileLogStorage log/metadata persistence versus RocksDB; H actual batch 14.91 entries. Individual protocol/batch/syscall/scheduling shares UNKNOWN.
-- **Candidate/verification**：Measure per-batch WAL/metadata/directory forces and service; preserve sync semantics and crash recovery.
-- **Tried/rejection scope**：T3 improves 4.754→4.274 ms; T1 14.56 entries and 5.602 ms. Disabling sync is untested and non-equivalent.
+**Work and waiting.** The storage thread is making the leader log recoverable. HyperRaft's FileLogStorage path includes log writes and durable metadata updates; JRaft uses its native RocksDB log path.
+
+**Gap and cause.** HyperRaft averages 4.274 ms versus JRaft 1.416 ms, about 2.857 ms more. The full persistence implementation path is slower. This does not establish a slower SSD: write patterns, realized batches, metadata handling and syscalls differ, while software execution and scheduling also contribute to elapsed time.
+
+**Evidence and limitations.** Current HyperRaft batches average 14.91 entries. Wakeup alone reduces baseline batches from 17.07 to 14.56 and changes this span from 4.754 to 5.602 ms; the combination instead reaches 4.274 ms. Batch and timing changes coexist without proving that batching explains all of them. The combination has a local gain but still trails JRaft.
+
+**Next validation.** Correlate entries/bytes with log-file, metadata-file and directory force counts and durations per batch. Determine whether equal work incurs more persistence operations before testing coalescing. Disabling synchronous persistence was not tested and is not an equivalent-reliability optimization. Preserve crash-recovery validation.
 
 ### 8. First send to first successful ACK
 
@@ -160,9 +196,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 12.849 / 28.171 | 9.446 / 22.535 | +3.403 ms / +36.03% |
 
-- **Cause status/evidence**：Partly known transport, follower queue/persistence, ACK return/consumption; pure RTT and shares UNKNOWN. Same-host data do not prove cross-host disadvantage.
-- **Candidate/verification**：Correlate send/receive, follower durable and ACK send/receive/consume with clock-skew treatment across hosts.
-- **Tried/rejection scope**：T5 alignment leaves gap; parameter mismatch is not all of it. T4 W2 grows to 15.490 ms.
+**Work and waiting.** The leader has sent logs and is waiting for a successful acknowledgment that can contribute to a majority. The follower must process the request, persist its log and return confirmation; the leader must then handle that confirmation. Transmission is only part of the path.
+
+**Gap and cause.** The full span averages 12.849 ms for HyperRaft and 9.446 ms for JRaft, a 3.403 ms difference. Current evidence does not isolate transport, follower persistence or acknowledgment consumption as the dominant cause. The chart's network-related position is not pure RTT, and same-host data do not establish cross-host networking performance.
+
+**Evidence and limitations.** The gap remains after matching window and batch limits, rejecting the explanation that larger JRaft limits account for all of it. HyperRaft window 2 increases this span to 15.490 ms while potentially helping other positions. Larger windows do not make every segment faster.
+
+**Next validation.** Timestamp send, follower receive, follower durability, acknowledgment send, leader receive and leader consumption. Optimize the station that actually dominates. Cross-machine analysis must handle clock skew rather than directly subtracting unrelated machine clocks.
 
 ### 9. Accepted to commit dispatch
 
@@ -170,9 +210,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 25.692 / 48.357 | 11.846 / 27.058 | +13.846 ms / +116.89% |
 
-- **Cause status/evidence**：Confirmed partition: 10.226 ms accepted→send, 12.849 ms send→both observed, 2.618 ms both→dispatch. Slot/window constraints remain; last span is not exact future-ready delay.
-- **Candidate/verification**：Add COMMIT_ONLY W2; control realized batches before wake/coalescing trials, measure future publication/owner consumption, preserve quorum/durability.
-- **Tried/rejection scope**：T3 saves 0.531 ms at end but adds about 0.768 ms earlier; total +0.237 ms. T2 fails whole-span gain; T4 has tail tradeoffs.
+**Work and waiting.** A request is admitted but commit work has not yet been dispatched. HyperRaft averages 25.692 ms against JRaft 11.846 ms, a 13.846 ms difference: the largest current diagnostic gap.
+
+**Gap and cause.** A commit function is not simply running for 25 ms. There are three intervals: admitted to first send, about 10.226 ms; first send until local durability and successful acknowledgment are both observed, about 12.849 ms; then both conditions observed to commit dispatch, about 2.618 ms. The middle includes replication and related handling. The last starts at observations rather than exact future publication. This partitions time without proving one unique cause for the cross-engine gap.
+
+**Evidence and limitations.** The combination reduces the last interval from 3.149 to 2.618 ms, saving about 0.531 ms, but adds about 0.768 ms earlier. The whole span grows about 0.237 ms. Window 2 cuts pre-send waiting to 3.092 ms but increases other waits and some tails. Neither is an unconditional overall win.
+
+**Next validation.** Add COMMIT_ONLY with window 2 to test whether window gains need wakeup and earlier checking at all. Then control or account for realized batches when testing earlier completion awareness. Only advance commit when majority, current-term and durability conditions hold; never shorten this metric by reporting success early.
 
 ### 10. Commit storage queue
 
@@ -180,9 +224,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 0.577 / 2.984 | N/A | N/A |
 
-- **Cause status/evidence**：N/A: separate H commit-I/O queue has no equivalent J marker. Missing is not zero; no cross-engine cause established.
-- **Candidate/verification**：Inspect H frequency/queue/coalescing while preserving recovery/failures; compare enclosing paths.
-- **Tried/rejection scope**：T3 improves H 0.702→0.577 ms and P99; no J ranking.
+**Work and waiting.** The protocol thread has submitted work to persist commit progress, but the disk-work thread has not begun that task. Like position 6, this is a task handoff, specifically for commit metadata.
+
+**Gap and cause.** HyperRaft averages 0.577 ms, but JRaft exposes no equivalent standalone boundary. N/A means it cannot be separately aligned, not that JRaft waits zero time. Continue comparing the enclosing commit-to-Apply path.
+
+**Evidence and limitations.** The combination reduces HyperRaft's own baseline from 0.702 to 0.577 ms, with lower P99 too. This is a real local gain, not proof of a faster complete commit path or an advantage over JRaft.
+
+**Next validation.** Record commit-task frequency, preceding tasks and execution start. If adjacent updates can safely be combined, evaluate bounded coalescing while preserving which entries remain committed after failure or restart.
 
 ### 11. Commit metadata persistence
 
@@ -190,9 +238,13 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 2.286 / 6.511 | N/A | N/A |
 
-- **Cause status/evidence**：N/A: H explicitly persists/replaces commit metadata and forces directory; no equivalent J marker. Recovery difference known, cost delta UNKNOWN.
-- **Candidate/verification**：Measure forces before coalescing/format changes; preserve recovery, monotonicity and success semantics.
-- **Tried/rejection scope**：T3 improves 2.437→2.286 ms but worsens P99. Removing persistence/disabling sync untested and non-equivalent.
+**Work and waiting.** The running commit task saves how far the log is committed. HyperRaft explicitly persists commit metadata, involving metadata updates/replacement and directory force. This is real persistence work rather than an in-memory assignment.
+
+**Gap and cause.** HyperRaft averages 2.286 ms. No equivalent JRaft standalone timing exists, so a reliable cross-engine delta cannot be computed. Different persistence/recovery strategies are source facts; a missing marker proves neither that JRaft has no related cost nor that HyperRaft's write is unnecessary.
+
+**Evidence and limitations.** The combination reduces HyperRaft's mean from 2.437 to 2.286 ms but raises P99. Mean improves without a joint tail improvement. Removing this persistence or disabling synchronous writes was not validated and would change reliability conditions.
+
+**Next validation.** Separate metadata writing, force, replacement and directory-force costs before deciding whether adjacent commit updates should be combined. Changes must preserve the recovered commit position, monotonicity and caller-success requirements.
 
 ### 12. Commit dispatch to business Apply
 
@@ -200,29 +252,43 @@ Partial confirmation is not complete causality. UNKNOWN is unresolved; N/A is no
 |---:|---:|---:|
 | 12.537 / 76.518 | 12.134 / 48.810 | +0.404 ms / +3.33% |
 
-- **Cause status/evidence**：Partly known: H includes commit durability and Apply. Its regression mainly follows owner callback (7.519→9.062 ms); queue/prior-business/preemption shares UNKNOWN.
-- **Candidate/verification**：Split publication, Apply enqueue/start, reads and prior business; check waiting transfer with shared bounded workers.
-- **Tried/rejection scope**：T3 raises 11.328→12.537 ms; T4 W2 13.572 ms; other Apply policies not ruled out.
+**Work and waiting.** Commit work has been dispatched, but business logic has not started. HyperRaft includes commit persistence and subsequent business-execution progress here. This is not exclusively an Apply executor's queue.
+
+**Gap and cause.** HyperRaft averages 12.537 ms versus JRaft 12.134 ms, only about 0.404 ms extra, but P99 is 76.518 versus 48.810 ms. Internal work also differs; similar means do not establish equivalent costs.
+
+**Evidence and limitations.** Against its own baseline the span grows from 11.328 to 12.537 ms. The observed interval after the protocol-thread completion callback and before computation grows from 7.519 to 9.062 ms. Much of the regression is downstream of commit dispatch. Prior business work, reads, queueing and preemption have not been isolated. Already-running business execution may directly observe published commit state, so not every request waits for the same callback notification.
+
+**Next validation.** Timestamp commit publication, business-task enqueue/start, log retrieval and preceding request work. Locate the longest wait before changing scheduling. Window 2 raises this position to 13.572 ms and does not solve it. Continue accepting changes using positions 9 and 12 together plus probe-free E2E, preventing waiting from merely moving downstream.
 
 ## 3. Experiment ledger and next steps
 
-| ID | Proposal | Result | Disposition |
+Positive latency changes mean slower; negative changes mean faster. Unless otherwise stated, T1–T3 compare against this run's COMMIT_ONLY window-1 baseline.
+
+| ID | Change | Measured result | Supported conclusion |
 |---|---|---|---|
-| T1 | Wake only | Empty Mean −2.17%; history +4.08%; batch 17.07→14.56 | No universal win; retain local collection gain |
-| T2 | Earlier check only | History Mean +6.25%, P99 +85.61% | Do not promote alone; other policies open |
-| T3 | Combined W1 | Empty Mean −1.02%, P99.9 +9.23%; history Mean +1.75% | Broad NOT_MET |
-| T4 | Combined W2 | vs COMMIT_BASE Mean −8.65%/−8.10%; vs W1 history P99 +4.92%, P99.9 +22.93% | Retain conditionally; COMMIT_ONLY W2 missing |
-| T5 | JRaft alignment | W1/W2, 32 entries, 49152 B | Gap remains; mismatch is not the entire cause |
-| T6 | Prior ACK priority / lock factorial | ACK+COMMIT empty Mean +15.82%; unlock with continuation +7.18%/+2.53% | Prior internal controls do not support promotion; workload-dependent |
-| T7 | COMMIT_ONLY W2 / bounded coalescing / future-ready probes | NOT RUN | Proposed, not ruled out |
+| T1 | Wake the protocol thread after storage completion | Empty-history mean −2.17%; preloaded-history mean +4.08%; batch 17.07→14.56 entries | Local collection benefit, but smaller batches and no joint improvement across workloads |
+| T2 | Check commit eligibility earlier | Preloaded-history mean +6.25%, P99 +85.61% | Do not adopt this variant alone; other check policies remain open |
+| T3 | Wakeup plus earlier check, window 1 | Empty-history mean −1.02%, P99.9 +9.23%; preloaded-history mean +1.75% | Mean and tails do not improve together; overall gain target NOT_MET |
+| T4 | The same combination, window 2 | Against COMMIT_BASE, empty/preloaded means −8.65%/−8.10%; against combined W1, preloaded P99 +4.92%, P99.9 +22.93% | Better means with a tail tradeoff; standalone COMMIT_ONLY window 2 remains missing |
+| T5 | Align JRaft replication window and batch limits | Both test windows 1/2, up to 32 entries and 49152 bytes per batch; gap remains | Parameter mismatch alone does not explain the result; actual batch sizes still need comparison |
+| T6 | Earlier run: prioritize ACK handling and shorten lock holding | ACK+COMMIT empty-history mean +15.82%; release-with-pending-continuation variant empty/preloaded means +7.18%/+2.53% | Prior within-run controls do not support these variants; this does not reject all scheduling or lock improvements |
+| T7 | COMMIT_ONLY window 2; bounded batch formation; finer completion timestamps | NOT RUN | Proposed experiments, none ruled out by measurement |
 
-T1–T5 use current-run controls; T6 uses prior-run internal comparisons, never subtracting absolute times across runs. Smaller batches are measured; their delay contribution still needs per-batch force/service evidence.
+T1–T5 use this run's controls. T6 cites only comparisons within its earlier run, not differences between absolute times from unrelated runners. Smaller batches are measured; their causal latency contribution still requires correlating batch sizes, writes, forced persistence and waiting.
 
-Priorities: P0 add COMMIT_ONLY W2; P1 correlate batches, force, queues and collection before coalescing; P2 split 5/12. Change one attributable factor; check equal work, rounds, Mean/P99/P99.9 and correctness without weakening durability/quorum/Apply.
+Run the next experiments in this order, changing one main factor at a time:
+
+1. **Separate window gains from combination gains.** Add COMMIT_ONLY window 2 alongside COMMIT_ONLY window 1 and combined window 2 in the same run. Similar means with better tails would support removing additions that do not contribute.
+2. **Address waiting in positions 1 and 9.** Follow each batch through formation, storage submission, persistence completion and protocol-thread recognition. If smaller batches create more storage operations, test batching with explicit time and size bounds. If completion delivery dominates, optimize that handoff. Do not assume locks or wakeups explain everything.
+3. **Split positions 5 and 12 before moving more work downstream.** Separate result processing, asynchronous completion, callbacks and driver observation in position 5. Separate commit publication, business-task queueing, log reads and preceding business work in position 12. Choose a change after identifying the longest wait.
+
+Check equal request counts, direction across all three rounds, end-to-end mean and P99/P99.9. Include low-load tails and fairness across Groups. Preserve durability, majority acknowledgment and caller success only after business execution completes.
 
 ## 4. Setup and evidence
 
-SHARED account, inflight 64, 29 B; 4096 probe-free requests (preload 0/4096), 2048 diagnostics, three rounds. Three replicas/driver share one JVM, 2-vCPU hosted, Java 21, 1-GiB heap. Local API excludes separate client RPC. Window/batch limits match, actual batches/encoding/native storage/transport differ; not dedicated capacity.
+Both engines use the same SHARED account workload (shared immutable state), at most 64 outstanding requests and a 29-byte request payload. Each probe-free round contains 4096 requests, starting with either no history or 4096 preloaded records. Each diagnostic round contains 2048 requests. Each configuration runs three rounds.
+
+Three replicas and the driver share one JVM on a GitHub-hosted 2-vCPU runner, Java 21 and a 1-GiB heap. Requests use a local API, with no separate client RPC network hop. Replication-window and batch limits match; actual batch sizes, encoding, native storage and transport differ. These results compare complete implementations in this setup, not dedicated-hardware capacity or cross-machine network performance.
 
 - [Complete measured report](../2026-11-05-commit-wakeup/final-report.en.md)
 - [Prior isolated trials](../2026-11-05-owner-progress/final-report.en.md)
@@ -230,4 +296,4 @@ SHARED account, inflight 64, 29 B; 4096 probe-free requests (preload 0/4096), 20
 - [ReplicaAgent](../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java) · [LeaderAppendFlow](../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java) · [FileLogStorage](../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java)
 - [Report contract](../../../engineering/Performance-Report-Contract.md)
 
-Historical validation: 764 standard tests (4 skips, zero failures/errors), 6 native probes, 87 analysis tests, 153 gates passed; 63 samples/215040 measured requests complete. New build/tests/Benchmark NOT RUN; this task checks correspondence and reports.
+The evidence package records historical validation: 764 standard tests (4 skipped, zero failures/errors), 6 native probes, 87 analysis tests and 153 gates, with 63 complete samples and 215040 measured requests. These are inherited results associated with the original measurement. This revision checks code correspondence, report values, links and bilingual consistency. New build, code tests and Benchmark: NOT RUN.
