@@ -1,0 +1,22 @@
+[
+  {
+    "name": "reopenReadsColdOnceThenServesIdenticalWarmEntries(Path)",
+    "classname": "io.hyperraft.benchmark.StorageReadProbeTest",
+    "time": "0.013"
+  },
+  {
+    "name": "retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(Path)",
+    "classname": "io.hyperraft.benchmark.NormalStageTest",
+    "time": "0.0"
+  },
+  {
+    "name": "fixedWorkCaseKeepsExactly128Requests(BenchmarkEngine, Path)",
+    "classname": "io.hyperraft.benchmark.NormalStageTest",
+    "time": "0.0"
+  },
+  {
+    "name": "completeNativeTimeline(BenchmarkEngine, Path)",
+    "classname": "io.hyperraft.benchmark.NormalStageTest",
+    "time": "0.0"
+  }
+]

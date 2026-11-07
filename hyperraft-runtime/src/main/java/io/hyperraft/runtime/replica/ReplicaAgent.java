@@ -47,7 +47,9 @@ final class ReplicaAgent {
     }
 
     synchronized void configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+        lifecycle.requireNew();
         inbox.configureAppends(settings);
+        protocol.configureAppends(settings);
     }
 
     synchronized void start(ExecutorService executor) {
@@ -81,7 +83,9 @@ final class ReplicaAgent {
                             && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
                     boolean replicationProgress = storage.permitsMemoryReplication()
                             && protocol.scheduleReplication();
-                    return completionProgress || acknowledgementProgress || replicationProgress
+                    boolean appendProgress = storage.permitsMemoryReplication()
+                            && protocol.canReserveAppend() && inbox.drainAhead(protocol::append);
+                    return appendProgress || completionProgress || acknowledgementProgress || replicationProgress
                             || heartbeatProgress || readProgress;
                 }
             }
@@ -99,6 +103,9 @@ final class ReplicaAgent {
             }
             boolean governanceProgress = protocol.governanceTick(System.nanoTime());
             if (storage.busy()) {
+                return true;
+            }
+            if (protocol.flushAppends()) {
                 return true;
             }
             boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,

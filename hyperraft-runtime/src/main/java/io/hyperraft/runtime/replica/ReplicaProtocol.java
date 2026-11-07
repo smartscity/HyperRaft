@@ -41,6 +41,18 @@ final class ReplicaProtocol {
         leader.configure(settings);
     }
 
+    void configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+        appends.configure(settings);
+    }
+
+    boolean canReserveAppend() {
+        return appends.canReserve();
+    }
+
+    boolean flushAppends() {
+        return appends.flush();
+    }
+
     boolean canObserveReplication(PeerMessage message) {
         return leader.canObserve(message);
     }
@@ -121,6 +133,7 @@ final class ReplicaProtocol {
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo, Throwable cause) {
+        appends.stop(cause);
         leadership.stop(cause);
         governed.stop(cause);
         if (changes != null) {

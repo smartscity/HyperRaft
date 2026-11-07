@@ -37,10 +37,12 @@ sequenceDiagram
     Client-->>App: business R
 ```
 
-The local append is asynchronous relative to the Replica Agent. One in-flight
-storage batch owns its reserved indices; durable `lastIndex` remains the recovery
+The local append is asynchronous relative to the Replica Agent. One active
+storage batch and a bounded pending-reservation owner track logical indices
+separately; durable `lastIndex` remains the recovery
 and local-voter boundary. Replication to caught-up peers can overlap that append,
-but the owner processes ACKs only after storage completion. Term/vote persistence
+while eligible same-term ACK observations may proceed during classified storage
+work; quorum progress remains capped by local durability. Term/vote persistence
 precedes write admission. Replication and commit obey the current-term quorum rule. A follower rejects a write with
 a Leader hint and does not append it. The bounded Server receipt remains
 until success, typed failure, timeout, leadership loss, or shutdown; each
@@ -57,7 +59,11 @@ Ordinary commands share storage batches without requiring business changes. The
 Disruptor-backed append mailbox drains available backlog into at most 32 entries
 and 48 KiB including record envelopes. The default adds zero intentional wait.
 `AppendSettings.maxWait` uses monotonic admission time when explicitly configured.
-One list crosses Runtime and Storage; per-entry result slots preserve the correct
+A bounded reservation stage can accept up to two additional configured batches
+while a Leader append or commit is in progress. It submits only contiguous work
+when the single storage operation is idle; no pending reservation is sent early.
+Queued peer/control work prevents refill of this stage. One selected list crosses
+Runtime and Storage; per-entry result slots preserve the correct
 business result. A shared storage force does not create cross-entry atomicity.
 
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)

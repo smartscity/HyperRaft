@@ -1,0 +1,127 @@
+name: Normal write pipelined admission verification
+
+on:
+  push:
+    branches: ['codex/pipelined-admission-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-07-pipelined-admission.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded 54-case pipelined-admission comparison after correctness gates'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: normal-write-pipelined-admission-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch pipelined admission comparison')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate explicit request and matrix
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/benchmark')
+          from normal_pipelined_admission import EXPERIMENT
+          from normal_five_changes import schedule, BUDGET_SECONDS
+          request = json.loads(Path('docs/benchmark/dispatch/2026-11-07-pipelined-admission.json').read_text())
+          assert request == {'experiment':'normal-write-pipelined-admission', 'cases':len(schedule(EXPERIMENT)),
+                             'budgetSeconds':BUDGET_SECONDS, 'automaticRetry':False, 'revision':1}
+          PY
+      - name: Verify candidate correctness and complete probes
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, 'scripts')
+          from generate_gate_results import render, require_pass
+          report = render('PASS; pipelined-admission clean build and native probes', pathlib.Path.cwd(),
+                          'NOT RUN; correctness prerequisite')
+          output = pathlib.Path(os.environ['RUNNER_TEMP'])/'pipelined-admission/provenance/gate-results.md'
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(report)
+          require_pass(report)
+          PY
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B scripts/benchmark/normal_five_changes.py fixtures --output hyperraft-benchmark/build/fixed-stage-case-fixtures
+      - name: Build pinned baseline with the common harness
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_pipelined_admission.py build --output "$RUNNER_TEMP/pipeline-controls"
+          cp "$RUNNER_TEMP/pipeline-controls/control-sources.json" "$RUNNER_TEMP/pipelined-admission/provenance/"
+          cp "$RUNNER_TEMP/pipeline-controls/roots.json" "$RUNNER_TEMP/pipelined-admission/provenance/"
+      - name: Verify every control before timing
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_pipelined_admission.py compatibility \
+            --roots "$RUNNER_TEMP/pipeline-controls/roots.json" \
+            --output "$RUNNER_TEMP/pipelined-admission/compatibility" \
+            --data-root "$RUNNER_TEMP/pipeline-compatibility-data"
+      - name: Measure three ordered rounds without automatic retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 72
+        run: |
+          python3 -B scripts/benchmark/normal_pipelined_admission.py run \
+            --roots "$RUNNER_TEMP/pipeline-controls/roots.json" \
+            --output "$RUNNER_TEMP/pipelined-admission/measurement" \
+            --data-root "$RUNNER_TEMP/pipeline-measurement-data"
+      - name: Independently validate raw evidence and generate bilingual reports
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_pipelined_admission.py validate --output "$RUNNER_TEMP/pipelined-admission/measurement"
+          python3 -B scripts/benchmark/normal_pipeline_report.py \
+            --input "$RUNNER_TEMP/pipelined-admission/measurement" --output "$RUNNER_TEMP/pipelined-admission/report"
+      - name: Capture evidence including incomplete runs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pipelined-admission/provenance"
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          destination = base/'pipelined-admission/provenance'
+          for file in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target = destination/'tests'/file
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(file, target)
+          for pattern in ['*-build.log', 'control-sources.json', 'roots.json']:
+              for file in (base/'pipeline-controls').glob(pattern):
+                  shutil.copy2(file, destination/file.name)
+          for name in ['normal-stage-fixtures', 'fixed-stage-case-fixtures', 'normal-stage-native-logs']:
+              source = pathlib.Path('hyperraft-benchmark/build')/name
+              if source.exists():
+                  shutil.copytree(source, destination/name)
+          PY
+          lscpu > "$RUNNER_TEMP/pipelined-admission/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/pipelined-admission/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/pipelined-admission/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/pipelined-admission/provenance/harness-source.txt"
+          git status --porcelain > "$RUNNER_TEMP/pipelined-admission/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-07-pipelined-admission.json "$RUNNER_TEMP/pipelined-admission/provenance/request.json"
+      - name: Retain complete raw artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normal-write-pipelined-admission-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pipelined-admission/
+          retention-days: 90
+          if-no-files-found: warn

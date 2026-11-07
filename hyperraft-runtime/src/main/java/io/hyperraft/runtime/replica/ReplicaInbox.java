@@ -250,6 +250,25 @@ final class ReplicaInbox {
         return true;
     }
 
+    /**
+     * Admits one append batch ahead of allowed storage work without bypassing
+     * queued peer or control events. The dispatcher owns execution outside the lock.
+     */
+    boolean drainAhead(Consumer<List<Append>> handler) {
+        ReplicaInboxWork work;
+        synchronized (this) {
+            if (!accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
+                return false;
+            }
+            work = extractAppends(handler);
+        }
+        if (work == null) {
+            return false;
+        }
+        work.execute();
+        return true;
+    }
+
     private ReplicaInboxWork extract(Consumer<PeerMessage> peerHandler, Consumer<List<Append>> appendHandler,
                                      Consumer<Change> changeHandler, Consumer<Transfer> transferHandler) {
         if (!accepting) {

@@ -414,7 +414,9 @@ class ReplicaElectionPersistenceTest {
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
                 Duration.ofMillis(35));
-        try (Fixture fixture = new Fixture(directory, timing)) {
+        var settings = new io.hyperraft.runtime.config.AppendSettings(
+                1, 49152, 32, 49152, Duration.ZERO);
+        try (Fixture fixture = new Fixture(directory, timing, 0, false, settings)) {
             fixture.electAndCommitNoOp();
             fixture.log.append(java.util.stream.LongStream.rangeClosed(2, 65)
                     .mapToObj(index -> new LogEntry(index, 1, new byte[] {(byte) index})).toList());
@@ -438,7 +440,10 @@ class ReplicaElectionPersistenceTest {
             for (int i = 0; i < 4; i++) {
                 fixture.replica.step();
             }
-            assertFalse(waiting.isDone(), "ordinary admission must retain the storage barrier");
+            assertFalse(waiting.isDone(), "logical admission cannot complete a receipt before storage");
+            var nextAdmission = fixture.replica.append(new byte[] {67});
+            assertFalse(nextAdmission.isCompletedExceptionally(),
+                    "held COMMIT must allow the first request to leave capacity-one ingress");
             assertEquals(65, fixture.log.lastIndex());
             assertEquals(1, fixture.log.commitIndex(), "no commit publication before persistence");
             assertTrue(fixture.transport.toB.subList(before, fixture.transport.toB.size()).stream()
@@ -610,6 +615,120 @@ class ReplicaElectionPersistenceTest {
         }
     }
 
+    @Test
+    void admitsTwoBoundedBatchesDuringDelayedAppendAndStopsEveryReceipt(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        var settings = new io.hyperraft.runtime.config.AppendSettings(
+                1, 49152, 1, 49152, Duration.ZERO);
+        try (Fixture fixture = new Fixture(directory, timing, 0, false, settings)) {
+            fixture.electAndCommitNoOp();
+            long durable = fixture.log.lastIndex();
+            var first = fixture.replica.append(new byte[] {1});
+            fixture.replica.step();
+            var second = fixture.replica.append(new byte[] {2});
+            fixture.replica.step();
+            var third = fixture.replica.append(new byte[] {3});
+            assertFalse(third.isCompletedExceptionally(), "second moved out of bounded ingress");
+            fixture.replica.step();
+            var fourth = fixture.replica.append(new byte[] {4});
+            fixture.replica.step();
+            var overflow = fixture.replica.append(new byte[] {5});
+            assertTrue(overflow.isCompletedExceptionally(), "two pending batches plus ingress are bounded");
+            assertEquals(durable, fixture.log.lastIndex(), "reservation cannot publish durable progress");
+            assertFalse(first.isDone());
+            assertFalse(second.isDone());
+            assertFalse(third.isDone());
+            fixture.replica.stop();
+            for (var receipt : List.of(first, second, third, fourth)) {
+                assertTrue(receipt.isCompletedExceptionally());
+            }
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(durable + 1, fixture.log.lastIndex(), "only the active batch may reach disk");
+            assertTrue(second.isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void delayedFirstBatchPreservesContiguousDurabilityAndNoEarlySecondReceipt(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long before = fixture.log.lastIndex();
+            var first = fixture.replica.append(new byte[] {1});
+            fixture.replica.step();
+            var second = fixture.replica.append(new byte[] {2});
+            fixture.replica.step();
+            var third = fixture.replica.append(new byte[] {3});
+            fixture.replica.step();
+            assertEquals(before, fixture.log.lastIndex());
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(before + 1, first.join().index());
+            assertFalse(second.isDone());
+            assertFalse(third.isDone());
+            fixture.executor.completeNext();
+            fixture.replica.step();
+            assertEquals(before + 2, second.join().index());
+            assertEquals(before + 3, third.join().index());
+            assertEquals(before + 3, fixture.log.lastIndex());
+            assertEquals(before, fixture.log.commitIndex(), "local durability is not quorum success");
+        }
+    }
+
+    @Test
+    void rejectedNextStorageSubmissionFailsAllQueuedReservations(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            var first = fixture.replica.append(new byte[] {1});
+            fixture.replica.step();
+            var queued = fixture.replica.append(new byte[] {2});
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.executor.shutdown();
+            fixture.replica.step();
+            assertTrue(first.isDone());
+            assertFalse(first.isCompletedExceptionally());
+            assertTrue(queued.isCompletedExceptionally());
+            assertEquals(2, fixture.log.lastIndex(), "rejected batch must not write its reservation");
+        }
+    }
+
+    @Test
+    void queuedHigherTermMessageSuppressesFurtherAheadAdmission(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        var settings = new io.hyperraft.runtime.config.AppendSettings(
+                1, 49152, 1, 49152, Duration.ZERO);
+        try (Fixture fixture = new Fixture(directory, timing, 0, false, settings)) {
+            fixture.electAndCommitNoOp();
+            var active = fixture.replica.append(new byte[] {1});
+            fixture.replica.step();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.VOTE, 999, CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new Vote(2, B, 100, 1, VotePhase.ELECTION))));
+            var waiting = fixture.replica.append(new byte[] {2});
+            fixture.replica.step();
+            assertTrue(fixture.replica.append(new byte[] {3}).isCompletedExceptionally(),
+                    "control traffic must prevent refilling the ahead pipeline");
+            fixture.executor.completeNext();
+            for (int i = 0; i < 8; i++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.replica.view().currentTerm());
+            assertTrue(waiting.isCompletedExceptionally());
+            assertEquals(2, fixture.log.lastIndex());
+            assertTrue(active.isDone());
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         private final ManualStorageExecutor executor = new ManualStorageExecutor();
         private final ControlledMetadata metadata = new ControlledMetadata();
@@ -635,6 +754,12 @@ class ReplicaElectionPersistenceTest {
 
         private Fixture(Path directory, ElectionConfig timing, long initialTerm,
                         boolean committedJoint) {
+            this(directory, timing, initialTerm, committedJoint,
+                    io.hyperraft.runtime.config.AppendSettings.defaults());
+        }
+
+        private Fixture(Path directory, ElectionConfig timing, long initialTerm,
+                        boolean committedJoint, io.hyperraft.runtime.config.AppendSettings settings) {
             log = new FileLogStorage(directory, A, GROUP);
             if (initialTerm > 0) {
                 if (committedJoint) {
@@ -672,6 +797,7 @@ class ReplicaElectionPersistenceTest {
                             log,
                             transport,
                             apply);
+            replica.configureAppends(settings);
             replica.start(executor);
         }
 

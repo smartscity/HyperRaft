@@ -83,3 +83,27 @@ owner as before. This avoids waiting for the next idle polling timeout while
 preserving the single storage slot. Local append completion checks durable quorum
 eligibility before delivering local receipt callbacks. Empty-slot ACK priority
 from the earlier experiment is removed; ordinary inbox fairness remains intact.
+
+## Bounded Leader admission ahead of storage
+
+Ordinary append ingress still uses the Tools Disruptor adapter. The Replica owner
+may reserve one additional mailbox batch per dispatcher pass during classified
+Leader APPEND or COMMIT storage operations, provided no peer/control message is
+queued and the pending owner has capacity. Term/vote, snapshot and destructive
+operations remain full admission barriers.
+
+PendingLeaderAppends owns the logical reservation tail, term and queued receipt
+identities. At most two configured batches (2 * maxEntries and 2 * maxBytes)
+wait beyond the active storage batch. No public or persistent log index is
+advanced by reservation. LeaderAppendFlow submits one contiguous storage batch
+only while storage is idle, coalescing pending requests within the original
+maxEntries/maxBytes limits. Existing disk/replication overlap begins at that
+submission, not at speculative reservation.
+
+ReplicaStorage still owns one actual operation and owner-only continuations.
+A queued control message suppresses refill of the reservation queue, so at most
+the bounded reserved backlog precedes normal control ingress. Role/term changes,
+conflicting durable index advancement, stop and failures reject invalid pending
+receipts. No reservation can count as durable, committed or applied success.
+This adds no worker or pool and does not change protocol, storage formats or
+recovery boundaries. See the [implementation and verification record](../../engineering/Normal-Write-Pipelined-Admission-2026-11-07.md).

@@ -10,7 +10,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
 import java.util.function.BooleanSupplier;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,6 +24,22 @@ final class LeaderAppendFlow {
     private final BooleanSupplier applyFailed;
     private final ReplicaWriteTimeline timeline;
     private final io.hyperraft.observability.metric.AppendBytesObservation bytes;
+
+    private PendingLeaderAppends pending =
+            new PendingLeaderAppends(io.hyperraft.runtime.config.AppendSettings.defaults());
+
+    void configure(io.hyperraft.runtime.config.AppendSettings settings) {
+        pending = new PendingLeaderAppends(settings);
+    }
+
+    boolean canReserve() {
+        return election.role() == ReplicaRole.LEADER && !applyFailed.getAsBoolean()
+                && pending.hasCapacity();
+    }
+
+    void stop(Throwable failure) {
+        pending.fail(failure);
+    }
 
     void append(List<ReplicaInbox.Append> admitted) {
         List<ReplicaInbox.Append> requests = admitted.stream().filter(request -> {
@@ -42,54 +57,69 @@ final class LeaderAppendFlow {
         } else if (election.role() != ReplicaRole.LEADER) {
             fail(requests, new RuntimeFailure(Reason.NOT_LEADER));
         } else {
-            var log = storage.log();
-            // The owner cannot admit another batch while ReplicaStorage is busy.
-            // Reserved indices live in this immutable batch, not durable lastIndex.
-            long next = log.lastIndex() + 1;
-            List<LogEntry> entries = new ArrayList<>(requests.size());
-            for (ReplicaInbox.Append request : requests) {
-                LogEntry entry = new LogEntry(next++, election.currentTerm(), request.payload());
-                entries.add(entry);
-                if (request.application() != null) {
-                    request.application().bind(entry);
-                }
-            }
-            List<LogEntry> batch = List.copyOf(entries);
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.RESERVED, batch);
-            AppendReplicationPlan sends = replication.prepareAppend(batch);
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SUBMITTED, batch);
-            Runnable release = bytes.pending(batch.stream().mapToLong(entry -> entry.payloadLength() + 33L).sum());
-            try {
-                storage.submitAppend(
-                        () -> {
-                            try {
-                                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, batch);
-                                log.append(batch);
-                                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.DURABLE, batch);
-                            } finally {
-                                release.run();
-                            }
-                        },
-                        () -> {
-                            // Durable quorum progress precedes caller-owned receipt callbacks.
-                            try {
-                                replication.advanceCommit();
-                            } catch (Throwable failure) {
-                                fail(requests, failure);
-                                throw failure;
-                            }
-                            for (int i = 0; i < requests.size(); i++) {
-                                requests.get(i).result().complete(batch.get(i));
-                            }
-                            replication.sendAll();
-                        },
-                        failure -> fail(requests, failure));
-            } catch (RuntimeException failure) {
-                release.run();
-                throw failure;
-            }
-            replication.sendAppend(sends);
+            var entries = pending.reserve(requests, election.currentTerm(), storage.log().lastIndex());
+            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.RESERVED, entries);
+            flush();
         }
+    }
+
+    /**
+     * Starts one bounded durable batch, keeping protocol continuation on its owner.
+     */
+    boolean flush() {
+        if (storage.busy()) {
+            return false;
+        }
+        if (election.role() != ReplicaRole.LEADER || applyFailed.getAsBoolean()) {
+            pending.fail(new RuntimeFailure(election.role() != ReplicaRole.LEADER
+                    ? Reason.LEADERSHIP_CHANGED : Reason.APPLY_FAILED));
+            return false;
+        }
+        var selected = pending.take(election.currentTerm(), storage.log().lastIndex());
+        if (selected == null) {
+            return false;
+        }
+        try {
+            persist(selected);
+            return true;
+        } catch (RuntimeException | Error failure) {
+            selected.fail(failure);
+            throw failure;
+        }
+    }
+
+    private void persist(PendingLeaderAppends.Batch selected) {
+        List<LogEntry> batch = selected.entries();
+        AppendReplicationPlan sends = replication.prepareAppend(batch);
+        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SUBMITTED, batch);
+        Runnable release = bytes.pending(batch.stream().mapToLong(entry -> entry.payloadLength() + 33L).sum());
+        try {
+            storage.submitAppend(
+                    () -> {
+                        try {
+                            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, batch);
+                            storage.log().append(batch);
+                            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.DURABLE, batch);
+                        } finally {
+                            release.run();
+                        }
+                    },
+                    () -> {
+                        try {
+                            replication.advanceCommit();
+                        } catch (Throwable failure) {
+                            selected.fail(failure);
+                            throw failure;
+                        }
+                        selected.complete();
+                        replication.sendAll();
+                    },
+                    selected::fail);
+        } catch (RuntimeException failure) {
+            release.run();
+            throw failure;
+        }
+        replication.sendAppend(sends);
     }
 
     private static void fail(List<ReplicaInbox.Append> requests, Throwable failure) {
