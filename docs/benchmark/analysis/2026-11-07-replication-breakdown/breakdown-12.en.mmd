@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H0["Commit dispatch: position 12 begins"]
+    H1["12A = 10: commit storage queue<br/>3.473 ms"]
+    H2["12B = 11: commit metadata persistence<br/>2.667 ms"]
+    H3["12C: metadata completion→owner commit marker<br/>3.857 ms"]
+    H4["12D: owner marker→current computation<br/>5.702 ms"]
+    H5["Current computation begins<br/>Total 15.699 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft"]
+    direction TB
+    J0["onCommitted: position 12 begins"]
+    J1["Disruptor publish, consume, coalesce<br/>Independent cost UNKNOWN"]
+    J2["Log reads, iteration, preceding requests<br/>Independent read/scheduling cost UNKNOWN"]
+    J3["Two categories of the whole wait<br/>Prior business overlap 4.665 ms<br/>Other 6.787 ms<br/>Not additional sequential work"]
+    J4["Current computation begins<br/>Total 11.452 ms"]
+    J0 --> J1 --> J2 --> J4
+    J4 -.-> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3,H4,H5 hyper
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H3 focus

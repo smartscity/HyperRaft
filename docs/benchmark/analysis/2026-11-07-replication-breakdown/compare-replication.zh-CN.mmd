@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 9 项 · 32.420 / 74.330 ms"]
+    direction TB
+    H0["RESERVED：已接纳并预留索引"]
+    H1["存储入队；准备可安全发送的日志<br/>未持久化前缀仍受现有回退限制"]
+    H2["本地日志持久化"]
+    H3["8. 首次发送 → 首次成功 ACK<br/>13.797 / 33.328 ms"]
+    H4["满足提交条件，且前次提交回执已收取<br/>无需等整个存储队列空闲"]
+    H5["COMMIT_SUBMITTED：提交命令入队<br/>队内等待计入第 10/12 项"]
+    H0 --> H1
+    H1 --> H2 --> H4
+    H1 --> H3 --> H4
+    H4 --> H5
+  end
+  subgraph J["JRaft · 第 9 项 · 13.085 / 36.237 ms"]
+    direction TB
+    J0["ACCEPT：进入日志管理器"]
+    J1["分配索引 / 内存日志 / 通知复制"]
+    J2["本地落盘完成：授予本地票"]
+    J3["8. 复制确认：授予副本票<br/>10.605 / 32.044 ms"]
+    J4["BallotBox 汇总票：满足持久化多数派<br/>更新内存提交位置"]
+    J5["onCommitted<br/>派发业务执行事件"]
+    J0 --> J1
+    J1 --> J2 --> J4
+    J1 --> J3 --> J4
+    J4 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H0,H1,H2,H3,H4,H5 hyper
+  class H1,H4,H5 focus

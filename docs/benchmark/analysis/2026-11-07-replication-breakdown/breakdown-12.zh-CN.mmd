@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H0["提交派发：第 12 项开始"]
+    H1["12A = 10：提交任务排队<br/>3.473 ms"]
+    H2["12B = 11：提交元数据持久化<br/>2.667 ms"]
+    H3["12C：元数据完成→协议线程记录提交完成<br/>3.857 ms"]
+    H4["12D：协议线程记录→当前业务开始<br/>5.702 ms"]
+    H5["当前业务开始<br/>合计 15.699 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft"]
+    direction TB
+    J0["onCommitted：第 12 项开始"]
+    J1["Disruptor 发布、消费及合并<br/>独立耗时 UNKNOWN"]
+    J2["日志读取、迭代、前面请求执行<br/>独立读取/调度耗时 UNKNOWN"]
+    J3["整个等待窗的两类时间<br/>前面业务重叠 4.665 ms<br/>其他 6.787 ms<br/>不是另外再加的工序"]
+    J4["当前业务开始<br/>合计 11.452 ms"]
+    J0 --> J1 --> J2 --> J4
+    J4 -.-> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3,H4,H5 hyper
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H3 focus

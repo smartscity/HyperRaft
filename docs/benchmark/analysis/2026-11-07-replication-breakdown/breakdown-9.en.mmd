@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H0["Accepted"]
+    H1["9A Before first send 14.519 ms"]
+    H2["9B = position 8 13.797 ms"]
+    H3["9C ACK to dispatch 4.104 ms"]
+    H4["Position 9 ends: 32.420 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft"]
+    direction TB
+    J0["Enter log manager"]
+    J1["9A Before first send 2.408 ms"]
+    J2["9B = position 8 10.605 ms"]
+    J3["9C ACK to dispatch 0.072 ms"]
+    J4["Position 9 ends: 13.085 ms"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3,H4 hyper
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H3 focus

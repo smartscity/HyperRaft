@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "measuredRun": "42376878427",
+  "measuredSource": "0f960e471bb3db60445af70c0f5672224a79c46d",
+  "revisionBeforeRefresh": "11017ae",
+  "newTimedBenchmark": "NOT RUN",
+  "performanceAdoption": "NOT_MET (inherited)",
+  "checks": {
+    "originalRawArtifact": {
+      "status": "UNCHANGED",
+      "files": 676
+    },
+    "historicalReports": {
+      "status": "UNCHANGED",
+      "files": 169
+    },
+    "productionSource": {
+      "status": "UNCHANGED",
+      "files": 664
+    },
+    "previousReport": {
+      "status": "UNCHANGED",
+      "files": 33
+    },
+    "independentReduction": "PASS: repeated from preserved raw files, byte-identical JSON and correlations",
+    "numericalPartitions": "PASS: complete same-request 8/9/12 coverage; per-window, force and business-overlap means; original P99 retained",
+    "cohorts": {
+      "requests": 24576,
+      "requestsPerVariant": 6144,
+      "allFollowerObservationsPerVariant": 12288,
+      "selectedHyperRaftAckPaths": 18432,
+      "jraftSelectedAckPeer": "UNKNOWN: not recorded",
+      "candidateLateSendMarkers": 7
+    },
+    "bilingualTables": "PASS: all twelve positions retained, detailed paired cells match reducer, English Han count zero",
+    "diagrams": {
+      "rendered": 20,
+      "passed": 20,
+      "newDiagrams": 6,
+      "mermaid": "11.17.2",
+      "visualReview": "PASS: six new localized diagrams; final position-12 annotation layout checked separately"
+    },
+    "pythonTests": {
+      "status": "PASS",
+      "tests": 104,
+      "newCorrelationBoundaryTests": 7
+    },
+    "newJavaBuild": "NOT RUN: analysis and documentation only; no production/build/agent change",
+    "architectureReview": "PASS: transient offline correlation only; no runtime fields, state ownership, API, protocol or persistence changes",
+    "designPatternReview": "PASS: existing interval/indexed adapters reused; no runtime State/Strategy/Factory needed",
+    "source": {
+      "scripts/benchmark/normal_path_breakdown.py": "1177393b4bdc71419bb050cb5edf5d4753522aeb47bfddbd587ca7fdbe1e152c",
+      "scripts/benchmark/normal_path_report.py": "6c82c73b62b1fd7540f04ab3b4e7bf97fc88fb40518b7b4977ef57102f3ea00d",
+      "scripts/benchmark/test_normal_path_breakdown.py": "ae02bb998e261c5a8f2b455683d2419c0e6757f83001318d10866d31c6fb5ee8"
+    },
+    "localLinks": {
+      "status": "PASS",
+      "count": 108
+    }
+  }
+}

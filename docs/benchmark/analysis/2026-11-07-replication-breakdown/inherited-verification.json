@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "performanceAdoption": "NOT_MET",
+  "run": "https://github.com/smartscity/HyperRaft/actions/runs/42376878427",
+  "checks": {
+    "preservedReports": {
+      "status": "PASS",
+      "files": 169
+    },
+    "productionJava": {
+      "status": "PASS",
+      "files": 664
+    },
+    "rawArtifactFiles": {
+      "status": "PASS",
+      "files": 676
+    },
+    "archive": {
+      "sha256": "016fb69716b5af9486f264cdc4fdf9f4a579903aa520a5afb0e6911556de5596",
+      "bytes": 60680592
+    },
+    "measuredCodeAndBuild": {
+      "status": "MATCH",
+      "source": "0f960e471bb3db60445af70c0f5672224a79c46d"
+    },
+    "originalStatistics": {
+      "status": "IDENTICAL",
+      "keys": [
+        "pooled",
+        "stages",
+        "joint",
+        "appendBatches",
+        "storageHandoffs",
+        "decision"
+      ]
+    },
+    "measurement": {
+      "status": "COMPLETE",
+      "samples": 72,
+      "successfulRequests": 245760,
+      "failedChildren": 0,
+      "driverDrops": 0,
+      "sourceAndBinaryStability": "PASS",
+      "wallSeconds": 1131.4382475609998
+    },
+    "sameRequestPartitions": "PASS: positions 1, 6, 9 and 12 for BASE/WIDE/CANDIDATE W1",
+    "retainedCapacity": {
+      "status": "NOT_EXHAUSTED",
+      "entryHighWater": [
+        58,
+        62,
+        64
+      ],
+      "limitEntries": 256,
+      "logicalAppendCommands": 767
+    },
+    "physicalAppendCohorts": "PASS: 6144 entries each; BASE 412, WIDE 419, CANDIDATE 590, JRaft 773 batches",
+    "twelvePositionTables": "PASS: both languages, all 48 cells each",
+    "englishHanCharacters": 0,
+    "originalCiReconstruction": {
+      "status": "BYTE_IDENTICAL",
+      "files": 17
+    },
+    "render": {
+      "status": "PASS",
+      "images": 14,
+      "mermaid": "11.17.2",
+      "visualInspection": "PASS: all mechanism/flow contact images and both full resource charts; no clipped labels or overlaps observed"
+    },
+    "offlinePythonTests": {
+      "tests": 97,
+      "status": "PASS"
+    },
+    "analysisEnrichment": {
+      "status": "REPORT_ONLY_ENRICHMENT",
+      "files": {
+        "scripts/benchmark/normal_autonomous_diagrams.py": "e443518162002ad6339344dd55b49e68593a99b6c7c0432293374315ab3ab271",
+        "scripts/benchmark/normal_autonomous_findings.py": "625c2d64519ae1e5ab026270928e216a4331129fb5b73a380e669aade3bfe016",
+        "scripts/benchmark/normal_autonomous_notes.py": "c0e60f9b3e1270d2dbfa78b448cecc3c09d3b321ec4b399bccac5aeba5db0186",
+        "scripts/benchmark/normal_autonomous_report.py": "c5ce7e7969d1485f7797febf628457b49299ce5b6222eb882a9ad5571b741dcd"
+      }
+    },
+    "localDocumentLinks": {
+      "status": "PASS",
+      "checked": 116
+    }
+  }
+}

@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph H["HyperRaft · Positions 6 and 7"]
+    direction TB
+    H0["Reserve and publish storage commands"]
+    H1["6. Preparation / ordered queue / scheduling<br/>3.589 / 17.230 ms"]
+    H2["Storage consumer coalesces within existing limits<br/>Not separately timed"]
+    H3["7. Segment sync / metadata and directory sync<br/>5.191 / 12.887 ms"]
+    H4["Publish completion; storage worker continues consuming"]
+    H5["Owner later collects receipt and releases credits"]
+    H0 --> H1 --> H2 --> H3 --> H4
+    H4 --> H2
+    H4 -.-> H5
+  end
+  subgraph J["JRaft · Positions 6 and 7"]
+    direction TB
+    J0["Batch incoming tasks"]
+    J1["6. Log-manager / disk-consumer wait<br/>0.775 / 6.222 ms"]
+    J2["Inside position 6: disk-consumer batching<br/>Subspan not separately timed"]
+    J3["7. Synchronous RocksDB WriteBatch<br/>1.422 / 6.849 ms"]
+    J0 --> J1 --> J2 --> J3
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class J0,J1,J2,J3 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H0,H1,H2,H3,H4,H5 hyper
+  class H1,H2,H4 focus

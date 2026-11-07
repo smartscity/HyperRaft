@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H0["接纳完成"]
+    H1["9A 首次发送前 14.519 ms"]
+    H2["9B = 第 8 项 13.797 ms"]
+    H3["9C ACK 后至提交派发 4.104 ms"]
+    H4["第 9 项结束：32.420 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft"]
+    direction TB
+    J0["进入日志管理器"]
+    J1["9A 首次发送前 2.408 ms"]
+    J2["9B = 第 8 项 10.605 ms"]
+    J3["9C ACK 后至提交派发 0.072 ms"]
+    J4["第 9 项结束：13.085 ms"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class H0,H1,H2,H3,H4 hyper
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H1,H3 focus
