@@ -1,0 +1,7 @@
+{
+  "experiment": "normal-write-autonomous-storage",
+  "cases": 72,
+  "budgetSeconds": 4200,
+  "automaticRetry": false,
+  "revision": 1
+}
