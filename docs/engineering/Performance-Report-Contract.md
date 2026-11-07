@@ -1,0 +1,55 @@
+# Performance report contract: overview first, detail second
+
+User-approved reporting preference, 2026-11-07. Apply to all subsequent HyperRaft
+performance reports, including comparisons with JRaft. This governs presentation
+and evidence; it grants no permission for new timed runs or production changes.
+
+## 1. Overview — mandatory first section
+
+- Identify report date, measured date, current HEAD, measured source, worktree
+  changes and whether current production/build/harness match the measured inputs.
+  A report refresh is not a new Benchmark. Mark drift or unavailable evidence.
+- Show probe-free E2E Mean/P99/P99.9, workload, throughput when measured, matched
+  competitor settings and baseline deltas. Separate default and optional settings.
+- Show a side-by-side core-position table/diagram: admission/memory queues,
+  network exchange including follower persistence, leader log durability, commit
+  metadata durability, task queues, Apply, business CPU/state installation and
+  result observation. Link every position to detailed step numbers.
+- Label included work, unmeasured exclusive resource cost and N/A explicitly.
+  Resource spans often overlap: never sum them into total latency or present a
+  resource pie chart without an exhaustive exclusive decomposition.
+- Separately show the same-request sequential path. For current normal writes:
+  1→9→12→3→4→5; 2=9+12; 6/7/8 nest in 9, 10/11 in 12. Never sum percentiles.
+  Revalidate this mapping if probe boundaries change.
+- JVM/GC/preemption is a possible cross-cutting influence. A P99 spike or aggregate
+  GC counter is not request-aligned causal evidence.
+
+## 2. Detail — all twelve normal-write positions
+
+Each position must state:
+1. Boundary, HyperRaft/JRaft Mean and tail, absolute/relative gap and equivalence limits.
+2. Root-cause status: confirmed mechanism, partial evidence, hypothesis or UNKNOWN.
+   Distinguish explaining a local path from proving a cross-engine difference.
+3. Source/measurement references supporting the claim.
+4. Candidate solution, necessary correctness invariant and falsifiable validation.
+5. Tried options, experiment IDs, gains/regressions and scope of rejection.
+
+Do not manufacture a cause where evidence is absent. Missing independent JRaft
+markers mean N/A, not zero. Untested proposals are NOT RUN, never ruled out.
+A workload-specific regression does not permanently disprove an entire mechanism.
+
+## 3. Experiment ledger and acceptance
+
+Record source/control, workload/window/batch settings, repetition direction,
+Mean/P99/P99.9, benefits and regressions, and retain/adopt/reject/unknown decision.
+Keep prior runs immutable. Use within-run controls for attribution; never
+subtract unrelated runner measurements as a causal effect. Explain next priorities.
+
+## 4. Delivery
+
+Deliver Chinese and English Markdown and localized diagrams, including Mermaid
+source and renderable exports. Preserve old reports and raw evidence; use a dated
+directory. Link source, run, manifest, validation and raw statistics. Render and
+inspect diagrams, check local links and numerical consistency. State checks
+actually executed versus inherited validation. Commit under repository rules;
+publishing, pushing and new measurements retain their separate authorization rules.

@@ -286,3 +286,12 @@ copy example counts or mark unexecuted checks as passed.
 
 - Write class and method Javadoc as expanded blocks. Start with a clear responsibility or contract; use `<p>` for additional paragraphs and document thread ownership, bounds, completion, and failure semantics where relevant. Use `{@link}`/`{@code}` for references and avoid invented author tags or comments that merely restate the method name.
 - Create Disruptor mailboxes through `io.hyperraft.tools.concurrent.mailbox.BatchMailboxFactory`. Keep Disruptor imports inside its Tools adapter. Mailboxes are bounded and caller-driven; owners supply shared managed workers, stop admission, then drain or explicitly reject accepted work.
+
+## Performance Report Format
+
+All future performance reports must follow
+[Performance Report Contract](docs/engineering/Performance-Report-Contract.md):
+overview of E2E and core resource-position timings first, then all twelve normal-write
+positions with JRaft gaps, evidence-qualified causes, candidate solutions and tried/
+ruled-out experiment records. Preserve bilingual artifacts, old reports and explicit
+UNKNOWN/N/A/NOT RUN states; never add overlapping spans or percentiles.
