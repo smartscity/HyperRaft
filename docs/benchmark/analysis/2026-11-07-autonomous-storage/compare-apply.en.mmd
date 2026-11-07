@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph H["HyperRaft · Position 12 · 15.699 / 68.348 ms"]
+    direction TB
+    H0["COMMIT_SUBMITTED: enqueue commit"]
+    H1["10. Preceding storage work / scheduling<br/>3.473 / 16.053 ms"]
+    H2["11. Commit metadata persistence<br/>2.667 / 7.630 ms"]
+    H3["Commit state visible<br/>Owner collection / Apply scheduling and log reads<br/>Running Apply can observe state directly"]
+    H4["Business computation starts"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft · Position 12 · 11.452 / 56.845 ms"]
+    direction TB
+    J0["onCommitted: notification starts"]
+    J1["Business-execution event queues<br/>May wait for scheduling and preceding work"]
+    J2["Coalesce highest committed index"]
+    J3["Read logs and advance in order"]
+    J4["Business computation begins"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class J0,J1,J2,J3,J4 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H0,H1,H2,H3,H4 hyper
+  class H1,H2,H3 focus

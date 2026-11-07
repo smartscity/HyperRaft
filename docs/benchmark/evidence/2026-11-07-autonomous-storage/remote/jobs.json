@@ -1,0 +1,145 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 128416172803,
+      "run_id": 42376878427,
+      "workflow_name": "Normal write autonomous storage verification",
+      "head_branch": "codex/autonomous-storage-20261107",
+      "run_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/runs/42376878427",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVEX0ac8AAAAd5jNLAw",
+      "head_sha": "0f960e471bb3db60445af70c0f5672224a79c46d",
+      "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/jobs/128416172803",
+      "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/42376878427/job/128416172803",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-07T13:25:14Z",
+      "started_at": "2026-11-07T13:25:16Z",
+      "completed_at": "2026-11-07T14:05:14Z",
+      "name": "verify-and-measure",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T13:25:17Z",
+          "completed_at": "2026-11-07T13:25:18Z"
+        },
+        {
+          "name": "Run actions/checkout@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T13:25:18Z",
+          "completed_at": "2026-11-07T13:25:24Z"
+        },
+        {
+          "name": "Run actions/setup-java@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T13:25:24Z",
+          "completed_at": "2026-11-07T13:25:24Z"
+        },
+        {
+          "name": "Validate explicit request and matrix",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T13:25:24Z",
+          "completed_at": "2026-11-07T13:25:24Z"
+        },
+        {
+          "name": "Verify candidate correctness and complete probes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T13:25:24Z",
+          "completed_at": "2026-11-07T13:42:00Z"
+        },
+        {
+          "name": "Build pinned baseline with the common harness",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T13:42:00Z",
+          "completed_at": "2026-11-07T13:42:55Z"
+        },
+        {
+          "name": "Verify every control before timing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-07T13:42:55Z",
+          "completed_at": "2026-11-07T13:43:58Z"
+        },
+        {
+          "name": "Measure three ordered rounds without automatic retries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-07T13:43:58Z",
+          "completed_at": "2026-11-07T14:03:51Z"
+        },
+        {
+          "name": "Independently validate raw evidence and generate bilingual reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-07T14:03:51Z",
+          "completed_at": "2026-11-07T14:05:03Z"
+        },
+        {
+          "name": "Capture evidence including incomplete runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T14:05:03Z",
+          "completed_at": "2026-11-07T14:05:03Z"
+        },
+        {
+          "name": "Retain complete raw artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T14:05:03Z",
+          "completed_at": "2026-11-07T14:05:11Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-11-07T14:05:11Z",
+          "completed_at": "2026-11-07T14:05:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-07T14:05:11Z",
+          "completed_at": "2026-11-07T14:05:12Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-11-07T14:05:12Z",
+          "completed_at": "2026-11-07T14:05:12Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/smartscity/HyperRaft/check-runs/128416172803",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000001499,
+      "runner_name": "GitHub Actions 1000001499",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

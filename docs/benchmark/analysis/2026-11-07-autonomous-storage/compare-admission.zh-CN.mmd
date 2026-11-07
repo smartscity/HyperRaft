@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph H["HyperRaft · 第 1 项 · 5.347 / 52.386 ms"]
+    direction TB
+    H0["入口 Disruptor 收集请求"]
+    H1["协议线程有剩余条数/字节容量额度就继续接纳"]
+    H2["预留逻辑索引并绑定请求<br/>RESERVED：第 1 项结束"]
+    H3["不可变命令进入有界存储队列"]
+    H4["共享存储线程自己取下一批、合批、落盘"]
+    H5["完成通知交给协议线程<br/>不作为下一批落盘的前置条件"]
+    H0 --> H1 --> H2 --> H3 --> H4
+    H4 --> H5
+    H4 -->|继续消费| H4
+  end
+  subgraph J["JRaft · 第 1 项 · 1.007 / 5.435 ms"]
+    direction TB
+    J0["请求进入 apply Disruptor 并攒批"]
+    J1["磁盘队列容量检查<br/>ACCEPT：进入日志管理器，第 1 项结束"]
+    J2["分配逻辑索引 + 保存内存日志"]
+    J3["把这一批发布到 diskQueue"]
+    J4["有容量就可接纳后续批次<br/>不必等前一批落盘"]
+    J0 --> J1 --> J2 --> J3
+    J5["磁盘消费者合批并落盘"]
+    J3 --> J4
+    J3 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H0,H1,H2,H3,H4,H5 hyper
+  class H3,H4 focus

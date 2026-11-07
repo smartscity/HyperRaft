@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 13577436002,
+      "node_id": "MDg6QXJ0aWZhY3QxMzU3NzQzNjAwMg==",
+      "name": "normal-write-autonomous-storage-1",
+      "size_in_bytes": 60680592,
+      "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/13577436002",
+      "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/13577436002/zip",
+      "expired": false,
+      "digest": "sha256:016fb69716b5af9486f264cdc4fdf9f4a579903aa520a5afb0e6911556de5596",
+      "created_at": "2026-11-07T14:05:11Z",
+      "updated_at": "2026-11-07T14:05:11Z",
+      "expires_at": "2027-02-05T13:25:13Z",
+      "workflow_run": {
+        "id": 42376878427,
+        "repository_id": 1413870697,
+        "head_repository_id": 1413870697,
+        "head_branch": "codex/autonomous-storage-20261107",
+        "head_sha": "0f960e471bb3db60445af70c0f5672224a79c46d"
+      }
+    }
+  ]
+}

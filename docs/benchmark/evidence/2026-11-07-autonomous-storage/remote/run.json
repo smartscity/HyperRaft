@@ -1,0 +1,14 @@
+{
+  "id": 42376878427,
+  "name": "Normal write autonomous storage verification",
+  "head_sha": "0f960e471bb3db60445af70c0f5672224a79c46d",
+  "head_branch": "codex/autonomous-storage-20261107",
+  "status": "completed",
+  "conclusion": "success",
+  "run_attempt": 1,
+  "created_at": "2026-11-07T13:25:13Z",
+  "updated_at": "2026-11-07T14:05:15Z",
+  "run_started_at": "2026-11-07T13:25:13Z",
+  "html_url": "https://github.com/smartscity/HyperRaft/actions/runs/42376878427",
+  "path": ".github/workflows/benchmark-autonomous-storage.yml"
+}

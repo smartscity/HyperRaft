@@ -1,0 +1,101 @@
+{
+  "mermaid": "11.17.2",
+  "total": 14,
+  "passed": 14,
+  "results": [
+    {
+      "file": "overview.zh-CN.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "overview.en.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "compare-admission.en.svg",
+      "status": "PASS",
+      "width": 1070.125,
+      "height": 1045.453125,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-admission.zh-CN.svg",
+      "status": "PASS",
+      "width": 1002.546875,
+      "height": 925.09375,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-apply.en.svg",
+      "status": "PASS",
+      "width": 677.671875,
+      "height": 826,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-apply.zh-CN.svg",
+      "status": "PASS",
+      "width": 649.203125,
+      "height": 778,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-delivery.en.svg",
+      "status": "PASS",
+      "width": 659.859375,
+      "height": 568,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-delivery.zh-CN.svg",
+      "status": "PASS",
+      "width": 655,
+      "height": 520,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-replication.en.svg",
+      "status": "PASS",
+      "width": 1181.734375,
+      "height": 874,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-replication.zh-CN.svg",
+      "status": "PASS",
+      "width": 1130.34375,
+      "height": 826,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-storage.en.svg",
+      "status": "PASS",
+      "width": 740.5,
+      "height": 988,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "compare-storage.zh-CN.svg",
+      "status": "PASS",
+      "width": 740.5,
+      "height": 892,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "flow.en.svg",
+      "status": "PASS",
+      "width": 655,
+      "height": 1156,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "flow.zh-CN.svg",
+      "status": "PASS",
+      "width": 601.75,
+      "height": 988,
+      "kind": "Mermaid"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ def generate(output, stages, source_commit):
         models = {
             'admission': ([
                 label('入口 Disruptor 收集请求', 'Ingress Disruptor collects requests'),
-                label('协议线程有剩余条数/字节信用就继续接纳', 'Owner admits with remaining entry/byte credits'),
+                label('协议线程有剩余条数/字节容量额度就继续接纳', 'Owner admits with remaining entry/byte credits'),
                 label('预留逻辑索引并绑定请求<br/>RESERVED：第 1 项结束', 'Reserve logical indices and bind requests<br/>RESERVED: position 1 ends'),
                 label('不可变命令进入有界存储队列', 'Immutable commands enter bounded storage queue'),
                 label('共享存储线程自己取下一批、合批、落盘', 'Shared storage worker takes, coalesces and persists next commands'),
@@ -27,23 +27,23 @@ def generate(output, stages, source_commit):
                 label('预留并发布存储命令', 'Reserve and publish storage commands'),
                 span(6,'准备 / 有序队列 / 共享调度','Preparation / ordered queue / scheduling'),
                 label('存储消费者按既有条数/字节上限合批<br/>这一步未独立计时', 'Storage consumer coalesces within existing limits<br/>Not separately timed'),
-                span(7,'日志写入与同步完成','Log writes and synchronous completion'),
+                span(7,'日志段同步 / 元数据与目录同步','Segment sync / metadata and directory sync'),
                 label('发布完成；存储线程立即继续取下一批', 'Publish completion; storage worker continues consuming'),
-                label('协议线程稍后收取回执、释放信用', 'Owner later collects receipt and releases credits')],
+                label('协议线程稍后收取回执、释放容量额度', 'Owner later collects receipt and releases credits')],
                 'H0 --> H1 --> H2 --> H3 --> H4\n    H4 --> H2\n    H4 -.-> H5','H1,H2,H4'),
             'replication': ([
                 label('RESERVED：已接纳并预留索引', 'RESERVED: admitted and indexed'),
                 label('存储入队；准备可安全发送的日志<br/>未持久化前缀仍受现有回退限制', 'Enqueue storage; prepare safely sendable logs<br/>Undurable prefixes retain the existing fallback'),
                 label('本地日志持久化', 'Local log persistence'),
                 span(8,'首次发送 → 首次成功 ACK','First send → first successful ACK'),
-                label('协议线程满足提交条件<br/>无需等整个存储队列空闲', 'Owner observes commit eligibility<br/>No need for the entire storage queue to empty'),
+                label('满足提交条件，且前次提交回执已收取<br/>无需等整个存储队列空闲', 'Commit eligible; previous commit receipt collected<br/>No need for the entire storage queue to empty'),
                 label('COMMIT_SUBMITTED：提交命令入队<br/>队内等待计入第 10/12 项', 'COMMIT_SUBMITTED: enqueue commit command<br/>Queue residence belongs to positions 10/12')],
                 'H0 --> H1\n    H1 --> H2 --> H4\n    H1 --> H3 --> H4\n    H4 --> H5','H1,H4,H5'),
             'apply': ([
                 label('COMMIT_SUBMITTED：提交命令入队', 'COMMIT_SUBMITTED: enqueue commit'),
                 span(10,'前序存储任务 / 调度等待','Preceding storage work / scheduling'),
                 span(11,'提交位置元数据持久化','Commit metadata persistence'),
-                label('提交状态可见<br/>owner 收取 / Apply 调度与日志获取<br/>已运行 Apply 可直接观察状态', 'Commit state visible<br/>Owner collection / Apply scheduling and log reads<br/>Running Apply can observe state directly'),
+                label('提交状态可见<br/>协议线程收取 / Apply 调度与日志获取<br/>已运行 Apply 可直接观察状态', 'Commit state visible<br/>Owner collection / Apply scheduling and log reads<br/>Running Apply can observe state directly'),
                 label('业务计算开始', 'Business computation starts')],
                 'H0 --> H1 --> H2 --> H3 --> H4','H1,H2,H3')}
         for name, (labels, edges, focus) in models.items():
@@ -67,6 +67,24 @@ def generate(output, stages, source_commit):
     comparison = comparison.replace('HyperRaft can observe allowed ACKs during storage work, but advanceCommit\nreturns while storage is busy. Eligible progress submits an explicit commit\npersistence task. Existing timestamps do not isolate all completion-collection\nand slot-availability costs.',
         'HyperRaft can observe allowed ACKs during storage work and enqueue an eligible\ncommit without waiting for the storage queue to empty. Only one uncollected\ncommit receipt is allowed. Actual commit I/O remains ordered after earlier\ncommands. Replication preparation retains its durable-prefix guard; arbitrary\nreplication of unpersisted prefixes has not been added. Enqueueing commit earlier\ncan move waiting from position 9 into positions 10/12.')
     comparison = comparison.replace('its\nshare of the 1.896 ms gap is not separately measured.', 'its\nshare of the current measured gap is not separately isolated.')
+    comparison += '''
+## Persistence actions and realized batching
+
+HyperRaft FileLogStorage.append synchronizes segment bytes through LogSegment,
+then publishes DurableLogMetadata through AtomicStorageFile: temporary-file write
+and force, atomic replacement, and directory force. JRaft uses synchronous
+RocksDB WriteBatch. This source-confirmed difference survives autonomous queue
+consumption; the individual synchronization costs are not isolated here.
+
+JRaft AppendBatcher has capacity for 256 stable-closure batches and also flushes
+at its buffer threshold or end of the consumer batch. HyperRaft physical appends
+remain bounded by 32 entries / 49,152 bytes. Matching ingress applyBatch does not
+equalize physical batches. The report counts actual leader append calls for both
+engines from complete per-index trace coverage, without equating them to forces.
+
+- [LogSegment.append](../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java)
+- [AtomicStorageFile.replace](../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java)
+'''
     comparison += '''
 ## Autonomous consumption evidence
 

@@ -1,0 +1,83 @@
+{
+  "harnessCommit": "0f960e471bb3db60445af70c0f5672224a79c46d",
+  "baselineCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+  "controls": {
+    "base": {
+      "derivedLocalCommit": "36fec956a9fa0356d35f6bb914cf695814e85ead",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "ada07a37acd0ebd273df9b2cde31f8ecaad1a4e74f83e9c14c69207937698bf3"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "433924592fea6883e6cc1345c2dd4ccc60fc1e07715f123072e91fd318a7dab3"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaProtocol.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "4785e3605cb1adf608b8d451b5ea4d79606e21ea456968d7ffbf4e6e1d2d9d65"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "3173c6617c1985aa3950ab2fefeb9f8c588337c6fe3f00b6ebde4f8a6592582e"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "0960f6861f9e2b00e11d53ded56938ba13d5ad427fcf7dba75ec3c0ba13cf2d0"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "e59274d283161248f8cb81a21e813b93860987c1c37805da96ee6850d523099c"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/AppendMailbox.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "1f6912504272bec1fc0e499f8df8ef09ff31779714bd7a23f18c35c449553545"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PendingLeaderAppends.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "3e3ce07a6dc2511177837c9bf2a5f1ad07c058f390ad98db6f0f84fd1e1f4983"
+        }
+      }
+    },
+    "wide": {
+      "derivedLocalCommit": "06d8585a3698153ce4495441e9e5767c32db84e3",
+      "files": {
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "ada07a37acd0ebd273df9b2cde31f8ecaad1a4e74f83e9c14c69207937698bf3"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "433924592fea6883e6cc1345c2dd4ccc60fc1e07715f123072e91fd318a7dab3"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaProtocol.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "4785e3605cb1adf608b8d451b5ea4d79606e21ea456968d7ffbf4e6e1d2d9d65"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "3173c6617c1985aa3950ab2fefeb9f8c588337c6fe3f00b6ebde4f8a6592582e"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "0960f6861f9e2b00e11d53ded56938ba13d5ad427fcf7dba75ec3c0ba13cf2d0"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "e59274d283161248f8cb81a21e813b93860987c1c37805da96ee6850d523099c"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/AppendMailbox.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "sha256": "1f6912504272bec1fc0e499f8df8ef09ff31779714bd7a23f18c35c449553545"
+        },
+        "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PendingLeaderAppends.java": {
+          "sourceCommit": "fe916b7bbdf51114b9ca1ec04f26e2818710f8a6",
+          "originalSha256": "3e3ce07a6dc2511177837c9bf2a5f1ad07c058f390ad98db6f0f84fd1e1f4983",
+          "sha256": "4270c93bc7bc7de10c79adb669c43c9e667e83225506585b4ee19cb90d71e990",
+          "transformation": "Only replace the two-batch pending count/byte bounds with configured capacity/queuedBytes; retain owner-driven flushing."
+        }
+      }
+    }
+  },
+  "note": "Derived local commits identify source controls, not upstream revisions."
+}

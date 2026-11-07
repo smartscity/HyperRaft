@@ -1,0 +1,466 @@
+[
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "final-report.zh-CN.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "final-report.en.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "overview.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "overview.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "verification.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "../../evidence/2026-11-07-autonomous-storage/README.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/README.md",
+    "target": "../2026-11-07-pipelined-admission/final-report.en.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "jraft-source-review.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/diagnostics/JraftStageAgent.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../scripts/benchmark/normal_stage_analysis.py"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftAccountReplica.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/ApplyGroup.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/HyperRaftNormalLane.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftAccountStateMachine.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftAccountReplica.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftAccountLane.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/OrderedStorageQueue.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderLogReservations.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/StorageWrite.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../../hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/AutonomousStorageConsumptionTest.java"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/source-comparison.md",
+    "target": "../../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "overview.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "compare-admission.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "compare-delivery.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "compare-storage.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "compare-replication.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "compare-apply.zh-CN.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md",
+    "target": "../2026-11-07-pipelined-admission/final-report.zh-CN.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "overview.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "compare-admission.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "compare-delivery.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "compare-storage.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "compare-replication.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "compare-apply.en.svg"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "source-comparison.md"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "review-data.json"
+  },
+  {
+    "file": "docs/benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md",
+    "target": "../2026-11-07-pipelined-admission/final-report.en.md"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/gate-results.md"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/counts.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/skipped-tests.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/junit-source-sha256.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/production-source-sha256.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "local/preserved-report-sha256.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "../../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/receipt.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/summary.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/control-sources.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/manifest.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/gate-results.md"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/test-counts.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/run.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/jobs.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/ci-report-reconstruction.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "remote/verification.json"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "../../analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md"
+  },
+  {
+    "file": "docs/benchmark/evidence/2026-11-07-autonomous-storage/README.md",
+    "target": "../../analysis/2026-11-07-autonomous-storage/final-report.en.md"
+  },
+  {
+    "file": "docs/engineering/Normal-Write-Autonomous-Storage-2026-11-07.md",
+    "target": "../benchmark/evidence/2026-11-07-autonomous-storage/README.md"
+  },
+  {
+    "file": "docs/engineering/Normal-Write-Autonomous-Storage-2026-11-07.md",
+    "target": "../benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md"
+  },
+  {
+    "file": "docs/engineering/Normal-Write-Autonomous-Storage-2026-11-07.md",
+    "target": "../benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md"
+  }
+]

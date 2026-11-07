@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph H["HyperRaft · Position 1 · 5.347 / 52.386 ms"]
+    direction TB
+    H0["Ingress Disruptor collects requests"]
+    H1["Owner admits with remaining entry/byte credits"]
+    H2["Reserve logical indices and bind requests<br/>RESERVED: position 1 ends"]
+    H3["Immutable commands enter bounded storage queue"]
+    H4["Shared storage worker takes, coalesces and persists next commands"]
+    H5["Notify protocol owner<br/>Collection is not required for the next write"]
+    H0 --> H1 --> H2 --> H3 --> H4
+    H4 --> H5
+    H4 -->|continue consuming| H4
+  end
+  subgraph J["JRaft · Position 1 · 1.007 / 5.435 ms"]
+    direction TB
+    J0["Apply Disruptor batches requests"]
+    J1["Check disk-queue capacity<br/>ACCEPT: enter log manager, position 1 ends"]
+    J2["Assign logical indices + retain memory logs"]
+    J3["Publish this batch to diskQueue"]
+    J4["With capacity, admit later batches<br/>No preceding-disk-completion prerequisite"]
+    J0 --> J1 --> J2 --> J3
+    J5["Disk consumer batches and persists"]
+    J3 --> J4
+    J3 --> J5
+  end
+  H ~~~ J
+  classDef hyper fill:#edf5ff,stroke:#3278ad,color:#163249
+  classDef jraft fill:#fff4e8,stroke:#ca7632,color:#513313
+  class J0,J1,J2,J3,J4,J5 jraft
+  classDef focus fill:#fff0ef,stroke:#c84d42,color:#6e211c
+  class H0,H1,H2,H3,H4,H5 hyper
+  class H3,H4 focus

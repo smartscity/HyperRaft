@@ -3,16 +3,16 @@ NOTES = [
 (
 '''**在等什么。** 从进入入口队列到协议线程预留索引、绑定请求。入口仍使用有界 Disruptor；它负责收集请求，不负责磁盘消费。
 
-**这次真正改变了什么。** 旧版允许提前预留，但下一批实际写入仍等协议线程收取上一批结果。新版把不可变存储命令交给独立的有界队列；共享存储线程连续取出、合批、写入，不再逐批等协议线程。只要还有条数和字节信用，协议线程可以继续接纳。完成但尚未收取的请求仍占信用，防止回执积压无限增长。
+**这次真正改变了什么。** 旧版允许提前预留，但下一批实际写入仍等协议线程收取上一批结果。新版把不可变存储命令交给独立的有界队列；共享存储线程连续取出、合批、写入，不再逐批等协议线程。只要还有条数和字节容量额度，协议线程可以继续接纳。完成但尚未收取的请求仍占容量额度，防止回执积压无限增长。
 
-**JRaft 为什么可能更快。** 它也把接纳和落盘分开：入口消费者把批次交给日志管理器，后者登记内存日志并发布到磁盘队列，磁盘消费者自己推进。两者现在具有这个共同结构，但线程调度、信用释放、实际批次和计时终点仍不同：JRaft 第 1 项在进入日志管理器结束，HyperRaft 包含预留与绑定。
+**JRaft 的对应处理。** 它也把接纳和落盘分开：入口消费者把批次交给日志管理器，后者登记内存日志并发布到磁盘队列，磁盘消费者自己推进。两者现在具有这个共同结构，但线程调度、容量额度释放、实际批次和计时终点仍不同：JRaft 第 1 项在进入日志管理器结束，HyperRaft 包含预留与绑定。
 
-**怎样判定和继续优化。** 先看本项是否下降，再看同请求 1+9 和无探针全程，防止只是把等待搬到第 6 项。WIDE 检查单纯扩容的效果；它没有自主消费。若本项仍高，继续关联入口驻留、信用耗尽和 owner 消费时刻，分别试验调度与信用回收。历史 T1 单独唤醒曾使批次缩小，不能把“更频繁唤醒”直接当成有效方案。''',
+**怎样判定和继续优化。** 先看本项是否下降，再看同请求 1+9 和无探针全程，防止只是把等待搬到第 6 项。WIDE 检查单纯扩容的效果；它没有自主消费。若本项仍高，继续关联入口驻留、容量额度耗尽和 协议线程消费时刻，分别试验调度与容量额度回收。历史 T1 单独唤醒曾使批次缩小，不能把“更频繁唤醒”直接当成有效方案。''',
 '''**What waits.** Ingress publication to owner-side index reservation and request binding. The bounded ingress Disruptor collects requests; it does not consume disk work.
 
 **What changed.** The previous implementation reserved ahead but required owner collection before dispatching the next write. Immutable commands now enter a separate bounded queue. A shared storage worker consumes, coalesces and persists consecutive commands without per-batch owner collection. Admission can continue with entry/byte credits. Completed, uncollected receipts retain credits to bound backlog.
 
-**Why JRaft may remain faster.** Its ingress consumer also hands batches to a log manager, which registers memory logs and publishes disk events; the disk consumer advances independently. That structure is now shared, but scheduling, credit release, realized batches and timing endpoints differ. JRaft position 1 ends at log-manager entry; HyperRaft includes reservation and binding.
+**JRaft’s corresponding path.** Its ingress consumer also hands batches to a log manager, which registers memory logs and publishes disk events; the disk consumer advances independently. That structure is now shared, but scheduling, credit release, realized batches and timing endpoints differ. JRaft position 1 ends at log-manager entry; HyperRaft includes reservation and binding.
 
 **Decision and next experiment.** Compare this span, same-request 1+9 and probe-free E2E to detect waiting moved into position 6. WIDE tests capacity alone and has no autonomous consumption. Remaining delays need correlated ingress residence, exhausted credits and owner-consumption timestamps. Historical T1 wakeups shrank batches; more wakeups are not an established improvement.'''
 ),(
@@ -48,7 +48,7 @@ NOTES = [
 
 **本轮如何拆清楚。** 下表把 RESERVED→SUBMITTED 与 SUBMITTED→IO_BEGIN 分开。前段缩短、后段增长，说明等待位置改变；是否提速要看二者总和、1+9 与全程。后段还包含前序 I/O、存储消费者合批与共享线程调度，不能全叫线程池排队。
 
-**JRaft 为什么可能更好。** 其磁盘消费者也独立批处理，并可把多个入口事件合为实际落盘批次。新版已加入同类消费端合批，但现有条数/字节上限和提交任务会限制合并。WIDE 排查扩容；下一步按实际批次、前序命令类型和 I/O 起止分开验证，不以无限放大队列掩盖等待。''',
+**JRaft 怎样合批。** 其磁盘消费者也独立批处理，并可把多个入口事件合为实际落盘批次。新版已加入同类消费端合批，但现有条数/字节上限和提交任务会限制合并。WIDE 排查扩容；下一步按实际批次、前序命令类型和 I/O 起止分开验证，不以无限放大队列掩盖等待。''',
 '''**What waits.** Index reservation to append I/O start. Older controls wait for owner-driven dispatch; the candidate can wait inside its already-submitted command queue.
 
 **How to distinguish it.** The partition table separates RESERVED→SUBMITTED and SUBMITTED→IO_BEGIN. A shorter first part and longer second part can simply relocate waiting. Judge their total, 1+9 and E2E. The second part includes preceding I/O, consumer batching and shared-worker scheduling, not exclusively executor queueing.
@@ -57,12 +57,16 @@ NOTES = [
 ),(
 '''**执行什么。** 从日志 I/O 开始到 append 完成标记，含存储编码、写入和同步，以及期间线程被抢占的时间；不是纯设备服务时间。
 
-**JRaft 的区别。** 存储实现、实际写入粒度和同步调用方式不同，同步开关对齐并不等于 force 次数相等。新版改变了消费者合批，可能减少或增加实际写入批数；物理批次表是已测证据，force 次数尚未独立统计。
+**已确认的路径差异。** HyperRaft 先同步日志段数据，再写并同步元数据临时文件，原子替换元数据文件后还要同步目录。JRaft 在这里执行同步的 RocksDB WriteBatch。双方做的持久化动作并不相同；把队列改为自主消费不会自动减少这些动作。上述顺序由源码确认，但本轮没有分别测出数据、元数据、目录同步各自占了多少差额。
+
+**批次不能靠猜。** JRaft 磁盘消费者可合并多个入口批次，HyperRaft 物理 append 仍限 32 条。实际谁的批次更大要看下方两边的实测批次表；不能仅据合批结构就认定 JRaft 一定更大。同步开关相同也不代表 force 次数相同。
 
 **怎样更优。** 若本项主导退步，先检查每批条数、字节和写入调用，再隔离消费者合批策略。不能靠关闭同步持久化或改成功语义获得对比优势。WIDE 不会单独证明某个存储后端更快。''',
 '''**What executes.** Append I/O entry to its completion marker: encoding, writes, synchronization and any intervening preemption, not pure device service.
 
-**JRaft difference.** Storage implementations, actual write granularity and synchronization calls differ. Matching sync flags does not match force counts. Consumer coalescing can change physical batch counts; the batch table measures that, while force counts remain unmeasured.
+**Confirmed path difference.** HyperRaft synchronizes segment data, writes and synchronizes a temporary metadata file, atomically replaces metadata, then synchronizes the directory. JRaft executes a synchronous RocksDB WriteBatch here. Autonomous queue consumption does not remove these persistence operations. Source confirms the sequence, but this run does not separately quantify data, metadata and directory synchronization contributions.
+
+**Do not infer realized batches.** JRaft can coalesce ingress batches; HyperRaft physical appends remain capped at 32 entries. Use the measured batch table for both engines to determine which actually produced larger batches. The structure alone does not establish a JRaft batching advantage, and matching sync flags does not match force counts.
 
 **Action.** If this dominates regressions, correlate entries/bytes per write and isolate consumer batching policy. Disabling durable synchronization or weakening success semantics is excluded. WIDE does not isolate storage-backend performance.'''
 ),(
@@ -81,14 +85,14 @@ NOTES = [
 
 **这次取消了哪道等待。** 旧版提交必须等唯一存储槽空闲；新版在满足提交条件、且没有另一个未收取提交回执时，就能把提交任务排到有序存储队列。实际提交 I/O 仍按顺序执行。因此部分等待可能从第 9 项搬到第 10/12 项，必须一起看。
 
-**JRaft 为什么可能更快。** 它在持久化多数派满足后，由 BallotBox 推进内存提交位置并通知状态机；没有本报告第 10/11 项对应的独立提交位置持久化任务。它的内存日志还可更早支持复制。新版解除了逐批存储消费依赖，但没有删除这些协议与持久化差异。
+**JRaft 的对应处理。** 它在持久化多数派满足后，由 BallotBox 推进内存提交位置并通知状态机；没有本报告第 10/11 项对应的独立提交位置持久化任务。它的内存日志还可更早支持复制。新版解除了逐批存储消费依赖，但没有删除这些协议与持久化差异。
 
-**下一步。** 关联本地落盘、ACK、owner 消费和提交排队的同一索引，区分“条件未满足”与“条件已满足但未派发”。本轮 WIDE 仅隔离容量因素；提交排队、合批和消费循环的份额尚未分别计时。不要把观测标记竞态当负等待，也不要删除提交持久化绕过现有保证。''',
+**下一步。** 关联本地落盘、ACK、协议线程消费和提交排队的同一索引，区分“条件未满足”与“条件已满足但未派发”。本轮 WIDE 仅隔离容量因素；提交排队、合批和消费循环的份额尚未分别计时。不要把观测标记竞态当负等待，也不要删除提交持久化绕过现有保证。''',
 '''**What waits.** Reservation to commit dispatch, covering local persistence, sufficient peer ACKs and owner-side commit decisions. Positions 6, 7 and 8 overlap inside it and cannot be added.
 
 **Which dependency changed.** Previously commit dispatch required a free storage slot. Now an eligible commit can enter the ordered queue when no prior commit receipt remains outstanding. Actual commit I/O still executes in order. Waiting can move from position 9 into 10/12, so inspect both.
 
-**Why JRaft may be faster.** After a durable quorum, BallotBox advances in-memory commit progress and notifies the state machine. It has no separate commit-metadata task equivalent to positions 10/11 here. Its memory logs can also support earlier replication. Autonomous consumption removes a per-batch dependency but does not erase these persistence and protocol differences.
+**JRaft’s different dependencies.** After a durable quorum, BallotBox advances in-memory commit progress and notifies the state machine. It has no separate commit-metadata task equivalent to positions 10/11 here. Its memory logs can also support earlier replication. Autonomous consumption removes a per-batch dependency but does not erase these persistence and protocol differences.
 
 **Next step.** Correlate local durability, ACK, owner consumption and commit enqueue for the same index to distinguish unmet eligibility from delayed dispatch. WIDE isolates capacity only; contributions from queued commits, coalescing and the consumer loop remain unseparated. Preserve marker races as observation skew, and do not remove commit durability to improve timing.'''
 ),(
@@ -110,11 +114,11 @@ NOTES = [
 
 **Evidence and action.** Persistent format and synchronization were unchanged. Autonomous consumption may change commit frequency and interleaving with appends; this mean alone cannot establish frequency. Measure indices covered per commit and actual metadata writes before testing bounded commit coalescing. Recovery and client-success guarantees must remain. That coalescing experiment is NOT RUN here.'''
 ),(
-'''**在等什么。** 提交派发到业务开始。HyperRaft 包含提交排队、提交元数据持久化、owner 收取与 Apply 调度；JRaft 是通知后的状态机队列、日志获取和前序业务推进。两边终点相同，但路径不是同一件事。
+'''**在等什么。** 提交派发到业务开始。HyperRaft 包含提交排队、提交元数据持久化、协议线程收取与 Apply 调度；JRaft 是通知后的状态机队列、日志获取和前序业务推进。两边终点相同，但路径不是同一件事。
 
 **为什么新方案仍可能慢。** 存储线程自主消费不等于协议和 Apply 线程立即运行；提前排入提交任务还会把原来第 9 项的等待移到这里。JRaft 没有同等独立元数据任务，却仍可能受状态机队列、JVM 调度和 GC 影响。
 
-**怎样优化。** 先扣清第 10/11 项的同请求区间，再关联提交完成发布、owner 收取、业务调度。只有剩余等待被确认后，才独立试验通知或 Apply 调度；历史组合方案 P99 退步说明不能只验均值。不得将重叠均值或不同请求的 P99 相减作为根因证据。''',
+**怎样优化。** 先按同一请求的时间窗，拆出提交排队、元数据持久化和剩余派发等待；结束标记跨过业务启动时取交集。再关联提交完成发布、协议线程收取和业务调度。只有剩余等待被确认后，才独立试验通知或 Apply 调度；历史组合方案 P99 退步说明不能只验均值。不得将重叠均值或不同请求的 P99 相减作为根因证据。''',
 '''**What waits.** Commit dispatch to business start. HyperRaft includes commit queueing, metadata persistence, owner collection and Apply scheduling. JRaft includes state-machine queueing, log retrieval and preceding work after notification. The endpoint matches, but the paths differ.
 
 **Why it may remain slow.** Autonomous storage does not make owner or Apply threads run immediately. Earlier commit enqueue can move waiting here from position 9. JRaft lacks the equivalent metadata task but still faces state-machine queueing, JVM scheduling and GC.

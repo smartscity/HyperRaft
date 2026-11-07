@@ -1,7 +1,7 @@
 # Autonomous ordered storage consumption
 
-Status: IMPLEMENTED; local correctness and architecture gates PASS. Hosted
-Benchmark NOT RUN; one bounded comparison is prepared below.
+Status: IMPLEMENTED; local and hosted correctness/architecture gates PASS.
+Hosted comparison COMPLETE; stable performance adoption NOT_MET.
 
 The user explicitly requires completing admission/storage-consumption decoupling,
 not another small ahead-reservation buffer. This compatible internal change keeps
@@ -175,3 +175,53 @@ The bilingual report generator and fourteen diagrams passed historical-data
 format/render checks, including UNKNOWN marker-skew handling. Those fixture
 values are not new measurements. All 169 existing report files remain byte-for-byte
 unchanged. Evidence: [local gates and logs](../benchmark/evidence/2026-11-07-autonomous-storage/README.md).
+
+## Hosted outcome
+
+[Actions 42376878427](https://github.com/smartscity/HyperRaft/actions/runs/42376878427)
+completed successfully on attempt 1 at measured source
+`0f960e471bb3db60445af70c0f5672224a79c46d` (production implementation `7f284e7`).
+All 72 samples and 245,760 measured requests passed validation. The timed matrix
+took 1131.44 seconds within its 4200-second bound. Hosted JUnit/gates match the
+local totals above. The complete ZIP digest matched GitHub; all 17 original CI
+report files were reconstructed byte-for-byte from the pinned report generator.
+
+| Probe-free W1 | BASE Mean / P99 ms | Candidate Mean / P99 ms | JRaft Mean / P99 ms |
+|---|---:|---:|---:|
+| Empty history | 18.647 / 35.991 | 18.296 / 63.495 | 10.055 / 26.701 |
+| Preloaded history | 13.000 / 23.856 | 13.580 / 24.419 | 7.708 / 18.962 |
+
+This implementation satisfies autonomous disk progression but does not satisfy
+the declared performance adoption check against either BASE or WIDE. The small
+empty-history mean gain accompanies a large P99 regression; history means regress
+in all three rounds. W2 does not rescue the candidate's means.
+
+Diagnostics locate concrete tradeoffs: position 6 falls 7.533→3.589 ms and position
+9 falls 35.100→32.420 ms, but admission rises 4.850→5.347 ms and position 12 rises
+10.979→15.699 ms. Ingress residence remains 4.387 ms; retained append-entry peaks
+58/62/64 never exhaust the 256-entry diagnostic capacity. Candidate append receipts
+number 767 versus BASE's 412 physical-batch callbacks; physical appends increase
+412→590 and mean entries fall 14.91→10.41. These are observed workloads and source
+dependencies, not independently isolated causal shares.
+
+Position 12's growth lies in commit queueing (0.714→3.473 ms) and the span from
+metadata completion to the owner commit marker (1.234→3.857 ms, including publication),
+while metadata I/O remains about 2.66 ms. Position 9's gain mainly precedes first
+send; its remaining observed-prerequisite-to-dispatch mean is still 4.104 ms.
+JRaft accepted-to-first-send is 2.408 ms versus candidate 14.519 ms. Its realized
+disk batches are smaller (7.95 entries), so a presumed larger JRaft disk batch is
+not an explanation for its lower measured persistence time in this run.
+
+Next candidates, NOT RUN: bounded owner completion collection with coalesced
+commit/replication checks; reason-specific ingress/ACK fairness measurement;
+consumer batch-size stabilization; send-eligibility/window correlation before
+exposing admitted memory logs to replication; separate segment/metadata/directory
+sync measurements. Preserve epoch, recovery, per-request receipt and shared-worker
+fairness contracts. Do not adopt the current bundle as a proven performance win.
+
+The final report enriches the original artifact with existing-event batch counts,
+queue occupancy and clearer bilingual explanations. Producer Java, build inputs,
+raw requests and timing boundaries are unchanged; analysis-only source drift is
+recorded explicitly in verification evidence. Reports:
+[中文](../benchmark/analysis/2026-11-07-autonomous-storage/final-report.zh-CN.md) /
+[English](../benchmark/analysis/2026-11-07-autonomous-storage/final-report.en.md).

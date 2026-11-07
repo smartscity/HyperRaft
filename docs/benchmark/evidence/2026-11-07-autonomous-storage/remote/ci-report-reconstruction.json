@@ -1,0 +1,19 @@
+{
+  "compare-admission.zh-CN.mmd": true,
+  "compare-apply.zh-CN.mmd": true,
+  "compare-delivery.zh-CN.mmd": true,
+  "compare-storage.en.mmd": true,
+  "overview.en.svg": true,
+  "compare-storage.zh-CN.mmd": true,
+  "compare-delivery.en.mmd": true,
+  "source-comparison.md": true,
+  "compare-admission.en.mmd": true,
+  "compare-replication.zh-CN.mmd": true,
+  "jraft-source-review.json": true,
+  "final-report.zh-CN.md": true,
+  "compare-apply.en.mmd": true,
+  "compare-replication.en.mmd": true,
+  "review-data.json": true,
+  "overview.zh-CN.svg": true,
+  "final-report.en.md": true
+}
