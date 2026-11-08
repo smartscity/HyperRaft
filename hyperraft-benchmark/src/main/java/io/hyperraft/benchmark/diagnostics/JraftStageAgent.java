@@ -30,6 +30,9 @@ public final class JraftStageAgent {
         if (Boolean.getBoolean("benchmark.replicationProbes")) {
             NormalReplicationStageAgent.install(instrumentation);
         }
+        if (Boolean.getBoolean("benchmark.sendPathProbes")) {
+            SendPathStageAgent.install(instrumentation);
+        }
         new AgentBuilder.Default()
                 .disableClassFormatChanges()
                 .with(AgentBuilder.Listener.StreamWriting.toSystemError().withErrorsOnly())

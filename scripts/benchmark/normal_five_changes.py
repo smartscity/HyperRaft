@@ -42,6 +42,8 @@ class Experiment:
     variants: tuple
     admission: bool = False
     align_jraft: bool = False
+    send_path: bool = False
+    budget_seconds: int = BUDGET_SECONDS
 
 
 def schedule(experiment=None):
@@ -222,6 +224,7 @@ def compatibility(roots, output, data, experiment=None):
 
 
 def execute(roots, output, data, experiment=None):
+    budget_seconds = experiment.budget_seconds if experiment else BUDGET_SECONDS
     output.mkdir(parents=True, exist_ok=False)
     write_json(output/'preflight.json', preflight(data, False))
     sources = {key: source_snapshot(root) for key, root in roots.items()}
@@ -237,7 +240,7 @@ def execute(roots, output, data, experiment=None):
     receipt = dict(status='RUNNING', sources=sources, harness=str(harness),
         workflow=dict(runId=os.environ.get('GITHUB_RUN_ID'), attempt=os.environ.get('GITHUB_RUN_ATTEMPT')),
         binaries={key: value[1] for key, value in installs.items()}, plan=schedule(experiment), cases=[],
-        budgetSeconds=BUDGET_SECONDS, childBudgetSeconds=CHILD_SECONDS)
+        budgetSeconds=budget_seconds, childBudgetSeconds=CHILD_SECONDS)
     write_json(output/'receipt.json', receipt)
     native = output/'native-logs'
     native.mkdir()
@@ -249,7 +252,7 @@ def execute(roots, output, data, experiment=None):
     started = time.monotonic()
     try:
         for sample in schedule(experiment):
-            remaining = BUDGET_SECONDS - (time.monotonic() - started)
+            remaining = budget_seconds - (time.monotonic() - started)
             if remaining <= 0:
                 raise TimeoutError('five-change budget exhausted')
             name = sample['name']
@@ -258,6 +261,8 @@ def execute(roots, output, data, experiment=None):
             if experiment and experiment.align_jraft:
                 options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.append.entries=32']
             if sample['kind'] == 'diagnostic':
+                if experiment and experiment.send_path:
+                    options += ['-Dbenchmark.sendPathProbes=true']
                 if experiment and experiment.admission:
                     options += ['-Dbenchmark.admissionProbes=true']
                 options += ['-Dhyperraft.diagnostics=true', '-Dbenchmark.normalWriteProbes=true',

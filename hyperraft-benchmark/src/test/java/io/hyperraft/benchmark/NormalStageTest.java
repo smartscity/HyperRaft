@@ -104,6 +104,21 @@ class NormalStageTest {
                 }
             }
         }
+        if (Boolean.getBoolean("benchmark.sendPathProbes")) {
+            var sendPath = events.stream().filter(event -> event.getEventType().getName()
+                    .equals("io.hyperraft.SendPathProbe")).toList();
+            assertFalse(sendPath.isEmpty(), "deep path must be observed");
+            assertFalse(sendPath.stream().anyMatch(event -> event.getBoolean("failed")),
+                    "probe failures invalidate the fixture");
+            List<String> required = engine == BenchmarkEngine.HYPERRAFT
+                    ? List.of("WINDOW", "QUEUE_STATE", "H_PUMP", "H_PUBLICATION",
+                            "io.hyperraft.runtime.replica.ReplicaAgent.step")
+                    : List.of("J_PREPARATION", "J_PUBLICATION",
+                            "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries");
+            for (String stage : required) {
+                assertTrue(sendPath.stream().anyMatch(event -> stage.equals(event.getString("stage"))), stage);
+            }
+        }
         Files.writeString(output.resolve("fixture.json"), BenchmarkReporter.json(Map.of(
                 "engine", engine.name(), "successful", 128, "status", "PASS")));
     }

@@ -69,6 +69,9 @@ final class BenchmarkRecording implements AutoCloseable {
             if (Boolean.getBoolean("benchmark.replicationProbes")) {
                 recording.enable("io.hyperraft.PeerReplicationProbe").withThreshold(Duration.ZERO).withoutStackTrace();
             }
+            if (Boolean.getBoolean("benchmark.sendPathProbes")) {
+                recording.enable("io.hyperraft.SendPathProbe").withThreshold(Duration.ZERO).withoutStackTrace();
+            }
             recording.enable("io.hyperraft.AccountStage").withThreshold(Duration.ZERO).withoutStackTrace();
             recording.enable("io.hyperraft.WriteStage").withThreshold(Duration.ZERO).withoutStackTrace();
             recording.enable("io.hyperraft.DiagnosticSpan").withThreshold(Duration.ZERO).withoutStackTrace();
