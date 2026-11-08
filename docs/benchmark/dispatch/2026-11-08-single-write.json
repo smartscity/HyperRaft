@@ -1,0 +1,7 @@
+{
+  "experiment": "normal-write-single-write",
+  "cases": 12,
+  "budgetSeconds": 600,
+  "automaticRetry": false,
+  "revision": 1
+}
