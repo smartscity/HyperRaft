@@ -1,0 +1,40 @@
+{
+  "artifactId": 13609600595,
+  "runId": 42459935949,
+  "jobId": 128666851223,
+  "source": "e1c5c8b7f5d69e4fcc61cb6f75dfe3c8f4284a2a",
+  "bytes": 38681181,
+  "sha256": "4eb612720af7a87d372e29c57f577405cae7b8048463ede7143429f3e36ce834",
+  "zipIntegrity": "PASS",
+  "rawManifest": "PASS",
+  "independentSummaryEquality": "PASS",
+  "timedCases": 12,
+  "diagnosticTraces": 6,
+  "pythonTests": 130,
+  "localBuild": "PASS",
+  "hostedBuild": "PASS",
+  "productionSourceUnchangedFrom": "c3dd7f1ab3f1c06dde39667f6d1e5b93911e4921",
+  "inheritedFullGateRun": 42446672268,
+  "freshJavaTests": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Cold first business writes only; diagnostic observer effect present; no capacity/P99 claim",
+  "reportChecks": {
+    "parentTables": "PASS",
+    "allTwelvePositions": "PASS",
+    "sameRequestAndLeafClosure": "PASS",
+    "localLinks": "PASS",
+    "englishHanScan": "PASS",
+    "renderedDiagrams": 30,
+    "visualInspections": [
+      "overview.zh-CN",
+      "leaves-1.zh-CN",
+      "leaves-12.zh-CN",
+      "leaves-3.en"
+    ],
+    "summarySha256": "7897fec38a0fc68a2ef6fd34cd306bf7a4e891f616624873ebc730af2bf53a70"
+  }
+}

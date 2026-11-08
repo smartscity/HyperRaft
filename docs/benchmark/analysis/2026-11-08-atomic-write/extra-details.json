@@ -1,0 +1,59 @@
+[
+  {
+    "trial": 1,
+    "stage6": {
+      "beforeEnqueue": 5617958,
+      "enqueueToIoOrReturn": 816045,
+      "afterEnqueueReturn": 0
+    },
+    "enqueueReturnOverlapsIo": true,
+    "commitStorage": {
+      "FORCE_DATA": 0,
+      "FORCE_METADATA": 801568,
+      "FORCE_DIRECTORY": 360584,
+      "other": 975442
+    },
+    "applyCall": {
+      "wall": 44361300,
+      "cpu": 12678201
+    }
+  },
+  {
+    "trial": 2,
+    "stage6": {
+      "beforeEnqueue": 9715026,
+      "enqueueToIoOrReturn": 437658,
+      "afterEnqueueReturn": 1247210
+    },
+    "enqueueReturnOverlapsIo": false,
+    "commitStorage": {
+      "FORCE_DATA": 0,
+      "FORCE_METADATA": 869865,
+      "FORCE_DIRECTORY": 290733,
+      "other": 749041
+    },
+    "applyCall": {
+      "wall": 39119055,
+      "cpu": 12281196
+    }
+  },
+  {
+    "trial": 3,
+    "stage6": {
+      "beforeEnqueue": 4808235,
+      "enqueueToIoOrReturn": 1518819,
+      "afterEnqueueReturn": 251810
+    },
+    "enqueueReturnOverlapsIo": false,
+    "commitStorage": {
+      "FORCE_DATA": 0,
+      "FORCE_METADATA": 878652,
+      "FORCE_DIRECTORY": 47067,
+      "other": 1019957
+    },
+    "applyCall": {
+      "wall": 50282287,
+      "cpu": 14590186
+    }
+  }
+]

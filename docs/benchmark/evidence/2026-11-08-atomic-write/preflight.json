@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/atomic-write-data",
+  "diskFreeBytes": 13109329920,
+  "loadAverage": [
+    2.57421875,
+    1.2666015625,
+    0.50048828125
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-11-08T07:45:47.803147+00:00"
+}
