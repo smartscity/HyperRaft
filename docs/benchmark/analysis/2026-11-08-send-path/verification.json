@@ -1,0 +1,149 @@
+{
+  "status": "PASS",
+  "measuredRun": "42446672268",
+  "measuredSource": "c3dd7f1ab3f1c06dde39667f6d1e5b93911e4921",
+  "supplementalRun": "42448485428",
+  "supplementalSource": "af8b7ed6ba31129e8ad7734a0d2f8e27511f4155",
+  "measurement": "COMPLETE",
+  "performanceAdoption": "NOT_EVALUATED: diagnostics only",
+  "checks": {
+    "preservedReports": {
+      "status": "UNCHANGED",
+      "files": 119
+    },
+    "productionAndBenchmarkJava": "MATCH measured af8b7ed; offline report changes only",
+    "rawArtifactFiles": 326,
+    "requestCoverage": {
+      "status": "PASS",
+      "requests": 12288,
+      "perEngine": 6144,
+      "exactPartitions": "all per-request nanoseconds and pooled means; zero waits retained"
+    },
+    "independentWindowChecks": 1739,
+    "bilingualReport": {
+      "status": "PASS",
+      "positions": 12,
+      "links": 94,
+      "EnglishHanCharacters": 0
+    },
+    "rendering": {
+      "mermaid": "11.17.2",
+      "total": 12,
+      "passed": 12,
+      "results": [
+        {
+          "file": "overview.zh-CN.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "send-wait.zh-CN.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "ack-wait.zh-CN.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "ack-summary.zh-CN.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "overview.en.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "send-wait.en.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "ack-wait.en.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "ack-summary.en.svg",
+          "status": "PASS",
+          "kind": "resource SVG"
+        },
+        {
+          "file": "ack-flow.en.svg",
+          "status": "PASS",
+          "width": 706.9375,
+          "height": 868,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "ack-flow.zh-CN.svg",
+          "status": "PASS",
+          "width": 613.484375,
+          "height": 820,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "flow.en.svg",
+          "status": "PASS",
+          "width": 655,
+          "height": 1156,
+          "kind": "Mermaid"
+        },
+        {
+          "file": "flow.zh-CN.svg",
+          "status": "PASS",
+          "width": 608.875,
+          "height": 988,
+          "kind": "Mermaid"
+        }
+      ]
+    },
+    "hostedTests": {
+      "tests": 785,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "hostedIntegrationTests": 198,
+    "pythonFinal": "123 PASS; fresh local final offline reducer suite",
+    "architecture": "PASS: bounded benchmark events and transient offline state; no production protocol/worker/API/format changes",
+    "patterns": "PASS: Interceptor/Observer and existing interval/index adapters; no new runtime abstraction",
+    "supplementalCoverage": {
+      "status": "PASS",
+      "requests": 12288,
+      "perEngine": 6144,
+      "ACKBoundaries": "all accepted peer/request identities and ordered intersections validated",
+      "hostedAndIndependentReduction": "byte-equivalent JSON content",
+      "groupedMeans": "PASS"
+    },
+    "retrospective": {
+      "status": "PASS",
+      "requests": 6144,
+      "originalPostDurableMs": 5.865124283040364,
+      "repeatedReduction": "byte-identical"
+    },
+    "first-runManifest": {
+      "status": "PASS",
+      "files": 326
+    },
+    "ack-runManifest": {
+      "status": "PASS",
+      "files": 95
+    },
+    "supplementalNativeTests": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "currentReportScripts": {
+      "scripts/benchmark/normal_send_path_retrospective.py": "3b8e216dd92e83cb7843733f6f3b41ffeb4d2547022213802240e593134562e2",
+      "scripts/benchmark/normal_send_path.py": "193886d96e62598ece0bcf9bee0f4595f70625a482dd7b21402e0a014d8c8d1c",
+      "scripts/benchmark/normal_send_path_report.py": "b3fc12c4351b9594f92be09bacbc5b52a1e4a9a7916a0de71adeee0525461d52",
+      "scripts/benchmark/normal_send_path_analysis.py": "0b15edb3e1c53bc9753c19e9341a9baaf1ec536a09040c4d87980b3843b86b62"
+    }
+  }
+}

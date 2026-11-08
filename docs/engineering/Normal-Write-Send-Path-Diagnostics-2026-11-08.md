@@ -125,3 +125,22 @@ checking its exact source/conclusion and unchanged non-Benchmark modules/build
 inputs. Fresh remote Java 21 native H/J fixtures and Python checks cover all new
 observers/reducers before timing. Local native+installDist PASS (1m14s), both
 engines 128/128 complete ACK-aware correlations; 123 Python tests PASS.
+
+## Final execution and review
+
+- First Actions run 42446672268: COMPLETE/SUCCESS, 18 cases, 61440 requests,
+  296.703 seconds measured orchestration, full clean correctness and 153 gates.
+- ACK supplement 42448485428: COMPLETE/SUCCESS, six cases, 12288 requests,
+  fresh native/reducer checks and explicitly inherited unchanged-production gates.
+- Both artifacts downloaded and checked against GitHub SHA-256 digests; both
+  independently reduced without dropping requests. Old report hashes preserved.
+- Supplemental post-durability wait: H 4.657 ms, J 0.933 ms. H includes 0.944 ms
+  before earlier ACK delivery, 0.958 ms with that ACK queued, 0.080 ms admission,
+  0.137 ms handling, and 0.509 ms earlier-follower persistence. These are observed
+  intersections, not independent hardware service costs or removable speedups.
+- Architecture/pattern final review: PASS. Protocol/storage ownership, successful
+  completion, durable-before-ACK and bounded-resource contracts unchanged.
+- Optimization/adoption: NOT RUN / NOT_EVALUATED; this is a diagnostic delivery.
+
+Final bilingual twelve-position report, source comparison, per-request traces,
+localized diagrams and validation: [2026-11-08 report](../benchmark/analysis/2026-11-08-send-path/README.md).

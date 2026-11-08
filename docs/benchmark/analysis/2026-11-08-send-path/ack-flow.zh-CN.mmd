@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph H["HyperRaft W1：当前等待窗口内的交集均值"]
+    direction TB
+    H0["上一批发出 ACK"]
+    H1["到 Leader 收包入口之前<br/>0.944 ms"]
+    H2["进入临界区并入队<br/>0.080 ms"]
+    H3["ACK 在队列里等协议线程<br/>0.958 ms"]
+    H4["解码、检查、更新确认<br/>0.137 ms"]
+    H5["释放名额<br/>后续批次才能推进"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft 1.4.1 W1"]
+    direction TB
+    J0["上一批发出 ACK"]
+    J1["RPC 回复回调<br/>UNKNOWN"]
+    J2["取得复制器锁<br/>核对回复顺序<br/>UNKNOWN"]
+    J3["处理确认、推进复制<br/>UNKNOWN"]
+    J4["回调路径可继续发送"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef wait fill:#fff0d5,stroke:#bd7b15,color:#453006
+  classDef observed fill:#e9f4ff,stroke:#2879b9,color:#183750
+  class H2,H3 wait
+  class H0,H1,H4,H5 observed

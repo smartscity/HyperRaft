@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1230" viewBox="0 0 1400 1230">
+<rect width="1400" height="1230" fill="#f4f7fc"/>
+<g font-family="Arial, PingFang SC, sans-serif">
+<text x="35" y="40" fill="#23334d" font-size="26" text-anchor="start">Core positions: candidate versus JRaft</text>
+<text x="35" y="74" fill="#23334d" font-size="16" text-anchor="start">ms; solid bar = mean, capped line = P99. Shared linear scale; overlapping spans are not additive.</text>
+<text x="410" y="112" fill="#23334d" font-size="20" text-anchor="start">HyperRaft send diagnosis W1</text>
+<text x="900" y="112" fill="#23334d" font-size="20" text-anchor="start">JRaft W1</text>
+<rect x="25" y="130" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="155" fill="#23334d" font-size="14" text-anchor="start">1. Submission / admission queue</text>
+<g transform="translate(40,165)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="179" fill="#23334d" font-size="11" text-anchor="start">Scheduling / memory</text>
+<text x="410" y="155" fill="#2075bc" font-size="15" text-anchor="start">8.908 / 51.465</text>
+<rect x="410" y="167" width="29.88" height="16" fill="#2075bc"/>
+<path d="M410 175H582.61m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="155" fill="#c07828" font-size="15" text-anchor="start">1.187 / 8.507</text>
+<rect x="900" y="167" width="3.98" height="16" fill="#c07828"/>
+<path d="M900 175H928.53m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="218" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="243" fill="#23334d" font-size="14" text-anchor="start">6. Storage setup / queue</text>
+<g transform="translate(40,253)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="267" fill="#23334d" font-size="11" text-anchor="start">Pending writes / shared I/O scheduling</text>
+<text x="410" y="243" fill="#2075bc" font-size="15" text-anchor="start">3.020 / 11.272</text>
+<rect x="410" y="255" width="10.13" height="16" fill="#2075bc"/>
+<path d="M410 263H447.80m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="243" fill="#c07828" font-size="15" text-anchor="start">0.777 / 8.334</text>
+<rect x="900" y="255" width="2.61" height="16" fill="#c07828"/>
+<path d="M900 263H927.95m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="306" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="331" fill="#23334d" font-size="14" text-anchor="start">7. Leader synchronous log persistence</text>
+<g transform="translate(40,341)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="64" y="355" fill="#23334d" font-size="11" text-anchor="start">Disk force / metadata</text>
+<text x="410" y="331" fill="#2075bc" font-size="15" text-anchor="start">5.436 / 14.535</text>
+<rect x="410" y="343" width="18.23" height="16" fill="#2075bc"/>
+<path d="M410 351H458.75m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="331" fill="#c07828" font-size="15" text-anchor="start">1.610 / 8.075</text>
+<rect x="900" y="343" width="5.40" height="16" fill="#c07828"/>
+<path d="M900 351H927.08m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="394" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="419" fill="#23334d" font-size="14" text-anchor="start">8. First send to first successful ACK</text>
+<g transform="translate(40,429)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="64" y="443" fill="#23334d" font-size="11" text-anchor="start">Network + follower disk + ACK handling</text>
+<text x="410" y="419" fill="#2075bc" font-size="15" text-anchor="start">18.999 / 44.042</text>
+<rect x="410" y="431" width="63.72" height="16" fill="#2075bc"/>
+<path d="M410 439H557.71m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="419" fill="#c07828" font-size="15" text-anchor="start">10.856 / 26.753</text>
+<rect x="900" y="431" width="36.41" height="16" fill="#c07828"/>
+<path d="M900 439H989.73m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="482" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="507" fill="#23334d" font-size="14" text-anchor="start">9. Accepted to commit dispatch</text>
+<g transform="translate(40,517)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<g transform="translate(64,517)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<g transform="translate(88,517)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="112" y="531" fill="#23334d" font-size="11" text-anchor="start">Scheduling + disk + replication</text>
+<text x="410" y="507" fill="#2075bc" font-size="15" text-anchor="start">38.191 / 81.718</text>
+<rect x="410" y="519" width="128.09" height="16" fill="#2075bc"/>
+<path d="M410 527H684.07m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="507" fill="#c07828" font-size="15" text-anchor="start">13.867 / 42.919</text>
+<rect x="900" y="519" width="46.51" height="16" fill="#c07828"/>
+<path d="M900 527H1043.94m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="570" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="595" fill="#23334d" font-size="14" text-anchor="start">10. Commit storage queue</text>
+<g transform="translate(40,605)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="619" fill="#23334d" font-size="11" text-anchor="start">Shared I/O queue</text>
+<text x="410" y="595" fill="#2075bc" font-size="15" text-anchor="start">2.537 / 14.114</text>
+<rect x="410" y="607" width="8.51" height="16" fill="#2075bc"/>
+<path d="M410 615H457.34m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="595" fill="#23334d" font-size="15" text-anchor="start">N/A</text>
+<rect x="25" y="658" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="683" fill="#23334d" font-size="14" text-anchor="start">11. Commit metadata persistence</text>
+<g transform="translate(40,693)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="64" y="707" fill="#23334d" font-size="11" text-anchor="start">Disk / directory force</text>
+<text x="410" y="683" fill="#2075bc" font-size="15" text-anchor="start">2.570 / 8.659</text>
+<rect x="410" y="695" width="8.62" height="16" fill="#2075bc"/>
+<path d="M410 703H439.04m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="683" fill="#23334d" font-size="15" text-anchor="start">N/A</text>
+<rect x="25" y="746" width="1350" height="80" rx="8" fill="#fff4df"/>
+<text x="40" y="771" fill="#23334d" font-size="14" text-anchor="start">12. Commit dispatch to business Apply</text>
+<g transform="translate(40,781)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<g transform="translate(64,781)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="88" y="795" fill="#23334d" font-size="11" text-anchor="start">After dispatch / Apply; H commit persistence</text>
+<text x="410" y="771" fill="#2075bc" font-size="15" text-anchor="start">18.070 / 120.755</text>
+<rect x="410" y="783" width="60.60" height="16" fill="#2075bc"/>
+<path d="M410 791H815.00m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="771" fill="#c07828" font-size="15" text-anchor="start">15.362 / 71.516</text>
+<rect x="900" y="783" width="51.52" height="16" fill="#c07828"/>
+<path d="M900 791H1139.86m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="834" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="859" fill="#23334d" font-size="14" text-anchor="start">3. Business computation</text>
+<g transform="translate(40,869)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="64" y="883" fill="#23334d" font-size="11" text-anchor="start">CPU</text>
+<text x="410" y="859" fill="#2075bc" font-size="15" text-anchor="start">0.080 / 1.263</text>
+<rect x="410" y="871" width="0.50" height="16" fill="#2075bc"/>
+<path d="M410 879H414.24m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="859" fill="#c07828" font-size="15" text-anchor="start">0.105 / 3.514</text>
+<rect x="900" y="871" width="0.50" height="16" fill="#c07828"/>
+<path d="M900 879H911.78m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="922" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="947" fill="#23334d" font-size="14" text-anchor="start">4. Immutable state installation</text>
+<g transform="translate(40,957)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="64" y="971" fill="#23334d" font-size="11" text-anchor="start">CPU / allocation</text>
+<text x="410" y="947" fill="#2075bc" font-size="15" text-anchor="start">0.058 / 1.153</text>
+<rect x="410" y="959" width="0.50" height="16" fill="#2075bc"/>
+<path d="M410 967H413.87m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="947" fill="#c07828" font-size="15" text-anchor="start">0.079 / 2.480</text>
+<rect x="900" y="959" width="0.50" height="16" fill="#c07828"/>
+<path d="M900 967H908.32m0 -9v18" stroke="#c07828" fill="none"/>
+<rect x="25" y="1010" width="1350" height="80" rx="8" fill="white"/>
+<text x="40" y="1035" fill="#23334d" font-size="14" text-anchor="start">5. Applied result to observed completion</text>
+<g transform="translate(40,1045)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="64" y="1059" fill="#23334d" font-size="11" text-anchor="start">Scheduling / memory</text>
+<text x="410" y="1035" fill="#2075bc" font-size="15" text-anchor="start">2.938 / 21.757</text>
+<rect x="410" y="1047" width="9.86" height="16" fill="#2075bc"/>
+<path d="M410 1055H482.97m0 -9v18" stroke="#2075bc" fill="none"/>
+<text x="900" y="1035" fill="#c07828" font-size="15" text-anchor="start">0.125 / 3.373</text>
+<rect x="900" y="1047" width="0.50" height="16" fill="#c07828"/>
+<path d="M900 1055H911.31m0 -9v18" stroke="#c07828" fill="none"/>
+<text x="35" y="1150" fill="#23334d" font-size="16" text-anchor="start">2=9+12; 6/7/8 overlap 9, and 10/11 overlap 12. Never add P99 values.</text>
+<text x="35" y="1180" fill="#23334d" font-size="14" text-anchor="start">Resources are not exclusive attribution; network includes follower disk. JVM tail causes remain unisolated.</text>
+</g></svg>

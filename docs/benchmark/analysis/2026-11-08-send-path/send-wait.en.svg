@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1572" viewBox="0 0 1200 1572"><rect width="1200" height="1572" fill="#f4f7fc"/><g font-family="Arial, PingFang SC, sans-serif" fill="#213547">
+<text x="25" y="35" font-size="24">After local I/O: where first-send time goes</text>
+<text x="25" y="68" font-size="15">HyperRaft 7.459 ms · JRaft 1.233 ms</text>
+<text x="25" y="94" font-size="15">HyperRaft partition below: means, each instant once; not pure CPU or exclusive causation.</text>
+<text x="25" y="130" font-size="14">Earlier flight: ACK return and leader consumption</text>
+<rect x="620" y="113" width="480.00" height="22" fill="#2075bc"/>
+<text x="1110" y="130" font-size="15">3.386</text>
+<text x="25" y="188" font-size="14">Checks and progress inside the send loop</text>
+<rect x="620" y="171" width="116.98" height="22" fill="#2075bc"/>
+<text x="1110" y="188" font-size="15">0.825</text>
+<text x="25" y="246" font-size="14">Checking and dispatching commits</text>
+<rect x="620" y="229" width="71.81" height="22" fill="#2075bc"/>
+<text x="1110" y="246" font-size="15">0.507</text>
+<text x="25" y="304" font-size="14">Earlier flight: other follower storage work</text>
+<rect x="620" y="287" width="65.77" height="22" fill="#2075bc"/>
+<text x="1110" y="304" font-size="15">0.464</text>
+<text x="25" y="362" font-size="14">Preparing the current log batch</text>
+<rect x="620" y="345" width="47.28" height="22" fill="#2075bc"/>
+<text x="1110" y="362" font-size="15">0.334</text>
+<text x="25" y="420" font-size="14">Encoding and publishing the current message</text>
+<rect x="620" y="403" width="46.28" height="22" fill="#2075bc"/>
+<text x="1110" y="420" font-size="15">0.326</text>
+<text x="25" y="478" font-size="14">Earlier flight: follower metadata force</text>
+<rect x="620" y="461" width="33.60" height="22" fill="#2075bc"/>
+<text x="1110" y="478" font-size="15">0.237</text>
+<text x="25" y="536" font-size="14">Processing queued replication acknowledgements</text>
+<rect x="620" y="519" width="32.09" height="22" fill="#2075bc"/>
+<text x="1110" y="536" font-size="15">0.226</text>
+<text x="25" y="594" font-size="14">Earlier flight: durable to ACK publication</text>
+<rect x="620" y="577" width="23.85" height="22" fill="#2075bc"/>
+<text x="1110" y="594" font-size="15">0.168</text>
+<text x="25" y="652" font-size="14">Earlier flight: follower data force</text>
+<rect x="620" y="635" width="23.83" height="22" fill="#2075bc"/>
+<text x="1110" y="652" font-size="15">0.168</text>
+<text x="25" y="710" font-size="14">Earlier flight: before follower handler</text>
+<rect x="620" y="693" width="23.40" height="22" fill="#2075bc"/>
+<text x="1110" y="710" font-size="15">0.165</text>
+<text x="25" y="768" font-size="14">Other owner work and pauses within calls</text>
+<rect x="620" y="751" width="16.29" height="22" fill="#2075bc"/>
+<text x="1110" y="768" font-size="15">0.115</text>
+<text x="25" y="826" font-size="14">Admitting new writes</text>
+<rect x="620" y="809" width="16.15" height="22" fill="#2075bc"/>
+<text x="1110" y="826" font-size="15">0.114</text>
+<text x="25" y="884" font-size="14">Earlier flight: follower directory force</text>
+<rect x="620" y="867" width="16.04" height="22" fill="#2075bc"/>
+<text x="1110" y="884" font-size="15">0.113</text>
+<text x="25" y="942" font-size="14">ACK to window-observation transition</text>
+<rect x="620" y="925" width="11.83" height="22" fill="#2075bc"/>
+<text x="1110" y="942" font-size="15">0.083</text>
+<text x="25" y="1000" font-size="14">Collecting storage completions and callbacks</text>
+<rect x="620" y="983" width="9.74" height="22" fill="#2075bc"/>
+<text x="1110" y="1000" font-size="15">0.069</text>
+<text x="25" y="1058" font-size="14">Earlier flight: follower storage queue</text>
+<rect x="620" y="1041" width="9.53" height="22" fill="#2075bc"/>
+<text x="1110" y="1058" font-size="15">0.067</text>
+<text x="25" y="1116" font-size="14">Preparing another batch or checking for logs</text>
+<rect x="620" y="1099" width="4.63" height="22" fill="#2075bc"/>
+<text x="1110" y="1116" font-size="15">0.033</text>
+<text x="25" y="1174" font-size="14">Send queued, outside the protocol step</text>
+<rect x="620" y="1157" width="3.64" height="22" fill="#2075bc"/>
+<text x="1110" y="1174" font-size="15">0.026</text>
+<text x="25" y="1232" font-size="14">Processing ingress messages or writes</text>
+<rect x="620" y="1215" width="1.78" height="22" fill="#2075bc"/>
+<text x="1110" y="1232" font-size="15">0.013</text>
+<text x="25" y="1290" font-size="14">Encoding and publishing another message</text>
+<rect x="620" y="1273" width="1.07" height="22" fill="#2075bc"/>
+<text x="1110" y="1290" font-size="15">0.008</text>
+<text x="25" y="1348" font-size="14">Processing heartbeats</text>
+<rect x="620" y="1331" width="0.92" height="22" fill="#2075bc"/>
+<text x="1110" y="1348" font-size="15">0.006</text>
+<text x="25" y="1406" font-size="14">Not queued for sending, outside the protocol step</text>
+<rect x="620" y="1389" width="0.69" height="22" fill="#2075bc"/>
+<text x="1110" y="1406" font-size="15">0.005</text>
+<text x="25" y="1464" font-size="14">Waiting at protocol-step entry</text>
+<rect x="620" y="1447" width="0.50" height="22" fill="#2075bc"/>
+<text x="1110" y="1464" font-size="15">0.001</text>
+</g></svg>

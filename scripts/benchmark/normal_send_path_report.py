@@ -14,6 +14,18 @@ from normal_five_report import ZH, flow_diagram
 from normal_path_breakdown import analyze as path_analysis
 
 LABELS={
+ 'GROUP_ACK_DELIVERY':('上一批 ACK 尚未到 Leader 入口','Earlier ACK before leader delivery'),
+ 'GROUP_ACK_QUEUE':('上一批 ACK 已入队，等协议线程处理','Earlier ACK queued for owner handling'),
+ 'GROUP_ACK_ADMISSION':('上一批 ACK 进入临界区和入队','Earlier ACK admission and enqueue'),
+ 'GROUP_ACK_HANDLE':('上一批 ACK 解码、检查和更新确认','Earlier ACK decoding and progress update'),
+ 'GROUP_FOLLOWER_IO':('上一批仍在 Follower 持久化','Earlier batch persisting on follower'),
+ 'GROUP_PREVIOUS_OTHER':('上一批去程、对端排队和写完后交接','Earlier outbound, follower queue and completion'),
+ 'GROUP_OBSERVATION':('ACK 到窗口记录的观测边界间隙','ACK-to-window observation gap'),
+ 'GROUP_SEND_LOOP':('复制循环中的检查与推进（含探针）','Send-loop checks and progress, including probes'),
+ 'GROUP_COMMIT_CHECK':('检查并派发提交（含探针）','Commit checking and dispatch, including probes'),
+ 'GROUP_PREPARE_SEND':('取日志、组消息并发布（含探针）','Read, prepare and publish messages, including probes'),
+ 'GROUP_OTHER_OWNER':('其他协议处理及轮次间等待（详表逐项拆分）','Other owner work and inter-step waits; detailed below'),
+ 'GROUP_OWNER_WORK':('其余推进、准备与发布（含探针开销）','Remaining progress/preparation/publication, including probes'),
  'PREVIOUS_ACK_BEFORE_RECEIVE':('上一批 ACK 发出后，尚未到 Leader 收包入口','Earlier ACK: before leader delivery'),
  'PREVIOUS_ACK_ADMISSION_WAIT':('ACK 已到，等待进入收包临界区','ACK delivered: before inbox admission'),
  'PREVIOUS_ACK_ADMISSION_WORK':('ACK 入队检查和入队操作','ACK admission checks and enqueue'),
@@ -122,8 +134,11 @@ COMPETITOR=[
 def fmt(a):return 'N/A' if a is None else f"{a['meanMs']:.3f} / {a['p99Ms']:.3f}"
 
 
-def build(root,analysis,out):
+def build(root,analysis,out,ack_root=None,ack_analysis=None):
     summary=json.loads((root/'summary.json').read_text());deep=json.loads((analysis/'deep-summary.json').read_text())
+    ack=(json.loads((ack_analysis/'deep-summary.json').read_text()) if ack_analysis else None)
+    ack_summary=(json.loads((ack_root/'summary.json').read_text()) if ack_root else None)
+    ack_groups=group_ack(ack_analysis,ack) if ack else None
     raw=defaultdict(list);traces=defaultdict(list);samples=defaultdict(list);path_values=defaultdict(lambda:defaultdict(list))
     for sample in summary['samples']:
         folder=root/sample['folder'];v=sample['variant'];samples[sample['kind']+'/'+v].append(sample)
@@ -138,6 +153,10 @@ def build(root,analysis,out):
                for k,_,_ in STAGES} for v,rows in traces.items()}
     path_stats={v:{k:distribution(vals) for k,vals in fields.items()} for v,fields in path_values.items()}
     out.mkdir(parents=True,exist_ok=True)
+    if ack:
+        (out/'ack-deep-summary.json').write_text(json.dumps(ack,indent=2)+'\n')
+        (out/'ack-grouped-summary.json').write_text(json.dumps(ack_groups,indent=2)+'\n')
+        (out/'ack-request-paths.jsonl.gz').write_bytes((ack_analysis/'request-paths.jsonl.gz').read_bytes())
     (out/'review-data.json').write_text(json.dumps(dict(pooled=pooled,stages=stages,deep=deep,path=path_stats),indent=2)+'\n')
     mapping={'CANDIDATE_W1':stages['H_W1'],'J_SHARED':stages['J_W1']}
     run=summary['workflow']['runId'];source=summary['sources']['r5']['commit']
@@ -152,8 +171,8 @@ def build(root,analysis,out):
             f'[Actions {run}](https://github.com/smartscity/HyperRaft/actions/runs/{run}) · '+source,'',
             pick('本轮只新增诊断，没有修改协议、存储算法或线程调度。18 个样本、三轮，复制窗口 W1；每引擎两种无探针负载各 4096 请求/轮，独立深度诊断 2048 请求/轮，均另起 512 请求预热。总计 61440 个测量请求。',
                  'Diagnostics only: no protocol, storage-algorithm or scheduling change. 18 samples, three rounds, W1. Each engine has two probe-free workloads at 4096 requests/round and separate deep diagnostics at 2048, each with a separate 512-request warmup. Total: 61440 measured requests.'),'',
-            pick('三副本和驱动在同一 JVM；同一机器、Java 21、1 GiB 堆、64 并发、29 字节命令。对齐 32 条入口批次、49152 字节消息、JRaft pipeline/sync/syncMeta 和 4096 Disruptor 槽。实际落盘批次不保证相同。HyperRaft 无探针容量 4096 条/64 MiB，诊断 256 条/1 MiB，不能混池或相减估算探针开销。',
-                 'Three replicas and driver share a JVM: same host, Java 21, 1-GiB heap, 64 inflight and 29-byte commands. Match 32-entry ingress batches, 49152-byte messages, JRaft pipeline/sync/syncMeta and 4096 Disruptor slots; actual disk batches can differ. HyperRaft uses 4096 entries/64 MiB probe-free and 256 entries/1 MiB diagnostically; do not pool or subtract those populations as probe overhead.'),'',
+            pick('W1 表示每个对端同时最多一批未确认消息。三副本和驱动在同一 JVM；同一机器、Java 21、1 GiB 堆、64 并发、29 字节命令。对齐 32 条入口批次、49152 字节消息、JRaft pipeline/sync/syncMeta 和 4096 Disruptor 槽。实际落盘批次不保证相同。HyperRaft 无探针容量 4096 条/64 MiB，诊断 256 条/1 MiB，不能混池或相减估算探针开销。',
+                 'W1 permits at most one unacknowledged batch per peer. Three replicas and driver share a JVM: same host, Java 21, 1-GiB heap, 64 inflight and 29-byte commands. Match 32-entry ingress batches, 49152-byte messages, JRaft pipeline/sync/syncMeta and 4096 Disruptor slots; actual disk batches can differ. HyperRaft uses 4096 entries/64 MiB probe-free and 256 entries/1 MiB diagnostically; do not pool or subtract those populations as probe overhead.'),'',
             f"Environment: {summary['environment']['cpuCores']} vCPU / {summary['environment']['cpuModel']} / {summary['environment']['filesystem']} / JDK {summary['environment']['jdkVersion']}.",'',
             pick('深度打点会增加事件和调度负担。本轮拆分解释本轮观察，不能把旧报告的 5.865 ms 与新数值相减，冒充优化收益；也不是跨机器容量或 SLA。',
                  'Deep probes add events and scheduling work. This decomposition explains this run; subtracting the old 5.865 ms is not an optimization gain. Not multi-machine capacity or an SLA.'),'',
@@ -162,6 +181,9 @@ def build(root,analysis,out):
         for key,val in pooled.items():
             ss=samples[key];tps=sum(s['successful'] for s in ss)*1e9/sum(s['elapsedNanos'] for s in ss)
             lines.append(f"| {key} | {val['meanMs']:.3f} / {val['p99Ms']:.3f} / {val['p999Ms']:.3f} | {tps:.1f} |")
+        if ack:
+            lines[4:4]=[pick('本篇保留第一轮的全程与十二项对比，再加入独立 ACK 补充诊断。当前生产代码与两轮相同；补充轮只增加 Benchmark 探针，离线报告脚本在下载后完善。两轮数据不混池，详见[验证记录](verification.json)与[证据清单](../../evidence/2026-11-08-send-path/README.md)。',
+                'This report retains the first run’s E2E/twelve-position comparison and adds a separate ACK diagnostic cohort. Current production code matches both runs; the supplement adds Benchmark probes, and offline reporting is refined after download. Cohorts remain separate; see [verification](verification.json) and [evidence](../../evidence/2026-11-08-send-path/README.md).'),'']
         lines+=['','| '+pick('同负载差距','Matched-workload gap')+' | '+pick('H−J Mean / P99 / P99.9 ms','H−J Mean / P99 / P99.9 ms')+' | '+pick('第 1 / 2 / 3 轮 Mean 差 ms','Round 1 / 2 / 3 Mean gap ms')+' |','|---|---:|---:|']
         for kind in ('fixed-default','fixed-history'):
             h,j=pooled[kind+'/H_W1'],pooled[kind+'/J_W1']
@@ -191,7 +213,25 @@ def build(root,analysis,out):
                 pick('[源码依据：固定 JRaft 1.4.1 与当前生产路径](../2026-11-07-replication-breakdown/source-comparison.md)；[本轮数值与逐请求分解](review-data.json)。',
                      '[Source evidence: pinned JRaft 1.4.1 and the unchanged production path](../2026-11-07-replication-breakdown/source-comparison.md); [current statistics and per-request decomposition](review-data.json).'),'']
             if n in (8,9):lines+=path_section(path_stats,n,lang)
-            if n==9:lines+=deep_section(deep,lang)
+            if n==9:
+                lines+=deep_section(deep,lang)
+                if ack:
+                    arun=ack_summary['workflow']['runId'];asha=ack_summary['sources']['r5']['commit']
+                    lines+=['#### '+pick('继续打碎 ACK 返回：独立补充诊断','Deeper ACK return: separate supplemental diagnosis'),'',
+                        f'[Actions {arun}](https://github.com/smartscity/HyperRaft/actions/runs/{arun}) · {asha}','',
+                        pick('以下是另一轮、另一台托管 runner 上的六个诊断样本，共 12288 请求。生产算法相同，新增 ACK 收包/入队/处理打点；不是上方那组毫秒数的进一步相减，也不与上方混池。两边依然同负载、同 W1。',
+                             'A separate six-case run on another hosted runner, 12288 requests. Production algorithms match; ACK arrival/admission/handling probes are added. These values neither subtract from nor pool with the earlier cohort. H/J remain matched within this run at W1.'),'',
+                        pick('ACK 先到 Leader 的收包入口，再经过入队检查，进入消息队列，最后由协议线程取出、解码并更新确认状态。发送名额在这条链推进后才释放。现在每个边界都有同一条 RPC 的身份，不能把到达后的排队再叫网络耗时。',
+                             'An ACK reaches leader delivery, passes admission, enters the inbox, then is consumed/decoded by the owner to update progress. Send capacity is released as this chain advances. The same RPC identity links every boundary; post-arrival queueing is not network time.'),'']
+                    lines += [pick('**JRaft 为什么路径不同。** 它的 RPC 回复回调会进入该副本的复制处理，取得复制器锁、核对顺序并推进确认；HyperRaft 先把 ACK 放进副本入口队列，再等协议线程取出。JRaft 仍有 RPC 调度、锁及顺序等待；本轮没有同边界的 JRaft ACK 入队计时，不能把它写成零。见[源码核对](source-comparison.md)。',
+                        '**How JRaft differs.** Its RPC response callback enters replicator handling, acquires its lock, checks sequence and advances progress. HyperRaft first queues the ACK for a later owner step. JRaft still has RPC scheduling, locking and ordering waits; equivalent ACK ingress timing is UNKNOWN here, not zero. See [source review](source-comparison.md).'),'']
+                    lines += ack_summary_section(ack_groups,lang)
+                    ack_dependency_diagram(out,ack_groups,lang)
+                    lines += [f'![ACK paths](ack-flow.{lang}.svg)','',pick('图中 HyperRaft 毫秒数是当前请求等待窗口与上一批 ACK 各段的交集均值，不是完整 ACK 往返；JRaft 同边界缺测处明确标 UNKNOWN。',
+                        'HyperRaft values are intersections of the current wait window with the earlier ACK phases, not a full ACK round trip. Equivalent missing JRaft boundaries are UNKNOWN.'),'']
+                    deep_chart(out,ack_groups,lang,prefix='ack-summary')
+                    lines += [x.replace('send-wait.','ack-wait.') for x in deep_section(ack,lang)]
+                    deep_chart(out,ack,lang,prefix='ack-wait')
             if n==12:
                 lines += ['| '+pick('第 12 项内部均值','Position-12 internal mean')+' | HyperRaft ms | JRaft ms |','|---|---:|---:|']
                 for field,title12 in [('commitQueueOverlap',pick('提交任务排队','Commit queue')),('commitIoOverlap',pick('提交元数据持久化','Commit metadata persistence')),('commitCallbackOverlap',pick('完成发布/协议线程收取','Publication/owner collection')),('afterCallbackOverlap',pick('收取后到当前业务开始','After owner marker to current computation'))]:
@@ -202,12 +242,114 @@ def build(root,analysis,out):
                 lines+=['',pick(f'JRaft 的第 12 项中，{prev:.3f} ms 与前面请求的业务计算/安装重叠，其余 {other:.3f} ms 包含调度、读取、迭代等，尚未独立拆开。它们可以相加，但不是固定先后两道工序。',
                     f'Within JRaft position 12, {prev:.3f} ms overlaps preceding business computation/install; {other:.3f} ms remains scheduling/reads/iteration, internally unsplit. These additive categories are not two fixed sequential operations.'),'']
             lines += [history_note(n,zh),'']
-        lines+=['## '+pick('结论与下一步','Findings and next steps'),'']+conclusion(deep,lang)
+        retrospective_path=out/'retrospective.json'
+        if retrospective_path.exists():
+            retro=json.loads(retrospective_path.read_text())
+            lines+=['## '+pick('回查原来的 5.865 ms','Revisiting the original 5.865 ms'),'',
+                pick('这是旧 run 42376878427 的 6144 个原始请求重新关联，不是新压测。它没有 ACK 收包和线程内部打点，所以只能定位到下面这些位置；不能拿本轮新比例回填旧数据。',
+                     'This re-correlates 6144 original requests from run 42376878427, not a new benchmark. It lacks ACK ingress and owner internals; do not backfill current shares into old data.'),'',
+                '| '+pick('旧等待里的实际位置','Position within the original wait')+' | Mean / P99 ms |','|---|---:|']
+            for key,value in sorted(retro['parts'].items(),key=lambda kv:-kv[1]['meanMs']):
+                label=(pick('旧探针未拆开的其余时间','Remaining time not split by old probes') if key=='REMAINING_NOT_SPLIT' else LABELS[key][0 if zh else 1])
+                lines.append(f'| {label} | {fmt(value)} |')
+            lines+=['',pick('约 2.952 ms 发生在上一批 ACK 发出后到 Leader 接受确认之间；约 0.911 ms 与上一批的对端持久化重叠。还有 1.641 ms 当时未拆开。这正是新增 ACK 到达和线程工作打点的依据。',
+                           'About 2.952 ms lies between prior ACK publication and leader acceptance; about 0.911 ms overlaps prior follower persistence. Another 1.641 ms was unsplit. This motivated the new ACK delivery and owner-work observations.'),'']
+        lines+=['## '+pick('结论与下一步','Findings and next steps'),'']
+        if ack:lines += [pick('以下优先级来自补充 ACK 诊断；与主表是不同测量群体。','Priorities below use the supplemental ACK cohort, separately from the main tables.'),'']
+        lines+=(ack_priorities(ack,ack_groups,lang) if ack else conclusion(deep,lang))
         lines += ['',pick('[旧报告（保留）](../2026-11-07-replication-breakdown/final-report.zh-CN.md) · [设计及测量约定](../../../engineering/Normal-Write-Send-Path-Diagnostics-2026-11-08.md) · [原始统计](review-data.json)',
                          '[Preserved previous report](../2026-11-07-replication-breakdown/final-report.en.md) · [Design/measurement contract](../../../engineering/Normal-Write-Send-Path-Diagnostics-2026-11-08.md) · [Statistics](review-data.json)'),'']
         (out/f'final-report.{lang}.md').write_text('\n'.join(lines))
         deep_chart(out,deep,lang)
 
+
+
+
+def ack_dependency_diagram(out,grouped,lang):
+    zh=lang=='zh-CN';pick=lambda a,b:a if zh else b;v=grouped['variants']['H_W1']['parts']
+    ms=lambda k:f"{v[k]['meanMs']:.3f} ms"
+    lines=['flowchart LR','  subgraph H["'+pick('HyperRaft W1：当前等待窗口内的交集均值','HyperRaft W1: intersections with the current wait')+'"]','    direction TB',
+      '    H0["'+pick('上一批发出 ACK','Earlier batch publishes ACK')+'"]',
+      '    H1["'+pick('到 Leader 收包入口之前','Before leader delivery')+'<br/>'+ms('GROUP_ACK_DELIVERY')+'"]',
+      '    H2["'+pick('进入临界区并入队','Admission and enqueue')+'<br/>'+ms('GROUP_ACK_ADMISSION')+'"]',
+      '    H3["'+pick('ACK 在队列里等协议线程','ACK waits in the owner inbox')+'<br/>'+ms('GROUP_ACK_QUEUE')+'"]',
+      '    H4["'+pick('解码、检查、更新确认','Decode, check, advance progress')+'<br/>'+ms('GROUP_ACK_HANDLE')+'"]',
+      '    H5["'+pick('释放名额<br/>后续批次才能推进','Release capacity for later batches')+'"]',
+      '    H0 --> H1 --> H2 --> H3 --> H4 --> H5','  end',
+      '  subgraph J["JRaft 1.4.1 W1"]','    direction TB',
+      '    J0["'+pick('上一批发出 ACK','Earlier batch publishes ACK')+'"]',
+      '    J1["'+pick('RPC 回复回调','RPC response callback')+'<br/>UNKNOWN"]',
+      '    J2["'+pick('取得复制器锁<br/>核对回复顺序','Acquire replicator lock<br/>check response order')+'<br/>UNKNOWN"]',
+      '    J3["'+pick('处理确认、推进复制','Handle acknowledgement, advance replication')+'<br/>UNKNOWN"]',
+      '    J4["'+pick('回调路径可继续发送','Callback path can continue sending')+'"]',
+      '    J0 --> J1 --> J2 --> J3 --> J4','  end','  H ~~~ J',
+      '  classDef wait fill:#fff0d5,stroke:#bd7b15,color:#453006',
+      '  classDef observed fill:#e9f4ff,stroke:#2879b9,color:#183750',
+      '  class H2,H3 wait','  class H0,H1,H4,H5 observed']
+    (out/f'ack-flow.{lang}.mmd').write_text('\n'.join(lines)+'\n')
+
+
+def ack_priorities(deep,grouped,lang):
+    zh=lang=='zh-CN';pick=lambda a,b:a if zh else b
+    h,j=deep['variants']['H_W1'],deep['variants']['J_W1'];g=grouped['variants']['H_W1']['parts']
+    queue=g['GROUP_ACK_QUEUE']['meanMs'];network=g['GROUP_ACK_DELIVERY']['meanMs'];disk=g['GROUP_FOLLOWER_IO']['meanMs']
+    return [pick(f"**优先做 ACK 已到之后的处理。** 已到 ACK 平均还有 {queue:.3f} ms 在本端队列里，具体被哪些工作占住已列明。先独立验证有界成批消费 ACK、合并重复提交/复制检查；每次只改一个额度，保留换任期、冲突和控制消息顺序。验收 ACK 排队下降，同时第 1/9/12 项及无探针全程不退步。",
+                 f"**First isolate processing of already-arrived ACKs.** They spend {queue:.3f} ms in the local queue, with the occupying owner work identified above. Independently test bounded ACK draining and coalesced commit/replication checks, one quota at a time. Preserve term/conflict/control order and require shorter residence without regressions in positions 1/9/12 or probe-free E2E."),'',
+            pick(f"**随后查 ACK 到达之前。** {network:.3f} ms 在 Leader 收包入口之前，继续测发送发布、接收轮询、解码三个边界，再决定接收调度方案。仅改入队后的消费不能消掉这段。",
+                 f"**Then isolate pre-delivery ACK time.** {network:.3f} ms occurs before leader delivery. Separate publication, receive polling and decoding before choosing receive scheduling; inbox draining does not remove this span."),'',
+            pick(f"**磁盘是后续独立项。** 前一批 Follower 持久化占本窗口 {disk:.3f} ms，已分成数据、元数据、目录同步及其余工作。验证每批实际同步次数和有界合批，保留落盘后才确认的保证。",
+                 f"**Persistence is a separate follow-up.** Prior follower persistence accounts for {disk:.3f} ms of this window, split into data/metadata/directory force and other work. Measure actual force counts and bounded coalescing while preserving durable-before-ACK semantics."),'',
+            pick(f"**JRaft 差距的证据边界。** 同轮写完后到首次发送，HyperRaft {h['postDurable']['meanMs']:.3f} ms、JRaft {j['postDurable']['meanMs']:.3f} ms。JRaft 的回复回调处理路径由源码确认，但没有同边界的 ACK 入队计时，所以不能把这 {h['postDurable']['meanMs']-j['postDurable']['meanMs']:.3f} ms 差额全部算给某一段。以上优化均 NOT RUN；本轮交付的是定位和验证，不是提速结果。",
+                 f"**Limits of the JRaft attribution.** In the same supplemental run, post-I/O to first send is {h['postDurable']['meanMs']:.3f} ms for HyperRaft versus {j['postDurable']['meanMs']:.3f} ms for JRaft. Source confirms JRaft callback processing, but equivalent ACK ingress timing is absent; the entire {h['postDurable']['meanMs']-j['postDurable']['meanMs']:.3f} ms gap cannot be assigned to one segment. Proposed optimizations are NOT RUN. This delivery locates and validates waiting, not speedup.")]
+
+
+def group_ack(analysis,deep):
+    rows=[json.loads(line) for line in gzip.decompress((analysis/'request-paths.jsonl.gz').read_bytes()).splitlines()]
+    values=defaultdict(list)
+    for row in rows:
+        if row['variant']!='H_W1':continue
+        totals=defaultdict(int)
+        for key,value in row['parts'].items():
+            if key=='PREVIOUS_ACK_BEFORE_RECEIVE':group='GROUP_ACK_DELIVERY'
+            elif key.startswith('PREVIOUS_ACK_INBOX_WAIT'):group='GROUP_ACK_QUEUE'
+            elif key.startswith('PREVIOUS_ACK_ADMISSION'):group='GROUP_ACK_ADMISSION'
+            elif key=='PREVIOUS_ACK_PROCESSING':group='GROUP_ACK_HANDLE'
+            elif key.startswith('PREVIOUS_FOLLOWER_FORCE') or key=='PREVIOUS_FOLLOWER_IO_OTHER':group='GROUP_FOLLOWER_IO'
+            elif key in ('PREVIOUS_OUTBOUND','PREVIOUS_FOLLOWER_QUEUE','PREVIOUS_FOLLOWER_COMPLETION'):group='GROUP_PREVIOUS_OTHER'
+            elif key=='WINDOW_TRANSITION':group='GROUP_OBSERVATION'
+            elif key.startswith('PREVIOUS') or key=='DEFERRED_ACK':raise ValueError('unclassified supplemental wait')
+            elif key=='PUMP_OTHER':group='GROUP_SEND_LOOP'
+            elif key=='COMMIT_CHECK':group='GROUP_COMMIT_CHECK'
+            elif key in ('CURRENT_PREPARATION','CURRENT_PUBLICATION','OTHER_PREPARATION','OTHER_PUBLICATION'):group='GROUP_PREPARE_SEND'
+            else:group='GROUP_OTHER_OWNER'
+            totals[group]+=value
+        if sum(totals.values())!=row['postDurable']:raise ValueError('grouped ACK window mismatch')
+        for key in ('GROUP_ACK_DELIVERY','GROUP_ACK_QUEUE','GROUP_ACK_ADMISSION','GROUP_ACK_HANDLE',
+                    'GROUP_FOLLOWER_IO','GROUP_PREVIOUS_OTHER','GROUP_OBSERVATION','GROUP_SEND_LOOP','GROUP_COMMIT_CHECK','GROUP_PREPARE_SEND','GROUP_OTHER_OWNER'):
+            values[key].append(totals[key])
+    h=dict(deep['variants']['H_W1']);h['parts']={k:distribution(v) for k,v in values.items()}
+    return {'variants':{'H_W1':h,'J_W1':deep['variants']['J_W1']},'detail':deep['variants']['H_W1']['parts']}
+
+
+def ack_summary_section(grouped,lang):
+    zh=lang=='zh-CN';pick=lambda a,b:a if zh else b
+    h=grouped['variants']['H_W1'];parts=h['parts'];detail=grouped['detail']
+    queued=parts['GROUP_ACK_QUEUE']['meanMs'];before=parts['GROUP_ACK_DELIVERY']['meanMs']
+    outside=detail.get('PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER',{}).get('meanMs',0)
+    storage=detail.get('PREVIOUS_ACK_INBOX_WAIT_STORAGE_COMPLETION',{}).get('meanMs',0)
+    commit=detail.get('PREVIOUS_ACK_INBOX_WAIT_COMMIT_CHECK',{}).get('meanMs',0)
+    admission=detail.get('PREVIOUS_ACK_INBOX_WAIT_INBOX_APPEND',{}).get('meanMs',0)
+    pump=detail.get('PREVIOUS_ACK_INBOX_WAIT_PUMP_OTHER',{}).get('meanMs',0)
+    lines=['**'+pick(f"先看这 {h['postDurable']['meanMs']:.3f} ms 的完整账单。",'Start with the complete post-I/O account.')+'**','',
+           '| '+pick('等待位置','Observed position')+' | Mean / P99 ms |','|---|---:|']
+    for key,value in sorted(parts.items(),key=lambda kv:-kv[1]['meanMs']):
+        lines.append(f"| {LABELS[key][0 if zh else 1]} | {fmt(value)} |")
+    lines+=['',f'![ACK summary](ack-summary.{lang}.svg)','',
+        pick(f'**已经能说明的原因。** W1 下，上一批还没被确认，下一批就没有发送名额。ACK 到了也不立即释放名额：它要先排进队列，再等协议线程处理。这一轮已入队等待为 {queued:.3f} ms，其中约 {queued-outside:.3f} ms 与协议线程里的其他工作重叠，仅约 {outside:.3f} ms 在协议处理方法之外。具体包括收取存储结果 {storage:.3f} ms、检查/派发提交 {commit:.3f} ms、接纳新写入 {admission:.3f} ms、复制循环检查 {pump:.3f} ms。它不是一个笼统的“网络慢”。',
+             f'**Established dependency.** With W1, an unacknowledged earlier batch holds the send slot. ACK arrival alone does not release it: the owner must consume the queued ACK. Of {queued:.3f} ms in the queue, about {queued-outside:.3f} ms overlaps other owner work and only {outside:.3f} ms is outside the owner step. Components include storage completion collection {storage:.3f} ms, commit checking/dispatch {commit:.3f} ms, new admission {admission:.3f} ms and send-loop checks {pump:.3f} ms. This is observed local queueing.'),'',
+        pick(f'**仍需继续定位的内部原因。** 到收包入口之前的 {before:.3f} ms 仍包含传输、接收轮询和解码，尚不能说哪项占主导。线程方法内的时间还包含抢占、GC 和打点成本；复制循环/窗口观测尤其包含本轮探针。它们已经有具体位置，但可省多少仍需无探针对照。',
+             f'**Remaining internal attribution.** The {before:.3f} ms before delivery still combines transport, polling and decoding. Method wall time includes preemption, GC and instrumentation; send-loop/window observations include these probes. Positions are located, but removable cost requires a probe-free control.'),'']
+    return lines
 
 
 def history_note(n,zh):
@@ -296,7 +438,22 @@ def conclusion(deep,lang):
     for k,a in top:lines.append(f"- {LABELS[k][0 if zh else 1]}：{a['meanMs']:.3f} ms.")
     lines+=['',pick('**怎么按原因继续验证。**','**Next falsifiable experiments.**'),'']
     for k,a in top:
-        if k.startswith('PREVIOUS_FOLLOWER_FORCE') or k=='PREVIOUS_FOLLOWER_IO_OTHER':
+        if k=='PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER':
+            text=pick('ACK 已经在本端队列里，但协议循环没有执行到下一轮。下一步只验证“ACK 入队后通知共享调度器”这一项，同时补调度器唤醒/park 时间点；不能把这段全说成网络或 JVM。验收 ACK 排队与全程均下降，并检查低负载 P99 和其他 Group 公平性。',
+                      'The ACK is already queued locally while the owner step is not running. Isolate ACK-enqueue notification to the shared dispatcher and instrument actual wake/park boundaries. Require shorter ACK residence and E2E without low-load P99 or Group-fairness regression; this is not all network/JVM time.')
+        elif k.startswith('PREVIOUS_ACK_INBOX_WAIT_'):
+            text=pick('ACK 已到，正在等表中这项协议线程工作让出执行机会。下一步独立验证有界成批消费已到 ACK，例如每轮 1/4/8 条，减少逐条交接；不能越过更早的换任期、冲突或控制消息。验收本项排队、第 9/12 项及无探针全程，防止只是把等待转移给新写入。',
+                      'The ACK has arrived and waits behind the named owner work. Isolate bounded draining of already-arrived ACKs, for example quotas 1/4/8. Preserve earlier term/conflict/control ordering. Check this residence, positions 9/12 and probe-free E2E, rejecting shifted admission waiting.')
+        elif k=='PREVIOUS_ACK_BEFORE_RECEIVE':
+            text=pick('ACK 尚未进入 Leader 收包入口，入队后的消费优化不能消掉这段。下一步拆发送发布、Aeron 接收轮询和解码，验证接收轮询/唤醒策略；同 JVM 传输也有轮询与调度，不能称为纯网线耗时。',
+                      'The ACK has not reached leader delivery; inbox-drain optimization cannot remove this span. Split publication, Aeron polling and decoding before isolating poll/wakeup changes. Same-JVM transport still includes scheduling, not pure wire time.')
+        elif k in ('PREVIOUS_ACK_ADMISSION_WAIT','PREVIOUS_ACK_ADMISSION_WORK'):
+            text=pick('ACK 已进入收包入口，耗时在进入临界区或入队检查内。下一步关联该线程的监视器等待和临界区工作，再分别验证缩短锁内工作；不能只凭这段墙钟时间认定全部在抢锁。',
+                      'The ACK is at delivery but delayed in admission entry/checks. Correlate that thread’s monitor waits and critical-section work, then isolate reduced locked work. Wall time alone does not prove exclusive contention.')
+        elif k=='PREVIOUS_ACK_PROCESSING':
+            text=pick('协议线程已经拿到 ACK，仍在解码、校验和推进确认。下一步逐个计解码、状态更新和重复提交/复制检查，单独验证合并重复检查；必须保持任期、顺序及失败边界。',
+                      'The owner has the ACK and is decoding/checking/advancing progress. Split decoding, state updates and repeated commit/replication checks, then isolate coalescing redundant checks while preserving term/order/failure boundaries.')
+        elif k.startswith('PREVIOUS_FOLLOWER_FORCE') or k=='PREVIOUS_FOLLOWER_IO_OTHER':
             text=pick('前一批在对端持久化，所以发送名额没有释放。先统计实际每批条数、每批同步调用次数与对应耗时，再验证有界合批能否减少同步次数。持久化成功后才回 ACK 的要求保持不变；扩大窗口只能增加重叠，不能让磁盘本身变快。',
                       'The prior batch is persisting on the follower, holding the send slot. Count actual entries and force calls per batch, then isolate bounded coalescing. Keep durable-before-ACK semantics; a wider window overlaps work but does not accelerate the disk.')
         elif k in ('EARLIER_FLIGHT','DEFERRED_ACK','WINDOW_TRANSITION') or k.startswith('PREVIOUS_'):
@@ -317,7 +474,7 @@ def conclusion(deep,lang):
     return lines
 
 
-def deep_chart(out,deep,lang):
+def deep_chart(out,deep,lang,prefix='send-wait'):
     zh=lang=='zh-CN';h=deep['variants']['H_W1'];j=deep['variants']['J_W1'];rows=sorted(h['parts'].items(),key=lambda kv:-kv[1]['meanMs'])
     height=180+len(rows)*58;maximum=max((a['meanMs'] for _,a in rows),default=1) or 1
     def text(x,y,s,size=15):return f'<text x="{x}" y="{y}" font-size="{size}">{escape(s)}</text>'
@@ -328,10 +485,11 @@ def deep_chart(out,deep,lang):
     for n,(k,a) in enumerate(rows):
         y=130+n*58;w=480*a['meanMs']/maximum
         svg += [text(25,y,LABELS[k][0 if zh else 1],14),f'<rect x="620" y="{y-17}" width="{max(.5,w):.2f}" height="22" fill="#2075bc"/>',text(1110,y,f"{a['meanMs']:.3f}")]
-    svg+=['</g></svg>'];(out/f'send-wait.{lang}.svg').write_text('\n'.join(svg))
+    svg+=['</g></svg>'];(out/f'{prefix}.{lang}.svg').write_text('\n'.join(svg))
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('input','analysis','output'):p.add_argument('--'+k,type=Path,required=True)
-    a=p.parse_args();build(a.input,a.analysis,a.output)
+    p.add_argument('--ack-input',type=Path);p.add_argument('--ack-analysis',type=Path)
+    a=p.parse_args();build(a.input,a.analysis,a.output,a.ack_input,a.ack_analysis)

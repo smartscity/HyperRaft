@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="818" viewBox="0 0 1200 818"><rect width="1200" height="818" fill="#f4f7fc"/><g font-family="Arial, PingFang SC, sans-serif" fill="#213547">
+<text x="25" y="35" font-size="24">本地写完后，首次发送为什么还没发生</text>
+<text x="25" y="68" font-size="15">HyperRaft 4.657 ms · JRaft 0.933 ms</text>
+<text x="25" y="94" font-size="15">下方拆 HyperRaft；均值、每时刻只记一次；不是纯 CPU 或独占根因。</text>
+<text x="25" y="130" font-size="14">上一批 ACK 已入队，等协议线程处理</text>
+<rect x="620" y="113" width="480.00" height="22" fill="#2075bc"/>
+<text x="1110" y="130" font-size="15">0.958</text>
+<text x="25" y="188" font-size="14">上一批 ACK 尚未到 Leader 入口</text>
+<rect x="620" y="171" width="472.79" height="22" fill="#2075bc"/>
+<text x="1110" y="188" font-size="15">0.944</text>
+<text x="25" y="246" font-size="14">复制循环中的检查与推进（含探针）</text>
+<rect x="620" y="229" width="257.22" height="22" fill="#2075bc"/>
+<text x="1110" y="246" font-size="15">0.513</text>
+<text x="25" y="304" font-size="14">上一批仍在 Follower 持久化</text>
+<rect x="620" y="287" width="255.05" height="22" fill="#2075bc"/>
+<text x="1110" y="304" font-size="15">0.509</text>
+<text x="25" y="362" font-size="14">取日志、组消息并发布（含探针）</text>
+<rect x="620" y="345" width="222.65" height="22" fill="#2075bc"/>
+<text x="1110" y="362" font-size="15">0.444</text>
+<text x="25" y="420" font-size="14">其他协议处理及轮次间等待（详表逐项拆分）</text>
+<rect x="620" y="403" width="172.57" height="22" fill="#2075bc"/>
+<text x="1110" y="420" font-size="15">0.344</text>
+<text x="25" y="478" font-size="14">检查并派发提交（含探针）</text>
+<rect x="620" y="461" width="163.88" height="22" fill="#2075bc"/>
+<text x="1110" y="478" font-size="15">0.327</text>
+<text x="25" y="536" font-size="14">上一批去程、对端排队和写完后交接</text>
+<rect x="620" y="519" width="157.87" height="22" fill="#2075bc"/>
+<text x="1110" y="536" font-size="15">0.315</text>
+<text x="25" y="594" font-size="14">上一批 ACK 解码、检查和更新确认</text>
+<rect x="620" y="577" width="68.41" height="22" fill="#2075bc"/>
+<text x="1110" y="594" font-size="15">0.137</text>
+<text x="25" y="652" font-size="14">ACK 到窗口记录的观测边界间隙</text>
+<rect x="620" y="635" width="42.71" height="22" fill="#2075bc"/>
+<text x="1110" y="652" font-size="15">0.085</text>
+<text x="25" y="710" font-size="14">上一批 ACK 进入临界区和入队</text>
+<rect x="620" y="693" width="39.92" height="22" fill="#2075bc"/>
+<text x="1110" y="710" font-size="15">0.080</text>
+</g></svg>

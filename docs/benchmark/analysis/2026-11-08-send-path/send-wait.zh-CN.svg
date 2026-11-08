@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1572" viewBox="0 0 1200 1572"><rect width="1200" height="1572" fill="#f4f7fc"/><g font-family="Arial, PingFang SC, sans-serif" fill="#213547">
+<text x="25" y="35" font-size="24">本地写完后，首次发送为什么还没发生</text>
+<text x="25" y="68" font-size="15">HyperRaft 7.459 ms · JRaft 1.233 ms</text>
+<text x="25" y="94" font-size="15">下方拆 HyperRaft；均值、每时刻只记一次；不是纯 CPU 或独占根因。</text>
+<text x="25" y="130" font-size="14">上一批占名额：ACK 返回及 Leader 消费</text>
+<rect x="620" y="113" width="480.00" height="22" fill="#2075bc"/>
+<text x="1110" y="130" font-size="15">3.386</text>
+<text x="25" y="188" font-size="14">发送循环中的检查和推进</text>
+<rect x="620" y="171" width="116.98" height="22" fill="#2075bc"/>
+<text x="1110" y="188" font-size="15">0.825</text>
+<text x="25" y="246" font-size="14">线程在检查、派发提交</text>
+<rect x="620" y="229" width="71.81" height="22" fill="#2075bc"/>
+<text x="1110" y="246" font-size="15">0.507</text>
+<text x="25" y="304" font-size="14">上一批占名额：Follower 其余存储工作</text>
+<rect x="620" y="287" width="65.77" height="22" fill="#2075bc"/>
+<text x="1110" y="304" font-size="15">0.464</text>
+<text x="25" y="362" font-size="14">线程在取出、整理当前要发送的日志</text>
+<rect x="620" y="345" width="47.28" height="22" fill="#2075bc"/>
+<text x="1110" y="362" font-size="15">0.334</text>
+<text x="25" y="420" font-size="14">编码并提交当前复制消息</text>
+<rect x="620" y="403" width="46.28" height="22" fill="#2075bc"/>
+<text x="1110" y="420" font-size="15">0.326</text>
+<text x="25" y="478" font-size="14">上一批占名额：Follower 同步元数据</text>
+<rect x="620" y="461" width="33.60" height="22" fill="#2075bc"/>
+<text x="1110" y="478" font-size="15">0.237</text>
+<text x="25" y="536" font-size="14">线程在处理收到的复制确认</text>
+<rect x="620" y="519" width="32.09" height="22" fill="#2075bc"/>
+<text x="1110" y="536" font-size="15">0.226</text>
+<text x="25" y="594" font-size="14">上一批占名额：写完后等待发送 ACK</text>
+<rect x="620" y="577" width="23.85" height="22" fill="#2075bc"/>
+<text x="1110" y="594" font-size="15">0.168</text>
+<text x="25" y="652" font-size="14">上一批占名额：Follower 同步日志数据</text>
+<rect x="620" y="635" width="23.83" height="22" fill="#2075bc"/>
+<text x="1110" y="652" font-size="15">0.168</text>
+<text x="25" y="710" font-size="14">上一批占名额：还未到 Follower 处理入口</text>
+<rect x="620" y="693" width="23.40" height="22" fill="#2075bc"/>
+<text x="1110" y="710" font-size="15">0.165</text>
+<text x="25" y="768" font-size="14">协议线程内其余工作及执行中停顿</text>
+<rect x="620" y="751" width="16.29" height="22" fill="#2075bc"/>
+<text x="1110" y="768" font-size="15">0.115</text>
+<text x="25" y="826" font-size="14">线程在接纳新的写入请求</text>
+<rect x="620" y="809" width="16.15" height="22" fill="#2075bc"/>
+<text x="1110" y="826" font-size="15">0.114</text>
+<text x="25" y="884" font-size="14">上一批占名额：Follower 同步目录</text>
+<rect x="620" y="867" width="16.04" height="22" fill="#2075bc"/>
+<text x="1110" y="884" font-size="15">0.113</text>
+<text x="25" y="942" font-size="14">ACK 处理至窗口状态记录的边界间隙</text>
+<rect x="620" y="925" width="11.83" height="22" fill="#2075bc"/>
+<text x="1110" y="942" font-size="15">0.083</text>
+<text x="25" y="1000" font-size="14">线程在收取存储完成结果并执行回调</text>
+<rect x="620" y="983" width="9.74" height="22" fill="#2075bc"/>
+<text x="1110" y="1000" font-size="15">0.069</text>
+<text x="25" y="1058" font-size="14">上一批占名额：Follower 等待开始存储</text>
+<rect x="620" y="1041" width="9.53" height="22" fill="#2075bc"/>
+<text x="1110" y="1058" font-size="15">0.067</text>
+<text x="25" y="1116" font-size="14">线程在准备其他批次或尝试取日志</text>
+<rect x="620" y="1099" width="4.63" height="22" fill="#2075bc"/>
+<text x="1110" y="1116" font-size="15">0.033</text>
+<text x="25" y="1174" font-size="14">发送已排队，但协议处理尚未运行到下一轮</text>
+<rect x="620" y="1157" width="3.64" height="22" fill="#2075bc"/>
+<text x="1110" y="1174" font-size="15">0.026</text>
+<text x="25" y="1232" font-size="14">线程在处理入口消息或新写入</text>
+<rect x="620" y="1215" width="1.78" height="22" fill="#2075bc"/>
+<text x="1110" y="1232" font-size="15">0.013</text>
+<text x="25" y="1290" font-size="14">编码并提交其他复制消息</text>
+<rect x="620" y="1273" width="1.07" height="22" fill="#2075bc"/>
+<text x="1110" y="1290" font-size="15">0.008</text>
+<text x="25" y="1348" font-size="14">线程在处理心跳</text>
+<rect x="620" y="1331" width="0.92" height="22" fill="#2075bc"/>
+<text x="1110" y="1348" font-size="15">0.006</text>
+<text x="25" y="1406" font-size="14">尚未排入发送队列，且未在协议处理内</text>
+<rect x="620" y="1389" width="0.69" height="22" fill="#2075bc"/>
+<text x="1110" y="1406" font-size="15">0.005</text>
+<text x="25" y="1464" font-size="14">调用 step 后、进入协议处理前的等待</text>
+<rect x="620" y="1447" width="0.50" height="22" fill="#2075bc"/>
+<text x="1110" y="1464" font-size="15">0.001</text>
+</g></svg>

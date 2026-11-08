@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph H["HyperRaft W1: intersections with the current wait"]
+    direction TB
+    H0["Earlier batch publishes ACK"]
+    H1["Before leader delivery<br/>0.944 ms"]
+    H2["Admission and enqueue<br/>0.080 ms"]
+    H3["ACK waits in the owner inbox<br/>0.958 ms"]
+    H4["Decode, check, advance progress<br/>0.137 ms"]
+    H5["Release capacity for later batches"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft 1.4.1 W1"]
+    direction TB
+    J0["Earlier batch publishes ACK"]
+    J1["RPC response callback<br/>UNKNOWN"]
+    J2["Acquire replicator lock<br/>check response order<br/>UNKNOWN"]
+    J3["Handle acknowledgement, advance replication<br/>UNKNOWN"]
+    J4["Callback path can continue sending"]
+    J0 --> J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J
+  classDef wait fill:#fff0d5,stroke:#bd7b15,color:#453006
+  classDef observed fill:#e9f4ff,stroke:#2879b9,color:#183750
+  class H2,H3 wait
+  class H0,H1,H4,H5 observed

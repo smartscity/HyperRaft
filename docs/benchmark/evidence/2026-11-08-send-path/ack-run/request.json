@@ -1,0 +1,7 @@
+{
+  "experiment": "normal-write-send-ack",
+  "cases": 6,
+  "budgetSeconds": 600,
+  "automaticRetry": false,
+  "revision": 1
+}

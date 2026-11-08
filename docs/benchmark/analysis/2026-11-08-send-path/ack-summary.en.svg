@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="818" viewBox="0 0 1200 818"><rect width="1200" height="818" fill="#f4f7fc"/><g font-family="Arial, PingFang SC, sans-serif" fill="#213547">
+<text x="25" y="35" font-size="24">After local I/O: where first-send time goes</text>
+<text x="25" y="68" font-size="15">HyperRaft 4.657 ms · JRaft 0.933 ms</text>
+<text x="25" y="94" font-size="15">HyperRaft partition below: means, each instant once; not pure CPU or exclusive causation.</text>
+<text x="25" y="130" font-size="14">Earlier ACK queued for owner handling</text>
+<rect x="620" y="113" width="480.00" height="22" fill="#2075bc"/>
+<text x="1110" y="130" font-size="15">0.958</text>
+<text x="25" y="188" font-size="14">Earlier ACK before leader delivery</text>
+<rect x="620" y="171" width="472.79" height="22" fill="#2075bc"/>
+<text x="1110" y="188" font-size="15">0.944</text>
+<text x="25" y="246" font-size="14">Send-loop checks and progress, including probes</text>
+<rect x="620" y="229" width="257.22" height="22" fill="#2075bc"/>
+<text x="1110" y="246" font-size="15">0.513</text>
+<text x="25" y="304" font-size="14">Earlier batch persisting on follower</text>
+<rect x="620" y="287" width="255.05" height="22" fill="#2075bc"/>
+<text x="1110" y="304" font-size="15">0.509</text>
+<text x="25" y="362" font-size="14">Read, prepare and publish messages, including probes</text>
+<rect x="620" y="345" width="222.65" height="22" fill="#2075bc"/>
+<text x="1110" y="362" font-size="15">0.444</text>
+<text x="25" y="420" font-size="14">Other owner work and inter-step waits; detailed below</text>
+<rect x="620" y="403" width="172.57" height="22" fill="#2075bc"/>
+<text x="1110" y="420" font-size="15">0.344</text>
+<text x="25" y="478" font-size="14">Commit checking and dispatch, including probes</text>
+<rect x="620" y="461" width="163.88" height="22" fill="#2075bc"/>
+<text x="1110" y="478" font-size="15">0.327</text>
+<text x="25" y="536" font-size="14">Earlier outbound, follower queue and completion</text>
+<rect x="620" y="519" width="157.87" height="22" fill="#2075bc"/>
+<text x="1110" y="536" font-size="15">0.315</text>
+<text x="25" y="594" font-size="14">Earlier ACK decoding and progress update</text>
+<rect x="620" y="577" width="68.41" height="22" fill="#2075bc"/>
+<text x="1110" y="594" font-size="15">0.137</text>
+<text x="25" y="652" font-size="14">ACK-to-window observation gap</text>
+<rect x="620" y="635" width="42.71" height="22" fill="#2075bc"/>
+<text x="1110" y="652" font-size="15">0.085</text>
+<text x="25" y="710" font-size="14">Earlier ACK admission and enqueue</text>
+<rect x="620" y="693" width="39.92" height="22" fill="#2075bc"/>
+<text x="1110" y="710" font-size="15">0.080</text>
+</g></svg>
