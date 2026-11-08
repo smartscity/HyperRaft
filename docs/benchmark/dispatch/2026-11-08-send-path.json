@@ -1,0 +1,7 @@
+{
+  "experiment": "normal-write-send-path",
+  "cases": 18,
+  "budgetSeconds": 1200,
+  "automaticRetry": false,
+  "revision": 1
+}
