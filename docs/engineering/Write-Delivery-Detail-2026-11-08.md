@@ -88,3 +88,16 @@ readiness. Python: 140 passed; workflow YAML and all four embedded Python progra
 parse. Architecture/pattern review: no added mutable owner fields, protocol modes,
 queues/pools, public API, persistence or wire change; existing bounded Observer
 and observation ports retained. Full hosted gates and timings remain pending.
+
+Hosted prerequisite 42497328987 failed one native window-4 history assertion:
+806 registered, 800 passed, 1 failed, 5 conditional skips; no timed workload ran.
+All original evidence is preserved under `docs/benchmark/evidence/2026-11-08-delivery-detail/failed-42497328987`.
+The original message lacks the differing field, so that occurrence remains
+exclusive-cause UNKNOWN. Inspection independently confirmed a moving-reference
+race in HyperRaftMatrixFleet's post-work convergence check. A deterministic
+interleaving rejects the original comparison; the fixed single immutable reference
+passes all 18 NormalMatrixTest cases. JRaft already captures one reference.
+History assertions remain unchanged; mismatch diagnostics now include actual
+fields. This Benchmark-only correction does not change the normal single-write
+timed path or any production completion semantics. Fresh full hosted gates remain
+required; Python 140/140 passed again.

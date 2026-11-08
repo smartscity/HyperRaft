@@ -48,7 +48,12 @@ interface MatrixAccountFleet extends AccountLoadTarget {
                         || state.accounts().get(1).balance() != BALANCE - count % 2
                         || state.accounts().get(0).version() != count
                         || state.accounts().get(1).version() != count) {
-                    throw new IllegalStateException("matrix history mismatch: " + group);
+                    throw new IllegalStateException("matrix history mismatch: " + group
+                            + "; expected=" + count + "; revision=" + state.revision()
+                            + "; receipts=" + state.receipts().size() + "; outbox=" + state.outbox().size()
+                            + "; prepared=" + machine.preparedRequests()
+                            + "; calculations=" + machine.commandCalculations()
+                            + "; accounts=" + state.accounts());
                 }
                 for (int id = 1; id <= count; id++) {
                     int source = id % 2;

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.placement.PlacementPlannerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:03:48.726Z" hostname="runnervm7aw5e" time="0.155">
+  <properties/>
+  <testcase name="balancedExistingPlacementIsRetainedWithoutMovement()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.036"/>
+  <testcase name="inconsistentCurrentLoadsFailInsteadOfDistortingBalance()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.003"/>
+  <testcase name="drainingNodeDisappearsFromTargetWithoutChangingCurrentView()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.034"/>
+  <testcase name="constrainedTwoDomainGroupReportsDegradedVoterDiversity()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.003"/>
+  <testcase name="unavailableAndDrainingNodesAreNeverTargeted()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.002"/>
+  <testcase name="fiveNodesRotateThreeVoterRolesAcrossHundredGroups()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.009"/>
+  <testcase name="inventoryRejectsNodeFromAnotherCluster()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.001"/>
+  <testcase name="insufficientNodesAndUnsatisfiableGroupFailAtomically()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.002"/>
+  <testcase name="votersSpreadAcrossThreeKnownFailureDomains()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.013"/>
+  <testcase name="reorderedInputAndRepeatedPlanningProduceIdenticalTargets()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.021"/>
+  <testcase name="newlyAddedNodeReceivesBoundedMovement()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.01"/>
+  <testcase name="overloadedNodesMoveOnlyEnoughGroupsToImproveDistribution()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.006"/>
+  <testcase name="roleImbalanceImprovesWithoutMovingReplicaNodes()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.004"/>
+  <testcase name="tenNodesBalanceReplicaVoterAndLearnerCounts()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.004"/>
+  <testcase name="plannerDoesNotMutateActualMembershipOrInput()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.001"/>
+  <testcase name="targetSchemaDoesNotContainLeaderSelection()" classname="io.hyperraft.control.placement.PlacementPlannerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

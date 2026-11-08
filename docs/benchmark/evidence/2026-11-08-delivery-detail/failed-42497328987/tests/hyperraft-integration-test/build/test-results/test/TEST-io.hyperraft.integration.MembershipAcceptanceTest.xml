@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.MembershipAcceptanceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:06:43.129Z" hostname="runnervm7aw5e" time="15.243">
+  <properties/>
+  <testcase name="leadershipTransferRejectsLearnerAndDoesNotElectPartitionedVoter()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="2.974"/>
+  <testcase name="duplicateRequestIsIdempotentAndCatchUpSerializesChanges()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.4"/>
+  <testcase name="leadershipTransfersOnlyAfterTargetIsCaughtUpAndObservedLeader()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.1"/>
+  <testcase name="currentLeaderStepsDownAfterItsRemovalCommits()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.621"/>
+  <testcase name="membershipChangesStayWithinTheirGroup()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.05"/>
+  <testcase name="replacingOneVoterRetainsThreeVotersAndCanSwapSourceToLearner()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="0.942"/>
+  <testcase name="learnerDoesNotBlockCommitAndPromotionUsesJointConsensus()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.426"/>
+  <testcase name="addVoterStagesAbsentNodeAsLearnerBeforeJoint()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.164"/>
+  <testcase name="removingLearnerKeepsVoterQuorumAndStopsItsSession()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="1.101"/>
+  <testcase name="isolatedLearnerNeverCampaignsOrBecomesLeader()" classname="io.hyperraft.integration.MembershipAcceptanceTest" time="2.46"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

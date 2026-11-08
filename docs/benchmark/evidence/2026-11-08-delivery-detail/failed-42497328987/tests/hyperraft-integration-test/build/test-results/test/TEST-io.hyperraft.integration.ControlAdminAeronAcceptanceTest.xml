@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.ControlAdminAeronAcceptanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:05:19.758Z" hostname="runnervm7aw5e" time="21.662">
+  <properties/>
+  <testcase name="adminApiOrchestratesRealClusterThroughAeron()" classname="io.hyperraft.integration.ControlAdminAeronAcceptanceTest" time="21.662"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

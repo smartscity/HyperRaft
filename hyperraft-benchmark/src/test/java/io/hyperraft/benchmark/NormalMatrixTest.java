@@ -25,6 +25,38 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Fixed-work correctness and deterministic overload accounting, without timing claims.
  */
 class NormalMatrixTest {
+    @Test
+    void historyAgreementDoesNotRereadMovingReference() {
+        var reference = new io.hyperraft.benchmark.account.AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var lagging = new io.hyperraft.benchmark.account.AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var advanced = new io.hyperraft.benchmark.account.AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var request = new Request(1, 1, 0, 1);
+        advanced.apply(request);
+        List<io.hyperraft.benchmark.account.AccountStateMachine> replicas = new java.util.AbstractList<>() {
+            @Override
+            public io.hyperraft.benchmark.account.AccountStateMachine get(int index) {
+                if (index == 2 && reference.snapshot().revision() == 0) {
+                    reference.apply(request);
+                }
+                return switch (index) {
+                    case 0 -> reference;
+                    case 1 -> lagging;
+                    case 2 -> advanced;
+                    default -> throw new IndexOutOfBoundsException(index);
+                };
+            }
+
+            @Override
+            public int size() {
+                return 3;
+            }
+        };
+        assertFalse(HyperRaftMatrixFleet.historiesAgree(replicas));
+        assertEquals(0, lagging.snapshot().revision());
+        lagging.apply(request);
+        assertTrue(HyperRaftMatrixFleet.historiesAgree(replicas));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {29, 4096, 32768})
     void paddingPreservesCommandsAndRejectsMalformedBytes(int size) {

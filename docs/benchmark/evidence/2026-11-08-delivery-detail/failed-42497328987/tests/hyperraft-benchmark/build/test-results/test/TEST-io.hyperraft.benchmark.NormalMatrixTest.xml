@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalMatrixTest" tests="17" skipped="0" failures="1" errors="0" timestamp="2026-11-08T16:02:31.972Z" hostname="runnervm7aw5e" time="44.663">
+  <properties/>
+  <testcase name="acceptedFailureInvalidatesSampleWithoutLosingRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.004"/>
+  <testcase name="fixedArrivalKeepsDriverDropsSeparateAndDoesNotCreateBusinessIdHoles()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[1] 1" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.699"/>
+  <testcase name="[2] 2" classname="io.hyperraft.benchmark.NormalMatrixTest" time="3.897"/>
+  <testcase name="[3] 4" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.776">
+    <failure message="java.lang.IllegalStateException: matrix history mismatch: GroupId[value=group-1]" type="java.lang.IllegalStateException">java.lang.IllegalStateException: matrix history mismatch: GroupId[value=group-1]
+	at io.hyperraft.benchmark.MatrixAccountFleet.verifyHistory(MatrixAccountFleet.java:51)
+	at io.hyperraft.benchmark.NormalMatrixTest.nativeReplicationWindowsPreserveCompleteHistory(NormalMatrixTest.java:155)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="[4] 8" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.088"/>
+  <testcase name="[1] 29" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="[2] 4096" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[3] 32768" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="unavailableAndDecreasingCountersStayUnknown()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="6.008"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.371"/>
+  <testcase name="unfinishedAcceptedWorkHasExplicitUnknownOutcomeAndUnissuedRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="8.967"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="7.809"/>
+  <testcase name="scenarioRejectsBoundsBeforeStartingNodes()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="closedWorkRetainsAllIntentionsAndContiguousIds()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <system-out><![CDATA[Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/matrix-case-fixtures/HYPERRAFT/20261108-160259-normal-matrix-d9b28105-1b12-4ce8-a748-b6400da67195
+Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/matrix-case-fixtures/JRAFT/20261108-160308-normal-matrix-d2168841-aa21-4fef-8e34-21186d79659f
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

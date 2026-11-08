@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.SnapshotFaultAcceptanceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:11:54.473Z" hostname="runnervm7aw5e" time="12.007">
+  <properties/>
+  <testcase name="matchingLogRejectsWrongSnapshotMembershipBeforePublicationThenRetries(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="1.467"/>
+  <testcase name="corruptedTransferRetriesWithoutFailingFollower(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="1.323"/>
+  <testcase name="leaderChangeInvalidatesOldSnapshotTransfer(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="2.103"/>
+  <testcase name="duplicateChunksAndResultsActivateOnce(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="1.113"/>
+  <testcase name="transientSendBackpressureRetriesSnapshotChunk(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="1.447"/>
+  <testcase name="delayedFirstChunkAndPartitionRetryRemainSafe(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="2.788"/>
+  <testcase name="followerRestartDuringTransferDiscardsPartialImage(Path)" classname="io.hyperraft.integration.SnapshotFaultAcceptanceTest" time="1.761"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

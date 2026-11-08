@@ -1,0 +1,10 @@
+{
+  "runId": 42497328987,
+  "jobId": 128782386963,
+  "source": "a12b13766907e2907747416e0db499e9bcae926b",
+  "artifactId": 13624661384,
+  "size": 28043120,
+  "sha256": "31266d10ba62488abd660fae23f7d9b1db1a74e2b80f0436284eb3a4c7433754",
+  "timedBenchmark": "NOT RUN",
+  "conclusion": "failure"
+}

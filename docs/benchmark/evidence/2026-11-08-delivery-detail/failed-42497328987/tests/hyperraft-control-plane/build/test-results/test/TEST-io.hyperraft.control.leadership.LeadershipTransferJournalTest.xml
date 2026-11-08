@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.leadership.LeadershipTransferJournalTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:03:44.033Z" hostname="runnervm7aw5e" time="0.081">
+  <properties/>
+  <testcase name="persistsSendIntentAndProofWithoutRewritingUnknownOutcome()" classname="io.hyperraft.control.leadership.LeadershipTransferJournalTest" time="0.02"/>
+  <testcase name="publicationFailurePoisonsAdmissionAndRetainsThePreviousDurableImage()" classname="io.hyperraft.control.leadership.LeadershipTransferJournalTest" time="0.009"/>
+  <testcase name="rejectsMissingCorruptOrWrongStoreInsteadOfInitializingEmpty()" classname="io.hyperraft.control.leadership.LeadershipTransferJournalTest" time="0.014"/>
+  <testcase name="cannotReleaseUnprovedSendOrBypassPreparedPublication()" classname="io.hyperraft.control.leadership.LeadershipTransferJournalTest" time="0.009"/>
+  <testcase name="reservedProofSpaceSurvivesAFullSizeFutureLeaderIdentityAndTwoUnresolvedTickets()" classname="io.hyperraft.control.leadership.LeadershipTransferJournalTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

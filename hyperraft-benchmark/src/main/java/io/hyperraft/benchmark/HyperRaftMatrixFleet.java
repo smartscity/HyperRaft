@@ -147,14 +147,25 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
     public void verify(Duration timeout) {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
-            if (groups.values().stream().allMatch(group -> group.machines().stream().allMatch(machine ->
-                    machine.snapshot().equals(group.machines().getFirst().snapshot())))) {
+            if (groups.values().stream().allMatch(group -> historiesAgree(group.machines()))) {
                 return;
             }
             poll();
             LockSupport.parkNanos(100_000);
         }
         throw new IllegalStateException("matrix replica divergence");
+    }
+
+    /**
+     * Compares one observation against a fixed immutable history reference.
+     *
+     * <p>Repeatedly reading a moving reference can accept different revisions
+     * during one scan. This post-work check does not replace request completion
+     * or claim a linearizable snapshot of concurrently changing replicas.
+     */
+    static boolean historiesAgree(List<AccountStateMachine> machines) {
+        var expected = machines.getFirst().snapshot();
+        return machines.stream().allMatch(machine -> expected.equals(machine.snapshot()));
     }
 
     @Override

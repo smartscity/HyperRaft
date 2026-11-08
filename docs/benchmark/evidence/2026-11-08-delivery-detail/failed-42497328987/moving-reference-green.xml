@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalMatrixTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:22:53.919Z" hostname="LideMacBook-Pro-2.local" time="114.221">
+  <properties/>
+  <testcase name="acceptedFailureInvalidatesSampleWithoutLosingRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.054"/>
+  <testcase name="historyAgreementDoesNotRereadMovingReference()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.175"/>
+  <testcase name="fixedArrivalKeepsDriverDropsSeparateAndDoesNotCreateBusinessIdHoles()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.013"/>
+  <testcase name="[1] 1" classname="io.hyperraft.benchmark.NormalMatrixTest" time="8.701"/>
+  <testcase name="[2] 2" classname="io.hyperraft.benchmark.NormalMatrixTest" time="8.513"/>
+  <testcase name="[3] 4" classname="io.hyperraft.benchmark.NormalMatrixTest" time="6.851"/>
+  <testcase name="[4] 8" classname="io.hyperraft.benchmark.NormalMatrixTest" time="7.312"/>
+  <testcase name="[1] 29" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.011"/>
+  <testcase name="[2] 4096" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[3] 32768" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="unavailableAndDecreasingCountersStayUnknown()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.004"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="31.253"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="10.172"/>
+  <testcase name="unfinishedAcceptedWorkHasExplicitUnknownOutcomeAndUnissuedRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="29.499"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="11.547"/>
+  <testcase name="scenarioRejectsBoundsBeforeStartingNodes()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="closedWorkRetainsAllIntentionsAndContiguousIds()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <system-out><![CDATA[Normal matrix evidence: /Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/matrix-case-fixtures/HYPERRAFT/20261108-162407-normal-matrix-e49cf780-8714-4eeb-b652-71c080de5104
+Normal matrix evidence: /Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/matrix-case-fixtures/JRAFT/20261108-162436-normal-matrix-5241a3d8-4138-40cb-8128-2087384de33e
+]]></system-out>
+  <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

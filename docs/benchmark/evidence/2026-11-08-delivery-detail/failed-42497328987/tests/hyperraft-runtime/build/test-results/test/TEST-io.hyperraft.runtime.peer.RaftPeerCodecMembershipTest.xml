@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:13:20.937Z" hostname="runnervm7aw5e" time="0.002">
+  <properties/>
+  <testcase name="configurationEntryRoundTripsWithItsKindAndPayload()" classname="io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

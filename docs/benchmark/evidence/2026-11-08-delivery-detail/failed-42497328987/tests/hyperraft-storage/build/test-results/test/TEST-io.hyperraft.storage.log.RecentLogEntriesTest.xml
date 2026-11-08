@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.RecentLogEntriesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:13:54.125Z" hostname="runnervm7aw5e" time="0.004">
+  <properties/>
+  <testcase name="immutableIdentityAndCompleteRangePreventBufferReuseOrPartialReads()" classname="io.hyperraft.storage.log.RecentLogEntriesTest" time="0.002"/>
+  <testcase name="boundsEntryCountEvenForEmptyPayloadsAndDoesNotRefreshOnRead()" classname="io.hyperraft.storage.log.RecentLogEntriesTest" time="0.001"/>
+  <testcase name="byteBudgetOversizedBypassAndInvalidationPreserveAccounting()" classname="io.hyperraft.storage.log.RecentLogEntriesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

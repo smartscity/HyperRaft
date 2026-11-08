@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:03:51.362Z" hostname="runnervm7aw5e" time="0.215">
+  <properties/>
+  <testcase name="cancellationPublicationJoinsAnEnteredSendAndBlocksEveryLaterSend()" classname="io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest" time="0.004"/>
+  <testcase name="retainsMoreThan32ReceiptsAndReservesCapacityForSafeClosure()" classname="io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest" time="0.21"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

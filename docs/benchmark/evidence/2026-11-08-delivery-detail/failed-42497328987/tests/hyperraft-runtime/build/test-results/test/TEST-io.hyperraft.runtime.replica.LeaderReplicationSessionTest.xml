@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:13:22.744Z" hostname="runnervm7aw5e" time="0.143">
+  <properties/>
+  <testcase name="emptyProbeCanBeSupersededButDataAndOldEpochCannot(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.009"/>
+  <testcase name="repeatedTimeoutsPreserveOriginalDurableAckAndPayload(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.01"/>
+  <testcase name="earlyClaimIsRetiredOnEpochLossAndInvalidAckKeepsRetry(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.112"/>
+  <testcase name="conflictAndSnapshotReleaseRetainedAttempt(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.004"/>
+  <testcase name="acknowledgementCannotClaimUnsentOrUndurableEntries(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

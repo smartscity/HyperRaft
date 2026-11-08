@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.tools.binary.BinaryFramingTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:13:56.961Z" hostname="runnervm7aw5e" time="0.033">
+  <properties/>
+  <testcase name="lengthPrefixAndByteOrderHaveStableBytes()" classname="io.hyperraft.tools.binary.BinaryFramingTest" time="0.025"/>
+  <testcase name="malformedLengthsAndNonCanonicalBooleansAreRejected()" classname="io.hyperraft.tools.binary.BinaryFramingTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

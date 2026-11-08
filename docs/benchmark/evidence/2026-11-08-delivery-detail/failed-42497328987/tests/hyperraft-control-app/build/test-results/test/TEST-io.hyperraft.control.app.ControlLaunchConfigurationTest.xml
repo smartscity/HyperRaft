@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.app.ControlLaunchConfigurationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:03:37.485Z" hostname="runnervm7aw5e" time="0.286">
+  <properties/>
+  <testcase name="boundedDeploymentJsonKeepsSecretsAsEnvironmentNames()" classname="io.hyperraft.control.app.ControlLaunchConfigurationTest" time="0.281"/>
+  <testcase name="oversizedFileFailsBeforeJsonParsing()" classname="io.hyperraft.control.app.ControlLaunchConfigurationTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

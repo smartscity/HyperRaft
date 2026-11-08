@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.BenchmarkTcpPortsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:01:54.614Z" hostname="runnervm7aw5e" time="0.002">
+  <properties/>
+  <testcase name="endpointsStayReservedUntilIndividualHandoffOrScopeClose()" classname="io.hyperraft.benchmark.BenchmarkTcpPortsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
