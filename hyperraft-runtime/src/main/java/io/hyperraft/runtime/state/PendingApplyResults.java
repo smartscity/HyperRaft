@@ -14,6 +14,10 @@ final class PendingApplyResults {
     private final Semaphore credits = new Semaphore(4096);
     private final ConcurrentHashMap<LogEntry, WriteApplication> bound = new ConcurrentHashMap<>();
 
+    PendingApplyResults() {
+        WriteApplication.initialize();
+    }
+
     WriteApplication reserve(long deadline, BooleanSupplier eligible) {
         if (!credits.tryAcquire()) {
             throw new RuntimeFailure(RuntimeFailure.Reason.BACKPRESSURE);

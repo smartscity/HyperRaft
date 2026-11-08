@@ -70,6 +70,8 @@ public final class WriteCompletionTracker {
         Objects.requireNonNull(responses, "responses");
         Objects.requireNonNull(observation, "observation");
         this.observation = observation;
+        // Prepare the enum classification table before any result is dispatched.
+        result(WriteStatus.SUCCESS);
         outcomes = (endpoint, response, elapsed) -> {
             observation.completed(Operation.WRITE, result(response.status()), elapsed);
             responses.accept(endpoint, response);

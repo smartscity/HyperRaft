@@ -29,6 +29,14 @@ public final class WriteApplication implements AutoCloseable {
     private State state = State.WAITING;
     private byte[] bytes;
 
+    /**
+     * Prepares local result types without reserving credit or creating a business result.
+     */
+    static void initialize() {
+        ApplyResultNotification.initialize();
+        State.values();
+    }
+
     WriteApplication(PendingApplyResults owner, long deadline, BooleanSupplier eligible) {
         this.owner = owner;
         this.deadline = deadline;

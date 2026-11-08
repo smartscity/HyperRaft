@@ -4,6 +4,7 @@ import io.hyperraft.observability.catalog.MetricId;
 
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongUnaryOperator;
 
 /**
  * Fixed node-level matrix of client-visible terminal outcomes and latency.
@@ -21,6 +22,7 @@ public final class ClientObservation {
         SUCCESS, NOT_LEADER, BACKPRESSURE, TIMEOUT, UNKNOWN_OUTCOME, FAILURE
     }
 
+    private static final LongUnaryOperator DECREMENT_INFLIGHT = current -> Math.max(0, current - 1);
     private static final ClientObservation DISABLED = new ClientObservation(null);
 
     private final CounterHandle[][] requests = new CounterHandle[Operation.values().length][];
@@ -98,7 +100,7 @@ public final class ClientObservation {
         if (this != DISABLED) {
             int index = operation.ordinal();
             inflight[index].set(inflightCount[index].updateAndGet(
-                    current -> Math.max(0, current - 1)));
+                    DECREMENT_INFLIGHT));
         }
     }
 }

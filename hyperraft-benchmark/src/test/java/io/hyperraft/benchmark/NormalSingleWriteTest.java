@@ -49,6 +49,9 @@ class NormalSingleWriteTest {
                     .allMatch(event -> event.getLong("startNanos") >= issued), "no preparation request may run");
             var startupTypes = engine == BenchmarkEngine.HYPERRAFT
                     ? java.util.Set.of("io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+                            "io.hyperraft.runtime.state.ApplyResultNotification",
+                            "io.hyperraft.runtime.state.WriteApplication$State",
+                            "io.hyperraft.server.write.WriteCompletionTracker$1",
                             "io.hyperraft.benchmark.account.AccountComputation")
                     : java.util.Set.of("io.hyperraft.benchmark.account.AccountComputation");
             for (var event : RecordingFile.readAllEvents(recording)) {

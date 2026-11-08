@@ -79,3 +79,12 @@ ClientObservation and LongUnaryOperator type loads before ready, together with
 source-confirmed static operator binding before ClientObservation construction.
 It does not invent a missing hidden-class event or equate ClassLoad duration with
 pure class initialization CPU cost.
+
+Startup revision local acceptance: Java 21 targeted build passed all 248 tests,
+including 38 typed-write integration cases. After fixing synthetic callback
+coverage, all 7 native tests passed again. Focused native reductions confirm the
+original callback bodies, exact parent closure and named startup types before
+readiness. Python: 140 passed; workflow YAML and all four embedded Python programs
+parse. Architecture/pattern review: no added mutable owner fields, protocol modes,
+queues/pools, public API, persistence or wire change; existing bounded Observer
+and observation ports retained. Full hosted gates and timings remain pending.

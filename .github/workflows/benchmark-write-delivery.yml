@@ -1,0 +1,129 @@
+name: Normal write delivery detail and startup comparison
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-08-delivery-detail.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded thirty-six-case first-write comparison after correctness'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: normal-write-delivery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch delivery detail comparison')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify explicit bounded request
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts/benchmark')
+          from normal_delivery_matrix import schedule, BUDGET_SECONDS
+          assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-delivery-detail.json').read_text()) == {
+              'experiment':'normal-write-delivery','cases':len(schedule()),
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':1}
+          PY
+      - name: Bootstrap exact Gradle distribution through release API
+        timeout-minutes: 7
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          p=pathlib.Path('gradle/wrapper/gradle-wrapper.properties');original=p.read_bytes()
+          url='https://services.gradle.org/distributions/gradle-8.14.5-bin.zip'
+          expected='6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854'
+          assert b'gradle-8.14.5-bin.zip' in original
+          n=int.from_bytes(hashlib.md5(url.encode()).digest(),'big');encoded=''
+          while n:
+              n,r=divmod(n,36);encoded='0123456789abcdefghijklmnopqrstuvwxyz'[r]+encoded
+          cache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))
+          dst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'
+          dst.parent.mkdir(parents=True,exist_ok=True)
+          subprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',
+              '-H','Accept: application/octet-stream',
+              'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',
+              '-o',str(dst)],check=True,timeout=310)
+          assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'
+          subprocess.run(['./gradlew','--version'],check=True,timeout=90)
+          assert p.read_bytes()==original,'wrapper properties changed'
+          receipt=pathlib.Path(os.environ['RUNNER_TEMP'])/'delivery/provenance/gradle-bootstrap.json'
+          receipt.parent.mkdir(parents=True,exist_ok=True)
+          receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
+              'propertiesUnchanged':True},indent=2)+'\n')
+          PY
+      - name: Fresh full correctness, native and reducer gates
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PYCODE'
+          import os,pathlib,sys
+          sys.path.insert(0,'scripts')
+          from generate_gate_results import render,require_pass
+          report=render('PASS; Delivery detail clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'delivery/provenance/gate-results.md'
+          output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);require_pass(report)
+          PYCODE
+          python3 -B scripts/benchmark/normal_delivery_matrix.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+      - name: Build pinned previous and diagnostic controls
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/delivery-previous" 8b4309fdc69fccb1552059bf1d01b37f46f320e7
+          git worktree add --detach "$RUNNER_TEMP/delivery-detail" b0ea80735f33c2b63084c2192535d4e12062cce5
+          (cd "$RUNNER_TEMP/delivery-previous" && ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain)
+          (cd "$RUNNER_TEMP/delivery-detail" && ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain)
+      - name: Measure three independent first-write trials without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 12
+        run: |
+          python3 -B scripts/benchmark/normal_delivery_matrix.py run \
+            --output "$RUNNER_TEMP/delivery/measurement" --data-root "$RUNNER_TEMP/delivery-data" \
+            --report "$RUNNER_TEMP/delivery/analysis" --previous "$RUNNER_TEMP/delivery-previous" --detail "$RUNNER_TEMP/delivery-detail"
+      - name: Independently validate and report
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_delivery_matrix.py validate \
+            --output "$RUNNER_TEMP/delivery/measurement" --report "$RUNNER_TEMP/delivery/analysis"
+      - name: Preserve evidence on success or failure
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/delivery/provenance"
+          python3 - <<'PY'
+          import os,pathlib,shutil
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'delivery/provenance'
+          for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+          for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs']:
+              p=pathlib.Path('hyperraft-benchmark/build')/name
+              if p.exists():shutil.copytree(p,dst/name)
+          PY
+          lscpu > "$RUNNER_TEMP/delivery/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/delivery/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/delivery/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/delivery/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/delivery/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-08-delivery-detail.json "$RUNNER_TEMP/delivery/provenance/request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-delivery-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/delivery/
+          retention-days: 90
+          if-no-files-found: warn

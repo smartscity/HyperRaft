@@ -7,6 +7,13 @@ package io.hyperraft.runtime.state;
  * continuation. Closing detaches that signal without cancelling business Apply.
  */
 final class ApplyResultNotification {
+    /**
+     * Initializes this local signal type during owner assembly without subscribing or publishing.
+     */
+    static void initialize() {
+        // Invocation initializes the class before the first accepted write.
+    }
+
     private Runnable signal;
     private boolean published;
     private boolean closed;
