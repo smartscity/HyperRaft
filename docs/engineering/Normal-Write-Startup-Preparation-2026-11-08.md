@@ -87,3 +87,14 @@ Revision 2 bootstraps the same wrapper distribution with a 60-second network
 timeout, then restores the exact wrapper properties bytes before builds. It has
 no download retry loop and changes no compiled input, runtime or measurement
 option. The corrected dispatch still requires all fresh gates before timing.
+
+Revision 2 run 42465487474 failed before tests: the distribution redirect returned
+HTTP 504, so increasing timeout did not address the server failure. Artifact
+13610879383 SHA-256 is
+`354a54c319848e4fb3b6d32f3449ce66985d72474810d7d179e8b40e5aaaf39b`.
+Revision 3 downloads the exact official release asset 414346820 through GitHub's
+release API and checks official SHA-256
+`6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854`
+before placing it in the wrapper cache. Wrapper properties remain byte-identical;
+no Gradle version, source, dependency or timing option changes. Download is bounded
+at 300 seconds with no automatic retry, outside the 600-second measurement budget.

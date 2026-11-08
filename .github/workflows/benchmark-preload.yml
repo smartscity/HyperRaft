@@ -41,22 +41,34 @@ jobs:
           from normal_preload import schedule, BUDGET_SECONDS
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-preload.json').read_text()) == {
               'experiment':'normal-write-preload','cases':len(schedule()),
-              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':2}
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':3}
           PY
-      - name: Bootstrap Gradle with bounded network timeout
-        timeout-minutes: 4
+      - name: Bootstrap exact Gradle distribution through release API
+        timeout-minutes: 7
         run: |
           python3 - <<'PY'
-          import pathlib,subprocess
-          p=pathlib.Path('gradle/wrapper/gradle-wrapper.properties')
-          original=p.read_bytes()
-          assert original.count(b'networkTimeout=10000')==1
-          try:
-              p.write_bytes(original.replace(b'networkTimeout=10000',b'networkTimeout=60000'))
-              subprocess.run(['./gradlew','--version'],check=True,timeout=210)
-          finally:
-              p.write_bytes(original)
-          assert p.read_bytes()==original
+          import hashlib,json,os,pathlib,subprocess
+          p=pathlib.Path('gradle/wrapper/gradle-wrapper.properties');original=p.read_bytes()
+          url='https://services.gradle.org/distributions/gradle-8.14.5-bin.zip'
+          expected='6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854'
+          assert b'gradle-8.14.5-bin.zip' in original
+          n=int.from_bytes(hashlib.md5(url.encode()).digest(),'big');encoded=''
+          while n:
+              n,r=divmod(n,36);encoded='0123456789abcdefghijklmnopqrstuvwxyz'[r]+encoded
+          cache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))
+          dst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'
+          dst.parent.mkdir(parents=True,exist_ok=True)
+          subprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',
+              '-H','Accept: application/octet-stream',
+              'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',
+              '-o',str(dst)],check=True,timeout=310)
+          assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'
+          subprocess.run(['./gradlew','--version'],check=True,timeout=90)
+          assert p.read_bytes()==original,'wrapper properties changed'
+          receipt=pathlib.Path(os.environ['RUNNER_TEMP'])/'preload/provenance/gradle-bootstrap.json'
+          receipt.parent.mkdir(parents=True,exist_ok=True)
+          receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
+              'propertiesUnchanged':True},indent=2)+'\n')
           PY
       - name: Fresh full correctness, native and reducer gates
         run: |
