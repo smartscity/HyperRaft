@@ -72,4 +72,14 @@ Local full clean build completed before the final RPC-overload preservation revi
 168 Runtime cases and all 153 existing gates passed. Final targeted verification passed on the revised source: 8 native integration
 cases (including earlier-deadline wakeup, original-term rejection, RPC step-down
 and retry behavior) and 7 Server tests; native H/J atomic reductions also pass.
-The final hosted full gate and timed comparison remain NOT RUN.
+The first hosted full gate, Actions 42486524431, failed two cases (805 registered,
+798 passed, 5 skipped). Measurement was correctly skipped. The old bounded
+admission test assumed no completion without polling; its assertion now permits
+credit reuse after completion, with a new native blocked-result test proving a
+full 256-request window rejects request 257 and later returns credits. The other
+failure was Rebalance transfer preparation rejecting PRECONDITION_CHANGED before
+send; its exact cause remains UNKNOWN and its test/protocol are unchanged.
+The corrected 9 Benchmark cases and unchanged Rebalance case pass locally.
+Full failure evidence is retained under
+`docs/benchmark/evidence/2026-11-08-notification/failed-42486524431`.
+The subsequent full hosted gate and timed comparison are pending.

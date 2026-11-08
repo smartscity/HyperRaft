@@ -41,7 +41,7 @@ jobs:
           from normal_notification import schedule, BUDGET_SECONDS
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-notification.json').read_text()) == {
               'experiment':'normal-write-notification','cases':len(schedule()),
-              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':1}
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':2}
           PY
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7

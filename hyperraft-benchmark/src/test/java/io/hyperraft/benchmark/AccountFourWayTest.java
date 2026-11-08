@@ -69,8 +69,12 @@ class AccountFourWayTest {
             for (int id = 1; id <= 256; id++) {
                 accepted.add(target.submit(group, new Request(id, 0, 1, 1), Duration.ofSeconds(20)));
             }
-            assertTrue(target.submit(group, new Request(257, 0, 1, 1), Duration.ofSeconds(20))
-                    .isCompletedExceptionally());
+            var next = target.submit(group, new Request(257, 0, 1, 1), Duration.ofSeconds(20));
+            // Active result delivery can return a credit while this loop submits.
+            // The dedicated blocked-result test verifies a truly full admission window.
+            assertTrue(next.isCompletedExceptionally() || accepted.stream().anyMatch(CompletableFuture::isDone),
+                    "another request requires a completed predecessor or rejection");
+            accepted.add(next);
         } finally {
             target.close();
         }

@@ -1,0 +1,18 @@
+{
+  "tests": 805,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 5,
+  "passed": 798,
+  "failedSuites": [
+    "TEST-io.hyperraft.benchmark.AccountFourWayTest.xml",
+    "TEST-io.hyperraft.integration.RebalancePlanExecutionAeronTest.xml"
+  ],
+  "benchmark": "NOT RUN",
+  "runId": 42486524431,
+  "jobId": 128749494994,
+  "source": "e849b16d3491a14eac356d12046f347863930319",
+  "artifactId": 13619794713,
+  "artifactBytes": 26027760,
+  "artifactSha256": "efb391930ae12a2f7150128a65d69c8b27817e113c5ee7f0c3602f4751e04166"
+}
