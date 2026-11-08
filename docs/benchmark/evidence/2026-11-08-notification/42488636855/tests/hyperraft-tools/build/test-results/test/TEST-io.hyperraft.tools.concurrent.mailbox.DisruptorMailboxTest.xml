@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:29:16.423Z" hostname="runnervm7aw5e" time="0.332">
+  <properties/>
+  <testcase name="preservesExactCapacityBatchLimitAndSlotReuse()" classname="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" time="0.014"/>
+  <testcase name="releasesConsumedSlotBeforeCallbackAndDoesNotReplayFailure()" classname="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" time="0.002"/>
+  <testcase name="multipleProducersWrapWithoutLossDuplicationOrPerProducerReordering()" classname="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" time="0.3"/>
+  <testcase name="closeRetainsAcceptedItemsAndRejectsFurtherPublication()" classname="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" time="0.002"/>
+  <testcase name="concurrentCloseLeavesEveryAcceptedPublicationDrainable()" classname="io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

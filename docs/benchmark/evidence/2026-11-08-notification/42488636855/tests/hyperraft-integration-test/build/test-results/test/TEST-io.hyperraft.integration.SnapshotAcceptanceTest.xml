@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.SnapshotAcceptanceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:27:07.147Z" hostname="runnervm7aw5e" time="15.657">
+  <properties/>
+  <testcase name="corruptedSnapshotPreventsProtocolStartup(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="1.112"/>
+  <testcase name="localSnapshotCompactsAndRestartReplaysOnlyCommittedTail(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="1.05"/>
+  <testcase name="farBehindFollowerInstallsChunkedSnapshotAndResumesReplication(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="1.85"/>
+  <testcase name="sameGroupReplicasCaptureDifferentIndexesAndRecoverTheirOwnCheckpoint(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="1.126"/>
+  <testcase name="failedCaptureKeepsLogAndReplicaAvailable(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="1.032"/>
+  <testcase name="threeGroupsCaptureWriteAndInstallIndependently(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="8.804"/>
+  <testcase name="independentGroupsCaptureAndRecoverWithoutCrossContamination(Path)" classname="io.hyperraft.integration.SnapshotAcceptanceTest" time="0.678"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.AeronDisciplineAcceptanceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:20:26.243Z" hostname="runnervm7aw5e" time="2.224">
+  <properties/>
+  <testcase name="backpressuredFragmentedMessageBlocksFollowingDeliveryUntilCapacityReturns(Path)" classname="io.hyperraft.integration.AeronDisciplineAcceptanceTest" time="0.728"/>
+  <testcase name="noSubscriber_sendFailsExplicitlyAndReturnsOutboundCredit(Path)" classname="io.hyperraft.integration.AeronDisciplineAcceptanceTest" time="1.085"/>
+  <testcase name="malformedAndUnknownFramesAreRejectedAndSubsequentPublicationRetainsOrder(Path)" classname="io.hyperraft.integration.AeronDisciplineAcceptanceTest" time="0.409"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

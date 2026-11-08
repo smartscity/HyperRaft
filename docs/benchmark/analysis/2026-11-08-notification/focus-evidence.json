@@ -1,0 +1,26 @@
+[
+  {
+    "trial": 1,
+    "admissionIngressMs": 19.606,
+    "notificationClassLoadOverlapMs": 9.271313,
+    "finishWallMs": 1.520532,
+    "finishCpuMs": 0.886857,
+    "dispatchSwitchClassLoadOverlapMs": 0.289329
+  },
+  {
+    "trial": 2,
+    "admissionIngressMs": 10.653292,
+    "notificationClassLoadOverlapMs": 5.237519,
+    "finishWallMs": 5.720765,
+    "finishCpuMs": 1.074167,
+    "dispatchSwitchClassLoadOverlapMs": 3.053254
+  },
+  {
+    "trial": 3,
+    "admissionIngressMs": 18.989267,
+    "notificationClassLoadOverlapMs": 8.151243,
+    "finishWallMs": 2.333318,
+    "finishCpuMs": 0.960646,
+    "dispatchSwitchClassLoadOverlapMs": 0.491569
+  }
+]

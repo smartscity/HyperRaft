@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H1["1. 准入 / 内存与调度<br/>4.641 ms"]
+    H9["9. 接纳至提交派发<br/>13.081 ms"]
+    H12["12. 提交派发至业务 Apply<br/>9.103 ms"]
+    H3["3. 业务计算<br/>4.470 ms"]
+    H4["4. 安装状态<br/>2.170 ms"]
+    H5["5. 结果返回 / 观察<br/>7.562 ms"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft 1.4.1"]
+    direction TB
+    J1["1. 准入 / 内存与调度<br/>2.753 ms"]
+    J9["9. 接纳至提交派发<br/>8.670 ms"]
+    J12["12. 提交派发至业务 Apply<br/>1.435 ms"]
+    J3["3. 业务计算<br/>2.022 ms"]
+    J4["4. 安装状态<br/>1.429 ms"]
+    J5["5. 结果返回 / 观察<br/>1.906 ms"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+  end
+  H ~~~ J

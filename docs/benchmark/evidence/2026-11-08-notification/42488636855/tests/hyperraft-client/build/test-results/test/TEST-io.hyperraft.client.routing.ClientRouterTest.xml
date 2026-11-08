@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.client.routing.ClientRouterTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:19:11.087Z" hostname="runnervm7aw5e" time="0.018">
+  <properties/>
+  <testcase name="concurrentHintAdmissionCannotExceedCapacity()" classname="io.hyperraft.client.routing.ClientRouterTest" time="0.013"/>
+  <testcase name="linearizableUsesHintButLocalUsesBootstrapAndNeitherRepeatsAttemptedNodes()" classname="io.hyperraft.client.routing.ClientRouterTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:29:20.647Z" hostname="runnervm7aw5e" time="1.923">
+  <properties/>
+  <testcase name="adminActionRetainsAcceptedMessageUntilOfferSucceeds(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.556"/>
+  <testcase name="closedAndMaxPositionFailExplicitlyAndReleaseCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.393"/>
+  <testcase name="sustainedPressureEndsInExplicitTimeoutAndCreditReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.581"/>
+  <testcase name="backPressuredOfferIsNotSuccessAndRetriesAfterCapacityReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.387"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

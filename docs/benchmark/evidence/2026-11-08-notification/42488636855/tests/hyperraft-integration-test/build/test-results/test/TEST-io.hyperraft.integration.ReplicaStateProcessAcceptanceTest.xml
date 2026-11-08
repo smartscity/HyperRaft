@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.ReplicaStateProcessAcceptanceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:26:38.613Z" hostname="runnervm7aw5e" time="19.44">
+  <properties/>
+  <testcase name="reportsThreeVotersAndLearnerAcrossProcessRestart()" classname="io.hyperraft.integration.ReplicaStateProcessAcceptanceTest" time="9.304"/>
+  <testcase name="killedLeaderRecoversAcknowledgedBusinessHistoryAfterSuccessorWrites()" classname="io.hyperraft.integration.ReplicaStateProcessAcceptanceTest" time="10.136"/>
+  <system-out><![CDATA[kill9 business history: leader=n2, successor=n1, exit=137, history=[Operation[invoked=1, completed=2, write=true, amount=2, result=2], Operation[invoked=3, completed=4, write=true, amount=3, result=5], Operation[invoked=5, completed=6, write=false, amount=0, result=5], Operation[invoked=7, completed=8, write=false, amount=0, result=5], Operation[invoked=9, completed=10, write=true, amount=7, result=12], Operation[invoked=11, completed=12, write=false, amount=0, result=12]]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

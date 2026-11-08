@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalSingleWriteTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-11-08T14:18:56.013Z" hostname="runnervm7aw5e" time="0.001">
+  <properties/>
+  <testcase name="firstBusinessWriteHasNoWarmup(BenchmarkEngine, boolean, Path)" classname="io.hyperraft.benchmark.NormalSingleWriteTest" time="0.001">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

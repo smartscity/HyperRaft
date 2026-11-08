@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.StateStripeMailboxTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:28:56.096Z" hostname="runnervm7aw5e" time="0.013">
+  <properties/>
+  <testcase name="interruptBetweenBatchItemsDoesNotRunTheNextCallback()" classname="io.hyperraft.runtime.state.StateStripeMailboxTest" time="0.005"/>
+  <testcase name="shutdownFinishesCurrentCallbackAndDiscardsAcceptedRemainder()" classname="io.hyperraft.runtime.state.StateStripeMailboxTest" time="0.002"/>
+  <testcase name="callbackFailureConsumesFailingWorkAndDiscardsLaterWork()" classname="io.hyperraft.runtime.state.StateStripeMailboxTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

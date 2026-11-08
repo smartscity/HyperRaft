@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.ServerReplicaFactoryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:28:58.439Z" hostname="runnervm7aw5e" time="0.703">
+  <properties/>
+  <testcase name="exhaustedStateCapacityDoesNotPublishUnhostedStorage(Path)" classname="io.hyperraft.server.ServerReplicaFactoryTest" time="0.362"/>
+  <testcase name="failedRecoveryReleasesObservationsAndAllowsRetryWithoutLosingTheLog(Path)" classname="io.hyperraft.server.ServerReplicaFactoryTest" time="0.198"/>
+  <testcase name="duplicatePreparationCannotWithdrawTheExistingReplicaObservations(Path)" classname="io.hyperraft.server.ServerReplicaFactoryTest" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

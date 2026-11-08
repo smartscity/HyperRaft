@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.replication.ReplicationSafetyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:28:44.232Z" hostname="runnervm7aw5e" time="0.063">
+  <properties/>
+  <testcase name="followerWithShortLog_capsLeaderCommitAtLocalEndWithoutRegression(Path)" classname="io.hyperraft.replication.ReplicationSafetyTest" time="0.016"/>
+  <testcase name="duplicateReplicationProducesNoSecondAppend(Path)" classname="io.hyperraft.replication.ReplicationSafetyTest" time="0.011"/>
+  <testcase name="majorityOfOldTermEntryCannotCommitUntilCurrentTermEntryDoes(Path)" classname="io.hyperraft.replication.ReplicationSafetyTest" time="0.013"/>
+  <testcase name="followerRejectsConflictAtCommittedIndex(Path)" classname="io.hyperraft.replication.ReplicationSafetyTest" time="0.01"/>
+  <testcase name="staleReplicationPrefixCannotReplaceNewerLog(Path)" classname="io.hyperraft.replication.ReplicationSafetyTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

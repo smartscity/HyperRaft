@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.JraftMultiGroupTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:17:55.109Z" hostname="runnervm7aw5e" time="13.59">
+  <properties/>
+  <testcase name="[1] 3, 3" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="4.195"/>
+  <testcase name="[2] 5, 2" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="4.564"/>
+  <testcase name="failedPartialStartupJoinsAlreadyStartedGroups(Path)" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="0.017"/>
+  <testcase name="stoppedGroupKeepsOtherGroupListenerAndRejoinsFromItsOwnFiles(Path)" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="4.813"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

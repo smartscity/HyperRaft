@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.replication.MembershipCommitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:28:44.132Z" hostname="runnervm7aw5e" time="0.096">
+  <properties/>
+  <testcase name="learnerAcknowledgementCannotCommit(Path)" classname="io.hyperraft.replication.MembershipCommitTest" time="0.059"/>
+  <testcase name="neitherOldOnlyNorNewOnlyMajorityCanCommitJoint(Path)" classname="io.hyperraft.replication.MembershipCommitTest" time="0.016"/>
+  <testcase name="removedVoterAcknowledgementCannotCommitFinalConfiguration(Path)" classname="io.hyperraft.replication.MembershipCommitTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

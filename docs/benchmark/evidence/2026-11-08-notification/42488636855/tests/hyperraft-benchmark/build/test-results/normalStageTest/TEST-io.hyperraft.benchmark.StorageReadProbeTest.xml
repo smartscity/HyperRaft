@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.StorageReadProbeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:29:59.004Z" hostname="runnervm7aw5e" time="0.389">
+  <properties/>
+  <testcase name="reopenReadsColdOnceThenServesIdenticalWarmEntries(Path)" classname="io.hyperraft.benchmark.StorageReadProbeTest" time="0.389"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

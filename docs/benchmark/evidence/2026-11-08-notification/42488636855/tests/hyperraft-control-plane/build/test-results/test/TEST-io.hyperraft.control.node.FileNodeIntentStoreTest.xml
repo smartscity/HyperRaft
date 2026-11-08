@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.node.FileNodeIntentStoreTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:19:24.074Z" hostname="runnervm7aw5e" time="0.025">
+  <properties/>
+  <testcase name="oneDirectoryCannotHaveTwoActiveWriters()" classname="io.hyperraft.control.node.FileNodeIntentStoreTest" time="0.005"/>
+  <testcase name="durableIntentSurvivesRestartAndIgnoresUnpublishedTemp()" classname="io.hyperraft.control.node.FileNodeIntentStoreTest" time="0.012"/>
+  <testcase name="corruptOrCrossClusterIntentFailsClosed()" classname="io.hyperraft.control.node.FileNodeIntentStoreTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.tools.concurrent.ExecutorFactoryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:29:16.407Z" hostname="runnervm7aw5e" time="0.015">
+  <properties/>
+  <testcase name="invalidBoundsFailBeforeCreatingResources()" classname="io.hyperraft.tools.concurrent.ExecutorFactoryTest" time="0.001"/>
+  <testcase name="workerCanCloseItsOwnLaneWithoutSelfWait()" classname="io.hyperraft.tools.concurrent.ExecutorFactoryTest" time="0.008"/>
+  <testcase name="admissionIsBoundedAndCloseDrainsAcceptedTasks()" classname="io.hyperraft.tools.concurrent.ExecutorFactoryTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

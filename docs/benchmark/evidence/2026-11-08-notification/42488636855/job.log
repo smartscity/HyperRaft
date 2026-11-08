@@ -1,0 +1,837 @@
+﻿2026-11-08T14:12:15.2841147Z Current runner version: '2.338.2'
+2026-11-08T14:12:15.2870181Z ##[group]Runner Image Provisioner
+2026-11-08T14:12:15.2871291Z Hosted Compute Agent
+2026-11-08T14:12:15.2872039Z Version: 20261028.624
+2026-11-08T14:12:15.2872887Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-08T14:12:15.2873886Z Build Date: 2026-10-28T21:51:42Z
+2026-11-08T14:12:15.2874721Z Worker ID: {31740ba1-1030-4ab4-bc00-14c4ffcefb3e}
+2026-11-08T14:12:15.2875634Z Region: westus3
+2026-11-08T14:12:15.2876374Z Cloud: Azure
+2026-11-08T14:12:15.2877200Z ##[endgroup]
+2026-11-08T14:12:15.2879024Z ##[group]Operating System
+2026-11-08T14:12:15.2879808Z Ubuntu
+2026-11-08T14:12:15.2880423Z 24.04.5
+2026-11-08T14:12:15.2881172Z LTS
+2026-11-08T14:12:15.2881855Z ##[endgroup]
+2026-11-08T14:12:15.2882674Z ##[group]Runner Image
+2026-11-08T14:12:15.2883440Z Image: ubuntu-24.04
+2026-11-08T14:12:15.2884112Z Version: 20261101.360.1
+2026-11-08T14:12:15.2885851Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261101.360/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-08T14:12:15.2888150Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261101.360
+2026-11-08T14:12:15.2889379Z ##[endgroup]
+2026-11-08T14:12:15.2890863Z ##[group]GITHUB_TOKEN Permissions
+2026-11-08T14:12:15.2893030Z Actions: read
+2026-11-08T14:12:15.2893712Z Contents: read
+2026-11-08T14:12:15.2894501Z Metadata: read
+2026-11-08T14:12:15.2895187Z ##[endgroup]
+2026-11-08T14:12:15.2897828Z Secret source: Actions
+2026-11-08T14:12:15.2899039Z Cache mode: write
+2026-11-08T14:12:15.2900040Z Prepare workflow directory
+2026-11-08T14:12:15.3483984Z Prepare all required actions
+2026-11-08T14:12:15.3540988Z Getting action download info
+2026-11-08T14:12:15.7150001Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+2026-11-08T14:12:15.8131781Z Download action repository 'actions/setup-java@v5' (SHA:b6effb05e454b25005698d916606bdc6ffcbf961)
+2026-11-08T14:12:16.6825052Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-08T14:12:17.0589866Z Complete job name: verify-and-measure
+2026-11-08T14:12:17.1463877Z ##[group]Run actions/checkout@v5
+2026-11-08T14:12:17.1465403Z with:
+2026-11-08T14:12:17.1466287Z   fetch-depth: 0
+2026-11-08T14:12:17.1467607Z   persist-credentials: false
+2026-11-08T14:12:17.1468794Z   repository: smartscity/HyperRaft
+2026-11-08T14:12:17.1477399Z   token: ***
+2026-11-08T14:12:17.1478149Z   ssh-strict: true
+2026-11-08T14:12:17.1478897Z   ssh-user: git
+2026-11-08T14:12:17.1479625Z   clean: true
+2026-11-08T14:12:17.1480381Z   sparse-checkout-cone-mode: true
+2026-11-08T14:12:17.1481278Z   fetch-tags: false
+2026-11-08T14:12:17.1482039Z   show-progress: true
+2026-11-08T14:12:17.1482815Z   lfs: false
+2026-11-08T14:12:17.1483551Z   submodules: false
+2026-11-08T14:12:17.1484321Z   set-safe-directory: true
+2026-11-08T14:12:17.1485188Z   allow-unsafe-pr-checkout: false
+2026-11-08T14:12:17.1486418Z env:
+2026-11-08T14:12:17.1487424Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:12:17.1488377Z ##[endgroup]
+2026-11-08T14:12:17.6761123Z Syncing repository: smartscity/HyperRaft
+2026-11-08T14:12:17.6763020Z ##[group]Getting Git version info
+2026-11-08T14:12:17.6763572Z Working directory is '/home/runner/work/HyperRaft/HyperRaft'
+2026-11-08T14:12:17.6764343Z [command]/usr/bin/git version
+2026-11-08T14:12:17.6767626Z git version 2.56.0
+2026-11-08T14:12:17.6773752Z ##[endgroup]
+2026-11-08T14:12:17.6787655Z Temporarily overriding HOME='/home/runner/work/_temp/c0be96f6-dc4b-4677-b8b7-c8349b628085' before making global git config changes
+2026-11-08T14:12:17.6788722Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-08T14:12:17.6789602Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T14:12:17.6803510Z Deleting the contents of '/home/runner/work/HyperRaft/HyperRaft'
+2026-11-08T14:12:17.6814867Z ##[group]Initializing the repository
+2026-11-08T14:12:17.6823451Z [command]/usr/bin/git init /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T14:12:17.7075174Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-08T14:12:17.7077419Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-08T14:12:17.7078957Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-08T14:12:17.7079807Z hint: call:
+2026-11-08T14:12:17.7080579Z hint:
+2026-11-08T14:12:17.7082789Z hint: 	git config --global init.defaultBranch <name>
+2026-11-08T14:12:17.7083229Z hint:
+2026-11-08T14:12:17.7083684Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-08T14:12:17.7084335Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-08T14:12:17.7085006Z hint:
+2026-11-08T14:12:17.7085475Z hint: 	git branch -m <name>
+2026-11-08T14:12:17.7085844Z hint:
+2026-11-08T14:12:17.7086322Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-08T14:12:17.7087259Z Initialized empty Git repository in /home/runner/work/HyperRaft/HyperRaft/.git/
+2026-11-08T14:12:17.7088736Z [command]/usr/bin/git remote add origin https://github.com/smartscity/HyperRaft
+2026-11-08T14:12:17.7090027Z ##[endgroup]
+2026-11-08T14:12:17.7090602Z ##[group]Disabling automatic garbage collection
+2026-11-08T14:12:17.7091105Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-08T14:12:17.7139683Z ##[endgroup]
+2026-11-08T14:12:17.7140652Z ##[group]Setting up auth
+2026-11-08T14:12:17.7141826Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T14:12:17.7264588Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T14:12:17.7622590Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T14:12:17.7685615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T14:12:17.8430843Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T14:12:17.8437424Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T14:12:17.8440019Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-08T14:12:17.8443258Z ##[endgroup]
+2026-11-08T14:12:17.8444732Z ##[group]Fetching the repository
+2026-11-08T14:12:17.8452525Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-08T14:12:24.2695312Z From https://github.com/smartscity/HyperRaft
+2026-11-08T14:12:24.2697478Z  * [new branch]      codex/autonomous-storage-20261107 -> origin/codex/autonomous-storage-20261107
+2026-11-08T14:12:24.2699000Z  * [new branch]      codex/benchmark-account-four-way-20261030 -> origin/codex/benchmark-account-four-way-20261030
+2026-11-08T14:12:24.2700220Z  * [new branch]      codex/benchmark-baseline-acceptance-20261027 -> origin/codex/benchmark-baseline-acceptance-20261027
+2026-11-08T14:12:24.2701181Z  * [new branch]      codex/benchmark-platform -> origin/codex/benchmark-platform
+2026-11-08T14:12:24.2702079Z  * [new branch]      codex/benchmark-platform-validation -> origin/codex/benchmark-platform-validation
+2026-11-08T14:12:24.2707321Z  * [new branch]      codex/maven-central-publishing -> origin/codex/maven-central-publishing
+2026-11-08T14:12:24.2712669Z  * [new branch]      codex/pipelined-admission-20261107 -> origin/codex/pipelined-admission-20261107
+2026-11-08T14:12:24.2713910Z  * [new branch]      codex/release-sequence  -> origin/codex/release-sequence
+2026-11-08T14:12:24.2715681Z  * [new branch]      main                    -> origin/main
+2026-11-08T14:12:24.2717031Z  * [new tag]         archive/v0.1.0-original -> archive/v0.1.0-original
+2026-11-08T14:12:24.2724571Z  * [new tag]         v0.1.0                  -> v0.1.0
+2026-11-08T14:12:24.2725196Z  * [new tag]         v0.1.0-SNAPSHOT.1       -> v0.1.0-SNAPSHOT.1
+2026-11-08T14:12:24.2725872Z  * [new tag]         v0.1.0-verify.1         -> v0.1.0-verify.1
+2026-11-08T14:12:24.2726692Z  * [new tag]         v0.1.0-verify.2         -> v0.1.0-verify.2
+2026-11-08T14:12:24.2757279Z [command]/usr/bin/git branch --list --remote origin/codex/autonomous-storage-20261107
+2026-11-08T14:12:24.2773628Z   origin/codex/autonomous-storage-20261107
+2026-11-08T14:12:24.2782437Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/autonomous-storage-20261107
+2026-11-08T14:12:24.2843329Z 30e6fc72a72ade5f641f6fe8de1eb0484b9c47a6
+2026-11-08T14:12:24.2846618Z ##[endgroup]
+2026-11-08T14:12:24.2851083Z ##[group]Determining the checkout info
+2026-11-08T14:12:24.2852401Z ##[endgroup]
+2026-11-08T14:12:24.2853809Z [command]/usr/bin/git sparse-checkout disable
+2026-11-08T14:12:24.5332578Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-08T14:12:24.5437410Z ##[group]Checking out the ref
+2026-11-08T14:12:24.5457762Z [command]/usr/bin/git checkout --progress --force -B codex/autonomous-storage-20261107 refs/remotes/origin/codex/autonomous-storage-20261107
+2026-11-08T14:12:25.2435963Z Switched to a new branch 'codex/autonomous-storage-20261107'
+2026-11-08T14:12:25.2437601Z branch 'codex/autonomous-storage-20261107' set up to track 'origin/codex/autonomous-storage-20261107'.
+2026-11-08T14:12:25.2439688Z ##[endgroup]
+2026-11-08T14:12:25.2476677Z [command]/usr/bin/git log -1 --format=%H
+2026-11-08T14:12:25.2510997Z 30e6fc72a72ade5f641f6fe8de1eb0484b9c47a6
+2026-11-08T14:12:25.2518623Z ##[group]Removing auth
+2026-11-08T14:12:25.2522424Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T14:12:25.2558186Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T14:12:25.2778561Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T14:12:25.2813031Z http.https://github.com/.extraheader
+2026-11-08T14:12:25.2819214Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-08T14:12:25.2858137Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T14:12:25.3079663Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T14:12:25.3118285Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T14:12:25.3336364Z ##[endgroup]
+2026-11-08T14:12:25.7588839Z ##[group]Run actions/setup-java@v5
+2026-11-08T14:12:25.7589065Z with:
+2026-11-08T14:12:25.7589231Z   distribution: temurin
+2026-11-08T14:12:25.7589411Z   java-version: 21
+2026-11-08T14:12:25.7589579Z   java-package: jdk
+2026-11-08T14:12:25.7589750Z   check-latest: false
+2026-11-08T14:12:25.7589931Z   set-default: true
+2026-11-08T14:12:25.7590105Z   verify-signature: false
+2026-11-08T14:12:25.7590288Z   server-id: github
+2026-11-08T14:12:25.7590458Z   server-username: GITHUB_ACTOR
+2026-11-08T14:12:25.7590664Z   server-password: GITHUB_TOKEN
+2026-11-08T14:12:25.7590870Z   overwrite-settings: true
+2026-11-08T14:12:25.7591060Z   job-status: success
+2026-11-08T14:12:25.7593118Z   token: ***
+2026-11-08T14:12:25.7593293Z   show-download-progress: false
+2026-11-08T14:12:25.7593489Z env:
+2026-11-08T14:12:25.7593656Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:12:25.7593871Z ##[endgroup]
+2026-11-08T14:12:26.0114082Z ##[group]Installed distributions
+2026-11-08T14:12:26.0166295Z Resolved Java 21.0.13+9 from tool-cache
+2026-11-08T14:12:26.0167433Z Setting Java 21.0.13+9 as the default
+2026-11-08T14:12:26.0176651Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-08T14:12:26.0237635Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-08T14:12:26.0238180Z 
+2026-11-08T14:12:26.0238558Z Java configuration:
+2026-11-08T14:12:26.0239102Z   Distribution: temurin
+2026-11-08T14:12:26.0239566Z   Version: 21.0.13+9
+2026-11-08T14:12:26.0240103Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:26.0240633Z 
+2026-11-08T14:12:26.0241314Z ##[endgroup]
+2026-11-08T14:12:26.0329144Z Creating settings.xml with server-id: github
+2026-11-08T14:12:26.0329657Z Writing to /home/runner/.m2/settings.xml
+2026-11-08T14:12:26.0330563Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-11-08T14:12:26.0489002Z ##[group]Run python3 - <<'PY'
+2026-11-08T14:12:26.0489495Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T14:12:26.0489833Z [36;1mimport json, sys[0m
+2026-11-08T14:12:26.0490136Z [36;1mfrom pathlib import Path[0m
+2026-11-08T14:12:26.0490526Z [36;1msys.path.insert(0,'scripts/benchmark')[0m
+2026-11-08T14:12:26.0491025Z [36;1mfrom normal_notification import schedule, BUDGET_SECONDS[0m
+2026-11-08T14:12:26.0491747Z [36;1massert json.loads(Path('docs/benchmark/dispatch/2026-11-08-notification.json').read_text()) == {[0m
+2026-11-08T14:12:26.0492484Z [36;1m    'experiment':'normal-write-notification','cases':len(schedule()),[0m
+2026-11-08T14:12:26.0493100Z [36;1m    'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':2}[0m
+2026-11-08T14:12:26.0493551Z [36;1mPY[0m
+2026-11-08T14:12:26.0523368Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:12:26.0523674Z env:
+2026-11-08T14:12:26.0523867Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:12:26.0524245Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:26.0524634Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:26.0524958Z   MAVEN_ARGS: -ntp
+2026-11-08T14:12:26.0525215Z ##[endgroup]
+2026-11-08T14:12:26.1748055Z ##[group]Run python3 - <<'PY'
+2026-11-08T14:12:26.1748337Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T14:12:26.1748576Z [36;1mimport hashlib,json,os,pathlib,subprocess[0m
+2026-11-08T14:12:26.1748974Z [36;1mp=pathlib.Path('gradle/wrapper/gradle-wrapper.properties');original=p.read_bytes()[0m
+2026-11-08T14:12:26.1749468Z [36;1murl='https://services.gradle.org/distributions/gradle-8.14.5-bin.zip'[0m
+2026-11-08T14:12:26.1749903Z [36;1mexpected='6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854'[0m
+2026-11-08T14:12:26.1750276Z [36;1massert b'gradle-8.14.5-bin.zip' in original[0m
+2026-11-08T14:12:26.1750613Z [36;1mn=int.from_bytes(hashlib.md5(url.encode()).digest(),'big');encoded=''[0m
+2026-11-08T14:12:26.1750903Z [36;1mwhile n:[0m
+2026-11-08T14:12:26.1751176Z [36;1m    n,r=divmod(n,36);encoded='0123456789abcdefghijklmnopqrstuvwxyz'[r]+encoded[0m
+2026-11-08T14:12:26.1751692Z [36;1mcache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))[0m
+2026-11-08T14:12:26.1752143Z [36;1mdst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'[0m
+2026-11-08T14:12:26.1752489Z [36;1mdst.parent.mkdir(parents=True,exist_ok=True)[0m
+2026-11-08T14:12:26.1752862Z [36;1msubprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',[0m
+2026-11-08T14:12:26.1753251Z [36;1m    '-H','Accept: application/octet-stream',[0m
+2026-11-08T14:12:26.1753638Z [36;1m    'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',[0m
+2026-11-08T14:12:26.1754012Z [36;1m    '-o',str(dst)],check=True,timeout=310)[0m
+2026-11-08T14:12:26.1754385Z [36;1massert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'[0m
+2026-11-08T14:12:26.1754808Z [36;1msubprocess.run(['./gradlew','--version'],check=True,timeout=90)[0m
+2026-11-08T14:12:26.1755323Z [36;1massert p.read_bytes()==original,'wrapper properties changed'[0m
+2026-11-08T14:12:26.1755757Z [36;1mreceipt=pathlib.Path(os.environ['RUNNER_TEMP'])/'notification/provenance/gradle-bootstrap.json'[0m
+2026-11-08T14:12:26.1756174Z [36;1mreceipt.parent.mkdir(parents=True,exist_ok=True)[0m
+2026-11-08T14:12:26.1756795Z [36;1mreceipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',[0m
+2026-11-08T14:12:26.1757292Z [36;1m    'propertiesUnchanged':True},indent=2)+'\n')[0m
+2026-11-08T14:12:26.1757533Z [36;1mPY[0m
+2026-11-08T14:12:26.1774805Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:12:26.1775010Z env:
+2026-11-08T14:12:26.1775194Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:12:26.1775505Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:26.1775882Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:26.1776181Z   MAVEN_ARGS: -ntp
+2026-11-08T14:12:26.1776365Z ##[endgroup]
+2026-11-08T14:12:29.6047277Z 
+2026-11-08T14:12:29.6067427Z Welcome to Gradle 8.14.5!
+2026-11-08T14:12:29.6067848Z 
+2026-11-08T14:12:29.6068095Z Here are the highlights of this release:
+2026-11-08T14:12:29.6068552Z  - Java 24 support
+2026-11-08T14:12:29.6068966Z  - GraalVM Native Image toolchain selection
+2026-11-08T14:12:29.6069575Z  - Enhancements to test reporting
+2026-11-08T14:12:29.6070081Z  - Build Authoring improvements
+2026-11-08T14:12:29.6083691Z 
+2026-11-08T14:12:29.6084342Z For more details see https://docs.gradle.org/8.14.5/release-notes.html
+2026-11-08T14:12:29.6084899Z 
+2026-11-08T14:12:29.7687420Z 
+2026-11-08T14:12:29.7688366Z ------------------------------------------------------------
+2026-11-08T14:12:29.7689099Z Gradle 8.14.5
+2026-11-08T14:12:29.7689591Z ------------------------------------------------------------
+2026-11-08T14:12:29.7706811Z 
+2026-11-08T14:12:29.7724026Z Build time:    2026-05-07 11:03:29 UTC
+2026-11-08T14:12:29.7729171Z Revision:      62345becae08b13e793521816d585102fea66398
+2026-11-08T14:12:29.7737580Z 
+2026-11-08T14:12:29.7737848Z Kotlin:        2.0.21
+2026-11-08T14:12:29.7738905Z Groovy:        3.0.25
+2026-11-08T14:12:29.7740804Z Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
+2026-11-08T14:12:29.7741467Z Launcher JVM:  21.0.13 (Eclipse Adoptium 21.0.13+9-LTS)
+2026-11-08T14:12:29.7742185Z Daemon JVM:    /usr/lib/jvm/temurin-21-jdk-amd64 (no JDK specified, using current Java home)
+2026-11-08T14:12:29.7742860Z OS:            Linux 7.0.0-1017-azure amd64
+2026-11-08T14:12:29.7743186Z 
+2026-11-08T14:12:29.8509867Z ##[group]Run python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+2026-11-08T14:12:29.8510355Z [36;1mpython3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v[0m
+2026-11-08T14:12:29.8511087Z [36;1m./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain[0m
+2026-11-08T14:12:29.8511746Z [36;1mpython3 - <<'PYCODE'[0m
+2026-11-08T14:12:29.8511956Z [36;1mimport os,pathlib,sys[0m
+2026-11-08T14:12:29.8512175Z [36;1msys.path.insert(0,'scripts')[0m
+2026-11-08T14:12:29.8512449Z [36;1mfrom generate_gate_results import render,require_pass[0m
+2026-11-08T14:12:29.8512955Z [36;1mreport=render('PASS; Apply notification clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')[0m
+2026-11-08T14:12:29.8513573Z [36;1moutput=pathlib.Path(os.environ['RUNNER_TEMP'])/'notification/provenance/gate-results.md'[0m
+2026-11-08T14:12:29.8514082Z [36;1moutput.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);require_pass(report)[0m
+2026-11-08T14:12:29.8514454Z [36;1mPYCODE[0m
+2026-11-08T14:12:29.8514881Z [36;1mpython3 -B scripts/benchmark/normal_notification.py fixtures --output hyperraft-benchmark/build/single-write-fixtures[0m
+2026-11-08T14:12:29.8532429Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:12:29.8532784Z env:
+2026-11-08T14:12:29.8532957Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:12:29.8533261Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:29.8533639Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:12:29.8533939Z   MAVEN_ARGS: -ntp
+2026-11-08T14:12:29.8534107Z ##[endgroup]
+2026-11-08T14:12:30.0226056Z test_complete_matrix_is_idempotent_and_never_formal (test_account_comparison.AccountComparisonPolicyTest.test_complete_matrix_is_idempotent_and_never_formal) ... ok
+2026-11-08T14:12:30.0479695Z test_tampering_or_source_drift_or_bad_exit_cannot_pass (test_account_comparison.AccountComparisonPolicyTest.test_tampering_or_source_drift_or_bad_exit_cannot_pass) ... ok
+2026-11-08T14:12:30.0517749Z test_timeout_preserves_partial_evidence_without_retry (test_account_comparison.AccountComparisonPolicyTest.test_timeout_preserves_partial_evidence_without_retry) ... ok
+2026-11-08T14:12:30.1637792Z test_wrong_computation_accounting_host_or_failure_invalidates (test_account_comparison.AccountComparisonPolicyTest.test_wrong_computation_accounting_host_or_failure_invalidates) ... ok
+2026-11-08T14:12:30.1745431Z test_changed_host_or_ambiguous_write_cannot_be_hidden_by_hash_refresh (test_codec_comparison.CodecComparisonPolicyTest.test_changed_host_or_ambiguous_write_cannot_be_hidden_by_hash_refresh) ... ok
+2026-11-08T14:12:30.1810330Z test_complete_synthetic_pair_can_be_reported_idempotently (test_codec_comparison.CodecComparisonPolicyTest.test_complete_synthetic_pair_can_be_reported_idempotently) ... ok
+2026-11-08T14:12:30.1865264Z test_missing_native_case_invalidates_whole_pair (test_codec_comparison.CodecComparisonPolicyTest.test_missing_native_case_invalidates_whole_pair) ... ok
+2026-11-08T14:12:30.1920768Z test_source_drift_invalidates_even_complete_receipt (test_codec_comparison.CodecComparisonPolicyTest.test_source_drift_invalidates_even_complete_receipt) ... ok
+2026-11-08T14:12:30.1965997Z test_tampering_never_produces_valid_comparison (test_codec_comparison.CodecComparisonPolicyTest.test_tampering_never_produces_valid_comparison) ... ok
+2026-11-08T14:12:30.1982857Z test_timeout_keeps_invalid_receipt_without_automatic_retry (test_codec_comparison.CodecComparisonPolicyTest.test_timeout_keeps_invalid_receipt_without_automatic_retry) ... ok
+2026-11-08T14:12:30.2010552Z test_different_host_or_source_or_load_is_rejected (test_compare_quick.PairedSmokeTest.test_different_host_or_source_or_load_is_rejected) ... ok
+2026-11-08T14:12:30.2021029Z test_matched_native_pair_never_claims_formal_comparability (test_compare_quick.PairedSmokeTest.test_matched_native_pair_never_claims_formal_comparability) ... ok
+2026-11-08T14:12:30.2046960Z test_missing_invalid_or_mislabelled_measurements_are_rejected (test_compare_quick.PairedSmokeTest.test_missing_invalid_or_mislabelled_measurements_are_rejected) ... ok
+2026-11-08T14:12:30.2057706Z test_completion_render_distinguishes_unknown_from_zero (test_diagnostics.DiagnosticsTest.test_completion_render_distinguishes_unknown_from_zero) ... ok
+2026-11-08T14:12:30.2063640Z test_completion_statistics_use_each_request_start_and_preserve_partial_coverage (test_diagnostics.DiagnosticsTest.test_completion_statistics_use_each_request_start_and_preserve_partial_coverage) ... ok
+2026-11-08T14:12:30.2065498Z test_duplicate_or_reordered_markers_are_rejected (test_diagnostics.DiagnosticsTest.test_duplicate_or_reordered_markers_are_rejected) ... ok
+2026-11-08T14:12:30.2067109Z test_missing_events_are_incomplete_not_zero (test_diagnostics.DiagnosticsTest.test_missing_events_are_incomplete_not_zero) ... ok
+2026-11-08T14:12:30.2069148Z test_serial_path_accounts_for_request_without_adding_parallel_force (test_diagnostics.DiagnosticsTest.test_serial_path_accounts_for_request_without_adding_parallel_force) ... ok
+2026-11-08T14:12:30.2070947Z test_state_can_start_before_commit_completion_dispatch (test_diagnostics.DiagnosticsTest.test_state_can_start_before_commit_completion_dispatch) ... ok
+2026-11-08T14:12:30.2074290Z test_truncated_or_unaccounted_recording_cannot_pass (test_diagnostics.DiagnosticsTest.test_truncated_or_unaccounted_recording_cannot_pass) ... ok
+2026-11-08T14:12:30.2075976Z test_exact_partition (test_normal_admission_analysis.AdmissionTest.test_exact_partition) ... ok
+2026-11-08T14:12:30.2077510Z test_missing_duplicate_and_reordered_are_invalid (test_normal_admission_analysis.AdmissionTest.test_missing_duplicate_and_reordered_are_invalid) ... ok
+2026-11-08T14:12:30.2078951Z test_crossed_or_failed_calls_reject (test_normal_atomic_analysis.AtomicAnalysisTest.test_crossed_or_failed_calls_reject) ... ok
+2026-11-08T14:12:30.2080246Z test_epoch_keeps_nanosecond_fraction (test_normal_atomic_analysis.AtomicAnalysisTest.test_epoch_keeps_nanosecond_fraction) ... ok
+2026-11-08T14:12:30.2081853Z test_nested_costs_close_without_double_counting_or_cross_thread_leak (test_normal_atomic_analysis.AtomicAnalysisTest.test_nested_costs_close_without_double_counting_or_cross_thread_leak) ... ok
+2026-11-08T14:12:30.2083658Z test_overlapping_retained_receipts_are_fifo_and_union_is_not_their_sum (test_normal_autonomous_analysis.AutonomousQueueAnalysisTest.test_overlapping_retained_receipts_are_fifo_and_union_is_not_their_sum) ... ok
+2026-11-08T14:12:30.2086897Z test_publication_marker_race_does_not_permit_early_commit_io_or_ack (test_normal_autonomous_analysis.AutonomousQueueAnalysisTest.test_publication_marker_race_does_not_permit_early_commit_io_or_ack) ... ok
+2026-11-08T14:12:30.2088776Z test_capacity_only_control_and_all_engines_share_workloads_rounds_windows (test_normal_autonomous_storage.AutonomousStorageExperimentTest.test_capacity_only_control_and_all_engines_share_workloads_rounds_windows) ... ok
+2026-11-08T14:12:30.2110462Z test_capacity_transform_changes_only_exact_pinned_bounds (test_normal_autonomous_storage.AutonomousStorageExperimentTest.test_capacity_transform_changes_only_exact_pinned_bounds) ... ok
+2026-11-08T14:12:30.2112304Z test_independent_controls_start_without_ack_priority (test_normal_commit_wakeup.CommitWakeupPlanTest.test_independent_controls_start_without_ack_priority) ... ok
+2026-11-08T14:12:30.2114003Z test_matched_windows_have_three_complete_rounds (test_normal_commit_wakeup.CommitWakeupPlanTest.test_matched_windows_have_three_complete_rounds) ... ok
+2026-11-08T14:12:30.2115671Z test_every_variant_has_three_equal_work_samples_in_each_cell (test_normal_five_changes.FiveChangePlanTest.test_every_variant_has_three_equal_work_samples_in_each_cell) ... ok
+2026-11-08T14:12:30.2117974Z test_history_change_and_final_runtime_change_have_isolated_controls (test_normal_five_changes.FiveChangePlanTest.test_history_change_and_final_runtime_change_have_isolated_controls) ... ok
+2026-11-08T14:12:30.2119671Z test_balanced_bounded_schedule (test_normal_matrix.NormalMatrixValidationTest.test_balanced_bounded_schedule) ... ok
+2026-11-08T14:12:30.2121557Z test_dropped_intention_is_not_an_accepted_business_request (test_normal_matrix.NormalMatrixValidationTest.test_dropped_intention_is_not_an_accepted_business_request) ... ok
+2026-11-08T14:12:30.2123241Z test_false_history_and_weakened_durability_rejected (test_normal_matrix.NormalMatrixValidationTest.test_false_history_and_weakened_durability_rejected) ... ok
+2026-11-08T14:12:30.2124778Z test_incomplete_receipt_cannot_be_promoted (test_normal_matrix.NormalMatrixValidationTest.test_incomplete_receipt_cannot_be_promoted) ... ok
+2026-11-08T14:12:30.2128088Z test_lost_duplicate_and_failed_tail_rejected (test_normal_matrix.NormalMatrixValidationTest.test_lost_duplicate_and_failed_tail_rejected) ... ok
+2026-11-08T14:12:30.2129501Z test_raw_quantiles_and_history (test_normal_matrix.NormalMatrixValidationTest.test_raw_quantiles_and_history) ... ok
+2026-11-08T14:12:30.2131215Z test_both_versions_require_default_startup_without_hidden_preload (test_normal_notification.NotificationQualificationTest.test_both_versions_require_default_startup_without_hidden_preload) ... ok
+2026-11-08T14:12:30.2133176Z test_matched_matrix_has_both_engines_and_observer_controls (test_normal_notification.NotificationQualificationTest.test_matched_matrix_has_both_engines_and_observer_controls) ... ok
+2026-11-08T14:12:30.2134992Z test_complete_bounded_matched_schedule (test_normal_owner_progress.OwnerProgressPlanTest.test_complete_bounded_matched_schedule) ... ok
+2026-11-08T14:12:30.2136772Z test_factorial_changes_one_source_axis_and_keeps_storage_identical (test_normal_owner_progress.OwnerProgressPlanTest.test_factorial_changes_one_source_axis_and_keeps_storage_identical) ... ok
+2026-11-08T14:12:30.2138580Z test_control_denominators_do_not_mix_windows_or_historical_runs (test_normal_owner_report.OwnerReportTest.test_control_denominators_do_not_mix_windows_or_historical_runs) ... ok
+2026-11-08T14:12:30.2140295Z test_interaction_distinguishes_independent_from_combined_gain (test_normal_owner_report.OwnerReportTest.test_interaction_distinguishes_independent_from_combined_gain) ... ok
+2026-11-08T14:12:30.2141923Z test_already_finished_io_is_not_added_to_send_window (test_normal_path_breakdown.PathBreakdownTest.test_already_finished_io_is_not_added_to_send_window) ... ok
+2026-11-08T14:12:30.2143421Z test_corrupt_order_is_rejected_not_sorted (test_normal_path_breakdown.PathBreakdownTest.test_corrupt_order_is_rejected_not_sorted) ... ok
+2026-11-08T14:12:30.2144865Z test_ignored_ack_is_not_a_successful_identity (test_normal_path_breakdown.PathBreakdownTest.test_ignored_ack_is_not_a_successful_identity) ... ok
+2026-11-08T14:12:30.2146683Z test_late_send_marker_clips_without_negative_or_dropping_request (test_normal_path_breakdown.PathBreakdownTest.test_late_send_marker_clips_without_negative_or_dropping_request) ... ok
+2026-11-08T14:12:30.2148368Z test_missing_or_reused_peer_is_rejected (test_normal_path_breakdown.PathBreakdownTest.test_missing_or_reused_peer_is_rejected) ... ok
+2026-11-08T14:12:30.2149916Z test_owner_identity_and_actual_peer_not_fastest_disk_choose_ack (test_normal_path_breakdown.PathBreakdownTest.test_owner_identity_and_actual_peer_not_fastest_disk_choose_ack) ... ok
+2026-11-08T14:12:30.2151713Z test_unrelated_latest_match_cannot_be_skipped_to_find_convenient_peer (test_normal_path_breakdown.PathBreakdownTest.test_unrelated_latest_match_cannot_be_skipped_to_find_convenient_peer) ... ok
+2026-11-08T14:12:30.2153609Z test_independent_reservations_can_share_one_storage_batch (test_normal_pipeline_analysis.StorageHandoffPartitionTest.test_independent_reservations_can_share_one_storage_batch) ... ok
+2026-11-08T14:12:30.2155800Z test_rejects_incomplete_duplicated_unordered_or_nonpartitioning_markers (test_normal_pipeline_analysis.StorageHandoffPartitionTest.test_rejects_incomplete_duplicated_unordered_or_nonpartitioning_markers) ... ok
+2026-11-08T14:12:30.2158106Z test_counts_actual_leader_batches_without_follower_or_setup_events (test_normal_pipeline_report.DurableBatchEvidenceTest.test_counts_actual_leader_batches_without_follower_or_setup_events) ... ok
+2026-11-08T14:12:30.2159958Z test_rejects_missing_duplicate_and_partial_measurement_batches (test_normal_pipeline_report.DurableBatchEvidenceTest.test_rejects_missing_duplicate_and_partial_measurement_batches) ... ok
+2026-11-08T14:12:30.2161960Z test_control_restores_all_pipeline_collaborators_from_measured_parent (test_normal_pipelined_admission.PipelinedAdmissionExperimentTest.test_control_restores_all_pipeline_collaborators_from_measured_parent) ... ok
+2026-11-08T14:12:30.2164003Z test_three_engines_controls_have_equal_rounds_workloads_and_windows (test_normal_pipelined_admission.PipelinedAdmissionExperimentTest.test_three_engines_controls_have_equal_rounds_workloads_and_windows) ... ok
+2026-11-08T14:12:30.2165876Z test_preparation_cannot_hide_business_or_cross_readiness (test_normal_preload.PreloadQualificationTest.test_preparation_cannot_hide_business_or_cross_readiness) ... ok
+2026-11-08T14:12:30.2167886Z test_schedule_preserves_all_controls_and_rotates_order (test_normal_preload.PreloadQualificationTest.test_schedule_preserves_all_controls_and_rotates_order) ... ok
+2026-11-08T14:12:30.2169471Z test_dispersion_keeps_sample_count_and_range (test_normal_repeated_analysis.RepeatedAnalysisTest.test_dispersion_keeps_sample_count_and_range) ... ok
+2026-11-08T14:12:30.2171361Z test_invalid_values_are_rejected_instead_of_dropped (test_normal_repeated_analysis.RepeatedAnalysisTest.test_invalid_values_are_rejected_instead_of_dropped) ... ok
+2026-11-08T14:12:30.2172970Z test_missing_repetition_is_not_a_partial_success (test_normal_repeated_analysis.RepeatedAnalysisTest.test_missing_repetition_is_not_a_partial_success) ... ok
+2026-11-08T14:12:30.2174540Z test_only_native_output_paths_are_normalized (test_normal_repeated_analysis.RepeatedAnalysisTest.test_only_native_output_paths_are_normalized) ... ok
+2026-11-08T14:12:30.2176270Z test_pooled_percentiles_use_requests_not_average_sample_percentiles (test_normal_repeated_analysis.RepeatedAnalysisTest.test_pooled_percentiles_use_requests_not_average_sample_percentiles) ... ok
+2026-11-08T14:12:30.2212115Z test_repetitions_pool_raw_values_and_reject_source_drift (test_normal_repeated_analysis.RepeatedAnalysisTest.test_repetitions_pool_raw_values_and_reject_source_drift) ... ok
+2026-11-08T14:12:30.2213904Z test_boundary_censoring_and_interior_loss_are_distinct (test_normal_replication_analysis.ReplicationObservationTest.test_boundary_censoring_and_interior_loss_are_distinct) ... ok
+2026-11-08T14:12:30.2215770Z test_completion_entry_precedes_callback_submitted_slot (test_normal_replication_analysis.ReplicationObservationTest.test_completion_entry_precedes_callback_submitted_slot) ... ok
+2026-11-08T14:12:30.2218084Z test_empty_probe_replacement_does_not_count_as_data_occupancy (test_normal_replication_analysis.ReplicationObservationTest.test_empty_probe_replacement_does_not_count_as_data_occupancy) ... ok
+2026-11-08T14:12:30.2219943Z test_ignored_matching_ack_does_not_release_request (test_normal_replication_analysis.ReplicationObservationTest.test_ignored_matching_ack_does_not_release_request) ... ok
+2026-11-08T14:12:30.2221643Z test_stale_ack_and_retry_preserve_window_until_matching_ack (test_normal_replication_analysis.ReplicationObservationTest.test_stale_ack_and_retry_preserve_window_until_matching_ack) ... ok
+2026-11-08T14:12:30.2223556Z test_two_flights_later_ack_retires_prefix_and_stale_conflict_cannot_rewind (test_normal_replication_analysis.ReplicationObservationTest.test_two_flights_later_ack_retires_prefix_and_stale_conflict_cannot_rewind) ... ok
+2026-11-08T14:12:30.2225517Z test_ack_arrival_before_post_publication_marker_is_clipped_not_reordered (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_arrival_before_post_publication_marker_is_clipped_not_reordered) ... ok
+2026-11-08T14:12:30.2227836Z test_ack_return_splits_arrival_admission_queue_and_owner_processing (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_return_splits_arrival_admission_queue_and_owner_processing) ... ok
+2026-11-08T14:12:30.2240911Z test_ack_supplement_has_only_six_diagnostic_cases (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_supplement_has_only_six_diagnostic_cases) ... ok
+2026-11-08T14:12:30.2242546Z test_bad_interval_cannot_be_sorted_into_validity (test_normal_send_path_analysis.SendPathAnalysisTest.test_bad_interval_cannot_be_sorted_into_validity) ... ok
+2026-11-08T14:12:30.2244209Z test_before_durability_send_retains_zero_window (test_normal_send_path_analysis.SendPathAnalysisTest.test_before_durability_send_retains_zero_window) ... ok
+2026-11-08T14:12:30.2245937Z test_blocked_first_peer_does_not_imply_both_peers_are_blocked (test_normal_send_path_analysis.SendPathAnalysisTest.test_blocked_first_peer_does_not_imply_both_peers_are_blocked) ... ok
+2026-11-08T14:12:30.2247885Z test_boundary_lookup_never_backfills_future_state (test_normal_send_path_analysis.SendPathAnalysisTest.test_boundary_lookup_never_backfills_future_state) ... ok
+2026-11-08T14:12:30.2249533Z test_deferred_claim_takes_priority_over_retired_flight (test_normal_send_path_analysis.SendPathAnalysisTest.test_deferred_claim_takes_priority_over_retired_flight) ... ok
+2026-11-08T14:12:30.2251085Z test_follower_range_must_cover_the_rpc (test_normal_send_path_analysis.SendPathAnalysisTest.test_follower_range_must_cover_the_rpc) ... ok
+2026-11-08T14:12:30.2252887Z test_missing_queue_or_window_cannot_be_fabricated_as_zero (test_normal_send_path_analysis.SendPathAnalysisTest.test_missing_queue_or_window_cannot_be_fabricated_as_zero) ... ok
+2026-11-08T14:12:30.2254510Z test_nested_activity_and_peer_identity_are_preserved (test_normal_send_path_analysis.SendPathAnalysisTest.test_nested_activity_and_peer_identity_are_preserved) ... ok
+2026-11-08T14:12:30.2256229Z test_own_flight_is_not_reported_as_blocking_its_first_send (test_normal_send_path_analysis.SendPathAnalysisTest.test_own_flight_is_not_reported_as_blocking_its_first_send) ... ok
+2026-11-08T14:12:30.2258163Z test_peer_identity_uses_call_occurrence_not_nearest_timestamp (test_normal_send_path_analysis.SendPathAnalysisTest.test_peer_identity_uses_call_occurrence_not_nearest_timestamp) ... ok
+2026-11-08T14:12:30.2259945Z test_prior_flight_and_deferred_claim_have_distinct_causes (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_flight_and_deferred_claim_have_distinct_causes) ... ok
+2026-11-08T14:12:30.2261777Z test_prior_rpc_force_calls_replace_enclosing_io_without_double_counting (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_force_calls_replace_enclosing_io_without_double_counting) ... ok
+2026-11-08T14:12:30.2263657Z test_prior_rpc_retry_is_not_matched_to_an_arbitrary_follower_attempt (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_retry_is_not_matched_to_an_arbitrary_follower_attempt) ... ok
+2026-11-08T14:12:30.2265465Z test_prior_rpc_substeps_partition_only_the_blocked_window (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_substeps_partition_only_the_blocked_window) ... ok
+2026-11-08T14:12:30.2267351Z test_queued_ack_reports_owner_activity_without_double_counting (test_normal_send_path_analysis.SendPathAnalysisTest.test_queued_ack_reports_owner_activity_without_double_counting) ... ok
+2026-11-08T14:12:30.2269079Z test_window_and_owner_overlap_is_not_added_twice (test_normal_send_path_analysis.SendPathAnalysisTest.test_window_and_owner_overlap_is_not_added_twice) ... ok
+2026-11-08T14:12:30.2270440Z test_empty_converged_case (test_normal_single_write.SingleWriteTest.test_empty_converged_case) ... ok
+2026-11-08T14:12:30.2271490Z test_exact_bounded_schedule (test_normal_single_write.SingleWriteTest.test_exact_bounded_schedule) ... ok
+2026-11-08T14:12:30.2273029Z test_in_request_foreign_sends_and_target_replays_remain_rejectable (test_normal_single_write.SingleWriteTest.test_in_request_foreign_sends_and_target_replays_remain_rejectable) ... ok
+2026-11-08T14:12:30.2274598Z test_incomplete_or_changed_baseline_rejected (test_normal_single_write.SingleWriteTest.test_incomplete_or_changed_baseline_rejected) ... ok
+2026-11-08T14:12:30.2276154Z test_only_later_unbound_higher_index_sends_are_separated (test_normal_single_write.SingleWriteTest.test_only_later_unbound_higher_index_sends_are_separated) ... ok
+2026-11-08T14:12:30.2277774Z test_previous_or_multiple_requests_rejected (test_normal_single_write.SingleWriteTest.test_previous_or_multiple_requests_rejected) ... ok
+2026-11-08T14:12:30.2342490Z test_locales_preserve_numbers_geometry_and_existing_output (test_normal_stage_bilingual.BilingualReportTest.test_locales_preserve_numbers_geometry_and_existing_output) ... ok
+2026-11-08T14:12:30.2375273Z test_untranslated_labels_and_old_or_incomplete_evidence_fail_closed (test_normal_stage_bilingual.BilingualReportTest.test_untranslated_labels_and_old_or_incomplete_evidence_fail_closed) ... ok
+2026-11-08T14:12:30.2377252Z test_cumulative_commit_and_ack_cover_earlier_indices (test_normal_stages.NormalStageAnalysisTest.test_cumulative_commit_and_ack_cover_earlier_indices) ... ok
+2026-11-08T14:12:30.2399739Z test_distribution_and_svg_are_real_values_not_estimates (test_normal_stages.NormalStageAnalysisTest.test_distribution_and_svg_are_real_values_not_estimates) ... ok
+2026-11-08T14:12:30.2402853Z test_exact_additive_partition_and_overlapping_intervals (test_normal_stages.NormalStageAnalysisTest.test_exact_additive_partition_and_overlapping_intervals) ... ok
+2026-11-08T14:12:30.2404724Z test_follower_events_do_not_pollute_leader_compute (test_normal_stages.NormalStageAnalysisTest.test_follower_events_do_not_pollute_leader_compute) ... ok
+2026-11-08T14:12:30.2414681Z test_manifest_ignores_rebuilt_reports_but_detects_raw_tampering (test_normal_stages.NormalStageAnalysisTest.test_manifest_ignores_rebuilt_reports_but_detects_raw_tampering) ... ok
+2026-11-08T14:12:30.2416712Z test_missing_duplicate_negative_and_noncontiguous_evidence_rejected (test_normal_stages.NormalStageAnalysisTest.test_missing_duplicate_negative_and_noncontiguous_evidence_rejected) ... ok
+2026-11-08T14:12:30.3677067Z test_report_rejects_failed_drifted_truncated_or_tampered_evidence (test_normal_stages.NormalStageAnalysisTest.test_report_rejects_failed_drifted_truncated_or_tampered_evidence) ... ok
+2026-11-08T14:12:30.3679084Z test_half_open_intersections_do_not_charge_gaps_or_adjacent_boundaries (test_normal_write_attribution.NormalWriteAttributionTest.test_half_open_intersections_do_not_charge_gaps_or_adjacent_boundaries) ... ok
+2026-11-08T14:12:30.3680986Z test_overlapping_serial_owner_spans_are_invalid_evidence (test_normal_write_attribution.NormalWriteAttributionTest.test_overlapping_serial_owner_spans_are_invalid_evidence) ... ok
+2026-11-08T14:12:30.3682700Z test_running_apply_need_not_wait_for_later_owner_callback (test_normal_write_attribution.NormalWriteAttributionTest.test_running_apply_need_not_wait_for_later_owner_callback) ... ok
+2026-11-08T14:12:30.3905543Z test_cache_feature_is_bound_to_the_runtime_storage_binary (test_normal_write_compare.NormalWriteComparisonTest.test_cache_feature_is_bound_to_the_runtime_storage_binary) ... ok
+2026-11-08T14:12:30.3927926Z test_cache_hits_require_full_logical_read_and_baseline_probe_coverage (test_normal_write_compare.NormalWriteComparisonTest.test_cache_hits_require_full_logical_read_and_baseline_probe_coverage) ... ok
+2026-11-08T14:12:30.3929770Z test_external_jars_must_match_while_runtime_change_is_allowed (test_normal_write_compare.NormalWriteComparisonTest.test_external_jars_must_match_while_runtime_change_is_allowed) ... ok
+2026-11-08T14:12:30.3932749Z test_failed_missing_reordered_and_drifted_evidence_is_rejected (test_normal_write_compare.NormalWriteComparisonTest.test_failed_missing_reordered_and_drifted_evidence_is_rejected) ... ok
+2026-11-08T14:12:30.3950697Z test_batch_and_observation_changes_prevent_merge_and_resume (test_platform.ComparisonTest.test_batch_and_observation_changes_prevent_merge_and_resume) ... ok
+2026-11-08T14:12:30.3967511Z RUN quick-r1 (timeout 450s)
+2026-11-08T14:12:30.3981908Z COMPLETE quick-r1
+2026-11-08T14:12:30.3998932Z BUDGET_EXHAUSTED before quick-r2
+2026-11-08T14:12:30.4007553Z test_budget_exhaustion_does_not_mark_completed_cases_failed (test_platform.ComparisonTest.test_budget_exhaustion_does_not_mark_completed_cases_failed) ... ok
+2026-11-08T14:12:30.4025687Z test_dirty_or_different_load_cannot_compare (test_platform.ComparisonTest.test_dirty_or_different_load_cannot_compare) ... ok
+2026-11-08T14:12:30.4093942Z test_hardware_contract_and_unknowns_invalidate_comparison (test_platform.ComparisonTest.test_hardware_contract_and_unknowns_invalidate_comparison) ... ok
+2026-11-08T14:12:30.4100728Z test_matching_repeated_runs_yield_only_advisory (test_platform.ComparisonTest.test_matching_repeated_runs_yield_only_advisory) ... ok
+2026-11-08T14:12:30.4113287Z test_reports_escape_untrusted_values (test_platform.ComparisonTest.test_reports_escape_untrusted_values) ... ok
+2026-11-08T14:12:30.4115971Z test_resume_requires_matching_source_and_known_environment (test_platform.ComparisonTest.test_resume_requires_matching_source_and_known_environment) ... ok
+2026-11-08T14:12:30.4119358Z test_single_iteration_is_only_a_hosted_hint (test_platform.ComparisonTest.test_single_iteration_is_only_a_hosted_hint) ... ok
+2026-11-08T14:12:30.6358121Z test_timeout_retains_log_and_terminates_owned_child (test_platform.ComparisonTest.test_timeout_retains_log_and_terminates_owned_child) ... ok
+2026-11-08T14:12:30.6377670Z test_zero_wait_and_disabled_observation_are_known_settings (test_platform.ComparisonTest.test_zero_wait_and_disabled_observation_are_known_settings) ... ok
+2026-11-08T14:12:30.6397719Z test_accounting_and_histogram_are_recomputed (test_platform.EvidenceTest.test_accounting_and_histogram_are_recomputed) ... ok
+2026-11-08T14:12:30.6399033Z test_failure_never_appears_as_improvement (test_platform.EvidenceTest.test_failure_never_appears_as_improvement) ... ok
+2026-11-08T14:12:30.6417541Z test_latest_failed_attempt_wins_not_best_success (test_platform.EvidenceTest.test_latest_failed_attempt_wins_not_best_success) ... ok
+2026-11-08T14:12:30.6431120Z test_medians_are_per_metric (test_platform.EvidenceTest.test_medians_are_per_metric) ... ok
+2026-11-08T14:12:30.6432177Z test_merge_rejects_mixed_source_and_conflicting_duplicate (test_platform.EvidenceTest.test_merge_rejects_mixed_source_and_conflicting_duplicate) ... ok
+2026-11-08T14:12:30.6433309Z test_missing_repetitions_prevent_a_median (test_platform.EvidenceTest.test_missing_repetitions_prevent_a_median) ... ok
+2026-11-08T14:12:30.6434417Z test_mixed_environments_never_produce_valid_medians (test_platform.EvidenceTest.test_mixed_environments_never_produce_valid_medians) ... ok
+2026-11-08T14:12:30.6447466Z test_raw_checksum_and_embedded_copy_are_verified (test_platform.EvidenceTest.test_raw_checksum_and_embedded_copy_are_verified) ... ok
+2026-11-08T14:12:30.6469592Z test_source_drift_invalidates_persisted_success_and_resume (test_platform.EvidenceTest.test_source_drift_invalidates_persisted_success_and_resume) ... ok
+2026-11-08T14:12:30.6473649Z test_traversal_in_artifact_manifest_is_rejected (test_platform.EvidenceTest.test_traversal_in_artifact_manifest_is_rejected) ... ok
+2026-11-08T14:12:30.6480016Z test_five_hundred_group_plan_is_explicit_and_bounded (test_platform.PlanTest.test_five_hundred_group_plan_is_explicit_and_bounded) ... ok
+2026-11-08T14:12:30.6490011Z test_partition_is_exhaustive_and_repetitions_stay_together (test_platform.PlanTest.test_partition_is_exhaustive_and_repetitions_stay_together) ... ok
+2026-11-08T14:12:30.6498253Z test_unimplemented_scale_and_unknown_settings_fail_closed (test_platform.PlanTest.test_unimplemented_scale_and_unknown_settings_fail_closed) ... ok
+2026-11-08T14:12:30.6499090Z 
+2026-11-08T14:12:30.6499568Z ----------------------------------------------------------------------
+2026-11-08T14:12:30.6500130Z Ran 136 tests in 0.639s
+2026-11-08T14:12:30.6500437Z 
+2026-11-08T14:12:30.6500653Z OK
+2026-11-08T14:12:31.7209013Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-11-08T14:12:33.7131047Z Daemon will be stopped at the end of the build 
+2026-11-08T14:13:30.5143078Z > Task :hyperraft-benchmark:clean UP-TO-DATE
+2026-11-08T14:13:30.5178838Z > Task :hyperraft-client:clean UP-TO-DATE
+2026-11-08T14:13:30.5197604Z > Task :hyperraft-consensus:clean UP-TO-DATE
+2026-11-08T14:13:30.5198322Z > Task :hyperraft-control-app:clean UP-TO-DATE
+2026-11-08T14:13:30.5217108Z > Task :hyperraft-control-plane:clean UP-TO-DATE
+2026-11-08T14:13:30.5257323Z > Task :hyperraft-core:clean UP-TO-DATE
+2026-11-08T14:13:30.5269740Z > Task :hyperraft-discovery:clean UP-TO-DATE
+2026-11-08T14:13:30.5292403Z > Task :hyperraft-integration-test:clean UP-TO-DATE
+2026-11-08T14:13:30.5293109Z > Task :hyperraft-observability:clean UP-TO-DATE
+2026-11-08T14:13:30.5293694Z > Task :hyperraft-replication:clean UP-TO-DATE
+2026-11-08T14:13:30.5294271Z > Task :hyperraft-runtime:clean UP-TO-DATE
+2026-11-08T14:13:30.5294747Z > Task :hyperraft-server:clean UP-TO-DATE
+2026-11-08T14:13:30.5295317Z > Task :hyperraft-spring-boot-starter:clean UP-TO-DATE
+2026-11-08T14:13:30.5295856Z > Task :hyperraft-storage:clean UP-TO-DATE
+2026-11-08T14:13:30.5296340Z > Task :hyperraft-tools:clean UP-TO-DATE
+2026-11-08T14:13:30.5297006Z > Task :hyperraft-transport:clean UP-TO-DATE
+2026-11-08T14:13:30.5297960Z > Task :hyperraft-transport-aeron:clean UP-TO-DATE
+2026-11-08T14:13:31.1149199Z > Task :hyperraft-benchmark:generateCounterSbe
+2026-11-08T14:13:34.4129446Z > Task :hyperraft-core:compileJava
+2026-11-08T14:13:34.8157817Z > Task :hyperraft-discovery:compileJava
+2026-11-08T14:13:35.4131811Z > Task :hyperraft-tools:compileJava
+2026-11-08T14:13:38.0129011Z > Task :hyperraft-observability:compileJava
+2026-11-08T14:13:39.7147813Z > Task :hyperraft-transport:compileJava
+2026-11-08T14:13:40.3129518Z > Task :hyperraft-transport-aeron:compileJava
+2026-11-08T14:13:41.2128999Z > Task :hyperraft-client:compileJava
+2026-11-08T14:13:41.5131081Z > Task :hyperraft-consensus:compileJava
+2026-11-08T14:13:42.5167699Z > Task :hyperraft-storage:compileJava
+2026-11-08T14:13:43.0129236Z > Task :hyperraft-replication:compileJava
+2026-11-08T14:13:45.2134384Z > Task :hyperraft-runtime:compileJava
+2026-11-08T14:13:46.5135958Z > Task :hyperraft-server:compileJava
+2026-11-08T14:13:57.9142855Z > Task :hyperraft-benchmark:compileJava
+2026-11-08T14:13:57.9167301Z > Task :hyperraft-benchmark:processResources NO-SOURCE
+2026-11-08T14:13:57.9187021Z > Task :hyperraft-benchmark:classes
+2026-11-08T14:13:58.0148039Z > Task :hyperraft-benchmark:jar
+2026-11-08T14:13:58.0187369Z > Task :hyperraft-client:processResources NO-SOURCE
+2026-11-08T14:13:58.0207404Z > Task :hyperraft-client:classes
+2026-11-08T14:13:58.0226898Z > Task :hyperraft-client:jar
+2026-11-08T14:13:58.0257513Z > Task :hyperraft-consensus:processResources NO-SOURCE
+2026-11-08T14:13:58.0277091Z > Task :hyperraft-consensus:classes
+2026-11-08T14:13:58.0277709Z > Task :hyperraft-consensus:jar
+2026-11-08T14:13:58.0297066Z > Task :hyperraft-core:processResources NO-SOURCE
+2026-11-08T14:13:58.0317047Z > Task :hyperraft-core:classes
+2026-11-08T14:13:58.0332794Z > Task :hyperraft-core:jar
+2026-11-08T14:13:58.0337125Z > Task :hyperraft-discovery:processResources NO-SOURCE
+2026-11-08T14:13:58.0356991Z > Task :hyperraft-discovery:classes
+2026-11-08T14:13:58.0377027Z > Task :hyperraft-discovery:jar
+2026-11-08T14:13:58.1142725Z > Task :hyperraft-observability:processResources
+2026-11-08T14:13:58.1167150Z > Task :hyperraft-observability:classes
+2026-11-08T14:13:58.1176925Z > Task :hyperraft-observability:jar
+2026-11-08T14:13:58.1187132Z > Task :hyperraft-replication:processResources NO-SOURCE
+2026-11-08T14:13:58.1207040Z > Task :hyperraft-replication:classes
+2026-11-08T14:13:58.1227012Z > Task :hyperraft-replication:jar
+2026-11-08T14:13:58.1236971Z > Task :hyperraft-runtime:processResources NO-SOURCE
+2026-11-08T14:13:58.1247350Z > Task :hyperraft-runtime:classes
+2026-11-08T14:13:58.1267001Z > Task :hyperraft-runtime:jar
+2026-11-08T14:13:58.1287054Z > Task :hyperraft-server:processResources NO-SOURCE
+2026-11-08T14:13:58.1299028Z > Task :hyperraft-server:classes
+2026-11-08T14:13:58.2145217Z > Task :hyperraft-server:jar
+2026-11-08T14:13:58.2167493Z > Task :hyperraft-storage:processResources NO-SOURCE
+2026-11-08T14:13:58.2187258Z > Task :hyperraft-storage:classes
+2026-11-08T14:13:58.2197879Z > Task :hyperraft-storage:jar
+2026-11-08T14:13:58.2199108Z > Task :hyperraft-tools:processResources NO-SOURCE
+2026-11-08T14:13:58.2217269Z > Task :hyperraft-tools:classes
+2026-11-08T14:13:58.2237014Z > Task :hyperraft-tools:jar
+2026-11-08T14:13:58.2245383Z > Task :hyperraft-transport:processResources NO-SOURCE
+2026-11-08T14:13:58.2257099Z > Task :hyperraft-transport:classes
+2026-11-08T14:13:58.2274413Z > Task :hyperraft-transport:jar
+2026-11-08T14:13:58.2278611Z > Task :hyperraft-transport-aeron:processResources
+2026-11-08T14:13:58.2297124Z > Task :hyperraft-transport-aeron:classes
+2026-11-08T14:13:58.3147666Z > Task :hyperraft-transport-aeron:jar
+2026-11-08T14:14:00.4147707Z > Task :hyperraft-benchmark:startScripts
+2026-11-08T14:14:00.9129813Z > Task :hyperraft-benchmark:distTar
+2026-11-08T14:14:03.5128905Z > Task :hyperraft-benchmark:distZip
+2026-11-08T14:14:03.5129342Z > Task :hyperraft-benchmark:assemble
+2026-11-08T14:14:05.0132831Z > Task :hyperraft-benchmark:compileTestJava
+2026-11-08T14:14:05.0157189Z > Task :hyperraft-benchmark:processTestResources NO-SOURCE
+2026-11-08T14:14:05.0157890Z > Task :hyperraft-benchmark:testClasses
+2026-11-08T14:14:35.0130370Z > Task :hyperraft-benchmark:test
+2026-11-08T14:19:09.2131744Z > Task :hyperraft-benchmark:check
+2026-11-08T14:19:09.2145879Z > Task :hyperraft-benchmark:build
+2026-11-08T14:19:09.2146409Z > Task :hyperraft-client:assemble
+2026-11-08T14:19:09.9131159Z > Task :hyperraft-client:compileTestJava
+2026-11-08T14:19:09.9147239Z > Task :hyperraft-client:processTestResources NO-SOURCE
+2026-11-08T14:19:09.9148093Z > Task :hyperraft-client:testClasses
+2026-11-08T14:19:11.2130026Z > Task :hyperraft-client:test
+2026-11-08T14:19:11.2137100Z > Task :hyperraft-client:check
+2026-11-08T14:19:11.2157238Z > Task :hyperraft-client:build
+2026-11-08T14:19:11.2176952Z > Task :hyperraft-consensus:assemble
+2026-11-08T14:19:11.4137778Z > Task :hyperraft-consensus:compileTestJava
+2026-11-08T14:19:11.4157484Z > Task :hyperraft-consensus:processTestResources NO-SOURCE
+2026-11-08T14:19:11.4177155Z > Task :hyperraft-consensus:testClasses
+2026-11-08T14:19:12.3132513Z > Task :hyperraft-consensus:test
+2026-11-08T14:19:12.3133283Z > Task :hyperraft-consensus:check
+2026-11-08T14:19:12.3133742Z > Task :hyperraft-consensus:build
+2026-11-08T14:19:15.3138033Z > Task :hyperraft-control-plane:compileJava
+2026-11-08T14:19:15.8148073Z > Task :hyperraft-control-app:compileJava
+2026-11-08T14:19:15.8199099Z > Task :hyperraft-control-app:processResources NO-SOURCE
+2026-11-08T14:19:15.8227726Z > Task :hyperraft-control-app:classes
+2026-11-08T14:19:15.9137969Z > Task :hyperraft-control-app:jar
+2026-11-08T14:19:15.9157276Z > Task :hyperraft-control-plane:processResources
+2026-11-08T14:19:15.9158690Z > Task :hyperraft-control-plane:classes
+2026-11-08T14:19:15.9177088Z > Task :hyperraft-control-plane:jar
+2026-11-08T14:19:16.1138108Z > Task :hyperraft-control-app:startScripts
+2026-11-08T14:19:16.1146954Z > Task :hyperraft-control-app:distTar
+2026-11-08T14:19:16.4129225Z > Task :hyperraft-control-app:distZip
+2026-11-08T14:19:16.4147182Z > Task :hyperraft-control-app:assemble
+2026-11-08T14:19:16.7167597Z > Task :hyperraft-control-app:compileTestJava
+2026-11-08T14:19:16.7187081Z > Task :hyperraft-control-app:processTestResources NO-SOURCE
+2026-11-08T14:19:16.7207139Z > Task :hyperraft-control-app:testClasses
+2026-11-08T14:19:17.8153071Z > Task :hyperraft-control-app:test
+2026-11-08T14:19:17.8167257Z > Task :hyperraft-control-app:check
+2026-11-08T14:19:17.8187035Z > Task :hyperraft-control-app:build
+2026-11-08T14:19:17.8187497Z > Task :hyperraft-control-plane:assemble
+2026-11-08T14:19:19.2138224Z > Task :hyperraft-control-plane:compileTestJava
+2026-11-08T14:19:19.2188784Z > Task :hyperraft-control-plane:processTestResources NO-SOURCE
+2026-11-08T14:19:19.2217371Z > Task :hyperraft-control-plane:testClasses
+2026-11-08T14:19:31.6128843Z > Task :hyperraft-control-plane:test
+2026-11-08T14:19:31.6147220Z > Task :hyperraft-control-plane:check
+2026-11-08T14:19:31.6166975Z > Task :hyperraft-control-plane:build
+2026-11-08T14:19:31.6182672Z > Task :hyperraft-core:assemble
+2026-11-08T14:19:31.9137759Z > Task :hyperraft-core:compileTestJava
+2026-11-08T14:19:31.9157772Z > Task :hyperraft-core:processTestResources NO-SOURCE
+2026-11-08T14:19:31.9177002Z > Task :hyperraft-core:testClasses
+2026-11-08T14:19:33.1167747Z > Task :hyperraft-core:test
+2026-11-08T14:19:33.1207419Z > Task :hyperraft-core:check
+2026-11-08T14:19:33.1229818Z > Task :hyperraft-core:build
+2026-11-08T14:19:33.1276857Z > Task :hyperraft-discovery:assemble
+2026-11-08T14:19:33.1307085Z > Task :hyperraft-discovery:compileTestJava NO-SOURCE
+2026-11-08T14:19:33.1307647Z > Task :hyperraft-discovery:processTestResources NO-SOURCE
+2026-11-08T14:19:33.1308115Z > Task :hyperraft-discovery:testClasses UP-TO-DATE
+2026-11-08T14:19:33.1308558Z > Task :hyperraft-discovery:test NO-SOURCE
+2026-11-08T14:19:33.1308938Z > Task :hyperraft-discovery:check UP-TO-DATE
+2026-11-08T14:19:33.1309298Z > Task :hyperraft-discovery:build
+2026-11-08T14:19:33.1309682Z > Task :hyperraft-integration-test:compileJava NO-SOURCE
+2026-11-08T14:19:33.1310681Z > Task :hyperraft-integration-test:processResources NO-SOURCE
+2026-11-08T14:19:33.1311148Z > Task :hyperraft-integration-test:classes UP-TO-DATE
+2026-11-08T14:19:33.1311549Z > Task :hyperraft-integration-test:jar
+2026-11-08T14:19:33.1311902Z > Task :hyperraft-integration-test:assemble
+2026-11-08T14:19:35.2149307Z > Task :hyperraft-spring-boot-starter:compileJava
+2026-11-08T14:19:35.5134263Z > Task :hyperraft-transport:generateSbeFixtures
+2026-11-08T14:19:35.8137664Z > Task :hyperraft-transport:compileTestFixturesJava
+2026-11-08T14:19:38.2138013Z > Task :hyperraft-integration-test:compileTestJava
+2026-11-08T14:19:38.3129906Z > Task :hyperraft-integration-test:processTestResources
+2026-11-08T14:19:38.3147129Z > Task :hyperraft-integration-test:testClasses
+2026-11-08T14:19:38.3157244Z > Task :hyperraft-spring-boot-starter:processResources
+2026-11-08T14:19:38.3177045Z > Task :hyperraft-spring-boot-starter:classes
+2026-11-08T14:19:38.3196951Z > Task :hyperraft-spring-boot-starter:jar
+2026-11-08T14:19:38.3197508Z > Task :hyperraft-transport:processTestFixturesResources
+2026-11-08T14:19:38.3217075Z > Task :hyperraft-transport:testFixturesClasses
+2026-11-08T14:19:38.3238307Z > Task :hyperraft-transport:testFixturesJar
+2026-11-08T14:20:08.3130264Z > Task :hyperraft-integration-test:test
+2026-11-08T14:28:39.4156991Z > Task :hyperraft-integration-test:check
+2026-11-08T14:28:39.4167653Z > Task :hyperraft-integration-test:build
+2026-11-08T14:28:39.4177323Z > Task :hyperraft-observability:assemble
+2026-11-08T14:28:39.8137856Z > Task :hyperraft-observability:compileTestJava
+2026-11-08T14:28:39.8177690Z > Task :hyperraft-observability:processTestResources NO-SOURCE
+2026-11-08T14:28:39.8197750Z > Task :hyperraft-observability:testClasses
+2026-11-08T14:28:42.3138607Z > Task :hyperraft-observability:test
+2026-11-08T14:28:42.3167226Z > Task :hyperraft-observability:check
+2026-11-08T14:28:42.3187023Z > Task :hyperraft-observability:build
+2026-11-08T14:28:42.3187458Z > Task :hyperraft-replication:assemble
+2026-11-08T14:28:42.6147858Z > Task :hyperraft-replication:compileTestJava
+2026-11-08T14:28:42.6167205Z > Task :hyperraft-replication:processTestResources NO-SOURCE
+2026-11-08T14:28:42.6187070Z > Task :hyperraft-replication:testClasses
+2026-11-08T14:28:44.4154803Z > Task :hyperraft-replication:test
+2026-11-08T14:28:44.4166925Z > Task :hyperraft-replication:check
+2026-11-08T14:28:44.4176954Z > Task :hyperraft-replication:build
+2026-11-08T14:28:44.4187115Z > Task :hyperraft-runtime:assemble
+2026-11-08T14:28:45.9137690Z > Task :hyperraft-runtime:compileTestJava
+2026-11-08T14:28:45.9139014Z > Task :hyperraft-runtime:processTestResources NO-SOURCE
+2026-11-08T14:28:45.9157126Z > Task :hyperraft-runtime:testClasses
+2026-11-08T14:28:56.3129212Z > Task :hyperraft-runtime:test
+2026-11-08T14:28:56.3137176Z > Task :hyperraft-runtime:check
+2026-11-08T14:28:56.3167225Z > Task :hyperraft-runtime:build
+2026-11-08T14:28:56.3167891Z > Task :hyperraft-server:assemble
+2026-11-08T14:28:56.9137809Z > Task :hyperraft-server:compileTestJava
+2026-11-08T14:28:56.9213325Z > Task :hyperraft-server:processTestResources NO-SOURCE
+2026-11-08T14:28:56.9214493Z > Task :hyperraft-server:testClasses
+2026-11-08T14:28:59.2148835Z > Task :hyperraft-server:test
+2026-11-08T14:28:59.2167719Z > Task :hyperraft-server:check
+2026-11-08T14:28:59.2177437Z > Task :hyperraft-server:build
+2026-11-08T14:28:59.2177953Z > Task :hyperraft-spring-boot-starter:assemble
+2026-11-08T14:28:59.6140823Z > Task :hyperraft-spring-boot-starter:compileTestJava
+2026-11-08T14:28:59.6161201Z > Task :hyperraft-spring-boot-starter:processTestResources NO-SOURCE
+2026-11-08T14:28:59.6197484Z > Task :hyperraft-spring-boot-starter:testClasses
+2026-11-08T14:29:09.5137785Z > Task :hyperraft-spring-boot-starter:test
+2026-11-08T14:29:09.5162553Z > Task :hyperraft-spring-boot-starter:check
+2026-11-08T14:29:09.5181259Z > Task :hyperraft-spring-boot-starter:build
+2026-11-08T14:29:09.5207408Z > Task :hyperraft-storage:assemble
+2026-11-08T14:29:10.1128945Z > Task :hyperraft-storage:compileTestJava
+2026-11-08T14:29:10.1136988Z > Task :hyperraft-storage:processTestResources NO-SOURCE
+2026-11-08T14:29:10.1156928Z > Task :hyperraft-storage:testClasses
+2026-11-08T14:29:15.0129562Z > Task :hyperraft-storage:test
+2026-11-08T14:29:15.0148542Z > Task :hyperraft-storage:check
+2026-11-08T14:29:15.0167266Z > Task :hyperraft-storage:build
+2026-11-08T14:29:15.0219016Z > Task :hyperraft-tools:assemble
+2026-11-08T14:29:15.5132940Z > Task :hyperraft-tools:compileTestJava
+2026-11-08T14:29:15.5148112Z > Task :hyperraft-tools:processTestResources NO-SOURCE
+2026-11-08T14:29:15.5157160Z > Task :hyperraft-tools:testClasses
+2026-11-08T14:29:16.8147666Z > Task :hyperraft-tools:test
+2026-11-08T14:29:16.8173651Z > Task :hyperraft-tools:check
+2026-11-08T14:29:16.8174225Z > Task :hyperraft-tools:build
+2026-11-08T14:29:16.8207209Z > Task :hyperraft-transport:assemble
+2026-11-08T14:29:17.4137756Z > Task :hyperraft-transport:compileTestJava
+2026-11-08T14:29:17.4165845Z > Task :hyperraft-transport:processTestResources NO-SOURCE
+2026-11-08T14:29:17.4217590Z > Task :hyperraft-transport:testClasses
+2026-11-08T14:29:19.7137885Z > Task :hyperraft-transport:test
+2026-11-08T14:29:19.7155730Z > Task :hyperraft-transport:check
+2026-11-08T14:29:19.7162779Z > Task :hyperraft-transport:build
+2026-11-08T14:29:19.7163328Z > Task :hyperraft-transport-aeron:assemble
+2026-11-08T14:29:19.9139781Z > Task :hyperraft-transport-aeron:compileTestJava
+2026-11-08T14:29:19.9152990Z > Task :hyperraft-transport-aeron:processTestResources NO-SOURCE
+2026-11-08T14:29:19.9153798Z > Task :hyperraft-transport-aeron:testClasses
+2026-11-08T14:29:22.9129251Z > Task :hyperraft-transport-aeron:test
+2026-11-08T14:29:22.9137622Z > Task :hyperraft-transport-aeron:check
+2026-11-08T14:29:22.9152741Z > Task :hyperraft-transport-aeron:build
+2026-11-08T14:29:52.9128943Z > Task :hyperraft-benchmark:normalStageTest
+2026-11-08T14:30:29.8128216Z > Task :hyperraft-benchmark:singleWriteTest
+2026-11-08T14:30:31.8963226Z > Task :hyperraft-benchmark:installDist
+2026-11-08T14:30:31.8992440Z 
+2026-11-08T14:30:31.9007802Z BUILD SUCCESSFUL in 18m 1s
+2026-11-08T14:30:31.9042380Z 101 actionable tasks: 84 executed, 17 up-to-date
+2026-11-08T14:30:37.9352950Z HYPERRAFT startup-default: native empty-history and atomic hierarchy PASS
+2026-11-08T14:30:44.0864100Z HYPERRAFT explicit-preload: native empty-history and atomic hierarchy PASS
+2026-11-08T14:30:44.1656382Z JRAFT startup-default: native empty-history and atomic hierarchy PASS
+2026-11-08T14:30:44.2293350Z JRAFT explicit-preload: native empty-history and atomic hierarchy PASS
+2026-11-08T14:30:55.9310457Z PASS: notification publication, consumption, decision and caller boundaries
+2026-11-08T14:30:56.1720735Z ##[group]Run git worktree add --detach "$RUNNER_TEMP/notification-control" cfad698a1f57e05f27eb2c8f49eeee770a3a52ad
+2026-11-08T14:30:56.1721756Z [36;1mgit worktree add --detach "$RUNNER_TEMP/notification-control" cfad698a1f57e05f27eb2c8f49eeee770a3a52ad[0m
+2026-11-08T14:30:56.1722436Z [36;1mcd "$RUNNER_TEMP/notification-control"[0m
+2026-11-08T14:30:56.1723097Z [36;1m./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain[0m
+2026-11-08T14:30:56.1751704Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:30:56.1752015Z env:
+2026-11-08T14:30:56.1752278Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:30:56.1752720Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:30:56.1753268Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:30:56.1753687Z   MAVEN_ARGS: -ntp
+2026-11-08T14:30:56.1753916Z ##[endgroup]
+2026-11-08T14:30:56.4103995Z Preparing worktree (detached HEAD cfad698)
+2026-11-08T14:30:57.1058831Z HEAD is now at cfad698 docs(benchmark): report startup preparation gains and first-write regressions
+2026-11-08T14:30:57.9719159Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-11-08T14:30:59.1719843Z Daemon will be stopped at the end of the build 
+2026-11-08T14:31:05.4727668Z > Task :hyperraft-benchmark:generateCounterSbe
+2026-11-08T14:31:07.8697888Z > Task :hyperraft-core:compileJava
+2026-11-08T14:31:08.3728628Z > Task :hyperraft-discovery:compileJava
+2026-11-08T14:31:08.9717574Z > Task :hyperraft-tools:compileJava
+2026-11-08T14:31:10.5721739Z > Task :hyperraft-observability:compileJava
+2026-11-08T14:31:11.9702933Z > Task :hyperraft-transport:compileJava
+2026-11-08T14:31:12.7727727Z > Task :hyperraft-transport-aeron:compileJava
+2026-11-08T14:31:13.4701703Z > Task :hyperraft-client:compileJava
+2026-11-08T14:31:13.7707722Z > Task :hyperraft-consensus:compileJava
+2026-11-08T14:31:14.9729846Z > Task :hyperraft-storage:compileJava
+2026-11-08T14:31:15.3734685Z > Task :hyperraft-replication:compileJava
+2026-11-08T14:31:17.6707632Z > Task :hyperraft-runtime:compileJava
+2026-11-08T14:31:18.7718068Z > Task :hyperraft-server:compileJava
+2026-11-08T14:31:21.9704714Z > Task :hyperraft-benchmark:compileJava
+2026-11-08T14:31:21.9727378Z > Task :hyperraft-benchmark:processResources NO-SOURCE
+2026-11-08T14:31:21.9737299Z > Task :hyperraft-benchmark:classes
+2026-11-08T14:31:22.0697422Z > Task :hyperraft-benchmark:jar
+2026-11-08T14:31:22.1712265Z > Task :hyperraft-client:processResources NO-SOURCE
+2026-11-08T14:31:22.1737680Z > Task :hyperraft-client:classes
+2026-11-08T14:31:22.1738256Z > Task :hyperraft-client:jar
+2026-11-08T14:31:22.1757395Z > Task :hyperraft-consensus:processResources NO-SOURCE
+2026-11-08T14:31:22.1777256Z > Task :hyperraft-consensus:classes
+2026-11-08T14:31:22.1797450Z > Task :hyperraft-consensus:jar
+2026-11-08T14:31:22.1797994Z > Task :hyperraft-core:processResources NO-SOURCE
+2026-11-08T14:31:22.1806372Z > Task :hyperraft-core:classes
+2026-11-08T14:31:22.1827166Z > Task :hyperraft-core:jar
+2026-11-08T14:31:22.1847268Z > Task :hyperraft-discovery:processResources NO-SOURCE
+2026-11-08T14:31:22.1867138Z > Task :hyperraft-discovery:classes
+2026-11-08T14:31:22.1877038Z > Task :hyperraft-discovery:jar
+2026-11-08T14:31:22.2711314Z > Task :hyperraft-observability:processResources
+2026-11-08T14:31:22.2727498Z > Task :hyperraft-observability:classes
+2026-11-08T14:31:22.2747250Z > Task :hyperraft-observability:jar
+2026-11-08T14:31:22.2787414Z > Task :hyperraft-replication:processResources NO-SOURCE
+2026-11-08T14:31:22.2827356Z > Task :hyperraft-replication:classes
+2026-11-08T14:31:22.2828661Z > Task :hyperraft-replication:jar
+2026-11-08T14:31:22.2872221Z > Task :hyperraft-runtime:processResources NO-SOURCE
+2026-11-08T14:31:22.2873021Z > Task :hyperraft-runtime:classes
+2026-11-08T14:31:22.3735607Z > Task :hyperraft-runtime:jar
+2026-11-08T14:31:22.3755534Z > Task :hyperraft-server:processResources NO-SOURCE
+2026-11-08T14:31:22.3761992Z > Task :hyperraft-server:classes
+2026-11-08T14:31:22.3781099Z > Task :hyperraft-server:jar
+2026-11-08T14:31:22.3817824Z > Task :hyperraft-storage:processResources NO-SOURCE
+2026-11-08T14:31:22.3820655Z > Task :hyperraft-storage:classes
+2026-11-08T14:31:22.3860670Z > Task :hyperraft-storage:jar
+2026-11-08T14:31:22.3861359Z > Task :hyperraft-tools:processResources NO-SOURCE
+2026-11-08T14:31:22.3878807Z > Task :hyperraft-tools:classes
+2026-11-08T14:31:22.4711956Z > Task :hyperraft-tools:jar
+2026-11-08T14:31:22.4757656Z > Task :hyperraft-transport:processResources NO-SOURCE
+2026-11-08T14:31:22.4758528Z > Task :hyperraft-transport:classes
+2026-11-08T14:31:22.4766284Z > Task :hyperraft-transport:jar
+2026-11-08T14:31:22.4767230Z > Task :hyperraft-transport-aeron:processResources
+2026-11-08T14:31:22.4767849Z > Task :hyperraft-transport-aeron:classes
+2026-11-08T14:31:22.4768437Z > Task :hyperraft-transport-aeron:jar
+2026-11-08T14:31:23.2742272Z > Task :hyperraft-benchmark:startScripts
+2026-11-08T14:31:23.5704968Z > Task :hyperraft-benchmark:installDist
+2026-11-08T14:31:23.5705592Z 
+2026-11-08T14:31:23.5705916Z BUILD SUCCESSFUL in 26s
+2026-11-08T14:31:23.5706460Z 31 actionable tasks: 31 executed
+2026-11-08T14:31:23.7705278Z ##[group]Run python3 -B scripts/benchmark/normal_notification.py run \
+2026-11-08T14:31:23.7705694Z [36;1mpython3 -B scripts/benchmark/normal_notification.py run \[0m
+2026-11-08T14:31:23.7706157Z [36;1m  --output "$RUNNER_TEMP/notification/measurement" --data-root "$RUNNER_TEMP/notification-data" \[0m
+2026-11-08T14:31:23.7706974Z [36;1m  --report "$RUNNER_TEMP/notification/analysis" --control "$RUNNER_TEMP/notification-control"[0m
+2026-11-08T14:31:23.7724244Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:31:23.7724445Z env:
+2026-11-08T14:31:23.7724636Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:31:23.7724939Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:31:23.7725315Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:31:23.7725613Z   MAVEN_ARGS: -ntp
+2026-11-08T14:31:23.7725787Z ##[endgroup]
+2026-11-08T14:31:30.7758837Z polling-baseline-probe-free-1-HYPERRAFT: exit=0 error=None
+2026-11-08T14:31:39.2153888Z polling-baseline-probe-free-1-JRAFT: exit=0 error=None
+2026-11-08T14:31:46.4034401Z apply-notification-probe-free-1-HYPERRAFT: exit=0 error=None
+2026-11-08T14:31:55.1917628Z apply-notification-probe-free-1-JRAFT: exit=0 error=None
+2026-11-08T14:32:03.7307369Z apply-notification-probe-free-2-JRAFT: exit=0 error=None
+2026-11-08T14:32:09.1134869Z apply-notification-probe-free-2-HYPERRAFT: exit=0 error=None
+2026-11-08T14:32:17.8529167Z polling-baseline-probe-free-2-JRAFT: exit=0 error=None
+2026-11-08T14:32:23.9865357Z polling-baseline-probe-free-2-HYPERRAFT: exit=0 error=None
+2026-11-08T14:32:29.8732840Z polling-baseline-probe-free-3-HYPERRAFT: exit=0 error=None
+2026-11-08T14:32:39.0611896Z polling-baseline-probe-free-3-JRAFT: exit=0 error=None
+2026-11-08T14:32:44.6471727Z apply-notification-probe-free-3-HYPERRAFT: exit=0 error=None
+2026-11-08T14:32:53.3328448Z apply-notification-probe-free-3-JRAFT: exit=0 error=None
+2026-11-08T14:33:04.8951063Z polling-baseline-diagnostic-1-HYPERRAFT: exit=0 error=None
+2026-11-08T14:33:18.6117941Z polling-baseline-diagnostic-1-JRAFT: exit=0 error=None
+2026-11-08T14:33:29.9650941Z apply-notification-diagnostic-1-HYPERRAFT: exit=0 error=None
+2026-11-08T14:33:44.1118187Z apply-notification-diagnostic-1-JRAFT: exit=0 error=None
+2026-11-08T14:33:54.8072773Z apply-notification-diagnostic-2-JRAFT: exit=0 error=None
+2026-11-08T14:34:06.3083858Z apply-notification-diagnostic-2-HYPERRAFT: exit=0 error=None
+2026-11-08T14:34:20.9820839Z polling-baseline-diagnostic-2-JRAFT: exit=0 error=None
+2026-11-08T14:34:32.1272093Z polling-baseline-diagnostic-2-HYPERRAFT: exit=0 error=None
+2026-11-08T14:34:48.4728299Z polling-baseline-diagnostic-3-HYPERRAFT: exit=0 error=None
+2026-11-08T14:35:03.8350396Z polling-baseline-diagnostic-3-JRAFT: exit=0 error=None
+2026-11-08T14:35:17.9974779Z apply-notification-diagnostic-3-HYPERRAFT: exit=0 error=None
+2026-11-08T14:35:33.2320524Z apply-notification-diagnostic-3-JRAFT: exit=0 error=None
+2026-11-08T14:36:13.2006942Z PASS: 24/24 empty-history first writes; 12/12 complete atomic traces
+2026-11-08T14:36:13.2489020Z ##[group]Run python3 -B scripts/benchmark/normal_notification.py validate \
+2026-11-08T14:36:13.2489455Z [36;1mpython3 -B scripts/benchmark/normal_notification.py validate \[0m
+2026-11-08T14:36:13.2489911Z [36;1m  --output "$RUNNER_TEMP/notification/measurement" --report "$RUNNER_TEMP/notification/analysis"[0m
+2026-11-08T14:36:13.2507445Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:36:13.2507656Z env:
+2026-11-08T14:36:13.2507834Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:36:13.2508142Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:13.2508521Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:13.2508823Z   MAVEN_ARGS: -ntp
+2026-11-08T14:36:13.2508994Z ##[endgroup]
+2026-11-08T14:36:51.7536053Z PASS: 24/24 empty-history first writes; 12/12 complete atomic traces
+2026-11-08T14:36:51.8013333Z ##[group]Run mkdir -p "$RUNNER_TEMP/notification/provenance"
+2026-11-08T14:36:51.8013878Z [36;1mmkdir -p "$RUNNER_TEMP/notification/provenance"[0m
+2026-11-08T14:36:51.8014145Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T14:36:51.8014346Z [36;1mimport os,pathlib,shutil[0m
+2026-11-08T14:36:51.8014647Z [36;1mdst=pathlib.Path(os.environ['RUNNER_TEMP'])/'notification/provenance'[0m
+2026-11-08T14:36:51.8015040Z [36;1mfor p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):[0m
+2026-11-08T14:36:51.8015487Z [36;1m    target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)[0m
+2026-11-08T14:36:51.8016067Z [36;1mfor name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs']:[0m
+2026-11-08T14:36:51.8016752Z [36;1m    p=pathlib.Path('hyperraft-benchmark/build')/name[0m
+2026-11-08T14:36:51.8017082Z [36;1m    if p.exists():shutil.copytree(p,dst/name)[0m
+2026-11-08T14:36:51.8017359Z [36;1mPY[0m
+2026-11-08T14:36:51.8017594Z [36;1mlscpu > "$RUNNER_TEMP/notification/provenance/cpu.txt"[0m
+2026-11-08T14:36:51.8017928Z [36;1mfree -b > "$RUNNER_TEMP/notification/provenance/memory.txt"[0m
+2026-11-08T14:36:51.8018297Z [36;1mdf -T "$RUNNER_TEMP" > "$RUNNER_TEMP/notification/provenance/filesystem.txt"[0m
+2026-11-08T14:36:51.8018719Z [36;1mgit rev-parse HEAD > "$RUNNER_TEMP/notification/provenance/source.txt"[0m
+2026-11-08T14:36:51.8019116Z [36;1mgit status --porcelain > "$RUNNER_TEMP/notification/provenance/dirty.txt"[0m
+2026-11-08T14:36:51.8019613Z [36;1mcp docs/benchmark/dispatch/2026-11-08-notification.json "$RUNNER_TEMP/notification/provenance/request.json"[0m
+2026-11-08T14:36:51.8037198Z shell: /usr/bin/bash -e {0}
+2026-11-08T14:36:51.8037410Z env:
+2026-11-08T14:36:51.8037598Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:36:51.8037906Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:51.8038299Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:51.8038602Z   MAVEN_ARGS: -ntp
+2026-11-08T14:36:51.8038787Z ##[endgroup]
+2026-11-08T14:36:51.9679643Z ##[group]Run actions/upload-artifact@v4
+2026-11-08T14:36:51.9679903Z with:
+2026-11-08T14:36:51.9680084Z   name: normal-write-notification-1
+2026-11-08T14:36:51.9680335Z   path: /home/runner/work/_temp/notification/
+2026-11-08T14:36:51.9680572Z   retention-days: 90
+2026-11-08T14:36:51.9680753Z   if-no-files-found: warn
+2026-11-08T14:36:51.9680937Z   compression-level: 6
+2026-11-08T14:36:51.9681110Z   overwrite: false
+2026-11-08T14:36:51.9681289Z   include-hidden-files: false
+2026-11-08T14:36:51.9681477Z env:
+2026-11-08T14:36:51.9681637Z   BENCHMARK_RUNNER_CLASS: github-hosted
+2026-11-08T14:36:51.9681934Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:51.9682314Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-08T14:36:51.9682618Z   MAVEN_ARGS: -ntp
+2026-11-08T14:36:51.9682779Z ##[endgroup]
+2026-11-08T14:36:52.1181840Z (node:19607) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-08T14:36:52.1207148Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-08T14:36:52.3187331Z With the provided path, there will be 333 files uploaded
+2026-11-08T14:36:52.3187989Z Artifact name is valid!
+2026-11-08T14:36:52.3188268Z Root directory input is valid!
+2026-11-08T14:36:52.6707034Z Beginning upload of artifact content to blob storage
+2026-11-08T14:36:53.4937126Z (node:19607) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-08T14:36:54.2899230Z Uploaded bytes 8388608
+2026-11-08T14:36:54.7263187Z Uploaded bytes 16777216
+2026-11-08T14:36:55.7436961Z Uploaded bytes 25165824
+2026-11-08T14:36:56.6073633Z Uploaded bytes 33554432
+2026-11-08T14:36:57.4042035Z Uploaded bytes 41943040
+2026-11-08T14:36:58.5648615Z Uploaded bytes 50331648
+2026-11-08T14:36:59.3622603Z Uploaded bytes 58720256
+2026-11-08T14:37:00.0238444Z Uploaded bytes 67108864
+2026-11-08T14:37:01.0447256Z Uploaded bytes 75497472
+2026-11-08T14:37:01.9597586Z Uploaded bytes 83886080
+2026-11-08T14:37:02.8691927Z Uploaded bytes 92274688
+2026-11-08T14:37:03.6336894Z Uploaded bytes 98115128
+2026-11-08T14:37:03.7026242Z Finished uploading artifact content to blob storage!
+2026-11-08T14:37:03.7047834Z SHA256 digest of uploaded artifact zip is 7979838e77f2e1d413aeb95f969635d1f8f9e34d6df4576135a1f84e4ada390e
+2026-11-08T14:37:03.7067267Z Finalizing artifact upload
+2026-11-08T14:37:04.2537024Z Artifact normal-write-notification-1.zip successfully finalized. Artifact ID 13621685547
+2026-11-08T14:37:04.2538198Z Artifact normal-write-notification-1 has been successfully uploaded! Final size is 98115128 bytes. Artifact ID is 13621685547
+2026-11-08T14:37:04.2567501Z Artifact download URL: https://github.com/smartscity/HyperRaft/actions/runs/42488636855/artifacts/13621685547
+2026-11-08T14:37:04.2875042Z Post job cleanup.
+2026-11-08T14:37:04.4807158Z Post job cleanup.
+2026-11-08T14:37:04.6308836Z [command]/usr/bin/git version
+2026-11-08T14:37:04.6457408Z git version 2.56.0
+2026-11-08T14:37:04.6597657Z Temporarily overriding HOME='/home/runner/work/_temp/b439dc31-0b06-44ab-bb3b-f194019e2ec8' before making global git config changes
+2026-11-08T14:37:04.6617291Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-08T14:37:04.6647366Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T14:37:04.6727370Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T14:37:04.6821813Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T14:37:04.7367628Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T14:37:04.7448995Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T14:37:04.7818012Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T14:37:04.7903946Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T14:37:04.8491575Z Cleaning up orphan processes
+2026-11-08T14:37:04.8857399Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

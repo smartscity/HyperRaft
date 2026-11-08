@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.BatchDurabilityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:29:11.583Z" hostname="runnervm7aw5e" time="0.08">
+  <properties/>
+  <testcase name="partialWriteAndEachFailedForcePoisonWithoutAcceptingPartialBatch(Path)" classname="io.hyperraft.storage.log.BatchDurabilityTest" time="0.065"/>
+  <testcase name="oneBatchAmortizesPhysicalOperationsAndRecoversEveryIndividualEntry(Path)" classname="io.hyperraft.storage.log.BatchDurabilityTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

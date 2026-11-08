@@ -1,6 +1,7 @@
 # Apply-driven write completion
 
-Status: implementation and verification in progress. Benchmark: NOT RUN.
+Status: implemented and verified. Hosted first-write Benchmark: PASS, with
+mixed observed performance results; no capacity or stable-speedup claim.
 
 ## Authorized scope and invariants
 
@@ -82,4 +83,30 @@ send; its exact cause remains UNKNOWN and its test/protocol are unchanged.
 The corrected 9 Benchmark cases and unchanged Rebalance case pass locally.
 Full failure evidence is retained under
 `docs/benchmark/evidence/2026-11-08-notification/failed-42486524431`.
-The subsequent full hosted gate and timed comparison are pending.
+The subsequent full hosted gate and timed comparison pass at source `30e6fc7`,
+[Actions 42488636855](https://github.com/smartscity/HyperRaft/actions/runs/42488636855).
+The fresh clean build has 806 registered executions: 801 pass, 5 conditional
+native placeholders skip, zero failures/errors; 202 integration tests and all
+153 gates pass. All 136 Python tests and explicit native probe fixtures pass.
+Production notification and timed harness code are unchanged from e849b16;
+the correction adds deterministic admission testing and retains failed evidence.
+
+The bounded matrix completes 24/24 independent first writes and 12/12 diagnostic
+traces in 249.252 seconds. The artifact digest is verified; local independent
+reduction reproduces hosted JSON byte-for-byte. Old reports remain unchanged.
+H probe-free E2E averages 53.033 → 41.538 ms (-21.67%), while diagnostic position 5
+regresses 5.649 → 7.270 ms (+28.70%). J probe-free E2E averages 12.944 ms in N.
+Three cold samples and changed diagnostic coverage do not establish a stable
+speedup or allocate the probe-free change to a specific stage. Notice handoff
+averages 0.242 ms; cleanup and delivery dominate diagnostic position 5. First-use
+notification/status classes and `PendingWrites.finish` wall/CPU evidence identify
+next investigations, with unresolved residue retained as UNKNOWN.
+
+Reports and exact validation:
+[Chinese](../benchmark/analysis/2026-11-08-notification/README.zh-CN.md),
+[English](../benchmark/analysis/2026-11-08-notification/README.en.md),
+[verification](../benchmark/analysis/2026-11-08-notification/verification.md).
+No protocol/durability boundary, persistent format, production RPC append fence
+or frozen compatibility commitment is relaxed. The final architecture/pattern
+review retains the same owned notification, bounded mailbox and shared managed
+result-worker model. No merge, tag, release or deployment is performed.

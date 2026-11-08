@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.HyperRaftNormalLaneTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:17:37.864Z" hostname="runnervm7aw5e" time="5.372">
+  <properties/>
+  <testcase name="fullWindowRejectsAndPublishedResultsReturnCredits(Path)" classname="io.hyperraft.benchmark.HyperRaftNormalLaneTest" time="5.372"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

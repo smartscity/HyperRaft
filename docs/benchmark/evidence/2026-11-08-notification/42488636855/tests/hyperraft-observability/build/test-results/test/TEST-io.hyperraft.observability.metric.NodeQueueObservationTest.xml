@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.observability.metric.NodeQueueObservationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T14:28:41.423Z" hostname="runnervm7aw5e" time="0.133">
+  <properties/>
+  <testcase name="pendingWriteSlotsAggregateAndReleaseCapacity()" classname="io.hyperraft.observability.metric.NodeQueueObservationTest" time="0.033"/>
+  <testcase name="readIngressTracksAdmissionPressureAndGroupRemoval()" classname="io.hyperraft.observability.metric.NodeQueueObservationTest" time="0.04"/>
+  <testcase name="aggregatesAcrossGroupsAndRemovesCapacityOnClose()" classname="io.hyperraft.observability.metric.NodeQueueObservationTest" time="0.029"/>
+  <testcase name="clearingBeyondOneSlotsDepthCannotRemoveAnotherSlotsWork()" classname="io.hyperraft.observability.metric.NodeQueueObservationTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

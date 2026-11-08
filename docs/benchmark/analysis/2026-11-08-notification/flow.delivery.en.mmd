@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph P["HyperRaft P · mean 5.649 ms (n=3)"]
+    direction TB
+    P0["5.1. Installation end to Apply marker<br/>0.016 ms"]
+    P1["5.2. Polling, receipt lookup, encoding and decoding<br/>5.632 ms"]
+    P0 --> P1
+  end
+  subgraph N["HyperRaft N · mean 7.270 ms (n=3)"]
+    direction TB
+    N0["5.1. Result encoding and Apply return<br/>0.778 ms"]
+    N1["5.2. Publish appliedIndex and notice<br/>0.167 ms"]
+    N2["5.3. Notice handoff and wakeup<br/>0.242 ms"]
+    N3["5.4. Check term, deadline and success boundary<br/>0.043 ms"]
+    N4["5.5. Take bytes, release receipt, begin delivery<br/>3.600 ms"]
+    N5["5.6. Decode result and complete caller Future<br/>2.439 ms"]
+    N0 --> N1 --> N2 --> N3 --> N4 --> N5
+  end
+  subgraph J["JRaft · mean 2.668 ms (n=3)"]
+    direction TB
+    J0["5.1. After installation: encode, FSM callback and decode<br/>2.668 ms"]
+  end
+  P ~~~ N
+  N ~~~ J

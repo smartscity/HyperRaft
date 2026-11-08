@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph P["HyperRaft P · 均值 5.649 ms (n=3)"]
+    direction TB
+    P0["5.1. 安装结束至 Apply 标记<br/>0.016 ms"]
+    P1["5.2. 轮询、回执查询、编码、解码<br/>5.632 ms"]
+    P0 --> P1
+  end
+  subgraph N["HyperRaft N · 均值 7.270 ms (n=3)"]
+    direction TB
+    N0["5.1. 结果编码及 Apply 收尾<br/>0.778 ms"]
+    N1["5.2. 发布 appliedIndex 和通知<br/>0.167 ms"]
+    N2["5.3. 通知交接与唤醒<br/>0.242 ms"]
+    N3["5.4. 核对任期、期限、成功条件<br/>0.043 ms"]
+    N4["5.5. 取结果、释放收条、开始派发<br/>3.600 ms"]
+    N5["5.6. 结果解码与调用方完成<br/>2.439 ms"]
+    N0 --> N1 --> N2 --> N3 --> N4 --> N5
+  end
+  subgraph J["JRaft · 均值 2.668 ms (n=3)"]
+    direction TB
+    J0["5.1. 安装后：编码、状态机回调、解码<br/>2.668 ms"]
+  end
+  P ~~~ N
+  N ~~~ J
