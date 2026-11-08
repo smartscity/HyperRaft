@@ -1,0 +1,91 @@
+name: Qualify preserved delivery benchmark evidence
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-09-delivery-qualification.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: >-
+      startsWith(github.event.head_commit.message, 'test(benchmark): qualify delivery evidence')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reducer tests and unchanged timed producer
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          r=json.loads(Path('docs/benchmark/dispatch/2026-11-09-delivery-qualification.json').read_text())
+          assert r['experiment']=='normal-write-delivery-qualification' and r['timedRetry'] is False
+          allowed={'scripts/benchmark/normal_delivery_analysis.py','scripts/benchmark/test_normal_delivery_analysis.py',
+              'docs/engineering/Write-Delivery-Detail-2026-11-08.md','.github/workflows/verify-write-delivery.yml',
+              'docs/benchmark/dispatch/2026-11-09-delivery-qualification.json'}
+          changed=set(subprocess.check_output(['git','diff','--name-only',r['source'],'HEAD'],text=True).splitlines())
+          assert changed<=allowed,changed-allowed
+          PY
+      - name: Download the pinned original artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          mkdir -p "$RUNNER_TEMP/delivery-qualification/provenance"
+          gh api repos/smartscity/HyperRaft/actions/artifacts/13625549288 > "$RUNNER_TEMP/delivery-qualification/provenance/original-artifact.json"
+          gh api repos/smartscity/HyperRaft/actions/artifacts/13625549288/zip > "$RUNNER_TEMP/delivery-original.zip"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,shutil,zipfile,xml.etree.ElementTree as ET
+          r=json.loads(pathlib.Path('docs/benchmark/dispatch/2026-11-09-delivery-qualification.json').read_text())
+          base=pathlib.Path(os.environ['RUNNER_TEMP']);out=base/'delivery-qualification/provenance'
+          a=json.loads((out/'original-artifact.json').read_text())
+          assert a['workflow_run']['id']==r['runId'] and a['workflow_run']['head_sha']==r['source']
+          assert a['id']==r['artifactId'] and a['digest']=='sha256:'+r['sha256']
+          p=base/'delivery-original.zip';assert p.stat().st_size==r['size']==a['size_in_bytes']
+          h=hashlib.sha256()
+          with p.open('rb') as f:
+              while b:=f.read(1024*1024):h.update(b)
+          assert h.hexdigest()==r['sha256']
+          raw=base/'delivery-original'
+          with zipfile.ZipFile(p) as z:
+              for e in z.infolist():
+                  n=pathlib.PurePosixPath(e.filename)
+                  assert not n.is_absolute() and '..' not in n.parts and (e.external_attr>>16)&0o170000!=0o120000
+              z.extractall(raw)
+          assert (raw/'provenance/source.txt').read_text().strip()==r['source']
+          assert not (raw/'provenance/dirty.txt').read_text().strip()
+          gate=(raw/'provenance/gate-results.md').read_text()
+          assert 'Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.' in gate
+          suites=[ET.parse(p).getroot() for p in (raw/'provenance/tests').rglob('TEST-*.xml')]
+          counts={k:sum(int(x.get(k,0)) for x in suites) for k in ('tests','failures','errors','skipped')}
+          assert counts['tests']==807 and counts['failures']==counts['errors']==0 and counts['skipped']==5
+          for source,target in [('provenance/gate-results.md','gate-results.md'),('measurement/receipt.json','receipt.json'),('measurement/manifest.json','manifest.json')]:
+              shutil.copy2(raw/source,out/target)
+          result=dict(status='RAW_VERIFIED',original=r,fullBuild=counts,
+              qualifierCommit=os.environ['GITHUB_SHA'],qualificationRun=os.environ['GITHUB_RUN_ID'],
+              timedProducerUnchanged=True,timedExecutions=0)
+          (out/'qualification.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+      - name: Qualify all original samples without rerunning them
+        run: |
+          python3 -B scripts/benchmark/normal_delivery_matrix.py validate \
+            --output "$RUNNER_TEMP/delivery-original/measurement" \
+            --report "$RUNNER_TEMP/delivery-qualification/analysis"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'delivery-qualification/provenance/qualification.json'
+          r=json.loads(p.read_text());r['status']='COMPLETE';r['qualifiedCases']=36;r['diagnosticCases']=18
+          p.write_text(json.dumps(r,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-delivery-qualified-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/delivery-qualification/
+          retention-days: 90
+          if-no-files-found: error
