@@ -2,6 +2,7 @@ package io.hyperraft.benchmark.diagnostics;
 
 import java.lang.instrument.Instrumentation;
 import java.util.Map;
+import net.bytebuddy.ByteBuddy;
 import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.asm.Advice;
 import static net.bytebuddy.matcher.ElementMatchers.isAbstract;
@@ -12,6 +13,7 @@ import static net.bytebuddy.matcher.ElementMatchers.named;
 import static net.bytebuddy.matcher.ElementMatchers.namedOneOf;
 import static net.bytebuddy.matcher.ElementMatchers.nameStartsWith;
 import static net.bytebuddy.matcher.ElementMatchers.not;
+import static net.bytebuddy.matcher.ElementMatchers.none;
 
 /**
  * Installs a finite benchmark-only observation plan for expensive write substeps.
@@ -67,7 +69,9 @@ public final class AtomicWriteStageAgent {
                 Map.entry("com.alipay.sofa.jraft.core.Replicator", new String[] {"sendEntries", "fillCommonFields", "onAppendEntriesReturned"}),
                 Map.entry("com.alipay.sofa.jraft.core.BallotBox", new String[] {"commitAt"}),
                 Map.entry("com.alipay.sofa.jraft.core.FSMCallerImpl", new String[] {"onCommitted", "doCommitted"}));
-        AgentBuilder builder = new AgentBuilder.Default().disableClassFormatChanges()
+        // Synthetic lambda bodies are part of the finite selected methods below.
+        // Keep AgentBuilder's type exclusions (including bootstrap classes) intact.
+        AgentBuilder builder = new AgentBuilder.Default(new ByteBuddy().ignore(none())).disableClassFormatChanges()
                 .with(AgentBuilder.Listener.StreamWriting.toSystemError().withErrorsOnly());
         for (var target : targets.entrySet()) {
             builder = builder.type(named(target.getKey())).transform((b, t, l, m, d) -> b.visit(

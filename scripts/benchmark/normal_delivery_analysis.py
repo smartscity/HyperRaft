@@ -9,7 +9,9 @@ OPERATIONS=('WRITE_RESULT_RESERVE','WRITE_RETIRE_DEADLINE','WRITE_RETIRE_CLOSE',
  'WRITE_RETIRE_DELIVERY_CREATE','WRITE_RETIRE_DELIVERY_ENQUEUE')
 STARTUP_TYPES=('io.hyperraft.runtime.state.ApplyResultNotification',
  'io.hyperraft.runtime.state.WriteApplication$State',
- 'io.hyperraft.server.write.WriteCompletionTracker$1')
+ 'io.hyperraft.server.write.WriteCompletionTracker$1',
+ 'io.hyperraft.observability.metric.ClientObservation',
+ 'java.util.function.LongUnaryOperator')
 
 
 def exclusive(intervals,begin,end):
@@ -62,6 +64,10 @@ def analyze(folder,sample,require_detail=True,require_startup=False):
             if not expected<=set(operation_view['totals']):raise ValueError('missing focused operations')
             if region['id']=='5.6' and not any(c['label'].endswith('ClientObservation.completed') for c in methods):
                 raise ValueError('missing result metric boundary')
+            if region['id']=='5.6':
+                for owner in ('WriteReceipt', 'WriteCompletionTracker', 'HyperRaftNormalLane', 'FixedAccountDriver'):
+                    if not any('.'+owner+'.lambda$' in c['label'] for c in methods):
+                        raise ValueError('missing original callback body: '+owner)
         overlays=[dict(type=e['type'],label=e.get('loadedClass') or e.get('monitorClass') or e['type'],
                        begin=e['begin'],end=e['end'],thread=e['thread'],additive=False)
                   for e in atomic['jvmOverlaps'] if e['thread']==thread and e['begin']<b and e['end']>a]
@@ -84,8 +90,5 @@ def analyze(folder,sample,require_detail=True,require_startup=False):
             found=[e for e in loads if e['name']==name]
             if not found or any(e['marginBeforeReady']<=atomic['clockAlignmentP95DeviationNanos'] for e in found):
                 raise ValueError('type not initialized before readiness: '+name)
-        if not any(e['name'].startswith('io.hyperraft.observability.metric.ClientObservation$$Lambda')
-                   and e['marginBeforeReady']>atomic['clockAlignmentP95DeviationNanos'] for e in loads):
-            raise ValueError('metric decrement operator not initialized at startup')
     return dict(status='COMPLETE',regions=focused,startupLoads=loads,
                 cpuInstructionAtomic=False,overlappingViewsMustNotBeAdded=True)

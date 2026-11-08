@@ -64,3 +64,18 @@ zero failures/errors/skips. Python reducer suite: 138 passed. Native H/J fixture
 and both focused HyperRaft partitions passed, including exact closure and parent
 reducer agreement. Full clean build, gate matrix and timed comparison remain
 NOT RUN for this revision until the hosted experiment.
+
+Native trace review caught an observer-coverage defect before remote timing:
+Byte Buddy's default method exclusion skipped synthetic callback bodies. The
+finite named class plan now explicitly permits selected lambda bodies while
+retaining AgentBuilder's bootstrap/type exclusions. Validation requires the
+original receipt, tracker, adapter and driver callback bodies in 5.6; observing
+only their outer method is insufficient. See Byte Buddy's documented default:
+https://github.com/raphw/byte-buddy/blob/master/byte-buddy-dep/src/main/java/net/bytebuddy/ByteBuddy.java
+
+JFR does not reliably emit ClassLoad for hidden lambda implementation classes.
+Startup qualification therefore requires the named result, enum classification,
+ClientObservation and LongUnaryOperator type loads before ready, together with
+source-confirmed static operator binding before ClientObservation construction.
+It does not invent a missing hidden-class event or equate ClassLoad duration with
+pure class initialization CPU cost.
