@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalStageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:26:42.090Z" hostname="runnervm7aw5e" time="35.478">
+  <properties/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="14.456"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="12.394"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="4.754"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="3.821"/>
+  <testcase name="retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(Path)" classname="io.hyperraft.benchmark.NormalStageTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 08, 2026 9:27:05 AM com.caucho.hessian.io.AbstractStringBuilderDeserializer <clinit>
+WARNING: coder field not found or not accessible, will skip coder check, error is Unable to make field private final byte java.lang.String.coder accessible: module java.base does not "opens java.lang" to unnamed module @77556fd
+Sofa-Middleware-Log:WARN [com.alipay.sofa.hessian] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

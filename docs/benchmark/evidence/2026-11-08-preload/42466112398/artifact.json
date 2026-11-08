@@ -1,0 +1,8 @@
+{
+  "run": 42466112398,
+  "job": 128685899861,
+  "artifact": 13612167613,
+  "size": 38673612,
+  "sha256": "6c876204d7420dc57f9d48bb3134838c4bec4dd5819b9a9f89f8f0b3252e7fa0",
+  "status": "Full correctness PASS; timed matrix INCOMPLETE 20/36; request-scope attribution corrected before rerun"
+}

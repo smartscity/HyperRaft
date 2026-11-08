@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H1["1. Admission / memory and scheduling<br/>22.737 ms"]
+    H9["9. Accepted to commit dispatch<br/>21.738 ms"]
+    H12["12. Commit dispatch to business Apply<br/>16.769 ms"]
+    H3["3. Business computation<br/>0.035 ms"]
+    H4["4. State installation<br/>0.723 ms"]
+    H5["5. Result delivery / observation<br/>19.534 ms"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft 1.4.1"]
+    direction TB
+    J1["1. Admission / memory and scheduling<br/>8.655 ms"]
+    J9["9. Accepted to commit dispatch<br/>11.867 ms"]
+    J12["12. Commit dispatch to business Apply<br/>3.768 ms"]
+    J3["3. Business computation<br/>0.512 ms"]
+    J4["4. State installation<br/>3.114 ms"]
+    J5["5. Result delivery / observation<br/>1.781 ms"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+  end
+  H ~~~ J

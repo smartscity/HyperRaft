@@ -1,0 +1,147 @@
+{
+  "tasks": {
+    "test": {
+      "tests": 783,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "suites": 179
+    },
+    "singleWriteTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    },
+    "normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 2
+    }
+  },
+  "modules": {
+    "hyperraft-runtime": {
+      "tests": 163,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 32
+    },
+    "hyperraft-server": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    },
+    "hyperraft-storage": {
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 12
+    },
+    "hyperraft-observability": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 13
+    },
+    "hyperraft-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    },
+    "hyperraft-transport": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 10
+    },
+    "hyperraft-control-app": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "hyperraft-consensus": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "hyperraft-replication": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    },
+    "hyperraft-benchmark": {
+      "tests": 99,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "suites": 25
+    },
+    "hyperraft-client": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 4
+    },
+    "hyperraft-integration-test": {
+      "tests": 198,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 40
+    },
+    "hyperraft-control-plane": {
+      "tests": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 30
+    },
+    "hyperraft-spring-boot-starter": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 2
+    },
+    "hyperraft-transport-aeron": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 2
+    },
+    "hyperraft-tools": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    }
+  },
+  "total": {
+    "tests": 796,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "suites": 184
+  },
+  "interpretation": "JUnit test executions by Gradle task; integration module is a subset; do not assume unique test methods across tasks"
+}

@@ -1,0 +1,266 @@
+[
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 54707231,
+      "startup-default": 52452885,
+      "explicit-preload": 34404588
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 45865058,
+      "startup-default": 42711182,
+      "explicit-preload": 57924653
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 55917360,
+      "startup-default": 68714123,
+      "explicit-preload": 32406386
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 99089376,
+      "startup-default": 81535901,
+      "explicit-preload": 56818258
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 90989698,
+      "startup-default": 49741575,
+      "explicit-preload": 51950786
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 112221114,
+      "startup-default": 64306193,
+      "explicit-preload": 47225490
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 22436391,
+      "startup-default": 2521644,
+      "explicit-preload": 615521
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 17598319,
+      "startup-default": 1164898,
+      "explicit-preload": 637773
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 13280752,
+      "startup-default": 3840537,
+      "explicit-preload": 691062
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 28090183,
+      "startup-default": 34905,
+      "explicit-preload": 1208750
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 19742837,
+      "startup-default": 5725184,
+      "explicit-preload": 597027
+    }
+  },
+  {
+    "engine": "HYPERRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 48131037,
+      "startup-default": 4374176,
+      "explicit-preload": 6209459
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 17170589,
+      "startup-default": 18622897,
+      "explicit-preload": 16222661
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 20985868,
+      "startup-default": 21080168,
+      "explicit-preload": 16535631
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "probe-free",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 22019467,
+      "startup-default": 13609113,
+      "explicit-preload": 11431165
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 44117779,
+      "startup-default": 29697726,
+      "explicit-preload": 25003315
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 68847377,
+      "startup-default": 44641804,
+      "explicit-preload": 35908273
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "e2e",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 47887635,
+      "startup-default": 36073596,
+      "explicit-preload": 26199162
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": null,
+      "startup-default": null,
+      "explicit-preload": null
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": null,
+      "startup-default": null,
+      "explicit-preload": null
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "1.4",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": null,
+      "startup-default": null,
+      "explicit-preload": null
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 1,
+    "nanos": {
+      "cold-control": 18785628,
+      "startup-default": 511957,
+      "explicit-preload": 992716
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 2,
+    "nanos": {
+      "cold-control": 24005741,
+      "startup-default": 2080820,
+      "explicit-preload": 1555268
+    }
+  },
+  {
+    "engine": "JRAFT",
+    "metric": "compute",
+    "profile": "diagnostic",
+    "trial": 3,
+    "nanos": {
+      "cold-control": 15042831,
+      "startup-default": 1348889,
+      "explicit-preload": 712882
+    }
+  }
+]

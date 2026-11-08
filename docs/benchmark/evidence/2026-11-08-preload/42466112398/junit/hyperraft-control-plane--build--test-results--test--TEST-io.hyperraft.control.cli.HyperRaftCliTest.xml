@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.cli.HyperRaftCliTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:17:46.188Z" hostname="runnervm7aw5e" time="0.013">
+  <properties/>
+  <testcase name="manualRecoveryRequiresWriteImpactAcceptanceAndBindsRevision()" classname="io.hyperraft.control.cli.HyperRaftCliTest" time="0.005"/>
+  <testcase name="invalidUrlAndPermissionFailureHaveStableExitCodes()" classname="io.hyperraft.control.cli.HyperRaftCliTest" time="0.0"/>
+  <testcase name="mutationUsesOnlyVersionedHttpsApiAndMachineOutput()" classname="io.hyperraft.control.cli.HyperRaftCliTest" time="0.0"/>
+  <testcase name="transferCommandsNeverRetryOrExecutePreparationImplicitly()" classname="io.hyperraft.control.cli.HyperRaftCliTest" time="0.002"/>
+  <testcase name="rebalanceExecutionAndRecoveryBindExactIdsAndNeverResendOnLostResponse()" classname="io.hyperraft.control.cli.HyperRaftCliTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

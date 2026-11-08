@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/preload-data",
+  "diskFreeBytes": 12624273408,
+  "loadAverage": [
+    2.916015625,
+    1.60791015625,
+    0.6806640625
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-11-08T09:46:46.188238+00:00"
+}

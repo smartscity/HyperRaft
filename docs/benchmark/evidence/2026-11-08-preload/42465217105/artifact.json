@@ -1,0 +1,7 @@
+{
+  "run": 42465217105,
+  "artifact": 13611790581,
+  "size": 2338,
+  "sha256": "75402d4eedd3aebe9c54c095c51bc4bd8b201cdff5645688f338294025d39cb7",
+  "status": "FAIL before Java tests and timing"
+}

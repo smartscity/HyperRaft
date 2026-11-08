@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.operation.FileOperationAdmissionStoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:17:51.381Z" hostname="runnervm7aw5e" time="0.01">
+  <properties/>
+  <testcase name="receiptsRoundTripEveryResourceAndRejectCorruption()" classname="io.hyperraft.control.operation.FileOperationAdmissionStoreTest" time="0.005"/>
+  <testcase name="restartReturnsIndeterminateReceiptWithoutRunningDuplicate()" classname="io.hyperraft.control.operation.FileOperationAdmissionStoreTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

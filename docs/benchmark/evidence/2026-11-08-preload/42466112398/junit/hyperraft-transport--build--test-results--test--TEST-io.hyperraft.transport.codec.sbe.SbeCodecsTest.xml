@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.codec.sbe.SbeCodecsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:26:36.888Z" hostname="runnervm7aw5e" time="0.109">
+  <properties/>
+  <testcase name="rejectsEveryTruncationAndTrailingDataWithoutPoisoningNextCall()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.005"/>
+  <testcase name="validatesRequestAndAssociatedResultType()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.002"/>
+  <testcase name="validatesUnsignedVariableLengthsBeforeAllocating()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.002"/>
+  <testcase name="schemaMetadataRejectsReservedAndNegativeValues()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="rejectsInvalidNullRepresentationAndAcceptsEmptyBinaryValues()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="frameMatchesGeneratedHeaderAndPinnedWireBytes()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="neverFallsBackToRecordEncoding()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="enforcesExactRequestAndResultSizeLimits()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.004"/>
+  <testcase name="boundsRegistrationAndSnapshotsBuilderState()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.003"/>
+  <testcase name="[1] RECORD" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.008"/>
+  <testcase name="[2] SBE" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="registrationRejectsDuplicateTypesAndWireIdentities()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="rejectsAdapterLengthFailureBeforeEncodingAndEnforcesConsumption()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="rejectsUnknownSchemasTemplatesVersionsAndBlockLengths()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.002"/>
+  <testcase name="[1] RECORD" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.002"/>
+  <testcase name="[2] SBE" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.001"/>
+  <testcase name="sharedBindingsRemainIndependentAcrossConcurrentCalls()" classname="io.hyperraft.transport.codec.sbe.SbeCodecsTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RecoveryAcceptanceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:24:11.728Z" hostname="runnervm7aw5e" time="7.096">
+  <properties/>
+  <testcase name="oldLeaderUncommittedSuffixIsRepairedAfterRecovery(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="1.442"/>
+  <testcase name="committedBusinessStateIsRebuiltBeforeRejoin(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="1.04"/>
+  <testcase name="threeGroupsReplayIndependentCommittedState(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="0.602"/>
+  <testcase name="oldLeaderRestartsAsFollowerAndConverges(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="1.518"/>
+  <testcase name="corruptCommittedLogPreventsAnyProtocolStartup(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="0.367"/>
+  <testcase name="restartedFollowerCatchesUpAfterOfflineWrites(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="0.99"/>
+  <testcase name="durableUncommittedTailStaysOutOfRecoveredBusinessState(Path)" classname="io.hyperraft.integration.RecoveryAcceptanceTest" time="1.132"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

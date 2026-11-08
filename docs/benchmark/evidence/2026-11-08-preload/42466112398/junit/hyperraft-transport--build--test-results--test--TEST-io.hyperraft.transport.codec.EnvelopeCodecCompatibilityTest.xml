@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:26:36.837Z" hostname="runnervm7aw5e" time="0.021">
+  <properties/>
+  <testcase name="preservesDistinctPeerAndRpcPayloadBounds()" classname="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" time="0.006"/>
+  <testcase name="pinsWriteV4BytesAndRejectsV1()" classname="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" time="0.003"/>
+  <testcase name="boundsTextByUtf8BytesAndPreservesAbsentHints()" classname="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" time="0.005"/>
+  <testcase name="preservesQueryV2Bytes()" classname="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" time="0.002"/>
+  <testcase name="preservesPeerV1Bytes()" classname="io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

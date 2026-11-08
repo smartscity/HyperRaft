@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 13612971683,
+      "node_id": "MDg6QXJ0aWZhY3QxMzYxMjk3MTY4Mw==",
+      "name": "normal-write-preload-1",
+      "size_in_bytes": 117760711,
+      "url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/13612971683",
+      "archive_download_url": "https://api.github.com/repos/smartscity/HyperRaft/actions/artifacts/13612971683/zip",
+      "expired": false,
+      "digest": "sha256:88cbc5d9aac398bb063082e6b13dba69c87e73a3007e1dfefb912a03e711f73d",
+      "created_at": "2026-11-08T09:55:50Z",
+      "updated_at": "2026-11-08T09:55:50Z",
+      "expires_at": "2027-02-06T09:42:43Z",
+      "workflow_run": {
+        "id": 42468333347,
+        "repository_id": 1413870697,
+        "head_repository_id": 1413870697,
+        "head_branch": "codex/autonomous-storage-20261107",
+        "head_sha": "d81961d81de8a19d311ec6aa37c10ba0752aea73"
+      }
+    }
+  ]
+}

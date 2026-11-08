@@ -128,3 +128,33 @@ Java harness or build input changed. It reruns Python and both native task gates
 Only offline correlation, dispatch and documentation change, so another full Java
 suite is not presented as fresh. Artifact 13612167613 SHA-256:
 `6c876204d7420dc57f9d48bb3134838c4bec4dd5819b9a9f89f8f0b3252e7fa0`.
+
+## Completed comparison and acceptance outcome
+
+Final run 42468333347 at d81961d succeeded: all 36 requests and 18 atomic traces,
+396.776913 seconds for the timed matrix, independent remote and local reductions
+identical. Artifact 13612971683 is 117760711 bytes, SHA-256
+`88cbc5d9aac398bb063082e6b13dba69c87e73a3007e1dfefb912a03e711f73d`.
+Fresh 134 Python and 13 native tests pass; the e271510 full clean build and 153
+full gates are inherited only after unchanged-source and pinned-artifact checks.
+
+Named Runtime/account initialization before readiness: PASS in all S/B diagnostic
+trials, without business warmup. H diagnostic means: 1.4 A/S/B =
+17.772/2.509/0.648 ms; position 3 = 31.988/3.378/2.672 ms.
+Probe-free H means = 52.163/54.626/41.579 ms; J = 20.059/17.771/14.730 ms.
+Default S has an observed +4.72% H mean regression; stable real first-write gain
+is NOT_VERIFIED. B's observed H mean improvement is 20.29%, with one trial slower
+and H still 2.82 times J. Neither default parity nor a universal speedup is claimed.
+The remaining task-carrier and codec first-use initialization, handoff/polling and
+commit-file dependencies are documented as separate NOT RUN candidates.
+
+Reports preserve every old artifact, all twelve positions, complete leaf indexes,
+per-trial data, startup costs and bilingual diagrams. All 94 SVGs render, exported
+Mermaid labels are portable SVG text, local links and English-language checks pass.
+Architecture/design-pattern review remains PASS: no additional production change
+since the initial bounded preparation; the follow-up fix is offline request-scope
+ownership, with original raw events and strict leader/term/history checks retained.
+
+- [Chinese report](../benchmark/analysis/2026-11-08-preload/README.zh-CN.md)
+- [English report](../benchmark/analysis/2026-11-08-preload/README.en.md)
+- [Verification receipt](../benchmark/evidence/2026-11-08-preload/42468333347/validation.json)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.PendingApplyResultsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T09:26:19.680Z" hostname="runnervm7aw5e" time="0.008">
+  <properties/>
+  <testcase name="identityIncludesTermAndPayloadAndClosingPreventsLateResult()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.004"/>
+  <testcase name="expiredAndIneligibleWritesDoNotInvokeResultEncoder()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.001"/>
+  <testcase name="sizeLimitAndEncodingFailureDoNotEscapeIntoApply()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.0"/>
+  <testcase name="capacityIsReleasedExactlyOnceEvenWhenClosedBeforeBinding()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

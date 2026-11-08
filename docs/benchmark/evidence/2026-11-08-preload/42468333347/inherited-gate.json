@@ -1,0 +1,36 @@
+{
+  "source": "e271510f0887abf153e40b2b1a22161115595821",
+  "run": 42466112398,
+  "job": 128685899861,
+  "artifact": 13612167613,
+  "sha256": "6c876204d7420dc57f9d48bb3134838c4bec4dd5819b9a9f89f8f0b3252e7fa0",
+  "tests": {
+    "normalStageTest": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "singleWriteTest": [
+      7,
+      0,
+      0,
+      0
+    ],
+    "test": [
+      783,
+      0,
+      0,
+      5
+    ]
+  },
+  "unchangedProductionAndJavaHarness": true,
+  "changedPaths": [
+    ".github/workflows/benchmark-preload.yml",
+    "docs/benchmark/dispatch/2026-11-08-preload.json",
+    "docs/engineering/Normal-Write-Startup-Preparation-2026-11-08.md",
+    "scripts/benchmark/normal_single_analysis.py",
+    "scripts/benchmark/test_normal_single_write.py"
+  ],
+  "scope": "Full clean build and 153 gates inherited; Python and native cases rerun"
+}

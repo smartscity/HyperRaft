@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["S 默认启动 · HYPERRAFT"]
+    direction TB
+    subgraph HS["main → ready: 8938.902 ms"]
+      direction TB
+      H1["组装时初始化写入处理类型<br/>账户构造时初始化计算类型"]
+      H2["业务就绪；历史为空"]
+      H1 --> H2
+    end
+    H3["第一笔业务请求<br/>不再首次加载上述类型"]
+    H2 --> H3
+  end
+  subgraph J["S 默认启动 · JRAFT"]
+    direction TB
+    subgraph JS["main → ready: 7320.074 ms"]
+      direction TB
+      J1["原有队列、RocksDB 初始化<br/>账户构造时初始化计算类型"]
+      J2["业务就绪；历史为空"]
+      J1 --> J2
+    end
+    J3["第一笔业务请求<br/>不再首次加载上述类型"]
+    J2 --> J3
+  end
+  H ~~~ J

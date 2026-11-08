@@ -1,0 +1,674 @@
+[
+  {
+    "name": "cold-control-diagnostic-1-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "cold-control",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 21,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-3-state-2",
+        "threadId": 48,
+        "beginRelativeRequestNanos": 63650873,
+        "endRelativeRequestNanos": 85633035,
+        "durationNanos": 21982162,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -606118362
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "hyperraft-node-2-2",
+        "threadId": 41,
+        "beginRelativeRequestNanos": 9872990,
+        "endRelativeRequestNanos": 27869610,
+        "durationNanos": 17996620,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -548354937
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-2-state-2",
+        "threadId": 38,
+        "beginRelativeRequestNanos": 62715875,
+        "endRelativeRequestNanos": 85508863,
+        "durationNanos": 22792988,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -605994190
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-1-state-2",
+        "threadId": 28,
+        "beginRelativeRequestNanos": 62240336,
+        "endRelativeRequestNanos": 85009179,
+        "durationNanos": 22768843,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -605494506
+      }
+    ]
+  },
+  {
+    "name": "cold-control-diagnostic-1-JRAFT",
+    "engine": "JRAFT",
+    "variant": "cold-control",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 140,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4752475780,
+        "endRelativeRequestNanos": -4752114645,
+        "durationNanos": 361135,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4239932392
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4683845837,
+        "endRelativeRequestNanos": -4655473423,
+        "durationNanos": 28372414,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4143291170
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "JRaft-FSMCaller-Disruptor-0",
+        "threadId": 45,
+        "beginRelativeRequestNanos": 20477953,
+        "endRelativeRequestNanos": 33057267,
+        "durationNanos": 12579314,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -545239520
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-1-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "startup-default",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 54,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -7558279749,
+        "endRelativeRequestNanos": -7537001012,
+        "durationNanos": 21278737,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 7001369051
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6361206849,
+        "endRelativeRequestNanos": -6349308656,
+        "durationNanos": 11898193,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5813676695
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-1-JRAFT",
+    "engine": "JRAFT",
+    "variant": "startup-default",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 161,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5085632572,
+        "endRelativeRequestNanos": -5085234017,
+        "durationNanos": 398555,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4573295865
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5002082956,
+        "endRelativeRequestNanos": -4955398416,
+        "durationNanos": 46684540,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4443460264
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5400253628,
+        "endRelativeRequestNanos": -5384048181,
+        "durationNanos": 16205447,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4872110029
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-1-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "explicit-preload",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 116,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -7633381198,
+        "endRelativeRequestNanos": -7583880550,
+        "durationNanos": 49500648,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 7046955620
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -7349951319,
+        "endRelativeRequestNanos": -7330587967,
+        "durationNanos": 19363352,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 6793663037
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-1-JRAFT",
+    "engine": "JRAFT",
+    "variant": "explicit-preload",
+    "trial": 1,
+    "clockAlignmentP95DeviationNanos": 159,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5904666049,
+        "endRelativeRequestNanos": -5852900075,
+        "durationNanos": 51765974,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5338624565
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5405322725,
+        "endRelativeRequestNanos": -5404111901,
+        "durationNanos": 1210824,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4889836391
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5139490945,
+        "endRelativeRequestNanos": -5076936324,
+        "durationNanos": 62554621,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4562660814
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-2-JRAFT",
+    "engine": "JRAFT",
+    "variant": "startup-default",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 162,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4602752655,
+        "endRelativeRequestNanos": -4602379978,
+        "durationNanos": 372677,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4090276204
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4532027819,
+        "endRelativeRequestNanos": -4477179078,
+        "durationNanos": 54848741,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 3965075304
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4953057767,
+        "endRelativeRequestNanos": -4932517043,
+        "durationNanos": 20540724,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4420413269
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-2-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "startup-default",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 66,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6780917577,
+        "endRelativeRequestNanos": -6768779284,
+        "durationNanos": 12138293,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 6252243211
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5585928649,
+        "endRelativeRequestNanos": -5577011257,
+        "durationNanos": 8917392,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5060475184
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-2-JRAFT",
+    "engine": "JRAFT",
+    "variant": "explicit-preload",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 131,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6497150908,
+        "endRelativeRequestNanos": -6472073273,
+        "durationNanos": 25077635,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5959630977
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6032605138,
+        "endRelativeRequestNanos": -6031439158,
+        "durationNanos": 1165980,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5518996862
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5718383758,
+        "endRelativeRequestNanos": -5688737301,
+        "durationNanos": 29646457,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5176295005
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-2-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "explicit-preload",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 40,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6983910926,
+        "endRelativeRequestNanos": -6939808881,
+        "durationNanos": 44102045,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 6383233437
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6749807650,
+        "endRelativeRequestNanos": -6740088600,
+        "durationNanos": 9719050,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 6183513156
+      }
+    ]
+  },
+  {
+    "name": "cold-control-diagnostic-2-JRAFT",
+    "engine": "JRAFT",
+    "variant": "cold-control",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 141,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4699362968,
+        "endRelativeRequestNanos": -4698902047,
+        "durationNanos": 460921,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4179765094
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4612748042,
+        "endRelativeRequestNanos": -4553450348,
+        "durationNanos": 59297694,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4034313395
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "JRaft-FSMCaller-Disruptor-0",
+        "threadId": 27,
+        "beginRelativeRequestNanos": 37379635,
+        "endRelativeRequestNanos": 54723010,
+        "durationNanos": 17343375,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -573859963
+      }
+    ]
+  },
+  {
+    "name": "cold-control-diagnostic-2-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "cold-control",
+    "trial": 2,
+    "clockAlignmentP95DeviationNanos": 21,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-2-state-2",
+        "threadId": 38,
+        "beginRelativeRequestNanos": 57260544,
+        "endRelativeRequestNanos": 72417809,
+        "durationNanos": 15157265,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -591783458
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-1-state-2",
+        "threadId": 28,
+        "beginRelativeRequestNanos": 56739971,
+        "endRelativeRequestNanos": 71363398,
+        "durationNanos": 14623427,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -590729047
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "hyperraft-node-2-2",
+        "threadId": 41,
+        "beginRelativeRequestNanos": 11245633,
+        "endRelativeRequestNanos": 24932079,
+        "durationNanos": 13686446,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -544297728
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-3-state-2",
+        "threadId": 48,
+        "beginRelativeRequestNanos": 57095826,
+        "endRelativeRequestNanos": 72450721,
+        "durationNanos": 15354895,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -591816370
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-3-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "explicit-preload",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 30,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6705386158,
+        "endRelativeRequestNanos": -6656598844,
+        "durationNanos": 48787314,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 6123226752
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6412823915,
+        "endRelativeRequestNanos": -6387999904,
+        "durationNanos": 24824011,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5854627812
+      }
+    ]
+  },
+  {
+    "name": "explicit-preload-diagnostic-3-JRAFT",
+    "engine": "JRAFT",
+    "variant": "explicit-preload",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 130,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6030815518,
+        "endRelativeRequestNanos": -5979930676,
+        "durationNanos": 50884842,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5474793445
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5515593532,
+        "endRelativeRequestNanos": -5513000224,
+        "durationNanos": 2593308,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5007862993
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5171865271,
+        "endRelativeRequestNanos": -5138349786,
+        "durationNanos": 33515485,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4633212555
+      }
+    ]
+  },
+  {
+    "name": "cold-control-diagnostic-3-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "cold-control",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 30,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-3-state-2",
+        "threadId": 48,
+        "beginRelativeRequestNanos": 51128261,
+        "endRelativeRequestNanos": 91958946,
+        "durationNanos": 40830685,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -608806006
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-2-state-2",
+        "threadId": 38,
+        "beginRelativeRequestNanos": 51980755,
+        "endRelativeRequestNanos": 91618048,
+        "durationNanos": 39637293,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -608465108
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "hyperraft-node-1-2",
+        "threadId": 31,
+        "beginRelativeRequestNanos": 5437361,
+        "endRelativeRequestNanos": 16037850,
+        "durationNanos": 10600489,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -532884910
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "hyperraft-node-1-state-2",
+        "threadId": 28,
+        "beginRelativeRequestNanos": 49368239,
+        "endRelativeRequestNanos": 89565449,
+        "durationNanos": 40197210,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -606412509
+      }
+    ]
+  },
+  {
+    "name": "cold-control-diagnostic-3-JRAFT",
+    "engine": "JRAFT",
+    "variant": "cold-control",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 130,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5318782278,
+        "endRelativeRequestNanos": -5318347225,
+        "durationNanos": 435053,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4810270028
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5234780446,
+        "endRelativeRequestNanos": -5183503021,
+        "durationNanos": 51277425,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4675425824
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "JRaft-FSMCaller-Disruptor-0",
+        "threadId": 27,
+        "beginRelativeRequestNanos": 27930992,
+        "endRelativeRequestNanos": 39273691,
+        "durationNanos": 11342699,
+        "beforeReady": false,
+        "marginBeforeReadyNanos": -547350888
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-3-HYPERRAFT",
+    "engine": "HYPERRAFT",
+    "variant": "startup-default",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 54,
+    "events": [
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -6109528821,
+        "endRelativeRequestNanos": -6082590438,
+        "durationNanos": 26938383,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 5548409036
+      },
+      {
+        "loadedClass": "io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4810895741,
+        "endRelativeRequestNanos": -4802152369,
+        "durationNanos": 8743372,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4267970967
+      }
+    ]
+  },
+  {
+    "name": "startup-default-diagnostic-3-JRAFT",
+    "engine": "JRAFT",
+    "variant": "startup-default",
+    "trial": 3,
+    "clockAlignmentP95DeviationNanos": 141,
+    "events": [
+      {
+        "loadedClass": "com.alipay.sofa.jraft.core.NodeImpl$LogEntryAndClosureHandler",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4928488976,
+        "endRelativeRequestNanos": -4928104347,
+        "durationNanos": 384629,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4414697037
+      },
+      {
+        "loadedClass": "com.alipay.sofa.jraft.storage.impl.RocksDBLogStorage",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -4853228072,
+        "endRelativeRequestNanos": -4812717661,
+        "durationNanos": 40510411,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4299310351
+      },
+      {
+        "loadedClass": "io.hyperraft.benchmark.account.AccountComputation",
+        "thread": "main",
+        "threadId": 1,
+        "beginRelativeRequestNanos": -5282865535,
+        "endRelativeRequestNanos": -5262211814,
+        "durationNanos": 20653721,
+        "beforeReady": true,
+        "marginBeforeReadyNanos": 4748804504
+      }
+    ]
+  }
+]

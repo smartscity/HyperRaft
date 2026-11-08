@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["S default startup · HYPERRAFT"]
+    direction TB
+    subgraph HS["main → ready: 8938.902 ms"]
+      direction TB
+      H1["Assembly initializes write-work types<br/>Account constructor initializes computation"]
+      H2["Ready; empty business history"]
+      H1 --> H2
+    end
+    H3["First business request<br/>Named types already initialized"]
+    H2 --> H3
+  end
+  subgraph J["S default startup · JRAFT"]
+    direction TB
+    subgraph JS["main → ready: 7320.074 ms"]
+      direction TB
+      J1["Existing queue and RocksDB initialization<br/>Account constructor initializes computation"]
+      J2["Ready; empty business history"]
+      J1 --> J2
+    end
+    J3["First business request<br/>Named types already initialized"]
+    J2 --> J3
+  end
+  H ~~~ J
