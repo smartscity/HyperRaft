@@ -76,3 +76,14 @@ Strategy, worker, protocol state or registry is introduced. Class-only B may
 perform classloader/native-library initialization internally; it performs no
 business request or application/log mutation. Remaining lambda/JIT/native cold
 work is not claimed to be eliminated.
+
+## Download-only failure and corrected dispatch
+
+Run 42465217105 at 377f07b passed 132 Python tests, then failed downloading the
+Gradle 8.14.5 distribution at the wrapper's 10-second network timeout. No Java
+tests or timed samples started. Preserve artifact 13611790581, SHA-256
+`75402d4eedd3aebe9c54c095c51bc4bd8b201cdff5645688f338294025d39cb7`.
+Revision 2 bootstraps the same wrapper distribution with a 60-second network
+timeout, then restores the exact wrapper properties bytes before builds. It has
+no download retry loop and changes no compiled input, runtime or measurement
+option. The corrected dispatch still requires all fresh gates before timing.
