@@ -158,3 +158,28 @@ tasks.register<Test>("normalStageTest") {
     jvmArgs(benchmarkJvmArgs)
     doFirst { jvmArgs("-javaagent:${tasks.jar.get().archiveFile.get().asFile.absolutePath}") }
 }
+
+tasks.register<Test>("singleWriteTest") {
+    description = "One native business write after verified empty, converged startup."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching("*SingleWriteReadinessTest")
+        includeTestsMatching("*NormalSingleWriteTest")
+    }
+    dependsOn(tasks.jar)
+    for (property in listOf("hyperraft.diagnostics", "benchmark.normalWriteProbes",
+            "benchmark.replicationProbes", "benchmark.admissionProbes", "benchmark.sendPathProbes",
+            "benchmark.observe", "benchmark.alignJraft")) {
+        systemProperty(property, "true")
+    }
+    systemProperty("hyperraft.benchmark.accountHistory", "SHARED")
+    systemProperty("benchmark.replication.requests", "1")
+    for (property in listOf("jraft.signal.node.describe.dir", "jraft.signal.node.metrics.dir",
+            "jraft.signal.thread.pool.metrics.dir")) {
+        systemProperty(property, layout.buildDirectory.dir("single-write-native-logs").get().asFile.absolutePath)
+    }
+    jvmArgs(benchmarkJvmArgs)
+    doFirst { jvmArgs("-javaagent:${tasks.jar.get().archiveFile.get().asFile.absolutePath}") }
+}

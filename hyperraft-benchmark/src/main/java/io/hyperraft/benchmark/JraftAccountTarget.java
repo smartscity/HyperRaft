@@ -125,6 +125,21 @@ final class JraftAccountTarget implements AccountComparisonTarget {
         throw new IllegalStateException("JRaft account replica divergence");
     }
 
+    /**
+     * Reads public native positions after startup; the leader term comes from its FSM.
+     */
+    @Override
+    public SingleWriteReadiness.Snapshot readiness() {
+        var replicas = nodes.stream().map(node -> node.replica(GROUP)).map(replica -> {
+            var nativeNode = replica.node();
+            return new SingleWriteReadiness.Replica(nativeNode.getNodeId().getPeerId().toString(),
+                    nativeNode.getLeaderId().toString(), nativeNode.isLeader(), nativeNode.getLastLogIndex(),
+                    nativeNode.getLastCommittedIndex(), nativeNode.getLastAppliedLogIndex(),
+                    replica.machine().failure() == null);
+        }).toList();
+        return new SingleWriteReadiness.Snapshot(leader.machine().term(), replicas);
+    }
+
     @Override
     public long committedIndex() {
         return leader.node().getLastCommittedIndex();

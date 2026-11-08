@@ -116,6 +116,23 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
         throw new IllegalStateException("account replica divergence");
     }
 
+    /**
+     * Reads existing immutable views; no protocol collection is inspected directly.
+     */
+    @Override
+    public SingleWriteReadiness.Snapshot readiness() {
+        var replicas = fleet.servers().stream().map(server -> {
+            var view = server.view(group());
+            var apply = server.applyView(group());
+            return new SingleWriteReadiness.Replica(view.nodeId().value(),
+                    view.leaderId() == null ? "" : view.leaderId().value(),
+                    view.role() == ReplicaRole.LEADER, view.lastLogIndex(),
+                    view.commitIndex(), apply.appliedIndex(), view.running()
+                            && view.failure() == null && apply.failure() == null && !apply.pendingApply());
+        }).toList();
+        return new SingleWriteReadiness.Snapshot(leader.view(group()).currentTerm(), replicas);
+    }
+
     @Override
     public long committedIndex() {
         return leader.view(group()).commitIndex();

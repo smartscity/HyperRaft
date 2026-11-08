@@ -17,6 +17,11 @@ interface AccountComparisonTarget extends AccountLoadTarget {
         return java.util.Map.of();
     }
 
+    /**
+     * Projects native startup progress for first-business-request qualification.
+     */
+    SingleWriteReadiness.Snapshot readiness();
+
     long committedIndex();
 
     List<AccountStateMachine> machines();
