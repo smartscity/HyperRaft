@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph H["HyperRaft · 18.072 ms"]
+    direction TB
+    H0["接纳至首次发送<br/>9.140 ms"]
+    H1["发送至 ACK<br/>包含第 8 项<br/>8.778 ms"]
+    H2["ACK 至提交派发<br/>0.153 ms"]
+    H0 --> H1 --> H2
+  end
+  subgraph J["JRaft 1.4.1 · 15.903 ms"]
+    direction TB
+    J0["接纳至首次发送<br/>5.612 ms"]
+    J1["发送至 ACK<br/>包含第 8 项<br/>10.252 ms"]
+    J2["ACK 至提交派发<br/>0.039 ms"]
+    J0 --> J1 --> J2
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 memory
+  class H1 network
+  class H2 memory
+  class J0 memory
+  class J1 network
+  class J2 memory

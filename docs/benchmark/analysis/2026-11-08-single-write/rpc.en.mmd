@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · 8.778 ms"]
+    direction TB
+    H0["Send to follower acceptance<br/>2.373 ms"]
+    H1["Follower storage queue<br/>0.389 ms"]
+    H2["Full follower persistence<br/>4.143 ms"]
+    H3["Durable to ACK send<br/>0.068 ms"]
+    H4["Return and Leader consumption<br/>1.805 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft 1.4.1 · 10.252 ms"]
+    direction TB
+    J0["Full send-to-ACK interval<br/>selected peer UNKNOWN<br/>do not substitute fastest follower<br/>10.252 ms"]
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 network
+  class H1 memory
+  class H2 disk
+  class H3 memory
+  class H4 network
+  class J0 network

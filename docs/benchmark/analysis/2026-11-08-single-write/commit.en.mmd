@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph H["HyperRaft · 18.072 ms"]
+    direction TB
+    H0["Accepted to first send<br/>9.140 ms"]
+    H1["Send to ACK<br/>includes position 8<br/>8.778 ms"]
+    H2["ACK to commit dispatch<br/>0.153 ms"]
+    H0 --> H1 --> H2
+  end
+  subgraph J["JRaft 1.4.1 · 15.903 ms"]
+    direction TB
+    J0["Accepted to first send<br/>5.612 ms"]
+    J1["Send to ACK<br/>includes position 8<br/>10.252 ms"]
+    J2["ACK to commit dispatch<br/>0.039 ms"]
+    J0 --> J1 --> J2
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 memory
+  class H1 network
+  class H2 memory
+  class J0 memory
+  class J1 network
+  class J2 memory

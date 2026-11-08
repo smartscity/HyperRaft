@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "measuredRun": "42456870113",
+  "measuredSource": "5cceb5653b446a96eac6b451aebba746727639b5",
+  "measurement": "COMPLETE",
+  "productionAndBenchmarkJava": "MATCH measured source; report files only",
+  "nativeTests": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pythonTests": 127,
+  "completeTraces": 6,
+  "independentBusinessRequests": 12,
+  "percentiles": "N/A",
+  "capacity": "N/A",
+  "rawReduction": "Independent local reduction equals Actions output",
+  "exactPartitions": "PASS: 1+9+12+3+4+5, 2=9+12, nested components",
+  "oldReports": "UNCHANGED since 3231755; unrelated pre-existing evidence edits excluded",
+  "rendering": {
+    "mermaid": "11.17.2",
+    "total": 14,
+    "passed": 14,
+    "results": [
+      {
+        "file": "overview.zh-CN.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "timeline.zh-CN.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "overview.en.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "timeline.en.svg",
+        "status": "PASS",
+        "kind": "resource SVG"
+      },
+      {
+        "file": "admission.en.svg",
+        "status": "PASS",
+        "width": 629.265625,
+        "height": 616,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "admission.zh-CN.svg",
+        "status": "PASS",
+        "width": 567.890625,
+        "height": 592,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "apply.en.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 616,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "apply.zh-CN.svg",
+        "status": "PASS",
+        "width": 575,
+        "height": 568,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "commit.en.svg",
+        "status": "PASS",
+        "width": 596.46875,
+        "height": 454,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "commit.zh-CN.svg",
+        "status": "PASS",
+        "width": 489.6875,
+        "height": 454,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "flow.en.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 940,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "flow.zh-CN.svg",
+        "status": "PASS",
+        "width": 621.3125,
+        "height": 844,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "rpc.en.svg",
+        "status": "PASS",
+        "width": 655,
+        "height": 754,
+        "kind": "Mermaid"
+      },
+      {
+        "file": "rpc.zh-CN.svg",
+        "status": "PASS",
+        "width": 585.71875,
+        "height": 706,
+        "kind": "Mermaid"
+      }
+    ]
+  },
+  "performanceOptimization": "NOT RUN; diagnostic experiment only",
+  "failedAttempt": {
+    "run": "42456413770",
+    "status": "INCOMPLETE",
+    "requestsRetained": 7,
+    "pooled": false
+  },
+  "inheritedProduction": {
+    "run": "42446672268",
+    "source": "c3dd7f1ab3f1c06dde39667f6d1e5b93911e4921",
+    "status": "VERIFIED by Actions; not rerun"
+  },
+  "localLinks": 92
+}

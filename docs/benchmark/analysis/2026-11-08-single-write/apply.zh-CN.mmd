@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph H["HyperRaft · 5.628 ms"]
+    direction TB
+    H0["10. 提交任务排队<br/>0.970 ms"]
+    H1["11. 提交位置持久化<br/>1.922 ms"]
+    H2["协议线程确认完成<br/>0.183 ms"]
+    H3["交给状态机并开始业务<br/>2.553 ms"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft 1.4.1 · 3.136 ms"]
+    direction TB
+    J0["提交事件至业务开始<br/>不含独立提交位置落盘<br/>3.136 ms"]
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 memory
+  class H1 disk
+  class H2 memory
+  class H3 memory
+  class J0 memory

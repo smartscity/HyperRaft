@@ -1,0 +1,4444 @@
+{
+  "capacity": "N/A",
+  "environment": {
+    "architecture": "amd64",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "cpuCores": 2,
+    "cpuModel": "AMD EPYC 7763 64-Core Processor",
+    "disk": "/dev/root",
+    "filesystem": "ext4",
+    "isolation": "shared-client-server-cpu",
+    "jdkVendor": "Eclipse Adoptium",
+    "jdkVersion": "21.0.13+9-LTS",
+    "memoryBytes": 8317935616,
+    "os": "Linux 7.0.0-1017-azure"
+  },
+  "illustratedTrial": 1,
+  "measuredBusinessRequests": 12,
+  "percentiles": "N/A",
+  "samples": [
+    {
+      "baseline": {
+        "observations": 48,
+        "readyNanos": 178065932530,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 177562100891
+      },
+      "diagnostic": false,
+      "e2eNanos": 49213438,
+      "engine": "HYPERRAFT",
+      "folder": "probe-free-1-HYPERRAFT/20261108-070046-normal-single-f1c87efa-9fea-4565-807c-69b832357fab",
+      "name": "probe-free-1-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 1
+    },
+    {
+      "baseline": {
+        "observations": 49,
+        "readyNanos": 183150603973,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:42561",
+              "node": "127.0.0.1:39935"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:42561",
+              "node": "127.0.0.1:42561"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:42561",
+              "node": "127.0.0.1:39457"
+            }
+          ]
+        },
+        "stableStartNanos": 182648532024
+      },
+      "diagnostic": false,
+      "e2eNanos": 18152529,
+      "engine": "JRAFT",
+      "folder": "probe-free-1-JRAFT/20261108-070052-normal-single-42b3ca52-7570-4223-8f05-834babd3857c",
+      "name": "probe-free-1-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 1
+    },
+    {
+      "baseline": {
+        "observations": 48,
+        "readyNanos": 192090803818,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:45531",
+              "node": "127.0.0.1:39643"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:45531",
+              "node": "127.0.0.1:46257"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:45531",
+              "node": "127.0.0.1:45531"
+            }
+          ]
+        },
+        "stableStartNanos": 191589784247
+      },
+      "diagnostic": false,
+      "e2eNanos": 18094468,
+      "engine": "JRAFT",
+      "folder": "probe-free-2-JRAFT/20261108-070100-normal-single-53d61cde-5f96-4b4e-88d6-effeacffbb28",
+      "name": "probe-free-2-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 2
+    },
+    {
+      "baseline": {
+        "observations": 48,
+        "readyNanos": 201391656505,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 200884024385
+      },
+      "diagnostic": false,
+      "e2eNanos": 39235072,
+      "engine": "HYPERRAFT",
+      "folder": "probe-free-2-HYPERRAFT/20261108-070109-normal-single-ac39f0da-4230-4ab8-8931-956ad676e994",
+      "name": "probe-free-2-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 2
+    },
+    {
+      "baseline": {
+        "observations": 48,
+        "readyNanos": 208413132701,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 207911282263
+      },
+      "diagnostic": false,
+      "e2eNanos": 43586774,
+      "engine": "HYPERRAFT",
+      "folder": "probe-free-3-HYPERRAFT/20261108-070115-normal-single-c2d7830a-ddc8-40d1-89a0-b505b814d480",
+      "name": "probe-free-3-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 3
+    },
+    {
+      "baseline": {
+        "observations": 49,
+        "readyNanos": 213306616951,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:34101",
+              "node": "127.0.0.1:39941"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:34101",
+              "node": "127.0.0.1:34101"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:34101",
+              "node": "127.0.0.1:34277"
+            }
+          ]
+        },
+        "stableStartNanos": 212804542026
+      },
+      "diagnostic": false,
+      "e2eNanos": 20042377,
+      "engine": "JRAFT",
+      "folder": "probe-free-3-JRAFT/20261108-070122-normal-single-44f6d673-4a9f-44e3-98b5-3149b1c2eb91",
+      "name": "probe-free-3-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "profile": "probe-free",
+      "trial": 3
+    },
+    {
+      "ackDetail": {
+        "deliveryToLock": 1723,
+        "enqueue": 13806,
+        "handle": 63569,
+        "inboxWait": 786977,
+        "returnToDelivery": 938731
+      },
+      "ackPeer": "node-1",
+      "baseline": {
+        "observations": 44,
+        "readyNanos": 226105338507,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-3",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 225598634571
+      },
+      "diagnostic": true,
+      "e2eNanos": 59935110,
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-1-HYPERRAFT/20261108-070131-normal-single-aa6d32f6-c61c-4683-a214-801fcc384175",
+      "followers": {
+        "node-1": {
+          "ackSent": 35721428,
+          "begin": 31510325,
+          "duration": 4142906,
+          "end": 35653231,
+          "forceNanos": {
+            "FORCE_DATA": 892935,
+            "FORCE_DIRECTORY": 181388,
+            "FORCE_METADATA": 1036202
+          },
+          "otherNanos": 2032381,
+          "queueNanos": 389056,
+          "received": 31121269
+        },
+        "node-2": {
+          "ackSent": 38275609,
+          "begin": 34252526,
+          "duration": 3955567,
+          "end": 38208093,
+          "forceNanos": {
+            "FORCE_DATA": 972865,
+            "FORCE_DIRECTORY": 282957,
+            "FORCE_METADATA": 525571
+          },
+          "otherNanos": 2174174,
+          "queueNanos": 315859,
+          "received": 33936667
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "node-3",
+      "leaderStorage": {
+        "begin": 27669191,
+        "duration": 6785595,
+        "end": 34454786,
+        "forceNanos": {
+          "FORCE_DATA": 1602538,
+          "FORCE_DIRECTORY": 490535,
+          "FORCE_METADATA": 782128
+        },
+        "otherNanos": 3910394
+      },
+      "milestonesNanos": {
+        "accepted": 19607858,
+        "ack": 37526234,
+        "commit": 37679610,
+        "compute": 43307723,
+        "install": 51963885,
+        "installed": 53041044,
+        "issue": 0,
+        "result": 59935110,
+        "sent": 28747813
+      },
+      "name": "diagnostic-1-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": {
+        "caller": 4847449,
+        "offer": 1955307,
+        "queue": 1993538,
+        "reserve": 10811564
+      },
+      "phase12": {
+        "applyHandoff": 2553409,
+        "ownerPickup": 182641,
+        "persistence": 1922255,
+        "storageQueue": 969808
+      },
+      "phase8": {
+        "followerCompletion": 68197,
+        "followerPersistence": 4142906,
+        "followerQueue": 389056,
+        "outboundAndReceive": 2373456,
+        "returnAndLeaderConsumption": 1804806
+      },
+      "phase9": {
+        "ackToDispatch": 153376,
+        "beforeSend": 9139955,
+        "replication": 8778421
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 19607858,
+        "apply_dispatch": 5628113,
+        "commit_io": 1922255,
+        "commit_queue": 969808,
+        "commit_ready": 18071752,
+        "compute": 8656162,
+        "consensus_apply": 23699865,
+        "delivery": 6894066,
+        "install": 1077159,
+        "replication": 8778421,
+        "storage_io": 6785595,
+        "storage_queue": 8061333
+      },
+      "timedCalls": [
+        {
+          "begin": 15412722,
+          "cpuNanos": null,
+          "end": 15579934,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 15407933,
+          "cpuNanos": null,
+          "end": 15590664,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 15407693,
+          "cpuNanos": null,
+          "end": 15591135,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 13272143,
+          "cpuNanos": null,
+          "end": 13732792,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 13271852,
+          "cpuNanos": null,
+          "end": 13733904,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 21119467,
+          "cpuNanos": null,
+          "end": 21182775,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationSession.next",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 19624920,
+          "cpuNanos": null,
+          "end": 23247635,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.prepareAppend",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 16302351,
+          "cpuNanos": null,
+          "end": 17060946,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 16302091,
+          "cpuNanos": null,
+          "end": 17062068,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 27917294,
+          "cpuNanos": null,
+          "end": 28150739,
+          "node": "",
+          "peer": "node-1",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 30394063,
+          "cpuNanos": null,
+          "end": 30451189,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 27522117,
+          "cpuNanos": null,
+          "end": 30479893,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.sendAppend",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 5056479,
+          "cpuNanos": null,
+          "end": 30482728,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 5053133,
+          "cpuNanos": null,
+          "end": 30484722,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 5052672,
+          "cpuNanos": null,
+          "end": 30485564,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 30487187,
+          "cpuNanos": null,
+          "end": 30539354,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 30486766,
+          "cpuNanos": null,
+          "end": 30539915,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 30945301,
+          "cpuNanos": null,
+          "end": 31011424,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 30913141,
+          "cpuNanos": null,
+          "end": 31012065,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 31779787,
+          "cpuNanos": null,
+          "end": 31830692,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 31778775,
+          "cpuNanos": null,
+          "end": 31831183,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 33115278,
+          "cpuNanos": null,
+          "end": 33209674,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 33114747,
+          "cpuNanos": null,
+          "end": 33210145,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34544443,
+          "cpuNanos": null,
+          "end": 34617048,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34477939,
+          "cpuNanos": null,
+          "end": 34798356,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34805590,
+          "cpuNanos": null,
+          "end": 37289532,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34477017,
+          "cpuNanos": null,
+          "end": 37290093,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34476656,
+          "cpuNanos": null,
+          "end": 37290815,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 37610030,
+          "cpuNanos": null,
+          "end": 37723261,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 37462665,
+          "cpuNanos": null,
+          "end": 37728000,
+          "node": "",
+          "peer": "node-1",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 37294792,
+          "cpuNanos": null,
+          "end": 37728631,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 37292157,
+          "cpuNanos": null,
+          "end": 37729613,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 37291416,
+          "cpuNanos": null,
+          "end": 37730094,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 39173265,
+          "cpuNanos": null,
+          "end": 39253284,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainAhead",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 39140213,
+          "cpuNanos": null,
+          "end": 39254226,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 39139482,
+          "cpuNanos": null,
+          "end": 39254737,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 31066577,
+          "cpuNanos": null,
+          "end": 31466122,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 31064333,
+          "cpuNanos": null,
+          "end": 31466954,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 31064172,
+          "cpuNanos": null,
+          "end": 31467244,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 35692434,
+          "cpuNanos": null,
+          "end": 35795526,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 35690871,
+          "cpuNanos": null,
+          "end": 35807248,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 35690610,
+          "cpuNanos": null,
+          "end": 35807638,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 42748773,
+          "cpuNanos": null,
+          "end": 42890728,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 42741860,
+          "cpuNanos": null,
+          "end": 42891800,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 42741589,
+          "cpuNanos": null,
+          "end": 42892100,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 40818113,
+          "cpuNanos": null,
+          "end": 40923439,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 40732313,
+          "cpuNanos": null,
+          "end": 40929160,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 40935461,
+          "cpuNanos": null,
+          "end": 41222336,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 40631124,
+          "cpuNanos": null,
+          "end": 41222917,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 40630623,
+          "cpuNanos": null,
+          "end": 41223418,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41224260,
+          "cpuNanos": null,
+          "end": 41471351,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41223979,
+          "cpuNanos": null,
+          "end": 41471892,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41852622,
+          "cpuNanos": null,
+          "end": 42040031,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41796928,
+          "cpuNanos": null,
+          "end": 42044299,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41790235,
+          "cpuNanos": null,
+          "end": 42045001,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41784034,
+          "cpuNanos": null,
+          "end": 42058606,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41783463,
+          "cpuNanos": null,
+          "end": 42059137,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 42060009,
+          "cpuNanos": null,
+          "end": 44219155,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 42059708,
+          "cpuNanos": null,
+          "end": 44220427,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 49200465,
+          "cpuNanos": null,
+          "end": 49381622,
+          "node": "",
+          "peer": "node-1",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 49194033,
+          "cpuNanos": null,
+          "end": 49382374,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 49188001,
+          "cpuNanos": null,
+          "end": 49393665,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 49187480,
+          "cpuNanos": null,
+          "end": 49394196,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 33895871,
+          "cpuNanos": null,
+          "end": 34387057,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 33892194,
+          "cpuNanos": null,
+          "end": 34389001,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 33891944,
+          "cpuNanos": null,
+          "end": 34389391,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 38244591,
+          "cpuNanos": null,
+          "end": 38346551,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 38243269,
+          "cpuNanos": null,
+          "end": 38358604,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 38242998,
+          "cpuNanos": null,
+          "end": 38359004,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 53261848,
+          "cpuNanos": null,
+          "end": 53357447,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 53217937,
+          "cpuNanos": null,
+          "end": 53359170,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 53217265,
+          "cpuNanos": null,
+          "end": 53360282,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 45852992,
+          "cpuNanos": null,
+          "end": 46064597,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 45849145,
+          "cpuNanos": null,
+          "end": 46075477,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 45848944,
+          "cpuNanos": null,
+          "end": 46075818,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51760809,
+          "cpuNanos": null,
+          "end": 51813107,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51760508,
+          "cpuNanos": null,
+          "end": 51813467,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47122587,
+          "cpuNanos": 2058699,
+          "end": 54610721,
+          "node": "node-1",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-1-state-2"
+        },
+        {
+          "begin": 31723432,
+          "cpuNanos": -1,
+          "end": 32616367,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 32915586,
+          "cpuNanos": -1,
+          "end": 33951788,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 35392445,
+          "cpuNanos": -1,
+          "end": 35573833,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 44312108,
+          "cpuNanos": -1,
+          "end": 45173785,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 45425946,
+          "cpuNanos": -1,
+          "end": 45707090,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 41521191,
+          "cpuNanos": 3451931,
+          "end": 53057024,
+          "node": "node-3",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-3-state-2"
+        },
+        {
+          "begin": 34611304,
+          "cpuNanos": -1,
+          "end": 35584169,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 36135908,
+          "cpuNanos": -1,
+          "end": 36661479,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 37813227,
+          "cpuNanos": -1,
+          "end": 38096184,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 30617931,
+          "cpuNanos": -1,
+          "end": 32220469,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 32534104,
+          "cpuNanos": -1,
+          "end": 33316232,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 33690400,
+          "cpuNanos": -1,
+          "end": 34180935,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 38934058,
+          "cpuNanos": -1,
+          "end": 39777121,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 40210048,
+          "cpuNanos": -1,
+          "end": 40539803,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "ackPeer": "UNKNOWN",
+      "baseline": {
+        "observations": 49,
+        "readyNanos": 240790396258,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:39411",
+              "node": "127.0.0.1:33129"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:39411",
+              "node": "127.0.0.1:39411"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:39411",
+              "node": "127.0.0.1:44431"
+            }
+          ]
+        },
+        "stableStartNanos": 240280268735
+      },
+      "diagnostic": true,
+      "e2eNanos": 32442144,
+      "engine": "JRAFT",
+      "folder": "diagnostic-1-JRAFT/20261108-070148-normal-single-aec15b6e-11e8-4c6c-8d19-b879291caedd",
+      "followers": {
+        "127.0.0.1:33129": {
+          "begin": 17040702,
+          "duration": 1526536,
+          "end": 18567238,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 960522,
+          "received": 16080180
+        },
+        "127.0.0.1:44431": {
+          "begin": 17618229,
+          "duration": 1251273,
+          "end": 18869502,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 761590,
+          "received": 16856639
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "127.0.0.1:39411",
+      "leaderStorage": {
+        "begin": 10057308,
+        "duration": 1264218,
+        "end": 11321526,
+        "forceNanos": null,
+        "otherNanos": null
+      },
+      "milestonesNanos": {
+        "accepted": 3895474,
+        "ack": 19759101,
+        "commit": 19798575,
+        "compute": 22934844,
+        "install": 27413235,
+        "installed": 30007053,
+        "issue": 0,
+        "result": 32442144,
+        "sent": 9507511
+      },
+      "name": "diagnostic-1-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": "UNKNOWN: internal split unavailable",
+      "phase12": {
+        "queueAndApplyHandoff": 3136269
+      },
+      "phase8": "UNKNOWN: ACK peer/receive markers unavailable",
+      "phase9": {
+        "ackToDispatch": 39474,
+        "beforeSend": 5612037,
+        "replication": 10251590
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 3895474,
+        "apply_dispatch": 3136269,
+        "commit_ready": 15903101,
+        "compute": 4478391,
+        "consensus_apply": 19039370,
+        "delivery": 2435091,
+        "install": 2593818,
+        "replication": 10251590,
+        "storage_io": 1264218,
+        "storage_queue": 6161834
+      },
+      "timedCalls": [
+        {
+          "begin": 9522749,
+          "cpuNanos": null,
+          "end": 10310127,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:33129",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 7702825,
+          "cpuNanos": null,
+          "end": 10344581,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:33129",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 10357566,
+          "cpuNanos": null,
+          "end": 10571896,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:33129",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 9637543,
+          "cpuNanos": null,
+          "end": 10407309,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:44431",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 7017327,
+          "cpuNanos": null,
+          "end": 10425322,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:44431",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 3980123,
+          "cpuNanos": null,
+          "end": 7449202,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "JRaft-NodeImpl-Disruptor-0"
+        },
+        {
+          "begin": 3988771,
+          "cpuNanos": null,
+          "end": 4319718,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:33129",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Rpc-Closure-Executor-1"
+        },
+        {
+          "begin": 15355228,
+          "cpuNanos": null,
+          "end": 15555312,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:44431",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Rpc-Closure-Executor-1"
+        },
+        {
+          "begin": 16113142,
+          "cpuNanos": null,
+          "end": 16177041,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "group-1/PeerPair[127.0.0.1:33129 -> 127.0.0.1:39411]-AppendEntriesThread0"
+        },
+        {
+          "begin": 19832849,
+          "cpuNanos": null,
+          "end": 19902669,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:33129",
+          "stage": "J_PREPARATION",
+          "thread": "Append-Entries-Thread-Send0"
+        },
+        {
+          "begin": 19831694,
+          "cpuNanos": null,
+          "end": 19886837,
+          "node": "127.0.0.1:39411",
+          "peer": "127.0.0.1:44431",
+          "stage": "J_PREPARATION",
+          "thread": "Append-Entries-Thread-Send1"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "ackPeer": "UNKNOWN",
+      "baseline": {
+        "observations": 48,
+        "readyNanos": 252650765137,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:46733",
+              "node": "127.0.0.1:32839"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:46733",
+              "node": "127.0.0.1:43059"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:46733",
+              "node": "127.0.0.1:46733"
+            }
+          ]
+        },
+        "stableStartNanos": 252150752050
+      },
+      "diagnostic": true,
+      "e2eNanos": 36679681,
+      "engine": "JRAFT",
+      "folder": "diagnostic-2-JRAFT/20261108-070159-normal-single-08cf84cb-3c85-4f96-929b-c5e49a92c3b0",
+      "followers": {
+        "127.0.0.1:32839": {
+          "begin": 16450566,
+          "duration": 577827,
+          "end": 17028393,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 190325,
+          "received": 16260241
+        },
+        "127.0.0.1:43059": {
+          "begin": 16038908,
+          "duration": 708692,
+          "end": 16747600,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 233175,
+          "received": 15805733
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "127.0.0.1:46733",
+      "leaderStorage": {
+        "begin": 9973459,
+        "duration": 633692,
+        "end": 10607151,
+        "forceNanos": null,
+        "otherNanos": null
+      },
+      "milestonesNanos": {
+        "accepted": 4400115,
+        "ack": 18192915,
+        "commit": 18231337,
+        "compute": 23911460,
+        "install": 30733722,
+        "installed": 32951939,
+        "issue": 0,
+        "result": 36679681,
+        "sent": 9521156
+      },
+      "name": "diagnostic-2-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": "UNKNOWN: internal split unavailable",
+      "phase12": {
+        "queueAndApplyHandoff": 5680123
+      },
+      "phase8": "UNKNOWN: ACK peer/receive markers unavailable",
+      "phase9": {
+        "ackToDispatch": 38422,
+        "beforeSend": 5121041,
+        "replication": 8671759
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 4400115,
+        "apply_dispatch": 5680123,
+        "commit_ready": 13831222,
+        "compute": 6822262,
+        "consensus_apply": 19511345,
+        "delivery": 3727742,
+        "install": 2218217,
+        "replication": 8671759,
+        "storage_io": 633692,
+        "storage_queue": 5573344
+      },
+      "timedCalls": [
+        {
+          "begin": 10983984,
+          "cpuNanos": null,
+          "end": 11242916,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:43059",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 10732735,
+          "cpuNanos": null,
+          "end": 11269085,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:43059",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 11281909,
+          "cpuNanos": null,
+          "end": 11332814,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:43059",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 9537977,
+          "cpuNanos": null,
+          "end": 11504264,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:32839",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 8145059,
+          "cpuNanos": null,
+          "end": 11521466,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:32839",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 11534721,
+          "cpuNanos": null,
+          "end": 11765651,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:32839",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 2170445,
+          "cpuNanos": null,
+          "end": 2502975,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:32839",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Rpc-Closure-Executor-1"
+        },
+        {
+          "begin": 19496138,
+          "cpuNanos": null,
+          "end": 19691462,
+          "node": "127.0.0.1:46733",
+          "peer": "127.0.0.1:43059",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Rpc-Closure-Executor-1"
+        },
+        {
+          "begin": 15838815,
+          "cpuNanos": null,
+          "end": 15928743,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "group-1/PeerPair[127.0.0.1:43059 -> 127.0.0.1:46733]-AppendEntriesThread0"
+        },
+        {
+          "begin": 16284606,
+          "cpuNanos": null,
+          "end": 16379543,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "group-1/PeerPair[127.0.0.1:32839 -> 127.0.0.1:46733]-AppendEntriesThread0"
+        },
+        {
+          "begin": 4494151,
+          "cpuNanos": null,
+          "end": 9869726,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "JRaft-NodeImpl-Disruptor-0"
+        }
+      ],
+      "trial": 2
+    },
+    {
+      "ackDetail": {
+        "deliveryToLock": 1904,
+        "enqueue": 16731,
+        "handle": 70682,
+        "inboxWait": 184571,
+        "returnToDelivery": 882253
+      },
+      "ackPeer": "node-2",
+      "baseline": {
+        "observations": 45,
+        "readyNanos": 264760034742,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 264258571284
+      },
+      "diagnostic": true,
+      "e2eNanos": 68591368,
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-2-HYPERRAFT/20261108-070211-normal-single-5c49e7d9-532e-4e7c-b606-335d839a0027",
+      "followers": {
+        "node-2": {
+          "ackSent": 33645695,
+          "begin": 30862072,
+          "duration": 2623916,
+          "end": 33485988,
+          "forceNanos": {
+            "FORCE_DATA": 515871,
+            "FORCE_DIRECTORY": 730611,
+            "FORCE_METADATA": 549563
+          },
+          "otherNanos": 827871,
+          "queueNanos": 184042,
+          "received": 30678030
+        },
+        "node-3": {
+          "ackSent": 35464442,
+          "begin": 30166497,
+          "duration": 5192959,
+          "end": 35359456,
+          "forceNanos": {
+            "FORCE_DATA": 1703172,
+            "FORCE_DIRECTORY": 602752,
+            "FORCE_METADATA": 888044
+          },
+          "otherNanos": 1998991,
+          "queueNanos": 382542,
+          "received": 29783955
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "node-1",
+      "leaderStorage": {
+        "begin": 27814656,
+        "duration": 4303235,
+        "end": 32117891,
+        "forceNanos": {
+          "FORCE_DATA": 1023195,
+          "FORCE_DIRECTORY": 686819,
+          "FORCE_METADATA": 762029
+        },
+        "otherNanos": 1831192
+      },
+      "milestonesNanos": {
+        "accepted": 19997040,
+        "ack": 34801836,
+        "commit": 34871185,
+        "compute": 41358907,
+        "install": 57857876,
+        "installed": 57876000,
+        "issue": 0,
+        "result": 68591368,
+        "sent": 27475264
+      },
+      "name": "diagnostic-2-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": {
+        "caller": 9019193,
+        "offer": 5364709,
+        "queue": 1268159,
+        "reserve": 4344979
+      },
+      "phase12": {
+        "applyHandoff": 2813842,
+        "ownerPickup": 56956,
+        "persistence": 3339157,
+        "storageQueue": 277767
+      },
+      "phase8": {
+        "followerCompletion": 159707,
+        "followerPersistence": 2623916,
+        "followerQueue": 184042,
+        "outboundAndReceive": 3202766,
+        "returnAndLeaderConsumption": 1156141
+      },
+      "phase9": {
+        "ackToDispatch": 69349,
+        "beforeSend": 7478224,
+        "replication": 7326572
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 19997040,
+        "apply_dispatch": 6487722,
+        "commit_io": 3339157,
+        "commit_queue": 277767,
+        "commit_ready": 14874145,
+        "compute": 16498969,
+        "consensus_apply": 21361867,
+        "delivery": 10715368,
+        "install": 18124,
+        "replication": 7326572,
+        "storage_io": 4303235,
+        "storage_queue": 7817616
+      },
+      "timedCalls": [
+        {
+          "begin": 46242239,
+          "cpuNanos": 2775535,
+          "end": 60447848,
+          "node": "node-3",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-3-state-2"
+        },
+        {
+          "begin": 50874674,
+          "cpuNanos": 1224425,
+          "end": 57510229,
+          "node": "node-2",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-2-state-2"
+        },
+        {
+          "begin": 31057145,
+          "cpuNanos": -1,
+          "end": 32760317,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 33268613,
+          "cpuNanos": -1,
+          "end": 34156657,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 34668971,
+          "cpuNanos": -1,
+          "end": 35271723,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 44101573,
+          "cpuNanos": -1,
+          "end": 44692934,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 45014042,
+          "cpuNanos": -1,
+          "end": 45371057,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 30992986,
+          "cpuNanos": -1,
+          "end": 31508857,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 31779451,
+          "cpuNanos": -1,
+          "end": 32329014,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 32644330,
+          "cpuNanos": -1,
+          "end": 33374941,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 46742691,
+          "cpuNanos": -1,
+          "end": 48545257,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 49182072,
+          "cpuNanos": -1,
+          "end": 49837623,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 10670788,
+          "cpuNanos": null,
+          "end": 10914111,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 10667572,
+          "cpuNanos": null,
+          "end": 10915664,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 10667412,
+          "cpuNanos": null,
+          "end": 10916035,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 13401422,
+          "cpuNanos": null,
+          "end": 13485920,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 13399940,
+          "cpuNanos": null,
+          "end": 13494155,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 13399839,
+          "cpuNanos": null,
+          "end": 13494446,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 12723090,
+          "cpuNanos": null,
+          "end": 12854514,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 12719252,
+          "cpuNanos": null,
+          "end": 12856047,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 12718942,
+          "cpuNanos": null,
+          "end": 12856538,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 13292560,
+          "cpuNanos": null,
+          "end": 13374132,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 13290186,
+          "cpuNanos": null,
+          "end": 13384311,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 13289895,
+          "cpuNanos": null,
+          "end": 13384621,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 9630840,
+          "cpuNanos": null,
+          "end": 9755091,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 9548767,
+          "cpuNanos": null,
+          "end": 10067062,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.heartbeat",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 20008792,
+          "cpuNanos": null,
+          "end": 23297416,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.prepareAppend",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 27324995,
+          "cpuNanos": null,
+          "end": 27378424,
+          "node": "",
+          "peer": "node-3",
+          "stage": "WINDOW",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 27388312,
+          "cpuNanos": null,
+          "end": 27462230,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 27287084,
+          "cpuNanos": null,
+          "end": 28236932,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.sendAppend",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 10071099,
+          "cpuNanos": null,
+          "end": 28240529,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 9545320,
+          "cpuNanos": null,
+          "end": 28242553,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 9544609,
+          "cpuNanos": null,
+          "end": 28243374,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 28254605,
+          "cpuNanos": null,
+          "end": 28374118,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainAcknowledgement",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 28375871,
+          "cpuNanos": null,
+          "end": 30714595,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 28244436,
+          "cpuNanos": null,
+          "end": 30728491,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 28244076,
+          "cpuNanos": null,
+          "end": 30729233,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30736737,
+          "cpuNanos": null,
+          "end": 30789565,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainAcknowledgement",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30730335,
+          "cpuNanos": null,
+          "end": 30817497,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30730064,
+          "cpuNanos": null,
+          "end": 30818038,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30818800,
+          "cpuNanos": null,
+          "end": 30887868,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30818559,
+          "cpuNanos": null,
+          "end": 30888349,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32347916,
+          "cpuNanos": null,
+          "end": 32443895,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32295719,
+          "cpuNanos": null,
+          "end": 32533091,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32547699,
+          "cpuNanos": null,
+          "end": 32608412,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32293686,
+          "cpuNanos": null,
+          "end": 32609073,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32293065,
+          "cpuNanos": null,
+          "end": 32610035,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 30634459,
+          "cpuNanos": null,
+          "end": 30779859,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 30630281,
+          "cpuNanos": null,
+          "end": 30781192,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 30629980,
+          "cpuNanos": null,
+          "end": 30781502,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 33609658,
+          "cpuNanos": null,
+          "end": 33698464,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 33608556,
+          "cpuNanos": null,
+          "end": 33711167,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 33608426,
+          "cpuNanos": null,
+          "end": 33711468,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 15834603,
+          "cpuNanos": null,
+          "end": 15889695,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 15834272,
+          "cpuNanos": null,
+          "end": 15890046,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 29730025,
+          "cpuNanos": null,
+          "end": 30037337,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 29725757,
+          "cpuNanos": null,
+          "end": 30038519,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 29725426,
+          "cpuNanos": null,
+          "end": 30038830,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 35389983,
+          "cpuNanos": null,
+          "end": 35511990,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 35387248,
+          "cpuNanos": null,
+          "end": 35529293,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 35386968,
+          "cpuNanos": null,
+          "end": 35529623,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34804290,
+          "cpuNanos": null,
+          "end": 34914455,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 34731154,
+          "cpuNanos": null,
+          "end": 34922921,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 34723229,
+          "cpuNanos": null,
+          "end": 34923723,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 34718951,
+          "cpuNanos": null,
+          "end": 34924765,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 34718280,
+          "cpuNanos": null,
+          "end": 34925205,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 36552235,
+          "cpuNanos": null,
+          "end": 36648554,
+          "node": "",
+          "peer": "node-3",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 36533870,
+          "cpuNanos": null,
+          "end": 36649325,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainAcknowledgement",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 36526908,
+          "cpuNanos": null,
+          "end": 36673310,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 36526196,
+          "cpuNanos": null,
+          "end": 36673841,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38524998,
+          "cpuNanos": null,
+          "end": 38629632,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38639972,
+          "cpuNanos": null,
+          "end": 38848540,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38522623,
+          "cpuNanos": null,
+          "end": 38849361,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38522192,
+          "cpuNanos": null,
+          "end": 38850003,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38851045,
+          "cpuNanos": null,
+          "end": 38906388,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38850674,
+          "cpuNanos": null,
+          "end": 38906959,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47369926,
+          "cpuNanos": null,
+          "end": 47496462,
+          "node": "",
+          "peer": "node-3",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47359527,
+          "cpuNanos": null,
+          "end": 47497343,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47356120,
+          "cpuNanos": null,
+          "end": 47990401,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47355559,
+          "cpuNanos": null,
+          "end": 47991975,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51799363,
+          "cpuNanos": null,
+          "end": 51925759,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51788543,
+          "cpuNanos": null,
+          "end": 51926470,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51784526,
+          "cpuNanos": null,
+          "end": 51939654,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51783915,
+          "cpuNanos": null,
+          "end": 51940115,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41682068,
+          "cpuNanos": null,
+          "end": 42220591,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 41681808,
+          "cpuNanos": null,
+          "end": 42221733,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 43286706,
+          "cpuNanos": null,
+          "end": 43471360,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 43282799,
+          "cpuNanos": null,
+          "end": 43472552,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 43282588,
+          "cpuNanos": null,
+          "end": 43472912,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 45509755,
+          "cpuNanos": null,
+          "end": 45678920,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 45508032,
+          "cpuNanos": null,
+          "end": 45696292,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 45507892,
+          "cpuNanos": null,
+          "end": 45696643,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60560829,
+          "cpuNanos": null,
+          "end": 60684980,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60560538,
+          "cpuNanos": null,
+          "end": 60686573,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60644933,
+          "cpuNanos": null,
+          "end": 60788520,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 60644412,
+          "cpuNanos": null,
+          "end": 60789622,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 44247886,
+          "cpuNanos": null,
+          "end": 44441195,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 44244499,
+          "cpuNanos": null,
+          "end": 44442348,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 44244389,
+          "cpuNanos": null,
+          "end": 44442688,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 50312427,
+          "cpuNanos": null,
+          "end": 50437470,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 50311365,
+          "cpuNanos": null,
+          "end": 52765154,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 50311225,
+          "cpuNanos": null,
+          "end": 52765865,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 52766707,
+          "cpuNanos": null,
+          "end": 53194163,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 52766476,
+          "cpuNanos": null,
+          "end": 53194524,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 65828456,
+          "cpuNanos": null,
+          "end": 66383300,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 65825541,
+          "cpuNanos": null,
+          "end": 66390253,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 65825351,
+          "cpuNanos": null,
+          "end": 66391054,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 40606165,
+          "cpuNanos": 1844128,
+          "end": 57881931,
+          "node": "node-1",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-1-state-2"
+        },
+        {
+          "begin": 18748629,
+          "cpuNanos": null,
+          "end": 18809302,
+          "node": "",
+          "peer": "node-3",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.receive",
+          "thread": "hyperraft-node-1-1"
+        },
+        {
+          "begin": 16360642,
+          "cpuNanos": null,
+          "end": 18811826,
+          "node": "",
+          "peer": "node-3",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage",
+          "thread": "hyperraft-node-1-1"
+        },
+        {
+          "begin": 28065874,
+          "cpuNanos": -1,
+          "end": 29089069,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 29430895,
+          "cpuNanos": -1,
+          "end": 30192924,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 31350662,
+          "cpuNanos": -1,
+          "end": 32037481,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 35453349,
+          "cpuNanos": -1,
+          "end": 37140480,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 37811569,
+          "cpuNanos": -1,
+          "end": 38434689,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        }
+      ],
+      "trial": 2
+    },
+    {
+      "ackDetail": {
+        "deliveryToLock": 1953,
+        "enqueue": 22773,
+        "handle": 132567,
+        "inboxWait": 1736287,
+        "returnToDelivery": 1112216
+      },
+      "ackPeer": "node-3",
+      "baseline": {
+        "observations": 47,
+        "readyNanos": 279254708122,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-1"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-2"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "node-1",
+              "node": "node-3"
+            }
+          ]
+        },
+        "stableStartNanos": 278745935314
+      },
+      "diagnostic": true,
+      "e2eNanos": 80478711,
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-3-HYPERRAFT/20261108-070225-normal-single-3b057359-df43-4d35-afa9-100cbe54114c",
+      "followers": {
+        "node-2": {
+          "ackSent": 50812816,
+          "begin": 40280728,
+          "duration": 10429296,
+          "end": 50710024,
+          "forceNanos": {
+            "FORCE_DATA": 3351278,
+            "FORCE_DIRECTORY": 1174409,
+            "FORCE_METADATA": 1503043
+          },
+          "otherNanos": 4400566,
+          "queueNanos": 305961,
+          "received": 39974767
+        },
+        "node-3": {
+          "ackSent": 44885502,
+          "begin": 38780308,
+          "duration": 5987194,
+          "end": 44767502,
+          "forceNanos": {
+            "FORCE_DATA": 1684953,
+            "FORCE_DIRECTORY": 624805,
+            "FORCE_METADATA": 2791525
+          },
+          "otherNanos": 885911,
+          "queueNanos": 2304295,
+          "received": 36476013
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "node-1",
+      "leaderStorage": {
+        "begin": 32297923,
+        "duration": 12683861,
+        "end": 44981784,
+        "forceNanos": {
+          "FORCE_DATA": 2155669,
+          "FORCE_DIRECTORY": 732055,
+          "FORCE_METADATA": 4078495
+        },
+        "otherNanos": 5717642
+      },
+      "milestonesNanos": {
+        "accepted": 15460358,
+        "ack": 47891298,
+        "commit": 47965637,
+        "compute": 55880856,
+        "install": 71148283,
+        "installed": 73052414,
+        "issue": 0,
+        "result": 80478711,
+        "sent": 33681423
+      },
+      "name": "diagnostic-3-HYPERRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": {
+        "caller": 4620476,
+        "offer": 1524513,
+        "queue": 1868541,
+        "reserve": 7446828
+      },
+      "phase12": {
+        "applyHandoff": 3140205,
+        "ownerPickup": 581184,
+        "persistence": 3804765,
+        "storageQueue": 389065
+      },
+      "phase8": {
+        "followerCompletion": 118000,
+        "followerPersistence": 5987194,
+        "followerQueue": 2304295,
+        "outboundAndReceive": 2794590,
+        "returnAndLeaderConsumption": 3005796
+      },
+      "phase9": {
+        "ackToDispatch": 74339,
+        "beforeSend": 18221065,
+        "replication": 14209875
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 15460358,
+        "apply_dispatch": 7915219,
+        "commit_io": 3804765,
+        "commit_queue": 389065,
+        "commit_ready": 32505279,
+        "compute": 15267427,
+        "consensus_apply": 40420498,
+        "delivery": 7426297,
+        "install": 1904131,
+        "replication": 14209875,
+        "storage_io": 12683861,
+        "storage_queue": 16837565
+      },
+      "timedCalls": [
+        {
+          "begin": 11332691,
+          "cpuNanos": null,
+          "end": 11452345,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 11332441,
+          "cpuNanos": null,
+          "end": 11452916,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 12219114,
+          "cpuNanos": null,
+          "end": 12318460,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 12218844,
+          "cpuNanos": null,
+          "end": 12319050,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 18816806,
+          "cpuNanos": null,
+          "end": 19065260,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 18816456,
+          "cpuNanos": null,
+          "end": 19086930,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 15474093,
+          "cpuNanos": null,
+          "end": 21911647,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.prepareAppend",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 32675547,
+          "cpuNanos": null,
+          "end": 33661636,
+          "node": "",
+          "peer": "node-3",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 37497027,
+          "cpuNanos": null,
+          "end": 37569573,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_PUBLICATION",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 31522317,
+          "cpuNanos": null,
+          "end": 37604538,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.sendAppend",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 4815687,
+          "cpuNanos": null,
+          "end": 37608024,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 4811990,
+          "cpuNanos": null,
+          "end": 38063754,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 4811690,
+          "cpuNanos": null,
+          "end": 38065928,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38099000,
+          "cpuNanos": null,
+          "end": 38156176,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 19140890,
+          "cpuNanos": null,
+          "end": 19193649,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 24703783,
+          "cpuNanos": null,
+          "end": 25122294,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 24697742,
+          "cpuNanos": null,
+          "end": 25129647,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 24697461,
+          "cpuNanos": null,
+          "end": 25130178,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 27400441,
+          "cpuNanos": null,
+          "end": 27471935,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 27400171,
+          "cpuNanos": null,
+          "end": 27472686,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 30184513,
+          "cpuNanos": null,
+          "end": 34157220,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 30184222,
+          "cpuNanos": null,
+          "end": 34158442,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 39929804,
+          "cpuNanos": null,
+          "end": 40107585,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 39923862,
+          "cpuNanos": null,
+          "end": 40108867,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 39923562,
+          "cpuNanos": null,
+          "end": 40109348,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 34902670,
+          "cpuNanos": null,
+          "end": 38261212,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34899734,
+          "cpuNanos": null,
+          "end": 38262024,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 34899544,
+          "cpuNanos": null,
+          "end": 38262715,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 44841720,
+          "cpuNanos": null,
+          "end": 44932129,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 44840127,
+          "cpuNanos": null,
+          "end": 44945163,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 44839886,
+          "cpuNanos": null,
+          "end": 44945734,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 50516711,
+          "cpuNanos": null,
+          "end": 51078529,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 50516401,
+          "cpuNanos": null,
+          "end": 51079351,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 38070557,
+          "cpuNanos": null,
+          "end": 38187575,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38066790,
+          "cpuNanos": null,
+          "end": 38188377,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38765453,
+          "cpuNanos": null,
+          "end": 38817790,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 38764891,
+          "cpuNanos": null,
+          "end": 38818541,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41062215,
+          "cpuNanos": null,
+          "end": 41407970,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41061874,
+          "cpuNanos": null,
+          "end": 41408641,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41815840,
+          "cpuNanos": null,
+          "end": 41922489,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41806433,
+          "cpuNanos": null,
+          "end": 41934201,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 41806022,
+          "cpuNanos": null,
+          "end": 41934942,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 43098552,
+          "cpuNanos": null,
+          "end": 43166779,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 43611057,
+          "cpuNanos": null,
+          "end": 45110103,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 43610336,
+          "cpuNanos": null,
+          "end": 45110854,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 46601283,
+          "cpuNanos": null,
+          "end": 46884902,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 46365784,
+          "cpuNanos": null,
+          "end": 47710331,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47894865,
+          "cpuNanos": null,
+          "end": 48025428,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47758731,
+          "cpuNanos": null,
+          "end": 48036579,
+          "node": "",
+          "peer": "node-3",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 47715361,
+          "cpuNanos": null,
+          "end": 48037341,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 46362418,
+          "cpuNanos": null,
+          "end": 48038833,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 46361786,
+          "cpuNanos": null,
+          "end": 48039625,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 48050425,
+          "cpuNanos": null,
+          "end": 50403834,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 48040787,
+          "cpuNanos": null,
+          "end": 50420815,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 48040467,
+          "cpuNanos": null,
+          "end": 50421587,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 50976942,
+          "cpuNanos": null,
+          "end": 51057442,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 50965651,
+          "cpuNanos": null,
+          "end": 51068974,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 50965090,
+          "cpuNanos": null,
+          "end": 51069785,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51390293,
+          "cpuNanos": null,
+          "end": 51442159,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51379473,
+          "cpuNanos": null,
+          "end": 51478297,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51379032,
+          "cpuNanos": null,
+          "end": 51479098,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51796720,
+          "cpuNanos": null,
+          "end": 51869576,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51786291,
+          "cpuNanos": null,
+          "end": 51879495,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 51785690,
+          "cpuNanos": null,
+          "end": 51880216,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52393173,
+          "cpuNanos": null,
+          "end": 52467291,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52382343,
+          "cpuNanos": null,
+          "end": 52476849,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52381972,
+          "cpuNanos": null,
+          "end": 52477610,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52643089,
+          "cpuNanos": null,
+          "end": 54174694,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 55194947,
+          "cpuNanos": null,
+          "end": 55291597,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.LeaderReplicationFlow.advanceCommit",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 54189201,
+          "cpuNanos": null,
+          "end": 55298730,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 54179163,
+          "cpuNanos": null,
+          "end": 55299752,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 55301225,
+          "cpuNanos": null,
+          "end": 56418789,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52640995,
+          "cpuNanos": null,
+          "end": 56419650,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 52640614,
+          "cpuNanos": null,
+          "end": 56420352,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 58568948,
+          "cpuNanos": null,
+          "end": 58619212,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 58568287,
+          "cpuNanos": null,
+          "end": 58620274,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 58948886,
+          "cpuNanos": null,
+          "end": 59008598,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 58948556,
+          "cpuNanos": null,
+          "end": 59009369,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 59947518,
+          "cpuNanos": null,
+          "end": 60066130,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 59942860,
+          "cpuNanos": null,
+          "end": 60109601,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 59942539,
+          "cpuNanos": null,
+          "end": 60110673,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 50769044,
+          "cpuNanos": null,
+          "end": 51527318,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 50763614,
+          "cpuNanos": null,
+          "end": 51538750,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 50763224,
+          "cpuNanos": null,
+          "end": 51539280,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 57486760,
+          "cpuNanos": null,
+          "end": 57754079,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 57482051,
+          "cpuNanos": null,
+          "end": 57755391,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 57481771,
+          "cpuNanos": null,
+          "end": 57755852,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 61920918,
+          "cpuNanos": null,
+          "end": 62029450,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 61917882,
+          "cpuNanos": null,
+          "end": 62041854,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 61917592,
+          "cpuNanos": null,
+          "end": 62042475,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-2-2"
+        },
+        {
+          "begin": 58366528,
+          "cpuNanos": null,
+          "end": 59094676,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 58362651,
+          "cpuNanos": null,
+          "end": 59096439,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 58362400,
+          "cpuNanos": null,
+          "end": 59097040,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60139043,
+          "cpuNanos": null,
+          "end": 60236254,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaStorage.complete",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60136087,
+          "cpuNanos": null,
+          "end": 60249349,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 60135817,
+          "cpuNanos": null,
+          "end": 60249810,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 63651415,
+          "cpuNanos": null,
+          "end": 63704463,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 63650834,
+          "cpuNanos": null,
+          "end": 63727787,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64140677,
+          "cpuNanos": null,
+          "end": 64261201,
+          "node": "",
+          "peer": "node-3",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64133503,
+          "cpuNanos": null,
+          "end": 64262023,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64263646,
+          "cpuNanos": null,
+          "end": 64359465,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64130538,
+          "cpuNanos": null,
+          "end": 64360447,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64130277,
+          "cpuNanos": null,
+          "end": 64361278,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64373020,
+          "cpuNanos": null,
+          "end": 65109614,
+          "node": "",
+          "peer": "node-2",
+          "stage": "H_ACK_HANDLE",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64366688,
+          "cpuNanos": null,
+          "end": 65110475,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaInbox.drainBatch",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64362230,
+          "cpuNanos": null,
+          "end": 65124752,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 64361919,
+          "cpuNanos": null,
+          "end": 65125353,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 65132546,
+          "cpuNanos": null,
+          "end": 65330074,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 65126214,
+          "cpuNanos": null,
+          "end": 65330726,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 65125844,
+          "cpuNanos": null,
+          "end": 65331457,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 77276750,
+          "cpuNanos": null,
+          "end": 77434885,
+          "node": "",
+          "peer": "",
+          "stage": "H_PUMP",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 77268194,
+          "cpuNanos": null,
+          "end": 77435537,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 77267633,
+          "cpuNanos": null,
+          "end": 77436208,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-1-2"
+        },
+        {
+          "begin": 73127391,
+          "cpuNanos": null,
+          "end": 73192953,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaAgent.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 73127030,
+          "cpuNanos": null,
+          "end": 73201148,
+          "node": "",
+          "peer": "",
+          "stage": "io.hyperraft.runtime.replica.ReplicaRuntime.step",
+          "thread": "hyperraft-node-3-2"
+        },
+        {
+          "begin": 53107484,
+          "cpuNanos": 4708713,
+          "end": 73072932,
+          "node": "node-1",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-1-state-2"
+        },
+        {
+          "begin": 36773619,
+          "cpuNanos": -1,
+          "end": 38929288,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 39628481,
+          "cpuNanos": -1,
+          "end": 43706976,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 43978152,
+          "cpuNanos": -1,
+          "end": 44710207,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 49507913,
+          "cpuNanos": -1,
+          "end": 51185902,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 51623267,
+          "cpuNanos": -1,
+          "end": 52126315,
+          "node": "node-1",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-1-4"
+        },
+        {
+          "begin": 62278294,
+          "cpuNanos": 1230126,
+          "end": 73623248,
+          "node": "node-2",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-2-state-2"
+        },
+        {
+          "begin": 61269503,
+          "cpuNanos": 2504503,
+          "end": 75849709,
+          "node": "node-3",
+          "peer": "",
+          "stage": "APPLY_EXECUTE",
+          "thread": "hyperraft-node-3-state-2"
+        },
+        {
+          "begin": 40861602,
+          "cpuNanos": -1,
+          "end": 44212880,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 47068824,
+          "cpuNanos": -1,
+          "end": 48571867,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 49361270,
+          "cpuNanos": -1,
+          "end": 50535679,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 58449996,
+          "cpuNanos": -1,
+          "end": 59664461,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 61155080,
+          "cpuNanos": -1,
+          "end": 61821172,
+          "node": "node-2",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-2-4"
+        },
+        {
+          "begin": 39006238,
+          "cpuNanos": -1,
+          "end": 40691191,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 40915439,
+          "cpuNanos": -1,
+          "end": 43706964,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 44059311,
+          "cpuNanos": -1,
+          "end": 44684116,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 58744743,
+          "cpuNanos": -1,
+          "end": 59416345,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_METADATA",
+          "thread": "hyperraft-node-3-4"
+        },
+        {
+          "begin": 59704063,
+          "cpuNanos": -1,
+          "end": 60031603,
+          "node": "node-3",
+          "peer": "",
+          "stage": "FORCE_DIRECTORY",
+          "thread": "hyperraft-node-3-4"
+        }
+      ],
+      "trial": 3
+    },
+    {
+      "ackPeer": "UNKNOWN",
+      "baseline": {
+        "observations": 49,
+        "readyNanos": 292823319745,
+        "snapshot": {
+          "leaderTerm": 1,
+          "replicas": [
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": true,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:43261",
+              "node": "127.0.0.1:43261"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:43261",
+              "node": "127.0.0.1:35271"
+            },
+            {
+              "appliedIndex": 1,
+              "committedIndex": 1,
+              "healthy": true,
+              "isLeader": false,
+              "lastIndex": 1,
+              "leader": "127.0.0.1:43261",
+              "node": "127.0.0.1:41231"
+            }
+          ]
+        },
+        "stableStartNanos": 292313080142
+      },
+      "diagnostic": true,
+      "e2eNanos": 38896268,
+      "engine": "JRAFT",
+      "folder": "diagnostic-3-JRAFT/20261108-070240-normal-single-011c739e-0596-47ff-8df7-8410d9f71949",
+      "followers": {
+        "127.0.0.1:35271": {
+          "begin": 19506808,
+          "duration": 766168,
+          "end": 20272976,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 659859,
+          "received": 18846949
+        },
+        "127.0.0.1:41231": {
+          "begin": 17768980,
+          "duration": 909275,
+          "end": 18678255,
+          "forceNanos": null,
+          "otherNanos": null,
+          "queueNanos": 362936,
+          "received": 17406044
+        }
+      },
+      "index": 2,
+      "initializationPersistenceSettled": "PASS",
+      "leader": "127.0.0.1:43261",
+      "leaderStorage": {
+        "begin": 11380646,
+        "duration": 1407553,
+        "end": 12788199,
+        "forceNanos": null,
+        "otherNanos": null
+      },
+      "milestonesNanos": {
+        "accepted": 7965683,
+        "ack": 21380099,
+        "commit": 21420705,
+        "compute": 24938069,
+        "install": 33950072,
+        "installed": 36591233,
+        "issue": 0,
+        "result": 38896268,
+        "sent": 12741179
+      },
+      "name": "diagnostic-3-JRAFT",
+      "noPreviousBusiness": "PASS",
+      "oneEntryEachReplica": "PASS",
+      "phase1": "UNKNOWN: internal split unavailable",
+      "phase12": {
+        "queueAndApplyHandoff": 3517364
+      },
+      "phase8": "UNKNOWN: ACK peer/receive markers unavailable",
+      "phase9": {
+        "ackToDispatch": 40606,
+        "beforeSend": 4775496,
+        "replication": 8638920
+      },
+      "profile": "diagnostic",
+      "stages": {
+        "admission": 7965683,
+        "apply_dispatch": 3517364,
+        "commit_ready": 13455022,
+        "compute": 9012003,
+        "consensus_apply": 16972386,
+        "delivery": 2305035,
+        "install": 2641161,
+        "replication": 8638920,
+        "storage_io": 1407553,
+        "storage_queue": 3414963
+      },
+      "timedCalls": [
+        {
+          "begin": 13410446,
+          "cpuNanos": null,
+          "end": 13646165,
+          "node": "127.0.0.1:43261",
+          "peer": "127.0.0.1:41231",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 13158597,
+          "cpuNanos": null,
+          "end": 13667926,
+          "node": "127.0.0.1:43261",
+          "peer": "127.0.0.1:41231",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-1"
+        },
+        {
+          "begin": 12758872,
+          "cpuNanos": null,
+          "end": 16102262,
+          "node": "127.0.0.1:43261",
+          "peer": "127.0.0.1:35271",
+          "stage": "J_PUBLICATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 11277992,
+          "cpuNanos": null,
+          "end": 16125976,
+          "node": "127.0.0.1:43261",
+          "peer": "127.0.0.1:35271",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 16139251,
+          "cpuNanos": null,
+          "end": 16228888,
+          "node": "127.0.0.1:43261",
+          "peer": "127.0.0.1:35271",
+          "stage": "J_PREPARATION",
+          "thread": "JRaft-Group-Default-Executor-0"
+        },
+        {
+          "begin": 8083623,
+          "cpuNanos": null,
+          "end": 11264260,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "JRaft-NodeImpl-Disruptor-0"
+        },
+        {
+          "begin": 18869160,
+          "cpuNanos": null,
+          "end": 19138242,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "group-1/PeerPair[127.0.0.1:35271 -> 127.0.0.1:43261]-AppendEntriesThread0"
+        },
+        {
+          "begin": 17634640,
+          "cpuNanos": null,
+          "end": 18340635,
+          "node": "",
+          "peer": "",
+          "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+          "thread": "group-1/PeerPair[127.0.0.1:41231 -> 127.0.0.1:43261]-AppendEntriesThread0"
+        }
+      ],
+      "trial": 3
+    }
+  ],
+  "source": {
+    "commit": "5cceb5653b446a96eac6b451aebba746727639b5",
+    "dirty": false,
+    "treeSha256": "1c56af974d9abc84505bc8b629516319c7a585715c7d0456f979c04963e74f36"
+  },
+  "status": "COMPLETE",
+  "workflow": {
+    "attempt": "1",
+    "runId": "42456870113"
+  }
+}

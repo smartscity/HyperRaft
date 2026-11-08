@@ -101,3 +101,18 @@ term, leader and single-index checks and does not modify the measured path.
 A deterministic regression covers delayed finalization, term change and timeout.
 One explicit replacement matrix follows this correction; no automatic retry loop
 or selection by favorable timing, and no pooling across the two runners.
+
+## Final measured evidence
+
+Corrected run [42456870113](https://github.com/smartscity/HyperRaft/actions/runs/42456870113)
+at `5cceb5653b446a96eac6b451aebba746727639b5` completed all 12 samples in
+124.460 seconds; fresh 4 Java tests, 127 Python tests, build and independent
+qualification passed. The downloaded ZIP hash matched GitHub and local reduction
+matched the Actions analysis exactly. Production and benchmark Java remain at
+that measured source; subsequent changes are report/evidence files only.
+
+The [bilingual report](../benchmark/analysis/2026-11-08-single-write/README.md)
+preserves every sample, all twelve positions, fourteen rendered figures, the failed
+attempt and remaining unknowns. It distinguishes offer-entry→drain-exit from pure
+queue waiting, and preparation before storage enqueue from waiting after enqueue.
+No production performance improvement or universal root-cause conclusion is claimed.

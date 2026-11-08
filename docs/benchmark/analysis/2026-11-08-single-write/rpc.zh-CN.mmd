@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph H["HyperRaft · 8.778 ms"]
+    direction TB
+    H0["发送至 Follower 接纳<br/>2.373 ms"]
+    H1["Follower 存储排队<br/>0.389 ms"]
+    H2["Follower 完整持久化<br/>4.143 ms"]
+    H3["完成落盘至发送 ACK<br/>0.068 ms"]
+    H4["返回及 Leader 处理<br/>1.805 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4
+  end
+  subgraph J["JRaft 1.4.1 · 10.252 ms"]
+    direction TB
+    J0["发送至 ACK 完整区间<br/>选中对端 UNKNOWN<br/>不能拿最快 Follower 替代<br/>10.252 ms"]
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 network
+  class H1 memory
+  class H2 disk
+  class H3 memory
+  class H4 network
+  class J0 network

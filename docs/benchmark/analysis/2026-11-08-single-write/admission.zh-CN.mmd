@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph H["HyperRaft · 19.608 ms"]
+    direction TB
+    H0["调用方准备<br/>4.847 ms"]
+    H1["服务入口至入队调用<br/>1.955 ms"]
+    H2["入队入口至取出结束<br/>含队列操作<br/>1.994 ms"]
+    H3["取出后检查、预留索引<br/>10.812 ms"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft 1.4.1 · 3.895 ms"]
+    direction TB
+    J0["请求到日志管理器<br/>内部细分 UNKNOWN<br/>3.895 ms"]
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 memory
+  class H1 memory
+  class H2 memory
+  class H3 memory
+  class J0 memory

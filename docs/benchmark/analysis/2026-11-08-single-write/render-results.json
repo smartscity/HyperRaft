@@ -1,0 +1,97 @@
+{
+  "mermaid": "11.17.2",
+  "total": 14,
+  "passed": 14,
+  "results": [
+    {
+      "file": "overview.zh-CN.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "timeline.zh-CN.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "overview.en.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "timeline.en.svg",
+      "status": "PASS",
+      "kind": "resource SVG"
+    },
+    {
+      "file": "admission.en.svg",
+      "status": "PASS",
+      "width": 629.265625,
+      "height": 616,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "admission.zh-CN.svg",
+      "status": "PASS",
+      "width": 567.890625,
+      "height": 592,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "apply.en.svg",
+      "status": "PASS",
+      "width": 655,
+      "height": 616,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "apply.zh-CN.svg",
+      "status": "PASS",
+      "width": 575,
+      "height": 568,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "commit.en.svg",
+      "status": "PASS",
+      "width": 596.46875,
+      "height": 454,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "commit.zh-CN.svg",
+      "status": "PASS",
+      "width": 489.6875,
+      "height": 454,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "flow.en.svg",
+      "status": "PASS",
+      "width": 655,
+      "height": 940,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "flow.zh-CN.svg",
+      "status": "PASS",
+      "width": 621.3125,
+      "height": 844,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "rpc.en.svg",
+      "status": "PASS",
+      "width": 655,
+      "height": 754,
+      "kind": "Mermaid"
+    },
+    {
+      "file": "rpc.zh-CN.svg",
+      "status": "PASS",
+      "width": 585.71875,
+      "height": 706,
+      "kind": "Mermaid"
+    }
+  ]
+}

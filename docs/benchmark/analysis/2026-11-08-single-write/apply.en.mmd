@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph H["HyperRaft · 5.628 ms"]
+    direction TB
+    H0["10. Commit task queue<br/>0.970 ms"]
+    H1["11. Commit position persistence<br/>1.922 ms"]
+    H2["Owner picks up completion<br/>0.183 ms"]
+    H3["FSM handoff to business execution<br/>2.553 ms"]
+    H0 --> H1 --> H2 --> H3
+  end
+  subgraph J["JRaft 1.4.1 · 3.136 ms"]
+    direction TB
+    J0["Commit event to business execution<br/>no separate commit-position write<br/>3.136 ms"]
+  end
+  H ~~~ J
+  classDef memory fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef disk fill:#ffedd5,stroke:#c2410c,color:#0f172a
+  classDef network fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  class H0 memory
+  class H1 disk
+  class H2 memory
+  class H3 memory
+  class J0 memory

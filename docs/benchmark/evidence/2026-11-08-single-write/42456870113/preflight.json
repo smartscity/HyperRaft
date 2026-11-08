@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/single-write-data",
+  "diskFreeBytes": 13138210816,
+  "loadAverage": [
+    2.6884765625,
+    1.3388671875,
+    0.529296875
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-11-08T07:00:46.019348+00:00"
+}
