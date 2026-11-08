@@ -34,6 +34,22 @@ class NormalSingleWriteTest {
             assertTrue(ready.getLong("endNanos") - ready.getLong("startNanos") >= 500_000_000L);
             assertTrue(requests.getFirst().getLong("startNanos") >= ready.getLong("endNanos"));
             assertEquals(3, stages.stream().filter(event -> event.getString("stage").equals("COMPUTE")).count());
+            if (Boolean.getBoolean("benchmark.atomicWriteProbes")) {
+                var leaves = RecordingFile.readAllEvents(recording).stream().filter(event ->
+                        event.getEventType().getName().equals("io.hyperraft.AtomicWriteProbe")).toList();
+                assertFalse(leaves.isEmpty());
+                assertFalse(leaves.stream().anyMatch(event -> event.getBoolean("failed")));
+                var required = engine == BenchmarkEngine.HYPERRAFT
+                        ? java.util.List.of("io.hyperraft.runtime.replica.LeaderLogReservations.reserve",
+                                "io.hyperraft.storage.file.DurableFileIo$1.force")
+                        : java.util.List.of("com.alipay.sofa.jraft.core.NodeImpl.apply", "org.rocksdb.RocksDB.write");
+                for (String method : required) {
+                    assertTrue(leaves.stream().anyMatch(event -> event.getString("method").equals(method)), method);
+                }
+                assertTrue(leaves.stream().anyMatch(event -> event.getString("method")
+                        .equals("io.hyperraft.benchmark.account.AccountComputation.prepare")));
+                assertTrue(leaves.stream().allMatch(event -> event.getLong("endNanos") >= event.getLong("startNanos")));
+            }
         }
     }
 }

@@ -167,6 +167,7 @@ tasks.register<Test>("singleWriteTest") {
     filter {
         includeTestsMatching("*SingleWriteReadinessTest")
         includeTestsMatching("*NormalSingleWriteTest")
+        includeTestsMatching("*AtomicWriteProbeTest")
     }
     dependsOn(tasks.jar)
     for (property in listOf("hyperraft.diagnostics", "benchmark.normalWriteProbes",
@@ -176,6 +177,7 @@ tasks.register<Test>("singleWriteTest") {
     }
     systemProperty("hyperraft.benchmark.accountHistory", "SHARED")
     systemProperty("benchmark.replication.requests", "1")
+    systemProperty("benchmark.atomicWriteProbes", "true")
     for (property in listOf("jraft.signal.node.describe.dir", "jraft.signal.node.metrics.dir",
             "jraft.signal.thread.pool.metrics.dir")) {
         systemProperty(property, layout.buildDirectory.dir("single-write-native-logs").get().asFile.absolutePath)

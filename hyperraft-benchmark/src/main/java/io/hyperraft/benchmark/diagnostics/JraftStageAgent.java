@@ -21,6 +21,9 @@ public final class JraftStageAgent {
     private JraftStageAgent() {}
 
     public static void premain(String arguments, Instrumentation instrumentation) {
+        if (Boolean.getBoolean("benchmark.atomicWriteProbes")) {
+            AtomicWriteStageAgent.install(instrumentation);
+        }
         if (Boolean.getBoolean("benchmark.admissionProbes")) {
             AdmissionStageAgent.install(instrumentation);
         }

@@ -30,6 +30,10 @@ def fixtures(root):
         print(engine+': complete first-write trace and empty baseline PASS', flush=True)
         if not result['diagnostic']:
             raise ValueError('fixture must contain complete stage evidence')
+        if read_json(files[-1]).get('atomicProbeProfile'):
+            from normal_atomic_analysis import analyze as atomic_analysis
+            atomic_analysis(files[-1].parent, result)
+            print(engine+': atomic hierarchy and parent closure PASS', flush=True)
 
 
 def validate(output, report):
@@ -65,6 +69,11 @@ def validate(output, report):
         if '[Byte Buddy] ERROR' in log or 'SIGUSR2 handler' in log:
             raise ValueError('instrumentation/signal interference')
         value=analyze(folder)
+        if read_json(folder/'single.json').get('atomicProbeProfile',False) != bool(receipt.get('atomicProbes') and diagnostic):
+            raise ValueError('atomic/control profile mismatch')
+        if receipt.get('atomicProbes') and diagnostic:
+            from normal_atomic_analysis import analyze as atomic_analysis
+            value['atomic'] = atomic_analysis(folder, value)
         if value['engine']!=plan['engine'] or value['diagnostic'] is not diagnostic:
             raise ValueError('case identity mismatch')
         samples.append(dict(**plan,folder=case['folder'],**{k:v for k,v in value.items() if k!='engine'}))
@@ -73,13 +82,15 @@ def validate(output, report):
     summary=dict(status='COMPLETE',source=receipt['source'],workflow=receipt['workflow'],
                  environment=common,measuredBusinessRequests=12,samples=samples,
                  percentiles='N/A',capacity='N/A',illustratedTrial=1)
+    if receipt.get('atomicProbes'):
+        summary['atomicProbes'] = True
     report.mkdir(parents=True,exist_ok=True)
     write_json(report/'single-summary.json',summary)
     print('PASS: 12/12 independent first-write samples; 6/6 complete traces',flush=True)
     return summary
 
 
-def run(output, data, report):
+def run(output, data, report, atomic=False):
     root=Path(__file__).resolve().parents[2]
     output,data=output.resolve(),data.resolve()
     output.mkdir(parents=True,exist_ok=False)
@@ -96,6 +107,7 @@ def run(output, data, report):
                  budgetSeconds=BUDGET_SECONDS,automaticRetry=False,
                  workflow=dict(runId=os.environ.get('GITHUB_RUN_ID','LOCAL'),
                                attempt=os.environ.get('GITHUB_RUN_ATTEMPT','1')))
+    receipt['atomicProbes'] = atomic
     native=output/'native-logs'
     native.mkdir()
     java=str(Path(os.environ['JAVA_HOME'])/'bin/java')
@@ -117,6 +129,8 @@ def run(output, data, report):
                         'benchmark.normalWriteProbes','benchmark.replicationProbes',
                         'benchmark.admissionProbes','benchmark.sendPathProbes')]
                 options += [f'-javaagent:{harness}']
+                if atomic:
+                    options += ['-Dbenchmark.atomicWriteProbes=true']
             name=sample['name']
             command=[java,*options,'-cp',cp,'io.hyperraft.benchmark.NormalSingleWriteCase',
                      sample['engine'],str(output/name),str(data/name)]
@@ -151,10 +165,11 @@ if __name__=='__main__':
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--data-root',type=Path)
     parser.add_argument('--report',type=Path)
+    parser.add_argument('--atomic',action='store_true')
     args=parser.parse_args()
     if args.action=='fixtures':
         fixtures(args.output)
     elif args.action=='run':
-        run(args.output,args.data_root,args.report)
+        run(args.output,args.data_root,args.report,args.atomic)
     else:
         validate(args.output,args.report)

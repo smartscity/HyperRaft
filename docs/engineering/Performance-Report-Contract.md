@@ -57,6 +57,24 @@ Do not manufacture a cause where evidence is absent. Missing independent JRaft
 markers mean N/A, not zero. Untested proposals are NOT RUN, never ruled out.
 A workload-specific regression does not permanently disprove an entire mechanism.
 
+### Hierarchical timings and resource icons
+
+Keep positions 1–12 and their boundaries stable when adding detail. Number child
+intervals under their original parent, and provide deeper method/operation leaves
+for expensive spans. Report measured self wall time, complete-call CPU time and
+unobserved residue separately. Additive children must close to their parent's
+duration; overlapping views and parallel branches must be explicitly marked.
+An atomic leaf means the smallest observed operation, not a CPU instruction or a
+claim that all internal waits have been identified. Use thread IDs, not names
+alone, to correlate synchronous calls across replicas.
+
+Place resource icons with readable labels on the overview and detailed diagrams:
+network, disk, memory, thread handoff, computation, lock and JVM. Use mixed labels
+where appropriate and UNKNOWN where exclusive attribution is unavailable. A
+method touching disk is not entirely disk service time; wall-minus-CPU is not
+automatically scheduling or GC. JVM overlaps are a separate evidence layer.
+Keep a probe-free control beside deep diagnostics and disclose observer effects.
+
 ## 3. Experiment ledger and acceptance
 
 Record source/control, workload/window/batch settings, repetition direction,

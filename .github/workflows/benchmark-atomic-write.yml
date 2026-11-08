@@ -1,0 +1,102 @@
+name: Normal write atomic first-write diagnosis
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-08-atomic-write.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded twelve-case first-write comparison after correctness'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: normal-write-atomic-write-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch atomic first-write diagnosis')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify explicit bounded request
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts/benchmark')
+          from normal_single_write import schedule, BUDGET_SECONDS
+          assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-atomic-write.json').read_text()) == {
+              'experiment':'normal-write-atomic-write','cases':len(schedule()),
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':1}
+          PY
+      - name: Verify inherited full correctness and unchanged production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/atomic-write/provenance"
+          gh api repos/smartscity/HyperRaft/actions/runs/42446672268 > "$RUNNER_TEMP/atomic-write/provenance/inherited-run.json"
+          python3 - <<'PY'
+          import json,os,pathlib,subprocess
+          data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'atomic-write/provenance/inherited-run.json').read_text())
+          source='c3dd7f1ab3f1c06dde39667f6d1e5b93911e4921'
+          assert data['head_sha']==source and data['conclusion']=='success'
+          paths=[p.name for p in pathlib.Path('.').iterdir() if p.is_dir() and p.name.startswith('hyperraft-') and p.name!='hyperraft-benchmark']
+          subprocess.run(['git','diff','--exit-code',source,'HEAD','--',*paths,'build.gradle.kts','settings.gradle.kts','gradle'],check=True)
+          PY
+      - name: Fresh native diagnostic and reducer gates
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_single_write.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+      - name: Measure three independent first-write trials without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 12
+        run: |
+          python3 -B scripts/benchmark/normal_single_write.py run --atomic \
+            --output "$RUNNER_TEMP/atomic-write/measurement" --data-root "$RUNNER_TEMP/atomic-write-data" \
+            --report "$RUNNER_TEMP/atomic-write/analysis"
+      - name: Independently validate and report
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_single_write.py validate \
+            --output "$RUNNER_TEMP/atomic-write/measurement" --report "$RUNNER_TEMP/atomic-write/analysis"
+      - name: Preserve evidence on success or failure
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/atomic-write/provenance"
+          python3 - <<'PY'
+          import os,pathlib,shutil
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'atomic-write/provenance'
+          for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+          for name in ['single-write-fixtures','single-write-native-logs']:
+              p=pathlib.Path('hyperraft-benchmark/build')/name
+              if p.exists():shutil.copytree(p,dst/name)
+          PY
+          lscpu > "$RUNNER_TEMP/atomic-write/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/atomic-write/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/atomic-write/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/atomic-write/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/atomic-write/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-08-atomic-write.json "$RUNNER_TEMP/atomic-write/provenance/request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-atomic-write-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/atomic-write/
+          retention-days: 90
+          if-no-files-found: warn

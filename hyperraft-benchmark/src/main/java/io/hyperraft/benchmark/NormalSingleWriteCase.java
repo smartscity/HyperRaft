@@ -34,6 +34,7 @@ public final class NormalSingleWriteCase {
         report.putAll(Map.of("status", "INVALID", "engine", engine.name(), "mode", "NORMAL",
                 "nodes", 3, "groups", 1, "inflight", 1, "warmupRequests", 0, "preloadRequests", 0));
         report.put("diagnostic", Boolean.getBoolean("hyperraft.diagnostics"));
+        report.put("atomicProbeProfile", Boolean.getBoolean("benchmark.atomicWriteProbes"));
         report.put("replicationWindowRequested", Integer.getInteger("benchmark.replication.requests", 1));
         report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
         try {

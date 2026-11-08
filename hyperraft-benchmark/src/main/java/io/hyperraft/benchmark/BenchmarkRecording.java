@@ -54,6 +54,12 @@ final class BenchmarkRecording implements AutoCloseable {
         Recording recording = profile
                 ? new Recording(Configuration.getConfiguration("profile")) : new Recording();
         try {
+            if (Boolean.getBoolean("benchmark.atomicWriteProbes")) {
+                io.hyperraft.benchmark.diagnostics.AtomicWriteProbe.initialize();
+                recording.enable("io.hyperraft.AtomicWriteProbe").withThreshold(Duration.ZERO).withoutStackTrace();
+                recording.enable("jdk.ClassLoad").withThreshold(Duration.ofNanos(100_000)).withoutStackTrace();
+                recording.enable("jdk.Compilation").withThreshold(Duration.ofMillis(1)).withoutStackTrace();
+            }
             // The profile preset includes process environment/property inventories.
             // Public performance evidence needs explicit environment metadata only.
             recording.disable("jdk.InitialEnvironmentVariable");
@@ -117,7 +123,8 @@ final class BenchmarkRecording implements AutoCloseable {
                 if (!type.startsWith("io.hyperraft.") && !type.equals("jdk.JavaMonitorEnter")
                         && !type.equals("jdk.JavaMonitorWait") && !type.equals("jdk.ThreadPark")
                         && !type.equals("jdk.GCPhasePause") && !type.equals("jdk.SafepointBegin")
-                        && !type.equals("jdk.FileRead") && !type.equals("jdk.FileWrite")) {
+                        && !type.equals("jdk.FileRead") && !type.equals("jdk.FileWrite")
+                        && !type.equals("jdk.ClassLoad") && !type.equals("jdk.Compilation")) {
                     continue;
                 }
                 if (++count > 2_000_000) {
@@ -129,6 +136,7 @@ final class BenchmarkRecording implements AutoCloseable {
                 row.put("time", event.getStartTime().toString());
                 row.put("durationNanos", event.getDuration().toNanos());
                 row.put("thread", event.getThread() == null ? "" : event.getThread().getJavaName());
+                row.put("threadId", event.getThread() == null ? -1 : event.getThread().getJavaThreadId());
                 for (var field : event.getFields()) {
                     String name = field.getName();
                     if (name.equals("startTime") || name.equals("duration")
@@ -138,6 +146,10 @@ final class BenchmarkRecording implements AutoCloseable {
                     Object value = event.getValue(name);
                     if (value instanceof String || value instanceof Number || value instanceof Boolean) {
                         row.put(name, value);
+                    } else if (value instanceof jdk.jfr.consumer.RecordedClass recordedClass) {
+                        row.put(name, recordedClass.getName());
+                    } else if (value instanceof jdk.jfr.consumer.RecordedThread recordedThread) {
+                        row.put(name, recordedThread.getJavaName());
                     }
                 }
                 if (event.getStackTrace() != null) {
