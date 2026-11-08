@@ -10,8 +10,16 @@ OPERATIONS=('WRITE_RESULT_RESERVE','WRITE_RETIRE_DEADLINE','WRITE_RETIRE_CLOSE',
 STARTUP_TYPES=('io.hyperraft.runtime.state.ApplyResultNotification',
  'io.hyperraft.runtime.state.WriteApplication$State',
  'io.hyperraft.server.write.WriteCompletionTracker$1',
- 'io.hyperraft.observability.metric.ClientObservation',
- 'java.util.function.LongUnaryOperator')
+ 'io.hyperraft.observability.metric.ClientObservation')
+OPTIONAL_STARTUP_TYPES=('java.util.function.LongUnaryOperator',)
+
+
+def qualify_startup(loads,tolerance):
+    """Require owned types; JDK types may predate recording, but cannot load late."""
+    for name in STARTUP_TYPES+OPTIONAL_STARTUP_TYPES:
+        found=[e for e in loads if e['name']==name]
+        if (name in STARTUP_TYPES and not found) or any(e['marginBeforeReady']<=tolerance for e in found):
+            raise ValueError('type not loaded before readiness: '+name)
 
 
 def exclusive(intervals,begin,end):
@@ -81,14 +89,11 @@ def analyze(folder,sample,require_detail=True,require_startup=False):
     loads=[]
     for e in events:
         name=e.get('loadedClass','') or ''
-        if e['type']!='jdk.ClassLoad' or not (name in STARTUP_TYPES or name.startswith('io.hyperraft.observability.metric.ClientObservation$$Lambda')):continue
+        if e['type']!='jdk.ClassLoad' or not (name in STARTUP_TYPES+OPTIONAL_STARTUP_TYPES or name.startswith('io.hyperraft.observability.metric.ClientObservation$$Lambda')):continue
         end=epoch_nanos(e['time'])-offset+e['durationNanos']
         loads.append(dict(name=name,endRelativeRequest=end-start,marginBeforeReady=ready-end,
                           durationNanos=e['durationNanos']))
     if require_startup and sample['engine']=='HYPERRAFT':
-        for name in STARTUP_TYPES:
-            found=[e for e in loads if e['name']==name]
-            if not found or any(e['marginBeforeReady']<=atomic['clockAlignmentP95DeviationNanos'] for e in found):
-                raise ValueError('type not initialized before readiness: '+name)
+        qualify_startup(loads,atomic['clockAlignmentP95DeviationNanos'])
     return dict(status='COMPLETE',regions=focused,startupLoads=loads,
                 cpuInstructionAtomic=False,overlappingViewsMustNotBeAdded=True)

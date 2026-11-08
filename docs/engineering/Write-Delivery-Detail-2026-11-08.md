@@ -101,3 +101,12 @@ History assertions remain unchanged; mismatch diagnostics now include actual
 fields. This Benchmark-only correction does not change the normal single-write
 timed path or any production completion semantics. Fresh full hosted gates remain
 required; Python 140/140 passed again.
+
+Linux fixture audit: the general JDK LongUnaryOperator type can already be loaded
+before JFR recording starts, so requiring a new ClassLoad event rejects otherwise
+valid startup evidence. The offline qualifier still requires all four owned types
+before readiness and rejects any observed late owned/JDK load. The JDK event is
+optional, never fabricated; static final operator binding remains source-confirmed
+before ClientObservation construction. Regression checks cover absent owned types,
+absent pre-recording JDK events and late/uncertain loads. Local Python: 142 passed.
+This reducer-only refinement does not change any timed producer behavior or data.
