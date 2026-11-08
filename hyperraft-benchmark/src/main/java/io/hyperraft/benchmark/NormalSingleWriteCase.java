@@ -64,7 +64,8 @@ public final class NormalSingleWriteCase {
                 report.put("e2eNanos", row.completedNanos() - row.issuedNanos());
                 report.put("successful", 1);
                 report.put("raftEntries", entries);
-                report.put("after", target.readiness());
+                report.put("after", SingleWriteReadiness.awaitCompletion(target::readiness,
+                        baseline.snapshot(), Duration.ofSeconds(20)));
                 report.put("replicaAgreement", "PASS");
                 report.put("acknowledgedHistory", "PASS");
                 report.put("calculationPlacement", "PASS");

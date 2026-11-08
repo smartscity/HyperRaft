@@ -3,6 +3,7 @@ package io.hyperraft.benchmark;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 
 /**
  * Requires a stable empty-business replica baseline before the first write.
@@ -85,5 +86,34 @@ final class SingleWriteReadiness {
                         || machine.commandCalculations() != 0 || machine.preparedRequests() != 0)) {
             throw new IllegalStateException("single-write fleet already contains business work");
         }
+    }
+
+    /**
+     * Waits outside the measured request for native Apply task finalization.
+     *
+     * <p>A business receipt can be visible before its task clears pendingApply.
+     * Preserve the strict final convergence check rather than accepting that race.
+     */
+    static Snapshot awaitCompletion(Supplier<Snapshot> views, Snapshot before, Duration timeout) {
+        if (timeout.isNegative() || timeout.isZero()) {
+            throw new IllegalArgumentException("single-write completion timeout");
+        }
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (System.nanoTime() < deadline) {
+            Snapshot after = views.get();
+            if (after.leaderTerm() != before.leaderTerm()) {
+                throw new IllegalStateException("single-write term changed during verification");
+            }
+            if (after.converged() && after.replicas().size() == before.replicas().size()
+                    && after.replicas().stream().allMatch(current -> before.replicas().stream().anyMatch(
+                            previous -> previous.node().equals(current.node())
+                                    && previous.leader().equals(current.leader())
+                                    && previous.isLeader() == current.isLeader()
+                                    && previous.lastIndex() + 1 == current.lastIndex()))) {
+                return after;
+            }
+            LockSupport.parkNanos(1_000_000);
+        }
+        throw new IllegalStateException("single-write native Apply finalization did not converge");
     }
 }

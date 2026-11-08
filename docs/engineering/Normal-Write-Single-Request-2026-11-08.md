@@ -85,3 +85,19 @@ Change HYPERRAFT to JRAFT and use fresh paths for a separate native competitor
 process. The Actions runner additionally persists all commands, binary hashes,
 source, native settings, bounded scheduling and probe controls; its script is
 orchestration of this same direct Java entrypoint, not a different workload.
+
+## Explicit corrective execution, revision 2
+
+Run 42456413770 preserved six probe-free samples and one diagnostic sample,
+then failed final-state qualification: the diagnostic follower already had
+log=commit=apply=2 and its business receipt, but pendingApply had not cleared
+when the final view was captured. No timing comparison was accepted for that
+incomplete matrix. Artifact 13608355122 SHA-256:
+`82653054d854659e747afc1696963f83598f8801c2c888a62ea4d7e937e121d5`.
+
+Revision 2 adds a bounded post-result wait for native Apply task finalization,
+outside the already captured request timestamps. It retains the strict replica,
+term, leader and single-index checks and does not modify the measured path.
+A deterministic regression covers delayed finalization, term change and timeout.
+One explicit replacement matrix follows this correction; no automatic retry loop
+or selection by favorable timing, and no pooling across the two runners.

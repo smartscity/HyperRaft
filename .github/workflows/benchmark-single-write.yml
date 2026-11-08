@@ -41,7 +41,7 @@ jobs:
           from normal_single_write import schedule, BUDGET_SECONDS
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-single-write.json').read_text()) == {
               'experiment':'normal-write-single-write','cases':len(schedule()),
-              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':1}
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':2}
           PY
       - name: Verify inherited full correctness and unchanged production
         env:
