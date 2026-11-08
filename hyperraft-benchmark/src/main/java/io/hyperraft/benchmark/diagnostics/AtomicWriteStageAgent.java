@@ -10,6 +10,7 @@ import static net.bytebuddy.matcher.ElementMatchers.isMethod;
 import static net.bytebuddy.matcher.ElementMatchers.isNative;
 import static net.bytebuddy.matcher.ElementMatchers.named;
 import static net.bytebuddy.matcher.ElementMatchers.namedOneOf;
+import static net.bytebuddy.matcher.ElementMatchers.nameStartsWith;
 import static net.bytebuddy.matcher.ElementMatchers.not;
 
 /**
@@ -25,12 +26,17 @@ public final class AtomicWriteStageAgent {
     public static void install(Instrumentation instrumentation) {
         Map<String, String[]> targets = Map.ofEntries(
                 Map.entry("io.hyperraft.benchmark.HyperRaftNormalLane", new String[] {"submit"}),
-                Map.entry("io.hyperraft.runtime.state.WriteApplication", new String[] {"applied", "published", "bytes"}),
-                Map.entry("io.hyperraft.runtime.state.ApplyResultNotification", new String[] {"publish"}),
-                Map.entry("io.hyperraft.server.write.WriteNotice", new String[] {"signal", "consumed"}),
+                Map.entry("io.hyperraft.benchmark.FixedAccountDriver", new String[] {}),
+                Map.entry("io.hyperraft.runtime.state.ApplyCoordinator", new String[] {"reserveWrite"}),
+                Map.entry("io.hyperraft.runtime.state.PendingApplyResults", new String[] {"reserve", "release"}),
+                Map.entry("io.hyperraft.runtime.state.WriteApplication", new String[] {"applied", "published", "bytes", "close", "onCompletion"}),
+                Map.entry("io.hyperraft.runtime.state.ApplyResultNotification", new String[] {"publish", "subscribe", "close"}),
+                Map.entry("io.hyperraft.server.write.WriteNotice", new String[] {"signal", "consumed", "close"}),
+                Map.entry("io.hyperraft.server.write.GroupWrites", new String[] {"accept", "receipt"}),
+                Map.entry("io.hyperraft.observability.metric.ClientObservation", new String[] {"inflightAccepted", "inflightReleased", "completed"}),
                 Map.entry("io.hyperraft.server.write.PendingWrites", new String[] {"admit", "drain", "finish"}),
-                Map.entry("io.hyperraft.server.write.WriteReceipt", new String[] {"outcome", "subscribe"}),
-                Map.entry("io.hyperraft.server.write.WriteCompletionTracker", new String[] {"submit", "deliver"}),
+                Map.entry("io.hyperraft.server.write.WriteReceipt", new String[] {"outcome", "subscribe", "close", "delivery"}),
+                Map.entry("io.hyperraft.server.write.WriteCompletionTracker", new String[] {"submit", "deliver", "result"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountLane", new String[] {"submit"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountReplica", new String[] {"append"}),
                 Map.entry("io.hyperraft.benchmark.account.AccountCodec", new String[] {
@@ -66,7 +72,7 @@ public final class AtomicWriteStageAgent {
         for (var target : targets.entrySet()) {
             builder = builder.type(named(target.getKey())).transform((b, t, l, m, d) -> b.visit(
                     Advice.to(Call.class).on(isMethod().and(not(isAbstract())).and(not(isNative()))
-                            .and(not(isBridge())).and(namedOneOf(target.getValue())))));
+                            .and(not(isBridge())).and(namedOneOf(target.getValue()).or(nameStartsWith("lambda$"))))));
         }
         builder.installOn(instrumentation);
     }

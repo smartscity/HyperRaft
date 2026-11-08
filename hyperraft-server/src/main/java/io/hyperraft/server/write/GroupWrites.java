@@ -68,10 +68,14 @@ final class GroupWrites implements AutoCloseable {
     private WriteReceipt receipt(WriteRequest request, long term, long started,
                                  long timeout, long expectedTerm, WriteOutcomeSink responses) {
         long deadline = Math.addExact(started, timeout);
-        var waiting = apply.reserveWrite(request.groupId(), deadline, () -> {
-            var current = replica.view();
-            return current.running() && current.role() == ReplicaRole.LEADER && current.currentTerm() == term;
-        });
+        io.hyperraft.runtime.state.WriteApplication waiting;
+        try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                "WRITE_RESULT_RESERVE", "", request.groupId().value(), request.requestId(), 0)) {
+            waiting = apply.reserveWrite(request.groupId(), deadline, () -> {
+                var current = replica.view();
+                return current.running() && current.role() == ReplicaRole.LEADER && current.currentTerm() == term;
+            });
+        }
         try {
             return new WriteReceipt(request, term, started, deadline, waiting,
                     () -> expectedTerm < 0

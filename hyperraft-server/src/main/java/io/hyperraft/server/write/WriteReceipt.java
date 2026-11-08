@@ -55,6 +55,15 @@ final class WriteReceipt implements AutoCloseable {
         return deadlineNanos;
     }
 
+    /**
+     * Associates opt-in retirement diagnostics with this receipt's identity.
+     * No payload, progress read or completion decision is performed here.
+     */
+    io.hyperraft.observability.DiagnosticSpan observe(String operation) {
+        return io.hyperraft.observability.DiagnosticSpan.start(
+                operation, "", request.groupId().value(), request.requestId(), 0);
+    }
+
     Runnable delivery(WriteResponse response, long now) {
         long elapsed = elapsed(now);
         return () -> {

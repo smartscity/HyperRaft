@@ -1,0 +1,66 @@
+# Write receipt detail and startup initialization
+
+Status: authorized implementation; final validation and Benchmark NOT RUN.
+
+The user requests exact code/measurement boundaries for old 1.1.1, deeper 5.5/5.6
+attribution, startup-owned first-use initialization, unchanged commit/Apply/failure
+semantics, and an Actions H/J comparison with immutable historical reports.
+
+## Ownership and design
+
+PendingWrites continues to own bounded credits, deadline removal and terminal
+retirement. WriteReceipt owns request identity, local result closure and delivery.
+PendingApplyResults owns Runtime reservations; WriteApplication owns local result
+types. ClientObservation owns metric computation. WriteCompletionTracker owns its
+existing outcome classification and result dispatch. No owner gains mutable state,
+protocol branches, pools, wire types or persistent formats.
+
+| Problem | Pattern | Decision |
+|---|---|---|
+| Read-only operation timing | Existing observation port / Interceptor | Reuse opt-in DiagnosticSpan and benchmark-only Byte Buddy advice; retain original arguments and outcomes. |
+| Result signaling and dispatch | Existing Observer / bounded mailbox | Preserve; never run client callbacks on State. |
+| First-use type setup | Existing construction/assembly lifecycle | Runtime prepares its result types, Server prepares its classification, Observability binds its decrement operator. No business warmup. |
+| Additional strategy/state/factory | Not adopted | No new policy, state machine or construction graph; avoid abstractions solely for timers. |
+
+The diagnostic revision brackets reservation and each retirement operation without
+changing ordering. Advice also observes existing reservation, closure, metric and
+callback methods. The startup revision moves only named type initialization and
+pure classification to construction. Credit reservation, log binding, durable
+append, quorum commit, applied-index publication, deadline and original-term
+decisions remain exactly where they are.
+
+## Timing contract
+
+Old 1.1.1 was a size-ranked method-self bucket, not an atomic operation or stable
+semantic step ID. It is PendingWrites.admit time clipped to region 1.1 after
+subtracting observed same-thread children. Uninstrumented factory calls remain
+inside it. It cannot include later regions, although its full method invocation
+can continue past that clipped region. New reports expose absolute request-relative
+start/end segments and source snippets. Operation partitions, method-self partitions
+and inclusive complete calls are separate alternative views, never added together.
+Each partition must close exactly; asynchronous overlapping branches are explicit.
+JVM events remain overlays; wall minus CPU is UNKNOWN until further evidence.
+
+## Validation and experiment
+
+Run targeted result/failure/term/timeout/shutdown and native fixtures locally, then
+a fresh full hosted clean build and all existing gates. Preserve all prior tests.
+Use three pinned revisions: P old notification, D detail-only, S startup changes.
+Each runs H/J, probe-free/diagnostic, three independent cold first writes: 36 cases,
+600-second timed budget, no automatic retry, no mixed-run samples. Windows and
+batches remain aligned, default startup, no optional preload, no business warmup.
+Require complete 1–12 traces, exact focused segment closure, original result and
+replica correctness, clean source/binary identity, and named S initialization
+before readiness. Compare S/D with identical diagnostic coverage; P/D changes
+observer coverage and is not an exact observer-cost subtraction.
+
+Full report and architecture/pattern review remain pending actual evidence.
+
+Diagnostic-only revision review: no new protocol fields, lifecycle branches,
+queues or executors; existing observation ports preserve call order and failures.
+Local Java 21 incremental validation passed 248 tests (168 Runtime, 7 Server,
+28 Observability, 38 typed-write integration, 7 native single-write fixtures),
+zero failures/errors/skips. Python reducer suite: 138 passed. Native H/J fixtures
+and both focused HyperRaft partitions passed, including exact closure and parent
+reducer agreement. Full clean build, gate matrix and timed comparison remain
+NOT RUN for this revision until the hosted experiment.

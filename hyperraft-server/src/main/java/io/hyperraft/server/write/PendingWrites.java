@@ -75,14 +75,30 @@ final class PendingWrites implements AutoCloseable {
 
     private void finish(WriteReceipt receipt, WriteResponse response, long now,
                         List<Runnable> deliveries) {
-        if (!deadlines.remove(receipt)) {
-            return;
+        try (var span = receipt.observe("WRITE_RETIRE_DEADLINE")) {
+            if (!deadlines.remove(receipt)) {
+                return;
+            }
         }
-        receipt.close();
-        credits.release();
-        observation.drained();
-        clientObservation.inflightReleased(Operation.WRITE);
-        deliveries.add(receipt.delivery(response, now));
+        try (var span = receipt.observe("WRITE_RETIRE_CLOSE")) {
+            receipt.close();
+        }
+        try (var span = receipt.observe("WRITE_RETIRE_CREDIT")) {
+            credits.release();
+        }
+        try (var span = receipt.observe("WRITE_RETIRE_QUEUE_METRIC")) {
+            observation.drained();
+        }
+        try (var span = receipt.observe("WRITE_RETIRE_CLIENT_METRIC")) {
+            clientObservation.inflightReleased(Operation.WRITE);
+        }
+        Runnable delivery;
+        try (var span = receipt.observe("WRITE_RETIRE_DELIVERY_CREATE")) {
+            delivery = receipt.delivery(response, now);
+        }
+        try (var span = receipt.observe("WRITE_RETIRE_DELIVERY_ENQUEUE")) {
+            deliveries.add(delivery);
+        }
     }
 
     void stop(List<Runnable> deliveries) {
