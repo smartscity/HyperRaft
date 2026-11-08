@@ -98,3 +98,33 @@ release API and checks official SHA-256
 before placing it in the wrapper cache. Wrapper properties remain byte-identical;
 no Gradle version, source, dependency or timing option changes. Download is bounded
 at 300 seconds with no automatic retry, outside the 600-second measurement budget.
+
+## Request-scoped send ownership correction
+
+Run 42466112398 at e271510 passed the fresh clean build, 153/153 gates,
+198 integration tests and native S/B fixtures. JUnit registered 783 standard cases
+(778 passed, five conditional native placeholders skipped), plus six normal-stage
+and seven single-write native cases passed; zero failures/errors. Python: 132.
+The timed matrix stopped after 20/36 cases because the old cold JRaft trace also
+recorded a later new-leader send: request index 2 completed at 35.767164 ms, final
+snapshot remained term 1 / index 2 on all replicas, while another node sent index 3
+at 94.439 ms. The recorder closes after the fleet, so lifecycle work remains visible.
+This is later higher-index activity, not this request's leader or measured work.
+
+The single-write reducer now separates only unbound SEND/SENT events strictly
+after request completion whose first index is higher than the sole request index.
+It preserves those raw events and lists them in the summary. All in-request sends,
+later sends covering the request index, unknown/lower indexes, bound business events,
+and storage failures remain. Existing before/after leader, term, exact-once and
+three-replica convergence gates remain mandatory. General sustained-load correlation
+is unchanged. Regression tests cover both accepted exclusions and retained rejection
+conditions; all 134 Python tests pass. The affected raw sample now closes all atomic
+partitions with one documented exclusion; the incomplete matrix is not a final result.
+
+Revision 4 reruns all 36 cases, never combines samples across runs. It inherits the
+completed e271510 full gate only after verifying the exact artifact SHA-256, source,
+clean state, JUnit counts and 153 gate results, and asserting that no production,
+Java harness or build input changed. It reruns Python and both native task gates.
+Only offline correlation, dispatch and documentation change, so another full Java
+suite is not presented as fresh. Artifact 13612167613 SHA-256:
+`6c876204d7420dc57f9d48bb3134838c4bec4dd5819b9a9f89f8f0b3252e7fa0`.

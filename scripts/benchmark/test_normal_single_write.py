@@ -1,7 +1,7 @@
 """Qualification rejects previous business, incomplete replicas and drifted setup."""
 import copy
 import unittest
-from normal_single_analysis import validate_receipt
+from normal_single_analysis import request_rows, validate_receipt
 from normal_single_write import schedule
 
 
@@ -45,6 +45,23 @@ class SingleWriteTest(unittest.TestCase):
             for trial in range(1,4):
                 pair=[c['engine'] for c in cases if c['profile']==profile and c['trial']==trial]
                 self.assertEqual(['HYPERRAFT','JRAFT'] if trial%2 else ['JRAFT','HYPERRAFT'],pair)
+
+    def test_only_later_unbound_higher_index_sends_are_separated(self):
+        for name in ('SEND', 'SENT'):
+            send=dict(stage=name,node='other',startNanos=201,endNanos=201,
+                      requestId=0,firstIndex=3,lastIndex=3)
+            rows,later=request_rows([send],100,200,2)
+            self.assertEqual([],rows);self.assertEqual([send],later)
+
+    def test_in_request_foreign_sends_and_target_replays_remain_rejectable(self):
+        base=dict(stage='SEND',node='other',startNanos=201,endNanos=201,
+                  requestId=0,firstIndex=3,lastIndex=3)
+        for change in [dict(startNanos=199),dict(startNanos=200),dict(firstIndex=2),
+                       dict(firstIndex=1,lastIndex=3),dict(firstIndex=0),dict(requestId=1),
+                       dict(stage='IO_FAILED')]:
+            event=dict(base,**change)
+            rows,later=request_rows([event],100,200,2)
+            self.assertEqual([event],rows);self.assertEqual([],later)
 
 
 if __name__=='__main__':unittest.main()

@@ -13,6 +13,27 @@ def one(events, description):
     return events[0]
 
 
+def request_rows(rows, start, end, index):
+    """Retain request evidence, excluding only later higher-index sends.
+
+    The recorder outlives fleet close. A shutdown election can send a new no-op
+    after the sole request and the converged final snapshot. Such sends do not
+    identify this request's leader. Keep every send during the request, and any
+    later send that covers its index, so leader changes/replays still reject.
+    Original raw events remain intact and exclusions are returned as evidence.
+    """
+    measured, later = [], []
+    for event in rows:
+        if event['startNanos'] < start and event['stage'] != 'BIND':
+            continue
+        if (event['stage'] in ('SEND', 'SENT') and event['startNanos'] > end
+                and event.get('requestId', 0) == 0 and event.get('firstIndex', 0) > index):
+            later.append(event)
+        else:
+            measured.append(event)
+    return measured, later
+
+
 def validate_receipt(result):
     if (result['status'] != 'PASS' or result['successful'] != 1 or result['raftEntries'] != 1
             or result['warmupRequests'] != 0 or result['preloadRequests'] != 0
@@ -84,7 +105,8 @@ def analyze(folder):
             if e['endNanos'] >= start:
                 raise ValueError('initialization persistence crossed issuance')
     # BIND is an untimed identity relation in the existing adapter (timestamps 0).
-    measured = [e for e in rows if e['startNanos'] >= start or e['stage'] == 'BIND']
+    measured, later = request_rows(rows, start, end, initial + 1)
+    result['postRequestHigherIndexSends'] = later
     summary, requests = correlate(measured, receipt['engine'], 1)
     request = requests[0]
     if summary['leader'] != leader or request['index'] != initial + 1:

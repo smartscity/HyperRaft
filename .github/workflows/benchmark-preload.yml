@@ -41,7 +41,7 @@ jobs:
           from normal_preload import schedule, BUDGET_SECONDS
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-preload.json').read_text()) == {
               'experiment':'normal-write-preload','cases':len(schedule()),
-              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':3}
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':4}
           PY
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
@@ -70,19 +70,51 @@ jobs:
           receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
               'propertiesUnchanged':True},indent=2)+'\n')
           PY
-      - name: Fresh full correctness, native and reducer gates
+      - name: Verify unchanged production and inherit the completed full gate
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess,zipfile,xml.etree.ElementTree as ET
+          base='e271510f0887abf153e40b2b1a22161115595821'
+          changed=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines()
+          allowed={'.github/workflows/benchmark-preload.yml','scripts/benchmark/normal_single_analysis.py',
+              'scripts/benchmark/test_normal_single_write.py'}
+          assert all(p.startswith('docs/') or p in allowed for p in changed),changed
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']);dst=temp/'preload/provenance';dst.mkdir(parents=True,exist_ok=True)
+          jobs=json.loads(subprocess.check_output(['gh','api','repos/smartscity/HyperRaft/actions/runs/42466112398/jobs']))
+          job=next(j for j in jobs['jobs'] if j['id']==128685899861)
+          assert next(s for s in job['steps'] if s['name']=='Fresh full correctness, native and reducer gates')['conclusion']=='success'
+          archive=temp/'preload-full-gate.zip'
+          with archive.open('wb') as out:
+              subprocess.run(['gh','api','repos/smartscity/HyperRaft/actions/artifacts/13612167613/zip'],stdout=out,check=True,timeout=120)
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          assert digest=='6c876204d7420dc57f9d48bb3134838c4bec4dd5819b9a9f89f8f0b3252e7fa0'
+          with zipfile.ZipFile(archive) as z:
+              assert z.read('provenance/source.txt').decode().strip()==base
+              assert not z.read('provenance/dirty.txt').strip()
+              report=z.read('provenance/gate-results.md').decode()
+              assert 'PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0' in report
+              counts={};tests=dst/'inherited-junit';tests.mkdir()
+              for name in z.namelist():
+                  if not name.startswith('provenance/tests/') or not name.endswith('.xml'):continue
+                  content=z.read(name);tree=ET.fromstring(content);task=pathlib.Path(name).parent.name
+                  v=counts.setdefault(task,[0,0,0,0])
+                  for i,key in enumerate(['tests','failures','errors','skipped']):v[i]+=int(tree.get(key,'0'))
+                  (tests/name.replace('/','--')).write_bytes(content)
+              assert counts=={'test':[783,0,0,5],'normalStageTest':[6,0,0,0],'singleWriteTest':[7,0,0,0]},counts
+              (dst/'gate-results.md').write_text(report)
+          (dst/'inherited-gate.json').write_text(json.dumps({'source':base,'run':42466112398,
+              'job':128685899861,'artifact':13612167613,'sha256':digest,'tests':counts,
+              'unchangedProductionAndJavaHarness':True,'changedPaths':changed,
+              'scope':'Full clean build and 153 gates inherited; Python and native cases rerun'},indent=2)+'\n')
+          PY
+      - name: Revalidate reducer and native first-write gates
         run: |
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
-          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
           python3 -B scripts/benchmark/normal_preload.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
-          python3 - <<'PYGATE'
-          import os,pathlib,sys
-          sys.path.insert(0,'scripts')
-          from generate_gate_results import render,require_pass
-          report=render('PASS; startup preparation clean build and native fixtures',pathlib.Path.cwd(),'NOT RUN; timing prerequisite')
-          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'preload/provenance/gate-results.md'
-          p.parent.mkdir(parents=True,exist_ok=True);p.write_text(report);require_pass(report)
-          PYGATE
       - name: Build pinned cold control
         run: |
           git worktree add --detach "$RUNNER_TEMP/preload-control" 674ec3abe2d60bdb2c6638c888288ee89318ba69
