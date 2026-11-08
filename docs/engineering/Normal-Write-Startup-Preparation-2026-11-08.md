@@ -1,0 +1,78 @@
+# Startup preparation and symmetric preload comparison
+
+The user authorizes B (both engines preload classes without business writes),
+probe-free controls, an Actions comparison with cold first writes, preserved
+bilingual twelve-position reports, and default HyperRaft startup preparation.
+This changes initialization timing, not the Raft algorithm or success contract.
+
+## Ownership and patterns
+
+| Owner | Responsibility | Pattern decision |
+|---|---|---|
+| ReplicaWritePreparation | Initialize a finite, compile-time list of runtime-owned first-append value/work types during assembly | Reuse Factory/Assembler lifecycle; no state, pools, public API or benchmark dependency |
+| AccountStateMachine / AccountComputation | Prepare application-owned computation types during account application construction, identically for H/J | Application initialization; Runtime must not load arbitrary application classes |
+| FirstWritePreload | Explicit benchmark-only B catalog, with engine-specific classes and common account/codec classes | Immutable preparation plan / Value Object receipt; reflection is confined to the experiment |
+| NormalSingleWriteCase | Record startup/preload boundaries, retain empty history and one measured request | Existing case orchestration / Observer |
+| Offline matrix | Compare pinned old cold binary, candidate default startup, and candidate explicit B | Existing runner/reducer adapters; source and JAR identity per case |
+
+No State/Strategy hierarchy is needed for production: preparation is unconditional
+and JVM class initialization is once per classloader. No production feature flag,
+generic classpath scan, fake command, application call, disk write or new thread.
+Initialization/linkage failure fails assembly before client admission. Existing
+work items retain outside-lock dispatch and terminal failure ownership.
+
+Default preparation is intentionally bounded: the known first-use append carrier,
+work item and reservation/replication-plan types. This does not promise all JVM
+classes, lambdas, JIT code, user state machines or native libraries are warm.
+The account example's startup initializes its own computation/model types; that
+change belongs to the application and applies to both engines, not to Core.
+
+## Comparison and acceptance
+
+- A: pinned 674ec3a (same runtime/harness as the old atomic report), original cold.
+- S: candidate with its unconditional production/application startup preparation,
+  no explicit B preload. This measures the requested default behavior.
+- B: candidate plus symmetric finite class initialization before fleet creation,
+  for both engines. No encode/prepare/apply calls or business writes are used.
+- 3 variants × 2 engines × 2 probe profiles × 3 independent trials = 36 requests.
+  Alternate engine and rotate variant ordering; fresh JVM/fleet/files each time.
+  Existing matched window 1, batch 32/48 KiB, SHARED and sync settings remain.
+- One sequential Actions matrix, hard 600-second measurement budget and 90-second
+  child bounds; expected 6–9 minutes. No automatic retry. Build/gates precede
+  timing; preserve failure evidence. Hosted/single-machine/cold limits remain.
+- Record total in-process startup-to-ready, explicit preload and unchanged request
+  E2E separately. The old binary lacks the new startup markers: report N/A rather
+  than inventing historical startup time. Do not add overlapping timings.
+- Fresh full build/integration/gate checks are required because Runtime changes.
+  Native fixtures cover S and B for both engines; empty business histories,
+  zero preparation/application calls before issuance, complete replica agreement,
+  exactly one request/index, no class initialization crossing the measured request
+  for the specifically prepared classes, and all original stage sums remain.
+- Keep old reports immutable; report per-trial 1.4, 3 and E2E changes against A
+  on the same runner, plus default S versus explicit B. Report regressions and
+  uncertainty; no promise that initialization removes the full JRaft gap.
+
+## Architecture review scope
+
+No existing runtime mutable fields or dispatch branches are added. Preparation
+is owned by assembly and application construction, before acceptance/recovery
+execution as appropriate. No changes to durable data, log ordering, capacities,
+term transitions, callback outcomes or shutdown ownership are intended.
+
+## Local qualification
+
+Java 21 Runtime tests: 163 passed, zero failures/skips. Native first-write and
+observer/readiness tests: 7 passed, including S/B on both engines. The native
+gate checks that recorded loading of Appends/AccountComputation finishes before
+readiness, and that no earlier business calculation occurs. All four fixture
+reductions pass empty-history, preparation timing and parent/leaf closure checks.
+Python suite: 132 passed. Distribution build passed; full clean build and complete
+production gate evaluation are delegated to this task's fresh Actions job.
+
+Final architecture review: two runtime changes (a preparation owner plus one
+assembly call), no mutable fields or branches added to existing production
+classes. Reuse assembly and application construction; no generic lifecycle API,
+Strategy, worker, protocol state or registry is introduced. Class-only B may
+perform classloader/native-library initialization internally; it performs no
+business request or application/log mutation. Remaining lambda/JIT/native cold
+work is not claimed to be eliminated.

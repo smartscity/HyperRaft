@@ -1,0 +1,101 @@
+name: Normal write startup and preload comparison
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-08-preload.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded thirty-six-case first-write comparison after correctness'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: normal-write-preload-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch startup preload comparison')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify explicit bounded request
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts/benchmark')
+          from normal_preload import schedule, BUDGET_SECONDS
+          assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-preload.json').read_text()) == {
+              'experiment':'normal-write-preload','cases':len(schedule()),
+              'budgetSeconds':BUDGET_SECONDS,'automaticRetry':False,'revision':1}
+          PY
+      - name: Fresh full correctness, native and reducer gates
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_preload.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+          python3 - <<'PYGATE'
+          import os,pathlib,sys
+          sys.path.insert(0,'scripts')
+          from generate_gate_results import render,require_pass
+          report=render('PASS; startup preparation clean build and native fixtures',pathlib.Path.cwd(),'NOT RUN; timing prerequisite')
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'preload/provenance/gate-results.md'
+          p.parent.mkdir(parents=True,exist_ok=True);p.write_text(report);require_pass(report)
+          PYGATE
+      - name: Build pinned cold control
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/preload-control" 674ec3abe2d60bdb2c6638c888288ee89318ba69
+          cd "$RUNNER_TEMP/preload-control"
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
+      - name: Measure three independent first-write trials without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 12
+        run: |
+          python3 -B scripts/benchmark/normal_preload.py run \
+            --output "$RUNNER_TEMP/preload/measurement" --data-root "$RUNNER_TEMP/preload-data" \
+            --report "$RUNNER_TEMP/preload/analysis" --control "$RUNNER_TEMP/preload-control"
+      - name: Independently validate and report
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_preload.py validate \
+            --output "$RUNNER_TEMP/preload/measurement" --report "$RUNNER_TEMP/preload/analysis"
+      - name: Preserve evidence on success or failure
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/preload/provenance"
+          python3 - <<'PY'
+          import os,pathlib,shutil
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'preload/provenance'
+          for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+          for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs']:
+              p=pathlib.Path('hyperraft-benchmark/build')/name
+              if p.exists():shutil.copytree(p,dst/name)
+          PY
+          lscpu > "$RUNNER_TEMP/preload/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/preload/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/preload/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/preload/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/preload/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-08-preload.json "$RUNNER_TEMP/preload/provenance/request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-preload-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/preload/
+          retention-days: 90
+          if-no-files-found: warn

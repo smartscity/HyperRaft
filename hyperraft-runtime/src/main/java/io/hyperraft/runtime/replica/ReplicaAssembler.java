@@ -50,6 +50,7 @@ final class ReplicaAssembler {
         Objects.requireNonNull(settings, "readSettings");
         Objects.requireNonNull(log, "log");
         Objects.requireNonNull(apply, "applyCoordinator");
+        ReplicaWritePreparation.initialize();
         var recovered =
                 ReplicaRecovery.recover(metadata, log, apply.recoveryApplier(topology.groupId()),
                         snapshots, snapshotMachine, observation.recovery());

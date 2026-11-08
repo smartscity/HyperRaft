@@ -7,7 +7,7 @@ import jdk.jfr.consumer.RecordingFile;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Checks native first-write histories and unambiguous request trace identity.
@@ -16,11 +16,21 @@ import org.junit.jupiter.params.provider.EnumSource;
 @EnabledIfSystemProperty(named = "hyperraft.diagnostics", matches = "true")
 class NormalSingleWriteTest {
     @ParameterizedTest
-    @EnumSource(BenchmarkEngine.class)
-    void firstBusinessWriteHasNoWarmup(BenchmarkEngine engine,
+    @CsvSource({"HYPERRAFT,false", "JRAFT,false", "HYPERRAFT,true", "JRAFT,true"})
+    void firstBusinessWriteHasNoWarmup(BenchmarkEngine engine, boolean preload,
             @org.junit.jupiter.api.io.TempDir Path data) throws Exception {
-        Path output = Path.of("build/single-write-fixtures", engine.name());
-        NormalSingleWriteCase.main(new String[] {engine.name(), output.toString(), data.toString()});
+        Path output = Path.of("build/single-write-fixtures", engine.name() + (preload ? "-preload" : ""));
+        String previous = System.getProperty("benchmark.classPreload");
+        try {
+            System.setProperty("benchmark.classPreload", Boolean.toString(preload));
+            NormalSingleWriteCase.main(new String[] {engine.name(), output.toString(), data.toString()});
+        } finally {
+            if (previous == null) {
+                System.clearProperty("benchmark.classPreload");
+            } else {
+                System.setProperty("benchmark.classPreload", previous);
+            }
+        }
         try (var files = Files.walk(output)) {
             var recording = files.filter(path -> path.getFileName().toString().equals("stages.jfr"))
                     .max(java.util.Comparator.comparing(Path::toString)).orElseThrow();
@@ -34,6 +44,20 @@ class NormalSingleWriteTest {
             assertTrue(ready.getLong("endNanos") - ready.getLong("startNanos") >= 500_000_000L);
             assertTrue(requests.getFirst().getLong("startNanos") >= ready.getLong("endNanos"));
             assertEquals(3, stages.stream().filter(event -> event.getString("stage").equals("COMPUTE")).count());
+            long issued = requests.getFirst().getLong("startNanos");
+            assertTrue(stages.stream().filter(event -> event.getString("stage").equals("COMPUTE"))
+                    .allMatch(event -> event.getLong("startNanos") >= issued), "no preparation request may run");
+            var startupTypes = engine == BenchmarkEngine.HYPERRAFT
+                    ? java.util.Set.of("io.hyperraft.runtime.replica.ReplicaInboxWork$Appends",
+                            "io.hyperraft.benchmark.account.AccountComputation")
+                    : java.util.Set.of("io.hyperraft.benchmark.account.AccountComputation");
+            for (var event : RecordingFile.readAllEvents(recording)) {
+                if (event.getEventType().getName().equals("jdk.ClassLoad")
+                        && startupTypes.contains(event.getClass("loadedClass").getName())) {
+                    assertFalse(event.getEndTime().isAfter(ready.getStartTime()),
+                            "prepared first-write types must load before readiness");
+                }
+            }
             if (Boolean.getBoolean("benchmark.atomicWriteProbes")) {
                 var leaves = RecordingFile.readAllEvents(recording).stream().filter(event ->
                         event.getEventType().getName().equals("io.hyperraft.AtomicWriteProbe")).toList();

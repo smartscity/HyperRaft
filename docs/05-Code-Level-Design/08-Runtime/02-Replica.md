@@ -22,6 +22,14 @@ For outbound replication, Runtime resolves each effective participant `NodeId` t
 
 ## Current MVP collaboration boundaries
 
+Before recovery and admission, `ReplicaAssembler` invokes the bounded
+`ReplicaWritePreparation` for first-append carrier/work/reservation types. This is
+ordinary default startup, independent of diagnostics and benchmark settings.
+It initializes classes only, executes no business request and retains no state;
+initialization failure aborts assembly. User application types remain owned by
+the application's `StateMachineFactory` construction, never by Runtime's catalog.
+See [startup preparation validation](../../engineering/Normal-Write-Startup-Preparation-2026-11-08.md).
+
 During `ReplicaAssembler.assemble`, `ReplicaRecovery` validates the Group's
 election metadata and entire persisted log, replays only committed DATA entries,
 and returns a `RecoveryResult`. `ApplyCoordinator` installs its actual replayed

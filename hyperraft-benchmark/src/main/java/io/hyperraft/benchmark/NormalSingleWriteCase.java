@@ -19,6 +19,7 @@ public final class NormalSingleWriteCase {
     }
 
     public static void main(String[] args) throws Exception {
+        long startupStarted = System.nanoTime();
         if (args.length != 3) {
             throw new IllegalArgumentException("<HYPERRAFT|JRAFT> <output> <data>");
         }
@@ -39,11 +40,13 @@ public final class NormalSingleWriteCase {
         report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
         try {
             try (var recording = BenchmarkRecording.startStages(reporter.directory().resolve("stages.jfr"));
-                 var target = AccountComparisonCase.open(engine, AccountComparisonTarget.Mode.NORMAL,
+                 var target = openPrepared(engine, report,
                          Files.createDirectories(reporter.dataDirectory().resolve("measure")))) {
                 report.put("nativeSettings", target.nativeSettings());
                 var baseline = SingleWriteReadiness.await(target, Duration.ofSeconds(20), Duration.ofMillis(500));
                 report.put("baseline", baseline);
+                report.put("startupStartedNanos", startupStarted);
+                report.put("startupNanos", baseline.readyNanos() - startupStarted);
                 report.put("emptyBusinessBefore", true);
                 AccountStageTrace.emit("SINGLE_READY", "", 0, 0, 0,
                         baseline.stableStartNanos(), baseline.readyNanos());
@@ -79,5 +82,16 @@ public final class NormalSingleWriteCase {
         } finally {
             reporter.artifact("single.json", report);
         }
+    }
+
+    /**
+     * Runs optional class-only preparation inside recording and before fleet
+     * creation. Ordinary startup remains responsible for its own default work.
+     */
+    private static AccountComparisonTarget openPrepared(BenchmarkEngine engine,
+            Map<String, Object> report, Path data) throws Exception {
+        report.put("classPreparation", FirstWritePreload.prepare(engine,
+                Boolean.getBoolean("benchmark.classPreload")));
+        return AccountComparisonCase.open(engine, AccountComparisonTarget.Mode.NORMAL, data);
     }
 }

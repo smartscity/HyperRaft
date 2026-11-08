@@ -38,6 +38,7 @@ public final class AccountStateMachine implements SnapshotStateMachine,
     public AccountStateMachine(long balance, String diagnosticNode, AccountHistoryPolicy historyPolicy) {
         this.historyPolicy = java.util.Objects.requireNonNull(historyPolicy, "historyPolicy");
         this.diagnosticNode = diagnosticNode;
+        AccountComputation.initialize();
         state = State.initial(balance);
     }
 

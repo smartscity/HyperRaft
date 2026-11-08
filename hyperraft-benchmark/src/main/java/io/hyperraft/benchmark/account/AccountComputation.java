@@ -14,6 +14,22 @@ import java.util.List;
 public final class AccountComputation {
     private AccountComputation() {}
 
+    /**
+     * Initializes the account application's computation types without computing a
+     * request or changing account state. Application construction owns this work.
+     */
+    static void initialize() {
+        var lookup = java.lang.invoke.MethodHandles.lookup();
+        try {
+            for (Class<?> type : List.of(Request.class, Result.class, Status.class,
+                    Change.class, Fact.class, Event.class, Batch.class)) {
+                lookup.ensureInitialized(type);
+            }
+        } catch (IllegalAccessException failure) {
+            throw new ExceptionInInitializerError(failure);
+        }
+    }
+
     public static Batch prepare(State base, List<Request> requests) {
         var overlay = new LinkedHashMap<Integer, Account>();
         var facts = new LinkedHashMap<Long, Fact>();
