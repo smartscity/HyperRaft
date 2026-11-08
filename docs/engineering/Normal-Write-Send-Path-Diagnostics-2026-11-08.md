@@ -91,3 +91,37 @@ probe-free E2E separately, source/binary stability and raw artifact hashes.
   exclusion, missing-state rejection and earlier-flight substeps.
 - Hosted measurement: NOT RUN at implementation commit; the dated evidence/report
   directory will record its final status. Local fixture timings are not results.
+
+## ACK-boundary follow-up driven by preserved evidence
+
+Reanalysis of the original 42376878427 traces retains all 6144 candidate W1
+requests. Its unchanged 5.865124 ms post-I/O window contains 2.952096 ms while
+an earlier RPC's ACK is published but not yet consumed, 0.911222 ms in that
+earlier RPC's follower persistence, and 1.641117 ms outside identified earlier
+flights. These are intersections with the current request window, not full RPC
+latencies or independent resource service times. This justifies measuring the
+ACK delivery boundary rather than assuming all delay is follower disk service.
+
+The first new run, 42446672268 at c3dd7f1, completed successfully: cancellation
+was not executed because the old CLI was absent and its download encountered a
+TLS failure; timing began meanwhile. Preserve this complete 18-case run. It is
+not discarded, retried or mixed with the following diagnostic population.
+
+The supplemental profile runs six diagnostic samples only (H/J W1, three rounds,
+2048 requests each; 12288 total), with a 600-second hard measurement bound and
+no timed retry. Probe-free E2E remains in the first run and is explicitly labeled
+with that run/runner/source. Do not compare probe overhead across runners.
+
+New benchmark-only scalar events record ACK entry into ReplicaRuntime, entry/exit
+of the synchronized ReplicaInbox admission, and owner-side ReplicaProtocol
+handling. Associate immutable source peer/request ID, require one accepted
+observation at each boundary, clip early arrivals to the existing ACK_SENT
+marker, and reject missing/duplicate identities. Split queued-ACK time by actual
+owner work or outside-step time; outside-step still does not prove an OS cause.
+No payload reads, extra protocol calls or cross-thread mutable snapshots are added.
+
+Supplemental validation reuses the successful full correctness run only after
+checking its exact source/conclusion and unchanged non-Benchmark modules/build
+inputs. Fresh remote Java 21 native H/J fixtures and Python checks cover all new
+observers/reducers before timing. Local native+installDist PASS (1m14s), both
+engines 128/128 complete ACK-aware correlations; 123 Python tests PASS.

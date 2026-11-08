@@ -78,6 +78,8 @@ def partition(a,b,index,peer,windows,queues,work,blockers=None):
         if blocked:
             label = ('DEFERRED_ACK' if deferred else
                      ((blockers.at(lo) or 'WINDOW_TRANSITION') if blockers else 'EARLIER_FLIGHT'))
+            if label=='PREVIOUS_ACK_INBOX_WAIT':
+                label += '_'+(doing[0] if doing else 'OUTSIDE_OWNER')
         elif doing:
             label,active_peer,first,last=doing
             if label in ('PREPARATION','PUBLICATION'):
@@ -90,7 +92,21 @@ def partition(a,b,index,peer,windows,queues,work,blockers=None):
     return dict(totals),dict(overlaps)
 
 
-def earlier_flights(events, owner, peers):
+def peer_capacity_overlaps(a,b,index,selected,windows):
+    """Distinguish a blocked selected peer from both peers lacking capacity."""
+    cuts=sorted({a,b,*(t for timeline in windows.values() for t in timeline.cuts(a,b))})
+    totals=Counter()
+    for lo,hi in zip(cuts,cuts[1:]):
+        states={peer:timeline.at(lo) for peer,timeline in windows.items()}
+        if any(state is None for state in states.values()):raise ValueError('missing alternative-peer window state')
+        if all(not state[0] and state[1]<=index for state in states.values()):
+            totals['allPeerWindowsBlocked']+=hi-lo
+        if any(peer!=selected and state[0] and state[1]<=index for peer,state in states.items()):
+            totals['otherPeerHasCapacity']+=hi-lo
+    return totals
+
+
+def earlier_flights(events, owner, peers, audit=None, require_ack=False):
     """Locate the prior RPC while it prevents a later request from sending.
 
     W1 only. Peer/request identity is exact; follower markers are associated by
@@ -105,6 +121,20 @@ def earlier_flights(events, owner, peers):
         ('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT')} for peer in peers}
     probes=sorted((e for e in events if e['type']=='io.hyperraft.PeerReplicationProbe'
         and e['thread']==owner),key=lambda e:e['atNanos'])
+    forces=defaultdict(list)
+    for e in events:
+        if e['type']=='io.hyperraft.DiagnosticSpan' and e['stage'] in (
+                'FORCE_DATA','FORCE_METADATA','FORCE_DIRECTORY'):
+            forces[(e['node'],e['thread'])].append(e)
+    force_lookup={key:(sorted(vals,key=lambda e:e['startNanos'])) for key,vals in forces.items()}
+    force_times={key:[e['startNanos'] for e in vals] for key,vals in force_lookup.items()}
+    ack_markers=defaultdict(lambda:defaultdict(list))
+    ack_stages=('io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage',
+                'io.hyperraft.runtime.replica.ReplicaInbox.receive','H_ACK_HANDLE')
+    for e in events:
+        if e['type']=='io.hyperraft.SendPathProbe' and e['stage'] in ack_stages:
+            if (e['stage']=='H_ACK_HANDLE' and e['thread']==owner) or (e['stage']!='H_ACK_HANDLE' and e['allowed']):
+                ack_markers[(e['peer'],e['requestId'])][e['stage']].append(e)
     pending={};points=defaultdict(list)
     for e in probes:
         peer=e['peer'];key=(peer,e['requestId']);t=e['atNanos']
@@ -125,11 +155,58 @@ def earlier_flights(events, owner, peers):
             labels=['PREVIOUS_OUTBOUND','PREVIOUS_FOLLOWER_QUEUE','PREVIOUS_FOLLOWER_IO',
                     'PREVIOUS_FOLLOWER_COMPLETION','PREVIOUS_ACK_RETURN']
             for begin,label in zip(bounds,labels):points[peer].append((begin,label))
+            io=f['IO_BEGIN'][i];force_key=(peer,io['thread'])
+            ts=force_times.get(force_key,[]);fs=force_lookup.get(force_key,[])
+            spans=fs[bisect_left(ts,bounds[2]):bisect_left(ts,bounds[3])]
+            if any(e['endNanos']>bounds[3] for e in spans) or any(
+                    a['endNanos']>b['startNanos'] for a,b in zip(spans,spans[1:])):
+                raise ValueError('overlapping or out-of-I/O persistence force span')
+            # Replace the coarse I/O label at exactly the same timestamp; do not
+            # count nested force calls in addition to their enclosing I/O span.
+            points[peer].append((bounds[2],'PREVIOUS_FOLLOWER_IO_OTHER'))
+            for e in spans:
+                points[peer].append((e['startNanos'],'PREVIOUS_FOLLOWER_'+e['stage']))
+                if e['endNanos']<bounds[3]:
+                    points[peer].append((e['endNanos'],'PREVIOUS_FOLLOWER_IO_OTHER'))
+            if require_ack:
+                phases=ack_markers[key]
+                if any(len(phases[stage])!=1 for stage in ack_stages):
+                    raise ValueError('missing or duplicate ACK delivery/admission/handling identity')
+                arrival,inbox,handling=[phases[stage][0] for stage in ack_stages]
+                internal=[arrival['startNanos'],inbox['startNanos'],inbox['endNanos'],handling['startNanos']]
+                if internal!=sorted(internal) or internal[-1]>t:
+                    raise ValueError('unordered ACK delivery/queue/handling')
+                # ACK_SENT is after publication; receive can already have happened.
+                # Intersect internal boundaries with this existing observed window.
+                split=[bounds[4]]+[max(bounds[4],x) for x in internal]+[t]
+                names=['PREVIOUS_ACK_BEFORE_RECEIVE','PREVIOUS_ACK_ADMISSION_WAIT',
+                       'PREVIOUS_ACK_ADMISSION_WORK','PREVIOUS_ACK_INBOX_WAIT','PREVIOUS_ACK_PROCESSING']
+                for begin,label in zip(split,names):points[peer].append((begin,label))
             points[peer].append((t,None))
+            if audit is not None:
+                audit.append(dict(peer=peer,requestId=start['requestId'],firstIndex=start['firstIndex'],
+                    lastIndex=start['lastIndex'],start=start['atNanos'],end=t))
     return {peer:Timeline(points[peer]) for peer in peers}
 
 
-def read(folder):
+
+def pair_publications(markers, publications):
+    """Pair non-reentrant calls by thread/range and occurrence, never proximity."""
+    groups=defaultdict(lambda:[[],[]])
+    for side,events in enumerate((markers,publications)):
+        for e in events:
+            groups[(e['thread'],e['firstIndex'],e['lastIndex'])][side].append(e)
+    result={}
+    for markers,calls in groups.values():
+        markers.sort(key=lambda e:e['startNanos']);calls.sort(key=lambda e:e['startNanos'])
+        if len(markers)!=len(calls):raise ValueError('publication/marker occurrence mismatch')
+        if any(a['endNanos']>b['startNanos'] for a,b in zip(calls,calls[1:])):
+            raise ValueError('nested publication identity is ambiguous')
+        for marker,call in zip(markers,calls):result[id(marker)]=call
+    return result
+
+
+def read(folder, require_ack=False):
     folder=Path(folder)
     metadata=json.loads((folder/'stages.jfr.metadata.json').read_text())
     if metadata.get('exportTruncated') is not False: raise ValueError('truncated deep recording')
@@ -157,7 +234,7 @@ def read(folder):
         work=activity(own)
         peers={e['peer'] for e in own if e['stage']=='WINDOW'}
         if len(peers)!=2:raise ValueError('missing effective peers')
-        blockers=earlier_flights(events,owner,peers)
+        blockers=earlier_flights(events,owner,peers,require_ack=require_ack)
         windows={p:Timeline([(e['endNanos'],(e['allowed'],e['nextIndex'],e['deferred']))
             for e in own if e['stage']=='WINDOW' and e['peer']==p]) for p in peers}
         queues={p:Timeline([(e['endNanos'],e['allowed']) for e in own
@@ -184,6 +261,7 @@ def read(folder):
                 raise ValueError('publication range differs from SENT')
             start=min(s,max(a,d))
             parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer])
+            overlaps.update(peer_capacity_overlaps(start,s,i,peer,windows))
             rows.append(dict(requestId=rid,index=i,peer=peer,accepted=a,durable=d,sent=s,
                 preSend=s-a,postDurable=s-start,sentBeforeDurable=s<d,parts=parts,overlaps=overlaps))
         return dict(engine=engine,count=len(rows),rows=rows,gateChecks=gate_checks,
@@ -192,16 +270,14 @@ def read(folder):
     # by actual send-preparation/read spans on the first publisher's thread.
     pubs=[e for e in deep if e['stage']=='J_PUBLICATION' and e['node']==leader and e['lastIndex']>=e['firstIndex']]
     prep=[e for e in deep if e['stage']=='J_PREPARATION' and e['node']==leader]
+    publication_by_marker=pair_publications(ev['SEND'],pubs)
     for rid,bind in sorted(binds.items()):
         i=bind['firstIndex'];a=accepted[rid]['startNanos'];d=durable[i]['endNanos'];se=sent[i];s=se['startNanos']
-        matches=[e for e in pubs if e['firstIndex']<=i<=e['lastIndex'] and e['thread']==se['thread']
-                 and e['firstIndex']==se['firstIndex'] and e['lastIndex']==se['lastIndex']]
-        if not matches:raise ValueError('missing JRaft publication identity')
-        pub=min(matches,key=lambda e:abs(e['startNanos']-s))
-        # Independent method-entry advice can execute in either order. The
-        # method span or nearest entry must be adjacent within the same call.
+        pub=publication_by_marker[id(se)]
+        # Separate entry advice may run in either order. Occurrence pairing on
+        # the same thread/range plus a shared enclosing call identifies the peer.
         candidates=[e for e in prep if e['peer']==pub['peer'] and e['thread']==pub['thread']
-                    and e['startNanos']<=pub['startNanos']<=e['endNanos']]
+                    and e['startNanos']<=min(s,pub['startNanos'])<=max(s,pub['endNanos'])<=e['endNanos']]
         if len(candidates)!=1:raise ValueError('ambiguous JRaft preparation')
         call=candidates[0];start=min(s,max(a,d))
         p=max(0,min(s,call['endNanos'])-max(start,call['startNanos']))

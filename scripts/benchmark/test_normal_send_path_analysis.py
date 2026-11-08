@@ -1,5 +1,5 @@
 import unittest
-from normal_send_path_analysis import Timeline, activity, partition
+from normal_send_path_analysis import Timeline, activity, partition, earlier_flights, pair_publications, peer_capacity_overlaps
 
 
 class SendPathAnalysisTest(unittest.TestCase):
@@ -61,6 +61,102 @@ class SendPathAnalysisTest(unittest.TestCase):
         parts,_=partition(0,10,10,'p',Timeline([(0,(False,2,True))]),
             Timeline([(0,True)]),Timeline([]),Timeline([(0,'PREVIOUS_FOLLOWER_IO')]))
         self.assertEqual({'DEFERRED_ACK':10},parts)
+
+    @staticmethod
+    def prior_rpc_events():
+        events=[dict(type='io.hyperraft.PeerReplicationProbe',stage='TRACK',
+            thread=1,peer='p',requestId=8,atNanos=0,firstIndex=2,lastIndex=3),
+            dict(type='io.hyperraft.PeerReplicationProbe',stage='ACK',status='ADVANCED',
+            thread=1,peer='p',requestId=8,atNanos=90)]
+        for stage,t in [('FOLLOWER_RECEIVED',10),('IO_BEGIN',20),('DURABLE',60),('ACK_SENT',70)]:
+            events.append(dict(type='io.hyperraft.WriteStage',stage=stage,node='p',
+                thread=2,firstIndex=2,lastIndex=3,startNanos=t,endNanos=t))
+        for stage,a,b in [('FORCE_DATA',25,35),('FORCE_METADATA',40,50)]:
+            events.append(dict(type='io.hyperraft.DiagnosticSpan',stage=stage,node='p',
+                thread=2,startNanos=a,endNanos=b))
+        return events
+
+    def test_prior_rpc_force_calls_replace_enclosing_io_without_double_counting(self):
+        t=earlier_flights(self.prior_rpc_events(),1,{'p'})['p']
+        self.assertEqual('PREVIOUS_OUTBOUND',t.at(5))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',t.at(20))
+        self.assertEqual('PREVIOUS_FOLLOWER_FORCE_DATA',t.at(25))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',t.at(35))
+        self.assertEqual('PREVIOUS_FOLLOWER_FORCE_METADATA',t.at(40))
+        self.assertEqual('PREVIOUS_FOLLOWER_COMPLETION',t.at(60))
+        self.assertEqual('PREVIOUS_ACK_RETURN',t.at(70))
+        self.assertIsNone(t.at(90))
+
+    def test_prior_rpc_retry_is_not_matched_to_an_arbitrary_follower_attempt(self):
+        events=self.prior_rpc_events()+[dict(type='io.hyperraft.PeerReplicationProbe',
+            stage='RETRY',thread=1,peer='p',requestId=8,atNanos=5)]
+        with self.assertRaisesRegex(ValueError,'per-attempt'):
+            earlier_flights(events,1,{'p'})
+
+    def test_follower_range_must_cover_the_rpc(self):
+        events=self.prior_rpc_events()
+        events[2]['firstIndex']=3
+        with self.assertRaisesRegex(ValueError,'RPC range'):
+            earlier_flights(events,1,{'p'})
+
+    def test_peer_identity_uses_call_occurrence_not_nearest_timestamp(self):
+        common=dict(thread=1,firstIndex=2,lastIndex=3)
+        markers=[dict(**common,startNanos=19),dict(**common,startNanos=22)]
+        calls=[dict(**common,startNanos=10,endNanos=20,peer='p'),
+               dict(**common,startNanos=21,endNanos=30,peer='q')]
+        paired=pair_publications(markers,calls)
+        self.assertEqual('p',paired[id(markers[0])]['peer'])
+        self.assertEqual('q',paired[id(markers[1])]['peer'])
+        with self.assertRaisesRegex(ValueError,'occurrence mismatch'):
+            pair_publications(markers,calls[:1])
+
+    def test_blocked_first_peer_does_not_imply_both_peers_are_blocked(self):
+        states={'p':Timeline([(0,(False,2,False))]),
+                'q':Timeline([(0,(True,2,False)),(6,(False,2,False))])}
+        self.assertEqual({'otherPeerHasCapacity':6,'allPeerWindowsBlocked':4},
+            peer_capacity_overlaps(0,10,10,'p',states))
+
+    def test_ack_return_splits_arrival_admission_queue_and_owner_processing(self):
+        events=self.prior_rpc_events()
+        for stage,a,b,thread in [('io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage',72,80,3),
+                ('io.hyperraft.runtime.replica.ReplicaInbox.receive',74,78,3),
+                ('H_ACK_HANDLE',85,95,1)]:
+            events.append(dict(type='io.hyperraft.SendPathProbe',stage=stage,peer='p',
+                requestId=8,startNanos=a,endNanos=b,thread=thread,allowed=True))
+        t=earlier_flights(events,1,{'p'},require_ack=True)['p']
+        for at,label in [(70,'PREVIOUS_ACK_BEFORE_RECEIVE'),(72,'PREVIOUS_ACK_ADMISSION_WAIT'),
+                         (74,'PREVIOUS_ACK_ADMISSION_WORK'),(78,'PREVIOUS_ACK_INBOX_WAIT'),
+                         (85,'PREVIOUS_ACK_PROCESSING')]:
+            self.assertEqual(label,t.at(at))
+        with self.assertRaisesRegex(ValueError,'ACK delivery'):
+            earlier_flights(events[:-1],1,{'p'},require_ack=True)
+
+    def test_queued_ack_reports_owner_activity_without_double_counting(self):
+        parts,_=partition(0,10,10,'p',Timeline([(0,(False,2,False))]),
+            Timeline([(0,True)]),Timeline([(0,('INBOX_APPEND','',0,0)),(6,None)]),
+            Timeline([(0,'PREVIOUS_ACK_INBOX_WAIT')]))
+        self.assertEqual({'PREVIOUS_ACK_INBOX_WAIT_INBOX_APPEND':6,
+                          'PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER':4},parts)
+
+    def test_ack_arrival_before_post_publication_marker_is_clipped_not_reordered(self):
+        events=self.prior_rpc_events()
+        for stage,a,b,thread in [('io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage',66,80,3),
+                ('io.hyperraft.runtime.replica.ReplicaInbox.receive',68,75,3),
+                ('H_ACK_HANDLE',85,95,1)]:
+            events.append(dict(type='io.hyperraft.SendPathProbe',stage=stage,peer='p',
+                requestId=8,startNanos=a,endNanos=b,thread=thread,allowed=True))
+        t=earlier_flights(events,1,{'p'},require_ack=True)['p']
+        self.assertEqual('PREVIOUS_FOLLOWER_COMPLETION',t.at(69))
+        self.assertEqual('PREVIOUS_ACK_ADMISSION_WORK',t.at(70))
+        self.assertEqual('PREVIOUS_ACK_INBOX_WAIT',t.at(75))
+
+    def test_ack_supplement_has_only_six_diagnostic_cases(self):
+        from normal_send_path import ACK_EXPERIMENT, EXPERIMENT
+        from normal_five_changes import schedule
+        plan=schedule(ACK_EXPERIMENT)
+        self.assertEqual(6,len(plan))
+        self.assertEqual({'diagnostic'},{case['kind'] for case in plan})
+        self.assertEqual(18,len(schedule(EXPERIMENT)))
 
 
 if __name__=='__main__':unittest.main()

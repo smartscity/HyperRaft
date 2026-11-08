@@ -26,14 +26,19 @@ public final class SendPathStageAgent {
                 .disableClassFormatChanges()
                 .with(AgentBuilder.Listener.StreamWriting.toSystemError().withErrorsOnly())
                 .type(named("io.hyperraft.runtime.replica.ReplicaRuntime"))
-                .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("step"))))
+                .transform((b, t, l, m, d) -> b
+                        .visit(Advice.to(Span.class).on(named("step")))
+                        .visit(Advice.to(AckAdmission.class).on(named("onPeerMessage"))))
+                .type(named("io.hyperraft.runtime.replica.ReplicaProtocol"))
+                .transform((b, t, l, m, d) -> b.visit(Advice.to(AckHandling.class).on(named("receive"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaAgent"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("step"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaStorage"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("complete"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaInbox"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(
-                        namedOneOf("drainAcknowledgement", "drainAhead", "drainBatch"))))
+                        namedOneOf("drainAcknowledgement", "drainAhead", "drainBatch")))
+                        .visit(Advice.to(AckAdmission.class).on(named("receive"))))
                 .type(named("io.hyperraft.runtime.replica.LeaderReplicationFlow"))
                 .transform((b, t, l, m, d) -> b
                         .visit(Advice.to(Span.class).on(namedOneOf("prepareAppend", "sendAppend", "heartbeat", "advanceCommit")))
@@ -60,6 +65,37 @@ public final class SendPathStageAgent {
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(JPublication.class).on(
                         named("appendEntries").and(takesArguments(4)))))
                 .installOn(instrumentation);
+    }
+
+    public static class AckAdmission {
+        @Advice.OnMethodEnter(suppress = Throwable.class)
+        public static SendPathProbe.Sample enter(@Advice.Origin("#t.#m") String stage,
+                @Advice.Argument(0) io.hyperraft.transport.peer.PeerMessage message) {
+            return SendPathProbe.acknowledgement(stage, message);
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)
+        public static void exit(@Advice.Enter SendPathProbe.Sample sample,
+                @Advice.Return io.hyperraft.transport.peer.PeerAdmission result,
+                @Advice.Thrown Throwable failure) {
+            if (sample != null) {
+                sample.allowed = result == io.hyperraft.transport.peer.PeerAdmission.ACCEPTED;
+            }
+            SendPathProbe.finish(sample, failure);
+        }
+    }
+
+    public static class AckHandling {
+        @Advice.OnMethodEnter(suppress = Throwable.class)
+        public static SendPathProbe.Sample enter(
+                @Advice.Argument(0) io.hyperraft.transport.peer.PeerMessage message) {
+            return SendPathProbe.acknowledgement("H_ACK_HANDLE", message);
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)
+        public static void exit(@Advice.Enter SendPathProbe.Sample sample, @Advice.Thrown Throwable failure) {
+            SendPathProbe.finish(sample, failure);
+        }
     }
 
     public static class Span {

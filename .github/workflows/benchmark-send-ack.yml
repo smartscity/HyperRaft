@@ -1,0 +1,104 @@
+name: Normal write ACK-boundary diagnosis
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-08-send-ack.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded six-case ACK diagnosis after correctness'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: normal-write-send-ack-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-measure:
+    if: >-
+      github.event_name != 'push' || startsWith(github.event.head_commit.message, 'test(benchmark): dispatch ACK-boundary diagnosis')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify explicit bounded request
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts/benchmark')
+          from normal_send_path import ACK_EXPERIMENT as EXPERIMENT
+          from normal_five_changes import schedule
+          assert json.loads(Path('docs/benchmark/dispatch/2026-11-08-send-ack.json').read_text()) == {
+              'experiment':'normal-write-send-ack','cases':len(schedule(EXPERIMENT)),
+              'budgetSeconds':EXPERIMENT.budget_seconds,'automaticRetry':False,'revision':1}
+          PY
+      - name: Verify inherited full correctness and unchanged production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/send-path/provenance"
+          gh api repos/smartscity/HyperRaft/actions/runs/42446672268 > "$RUNNER_TEMP/send-path/provenance/inherited-run.json"
+          python3 - <<'PY'
+          import json,os,pathlib,subprocess
+          data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'send-path/provenance/inherited-run.json').read_text())
+          source='c3dd7f1ab3f1c06dde39667f6d1e5b93911e4921'
+          assert data['head_sha']==source and data['conclusion']=='success'
+          paths=[p.name for p in pathlib.Path('.').iterdir() if p.is_dir() and p.name.startswith('hyperraft-') and p.name!='hyperraft-benchmark']
+          subprocess.run(['git','diff','--exit-code',source,'HEAD','--',*paths,'build.gradle.kts','settings.gradle.kts','gradle'],check=True)
+          PY
+      - name: Fresh native diagnostic and reducer gates
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:installDist --no-daemon --console=plain
+          python3 -B scripts/benchmark/normal_stage_analysis.py --fixtures hyperraft-benchmark/build/normal-stage-fixtures
+          python3 -B scripts/benchmark/normal_send_path.py fixtures --ack-only --output hyperraft-benchmark/build/fixed-stage-case-fixtures
+      - name: Measure three rounds without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 12
+        run: |
+          python3 -B scripts/benchmark/normal_send_path.py run --ack-only \
+            --output "$RUNNER_TEMP/send-path/measurement" --data-root "$RUNNER_TEMP/send-path-data" \
+            --report "$RUNNER_TEMP/send-path/analysis"
+      - name: Independently validate and report
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_send_path.py validate --ack-only \
+            --output "$RUNNER_TEMP/send-path/measurement" --report "$RUNNER_TEMP/send-path/analysis"
+      - name: Preserve evidence on success or failure
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/send-path/provenance"
+          python3 - <<'PY'
+          import os,pathlib,shutil
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'send-path/provenance'
+          for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+          for name in ['normal-stage-fixtures','fixed-stage-case-fixtures','normal-stage-native-logs']:
+              p=pathlib.Path('hyperraft-benchmark/build')/name
+              if p.exists():shutil.copytree(p,dst/name)
+          PY
+          lscpu > "$RUNNER_TEMP/send-path/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/send-path/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/send-path/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/send-path/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/send-path/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-08-send-ack.json "$RUNNER_TEMP/send-path/provenance/request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-send-ack-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/send-path/
+          retention-days: 90
+          if-no-files-found: warn

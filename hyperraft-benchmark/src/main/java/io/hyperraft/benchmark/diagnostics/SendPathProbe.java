@@ -148,6 +148,22 @@ public final class SendPathProbe {
     }
 
     /**
+     * Observes immutable acknowledgement identity across transport admission and
+     * owner consumption, without decoding or retaining the message payload.
+     */
+    public static Sample acknowledgement(String stage, io.hyperraft.transport.peer.PeerMessage message) {
+        if (message.type() != io.hyperraft.transport.peer.MessageType.REPLICATION_RESULT) {
+            return null;
+        }
+        Sample sample = begin(stage);
+        if (sample != null) {
+            sample.peer = message.sourceNodeId().value();
+            sample.requestId = message.requestId();
+        }
+        return sample;
+    }
+
+    /**
      * Tags pinned JRaft preparation with its actual peer, without fetching logs.
      */
     public static Sample jraftPreparation(Object replicator) {

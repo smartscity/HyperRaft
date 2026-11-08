@@ -44,13 +44,14 @@ class Experiment:
     align_jraft: bool = False
     send_path: bool = False
     budget_seconds: int = BUDGET_SECONDS
+    kinds: tuple = ('fixed-default', 'fixed-history', 'diagnostic')
 
 
 def schedule(experiment=None):
     variants = list(experiment.variants) if experiment else VARIANTS
     orders = [variants, list(reversed(variants)), variants[5:] + variants[:5]]
     result = []
-    for kind in ['fixed-default', 'fixed-history', 'diagnostic']:
+    for kind in (experiment.kinds if experiment else ('fixed-default', 'fixed-history', 'diagnostic')):
         for repetition, order in enumerate(orders, 1):
             for position, (variant, runtime, engine, history, window) in enumerate(order, 1):
                 result.append(dict(name=f'{kind}-{repetition}-{position}-{variant}', kind=kind,
