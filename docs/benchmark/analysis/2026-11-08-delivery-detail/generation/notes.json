@@ -1,0 +1,146 @@
+[
+  [
+    [
+      "请求先编码并预留本地结果对象，再进入协议队列。旧 1.1.1 把没有单独打点的 reserveWrite 调用也归到了 admit 的“自身时间”。因此那 12 ms 不是登记收条一条语句执行了 12 ms。本轮直接量了预留结果、创建通知对象这条调用链。JRaft 的任务回调由其状态机链交付，没有 HyperRaft 这套本地结果登记表；而且 J 的准入终点更早，不能把差额全算成队列等待。",
+      "先看下文 1.1 的预留结果耗时和类加载证据；剩余差额按方法边界继续拆。1.3 才是队列交接。减少结果对象或复制必须保持先占额度、后绑定日志及原任期检查。",
+      "D 只增加测量；S 在 Runtime 组装时初始化结果通知类型与状态枚举，不占额度、不执行业务。旧 T1/T3/T6 持续负载调度试验不排除本轮冷首笔初始化。"
+    ],
+    [
+      "Ingress encodes the request and reserves a local result before protocol admission. Old 1.1.1 attributed an unobserved reserveWrite call to admit self time: it was not a single receipt-registration statement taking 12 ms. This experiment measures reservation and notification construction directly. J uses its FSM task callback rather than H’s result ledger, and its admission endpoint is earlier. The gap is not all queue waiting.",
+      "Inspect reservation and aligned loading evidence in 1.1; follow remaining method boundaries. Only 1.3 denotes the queue handoff. Preserve credit-before-binding and original-term checks when reducing objects or copies.",
+      "D adds observation only. S initializes notification/result types during Runtime assembly without consuming credit or executing business work. Earlier sustained-load T1/T3/T6 trials do not exclude cold initialization here."
+    ]
+  ],
+  [
+    [
+      "这里是第 9 加第 12 项：接纳后，复制、提交、落盘确认、状态机调度和解码都可能还没结束。它本身没有另一份开销。",
+      "把差额落回 9.1/9.2/9.3 和 12 的子步骤，不能再把第 2 项加进全程。",
+      "本轮把结果链的首次初始化移到启动阶段，并未取消接纳到 Apply 的安全依赖。本项数值变化不能单凭本轮证明是提交算法改善。"
+    ],
+    [
+      "This is positions 9 plus 12: replication, commit, persistence acknowledgement, FSM dispatch and decoding before business computation. It is not an extra cost.",
+      "Assign the difference to 9.1/9.2/9.3 and position 12 children; never add position 2 to E2E again.",
+      "Startup preparation does not remove pre-Apply safety dependencies. Movement here alone does not establish an improved commit algorithm."
+    ]
+  ],
+  [
+    [
+      "双方执行同一个账户计算代码。这里是账户变更计算，不包括等待多数派。首次执行仍可能受到类加载和 JIT 影响；同一业务代码不保证同样的冷启动时间。",
+      "按 prepare 及其子调用和同期 JVM 事件看差额；若是未覆盖区间，继续补探针。不要为了降低这一项提前返回业务成功。",
+      "上一轮初始化/预加载实验保留；本轮没有修改账户计算算法。结果编码没有算入这个业务计算边界。"
+    ],
+    [
+      "Both engines execute the same account computation. This is business change calculation, not quorum waiting. First execution can still differ through class loading and JIT.",
+      "Use prepare descendants and aligned JVM events; instrument uncovered residue instead of assuming GC. Do not acknowledge before successful business Apply.",
+      "Earlier startup/preload experiments remain separate. The computation algorithm is unchanged; result encoding is outside this computation boundary."
+    ]
+  ],
+  [
+    [
+      "这里把计算出的账户余额、回执和事件装进新状态。双方采用相同共享历史策略。它包含内存分配和状态安装，不能称为磁盘写入。",
+      "检查安装及历史记录子调用；减少对象复制须保持状态快照不可变、回执身份与重复请求行为。",
+      "本轮未改安装算法或历史保留策略。三个冷样本的波动不能独占归因于初始化。"
+    ],
+    [
+      "This installs balances, receipts and events in the new account state. Both use the same shared history policy. These are allocations and state installation, not disk writes.",
+      "Inspect installation/history descendants. Reducing copies must preserve immutable snapshots, receipt identity and duplicate-request behavior.",
+      "Installation and history policy are unchanged; three cold samples cannot attribute their movement exclusively to initialization."
+    ]
+  ],
+  [
+    [
+      "Apply 完成后，H 主动通知独立结果线程。该线程检查任期和期限，取结果字节，删除等待记录，归还额度，再通过 Future 交付并解码。本轮 JRaft 适配器也返回实际业务结果，但经状态机任务回调链直接交付，不经过 H 的收条登记表和独立结果线程。H 保留这次线程交接是为了防止调用方阻塞 State。5.5 现在把清理操作逐个框住；5.6 把指标、状态分类、Future 回调及解码分开，不再把整段叫“派发慢”。 D 第 1 次 5.6 中还明确记录了 14.141 ms GC 暂停，落在适配器回调里；这是暂停覆盖，不是 Future 一直运行了 14 ms。",
+      "优先处理本轮细分中占时最大的具体调用。若是初始化，移到所属组件组装；若是实际清理或复制，另做单变量实验。方法墙钟仍可能有未观测内部调用，墙钟减 CPU 不能直接叫锁等待或调度。不要把用户回调移回 State 来省交接。",
+      "主动通知已在 P 存在。本轮 S 只提前初始化类型、分类表和递减函数，未改通知、清理顺序、失败或提交/Apply 条件。D 与 S 的细分探针相同；P 与 D 的探针覆盖不同。 S 第 5 项相对 P 均值仍增加 0.299 ms（探针覆盖不同），因此不能宣称整体结果交付已经更快。"
+    ],
+    [
+      "After Apply, H notifies a separate result worker. It checks term/deadline, takes bytes, removes waiting records, returns credits, dispatches a Future and decodes. The J adapter in this Benchmark also returns a business result through its FSM task callback chain, without H’s receipt ledger or separate result worker. H retains the handoff to isolate State from caller callbacks. 5.5 now brackets each retirement operation; 5.6 separates metrics, classification, Future continuations and decoding. D trial 1 also records a 14.141 ms GC pause inside the adapter callback in 5.6; this is pause overlap, not 14 ms of active Future execution.",
+      "Optimize the largest observed call with a separate controlled change. Move initialization to component assembly; test actual cleanup/copy improvements independently. Method wall time still contains unobserved internals, and wall minus CPU is not a measured lock or scheduling wait. Keep caller continuations off State.",
+      "P already uses active notification. S only prepares types, classification and the decrement function earlier; notification, retirement order, failures and commit/Apply conditions remain unchanged. D/S share the fine probe plan; P/D do not. S position 5 still exceeds P by 0.299 ms with different probe coverage; this does not establish faster overall delivery."
+    ]
+  ],
+  [
+    [
+      "接纳日志后还要构造存储任务，交给存储线程。这里既有实际构造工作，也有线程接手前的等待。JRaft 使用自己的日志管理器和磁盘队列。",
+      "把 submit、入队、实际 I/O 开始对应起来；只有队列驻留大才优先改唤醒或调度。不能把存储任务构建的类加载算成磁盘慢。",
+      "自主存储消费和预接纳是既有实现；本轮没有再次改动。直接放开顺序或无界积压未尝试，也不作为建议。"
+    ],
+    [
+      "Accepted logs still require storage-task construction and transfer to a storage worker. This includes active work and waiting for pickup. JRaft uses its own log manager and disk queue.",
+      "Correlate submission, enqueue and actual I/O start. Change wakeups/scheduling only if residence dominates; task-construction class loading is not disk service time.",
+      "Autonomous storage consumption and pre-admission already exist and are unchanged. Unbounded inflight or dropped ordering is not a candidate."
+    ]
+  ],
+  [
+    [
+      "H 写日志段并执行持久化操作；J 经 RocksDB 同步写入。文件组织和 native 内部工作不同。墙钟包括调用包装、类加载和操作系统执行，不能全部当成磁盘设备服务时间。",
+      "查看 write、force、文件替换子调用。进一步改动须核对 fsync 次数、写入字节和故障恢复，保留已确认成功的持久性。",
+      "本轮没有改文件格式、force 或 RocksDB sync。这里的差额不是已验证的初始化收益。"
+    ],
+    [
+      "H writes log segments and durability operations; J performs synchronous RocksDB writes. File organization and native work differ. Wall time includes wrappers, loading and OS execution, not just device service.",
+      "Inspect write, force and replacement calls; future changes need fsync/byte counts and failure recovery while preserving acknowledged durability.",
+      "File format, force and RocksDB sync are unchanged; differences here are not established initialization gains."
+    ]
+  ],
+  [
+    [
+      "首次发送后要到达 Follower、排队、落盘、回 ACK，再被 Leader 消费。图中的网络往返包含 Follower 磁盘，不能当成纯网络延迟。H 的获胜 ACK 对端已关联；J 的细粒度对端关联仍未测到。",
+      "H 根据五个子步骤定位；J 未关联的部分保留 UNKNOWN，下一步先补 receive/落盘/ACK 同一 RPC 身份，不能凭总体差额猜网络更快。",
+      "窗口 1、批次上限 32 条/48 KiB 对齐；双方底层传输仍是 Aeron 与 JRaft 原生 TCP。本轮没有更换网络或复制协议。"
+    ],
+    [
+      "The request reaches a follower, queues, persists, returns an ACK and is consumed by the leader. RTT includes follower disk, not pure network. H identifies the winning ACK peer; the equivalent fine-grained J peer correlation remains unmeasured.",
+      "Use H’s five children; keep missing J internals UNKNOWN. Add same-RPC receive/persistence/ACK identity before assigning a network advantage.",
+      "Window 1 and batch 32 entries/48 KiB are aligned. Transports remain Aeron versus native JRaft TCP; neither transport nor replication protocol changes here."
+    ]
+  ],
+  [
+    [
+      "先准备并发送日志，再等 ACK，最后派发提交：9.1、9.2、9.3 正好拆开这三段。第 8 项就是其中的 9.2。JRaft 也要复制和确认多数派，不能把它的提交回调当成没有这条依赖。",
+      "若 9.1 最大，就追到构造任务、复制准备与实际发送；若 9.2 最大，转第 8 项；若 9.3 最大，检查 ACK 消费和提交派发。不要再笼统说“在等上一轮”。",
+      "本轮每个 JVM 只发一笔，业务历史为空，启动持久化已结束，所以没有上一笔业务请求的积压。本轮未改第 9 项算法，变化只能作为现象，不能认领为初始化改动的直接收益。"
+    ],
+    [
+      "9.1 prepares/sends logs, 9.2 waits for ACK, and 9.3 dispatches commit. Position 8 is exactly 9.2. JRaft also replicates and confirms quorum; its callback does not remove that dependency.",
+      "If 9.1 dominates, follow task construction, replication preparation and send. If 9.2 dominates, inspect position 8; if 9.3 dominates, inspect ACK consumption and commit dispatch. Do not generically blame a previous round.",
+      "Each JVM sends one request with empty business history and settled startup persistence. There is no preceding business backlog. The position-9 algorithm is unchanged, so movement is not a demonstrated direct initialization gain."
+    ]
+  ],
+  [
+    [
+      "H 派发提交后，构造提交位置存储任务并等待存储线程开始。J 没有对应的独立提交文件任务，本项 N/A 不等于 J 所有提交调度成本为零。",
+      "区分任务构造和队列等待。若考虑合并提交文件写入，必须另验提交前缀、失败与崩溃恢复，不能只删等待条件。",
+      "本轮保持 COMMIT_ONLY 基础与原提交持久化顺序；提交合并 NOT RUN。"
+    ],
+    [
+      "H constructs a commit-position storage task and waits for storage pickup. J has no corresponding independent commit-file task; N/A does not mean all J commit scheduling is free.",
+      "Separate task construction from queue residence. Commit-file coalescing requires independent prefix, failure and crash-recovery validation.",
+      "COMMIT_ONLY behavior and commit persistence ordering are preserved; coalescing is NOT RUN."
+    ]
+  ],
+  [
+    [
+      "多数派确认以后，H 仍要单独持久化提交位置，J 的当前路径没有这次独立文件写。这是源码确认的额外串行工作，具体设备耗时仍应看 force 子调用。",
+      "可以评审合并提交元数据或恢复时重建边界，但先回答崩溃后怎样保住已回成功的请求和有序 Apply，不能直接删除落盘。",
+      "本轮未改变提交文件和恢复协议；删除/合并提交文件 NOT RUN。"
+    ],
+    [
+      "After quorum, H separately persists its commit position; the current J path has no equivalent file write. This is source-confirmed extra serial work; use force children for more precise calls.",
+      "Review metadata coalescing or recovery-derived boundaries only with a design preserving acknowledged writes and ordered Apply after crashes.",
+      "Commit files and recovery are unchanged; removal/coalescing is NOT RUN."
+    ]
+  ],
+  [
+    [
+      "H 在第 10、11 项完成后，还要确认存储完成、调度 State 线程、读日志和解码，才开始业务计算。J 没有 H 的独立提交文件，但也有状态机派发和解码。",
+      "先比较持久化完成到确认、确认到业务计算的子段；正在解码的时间不是排队。按完整调用和同线程 JVM 事件定位，剩余部分继续标 UNKNOWN。",
+      "本轮只提前准备结果交付用的类型和函数，没有更改 Apply 前的提交边界。上一轮解码类型预加载有独立报告，不能把两个实验的收益相加。"
+    ],
+    [
+      "After 10/11, H acknowledges persistence, schedules State, reads and decodes the log before business computation. J lacks H’s commit file but still dispatches its FSM and decodes.",
+      "Compare persistence-to-acknowledgement and acknowledgement-to-computation children. Decoding is not queue wait; use complete calls and same-thread JVM evidence, retaining UNKNOWN residue.",
+      "This change prepares local completion types at startup, not the pre-Apply commit boundary. Earlier decoder-class preload has a separate report; experiment gains are not additive."
+    ]
+  ]
+]

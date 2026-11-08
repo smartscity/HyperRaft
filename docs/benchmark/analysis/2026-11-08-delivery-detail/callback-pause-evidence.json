@@ -1,0 +1,37 @@
+{
+  "folder": "detail-only-diagnostic-1-HYPERRAFT/20261108-164537-normal-single-d10d8740-025f-43b2-9991-fd610c16f0c1",
+  "source": "stages.jfr.jsonl",
+  "event": {
+    "type": "io.hyperraft.AtomicWriteProbe",
+    "time": "2026-11-08T16:45:45.112945671Z",
+    "durationNanos": 18400374,
+    "thread": "hyperraft-write-results-1",
+    "threadId": 32,
+    "method": "io.hyperraft.benchmark.HyperRaftNormalLane.lambda$submit$0",
+    "descriptor": "(Ljava/util/concurrent/CompletableFuture;Lio/hyperraft/benchmark/account/AccountModel$Request;Lio/hyperraft/transport/rpc/WriteResponse;Ljava/lang/Throwable;)V",
+    "startNanos": 1342859387318,
+    "endNanos": 1342877787621,
+    "cpuNanos": 1182125,
+    "failed": false,
+    "cpuStart": 2928835
+  },
+  "parent": "5.6",
+  "segment": {
+    "begin": 58711410,
+    "durationNanos": 14423523,
+    "end": 73134933,
+    "label": "io.hyperraft.benchmark.HyperRaftNormalLane.lambda$submit$0"
+  },
+  "gc": {
+    "begin": 58964128,
+    "end": 73105494,
+    "loadedClass": null,
+    "monitorClass": null,
+    "overlapNanos": 14141366,
+    "parkedClass": null,
+    "stack": [],
+    "thread": "#-1",
+    "type": "jdk.GCPhasePause"
+  },
+  "clockAlignmentP95DeviationNanos": 90
+}

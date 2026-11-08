@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:34:18.053Z" hostname="ip-10-0-135-149" time="0.705">
+  <properties/>
+  <testcase name="absentTargetStartsAsLearnerInstallsSnapshotAndRecoversOnRestart()" classname="io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest" time="0.705"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalMatrixTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:31:38.019Z" hostname="ip-10-0-135-149" time="42.394">
+  <properties/>
+  <testcase name="acceptedFailureInvalidatesSampleWithoutLosingRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.005"/>
+  <testcase name="historyAgreementDoesNotRereadMovingReference()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="fixedArrivalKeepsDriverDropsSeparateAndDoesNotCreateBusinessIdHoles()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="[1] 1" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.212"/>
+  <testcase name="[2] 2" classname="io.hyperraft.benchmark.NormalMatrixTest" time="5.124"/>
+  <testcase name="[3] 4" classname="io.hyperraft.benchmark.NormalMatrixTest" time="3.667"/>
+  <testcase name="[4] 8" classname="io.hyperraft.benchmark.NormalMatrixTest" time="3.435"/>
+  <testcase name="[1] 29" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="[2] 4096" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[3] 32768" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="unavailableAndDecreasingCountersStayUnknown()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.001"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="5.31"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="4.154"/>
+  <testcase name="unfinishedAcceptedWorkHasExplicitUnknownOutcomeAndUnissuedRows()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="9.042"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalMatrixTest" time="7.401"/>
+  <testcase name="scenarioRejectsBoundsBeforeStartingNodes()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.003"/>
+  <testcase name="closedWorkRetainsAllIntentionsAndContiguousIds()" classname="io.hyperraft.benchmark.NormalMatrixTest" time="0.002"/>
+  <system-out><![CDATA[Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/matrix-case-fixtures/HYPERRAFT/20261108-163203-normal-matrix-1f1ebeb0-e731-4c8b-b76e-47dba8139feb
+Normal matrix evidence: /home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/matrix-case-fixtures/JRAFT/20261108-163213-normal-matrix-b4a99b12-f474-4627-a58a-508cbbac571a
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

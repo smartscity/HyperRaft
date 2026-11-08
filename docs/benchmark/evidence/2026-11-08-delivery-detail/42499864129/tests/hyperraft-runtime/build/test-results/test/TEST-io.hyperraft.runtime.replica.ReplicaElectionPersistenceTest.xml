@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:40:13.706Z" hostname="ip-10-0-135-149" time="5.105">
+  <properties/>
+  <testcase name="stoppingPendingBatchRejectsEveryReceiptAndLateIoCannotResurrectThem(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.278"/>
+  <testcase name="batchedAppendOverlapsReplicationButCannotCommitBeforeLocalDurability(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.263"/>
+  <testcase name="queuedAppendsNeedNoOwnerResubmissionAfterWorkerFinishes(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.261"/>
+  <testcase name="localAppendAdmissionCannotPostponeAnOverdueLeaderHeartbeat(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.558"/>
+  <testcase name="queuedHigherTermMessageSuppressesFurtherAheadAdmission(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.266"/>
+  <testcase name="stalePreparedTermCannotReserveOrAppendIntoNewLeadership(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.26"/>
+  <testcase name="slowReplicationPersistenceLeavesTimeForTheNextHeartbeat(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.259"/>
+  <testcase name="delayedFirstBatchPreservesContiguousDurabilityAndNoEarlySecondReceipt(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.258"/>
+  <testcase name="rejectedHigherTermVotePersistsTheNewTermBeforeReply(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.006"/>
+  <testcase name="slowVotePersistenceDoesNotExpireTheGrantedVoteImmediately(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.253"/>
+  <testcase name="inheritedCommittedJointWaitsForCurrentTermCommitBeforeStable(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.263"/>
+  <testcase name="commitOnlyReplicatesDuringHeldCommitAndRechecksLaterAcknowledgements(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.304"/>
+  <testcase name="rejectedStorageSubmissionStopsReplicaWithoutGrant(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.003"/>
+  <testcase name="failedVotePersistenceNeverGrantsAndFailsAcceptedWork(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.002"/>
+  <testcase name="completionContinuesOneBoundedAdmissionWithoutDrainingBacklog(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.259"/>
+  <testcase name="retainedStorageAndIngressBoundsRejectBeforeShutdown(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.257"/>
+  <testcase name="slowSelfVotePersistenceDoesNotDiscardItsCorrelatedQuorum(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.505"/>
+  <testcase name="formalGrantWaitsForTermAndVotePersistence(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.003"/>
+  <testcase name="queuedLeaderContactPrecedesAnExpiredElectionTimer(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.257"/>
+  <testcase name="peerIngressLeavesTermUntouchedUntilReplicaOwnerProcessesVote(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.005"/>
+  <testcase name="oldDurableEntriesSendWhileNewAppendStorageIsHeld(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.301"/>
+  <testcase name="shutdownPreventsGrantAfterUncollectedVoteBecomesDurable(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.005"/>
+  <testcase name="rejectedEarlyCommitCompletesEveryDurableAppendReceipt(Path)" classname="io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest" time="0.259"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

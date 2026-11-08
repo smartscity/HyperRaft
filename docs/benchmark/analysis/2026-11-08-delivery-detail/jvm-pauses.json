@@ -1,0 +1,162 @@
+[
+  {
+    "variant": "previous-notification",
+    "engine": "HYPERRAFT",
+    "trial": 1,
+    "folder": "previous-notification-diagnostic-1-HYPERRAFT/20261108-164512-normal-single-f2e3360f-b1b8-42db-b364-1ac6f3dabcb0",
+    "clockP95Nanos": 17,
+    "pauses": [
+      {
+        "region": "4.1",
+        "overlapNanos": 22063879,
+        "regionNanos": 27345300,
+        "begin": 39153275,
+        "end": 61217154
+      }
+    ]
+  },
+  {
+    "variant": "previous-notification",
+    "engine": "JRAFT",
+    "trial": 1,
+    "folder": "previous-notification-diagnostic-1-JRAFT/20261108-164527-normal-single-d91d57b2-629c-4ccd-8366-607437657958",
+    "clockP95Nanos": 141,
+    "pauses": []
+  },
+  {
+    "variant": "detail-only",
+    "engine": "HYPERRAFT",
+    "trial": 1,
+    "folder": "detail-only-diagnostic-1-HYPERRAFT/20261108-164537-normal-single-d10d8740-025f-43b2-9991-fd610c16f0c1",
+    "clockP95Nanos": 90,
+    "pauses": [
+      {
+        "region": "5.6",
+        "overlapNanos": 14141366,
+        "regionNanos": 20414118,
+        "begin": 58964128,
+        "end": 73105494
+      }
+    ]
+  },
+  {
+    "variant": "detail-only",
+    "engine": "JRAFT",
+    "trial": 1,
+    "folder": "detail-only-diagnostic-1-JRAFT/20261108-164552-normal-single-14e97eae-7a3e-40cd-9fae-3f5d01c8aebf",
+    "clockP95Nanos": 120,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "HYPERRAFT",
+    "trial": 1,
+    "folder": "startup-initialized-diagnostic-1-HYPERRAFT/20261108-164603-normal-single-53d23b5d-ec23-4fbd-a03b-18cf7014ee02",
+    "clockP95Nanos": 18,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "JRAFT",
+    "trial": 1,
+    "folder": "startup-initialized-diagnostic-1-JRAFT/20261108-164616-normal-single-011f2313-907f-4865-ad8e-47cc2fce44c5",
+    "clockP95Nanos": 66,
+    "pauses": []
+  },
+  {
+    "variant": "detail-only",
+    "engine": "JRAFT",
+    "trial": 2,
+    "folder": "detail-only-diagnostic-2-JRAFT/20261108-164626-normal-single-2def5055-c5db-4dfd-b5d4-dae5e9ef0db6",
+    "clockP95Nanos": 66,
+    "pauses": []
+  },
+  {
+    "variant": "detail-only",
+    "engine": "HYPERRAFT",
+    "trial": 2,
+    "folder": "detail-only-diagnostic-2-HYPERRAFT/20261108-164637-normal-single-fc7c5e1a-d598-4dcc-82e8-4601d198f494",
+    "clockP95Nanos": 29,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "JRAFT",
+    "trial": 2,
+    "folder": "startup-initialized-diagnostic-2-JRAFT/20261108-164650-normal-single-1a6e8176-fd1a-4f81-b22f-1f05d725c594",
+    "clockP95Nanos": 105,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "HYPERRAFT",
+    "trial": 2,
+    "folder": "startup-initialized-diagnostic-2-HYPERRAFT/20261108-164701-normal-single-7a40f199-1cd8-4a9c-b7f2-e5af20dbd817",
+    "clockP95Nanos": 26,
+    "pauses": []
+  },
+  {
+    "variant": "previous-notification",
+    "engine": "JRAFT",
+    "trial": 2,
+    "folder": "previous-notification-diagnostic-2-JRAFT/20261108-164714-normal-single-fae3bd8b-67a2-491b-a4ac-7756acd65b38",
+    "clockP95Nanos": 169,
+    "pauses": []
+  },
+  {
+    "variant": "previous-notification",
+    "engine": "HYPERRAFT",
+    "trial": 2,
+    "folder": "previous-notification-diagnostic-2-HYPERRAFT/20261108-164725-normal-single-1030a32c-17ae-442e-8b27-d4858065a7a3",
+    "clockP95Nanos": 21,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "HYPERRAFT",
+    "trial": 3,
+    "folder": "startup-initialized-diagnostic-3-HYPERRAFT/20261108-164738-normal-single-45528b86-cf06-4b80-9c13-0aa17acb4cd5",
+    "clockP95Nanos": 15,
+    "pauses": []
+  },
+  {
+    "variant": "startup-initialized",
+    "engine": "JRAFT",
+    "trial": 3,
+    "folder": "startup-initialized-diagnostic-3-JRAFT/20261108-164751-normal-single-658011b8-fd5a-4d5d-bf44-7568f6726c25",
+    "clockP95Nanos": 84,
+    "pauses": []
+  },
+  {
+    "variant": "previous-notification",
+    "engine": "HYPERRAFT",
+    "trial": 3,
+    "folder": "previous-notification-diagnostic-3-HYPERRAFT/20261108-164802-normal-single-a981b4ae-bc1c-435b-b66f-a4a213011d16",
+    "clockP95Nanos": 27,
+    "pauses": []
+  },
+  {
+    "variant": "previous-notification",
+    "engine": "JRAFT",
+    "trial": 3,
+    "folder": "previous-notification-diagnostic-3-JRAFT/20261108-164815-normal-single-5a7b9596-b7b2-4d80-9ce6-ee7909ee842d",
+    "clockP95Nanos": 197,
+    "pauses": []
+  },
+  {
+    "variant": "detail-only",
+    "engine": "HYPERRAFT",
+    "trial": 3,
+    "folder": "detail-only-diagnostic-3-HYPERRAFT/20261108-164826-normal-single-035eb17b-22bf-4fad-b148-68a605942f04",
+    "clockP95Nanos": 16,
+    "pauses": []
+  },
+  {
+    "variant": "detail-only",
+    "engine": "JRAFT",
+    "trial": 3,
+    "folder": "detail-only-diagnostic-3-JRAFT/20261108-164839-normal-single-8937ee3b-988c-48f4-9ec4-f9f6a8b53006",
+    "clockP95Nanos": 71,
+    "pauses": []
+  }
+]

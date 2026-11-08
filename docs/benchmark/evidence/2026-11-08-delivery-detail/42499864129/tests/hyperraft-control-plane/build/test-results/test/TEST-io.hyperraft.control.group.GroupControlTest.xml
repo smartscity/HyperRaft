@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.group.GroupControlTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:32:45.484Z" hostname="ip-10-0-135-149" time="0.027">
+  <properties/>
+  <testcase name="oldUnboundLeadershipEntryRequiresUpgradeWithoutSending()" classname="io.hyperraft.control.group.GroupControlTest" time="0.001"/>
+  <testcase name="lostMembershipReplyStillCompletesOnlyAfterObservingActualStableState()" classname="io.hyperraft.control.group.GroupControlTest" time="0.023"/>
+  <testcase name="oldEntryCannotReviveImplicitNotLeaderRetries()" classname="io.hyperraft.control.group.GroupControlTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

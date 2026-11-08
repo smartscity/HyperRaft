@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.codec.RecordCodecCompatibilityTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:40:37.145Z" hostname="ip-10-0-135-149" time="0.024">
+  <properties/>
+  <testcase name="commandEncodingMatchesVersionOneGoldenFields()" classname="io.hyperraft.transport.codec.RecordCodecCompatibilityTest" time="0.015"/>
+  <testcase name="queryResultKeepsPresenceMarkersAndNestedRecordLayout()" classname="io.hyperraft.transport.codec.RecordCodecCompatibilityTest" time="0.004"/>
+  <testcase name="recursionAndTrailingBytesStayRejected()" classname="io.hyperraft.transport.codec.RecordCodecCompatibilityTest" time="0.003"/>
+  <testcase name="commandNullFieldsKeepMinusOneLengths()" classname="io.hyperraft.transport.codec.RecordCodecCompatibilityTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

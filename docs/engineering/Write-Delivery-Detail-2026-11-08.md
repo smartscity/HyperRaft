@@ -1,6 +1,6 @@
 # Write receipt detail and startup initialization
 
-Status: authorized implementation; final validation and Benchmark NOT RUN.
+Status: implementation and hosted correctness PASS; 36 timed cases COMPLETE; corrected artifact-only qualification PASS. Historical progress below retains the status at each checkpoint.
 
 The user requests exact code/measurement boundaries for old 1.1.1, deeper 5.5/5.6
 attribution, startup-owned first-use initialization, unchanged commit/Apply/failure
@@ -110,3 +110,40 @@ optional, never fabricated; static final operator binding remains source-confirm
 before ClientObservation construction. Regression checks cover absent owned types,
 absent pre-recording JDK events and late/uncertain loads. Local Python: 142 passed.
 This reducer-only refinement does not change any timed producer behavior or data.
+
+
+## Final evidence and review — 2026-11-09
+
+Measured source `951fedbf1fc44506e6f0c38d25b5045183e83ac4`, original Actions
+42499864129: full clean build PASS, 807 registered / 802 passed / 5 conditional
+native placeholders skipped / zero failures, including 202 integration tests.
+ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 PASS; MISSING_TEST 0.
+All 36 timed cases completed in 343.124 seconds. The original postprocessor
+failed on its JDK event assumption; that run remains marked failure.
+
+Artifact-only qualification 42502363093 PASS: 142 Python checks, 36 qualified
+samples and 18 complete traces, zero new timed executions. The same original
+artifact independently reduces byte-for-byte to the hosted corrected summary.
+No production, build or timed producer inputs changed after the measured source.
+
+Named result/notification types, status switch mapping and metric decrement
+function are prepared by their existing startup owners. Commit, Apply, term,
+deadline, failure and callback isolation behavior is unchanged. No new mutable
+protocol state, queue/pool, API, persistence or wire format. Architecture and
+Design Pattern Review PASS; existing Observer and observation-port patterns
+remain appropriate. The history-verifier race fix is Benchmark-only and preserves
+all history assertions; the original failed run's exclusive cause remains UNKNOWN.
+
+The measurements do not establish universal improvement: H probe-free E2E mean
+P/D/S is 26.957 / 30.002 / 26.093 ms, while J S is 12.710 ms. D-to-S result
+reservation is 9.531 to 0.708 ms; inflight metric update is 1.123 to 0.054 ms;
+delivery-task construction regresses from 0.297 to 0.541 ms. A 14.141 ms global GC
+pause explains most of D trial 1's adapter-self spike, not pure Future work and
+not a proven initialization saving. Remaining unobserved method internals,
+GC trigger attribution and stable-tail/throughput effects remain unproven.
+
+[Full bilingual report](../benchmark/analysis/2026-11-08-delivery-detail/README.en.md),
+[verification](../benchmark/analysis/2026-11-08-delivery-detail/verification.md), and
+[raw gate/artifact evidence](../benchmark/evidence/2026-11-08-delivery-detail/42499864129/README.md)
+retain all 1–12 positions, child boundaries, inclusive/exclusive distinctions,
+source excerpts, old reports and failed/ruled-out evidence.

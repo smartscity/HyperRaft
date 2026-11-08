@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph H["HyperRaft S"]
+    direction TB
+    H0["5.1 CPU / 内存：结果编码与 Apply 收尾<br/>3.112 ms"]
+    H1["5.2 线程：发布 appliedIndex 与通知<br/>0.470 ms"]
+    H2["5.3 线程：通知交接至开始消费<br/>0.475 ms"]
+    H3["5.4 内存：核对任期、期限与成功条件<br/>0.056 ms"]
+    H4["5.5 内存 / JVM：清理收条与准备交付<br/>1.112 ms"]
+    H5["5.6 CPU / 内存：指标、Future、结果解码<br/>2.448 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft S"]
+    direction TB
+    J0["CPU / 内存：状态机编码结果"]
+    J1["任务回调、Future、解码"]
+    J2["共同第 5 项边界总计 2.812 ms<br/>无独立 H 收条登记表；不能对齐 5.5/5.6"]
+    J0 --> J1 --> J2
+  end
+  H ~~~ J

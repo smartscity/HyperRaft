@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.query.QueryExecutionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:40:22.127Z" hostname="ip-10-0-135-149" time="0.013">
+  <properties/>
+  <testcase name="cancellationBeforeEncodingPreventsAResultFromEscaping()" classname="io.hyperraft.server.query.QueryExecutionTest" time="0.007"/>
+  <testcase name="cancellationRetainsExecutionLeaseUntilCallbackActuallyReturns()" classname="io.hyperraft.server.query.QueryExecutionTest" time="0.003"/>
+  <testcase name="cancelledQueuedQueryNeverEntersBusinessCallback()" classname="io.hyperraft.server.query.QueryExecutionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

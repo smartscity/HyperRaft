@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.CounterEncodingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:31:03.041Z" hostname="ip-10-0-135-149" time="7.477">
+  <properties/>
+  <testcase name="bothEncodingsPreserveTheSameBusinessFieldsAndResults()" classname="io.hyperraft.benchmark.CounterEncodingTest" time="0.022"/>
+  <testcase name="nativeAeronWritesReturnAppliedValuesAndAllReplicasAgree()" classname="io.hyperraft.benchmark.CounterEncodingTest" time="7.45"/>
+  <testcase name="sbeRejectsMalformedLengthWrongSchemaAndTruncationWithoutPoisoningCodec()" classname="io.hyperraft.benchmark.CounterEncodingTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

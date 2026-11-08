@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.BenchmarkPlatformTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:30:56.727Z" hostname="ip-10-0-135-149" time="0.063">
+  <properties/>
+  <testcase name="executorClosesAcceptedWorkAndRejectsAfterShutdown()" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.004"/>
+  <testcase name="persistedCaseRejectsUnknownMissingAndInvalidFields(Path)" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.012"/>
+  <testcase name="reportersUseTheMeasuredDataRootAndUniqueOutput(Path)" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.037"/>
+  <testcase name="persistedCasePreservesThePlannedRepetition(Path)" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.002"/>
+  <testcase name="scheduleIncludesEveryIntendedSendBeforeTheDeadline()" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.001"/>
+  <testcase name="persistedCaseSupportsFiveHundredGroupsWithoutStartingServers(Path)" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.001"/>
+  <testcase name="histogramRetainsSmallValuesAndImmutableRawCounts()" classname="io.hyperraft.benchmark.BenchmarkPlatformTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

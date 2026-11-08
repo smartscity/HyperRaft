@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.TypedBusinessResultIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:39:26.924Z" hostname="ip-10-0-135-149" time="2.543">
+  <properties/>
+  <testcase name="oversizeResultFailsResponseWithoutFailingOrRepeatingBusinessApply(Path)" classname="io.hyperraft.integration.TypedBusinessResultIntegrationTest" time="0.718"/>
+  <testcase name="threeReplicasApplyAndOnlyLocalWaitingLeaderEncodesBusinessRejection(Path)" classname="io.hyperraft.integration.TypedBusinessResultIntegrationTest" time="0.597"/>
+  <testcase name="singleNodeFastApplyCannotBeatResultRegistration(Path)" classname="io.hyperraft.integration.TypedBusinessResultIntegrationTest" time="0.52"/>
+  <testcase name="noRetryReturnsFollowerRejectionWithoutAppending(Path)" classname="io.hyperraft.integration.TypedBusinessResultIntegrationTest" time="0.706"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

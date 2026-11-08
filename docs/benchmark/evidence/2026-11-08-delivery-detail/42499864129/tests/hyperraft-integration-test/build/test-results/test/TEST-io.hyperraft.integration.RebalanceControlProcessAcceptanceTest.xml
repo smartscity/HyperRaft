@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RebalanceControlProcessAcceptanceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:37:56.371Z" hostname="ip-10-0-135-149" time="25.093">
+  <properties/>
+  <testcase name="stalePlanReportsConfigurationDifferenceWithoutBindingOrChangingTargets()" classname="io.hyperraft.integration.RebalanceControlProcessAcceptanceTest" time="5.272"/>
+  <testcase name="persistedPlanSurvivesProcessDeathAndRetiresItsChildWithoutRepeatingTheElection()" classname="io.hyperraft.integration.RebalanceControlProcessAcceptanceTest" time="19.82"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 1 diagnostic tail:
+
+]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.rebalance.RebalanceExecutorTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:32:51.182Z" hostname="ip-10-0-135-149" time="1.381">
+  <properties/>
+  <testcase name="executorRestartDuringCatchUpReobservesMembershipAndResumes()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.048"/>
+  <testcase name="concurrentMembershipChangeWaitsThenReconcilesFreshState()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.052"/>
+  <testcase name="leaderChangeDuringCatchUpUsesNewActualLeader()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.042"/>
+  <testcase name="repeatedObservationTimeoutEndsWithExplicitTerminalStatus()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="1.002"/>
+  <testcase name="sameTargetAttachesWhileDifferentTargetAndSharedNodePressureReject()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.011"/>
+  <testcase name="roleSwapUsesJointReplacementAndKeepsFormerVoterAsLearner()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.011"/>
+  <testcase name="targetFailureDuringCatchUpBlocksWithoutRemovingSourceThenResumes()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.042"/>
+  <testcase name="shutdownRejectsAcceptedAndFutureWork()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.001"/>
+  <testcase name="completelyNewVoterSetReplacesOneAtATimeAndTransfersLeaderLast()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.073"/>
+  <testcase name="learnerMigrationConvergesAfterCatchUpWithoutPrematureRemoval()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.044"/>
+  <testcase name="responseLossAfterVoterReplacementReobservesActualMembership()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.033"/>
+  <testcase name="manyGroupsCannotExceedSharedWorkerAndAdmissionBounds()" classname="io.hyperraft.control.rebalance.RebalanceExecutorTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

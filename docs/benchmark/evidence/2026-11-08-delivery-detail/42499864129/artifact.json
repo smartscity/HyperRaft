@@ -1,0 +1,18 @@
+{
+  "runId": 42499864129,
+  "jobId": 128790057745,
+  "source": "951fedbf1fc44506e6f0c38d25b5045183e83ac4",
+  "artifactId": 13625549288,
+  "size": 139476722,
+  "sha256": "4b0c2caceea7cbcf02e200fb1298ac0ea81fa8c6e2578c902e0132fe388a9d00",
+  "conclusion": "failure",
+  "fullBuild": "PASS",
+  "timedCases": "COMPLETE",
+  "originalQualification": "FAIL",
+  "qualificationRun": 42502363093,
+  "qualificationConclusion": "success",
+  "qualificationArtifactId": 13625922991,
+  "qualificationSize": 729734,
+  "qualificationSha256": "f2d5735d28ea1bbbd7c75f0152a204d852eefc8526b74d461560d64ae64145fa",
+  "independentReduction": "BYTE_IDENTICAL"
+}

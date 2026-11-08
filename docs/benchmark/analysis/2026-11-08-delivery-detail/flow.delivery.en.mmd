@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph H["HyperRaft S"]
+    direction TB
+    H0["5.1 CPU / memory: encode result and finish Apply<br/>3.112 ms"]
+    H1["5.2 Thread: publish appliedIndex and notice<br/>0.470 ms"]
+    H2["5.3 Thread: notice handoff until consumption<br/>0.475 ms"]
+    H3["5.4 Memory: check term, deadline and success<br/>0.056 ms"]
+    H4["5.5 Memory / JVM: retire receipt and prepare delivery<br/>1.112 ms"]
+    H5["5.6 CPU / memory: metrics, Future and result decode<br/>2.448 ms"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft S"]
+    direction TB
+    J0["CPU / memory: FSM encodes result"]
+    J1["Task callback, Future, decoding"]
+    J2["Common position-5 total 2.812 ms<br/>No H receipt ledger; no matching 5.5/5.6"]
+    J0 --> J1 --> J2
+  end
+  H ~~~ J

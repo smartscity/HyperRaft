@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.snapshot.SnapshotServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:40:19.085Z" hostname="ip-10-0-135-149" time="0.009">
+  <properties/>
+  <testcase name="concurrentCaptureIsRejectedAndPrefixWaitsForDurableImage(Path)" classname="io.hyperraft.runtime.snapshot.SnapshotServiceTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

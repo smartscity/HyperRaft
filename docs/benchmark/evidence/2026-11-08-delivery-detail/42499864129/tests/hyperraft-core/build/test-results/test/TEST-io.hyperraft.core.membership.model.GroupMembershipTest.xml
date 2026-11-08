@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.core.membership.model.GroupMembershipTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:32:54.569Z" hostname="ip-10-0-135-149" time="0.014">
+  <properties/>
+  <testcase name="learnerNeverCountsAndConfigurationSetsRemainDisjoint()" classname="io.hyperraft.core.membership.model.GroupMembershipTest" time="0.003"/>
+  <testcase name="jointRequiresEachSideRatherThanAUnionMajority()" classname="io.hyperraft.core.membership.model.GroupMembershipTest" time="0.004"/>
+  <testcase name="inputsAndEveryExposedSetAreImmutableAndZeroVotersAreRejected()" classname="io.hyperraft.core.membership.model.GroupMembershipTest" time="0.003"/>
+  <testcase name="promotionAndDemotionUseBothConfigurationsWithoutDuplicateIdentity()" classname="io.hyperraft.core.membership.model.GroupMembershipTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

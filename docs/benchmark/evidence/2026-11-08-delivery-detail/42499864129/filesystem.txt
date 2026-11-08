@@ -1,0 +1,2 @@
+Filesystem           Type 1K-blocks     Used Available Use% Mounted on
+/dev/mapper/cow-root ext4  75085112 61668764  13399964  83% /

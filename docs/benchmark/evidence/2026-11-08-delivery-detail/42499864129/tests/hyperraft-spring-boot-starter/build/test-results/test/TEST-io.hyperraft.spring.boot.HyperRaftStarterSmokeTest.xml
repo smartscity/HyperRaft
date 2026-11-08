@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.spring.boot.HyperRaftStarterSmokeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:40:29.019Z" hostname="ip-10-0-135-149" time="1.186">
+  <properties/>
+  <testcase name="configurationStartsAndStopsOneFollowerReplica(Path)" classname="io.hyperraft.spring.boot.HyperRaftStarterSmokeTest" time="0.261"/>
+  <testcase name="stateMachineBeanUsesDefaultCodecForCommittedApply(Path)" classname="io.hyperraft.spring.boot.HyperRaftStarterSmokeTest" time="0.705"/>
+  <testcase name="configurationStartsAndStopsTwoGroupsWithTheirOwnVoters(Path)" classname="io.hyperraft.spring.boot.HyperRaftStarterSmokeTest" time="0.216"/>
+  <system-out><![CDATA[
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.6)
+
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.6)
+
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.6)
+
+]]></system-out>
+  <system-err><![CDATA[[2026-11-08 16:40:29.037] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Starting GradleWorkerMain using Java 21.0.13 with PID 15057 (started by runner in /home/runner/work/HyperRaft/HyperRaft/hyperraft-spring-boot-starter)
+[2026-11-08 16:40:29.040] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: No active profile set, falling back to 1 default profile: "default"
+[2026-11-08 16:40:29.250] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Started GradleWorkerMain in 0.228 seconds (process running for 6.68)
+[2026-11-08 16:40:29.299] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Starting GradleWorkerMain using Java 21.0.13 with PID 15057 (started by runner in /home/runner/work/HyperRaft/HyperRaft/hyperraft-spring-boot-starter)
+[2026-11-08 16:40:29.300] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: No active profile set, falling back to 1 default profile: "default"
+[2026-11-08 16:40:29.493] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Started GradleWorkerMain in 0.207 seconds (process running for 6.924)
+[2026-11-08 16:40:30.006] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Starting GradleWorkerMain using Java 21.0.13 with PID 15057 (started by runner in /home/runner/work/HyperRaft/HyperRaft/hyperraft-spring-boot-starter)
+[2026-11-08 16:40:30.006] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: No active profile set, falling back to 1 default profile: "default"
+[2026-11-08 16:40:30.174] - 15057 INFO [Test worker] --- worker.org.gradle.process.internal.worker.GradleWorkerMain: Started GradleWorkerMain in 0.183 seconds (process running for 7.605)
+]]></system-err>
+</testsuite>

@@ -1,0 +1,393 @@
+﻿2026-11-08T16:55:53.3728656Z Current runner version: '2.338.2'
+2026-11-08T16:55:53.3806854Z ##[group]Runner Image Provisioner
+2026-11-08T16:55:53.3808279Z Hosted Compute Agent
+2026-11-08T16:55:53.3809491Z Version: 20261028.624
+2026-11-08T16:55:53.3810561Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-08T16:55:53.3811974Z Build Date: 2026-10-28T21:51:42Z
+2026-11-08T16:55:53.3813231Z Worker ID: {bc874930-5a25-4b12-bc6d-df6fc6e14ffa}
+2026-11-08T16:55:53.3834904Z Region: centralus
+2026-11-08T16:55:53.3836331Z Cloud: Azure
+2026-11-08T16:55:53.3837415Z ##[endgroup]
+2026-11-08T16:55:53.3840711Z ##[group]Operating System
+2026-11-08T16:55:53.3841901Z Ubuntu
+2026-11-08T16:55:53.3842812Z 24.04.5
+2026-11-08T16:55:53.3843785Z LTS
+2026-11-08T16:55:53.3844985Z ##[endgroup]
+2026-11-08T16:55:53.3845928Z ##[group]Runner Image
+2026-11-08T16:55:53.3847194Z Image: ubuntu-24.04
+2026-11-08T16:55:53.3848280Z Version: 20261101.360.1
+2026-11-08T16:55:53.3850752Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261101.360/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-08T16:55:53.3853657Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261101.360
+2026-11-08T16:55:53.3876177Z ##[endgroup]
+2026-11-08T16:55:53.3878304Z ##[group]GITHUB_TOKEN Permissions
+2026-11-08T16:55:53.3881612Z Actions: read
+2026-11-08T16:55:53.3882817Z Contents: read
+2026-11-08T16:55:53.3883921Z Metadata: read
+2026-11-08T16:55:53.3885162Z ##[endgroup]
+2026-11-08T16:55:53.3888188Z Secret source: Actions
+2026-11-08T16:55:53.3889936Z Cache mode: write
+2026-11-08T16:55:53.3891175Z Prepare workflow directory
+2026-11-08T16:55:53.4889214Z Prepare all required actions
+2026-11-08T16:55:53.4962289Z Getting action download info
+2026-11-08T16:55:53.8047087Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+2026-11-08T16:55:53.9246768Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-08T16:55:54.1512320Z Complete job name: qualify
+2026-11-08T16:55:54.2386334Z ##[group]Run actions/checkout@v5
+2026-11-08T16:55:54.2387222Z with:
+2026-11-08T16:55:54.2387658Z   fetch-depth: 0
+2026-11-08T16:55:54.2388129Z   persist-credentials: false
+2026-11-08T16:55:54.2388676Z   repository: smartscity/HyperRaft
+2026-11-08T16:55:54.2392337Z   token: ***
+2026-11-08T16:55:54.2392777Z   ssh-strict: true
+2026-11-08T16:55:54.2393210Z   ssh-user: git
+2026-11-08T16:55:54.2393637Z   clean: true
+2026-11-08T16:55:54.2394085Z   sparse-checkout-cone-mode: true
+2026-11-08T16:55:54.2394860Z   fetch-tags: false
+2026-11-08T16:55:54.2395318Z   show-progress: true
+2026-11-08T16:55:54.2395769Z   lfs: false
+2026-11-08T16:55:54.2396197Z   submodules: false
+2026-11-08T16:55:54.2396662Z   set-safe-directory: true
+2026-11-08T16:55:54.2397170Z   allow-unsafe-pr-checkout: false
+2026-11-08T16:55:54.2397980Z ##[endgroup]
+2026-11-08T16:55:54.6237483Z Syncing repository: smartscity/HyperRaft
+2026-11-08T16:55:54.6249277Z ##[group]Getting Git version info
+2026-11-08T16:55:54.6251007Z Working directory is '/home/runner/work/HyperRaft/HyperRaft'
+2026-11-08T16:55:54.6253244Z [command]/usr/bin/git version
+2026-11-08T16:55:54.6254731Z git version 2.56.0
+2026-11-08T16:55:54.6259452Z ##[endgroup]
+2026-11-08T16:55:54.6268387Z Temporarily overriding HOME='/home/runner/work/_temp/a6666b92-3cec-4b9d-bed3-10cc33efffc5' before making global git config changes
+2026-11-08T16:55:54.6280007Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-08T16:55:54.6282477Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T16:55:54.6395520Z Deleting the contents of '/home/runner/work/HyperRaft/HyperRaft'
+2026-11-08T16:55:54.6397890Z ##[group]Initializing the repository
+2026-11-08T16:55:54.6399512Z [command]/usr/bin/git init /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T16:55:54.7866458Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-08T16:55:54.7868772Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-08T16:55:54.7876263Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-08T16:55:54.7881639Z hint: call:
+2026-11-08T16:55:54.7883597Z hint:
+2026-11-08T16:55:54.7888611Z hint: 	git config --global init.defaultBranch <name>
+2026-11-08T16:55:54.7890210Z hint:
+2026-11-08T16:55:54.7891561Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-08T16:55:54.7893522Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-08T16:55:54.7895557Z hint:
+2026-11-08T16:55:54.7896625Z hint: 	git branch -m <name>
+2026-11-08T16:55:54.7897655Z hint:
+2026-11-08T16:55:54.7899194Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-08T16:55:54.7906742Z Initialized empty Git repository in /home/runner/work/HyperRaft/HyperRaft/.git/
+2026-11-08T16:55:54.7910762Z [command]/usr/bin/git remote add origin https://github.com/smartscity/HyperRaft
+2026-11-08T16:55:54.7914756Z ##[endgroup]
+2026-11-08T16:55:54.7916604Z ##[group]Disabling automatic garbage collection
+2026-11-08T16:55:54.7918269Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-08T16:55:54.7922491Z ##[endgroup]
+2026-11-08T16:55:54.7924832Z ##[group]Setting up auth
+2026-11-08T16:55:54.7926782Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T16:55:54.7932402Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T16:55:54.7938589Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T16:55:54.7962018Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T16:55:54.8257673Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T16:55:54.8284747Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T16:55:54.8554014Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-08T16:55:54.8611335Z ##[endgroup]
+2026-11-08T16:55:54.8613088Z ##[group]Fetching the repository
+2026-11-08T16:55:54.8627061Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-08T16:55:59.9704039Z From https://github.com/smartscity/HyperRaft
+2026-11-08T16:55:59.9707927Z  * [new branch]      codex/autonomous-storage-20261107 -> origin/codex/autonomous-storage-20261107
+2026-11-08T16:55:59.9711477Z  * [new branch]      codex/benchmark-account-four-way-20261030 -> origin/codex/benchmark-account-four-way-20261030
+2026-11-08T16:55:59.9730164Z  * [new branch]      codex/benchmark-baseline-acceptance-20261027 -> origin/codex/benchmark-baseline-acceptance-20261027
+2026-11-08T16:55:59.9734153Z  * [new branch]      codex/benchmark-platform -> origin/codex/benchmark-platform
+2026-11-08T16:55:59.9738141Z  * [new branch]      codex/benchmark-platform-validation -> origin/codex/benchmark-platform-validation
+2026-11-08T16:55:59.9741780Z  * [new branch]      codex/maven-central-publishing -> origin/codex/maven-central-publishing
+2026-11-08T16:55:59.9745891Z  * [new branch]      codex/pipelined-admission-20261107 -> origin/codex/pipelined-admission-20261107
+2026-11-08T16:55:59.9749448Z  * [new branch]      codex/release-sequence  -> origin/codex/release-sequence
+2026-11-08T16:55:59.9751737Z  * [new branch]      main                    -> origin/main
+2026-11-08T16:55:59.9753989Z  * [new tag]         archive/v0.1.0-original -> archive/v0.1.0-original
+2026-11-08T16:55:59.9756442Z  * [new tag]         v0.1.0                  -> v0.1.0
+2026-11-08T16:55:59.9758546Z  * [new tag]         v0.1.0-SNAPSHOT.1       -> v0.1.0-SNAPSHOT.1
+2026-11-08T16:55:59.9761239Z  * [new tag]         v0.1.0-verify.1         -> v0.1.0-verify.1
+2026-11-08T16:55:59.9763655Z  * [new tag]         v0.1.0-verify.2         -> v0.1.0-verify.2
+2026-11-08T16:55:59.9769515Z [command]/usr/bin/git branch --list --remote origin/codex/autonomous-storage-20261107
+2026-11-08T16:55:59.9783425Z   origin/codex/autonomous-storage-20261107
+2026-11-08T16:55:59.9807083Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/autonomous-storage-20261107
+2026-11-08T16:55:59.9846444Z caebb5fb13cc54fd3f176cc96ff721c3c4d199a2
+2026-11-08T16:55:59.9853094Z ##[endgroup]
+2026-11-08T16:55:59.9856332Z ##[group]Determining the checkout info
+2026-11-08T16:55:59.9860057Z ##[endgroup]
+2026-11-08T16:55:59.9862072Z [command]/usr/bin/git sparse-checkout disable
+2026-11-08T16:55:59.9926321Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-08T16:55:59.9971511Z ##[group]Checking out the ref
+2026-11-08T16:55:59.9976933Z [command]/usr/bin/git checkout --progress --force -B codex/autonomous-storage-20261107 refs/remotes/origin/codex/autonomous-storage-20261107
+2026-11-08T16:56:00.8955138Z Switched to a new branch 'codex/autonomous-storage-20261107'
+2026-11-08T16:56:00.8986919Z branch 'codex/autonomous-storage-20261107' set up to track 'origin/codex/autonomous-storage-20261107'.
+2026-11-08T16:56:00.9042515Z ##[endgroup]
+2026-11-08T16:56:00.9194837Z [command]/usr/bin/git log -1 --format=%H
+2026-11-08T16:56:00.9215572Z caebb5fb13cc54fd3f176cc96ff721c3c4d199a2
+2026-11-08T16:56:00.9295424Z ##[group]Removing auth
+2026-11-08T16:56:00.9335309Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T16:56:00.9357518Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T16:56:00.9660186Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T16:56:00.9710339Z http.https://github.com/.extraheader
+2026-11-08T16:56:00.9712840Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-08T16:56:00.9761206Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T16:56:01.0046468Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T16:56:01.0077797Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T16:56:01.0341948Z ##[endgroup]
+2026-11-08T16:56:01.0576153Z ##[group]Run python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+2026-11-08T16:56:01.0576854Z [36;1mpython3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v[0m
+2026-11-08T16:56:01.0577310Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T16:56:01.0577564Z [36;1mimport json,subprocess[0m
+2026-11-08T16:56:01.0577824Z [36;1mfrom pathlib import Path[0m
+2026-11-08T16:56:01.0578310Z [36;1mr=json.loads(Path('docs/benchmark/dispatch/2026-11-09-delivery-qualification.json').read_text())[0m
+2026-11-08T16:56:01.0579023Z [36;1massert r['experiment']=='normal-write-delivery-qualification' and r['timedRetry'] is False[0m
+2026-11-08T16:56:01.0579771Z [36;1mallowed={'scripts/benchmark/normal_delivery_analysis.py','scripts/benchmark/test_normal_delivery_analysis.py',[0m
+2026-11-08T16:56:01.0580567Z [36;1m    'docs/engineering/Write-Delivery-Detail-2026-11-08.md','.github/workflows/verify-write-delivery.yml',[0m
+2026-11-08T16:56:01.0581241Z [36;1m    'docs/benchmark/dispatch/2026-11-09-delivery-qualification.json'}[0m
+2026-11-08T16:56:01.0581933Z [36;1mchanged=set(subprocess.check_output(['git','diff','--name-only',r['source'],'HEAD'],text=True).splitlines())[0m
+2026-11-08T16:56:01.0582486Z [36;1massert changed<=allowed,changed-allowed[0m
+2026-11-08T16:56:01.0582953Z [36;1mPY[0m
+2026-11-08T16:56:01.0607087Z shell: /usr/bin/bash -e {0}
+2026-11-08T16:56:01.0607366Z ##[endgroup]
+2026-11-08T16:56:01.3296085Z test_complete_matrix_is_idempotent_and_never_formal (test_account_comparison.AccountComparisonPolicyTest.test_complete_matrix_is_idempotent_and_never_formal) ... ok
+2026-11-08T16:56:01.3683238Z test_tampering_or_source_drift_or_bad_exit_cannot_pass (test_account_comparison.AccountComparisonPolicyTest.test_tampering_or_source_drift_or_bad_exit_cannot_pass) ... ok
+2026-11-08T16:56:01.3709487Z test_timeout_preserves_partial_evidence_without_retry (test_account_comparison.AccountComparisonPolicyTest.test_timeout_preserves_partial_evidence_without_retry) ... ok
+2026-11-08T16:56:01.5516659Z test_wrong_computation_accounting_host_or_failure_invalidates (test_account_comparison.AccountComparisonPolicyTest.test_wrong_computation_accounting_host_or_failure_invalidates) ... ok
+2026-11-08T16:56:01.5712179Z test_changed_host_or_ambiguous_write_cannot_be_hidden_by_hash_refresh (test_codec_comparison.CodecComparisonPolicyTest.test_changed_host_or_ambiguous_write_cannot_be_hidden_by_hash_refresh) ... ok
+2026-11-08T16:56:01.5803555Z test_complete_synthetic_pair_can_be_reported_idempotently (test_codec_comparison.CodecComparisonPolicyTest.test_complete_synthetic_pair_can_be_reported_idempotently) ... ok
+2026-11-08T16:56:01.5872407Z test_missing_native_case_invalidates_whole_pair (test_codec_comparison.CodecComparisonPolicyTest.test_missing_native_case_invalidates_whole_pair) ... ok
+2026-11-08T16:56:01.5949699Z test_source_drift_invalidates_even_complete_receipt (test_codec_comparison.CodecComparisonPolicyTest.test_source_drift_invalidates_even_complete_receipt) ... ok
+2026-11-08T16:56:01.6012555Z test_tampering_never_produces_valid_comparison (test_codec_comparison.CodecComparisonPolicyTest.test_tampering_never_produces_valid_comparison) ... ok
+2026-11-08T16:56:01.6033494Z test_timeout_keeps_invalid_receipt_without_automatic_retry (test_codec_comparison.CodecComparisonPolicyTest.test_timeout_keeps_invalid_receipt_without_automatic_retry) ... ok
+2026-11-08T16:56:01.6071038Z test_different_host_or_source_or_load_is_rejected (test_compare_quick.PairedSmokeTest.test_different_host_or_source_or_load_is_rejected) ... ok
+2026-11-08T16:56:01.6084051Z test_matched_native_pair_never_claims_formal_comparability (test_compare_quick.PairedSmokeTest.test_matched_native_pair_never_claims_formal_comparability) ... ok
+2026-11-08T16:56:01.6119608Z test_missing_invalid_or_mislabelled_measurements_are_rejected (test_compare_quick.PairedSmokeTest.test_missing_invalid_or_mislabelled_measurements_are_rejected) ... ok
+2026-11-08T16:56:01.6133627Z test_completion_render_distinguishes_unknown_from_zero (test_diagnostics.DiagnosticsTest.test_completion_render_distinguishes_unknown_from_zero) ... ok
+2026-11-08T16:56:01.6140679Z test_completion_statistics_use_each_request_start_and_preserve_partial_coverage (test_diagnostics.DiagnosticsTest.test_completion_statistics_use_each_request_start_and_preserve_partial_coverage) ... ok
+2026-11-08T16:56:01.6143596Z test_duplicate_or_reordered_markers_are_rejected (test_diagnostics.DiagnosticsTest.test_duplicate_or_reordered_markers_are_rejected) ... ok
+2026-11-08T16:56:01.6145956Z test_missing_events_are_incomplete_not_zero (test_diagnostics.DiagnosticsTest.test_missing_events_are_incomplete_not_zero) ... ok
+2026-11-08T16:56:01.6149221Z test_serial_path_accounts_for_request_without_adding_parallel_force (test_diagnostics.DiagnosticsTest.test_serial_path_accounts_for_request_without_adding_parallel_force) ... ok
+2026-11-08T16:56:01.6151990Z test_state_can_start_before_commit_completion_dispatch (test_diagnostics.DiagnosticsTest.test_state_can_start_before_commit_completion_dispatch) ... ok
+2026-11-08T16:56:01.6157159Z test_truncated_or_unaccounted_recording_cannot_pass (test_diagnostics.DiagnosticsTest.test_truncated_or_unaccounted_recording_cannot_pass) ... ok
+2026-11-08T16:56:01.6159015Z test_exact_partition (test_normal_admission_analysis.AdmissionTest.test_exact_partition) ... ok
+2026-11-08T16:56:01.6161137Z test_missing_duplicate_and_reordered_are_invalid (test_normal_admission_analysis.AdmissionTest.test_missing_duplicate_and_reordered_are_invalid) ... ok
+2026-11-08T16:56:01.6163214Z test_crossed_or_failed_calls_reject (test_normal_atomic_analysis.AtomicAnalysisTest.test_crossed_or_failed_calls_reject) ... ok
+2026-11-08T16:56:01.6165345Z test_epoch_keeps_nanosecond_fraction (test_normal_atomic_analysis.AtomicAnalysisTest.test_epoch_keeps_nanosecond_fraction) ... ok
+2026-11-08T16:56:01.6167617Z test_nested_costs_close_without_double_counting_or_cross_thread_leak (test_normal_atomic_analysis.AtomicAnalysisTest.test_nested_costs_close_without_double_counting_or_cross_thread_leak) ... ok
+2026-11-08T16:56:01.6169983Z test_overlapping_retained_receipts_are_fifo_and_union_is_not_their_sum (test_normal_autonomous_analysis.AutonomousQueueAnalysisTest.test_overlapping_retained_receipts_are_fifo_and_union_is_not_their_sum) ... ok
+2026-11-08T16:56:01.6173460Z test_publication_marker_race_does_not_permit_early_commit_io_or_ack (test_normal_autonomous_analysis.AutonomousQueueAnalysisTest.test_publication_marker_race_does_not_permit_early_commit_io_or_ack) ... ok
+2026-11-08T16:56:01.6176688Z test_capacity_only_control_and_all_engines_share_workloads_rounds_windows (test_normal_autonomous_storage.AutonomousStorageExperimentTest.test_capacity_only_control_and_all_engines_share_workloads_rounds_windows) ... ok
+2026-11-08T16:56:01.6201081Z test_capacity_transform_changes_only_exact_pinned_bounds (test_normal_autonomous_storage.AutonomousStorageExperimentTest.test_capacity_transform_changes_only_exact_pinned_bounds) ... ok
+2026-11-08T16:56:01.6203751Z test_independent_controls_start_without_ack_priority (test_normal_commit_wakeup.CommitWakeupPlanTest.test_independent_controls_start_without_ack_priority) ... ok
+2026-11-08T16:56:01.6213194Z test_matched_windows_have_three_complete_rounds (test_normal_commit_wakeup.CommitWakeupPlanTest.test_matched_windows_have_three_complete_rounds) ... ok
+2026-11-08T16:56:01.6215950Z test_gaps_and_partial_calls_remain_visible (test_normal_delivery_analysis.DeliveryPartitionTest.test_gaps_and_partial_calls_remain_visible) ... ok
+2026-11-08T16:56:01.6218444Z test_jdk_type_may_precede_recording_but_owned_types_must_be_observed (test_normal_delivery_analysis.DeliveryPartitionTest.test_jdk_type_may_precede_recording_but_owned_types_must_be_observed) ... ok
+2026-11-08T16:56:01.6221025Z test_nested_calls_remove_children_and_clip_later_steps (test_normal_delivery_analysis.DeliveryPartitionTest.test_nested_calls_remove_children_and_clip_later_steps) ... ok
+2026-11-08T16:56:01.6223883Z test_observed_owned_or_jdk_load_cannot_cross_ready_uncertainty (test_normal_delivery_analysis.DeliveryPartitionTest.test_observed_owned_or_jdk_load_cannot_cross_ready_uncertainty) ... ok
+2026-11-08T16:56:01.6226485Z test_all_revisions_reject_hidden_preload (test_normal_delivery_matrix.DeliveryMatrixTest.test_all_revisions_reject_hidden_preload) ... ok
+2026-11-08T16:56:01.6228724Z test_three_revisions_rotate_and_match_profiles_and_engines (test_normal_delivery_matrix.DeliveryMatrixTest.test_three_revisions_rotate_and_match_profiles_and_engines) ... ok
+2026-11-08T16:56:01.6231184Z test_every_variant_has_three_equal_work_samples_in_each_cell (test_normal_five_changes.FiveChangePlanTest.test_every_variant_has_three_equal_work_samples_in_each_cell) ... ok
+2026-11-08T16:56:01.6233764Z test_history_change_and_final_runtime_change_have_isolated_controls (test_normal_five_changes.FiveChangePlanTest.test_history_change_and_final_runtime_change_have_isolated_controls) ... ok
+2026-11-08T16:56:01.6236307Z test_balanced_bounded_schedule (test_normal_matrix.NormalMatrixValidationTest.test_balanced_bounded_schedule) ... ok
+2026-11-08T16:56:01.6238387Z test_dropped_intention_is_not_an_accepted_business_request (test_normal_matrix.NormalMatrixValidationTest.test_dropped_intention_is_not_an_accepted_business_request) ... ok
+2026-11-08T16:56:01.6240807Z test_false_history_and_weakened_durability_rejected (test_normal_matrix.NormalMatrixValidationTest.test_false_history_and_weakened_durability_rejected) ... ok
+2026-11-08T16:56:01.6243239Z test_incomplete_receipt_cannot_be_promoted (test_normal_matrix.NormalMatrixValidationTest.test_incomplete_receipt_cannot_be_promoted) ... ok
+2026-11-08T16:56:01.6245644Z test_lost_duplicate_and_failed_tail_rejected (test_normal_matrix.NormalMatrixValidationTest.test_lost_duplicate_and_failed_tail_rejected) ... ok
+2026-11-08T16:56:01.6247594Z test_raw_quantiles_and_history (test_normal_matrix.NormalMatrixValidationTest.test_raw_quantiles_and_history) ... ok
+2026-11-08T16:56:01.6249975Z test_both_versions_require_default_startup_without_hidden_preload (test_normal_notification.NotificationQualificationTest.test_both_versions_require_default_startup_without_hidden_preload) ... ok
+2026-11-08T16:56:01.6252674Z test_matched_matrix_has_both_engines_and_observer_controls (test_normal_notification.NotificationQualificationTest.test_matched_matrix_has_both_engines_and_observer_controls) ... ok
+2026-11-08T16:56:01.6255304Z test_complete_bounded_matched_schedule (test_normal_owner_progress.OwnerProgressPlanTest.test_complete_bounded_matched_schedule) ... ok
+2026-11-08T16:56:01.6257881Z test_factorial_changes_one_source_axis_and_keeps_storage_identical (test_normal_owner_progress.OwnerProgressPlanTest.test_factorial_changes_one_source_axis_and_keeps_storage_identical) ... ok
+2026-11-08T16:56:01.6260636Z test_control_denominators_do_not_mix_windows_or_historical_runs (test_normal_owner_report.OwnerReportTest.test_control_denominators_do_not_mix_windows_or_historical_runs) ... ok
+2026-11-08T16:56:01.6263258Z test_interaction_distinguishes_independent_from_combined_gain (test_normal_owner_report.OwnerReportTest.test_interaction_distinguishes_independent_from_combined_gain) ... ok
+2026-11-08T16:56:01.6265983Z test_already_finished_io_is_not_added_to_send_window (test_normal_path_breakdown.PathBreakdownTest.test_already_finished_io_is_not_added_to_send_window) ... ok
+2026-11-08T16:56:01.6268254Z test_corrupt_order_is_rejected_not_sorted (test_normal_path_breakdown.PathBreakdownTest.test_corrupt_order_is_rejected_not_sorted) ... ok
+2026-11-08T16:56:01.6400311Z test_ignored_ack_is_not_a_successful_identity (test_normal_path_breakdown.PathBreakdownTest.test_ignored_ack_is_not_a_successful_identity) ... ok
+2026-11-08T16:56:01.6403074Z test_late_send_marker_clips_without_negative_or_dropping_request (test_normal_path_breakdown.PathBreakdownTest.test_late_send_marker_clips_without_negative_or_dropping_request) ... ok
+2026-11-08T16:56:01.6406101Z test_missing_or_reused_peer_is_rejected (test_normal_path_breakdown.PathBreakdownTest.test_missing_or_reused_peer_is_rejected) ... ok
+2026-11-08T16:56:01.6408665Z test_owner_identity_and_actual_peer_not_fastest_disk_choose_ack (test_normal_path_breakdown.PathBreakdownTest.test_owner_identity_and_actual_peer_not_fastest_disk_choose_ack) ... ok
+2026-11-08T16:56:01.6411432Z test_unrelated_latest_match_cannot_be_skipped_to_find_convenient_peer (test_normal_path_breakdown.PathBreakdownTest.test_unrelated_latest_match_cannot_be_skipped_to_find_convenient_peer) ... ok
+2026-11-08T16:56:01.6414264Z test_independent_reservations_can_share_one_storage_batch (test_normal_pipeline_analysis.StorageHandoffPartitionTest.test_independent_reservations_can_share_one_storage_batch) ... ok
+2026-11-08T16:56:01.6417537Z test_rejects_incomplete_duplicated_unordered_or_nonpartitioning_markers (test_normal_pipeline_analysis.StorageHandoffPartitionTest.test_rejects_incomplete_duplicated_unordered_or_nonpartitioning_markers) ... ok
+2026-11-08T16:56:01.6420609Z test_counts_actual_leader_batches_without_follower_or_setup_events (test_normal_pipeline_report.DurableBatchEvidenceTest.test_counts_actual_leader_batches_without_follower_or_setup_events) ... ok
+2026-11-08T16:56:01.6423437Z test_rejects_missing_duplicate_and_partial_measurement_batches (test_normal_pipeline_report.DurableBatchEvidenceTest.test_rejects_missing_duplicate_and_partial_measurement_batches) ... ok
+2026-11-08T16:56:01.6426951Z test_control_restores_all_pipeline_collaborators_from_measured_parent (test_normal_pipelined_admission.PipelinedAdmissionExperimentTest.test_control_restores_all_pipeline_collaborators_from_measured_parent) ... ok
+2026-11-08T16:56:01.6430133Z test_three_engines_controls_have_equal_rounds_workloads_and_windows (test_normal_pipelined_admission.PipelinedAdmissionExperimentTest.test_three_engines_controls_have_equal_rounds_workloads_and_windows) ... ok
+2026-11-08T16:56:01.6432933Z test_preparation_cannot_hide_business_or_cross_readiness (test_normal_preload.PreloadQualificationTest.test_preparation_cannot_hide_business_or_cross_readiness) ... ok
+2026-11-08T16:56:01.6435631Z test_schedule_preserves_all_controls_and_rotates_order (test_normal_preload.PreloadQualificationTest.test_schedule_preserves_all_controls_and_rotates_order) ... ok
+2026-11-08T16:56:01.6438732Z test_dispersion_keeps_sample_count_and_range (test_normal_repeated_analysis.RepeatedAnalysisTest.test_dispersion_keeps_sample_count_and_range) ... ok
+2026-11-08T16:56:01.6441053Z test_invalid_values_are_rejected_instead_of_dropped (test_normal_repeated_analysis.RepeatedAnalysisTest.test_invalid_values_are_rejected_instead_of_dropped) ... ok
+2026-11-08T16:56:01.6443359Z test_missing_repetition_is_not_a_partial_success (test_normal_repeated_analysis.RepeatedAnalysisTest.test_missing_repetition_is_not_a_partial_success) ... ok
+2026-11-08T16:56:01.6445778Z test_only_native_output_paths_are_normalized (test_normal_repeated_analysis.RepeatedAnalysisTest.test_only_native_output_paths_are_normalized) ... ok
+2026-11-08T16:56:01.6448200Z test_pooled_percentiles_use_requests_not_average_sample_percentiles (test_normal_repeated_analysis.RepeatedAnalysisTest.test_pooled_percentiles_use_requests_not_average_sample_percentiles) ... ok
+2026-11-08T16:56:01.6450874Z test_repetitions_pool_raw_values_and_reject_source_drift (test_normal_repeated_analysis.RepeatedAnalysisTest.test_repetitions_pool_raw_values_and_reject_source_drift) ... ok
+2026-11-08T16:56:01.6453421Z test_boundary_censoring_and_interior_loss_are_distinct (test_normal_replication_analysis.ReplicationObservationTest.test_boundary_censoring_and_interior_loss_are_distinct) ... ok
+2026-11-08T16:56:01.6456273Z test_completion_entry_precedes_callback_submitted_slot (test_normal_replication_analysis.ReplicationObservationTest.test_completion_entry_precedes_callback_submitted_slot) ... ok
+2026-11-08T16:56:01.6458913Z test_empty_probe_replacement_does_not_count_as_data_occupancy (test_normal_replication_analysis.ReplicationObservationTest.test_empty_probe_replacement_does_not_count_as_data_occupancy) ... ok
+2026-11-08T16:56:01.6461658Z test_ignored_matching_ack_does_not_release_request (test_normal_replication_analysis.ReplicationObservationTest.test_ignored_matching_ack_does_not_release_request) ... ok
+2026-11-08T16:56:01.6464175Z test_stale_ack_and_retry_preserve_window_until_matching_ack (test_normal_replication_analysis.ReplicationObservationTest.test_stale_ack_and_retry_preserve_window_until_matching_ack) ... ok
+2026-11-08T16:56:01.6467087Z test_two_flights_later_ack_retires_prefix_and_stale_conflict_cannot_rewind (test_normal_replication_analysis.ReplicationObservationTest.test_two_flights_later_ack_retires_prefix_and_stale_conflict_cannot_rewind) ... ok
+2026-11-08T16:56:01.6470113Z test_ack_arrival_before_post_publication_marker_is_clipped_not_reordered (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_arrival_before_post_publication_marker_is_clipped_not_reordered) ... ok
+2026-11-08T16:56:01.6472994Z test_ack_return_splits_arrival_admission_queue_and_owner_processing (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_return_splits_arrival_admission_queue_and_owner_processing) ... ok
+2026-11-08T16:56:01.6475728Z test_ack_supplement_has_only_six_diagnostic_cases (test_normal_send_path_analysis.SendPathAnalysisTest.test_ack_supplement_has_only_six_diagnostic_cases) ... ok
+2026-11-08T16:56:01.6477917Z test_bad_interval_cannot_be_sorted_into_validity (test_normal_send_path_analysis.SendPathAnalysisTest.test_bad_interval_cannot_be_sorted_into_validity) ... ok
+2026-11-08T16:56:01.6480357Z test_before_durability_send_retains_zero_window (test_normal_send_path_analysis.SendPathAnalysisTest.test_before_durability_send_retains_zero_window) ... ok
+2026-11-08T16:56:01.6482734Z test_blocked_first_peer_does_not_imply_both_peers_are_blocked (test_normal_send_path_analysis.SendPathAnalysisTest.test_blocked_first_peer_does_not_imply_both_peers_are_blocked) ... ok
+2026-11-08T16:56:01.6485351Z test_boundary_lookup_never_backfills_future_state (test_normal_send_path_analysis.SendPathAnalysisTest.test_boundary_lookup_never_backfills_future_state) ... ok
+2026-11-08T16:56:01.6487700Z test_deferred_claim_takes_priority_over_retired_flight (test_normal_send_path_analysis.SendPathAnalysisTest.test_deferred_claim_takes_priority_over_retired_flight) ... ok
+2026-11-08T16:56:01.6489846Z test_follower_range_must_cover_the_rpc (test_normal_send_path_analysis.SendPathAnalysisTest.test_follower_range_must_cover_the_rpc) ... ok
+2026-11-08T16:56:01.6492045Z test_missing_queue_or_window_cannot_be_fabricated_as_zero (test_normal_send_path_analysis.SendPathAnalysisTest.test_missing_queue_or_window_cannot_be_fabricated_as_zero) ... ok
+2026-11-08T16:56:01.6494397Z test_nested_activity_and_peer_identity_are_preserved (test_normal_send_path_analysis.SendPathAnalysisTest.test_nested_activity_and_peer_identity_are_preserved) ... ok
+2026-11-08T16:56:01.6497004Z test_own_flight_is_not_reported_as_blocking_its_first_send (test_normal_send_path_analysis.SendPathAnalysisTest.test_own_flight_is_not_reported_as_blocking_its_first_send) ... ok
+2026-11-08T16:56:01.6499580Z test_peer_identity_uses_call_occurrence_not_nearest_timestamp (test_normal_send_path_analysis.SendPathAnalysisTest.test_peer_identity_uses_call_occurrence_not_nearest_timestamp) ... ok
+2026-11-08T16:56:01.6502490Z test_prior_flight_and_deferred_claim_have_distinct_causes (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_flight_and_deferred_claim_have_distinct_causes) ... ok
+2026-11-08T16:56:01.6505453Z test_prior_rpc_force_calls_replace_enclosing_io_without_double_counting (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_force_calls_replace_enclosing_io_without_double_counting) ... ok
+2026-11-08T16:56:01.6508296Z test_prior_rpc_retry_is_not_matched_to_an_arbitrary_follower_attempt (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_retry_is_not_matched_to_an_arbitrary_follower_attempt) ... ok
+2026-11-08T16:56:01.6510903Z test_prior_rpc_substeps_partition_only_the_blocked_window (test_normal_send_path_analysis.SendPathAnalysisTest.test_prior_rpc_substeps_partition_only_the_blocked_window) ... ok
+2026-11-08T16:56:01.6513660Z test_queued_ack_reports_owner_activity_without_double_counting (test_normal_send_path_analysis.SendPathAnalysisTest.test_queued_ack_reports_owner_activity_without_double_counting) ... ok
+2026-11-08T16:56:01.6516448Z test_window_and_owner_overlap_is_not_added_twice (test_normal_send_path_analysis.SendPathAnalysisTest.test_window_and_owner_overlap_is_not_added_twice) ... ok
+2026-11-08T16:56:01.6518382Z test_empty_converged_case (test_normal_single_write.SingleWriteTest.test_empty_converged_case) ... ok
+2026-11-08T16:56:01.6519869Z test_exact_bounded_schedule (test_normal_single_write.SingleWriteTest.test_exact_bounded_schedule) ... ok
+2026-11-08T16:56:01.6521985Z test_in_request_foreign_sends_and_target_replays_remain_rejectable (test_normal_single_write.SingleWriteTest.test_in_request_foreign_sends_and_target_replays_remain_rejectable) ... ok
+2026-11-08T16:56:01.6524237Z test_incomplete_or_changed_baseline_rejected (test_normal_single_write.SingleWriteTest.test_incomplete_or_changed_baseline_rejected) ... ok
+2026-11-08T16:56:01.6526618Z test_only_later_unbound_higher_index_sends_are_separated (test_normal_single_write.SingleWriteTest.test_only_later_unbound_higher_index_sends_are_separated) ... ok
+2026-11-08T16:56:01.6528705Z test_previous_or_multiple_requests_rejected (test_normal_single_write.SingleWriteTest.test_previous_or_multiple_requests_rejected) ... ok
+2026-11-08T16:56:01.6570361Z test_locales_preserve_numbers_geometry_and_existing_output (test_normal_stage_bilingual.BilingualReportTest.test_locales_preserve_numbers_geometry_and_existing_output) ... ok
+2026-11-08T16:56:01.6615619Z test_untranslated_labels_and_old_or_incomplete_evidence_fail_closed (test_normal_stage_bilingual.BilingualReportTest.test_untranslated_labels_and_old_or_incomplete_evidence_fail_closed) ... ok
+2026-11-08T16:56:01.6618363Z test_cumulative_commit_and_ack_cover_earlier_indices (test_normal_stages.NormalStageAnalysisTest.test_cumulative_commit_and_ack_cover_earlier_indices) ... ok
+2026-11-08T16:56:01.6648698Z test_distribution_and_svg_are_real_values_not_estimates (test_normal_stages.NormalStageAnalysisTest.test_distribution_and_svg_are_real_values_not_estimates) ... ok
+2026-11-08T16:56:01.6653519Z test_exact_additive_partition_and_overlapping_intervals (test_normal_stages.NormalStageAnalysisTest.test_exact_additive_partition_and_overlapping_intervals) ... ok
+2026-11-08T16:56:01.6656330Z test_follower_events_do_not_pollute_leader_compute (test_normal_stages.NormalStageAnalysisTest.test_follower_events_do_not_pollute_leader_compute) ... ok
+2026-11-08T16:56:01.6669474Z test_manifest_ignores_rebuilt_reports_but_detects_raw_tampering (test_normal_stages.NormalStageAnalysisTest.test_manifest_ignores_rebuilt_reports_but_detects_raw_tampering) ... ok
+2026-11-08T16:56:01.6672534Z test_missing_duplicate_negative_and_noncontiguous_evidence_rejected (test_normal_stages.NormalStageAnalysisTest.test_missing_duplicate_negative_and_noncontiguous_evidence_rejected) ... ok
+2026-11-08T16:56:01.8460005Z test_report_rejects_failed_drifted_truncated_or_tampered_evidence (test_normal_stages.NormalStageAnalysisTest.test_report_rejects_failed_drifted_truncated_or_tampered_evidence) ... ok
+2026-11-08T16:56:01.8463270Z test_half_open_intersections_do_not_charge_gaps_or_adjacent_boundaries (test_normal_write_attribution.NormalWriteAttributionTest.test_half_open_intersections_do_not_charge_gaps_or_adjacent_boundaries) ... ok
+2026-11-08T16:56:01.8466709Z test_overlapping_serial_owner_spans_are_invalid_evidence (test_normal_write_attribution.NormalWriteAttributionTest.test_overlapping_serial_owner_spans_are_invalid_evidence) ... ok
+2026-11-08T16:56:01.8469183Z test_running_apply_need_not_wait_for_later_owner_callback (test_normal_write_attribution.NormalWriteAttributionTest.test_running_apply_need_not_wait_for_later_owner_callback) ... ok
+2026-11-08T16:56:01.8495838Z test_cache_feature_is_bound_to_the_runtime_storage_binary (test_normal_write_compare.NormalWriteComparisonTest.test_cache_feature_is_bound_to_the_runtime_storage_binary) ... ok
+2026-11-08T16:56:01.8506504Z test_cache_hits_require_full_logical_read_and_baseline_probe_coverage (test_normal_write_compare.NormalWriteComparisonTest.test_cache_hits_require_full_logical_read_and_baseline_probe_coverage) ... ok
+2026-11-08T16:56:01.8509585Z test_external_jars_must_match_while_runtime_change_is_allowed (test_normal_write_compare.NormalWriteComparisonTest.test_external_jars_must_match_while_runtime_change_is_allowed) ... ok
+2026-11-08T16:56:01.8515077Z test_failed_missing_reordered_and_drifted_evidence_is_rejected (test_normal_write_compare.NormalWriteComparisonTest.test_failed_missing_reordered_and_drifted_evidence_is_rejected) ... ok
+2026-11-08T16:56:01.8530015Z test_batch_and_observation_changes_prevent_merge_and_resume (test_platform.ComparisonTest.test_batch_and_observation_changes_prevent_merge_and_resume) ... ok
+2026-11-08T16:56:01.8557629Z RUN quick-r1 (timeout 450s)
+2026-11-08T16:56:01.8580986Z COMPLETE quick-r1
+2026-11-08T16:56:01.8581659Z BUDGET_EXHAUSTED before quick-r2
+2026-11-08T16:56:01.8606122Z test_budget_exhaustion_does_not_mark_completed_cases_failed (test_platform.ComparisonTest.test_budget_exhaustion_does_not_mark_completed_cases_failed) ... ok
+2026-11-08T16:56:01.8622621Z test_dirty_or_different_load_cannot_compare (test_platform.ComparisonTest.test_dirty_or_different_load_cannot_compare) ... ok
+2026-11-08T16:56:01.8685294Z test_hardware_contract_and_unknowns_invalidate_comparison (test_platform.ComparisonTest.test_hardware_contract_and_unknowns_invalidate_comparison) ... ok
+2026-11-08T16:56:01.8694394Z test_matching_repeated_runs_yield_only_advisory (test_platform.ComparisonTest.test_matching_repeated_runs_yield_only_advisory) ... ok
+2026-11-08T16:56:01.8710906Z test_reports_escape_untrusted_values (test_platform.ComparisonTest.test_reports_escape_untrusted_values) ... ok
+2026-11-08T16:56:01.8725797Z test_resume_requires_matching_source_and_known_environment (test_platform.ComparisonTest.test_resume_requires_matching_source_and_known_environment) ... ok
+2026-11-08T16:56:01.8728946Z test_single_iteration_is_only_a_hosted_hint (test_platform.ComparisonTest.test_single_iteration_is_only_a_hosted_hint) ... ok
+2026-11-08T16:56:02.1059131Z test_timeout_retains_log_and_terminates_owned_child (test_platform.ComparisonTest.test_timeout_retains_log_and_terminates_owned_child) ... ok
+2026-11-08T16:56:02.1076268Z test_zero_wait_and_disabled_observation_are_known_settings (test_platform.ComparisonTest.test_zero_wait_and_disabled_observation_are_known_settings) ... ok
+2026-11-08T16:56:02.1078644Z test_accounting_and_histogram_are_recomputed (test_platform.EvidenceTest.test_accounting_and_histogram_are_recomputed) ... ok
+2026-11-08T16:56:02.1084369Z test_failure_never_appears_as_improvement (test_platform.EvidenceTest.test_failure_never_appears_as_improvement) ... ok
+2026-11-08T16:56:02.1089327Z test_latest_failed_attempt_wins_not_best_success (test_platform.EvidenceTest.test_latest_failed_attempt_wins_not_best_success) ... ok
+2026-11-08T16:56:02.1094362Z test_medians_are_per_metric (test_platform.EvidenceTest.test_medians_are_per_metric) ... ok
+2026-11-08T16:56:02.1099955Z test_merge_rejects_mixed_source_and_conflicting_duplicate (test_platform.EvidenceTest.test_merge_rejects_mixed_source_and_conflicting_duplicate) ... ok
+2026-11-08T16:56:02.1103421Z test_missing_repetitions_prevent_a_median (test_platform.EvidenceTest.test_missing_repetitions_prevent_a_median) ... ok
+2026-11-08T16:56:02.1113263Z test_mixed_environments_never_produce_valid_medians (test_platform.EvidenceTest.test_mixed_environments_never_produce_valid_medians) ... ok
+2026-11-08T16:56:02.1142719Z test_raw_checksum_and_embedded_copy_are_verified (test_platform.EvidenceTest.test_raw_checksum_and_embedded_copy_are_verified) ... ok
+2026-11-08T16:56:02.1186964Z test_source_drift_invalidates_persisted_success_and_resume (test_platform.EvidenceTest.test_source_drift_invalidates_persisted_success_and_resume) ... ok
+2026-11-08T16:56:02.1192752Z test_traversal_in_artifact_manifest_is_rejected (test_platform.EvidenceTest.test_traversal_in_artifact_manifest_is_rejected) ... ok
+2026-11-08T16:56:02.1201544Z test_five_hundred_group_plan_is_explicit_and_bounded (test_platform.PlanTest.test_five_hundred_group_plan_is_explicit_and_bounded) ... ok
+2026-11-08T16:56:02.1213853Z test_partition_is_exhaustive_and_repetitions_stay_together (test_platform.PlanTest.test_partition_is_exhaustive_and_repetitions_stay_together) ... ok
+2026-11-08T16:56:02.1224214Z test_unimplemented_scale_and_unknown_settings_fail_closed (test_platform.PlanTest.test_unimplemented_scale_and_unknown_settings_fail_closed) ... ok
+2026-11-08T16:56:02.1225796Z 
+2026-11-08T16:56:02.1226267Z ----------------------------------------------------------------------
+2026-11-08T16:56:02.1227034Z Ran 142 tests in 0.809s
+2026-11-08T16:56:02.1227463Z 
+2026-11-08T16:56:02.1227756Z OK
+2026-11-08T16:56:02.1800897Z ##[group]Run gh --version
+2026-11-08T16:56:02.1801255Z [36;1mgh --version[0m
+2026-11-08T16:56:02.1801589Z [36;1mmkdir -p "$RUNNER_TEMP/delivery-qualification/provenance"[0m
+2026-11-08T16:56:02.1802362Z [36;1mgh api repos/smartscity/HyperRaft/actions/artifacts/13625549288 > "$RUNNER_TEMP/delivery-qualification/provenance/original-artifact.json"[0m
+2026-11-08T16:56:02.1803300Z [36;1mgh api repos/smartscity/HyperRaft/actions/artifacts/13625549288/zip > "$RUNNER_TEMP/delivery-original.zip"[0m
+2026-11-08T16:56:02.1804029Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T16:56:02.1804755Z [36;1mimport hashlib,json,os,pathlib,shutil,zipfile,xml.etree.ElementTree as ET[0m
+2026-11-08T16:56:02.1805535Z [36;1mr=json.loads(pathlib.Path('docs/benchmark/dispatch/2026-11-09-delivery-qualification.json').read_text())[0m
+2026-11-08T16:56:02.1806276Z [36;1mbase=pathlib.Path(os.environ['RUNNER_TEMP']);out=base/'delivery-qualification/provenance'[0m
+2026-11-08T16:56:02.1806868Z [36;1ma=json.loads((out/'original-artifact.json').read_text())[0m
+2026-11-08T16:56:02.1807380Z [36;1massert a['workflow_run']['id']==r['runId'] and a['workflow_run']['head_sha']==r['source'][0m
+2026-11-08T16:56:02.1807935Z [36;1massert a['id']==r['artifactId'] and a['digest']=='sha256:'+r['sha256'][0m
+2026-11-08T16:56:02.1808500Z [36;1mp=base/'delivery-original.zip';assert p.stat().st_size==r['size']==a['size_in_bytes'][0m
+2026-11-08T16:56:02.1808962Z [36;1mh=hashlib.sha256()[0m
+2026-11-08T16:56:02.1809212Z [36;1mwith p.open('rb') as f:[0m
+2026-11-08T16:56:02.1809512Z [36;1m    while b:=f.read(1024*1024):h.update(b)[0m
+2026-11-08T16:56:02.1809831Z [36;1massert h.hexdigest()==r['sha256'][0m
+2026-11-08T16:56:02.1810122Z [36;1mraw=base/'delivery-original'[0m
+2026-11-08T16:56:02.1810408Z [36;1mwith zipfile.ZipFile(p) as z:[0m
+2026-11-08T16:56:02.1810705Z [36;1m    for e in z.infolist():[0m
+2026-11-08T16:56:02.1811012Z [36;1m        n=pathlib.PurePosixPath(e.filename)[0m
+2026-11-08T16:56:02.1811519Z [36;1m        assert not n.is_absolute() and '..' not in n.parts and (e.external_attr>>16)&0o170000!=0o120000[0m
+2026-11-08T16:56:02.1812042Z [36;1m    z.extractall(raw)[0m
+2026-11-08T16:56:02.1812421Z [36;1massert (raw/'provenance/source.txt').read_text().strip()==r['source'][0m
+2026-11-08T16:56:02.1812909Z [36;1massert not (raw/'provenance/dirty.txt').read_text().strip()[0m
+2026-11-08T16:56:02.1813323Z [36;1mgate=(raw/'provenance/gate-results.md').read_text()[0m
+2026-11-08T16:56:02.1813835Z [36;1massert 'Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.' in gate[0m
+2026-11-08T16:56:02.1814724Z [36;1msuites=[ET.parse(p).getroot() for p in (raw/'provenance/tests').rglob('TEST-*.xml')][0m
+2026-11-08T16:56:02.1815343Z [36;1mcounts={k:sum(int(x.get(k,0)) for x in suites) for k in ('tests','failures','errors','skipped')}[0m
+2026-11-08T16:56:02.1815986Z [36;1massert counts['tests']==807 and counts['failures']==counts['errors']==0 and counts['skipped']==5[0m
+2026-11-08T16:56:02.1816897Z [36;1mfor source,target in [('provenance/gate-results.md','gate-results.md'),('measurement/receipt.json','receipt.json'),('measurement/manifest.json','manifest.json')]:[0m
+2026-11-08T16:56:02.1817622Z [36;1m    shutil.copy2(raw/source,out/target)[0m
+2026-11-08T16:56:02.1818013Z [36;1mresult=dict(status='RAW_VERIFIED',original=r,fullBuild=counts,[0m
+2026-11-08T16:56:02.1818559Z [36;1m    qualifierCommit=os.environ['GITHUB_SHA'],qualificationRun=os.environ['GITHUB_RUN_ID'],[0m
+2026-11-08T16:56:02.1819078Z [36;1m    timedProducerUnchanged=True,timedExecutions=0)[0m
+2026-11-08T16:56:02.1819530Z [36;1m(out/'qualification.json').write_text(json.dumps(result,indent=2)+'\n')[0m
+2026-11-08T16:56:02.1819925Z [36;1mPY[0m
+2026-11-08T16:56:02.1842782Z shell: /usr/bin/bash -e {0}
+2026-11-08T16:56:02.1843135Z env:
+2026-11-08T16:56:02.1847403Z   GH_TOKEN: ***
+2026-11-08T16:56:02.1847765Z ##[endgroup]
+2026-11-08T16:56:02.4265793Z gh version 2.103.3 (2026-10-26)
+2026-11-08T16:56:02.4285690Z https://github.com/cli/cli/releases/tag/v2.103.3
+2026-11-08T16:56:13.3572716Z ##[group]Run python3 -B scripts/benchmark/normal_delivery_matrix.py validate \
+2026-11-08T16:56:13.3573441Z [36;1mpython3 -B scripts/benchmark/normal_delivery_matrix.py validate \[0m
+2026-11-08T16:56:13.3573979Z [36;1m  --output "$RUNNER_TEMP/delivery-original/measurement" \[0m
+2026-11-08T16:56:13.3574759Z [36;1m  --report "$RUNNER_TEMP/delivery-qualification/analysis"[0m
+2026-11-08T16:56:13.3575148Z [36;1mpython3 - <<'PY'[0m
+2026-11-08T16:56:13.3575404Z [36;1mimport json,os,pathlib[0m
+2026-11-08T16:56:13.3576158Z [36;1mp=pathlib.Path(os.environ['RUNNER_TEMP'])/'delivery-qualification/provenance/qualification.json'[0m
+2026-11-08T16:56:13.3576911Z [36;1mr=json.loads(p.read_text());r['status']='COMPLETE';r['qualifiedCases']=36;r['diagnosticCases']=18[0m
+2026-11-08T16:56:13.3577452Z [36;1mp.write_text(json.dumps(r,indent=2)+'\n')[0m
+2026-11-08T16:56:13.3577766Z [36;1mPY[0m
+2026-11-08T16:56:13.3597842Z shell: /usr/bin/bash -e {0}
+2026-11-08T16:56:13.3598168Z ##[endgroup]
+2026-11-08T16:58:06.2303468Z PASS: 36/36 empty-history first writes; 18/18 complete atomic traces and focused views
+2026-11-08T16:58:06.3271203Z ##[group]Run actions/upload-artifact@v4
+2026-11-08T16:58:06.3271536Z with:
+2026-11-08T16:58:06.3271778Z   name: normal-write-delivery-qualified-1
+2026-11-08T16:58:06.3272153Z   path: /home/runner/work/_temp/delivery-qualification/
+2026-11-08T16:58:06.3272486Z   retention-days: 90
+2026-11-08T16:58:06.3272709Z   if-no-files-found: error
+2026-11-08T16:58:06.3272968Z   compression-level: 6
+2026-11-08T16:58:06.3273204Z   overwrite: false
+2026-11-08T16:58:06.3273422Z   include-hidden-files: false
+2026-11-08T16:58:06.3273665Z ##[endgroup]
+2026-11-08T16:58:06.5136023Z (node:2248) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-08T16:58:06.5137650Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-08T16:58:06.5328719Z With the provided path, there will be 6 files uploaded
+2026-11-08T16:58:06.5335848Z Artifact name is valid!
+2026-11-08T16:58:06.5337828Z Root directory input is valid!
+2026-11-08T16:58:06.8415472Z Beginning upload of artifact content to blob storage
+2026-11-08T16:58:07.0635945Z (node:2248) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-08T16:58:07.3734387Z Uploaded bytes 729734
+2026-11-08T16:58:07.4184235Z Finished uploading artifact content to blob storage!
+2026-11-08T16:58:07.4186175Z SHA256 digest of uploaded artifact zip is f2d5735d28ea1bbbd7c75f0152a204d852eefc8526b74d461560d64ae64145fa
+2026-11-08T16:58:07.4187373Z Finalizing artifact upload
+2026-11-08T16:58:07.8106383Z Artifact normal-write-delivery-qualified-1.zip successfully finalized. Artifact ID 13625922991
+2026-11-08T16:58:07.8108241Z Artifact normal-write-delivery-qualified-1 has been successfully uploaded! Final size is 729734 bytes. Artifact ID is 13625922991
+2026-11-08T16:58:07.8110149Z Artifact download URL: https://github.com/smartscity/HyperRaft/actions/runs/42502363093/artifacts/13625922991
+2026-11-08T16:58:07.8353747Z Post job cleanup.
+2026-11-08T16:58:07.9384856Z [command]/usr/bin/git version
+2026-11-08T16:58:07.9447171Z git version 2.56.0
+2026-11-08T16:58:07.9522079Z Temporarily overriding HOME='/home/runner/work/_temp/6d0369e7-2d90-415b-8ec9-48da4bdba44e' before making global git config changes
+2026-11-08T16:58:07.9535544Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-08T16:58:07.9537458Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HyperRaft/HyperRaft
+2026-11-08T16:58:07.9626754Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-08T16:58:07.9686488Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-08T16:58:08.0168348Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-08T16:58:08.0263434Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-08T16:58:08.0675513Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-08T16:58:08.0746355Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-08T16:58:08.1207391Z Cleaning up orphan processes
+2026-11-08T16:58:08.1705794Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

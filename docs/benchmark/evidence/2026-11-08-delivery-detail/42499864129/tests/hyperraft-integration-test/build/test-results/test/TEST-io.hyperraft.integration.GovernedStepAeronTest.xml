@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.GovernedStepAeronTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:34:33.263Z" hostname="ip-10-0-135-149" time="3.774">
+  <properties/>
+  <testcase name="v7WireBindsActualOwnersAndPreservesLegacyReads()" classname="io.hyperraft.integration.GovernedStepAeronTest" time="0.731"/>
+  <testcase name="retireRejectsDelayedStartAndNoopCompletionDoesNotBlockANewStep()" classname="io.hyperraft.integration.GovernedStepAeronTest" time="1.384"/>
+  <testcase name="acceptedConfigurationRemainsPendingAfterRetireUntilQuorumHeals()" classname="io.hyperraft.integration.GovernedStepAeronTest" time="0.844"/>
+  <testcase name="membershipAndHostingConsumeOnceRetireAndRecoverAttributedCleanup()" classname="io.hyperraft.integration.GovernedStepAeronTest" time="0.812"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+{
+  "dataRoot": "/home/runner/work/_temp/delivery-data",
+  "diskFreeBytes": 15622320128,
+  "loadAverage": [
+    2.49169921875,
+    2.21923828125,
+    1.5263671875
+  ],
+  "openFilesHard": 65536,
+  "openFilesSoft": 65536,
+  "time": "2026-11-08T16:43:06.222995+00:00"
+}

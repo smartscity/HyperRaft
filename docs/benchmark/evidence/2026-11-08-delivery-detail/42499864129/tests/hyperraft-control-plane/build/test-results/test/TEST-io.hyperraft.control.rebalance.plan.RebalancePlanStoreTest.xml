@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:32:52.578Z" hostname="ip-10-0-135-149" time="0.346">
+  <properties/>
+  <testcase name="bindsOnceAcrossKeysPrincipalsExpiryAndRestart()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.158"/>
+  <testcase name="persistedConflictExplainsRejectionAndRedactsUnselectedGroupFacts()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.024"/>
+  <testcase name="trustedUnsentHistoryCanCloseWithoutWaitingForLostPrepareOwner()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.023"/>
+  <testcase name="ambiguousRootPublicationRetainsVerifiedReadAndPoisonsNewGovernance()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.017"/>
+  <testcase name="sendIntentSurvivesRestartAndCannotBecomeUnsentOrBeReleased()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.062"/>
+  <testcase name="preservesCanonicalIdentityLongPrecisionAndSignedPredictions()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.025"/>
+  <testcase name="previewPublicationFailureAlsoClosesSharedGovernance()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.01"/>
+  <testcase name="missingOrCorruptedAuthorityCannotBeReinitializedAndOrphanBlobNeverExecutes()" classname="io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

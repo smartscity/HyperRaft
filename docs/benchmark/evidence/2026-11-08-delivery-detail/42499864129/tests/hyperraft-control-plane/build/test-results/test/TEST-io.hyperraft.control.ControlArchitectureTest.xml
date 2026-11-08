@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.ControlArchitectureTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-08T16:32:42.780Z" hostname="ip-10-0-135-149" time="0.071">
+  <properties/>
+  <testcase name="purePlannerDoesNotLinkClientOrInfrastructure()" classname="io.hyperraft.control.ControlArchitectureTest" time="0.026"/>
+  <testcase name="productionControlDoesNotLinkRuntimeServerAeronOrSpring()" classname="io.hyperraft.control.ControlArchitectureTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

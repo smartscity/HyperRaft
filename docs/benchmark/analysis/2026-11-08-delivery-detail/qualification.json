@@ -1,0 +1,24 @@
+{
+  "status": "COMPLETE",
+  "original": {
+    "experiment": "normal-write-delivery-qualification",
+    "runId": 42499864129,
+    "artifactId": 13625549288,
+    "source": "951fedbf1fc44506e6f0c38d25b5045183e83ac4",
+    "size": 139476722,
+    "sha256": "4b0c2caceea7cbcf02e200fb1298ac0ea81fa8c6e2578c902e0132fe388a9d00",
+    "timedRetry": false
+  },
+  "fullBuild": {
+    "tests": 807,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "qualifierCommit": "caebb5fb13cc54fd3f176cc96ff721c3c4d199a2",
+  "qualificationRun": "42502363093",
+  "timedProducerUnchanged": true,
+  "timedExecutions": 0,
+  "qualifiedCases": 36,
+  "diagnosticCases": 18
+}
