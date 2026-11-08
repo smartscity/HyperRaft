@@ -930,6 +930,131 @@ final class TypedWriteIntegrationTest {
         }
     }
 
+    @Test
+    void embeddedCompletionRunsOffStateAndCannotBlockFollowingApply(@TempDir Path temporary)
+            throws Exception {
+        Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
+        try (ClusterHarness cluster = cluster(temporary, counters)) {
+            cluster.startAll();
+            int leader = leader(cluster);
+            var server = cluster.server(leader);
+            var machine = counters.get(cluster.id(leader));
+            var codec = new DefaultCommandCodec();
+            long term = server.view(GROUP).currentTerm();
+            machine.blockNext();
+            var first = server.writeLocally(GROUP, 1, codec.encode(new Increment(1)), term, WAIT);
+            var entered = new CountDownLatch(1);
+            var release = new CountDownLatch(1);
+            var callbackThread = new java.util.concurrent.atomic.AtomicReference<String>();
+            var callback = first.thenAccept(response -> {
+                callbackThread.set(Thread.currentThread().getName());
+                assertEquals(WriteStatus.SUCCESS, response.status());
+                assertTrue(server.applyView(GROUP).appliedIndex() >= response.logIndex());
+                entered.countDown();
+                try {
+                    assertTrue(release.await(20, TimeUnit.SECONDS));
+                } catch (InterruptedException failure) {
+                    throw new AssertionError(failure);
+                }
+            });
+            try {
+                assertTrue(machine.awaitEntered());
+                assertFalse(first.isDone());
+                machine.release();
+                assertTrue(entered.await(20, TimeUnit.SECONDS));
+                assertTrue(callbackThread.get().contains("write-results"));
+                var second = server.writeLocally(GROUP, 2, codec.encode(new Increment(2)), term, WAIT);
+                cluster.await(() -> server.applyView(GROUP).appliedIndex() >= 3, WAIT);
+                assertEquals(3, machine.value());
+                assertFalse(second.isDone(), "result worker is blocked but State must advance");
+                release.countDown();
+                callback.get(20, TimeUnit.SECONDS);
+                assertEquals(WriteStatus.SUCCESS, second.get(20, TimeUnit.SECONDS).status());
+                assertEquals(0, server.pendingWrites(GROUP));
+            } finally {
+                machine.release();
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void embeddedDeadlineReleasesCreditAndLateApplyCannotResurrectResult(@TempDir Path temporary)
+            throws Exception {
+        Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
+        var settings = new TypedWriteSettings(2, 64, 1, Duration.ofSeconds(30));
+        var codec = new DefaultCommandCodec();
+        try (ClusterHarness cluster = singleGroupCluster(temporary, counters, settings, codec)) {
+            cluster.startAll();
+            int leader = leader(cluster);
+            var server = cluster.server(leader);
+            var machine = counters.get(cluster.id(leader));
+            long term = server.view(GROUP).currentTerm();
+            machine.blockNext();
+            var first = server.writeLocally(GROUP, 1, codec.encode(new Increment(1)), term,
+                    Duration.ofSeconds(1));
+            try {
+                assertTrue(machine.awaitEntered());
+                assertEquals(WriteStatus.UNKNOWN_OUTCOME, first.get(5, TimeUnit.SECONDS).status());
+                assertEquals(0, server.pendingWrites(GROUP));
+                var second = server.writeLocally(GROUP, 2, codec.encode(new Increment(2)), term, WAIT);
+                assertEquals(1, server.pendingWrites(GROUP));
+                machine.release();
+                assertEquals(WriteStatus.SUCCESS, second.get(20, TimeUnit.SECONDS).status());
+                assertEquals(WriteStatus.UNKNOWN_OUTCOME, first.join().status());
+                assertEquals(3, machine.value());
+            } finally {
+                machine.release();
+            }
+        }
+    }
+
+    @Test
+    void embeddedEarlierDeadlineWakesDispatcherWithoutWaitingForFirstReceipt(@TempDir Path temporary)
+            throws Exception {
+        Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
+        try (ClusterHarness cluster = cluster(temporary, counters)) {
+            cluster.startAll();
+            int leader = leader(cluster);
+            var server = cluster.server(leader);
+            var machine = counters.get(cluster.id(leader));
+            var codec = new DefaultCommandCodec();
+            long term = server.view(GROUP).currentTerm();
+            machine.blockNext();
+            var first = server.writeLocally(GROUP, 1, codec.encode(new Increment(1)), term, WAIT);
+            try {
+                assertTrue(machine.awaitEntered());
+                var second = server.writeLocally(GROUP, 2, codec.encode(new Increment(2)), term,
+                        Duration.ofMillis(250));
+                assertEquals(WriteStatus.UNKNOWN_OUTCOME, second.get(5, TimeUnit.SECONDS).status());
+                assertFalse(first.isDone());
+                assertEquals(1, server.pendingWrites(GROUP));
+                machine.release();
+                assertEquals(WriteStatus.SUCCESS, first.get(20, TimeUnit.SECONDS).status());
+                cluster.await(() -> machine.value() == 3, WAIT);
+                assertEquals(WriteStatus.UNKNOWN_OUTCOME, second.join().status());
+            } finally {
+                machine.release();
+            }
+        }
+    }
+
+    @Test
+    void embeddedOriginalTermFenceRejectsBeforeAppend(@TempDir Path temporary) throws Exception {
+        Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
+        try (ClusterHarness cluster = cluster(temporary, counters)) {
+            cluster.startAll();
+            var server = cluster.server(leader(cluster));
+            long before = server.view(GROUP).lastLogIndex();
+            var response = server.writeLocally(GROUP, 1,
+                    new DefaultCommandCodec().encode(new Increment(1)),
+                    server.view(GROUP).currentTerm() + 1, WAIT).get(5, TimeUnit.SECONDS);
+            assertEquals(WriteStatus.NOT_LEADER, response.status());
+            assertEquals(before, server.view(GROUP).lastLogIndex());
+            assertEquals(0, server.pendingWrites(GROUP));
+        }
+    }
+
     private static ClusterHarness cluster(Path temporary, Map<NodeId, Counter> counters) {
         return singleGroupCluster(temporary, counters, TypedWriteSettings.defaults(),
                 new DefaultCommandCodec());

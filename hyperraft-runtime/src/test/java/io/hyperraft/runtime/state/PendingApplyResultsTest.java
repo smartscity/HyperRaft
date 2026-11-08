@@ -73,6 +73,48 @@ class PendingApplyResultsTest {
         }
     }
 
+    @Test
+    void publicationSurvivesLateSubscriptionAndDoesNotNotifyTwice() {
+        var ledger = new PendingApplyResults();
+        try (var slot = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            var calls = new java.util.concurrent.atomic.AtomicInteger();
+            slot.published();
+            slot.onCompletion(calls::incrementAndGet);
+            slot.published();
+            assertEquals(1, calls.get());
+            assertTrue(slot.completionPublished());
+            assertThrows(IllegalStateException.class, () -> slot.onCompletion(() -> {}));
+        }
+    }
+
+    @Test
+    void encodingAloneDoesNotPublishAndClosureDetachesNotification() {
+        var ledger = new PendingApplyResults();
+        var slot = ledger.reserve(Long.MAX_VALUE, () -> true);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        slot.onCompletion(calls::incrementAndGet);
+        slot.applied(new Add(), 1L, codec(1));
+        assertEquals(WriteApplication.State.READY, slot.state());
+        assertFalse(slot.completionPublished());
+        assertEquals(0, calls.get());
+        slot.close();
+        slot.published();
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void invalidationIncludesUnboundReservations() {
+        var ledger = new PendingApplyResults();
+        try (var slot = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            var calls = new java.util.concurrent.atomic.AtomicInteger();
+            slot.onCompletion(calls::incrementAndGet);
+            ledger.invalidate();
+            ledger.invalidate();
+            assertEquals(1, calls.get());
+            assertEquals(WriteApplication.State.WAITING, slot.state());
+        }
+    }
+
     private CommandCodec codec(int length) {
         return new CommandCodec() {
             public byte[] encode(Command<?> command) {

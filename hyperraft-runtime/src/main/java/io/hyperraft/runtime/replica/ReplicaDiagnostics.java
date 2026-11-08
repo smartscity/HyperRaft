@@ -20,6 +20,7 @@ final class ReplicaDiagnostics implements Runnable {
     private final LongSupplier appliedIndex;
     private final LongSupplier maxLag;
     private final GroupObservation observation;
+    private final Runnable invalidateWrites;
     private volatile Snapshot snapshot;
 
     record CommitReadiness(long term, long index, boolean currentTermCommitted) {}
@@ -33,7 +34,7 @@ final class ReplicaDiagnostics implements Runnable {
             ReplicaLifecycle lifecycle,
             LongSupplier appliedIndex,
             LongSupplier maxLag,
-            GroupObservation observation) {
+            GroupObservation observation, Runnable invalidateWrites) {
         this.topology = topology;
         this.election = election;
         this.log = log;
@@ -41,6 +42,7 @@ final class ReplicaDiagnostics implements Runnable {
         this.appliedIndex = appliedIndex;
         this.maxLag = maxLag;
         this.observation = observation;
+        this.invalidateWrites = invalidateWrites;
         run();
     }
 
@@ -59,8 +61,14 @@ final class ReplicaDiagnostics implements Runnable {
                                 log.commitIndex(),
                                 lifecycle.running(),
                                 lifecycle.failure());
+        Snapshot previous = snapshot;
         snapshot = new Snapshot(view, election.snapshot(log.lastIndex(), log.lastTerm()),
                 snapshot == null ? null : snapshot.commit());
+        if (previous != null && (previous.view().currentTerm() != view.currentTerm()
+                || previous.view().role() != view.role()
+                || previous.view().running() != view.running())) {
+            invalidateWrites.run();
+        }
         publish(view);
     }
 

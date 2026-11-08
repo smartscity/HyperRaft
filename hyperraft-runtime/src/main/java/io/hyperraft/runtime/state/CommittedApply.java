@@ -52,6 +52,10 @@ final class CommittedApply implements StateWork {
         release();
     }
 
+    void invalidateWrites() {
+        group.invalidateWrites();
+    }
+
     WriteApplication reserveWrite(long deadline, java.util.function.BooleanSupplier eligible) {
         return group.reserveWrite(deadline, eligible);
     }

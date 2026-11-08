@@ -47,6 +47,10 @@ final class ApplyGroup {
         return results.reserve(deadline, eligible);
     }
 
+    void invalidateWrites() {
+        results.invalidate();
+    }
+
     GroupId groupId() {
         return groupId;
     }
@@ -134,17 +138,20 @@ final class ApplyGroup {
         failure = cause == null ? reason.name() : reason + ": " + cause;
         status = ApplyStatus.APPLY_FAILED;
         progress.publish(appliedIndex, status);
+        results.invalidate();
     }
 
     void stop() {
         if (status == ApplyStatus.RUNNING || status == ApplyStatus.INSTALLING) {
             status = ApplyStatus.STOPPED;
             progress.publish(appliedIndex, status);
+            results.invalidate();
         }
     }
 
     void applyCommitted(BooleanSupplier accepting, int maxEntries) {
         int processed = 0;
+        java.util.List<LogEntry> completed = null;
         for (; processed < maxEntries && accepting.getAsBoolean()
                 && status == ApplyStatus.RUNNING; processed++) {
             LogEntry entry = nextCommittedEntry();
@@ -152,9 +159,24 @@ final class ApplyGroup {
                 break;
             }
             appliedIndex = entry.index();
+            WriteApplication result = results.find(entry);
+            if (result != null) {
+                if (completed == null) {
+                    completed = new java.util.ArrayList<>();
+                }
+                completed.add(entry);
+            }
         }
         observation.batchApplied(processed);
         progress.publish(appliedIndex, status);
+        if (completed != null) {
+            for (LogEntry entry : completed) {
+                try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                        "WRITE_RESULT_PUBLISHED", "", groupId.value(), 0, entry.index())) {
+                    results.published(entry);
+                }
+            }
+        }
     }
 
     private LogEntry nextCommittedEntry() {

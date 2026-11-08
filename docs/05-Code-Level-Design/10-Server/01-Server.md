@@ -63,3 +63,22 @@ adapter for Client RPC. Wire framing belongs to Transport codecs. Durable
 log, metadata, Snapshot, and hosting formats belong to Storage. The current FileLogStorage is segmented, with physical record and metadata
 formats owned by Storage. A later ServerConfig without bootstrap Groups is
 a separate design proposal, not the existing public contract.
+
+
+## Normal-write result delivery
+
+`WriteCompletionTracker` owns `GroupWrites` admission and one `WriteResultDispatch`
+worker for the typed Server. The managed worker sleeps on a coalesced signal until
+notified or the earliest request deadline. `PendingWrites` owns deadline ordering,
+credits and exactly-once removal. `WriteNotice` permits at most one queued reference
+per admitted receipt and removes it before returning the credit. No Group owns a
+thread. The separate result lane keeps user continuations and transport response
+submission off State/protocol workers; a blocking continuation can delay other
+results on this Server, so it does not constitute result-latency isolation.
+
+`writeLocally(group, requestId, payload, expectedTerm, timeout)` is an additive
+embedding facade over the same namespace policy, admission, result encoding and
+terminal decision as RPC. It returns `CompletableFuture<WriteResponse>` without
+client network transport. Cancellation of this observation cannot cancel replicated
+Apply. Original-term mismatch is rejected before append; local durability alone
+never reports success. Both paths preserve deadline and unknown-outcome semantics.

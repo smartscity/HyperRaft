@@ -34,15 +34,21 @@ final class TypedClientService implements ClientService {
     public synchronized void start(ExecutorService resources,
                                    ExecutorService administrationWorkers) {
         administration.start(administrationWorkers);
+        writes.start();
         transport.start(
                 router::write,
                 router::query,
                 administration::receive,
                 () -> {
-                    writes.tick();
                     queries.tick();
                 },
                 resources);
+    }
+
+    @Override
+    public java.util.concurrent.CompletableFuture<io.hyperraft.transport.rpc.WriteResponse> writeLocally(
+            io.hyperraft.transport.rpc.WriteRequest request, long term, java.time.Duration timeout) {
+        return router.writeLocally(request, term, timeout);
     }
 
     @Override

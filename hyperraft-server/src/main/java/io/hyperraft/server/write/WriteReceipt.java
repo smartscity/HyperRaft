@@ -21,6 +21,8 @@ import java.util.function.Supplier;
 final class WriteReceipt implements AutoCloseable {
     private final io.hyperraft.runtime.state.WriteApplication application;
     private final WriteRequest request;
+    private final WriteOutcomeSink responses;
+    private WriteNotice notice;
     private final long term;
     private final long deadlineNanos;
     private final long startedNanos;
@@ -28,8 +30,9 @@ final class WriteReceipt implements AutoCloseable {
 
     WriteReceipt(WriteRequest request, long term, long startedNanos,
             long deadlineNanos, io.hyperraft.runtime.state.WriteApplication application,
-            Supplier<CompletableFuture<LogEntry>> append) {
+            Supplier<CompletableFuture<LogEntry>> append, WriteOutcomeSink responses) {
         this.request = request;
+        this.responses = responses;
         this.term = term;
         this.startedNanos = startedNanos;
         this.deadlineNanos = deadlineNanos;
@@ -37,9 +40,38 @@ final class WriteReceipt implements AutoCloseable {
         this.append = start(append);
     }
 
+    void subscribe(java.util.Queue<WriteReceipt> ready, Runnable wake) {
+        notice = new WriteNotice(this, ready, wake);
+        application.onCompletion(notice::signal);
+        append.whenComplete((entry, failure) -> notice.signal());
+        notice.signal();
+    }
+
+    void consumed() {
+        notice.consumed();
+    }
+
+    long deadline() {
+        return deadlineNanos;
+    }
+
+    Runnable delivery(WriteResponse response, long now) {
+        long elapsed = elapsed(now);
+        return () -> {
+            try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                    "WRITE_RESULT_DELIVER", response.leaderHint() == null ? "" : response.leaderHint().value(),
+                    request.groupId().value(), request.requestId(), response.logIndex())) {
+                responses.accept(replyEndpoint(), response, elapsed);
+            }
+        };
+    }
+
     @Override
     public void close() {
         application.close();
+        if (notice != null) {
+            notice.close();
+        }
     }
 
     private CompletableFuture<LogEntry> start(Supplier<CompletableFuture<LogEntry>> operation) {
@@ -59,7 +91,7 @@ final class WriteReceipt implements AutoCloseable {
                 return WriteResponse.failure(request.requestId(), status(failure.getCause()),
                         replica.leaderId());
             }
-            if (state.appliedIndex() >= entry.index() && replica.role() == ReplicaRole.LEADER
+            if (application.completionPublished() && state.appliedIndex() >= entry.index() && replica.role() == ReplicaRole.LEADER
                     && replica.currentTerm() == term && replica.running() && now < deadlineNanos) {
                 if (application.state() == io.hyperraft.runtime.state.WriteApplication.State.ENCODE_FAILED) {
                     return WriteResponse.failure(request.requestId(), WriteStatus.RESULT_ENCODE_FAILED,

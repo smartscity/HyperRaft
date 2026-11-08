@@ -62,3 +62,15 @@ and further apply only if the incoming Snapshot index is still ahead of the
 applied state at that stripe ordering point. A stale image is acknowledged or
 rejected without changing business state. Restore atomically establishes the
 new business state and applied index before queued committed tail work resumes.
+
+
+## Apply-driven local result publication
+
+`PendingApplyResults` owns a bounded set of all reserved local results and their
+exact-entry bindings. `WriteApplication` retains encoding state;
+`ApplyResultNotification` remembers a publication across late-subscription races.
+After ordered business Apply, `ApplyGroup` publishes its progress and signals
+completed entries. Apply failure/stop and Replica role/term/running publication
+invalidate reserved waiters, including unbound ones. Signals only enqueue into a
+Server-owned bounded notice mailbox. No future or client continuation runs on the
+State stripe or Replica owner. Closing a result never cancels committed Apply.

@@ -30,6 +30,15 @@ public interface ClientService extends AutoCloseable {
     @Override
     default void close() {}
 
+    /**
+     * Uses typed write admission and result delivery without client transport.
+     */
+    default java.util.concurrent.CompletableFuture<io.hyperraft.transport.rpc.WriteResponse> writeLocally(
+            io.hyperraft.transport.rpc.WriteRequest request, long term, java.time.Duration timeout) {
+        return java.util.concurrent.CompletableFuture.failedFuture(
+                new IllegalStateException("typed writes unavailable"));
+    }
+
     default int pendingWrites(GroupId group) {
         return 0;
     }

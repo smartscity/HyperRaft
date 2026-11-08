@@ -40,7 +40,7 @@ final class FirstWritePreload {
             classes.add("io.hyperraft.benchmark.account." + name);
         }
         if (engine == BenchmarkEngine.HYPERRAFT) {
-            classes.add("io.hyperraft.benchmark.HyperRaftNormalLane$Pending");
+            classes.add("io.hyperraft.server.write.WriteNotice");
             for (String name : List.of("ReplicaInbox$Append", "ReplicaInboxWork$Appends",
                     "LeaderLogReservations", "LeaderLogReservations$Batch", "LeaderAppendFlow",
                     "AppendReplicationPlan", "ReplicaStorage", "OrderedStorageQueue",

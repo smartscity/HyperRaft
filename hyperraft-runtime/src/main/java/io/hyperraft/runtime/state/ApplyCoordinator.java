@@ -217,6 +217,14 @@ public final class ApplyCoordinator implements AutoCloseable {
         return roster.require(group).reserveWrite(deadline, eligible);
     }
 
+    /**
+     * Signals local result owners after a Replica role, term or lifecycle change.
+     * No committed Apply is cancelled and no client callback runs here.
+     */
+    public void invalidateWrites(GroupId groupId) {
+        roster.require(groupId).invalidateWrites();
+    }
+
     public ApplyView view(GroupId groupId) {
         return roster.active(groupId).view();
     }

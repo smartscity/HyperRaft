@@ -31,6 +31,7 @@ public final class WriteCompletionTracker {
     private final WriteOutcomeSink outcomes;
     private final ClientObservation observation;
     private final IntFunction<QueueSlot> queueObservation;
+    private final WriteResultDispatch dispatch = new WriteResultDispatch(this::drain);
     private volatile boolean accepting = true;
 
     public WriteCompletionTracker(
@@ -88,7 +89,7 @@ public final class WriteCompletionTracker {
                     groupId,
                     new GroupWrites(replicas.get(groupId), apply, maxPendingWrites,
                             timeoutNanos, queueObservation.apply(maxPendingWrites),
-                            observation));
+                            observation, dispatch::wake));
         }
         groups = assembled;
     }
@@ -101,7 +102,7 @@ public final class WriteCompletionTracker {
             throw new IllegalStateException("write Group already present or tracker stopped");
         }
         groups.put(groupId, new GroupWrites(replica, apply, maxPendingWrites,
-                timeoutNanos, queueObservation.apply(maxPendingWrites), observation));
+                timeoutNanos, queueObservation.apply(maxPendingWrites), observation, dispatch::wake));
     }
 
     /**
@@ -132,21 +133,84 @@ public final class WriteCompletionTracker {
     }
 
     /**
-     * Called by the server RPC poller, never by a Raft or State stripe.
+     * Starts the shared managed result worker before client admission opens.
      */
-    public synchronized void tick() {
-        long now = System.nanoTime();
-        for (var entry : groups.entrySet()) {
-            entry.getValue().poll(entry.getKey(), now, outcomes);
+    public synchronized void start() {
+        if (!accepting) {
+            throw new IllegalStateException("write tracker stopped");
         }
+        dispatch.start();
     }
 
-    public synchronized void stop() {
-        accepting = false;
-        groups.values().forEach(group -> {
-            group.stop(outcomes);
-            group.close();
-        });
+    /**
+     * Submits an embedded write through the same receipt and result dispatcher.
+     * The caller supplies its original term and deadline budget; no RPC is sent.
+     */
+    public synchronized java.util.concurrent.CompletableFuture<WriteResponse> submit(
+            WriteRequest request, long expectedTerm, Duration timeout) {
+        if (expectedTerm < 0 || timeout.isZero() || timeout.isNegative()) {
+            throw new IllegalArgumentException("embedded write term or timeout");
+        }
+        var result = new java.util.concurrent.CompletableFuture<WriteResponse>();
+        GroupWrites group = groups.get(request.groupId());
+        if (!accepting || group == null) {
+            result.complete(WriteResponse.failure(request.requestId(),
+                    accepting ? WriteStatus.UNKNOWN_GROUP : WriteStatus.SERVER_STOPPED, null));
+        } else {
+            group.accept(request, (endpoint, response, elapsed) -> {
+                observation.completed(Operation.WRITE, result(response.status()), elapsed);
+                result.complete(response);
+            }, expectedTerm, timeout.toNanos());
+        }
+        return result;
+    }
+
+    /**
+     * Consumes published notices and expired deadlines, never pending progress.
+     */
+    public void tick() {
+        drain();
+    }
+
+    private long drain() {
+        var deliveries = new java.util.ArrayList<Runnable>();
+        long deadline = Long.MAX_VALUE;
+        synchronized (this) {
+            long now = System.nanoTime();
+            for (var entry : groups.entrySet()) {
+                deadline = Math.min(deadline,
+                        entry.getValue().drain(entry.getKey(), now, deliveries));
+            }
+        }
+        deliver(deliveries);
+        return deadline;
+    }
+
+    public void stop() {
+        var deliveries = new java.util.ArrayList<Runnable>();
+        synchronized (this) {
+            if (!accepting) {
+                return;
+            }
+            accepting = false;
+            groups.values().forEach(group -> {
+                group.stop(deliveries);
+                group.close();
+            });
+        }
+        deliver(deliveries);
+        dispatch.close();
+    }
+
+    private static void deliver(java.util.List<Runnable> deliveries) {
+        for (Runnable delivery : deliveries) {
+            try {
+                delivery.run();
+            } catch (RuntimeException failure) {
+                System.getLogger(WriteCompletionTracker.class.getName()).log(
+                        System.Logger.Level.WARNING, "Write response sink failed", failure);
+            }
+        }
     }
 
     public synchronized int pending(GroupId groupId) {

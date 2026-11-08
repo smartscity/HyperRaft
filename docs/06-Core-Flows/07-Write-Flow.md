@@ -184,8 +184,12 @@ sequenceDiagram
 Active implementation ordering: bounded local result-slot admission precedes append submission.
 LeaderAppendFlow binds the reserved slot to exact index/term/payload before storage can publish
 the entry. State apply computes R on every replica, and only the matching live local slot encodes
-it. ApplyGroup advances appliedIndex after normal apply; the RPC poller checks that boundary and
-the original Leader term before success. Timeout, step-down or close releases only local waiting
+it. ApplyGroup advances appliedIndex and publishes batch progress after normal apply,
+then signals the reserved result mailbox. A shared Server result worker consumes that notice
+and checks the published boundary and original Leader term before success. Append completion
+and role/term/lifecycle changes also signal the receipt. The worker sleeps until a notification
+or the nearest deadline; it does not scan commit/Apply progress. RPC and embedded normal writes
+share this terminal decision, with separate response sinks. Timeout, step-down or close releases only local waiting
 state. Already committed apply continues. Late completion cannot resurrect a closed slot.
 
 </details>

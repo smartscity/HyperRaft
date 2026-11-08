@@ -20,9 +20,9 @@ import java.util.concurrent.locks.LockSupport;
 /**
  * Owns an account fleet and embedded normal or precomputed write admission.
  *
- * <p>Normal append futures are only local durability receipts. This adapter waits
- * for committed application and reads the immutable business receipt before
- * completing a request. All pending state is caller-owned and bounded at 256.
+ * <p>Normal writes use production Apply-driven result notification and decode the
+ * encoded business response. No commit/Apply status is polled for completion.
+ * Pending adapter futures are bounded at 256.
  */
 final class HyperRaftAccountTarget implements AccountComparisonTarget {
     private final List<AccountStateMachine> machines = new ArrayList<>();

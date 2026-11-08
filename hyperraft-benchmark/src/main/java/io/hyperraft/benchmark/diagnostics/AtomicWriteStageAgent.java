@@ -24,7 +24,13 @@ public final class AtomicWriteStageAgent {
 
     public static void install(Instrumentation instrumentation) {
         Map<String, String[]> targets = Map.ofEntries(
-                Map.entry("io.hyperraft.benchmark.HyperRaftNormalLane", new String[] {"submit", "poll"}),
+                Map.entry("io.hyperraft.benchmark.HyperRaftNormalLane", new String[] {"submit"}),
+                Map.entry("io.hyperraft.runtime.state.WriteApplication", new String[] {"applied", "published", "bytes"}),
+                Map.entry("io.hyperraft.runtime.state.ApplyResultNotification", new String[] {"publish"}),
+                Map.entry("io.hyperraft.server.write.WriteNotice", new String[] {"signal", "consumed"}),
+                Map.entry("io.hyperraft.server.write.PendingWrites", new String[] {"admit", "drain", "finish"}),
+                Map.entry("io.hyperraft.server.write.WriteReceipt", new String[] {"outcome", "subscribe"}),
+                Map.entry("io.hyperraft.server.write.WriteCompletionTracker", new String[] {"submit", "deliver"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountLane", new String[] {"submit"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountReplica", new String[] {"append"}),
                 Map.entry("io.hyperraft.benchmark.account.AccountCodec", new String[] {

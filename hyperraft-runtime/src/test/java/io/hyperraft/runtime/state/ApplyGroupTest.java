@@ -89,6 +89,39 @@ final class ApplyGroupTest {
         assertEquals(3, group.view(false).commitIndex());
     }
 
+    @Test
+    void completionObservesPublishedApplyAndAdministrativeProgress() {
+        var log = new CommittedAheadLog();
+        ApplyGroup group = new ApplyGroup(new GroupId("notified"), log, entry -> {}, 0);
+        var calls = new AtomicInteger();
+        try (var result = group.reserveWrite(Long.MAX_VALUE, () -> true)) {
+            result.bind(log.entry(1).orElseThrow());
+            result.onCompletion(() -> {
+                assertEquals(1, group.view(false).appliedIndex());
+                assertEquals(1, group.progress().appliedIndex());
+                calls.incrementAndGet();
+            });
+            group.applyCommitted(() -> true, 1);
+            assertEquals(1, calls.get());
+        }
+    }
+
+    @Test
+    void applyFailureNotifiesUnboundWaitersWithoutAdvancingFailedIndex() {
+        ApplyGroup group = new ApplyGroup(new GroupId("failed"), new CommittedAheadLog(),
+                entry -> { throw new IllegalStateException("injected"); }, 0);
+        try (var result = group.reserveWrite(Long.MAX_VALUE, () -> true)) {
+            var calls = new AtomicInteger();
+            result.onCompletion(() -> {
+                assertEquals(ApplyStatus.APPLY_FAILED, group.view(false).status());
+                assertEquals(0, group.progress().appliedIndex());
+                calls.incrementAndGet();
+            });
+            group.applyCommitted(() -> true, 1);
+            assertEquals(1, calls.get());
+        }
+    }
+
     private static class MissingCommittedEntryLog implements LogStorage {
         @Override
         public Optional<LogEntry> entry(long index) {

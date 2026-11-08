@@ -39,6 +39,16 @@ final class ClientRequestRouter {
         writes.accept(request);
     }
 
+    synchronized java.util.concurrent.CompletableFuture<WriteResponse> writeLocally(
+            WriteRequest request, long term, java.time.Duration timeout) {
+        WriteStatus status = policy.write(request.clusterId(), request.groupId());
+        if (status != WriteStatus.SUCCESS) {
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                    WriteResponse.failure(request.requestId(), status, null));
+        }
+        return writes.submit(request, term, timeout);
+    }
+
     private void rejectWrite(WriteRequest request, WriteStatus status) {
         observation.completed(Operation.WRITE, Result.FAILURE, 0);
         responses.write(

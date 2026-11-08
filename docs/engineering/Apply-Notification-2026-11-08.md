@@ -1,0 +1,75 @@
+# Apply-driven write completion
+
+Status: implementation and verification in progress. Benchmark: NOT RUN.
+
+## Authorized scope and invariants
+
+Replace normal-write completion polling in production RPC and the embedded account
+Benchmark with notifications. Preserve local append durability, quorum commit,
+ordered Apply, original Leader term, result encoding, deadline, and failure outcomes.
+No wire or persistent-format change; no successful completion from append alone.
+Old reports remain immutable. Compare the current default startup configuration
+against the polling baseline and JRaft, including probe-free E2E and diagnostic
+positions 1–12 with child spans. Diagnostic time is not probe-free latency.
+
+## Ownership and collaboration
+
+* `WriteApplication` retains result bytes and exact entry binding. Its completion
+  signal only enqueues a bounded notification; it never completes a client future.
+  `ApplyGroup` publishes applied progress before signaling. Apply failures signal
+  all reserved local results, including reservations not yet bound to an entry.
+* Replica read-model publication signals local writes when role, term or running
+  status changes. This does not mutate consensus or cancel committed Apply.
+* `PendingWrites` owns admission credits, deadlines and terminal receipt removal.
+  A per-receipt coalesced notice permits at most one queued event per admitted
+  receipt; closure removes stale events before returning its credit.
+* `WriteResultDispatch` owns one managed worker per typed Server, shared across
+  Groups. It sleeps until a notification or the nearest deadline. It does not
+  repeatedly inspect commit/applied indexes. Result dispatch is isolated from
+  State and protocol workers so encoding delivery/user continuations cannot
+  block either owner. Executor construction uses the existing Tools factory.
+* `WriteReceipt` preserves the existing terminal decision and validates it when
+  consuming a notification. Append completion is also a signal, covering failure
+  and the race in which Apply publication precedes append-future publication.
+* Embedded normal writes use the same receipt/dispatcher as RPC, with an in-process
+  response sink. This additive embedding entry point is needed to test the actual
+  production completion path without adding client network time to the old fixture.
+
+Observer notifications plus a bounded mailbox are appropriate here. Futures are
+only completed on the result dispatcher (or synchronous admission rejection),
+never by a State-stripe business callback. No new pool per Group, framework-wide
+event bus, consensus state, result cache, or user callback in Apply is introduced.
+
+## Acceptance
+
+Verify success only after published Apply; pre/post-subscription races; append and
+Apply failures; encode failure; original-term fencing; timeout and shutdown;
+backpressure and exactly-once credit return; stale/duplicate notices; callbacks
+off State workers; production native RPC and embedded result equivalence. Run the
+full applicable build and correctness gates before a bounded GitHub Actions
+comparison. Report benefits and regressions with UNKNOWN causes left explicit.
+
+
+## Final architecture and compatibility review
+
+Production RPC retains its existing append overload and terminal status precedence;
+the embedded Benchmark retains its pre-existing expected-term append fence. This
+avoids changing RPC failure classification during a role/term race as a side effect
+of notification. Both result paths still check the original receipt term at terminal
+observation. Local durability alone is never client success.
+
+State/Replica publishers enqueue only; Server owns deadline/credit/dispatch state.
+The ready queue is bounded by admitted credits, and closure removes a queued notice
+before returning its credit. No new protocol state, persistent/wire type, module or
+per-Group worker is introduced. A blocking embedded continuation can delay other
+results on that Server but cannot block State Apply; the integration test verifies
+this distinction. Observer plus bounded mailbox is the chosen pattern; a global
+unbounded event bus and arbitrary State-thread futures are rejected.
+
+Local full clean build completed before the final RPC-overload preservation review:
+791 standard cases (786 passed, 5 conditional native placeholders skipped), plus
+6 normal-stage and 7 single-write native cases passed; 201 integration cases,
+168 Runtime cases and all 153 existing gates passed. Final targeted verification passed on the revised source: 8 native integration
+cases (including earlier-deadline wakeup, original-term rejection, RPC step-down
+and retry behavior) and 7 Server tests; native H/J atomic reductions also pass.
+The final hosted full gate and timed comparison remain NOT RUN.

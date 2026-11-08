@@ -83,7 +83,7 @@ def analyze(folder,parent):
         e=json.loads(line)
         if e['type']=='io.hyperraft.AtomicWriteProbe':
             if e['endNanos']>=start and e['startNanos']<=last:events.append(identity(e))
-        elif e['type'].startswith('jdk.'):events.append(identity(e))
+        elif e['type'].startswith('jdk.') or e['type']=='io.hyperraft.DiagnosticSpan':events.append(identity(e))
     atomic=[e for e in events if e['type']=='io.hyperraft.AtomicWriteProbe']
     tree=trees(atomic)
     measured=[e for e in atomic if start<=e['startNanos']<end]
@@ -120,7 +120,27 @@ def analyze(folder,parent):
     region('4.1',install['startNanos'],install['endNanos'],install['thread'])
     if h:
         applied=pt('APPLIED');region('5.1',install['endNanos'],applied,install['thread'])
-        region('5.2',applied,end,request['thread'])
+        publications=[e for e in events if e.get('stage')=='WRITE_RESULT_PUBLISHED'
+                      and e.get('firstIndex')==idx and applied<=e['startNanos']<=end]
+        if publications:
+            published=one(publications,'result publication')
+            response=one([e for e in events if e.get('stage')=='SERVER_RESPONSE'
+                          and e.get('requestId')==1 and applied<=e['startNanos']<=end], 'response decision')
+            delivery=one([e for e in events if e.get('stage')=='WRITE_RESULT_DELIVER'
+                          and e.get('requestId')==1 and applied<=e['startNanos']<=end], 'result delivery')
+            region('5.2',applied,published['startNanos'],install['thread'])
+            consumed=[e for e in atomic if e['method']=='io.hyperraft.server.write.WriteNotice.consumed'
+                      and e['thread']==response['thread'] and start<=e['startNanos']<=response['startNanos']]
+            if not consumed:raise ValueError('missing result notice consumption')
+            # An append-completion notice may already be executing when Apply
+            # publishes. Clip only that observed overlap; do not invent a wait.
+            pickup=max(published['startNanos'],max(e['startNanos'] for e in consumed))
+            region('5.3',published['startNanos'],pickup,'','HANDOFF')
+            region('5.4',pickup,response['startNanos'],response['thread'])
+            region('5.5',response['startNanos'],delivery['startNanos'],response['thread'])
+            region('5.6',delivery['startNanos'],end,event(leader,'BIND')['thread'])
+        else:
+            region('5.2',applied,end,request['thread'])
     else:region('5.1',install['endNanos'],end,install['thread'])
     io=event(leader,'IO_BEGIN' if h else 'IO');durable=pt('DURABLE') if h else io['endNanos']
     region('6.1',accepted,io['startNanos'],owner)

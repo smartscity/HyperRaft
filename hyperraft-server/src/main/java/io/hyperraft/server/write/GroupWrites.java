@@ -21,26 +21,21 @@ final class GroupWrites implements AutoCloseable {
     private final PendingWrites pending;
     private final long timeoutNanos;
 
-    GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity, long timeoutNanos) {
-        this(replica, apply, capacity, timeoutNanos, QueueSlot.DISABLED);
-    }
-
-    GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
-                long timeoutNanos, QueueSlot observation) {
-        this(replica, apply, capacity, timeoutNanos, observation,
-                ClientObservation.disabled());
-    }
-
     GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
                 long timeoutNanos, QueueSlot observation,
-                ClientObservation clients) {
+                ClientObservation clients, Runnable wake) {
         this.replica = replica;
         this.apply = apply;
-        this.pending = new PendingWrites(capacity, observation, clients);
+        this.pending = new PendingWrites(capacity, observation, clients, wake);
         this.timeoutNanos = timeoutNanos;
     }
 
     void accept(WriteRequest request, WriteOutcomeSink responses) {
+        accept(request, responses, -1, timeoutNanos);
+    }
+
+    void accept(WriteRequest request, WriteOutcomeSink responses, long expectedTerm,
+                long timeout) {
         long started = System.nanoTime();
         var view = replica.view();
         try (var span = io.hyperraft.observability.DiagnosticSpan.start(
@@ -48,7 +43,8 @@ final class GroupWrites implements AutoCloseable {
                 request.requestId(), 0)) {
             // The point is after RPC decode, before admission and append queueing.
         }
-        if (view.role() != ReplicaRole.LEADER || !view.running()) {
+        if (view.role() != ReplicaRole.LEADER || !view.running()
+                || (expectedTerm >= 0 && view.currentTerm() != expectedTerm)) {
             responses.accept(
                     request.replyEndpoint(),
                     WriteResponse.failure(
@@ -61,7 +57,7 @@ final class GroupWrites implements AutoCloseable {
             return;
         }
         try {
-            if (!pending.admit(() -> receipt(request, view.currentTerm(), started))) {
+            if (!pending.admit(() -> receipt(request, view.currentTerm(), started, timeout, expectedTerm, responses))) {
                 reject(request, WriteStatus.BACKPRESSURE, responses);
             }
         } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
@@ -69,27 +65,30 @@ final class GroupWrites implements AutoCloseable {
         }
     }
 
-    private WriteReceipt receipt(WriteRequest request, long term, long started) {
-        long deadline = Math.addExact(started, timeoutNanos);
+    private WriteReceipt receipt(WriteRequest request, long term, long started,
+                                 long timeout, long expectedTerm, WriteOutcomeSink responses) {
+        long deadline = Math.addExact(started, timeout);
         var waiting = apply.reserveWrite(request.groupId(), deadline, () -> {
             var current = replica.view();
             return current.running() && current.role() == ReplicaRole.LEADER && current.currentTerm() == term;
         });
         try {
             return new WriteReceipt(request, term, started, deadline, waiting,
-                    () -> replica.append(request.commandPayload(), waiting));
+                    () -> expectedTerm < 0
+                            ? replica.append(request.commandPayload(), waiting)
+                            : replica.append(request.commandPayload(), waiting, expectedTerm), responses);
         } catch (RuntimeException failure) {
             waiting.close();
             throw failure;
         }
     }
 
-    void poll(GroupId group, long now, WriteOutcomeSink responses) {
-        pending.poll(replica.view(), apply.view(group), now, responses);
+    long drain(GroupId group, long now, java.util.List<Runnable> deliveries) {
+        return pending.drain(replica::view, () -> apply.view(group), now, deliveries);
     }
 
-    void stop(WriteOutcomeSink responses) {
-        pending.stop(responses);
+    void stop(java.util.List<Runnable> deliveries) {
+        pending.stop(deliveries);
     }
 
     int size() {

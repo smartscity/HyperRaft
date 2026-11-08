@@ -252,6 +252,20 @@ public final class HyperRaftServer implements AutoCloseable {
         replicaLifecycle.destroy(groupId, removal);
     }
 
+    /**
+     * Submits an embedded typed write through production admission and completion.
+     *
+     * <p>Success requires committed Apply in the supplied Leader term. Completion
+     * runs on the Server result dispatcher, not a State stripe. This skips only
+     * client transport; cancellation never rolls back an accepted command.
+     */
+    public CompletableFuture<io.hyperraft.transport.rpc.WriteResponse> writeLocally(
+            GroupId group, long requestId, byte[] payload, long expectedTerm, Duration timeout) {
+        return clients.writeLocally(new io.hyperraft.transport.rpc.WriteRequest(
+                requestId, config.clusterId(), group, config.node().endpoint(), payload),
+                expectedTerm, timeout);
+    }
+
     public ApplyView applyView(GroupId groupId) {
         return applyCoordinator.view(groupId);
     }

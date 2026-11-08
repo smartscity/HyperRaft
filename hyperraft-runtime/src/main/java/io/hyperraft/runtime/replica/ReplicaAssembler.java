@@ -73,7 +73,8 @@ final class ReplicaAssembler {
                 new LeaderReplication(topology.nodeId(), membership::current, log), config);
         var diagnostics = new ReplicaDiagnostics(topology, election, log, lifecycle,
                 () -> apply.view(topology.groupId()).appliedIndex(),
-                () -> session.maxLag(log.lastIndex()), observation.group());
+                () -> session.maxLag(log.lastIndex()), observation.group(),
+                () -> apply.invalidateWrites(topology.groupId()));
         var storage = new ReplicaStorage(metadata, log, diagnostics,
                 recovered.election(), observation.storageIo());
         var peers = new ReplicaPeerChannel(topology, transport, membership);

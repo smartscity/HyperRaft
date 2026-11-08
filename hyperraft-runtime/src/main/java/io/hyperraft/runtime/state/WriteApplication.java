@@ -10,8 +10,8 @@ import java.util.function.BooleanSupplier;
  * Owns one bounded local write result from pre-append reservation to terminal release.
  *
  * <p>The protocol owner binds before durable append. The State stripe encodes a matching
- * result; only the RPC poller observes it after applied progress. No future or user callback
- * runs from this object. Closing waiting state never cancels committed business apply.
+ * result; the State owner signals its mailbox after publishing applied progress.
+ * No future or user callback runs from this object. Closing waiting state never cancels committed business apply.
  */
 public final class WriteApplication implements AutoCloseable {
     public enum State {
@@ -22,6 +22,7 @@ public final class WriteApplication implements AutoCloseable {
     }
 
     private final PendingApplyResults owner;
+    private final ApplyResultNotification notification = new ApplyResultNotification();
     private final long deadline;
     private final BooleanSupplier eligible;
     private LogEntry entry;
@@ -64,6 +65,29 @@ public final class WriteApplication implements AutoCloseable {
         }
     }
 
+    /**
+     * Subscribes one nonblocking infrastructure mailbox signal.
+     *
+     * <p>The signal may run on a State or protocol owner and must only enqueue
+     * work. Client callbacks and result delivery belong to the receiving worker.
+     * A publication preceding subscription is delivered immediately.
+     */
+    public void onCompletion(Runnable signal) {
+        notification.subscribe(signal);
+    }
+
+    void published() {
+        notification.publish();
+    }
+
+    /**
+     * Reports that Apply progress or a terminal invalidation has been published.
+     * The response owner must still validate term, deadline and result state.
+     */
+    public boolean completionPublished() {
+        return notification.published();
+    }
+
     public synchronized State state() {
         return state;
     }
@@ -78,6 +102,7 @@ public final class WriteApplication implements AutoCloseable {
     @Override
     public synchronized void close() {
         if (state != State.CLOSED) {
+            notification.close();
             state = State.CLOSED;
             bytes = null;
             owner.release(entry, this);
