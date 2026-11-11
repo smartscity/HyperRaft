@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.StateStripeTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:33:58.754Z" hostname="runnervm7aw5e" time="0.082">
+  <properties/>
+  <testcase name="queuedQueriesAreBoundedAndCancelledWorkReturnsItsCredit(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.009"/>
+  <testcase name="runtimeGroupRegistrationRecoversBeforeAdmissionAndStaysBounded(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.021"/>
+  <testcase name="retirementWaitsForRunningStateWorkAndCannotBeCancelledByCaller(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.012"/>
+  <testcase name="shutdownRejectsAcceptedQueuedQueryAndNeverRunsItsCallback(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.009"/>
+  <testcase name="rejectedWorkerStartClosesAdmission(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.006"/>
+  <testcase name="committedApplyAndQueryRunOnTheSameStripeOwner(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.007"/>
+  <testcase name="repeatedIdlePublicationAndShutdownWakeTheStateOwner(Path)" classname="io.hyperraft.runtime.state.StateStripeTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

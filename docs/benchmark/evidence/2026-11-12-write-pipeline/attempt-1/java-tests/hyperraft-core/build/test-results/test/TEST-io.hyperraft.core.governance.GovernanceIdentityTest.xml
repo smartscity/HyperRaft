@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.core.governance.GovernanceIdentityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:24:29.825Z" hostname="runnervm7aw5e" time="0.16">
+  <properties/>
+  <testcase name="canonicalGoldenVectorPreservesPresenceAndOrder()" classname="io.hyperraft.core.governance.GovernanceIdentityTest" time="0.039"/>
+  <testcase name="ticketBindsVersionsAndHostingAttributionCannotChangeAction()" classname="io.hyperraft.core.governance.GovernanceIdentityTest" time="0.075"/>
+  <testcase name="canonicalBoundsRejectLossyOrAmbiguousValues()" classname="io.hyperraft.core.governance.GovernanceIdentityTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

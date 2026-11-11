@@ -45,15 +45,20 @@ def validate(output, report):
     paths = {}
     for variant in ('H_BEFORE', 'H_AFTER', 'JRAFT'):
         cases = [s for s in summary['samples'] if s['kind'] == 'diagnostic' and s['variant'] == variant]
-        samples = [read(output / c['folder'], require_ack=True) for c in cases]
+        samples = [read(output / c['folder'], require_ack=True, allow_retry_unknown=True) for c in cases]
         if len(samples) != 3 or any(s['count'] != 2048 for s in samples):
             raise ValueError('incomplete correlated send/ACK cohort')
         deep[variant] = summarize(samples)
         costs = defaultdict(list)
+        unknown=[]
         for case in cases:
-            for key, values in path_analysis(output / case['folder'])['values'].items():
+            detail=path_analysis(output / case['folder'],allow_retry_unknown=True)
+            unknown.extend(dict(folder=case['folder'],requestId=rid)
+                           for rid in detail['unknownFirstAckAttemptRequests'])
+            for key, values in detail['values'].items():
                 costs[key].extend(values)
         paths[variant] = {key: distribution(values) for key, values in costs.items()}
+        paths[variant]['coverage'] = dict(totalRequests=6144,unknownFirstAckAttemptRequests=unknown)
     report.mkdir(parents=True, exist_ok=True)
     write_json(report / 'pipeline-summary.json', summary)
     write_json(report / 'pipeline-deep-summary.json', deep)
@@ -83,9 +88,9 @@ if __name__ == '__main__':
         compatibility(roots(a.previous), a.output.resolve(), a.data_root.resolve(), EXPERIMENT)
         for key in ('before', 'r5', 'jraft-aligned'):
             files = list((a.output / key).glob('*/account.json'))
-            if len(files) != 1 or read(files[0].parent, require_ack=True)['count'] != 128:
+            if len(files) != 1 or read(files[0].parent, require_ack=True,allow_retry_unknown=True)['count'] != 128:
                 raise ValueError('deep probe compatibility failed: ' + key)
-            if path_analysis(files[0].parent)['count'] != 128:
+            if path_analysis(files[0].parent,allow_retry_unknown=True)['count'] != 128:
                 raise ValueError('path partition fixture failed: ' + key)
     elif a.action == 'fixtures':
         single_fixtures(a.output)

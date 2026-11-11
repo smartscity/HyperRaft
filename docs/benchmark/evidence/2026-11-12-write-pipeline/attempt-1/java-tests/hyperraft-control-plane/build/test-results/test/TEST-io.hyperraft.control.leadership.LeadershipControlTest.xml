@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.leadership.LeadershipControlTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:24:19.773Z" hostname="runnervm7aw5e" time="0.799">
+  <properties/>
+  <testcase name="restartNeverReplaysAndOnlyExplicitVersionBoundRecoveryCanAdvanceTerm()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.259"/>
+  <testcase name="viewCannotCombineAnOldUnresolvedIntentWithReleasedAdmission()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.011"/>
+  <testcase name="alreadyLeaderRequiresQuorumAndProducesNoTicket()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.018"/>
+  <testcase name="delegatedChildCompletesOnSingleSharedWorkerAndNeverRunsTwice()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.026"/>
+  <testcase name="preparesWithoutSendingAndConcurrentExecuteKeysConsumeOnlyOnce()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.135"/>
+  <testcase name="cancelsPreparedIntentWithoutStartAndDurableFailurePreventsNetworkSend()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.071"/>
+  <testcase name="predeterminedChildRequiresDurableParentAndCannotBeExecutedThroughStandaloneAdmission()" classname="io.hyperraft.control.leadership.LeadershipControlTest" time="0.272"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.codec.DefaultQueryCodecTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:34:21.427Z" hostname="runnervm7aw5e" time="0.013">
+  <properties/>
+  <testcase name="rejectsUnsupportedShapeTypeMismatchAndOversizedResult()" classname="io.hyperraft.transport.codec.DefaultQueryCodecTest" time="0.006"/>
+  <testcase name="roundTripsRecordQueryAndSupportedResultShapes()" classname="io.hyperraft.transport.codec.DefaultQueryCodecTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

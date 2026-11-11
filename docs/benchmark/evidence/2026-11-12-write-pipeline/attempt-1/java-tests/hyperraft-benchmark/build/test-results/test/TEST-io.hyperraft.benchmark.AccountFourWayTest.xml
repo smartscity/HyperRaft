@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.AccountFourWayTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:19:14.280Z" hostname="runnervm7aw5e" time="35.258">
+  <properties/>
+  <testcase name="[1] HYPERRAFT, NORMAL" classname="io.hyperraft.benchmark.AccountFourWayTest" time="6.745"/>
+  <testcase name="[2] HYPERRAFT, PRECOMPUTED" classname="io.hyperraft.benchmark.AccountFourWayTest" time="3.793"/>
+  <testcase name="[3] JRAFT, NORMAL" classname="io.hyperraft.benchmark.AccountFourWayTest" time="3.943"/>
+  <testcase name="[4] JRAFT, PRECOMPUTED" classname="io.hyperraft.benchmark.AccountFourWayTest" time="3.363"/>
+  <testcase name="[1] HYPERRAFT, NORMAL" classname="io.hyperraft.benchmark.AccountFourWayTest" time="4.516"/>
+  <testcase name="[2] HYPERRAFT, PRECOMPUTED" classname="io.hyperraft.benchmark.AccountFourWayTest" time="4.697"/>
+  <testcase name="[3] JRAFT, NORMAL" classname="io.hyperraft.benchmark.AccountFourWayTest" time="4.153"/>
+  <testcase name="[4] JRAFT, PRECOMPUTED" classname="io.hyperraft.benchmark.AccountFourWayTest" time="4.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

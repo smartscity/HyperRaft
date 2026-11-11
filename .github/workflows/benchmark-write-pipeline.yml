@@ -40,7 +40,7 @@ jobs:
           from normal_pipeline_validation import EXPERIMENT
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-11-pipeline.json').read_text()) == {
               'experiment':'normal-write-pipeline','cases':len(schedule(EXPERIMENT))+12,
-              'budgetSeconds':2400,'automaticRetry':False,'revision':1}
+              'budgetSeconds':2400,'automaticRetry':False,'revision':2,'qualificationRun':43056705184}
           PY
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
@@ -69,19 +69,67 @@ jobs:
           receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
               'propertiesUnchanged':True},indent=2)+'\n')
           PY
-      - name: Fresh full correctness, native and reducer gates
+      - name: Verify inherited Java gate against unchanged production and tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess,sys,xml.etree.ElementTree as ET,zipfile
+          reference='5ba10f07b4cdc6b68dbbd49802a9b0ac084fba2e'
+          run_id=43056705184
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/smartscity/HyperRaft/'+path]))
+          changed=subprocess.check_output(['git','diff','--name-only',reference,'HEAD'],text=True).splitlines()
+          prefixes=('scripts/benchmark/','docs/benchmark/evidence/2026-11-12-write-pipeline/',
+              'docs/benchmark/analysis/2026-11-12-write-pipeline/')
+          exact={'.github/workflows/benchmark-write-pipeline.yml',
+              'docs/benchmark/dispatch/2026-11-11-pipeline.json',
+              'docs/engineering/Write-Pipeline-Validation-2026-11-11.md'}
+          assert all(p in exact or p.startswith(prefixes) for p in changed),'production/test/build source drift'
+          assert not subprocess.check_output(['git','status','--porcelain']).strip(),'dirty qualification source'
+          run=api(f'actions/runs/{run_id}');assert run['head_sha']==reference
+          jobs=api(f'actions/runs/{run_id}/jobs')['jobs']
+          assert any(s['name']=='Fresh full correctness, native and reducer gates' and s['conclusion']=='success'
+              for j in jobs for s in j['steps']),'original full gate did not pass'
+          artifact=next(a for a in api(f'actions/runs/{run_id}/artifacts')['artifacts']
+              if a['name']=='normal-write-pipeline-1')
+          assert not artifact['expired']
+          archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'qualified-pipeline.zip'
+          with archive.open('wb') as f:
+              subprocess.run(['gh','api',f'repos/smartscity/HyperRaft/actions/artifacts/{artifact["id"]}/zip'],stdout=f,check=True)
+          target=pathlib.Path(os.environ['RUNNER_TEMP'])/'pipeline/provenance';target.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              assert z.read('provenance/source.txt').decode().strip()==reference
+              report=z.read('provenance/gate-results.md').decode()
+              sys.path.insert(0,'scripts');from generate_gate_results import require_pass
+              require_pass(report)
+              counts=dict(tests=0,failures=0,errors=0,skipped=0)
+              for name in z.namelist():
+                  if name.startswith('provenance/tests/') and name.endswith('.xml'):
+                      data=z.read(name);root=ET.fromstring(data)
+                      for key in counts:counts[key]+=int(root.get(key,0))
+                      relative=pathlib.PurePosixPath(name).relative_to('provenance/tests')
+                      assert '..' not in relative.parts
+                      dst=target/'inherited-tests'/relative;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(data)
+              assert counts==dict(tests=836,failures=0,errors=0,skipped=5),counts
+              old_env=json.loads(z.read(next(n for n in z.namelist()
+                  if n.startswith('compatibility/r5/') and n.endswith('/environment.json'))))
+          properties=subprocess.check_output(['java','-XshowSettings:properties','-version'],stderr=subprocess.STDOUT,text=True)
+          for field,key in [('java.version','jdkVersion'),('java.vendor','jdkVendor')]:
+              current=re.search(r'^\s*'+re.escape(field)+r' = (.+)$',properties,re.M).group(1).strip()
+              assert current==old_env[key],(field,current,old_env[key])
+          (target/'gate-results.md').write_text('Inherited full Java gate; unchanged production/test/build source.\n'
+              +f'Qualified source: {reference}; run {run_id}. Current reducer tests execute separately.\n\n'+report)
+          receipt=dict(status='PASS_INHERITED_JAVA',source=reference,runId=run_id,artifactId=artifact['id'],
+              archiveSha256=hashlib.sha256(archive.read_bytes()).hexdigest(),counts=counts,
+              changedFiles=changed,productionTestBuildSourceUnchanged=True)
+          (target/'qualification.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print('PASS: 836 Java tests / 153 gates inherited only for identical production/test/build source')
+          PY
+      - name: Current reducer gates and fresh distribution
         run: |
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
-          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
-          python3 - <<'PYCODE'
-          import os,pathlib,sys
-          sys.path.insert(0,'scripts')
-          from generate_gate_results import render,require_pass
-          report=render('PASS; Pipeline clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')
-          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'pipeline/provenance/gate-results.md'
-          output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);require_pass(report)
-          PYCODE
-          python3 -B scripts/benchmark/normal_pipeline_validation.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+          ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain
       - name: Build the complete pinned baseline and qualify common harness
         run: |
           git worktree add --detach "$RUNNER_TEMP/pipeline-before" 1764471

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.ProcessThreadDumpTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:27:57.307Z" hostname="runnervm7aw5e" time="0.716">
+  <properties/>
+  <testcase name="stopsStuckCaptureAndRetainsPartialEvidence()" classname="io.hyperraft.integration.ProcessThreadDumpTest" time="0.169"/>
+  <testcase name="stopsExcessiveOutputAndRetainsOnlyBoundedEvidence()" classname="io.hyperraft.integration.ProcessThreadDumpTest" time="0.06"/>
+  <testcase name="capturesLiveChildBeforeTeardownWithoutStoppingIt()" classname="io.hyperraft.integration.ProcessThreadDumpTest" time="0.381"/>
+  <testcase name="reportsCommandFailureWithoutClaimingAThreadDump()" classname="io.hyperraft.integration.ProcessThreadDumpTest" time="0.104"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RebalancePlanRecoveryAeronTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:31:19.760Z" hostname="runnervm7aw5e" time="10.729">
+  <properties/>
+  <testcase name="unknownStartSurvivesReopenCheckAndResumeWithoutDuplicateEffect()" classname="io.hyperraft.integration.RebalancePlanRecoveryAeronTest" time="10.729"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.SnapshotLogBoundaryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:34:17.857Z" hostname="runnervm7aw5e" time="0.025">
+  <properties/>
+  <testcase name="compactionRetainsBoundaryTermAndCommittedTail(Path)" classname="io.hyperraft.storage.log.SnapshotLogBoundaryTest" time="0.005"/>
+  <testcase name="committedConflictCannotBeDiscarded(Path)" classname="io.hyperraft.storage.log.SnapshotLogBoundaryTest" time="0.004"/>
+  <testcase name="installRetainsMatchingSuffixAndDropsConflictingUncommittedSuffix(Path)" classname="io.hyperraft.storage.log.SnapshotLogBoundaryTest" time="0.007"/>
+  <testcase name="committedBoundaryTermCannotBeReplacedByConflictingSnapshot(Path)" classname="io.hyperraft.storage.log.SnapshotLogBoundaryTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

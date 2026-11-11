@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.LeadershipControlProcessAcceptanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:26:48.653Z" hostname="runnervm7aw5e" time="15.973">
+  <properties/>
+  <testcase name="crashRetainsUnknownIntentAndManualRecoveryRestoresControlWithoutReplayingTarget()" classname="io.hyperraft.integration.LeadershipControlProcessAcceptanceTest" time="15.973"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

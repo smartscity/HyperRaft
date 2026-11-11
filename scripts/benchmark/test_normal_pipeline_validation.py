@@ -5,9 +5,17 @@ import unittest
 from unittest.mock import patch
 from normal_pipeline_validation import BASELINE, EXPERIMENT, roots, validate
 from normal_five_changes import schedule
+from normal_pipeline_review import complete_path_mean
 
 
 class PipelineValidationTest(unittest.TestCase):
+    def test_partial_ack_population_is_not_reported_as_full_population(self):
+        paths={'H_AFTER':{'coverage':{'totalRequests':4},
+            'phase8.followerQueue':{'count':3,'meanMs':1}}}
+        self.assertIsNone(complete_path_mean(paths,'H_AFTER','phase8.followerQueue'))
+        paths['H_AFTER']['phase8.followerQueue']['count']=4
+        self.assertEqual(1,complete_path_mean(paths,'H_AFTER','phase8.followerQueue'))
+
     def test_each_variant_occupies_each_execution_position(self):
         plan = schedule(EXPERIMENT)
         for kind in EXPERIMENT.kinds:

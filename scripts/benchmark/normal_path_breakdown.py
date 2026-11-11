@@ -29,7 +29,7 @@ def observed_window(start, boundaries, end):
     return partition([start] + [min(end, max(start, p)) for p in boundaries] + [end])
 
 
-def ack_peers(writes, probes, owner):
+def ack_peers(writes, probes, owner, identities=False):
     peers = sorted((e for e in probes if e.get('thread') == owner
                     and e['stage'] == 'ACK' and e.get('status') in ('ADVANCED', 'DEFERRED')),
                    key=lambda e: e['atNanos'])
@@ -41,11 +41,12 @@ def ack_peers(writes, probes, owner):
         if i < 0 or peers[i]['ackMatch'] != event['lastIndex'] or i in used:
             raise ValueError('missing, ambiguous or reused ACK peer probe')
         used.add(i)
-        result[event['startNanos']] = peers[i]['peer']
+        result[event['startNanos']] = ((peers[i]['peer'],peers[i]['requestId'])
+                                        if identities else peers[i]['peer'])
     return result
 
 
-def analyze(folder):
+def analyze(folder, allow_retry_unknown=False):
     folder = Path(folder)
     meta = json.loads((folder / 'stage-summary.json').read_text())
     engine, leader = meta['engine'], meta['leader']
@@ -74,7 +75,10 @@ def analyze(folder):
         if not node or node == leader or not stages.get('COMPUTE'):
             continue
         if engine == 'HYPERRAFT':
-            followers[node] = {k: indexed(stages[k]) for k in
+            # This separate cohort reports the first observed operation per
+            # entry. A retried winning RPC never borrows these markers to invent
+            # its own attempt identity below.
+            followers[node] = {k: indexed(stages[k],first=allow_retry_unknown) for k in
                                ('FOLLOWER_RECEIVED', 'IO_BEGIN', 'DURABLE', 'ACK_SENT')}
         else:
             # ACCEPT may repeat after retries; retain the first observation per request.
@@ -84,19 +88,25 @@ def analyze(folder):
             followers[node] = {'ACCEPT': acc, 'IO': indexed(stages['IO'])}
     if len(followers) != 2:
         raise ValueError('expected two observed followers')
-    winner = {}
+    winner = {};retry_times=defaultdict(list)
     force = defaultdict(list)
     if engine == 'HYPERRAFT':
         owners = {e['thread'] for e in ev['RESERVED']}
         if len(owners) != 1:
             raise ValueError('ambiguous protocol owner')
-        winner = ack_peers(ev['ACK'], [e for e in events if e['type'] == 'io.hyperraft.PeerReplicationProbe'], owners.pop())
+        owner=owners.pop()
+        winner = ack_peers(ev['ACK'], [e for e in events if e['type'] == 'io.hyperraft.PeerReplicationProbe'], owner, identities=True)
+        for e in events:
+            if (e['type']=='io.hyperraft.PeerReplicationProbe' and e['thread']==owner
+                    and e['stage']=='RETRY'):
+                retry_times[(e['peer'],e['requestId'])].append(e['atNanos'])
         for e in events:
             if e['type'] == 'io.hyperraft.DiagnosticSpan' and e['stage'].startswith('FORCE_'):
                 force[(e['node'], e['thread'])].append(e)
     expected = {r['requestId']: r for r in map(json.loads, (folder / 'request-stages.jsonl').open())}
     values = defaultdict(list)
     rows = []
+    unknown_ack_requests=[]
     for rid, bind in sorted(bindings.items()):
         idx = bind['firstIndex']
         a = accepted[idx if engine == 'HYPERRAFT' else rid]['startNanos']
@@ -108,8 +118,13 @@ def analyze(folder):
         for name, value in zip(('beforeLocalIo', 'localIo', 'afterLocalIo'),
                                commit_window([a, local_io[idx]['startNanos'], durable[idx]['endNanos']], s)):
             values['preSend.' + name].append(value)
-        if engine == 'HYPERRAFT':
-            node = winner[k]
+        retry_unknown = (engine=='HYPERRAFT' and allow_retry_unknown and
+                         any(t<=k for t in retry_times[winner[k]]))
+        if retry_unknown:
+            unknown_ack_requests.append(rid)
+            row.update(ackPeer=winner[k][0],phase8Status='UNKNOWN_RETRY_ATTEMPT')
+        if engine == 'HYPERRAFT' and not retry_unknown:
+            node = winner[k][0]
             f = followers[node]
             io = f['IO_BEGIN'][idx]
             end = f['DURABLE'][idx]['startNanos']
@@ -153,10 +168,12 @@ def analyze(folder):
         if (c-a != original['commit_ready'] or k-s != original['replication']
                 or start_compute-c != original['apply_dispatch']):
             raise ValueError('path differs from original same-request boundaries')
-        if engine == 'HYPERRAFT' and sum(row['phase8'].values()) != original['replication']:
+        if engine == 'HYPERRAFT' and not retry_unknown and sum(row['phase8'].values()) != original['replication']:
             raise ValueError('ACK path does not partition original position 8')
         rows.append(row)
-    return dict(engine=engine, count=len(rows), values=dict(values), requests=rows)
+    return dict(engine=engine, count=len(rows), values=dict(values), requests=rows,
+                unknownFirstAckAttemptRequests=unknown_ack_requests,
+                followerCohort='First observed receipt and storage operation per follower/log entry; excludes additional retry operations')
 
 
 def run(root, output):

@@ -142,3 +142,37 @@ Offline reduction of both current native first-write fixtures also passed: all
 parent/child closures, focused completion operations and strict initialization
 before readiness were qualified. These fixtures validate observations; they do
 not establish a performance ranking.
+
+## First Actions attempt and analysis repair
+
+Run [43056705184](https://github.com/smartscity/HyperRaft/actions/runs/43056705184)
+completed the fresh full Java gate for `5ba10f0`: **836 tests, zero failures,
+5 skips; 153/153 gates PASS, MISSING_TEST=0**. Native startup/parent-closure
+qualification also passed. Complete before/current/JRaft distributions and their
+128-request histories passed common-harness checks. Timing never started.
+
+The fine-path reducer rejected current-HyperRaft retransmission as ambiguous.
+This was a measurement-model limitation, not a failed business history. The repair
+keeps all parent requests, scopes previous-flight attribution to intervals which
+can affect the observed first-send wait, and explicitly retains UNKNOWN time when
+retry attempts cannot be distinguished. First-ACK detail cannot use the first
+follower marker as a guessed retry identity. Partial detail populations are not
+presented as full-cohort means. First-observation follower storage statistics form
+a separate cohort, excluding additional retry operations.
+
+The next run reuses this exact Java gate only after a fail-closed comparison proves
+all production, Java tests, build files and the gate catalog unchanged. It verifies
+the original successful gate step, source SHA, all 836 XML outcomes and JDK identity;
+records the downloaded certificate digest; reruns current Python contracts; builds
+fresh distributions; and repeats common-harness qualification. This is explicitly
+inherited Java evidence, not a claimed second fresh full-suite execution. No timed
+case is being retried because attempt 1 measured none.
+
+Reducer repair validation: **151 Python tests PASS**, including strict legacy
+retry rejection, exact UNKNOWN interval accounting, out-of-window retry scoping,
+RPC ACK identity, late-track/force clipping and partial-cohort report rejection.
+Offline replay retains all 128 requests for each of the three native compatibility
+fixtures; six current-HyperRaft first-ACK details remain explicitly UNKNOWN. The
+full parent stage counts do not change. The report schema fixture and workflow
+YAML, shell and embedded Python syntax checks pass. This replay is not a new
+performance measurement.

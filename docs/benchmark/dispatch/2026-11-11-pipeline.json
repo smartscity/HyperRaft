@@ -3,5 +3,6 @@
   "cases": 39,
   "budgetSeconds": 2400,
   "automaticRetry": false,
-  "revision": 1
+  "revision": 2,
+  "qualificationRun": 43056705184
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.replication.CommitSearchTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:33:44.857Z" hostname="runnervm7aw5e" time="0.176">
+  <properties/>
+  <testcase name="uncommittedTailDoesNotRequireOneTermLookupPerEntry()" classname="io.hyperraft.replication.CommitSearchTest" time="0.036"/>
+  <testcase name="seededStableAndJointProgressMatchesIndependentMajorityOracle()" classname="io.hyperraft.replication.CommitSearchTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

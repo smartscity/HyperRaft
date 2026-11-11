@@ -93,6 +93,33 @@ class SendPathAnalysisTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'per-attempt'):
             earlier_flights(events,1,{'p'})
 
+    def test_retry_window_remains_unknown_without_losing_its_elapsed_time(self):
+        events=self.prior_rpc_events()+[dict(type='io.hyperraft.PeerReplicationProbe',
+            stage='RETRY',thread=1,peer='p',requestId=8,atNanos=5)]
+        blockers=earlier_flights(events,1,{'p'},require_ack=True,
+            required_windows={'p':[(10,80)]},allow_retry_unknown=True)['p']
+        parts,_=partition(10,80,5,'p',Timeline([(0,(False,2,False))]),
+                          Timeline([(0,True)]),Timeline([]),blockers)
+        self.assertEqual({'PREVIOUS_RETRY_UNRESOLVED':70},parts)
+        self.assertIsNone(blockers.at(90))
+
+    def test_retry_after_all_relevant_first_send_windows_does_not_invalidate_them(self):
+        events=self.prior_rpc_events()+[dict(type='io.hyperraft.PeerReplicationProbe',
+            stage='RETRY',thread=1,peer='p',requestId=8,atNanos=5)]
+        timeline=earlier_flights(events,1,{'p'},required_windows={'p':[(-10,0)]})['p']
+        self.assertIsNone(timeline.at(30))
+
+    def test_late_track_intersects_already_running_force_without_negative_time(self):
+        events=self.prior_rpc_events()
+        events[0]['atNanos']=30
+        timeline=earlier_flights(events,1,{'p'})['p']
+        self.assertEqual('PREVIOUS_FOLLOWER_FORCE_DATA',timeline.at(30))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',timeline.at(35))
+        self.assertIsNone(timeline.at(90))
+        events[0]['atNanos']=80
+        timeline=earlier_flights(events,1,{'p'})['p']
+        self.assertEqual('PREVIOUS_ACK_RETURN',timeline.at(80))
+
     def test_follower_range_must_cover_the_rpc(self):
         events=self.prior_rpc_events()
         events[2]['firstIndex']=3

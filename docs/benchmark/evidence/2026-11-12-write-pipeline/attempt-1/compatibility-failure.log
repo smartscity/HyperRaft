@@ -1,0 +1,87 @@
+verify-and-measure	Build the complete pinned baseline and qualify common harness	﻿2026-11-11T16:36:01.6233215Z ##[group]Run git worktree add --detach "$RUNNER_TEMP/pipeline-before" 1764471
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6233694Z [36;1mgit worktree add --detach "$RUNNER_TEMP/pipeline-before" 1764471[0m
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6234266Z [36;1m(cd "$RUNNER_TEMP/pipeline-before" && ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:installDist --no-daemon --console=plain)[0m
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6235216Z [36;1mpython3 -B scripts/benchmark/normal_pipeline_validation.py compatibility --previous "$RUNNER_TEMP/pipeline-before" --output "$RUNNER_TEMP/pipeline/compatibility" --data-root "$RUNNER_TEMP/pipeline-fixture-data"[0m
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6253579Z shell: /usr/bin/bash -e {0}
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6253797Z env:
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6253979Z   BENCHMARK_RUNNER_CLASS: github-hosted
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6254286Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6254665Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6254964Z   MAVEN_ARGS: -ntp
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6255192Z ##[endgroup]
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:01.6313680Z Preparing worktree (detached HEAD 1764471)
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:02.4580741Z HEAD is now at 1764471 docs(benchmark): publish verified delivery detail and startup comparison
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:03.3331187Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:04.6300192Z Daemon will be stopped at the end of the build 
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:10.6330095Z > Task :hyperraft-benchmark:generateCounterSbe
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:12.8298716Z > Task :hyperraft-core:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:13.3316117Z > Task :hyperraft-discovery:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:13.8300520Z > Task :hyperraft-tools:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:15.3302651Z > Task :hyperraft-observability:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:16.6310805Z > Task :hyperraft-transport:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:17.3311142Z > Task :hyperraft-transport-aeron:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:18.0297870Z > Task :hyperraft-client:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:18.2296601Z > Task :hyperraft-consensus:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:19.2301829Z > Task :hyperraft-storage:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:19.5303569Z > Task :hyperraft-replication:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:21.8320244Z > Task :hyperraft-runtime:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:23.0323725Z > Task :hyperraft-server:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.0298455Z > Task :hyperraft-benchmark:compileJava
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.0299256Z > Task :hyperraft-benchmark:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.0303513Z > Task :hyperraft-benchmark:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2313468Z > Task :hyperraft-benchmark:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2352367Z > Task :hyperraft-client:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2369547Z > Task :hyperraft-client:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2372383Z > Task :hyperraft-client:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2409465Z > Task :hyperraft-consensus:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2422839Z > Task :hyperraft-consensus:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2439493Z > Task :hyperraft-consensus:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2459512Z > Task :hyperraft-core:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2474737Z > Task :hyperraft-core:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2518397Z > Task :hyperraft-core:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2549501Z > Task :hyperraft-discovery:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.2549928Z > Task :hyperraft-discovery:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3309065Z > Task :hyperraft-discovery:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3309670Z > Task :hyperraft-observability:processResources
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3329551Z > Task :hyperraft-observability:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3349494Z > Task :hyperraft-observability:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3360881Z > Task :hyperraft-replication:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3389390Z > Task :hyperraft-replication:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3409347Z > Task :hyperraft-replication:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3409836Z > Task :hyperraft-runtime:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.3449402Z > Task :hyperraft-runtime:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4318897Z > Task :hyperraft-runtime:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4341363Z > Task :hyperraft-server:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4342122Z > Task :hyperraft-server:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4359493Z > Task :hyperraft-server:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4379536Z > Task :hyperraft-storage:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4399467Z > Task :hyperraft-storage:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4400061Z > Task :hyperraft-storage:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4429519Z > Task :hyperraft-tools:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4450378Z > Task :hyperraft-tools:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4471875Z > Task :hyperraft-tools:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4509496Z > Task :hyperraft-transport:processResources NO-SOURCE
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.4510203Z > Task :hyperraft-transport:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.5335181Z > Task :hyperraft-transport:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.5359537Z > Task :hyperraft-transport-aeron:processResources
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.5360101Z > Task :hyperraft-transport-aeron:classes
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:26.5369673Z > Task :hyperraft-transport-aeron:jar
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:27.3310009Z > Task :hyperraft-benchmark:startScripts
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:27.6313974Z > Task :hyperraft-benchmark:installDist
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:27.6319508Z 
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:27.6319767Z BUILD SUCCESSFUL in 25s
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:27.6320185Z 31 actionable tasks: 31 executed
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:36:43.8562242Z before: common harness and all 128 timelines PASS
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:00.6149896Z r5: common harness and all 128 timelines PASS
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:15.5299072Z JRaft: aligned options and all 128 timelines PASS
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1229919Z Traceback (most recent call last):
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1231032Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_pipeline_validation.py", line 86, in <module>
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1232196Z     if len(files) != 1 or read(files[0].parent, require_ack=True)['count'] != 128:
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1232803Z                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1233640Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_send_path_analysis.py", line 237, in read
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1234518Z     blockers=earlier_flights(events,owner,peers,require_ack=require_ack)
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1235121Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1235917Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_send_path_analysis.py", line 145, in earlier_flights
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1236843Z     raise ValueError('retry needs per-attempt follower identity before attribution')
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1237550Z ValueError: retry needs per-attempt follower identity before attribution
+verify-and-measure	Build the complete pinned baseline and qualify common harness	2026-11-11T16:37:16.1913027Z ##[error]Process completed with exit code 1.

@@ -46,6 +46,17 @@ def gap(a, b):
     return f'{a-b:+.3f} ms' + (f' / {(a/b-1)*100:+.2f}%' if b else '')
 
 
+def complete_path_mean(paths, variant, key):
+    """Never label a selected known subset as the full first-ACK population."""
+    cohort=paths[variant]
+    value=cohort.get(key,{})
+    if key.startswith(('phase8.','winnerPersistence.')):
+        total=cohort.get('coverage',{}).get('totalRequests',6144)
+        if value.get('count') != total:
+            return None
+    return value.get('meanMs')
+
+
 def pooled(root, summary):
     result = {}
     for variant in VARIANTS:
@@ -211,8 +222,14 @@ def report(root, cold, output):
                   '| Child | H before Mean ms | H current Mean ms | J Mean ms | H − J |',
                   '|---|---:|---:|---:|---:|']
         for key,label in labels.items():
-            vals=[paths[v].get(key,{}).get('meanMs') for v in VARIANTS]
+            vals=[complete_path_mean(paths,v,key) for v in VARIANTS]
             lines.append('| '+label[0 if zh else 1]+' | '+' | '.join(fmt(v) if v is not None else 'UNKNOWN' for v in vals)+' | '+gap(vals[1],vals[2])+' |')
+        lines.append('')
+        for variant in ('H_BEFORE','H_AFTER'):
+            coverage=paths[variant].get('coverage',{})
+            unknown=len(coverage.get('unknownFirstAckAttemptRequests',[]))
+            lines.append((f'{variant}：{unknown} / {coverage.get("totalRequests",6144)} 条请求的首 ACK 发生在同一 RPC 重发之后，缺少逐次尝试身份；对应第 8 项细分全量均值为 UNKNOWN。父区间和全部请求保留；已知子集统计及请求 ID 保留在 JSON，不替代全量值。所有对端表采用每条日志的首次处理和存储区间，额外重发操作不包含在这个独立样本组。' if zh else
+                f'{variant}: {unknown} / {coverage.get("totalRequests",6144)} first ACKs followed a retry of the same RPC, without per-attempt identity. Full-cohort position-8 child means are UNKNOWN where coverage is incomplete. Parent spans and every request remain. Known-subset statistics and IDs remain in JSON, never substituted for full means. The separate all-follower cohort uses first observed handling/storage per entry and excludes additional retry operations.'))
         lines.append('')
         deep = json.loads((cold.parent/'pipeline-deep-summary.json').read_text())
         lines += ['### '+('9A：是否真的提前发送，以及落盘后仍在等什么' if zh else '9A: actual early sending and remaining post-durability waits'), '',
@@ -232,7 +249,8 @@ def report(root, cold, output):
             'HEARTBEAT':'心跳处理', 'PUMP_OTHER':'复制调度中的其余工作', 'OWNER_OTHER':'协议线程其他工作',
             'OWNER_ENTRY':'进入协议线程', 'OUTSIDE_OWNER_QUEUED':'发送已排队，协议线程尚未执行',
             'OUTSIDE_OWNER_NOT_QUEUED':'协议线程未执行，发送尚未排队', 'EARLIER_FLIGHT':'窗口仍由上一批占用',
-            'DEFERRED_ACK':'等待本地持久化约束释放', 'WINDOW_TRANSITION':'窗口转换中'}
+            'DEFERRED_ACK':'等待本地持久化约束释放', 'WINDOW_TRANSITION':'窗口转换中',
+            'PREVIOUS_RETRY_UNRESOLVED':'前一批重发占用窗口；具体尝试耗时 UNKNOWN'}
         for variant in VARIANTS:
             for label,value in sorted(deep[variant]['parts'].items(),key=lambda x:-x[1]['meanMs']):
                 if value['meanMs']:

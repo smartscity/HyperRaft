@@ -29,6 +29,11 @@ class PathBreakdownTest(unittest.TestCase):
         probes = [self.probe(15, 'f2'), self.probe(19, 'f1', thread='another-owner')]
         self.assertEqual({20: 'f2'}, ack_peers([write], probes, 'owner'))
 
+    def test_ack_identity_retains_rpc_for_retry_qualification(self):
+        probe=dict(self.probe(15,'f2'),requestId=42)
+        self.assertEqual({20:('f2',42)},ack_peers(
+            [dict(startNanos=20,lastIndex=8)],[probe],'owner',identities=True))
+
     def test_unrelated_latest_match_cannot_be_skipped_to_find_convenient_peer(self):
         with self.assertRaisesRegex(ValueError, 'ambiguous'):
             ack_peers([dict(startNanos=20, lastIndex=8)],

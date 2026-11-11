@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.PeerTransportIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:27:55.504Z" hostname="runnervm7aw5e" time="1.802">
+  <properties/>
+  <testcase name="backpressuredFragmentedMessageIsRetriedWithoutStoppingTransport(Path)" classname="io.hyperraft.integration.PeerTransportIntegrationTest" time="0.434"/>
+  <testcase name="boundedAeronOutboundRejectsOverflowAndCloseFailsPending(Path)" classname="io.hyperraft.integration.PeerTransportIntegrationTest" time="0.38"/>
+  <testcase name="realAeronCarriesVoteAndCorrelatedVoteResult(Path)" classname="io.hyperraft.integration.PeerTransportIntegrationTest" time="0.411"/>
+  <testcase name="persistedVotePreventsSecondGrantInSameTerm(Path)" classname="io.hyperraft.integration.PeerTransportIntegrationTest" time="0.574"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

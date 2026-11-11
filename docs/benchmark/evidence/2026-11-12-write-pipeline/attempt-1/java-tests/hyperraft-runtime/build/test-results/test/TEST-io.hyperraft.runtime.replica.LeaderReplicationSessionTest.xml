@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:33:49.102Z" hostname="runnervm7aw5e" time="0.057">
+  <properties/>
+  <testcase name="emptyProbeCanBeSupersededButDataAndOldEpochCannot(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.006"/>
+  <testcase name="repeatedTimeoutsPreserveOriginalDurableAckAndPayload(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.006"/>
+  <testcase name="earlyClaimIsRetiredOnEpochLossAndInvalidAckKeepsRetry(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.021"/>
+  <testcase name="conflictInvalidatesRemotePrefixBeforeLocalDurability(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.005"/>
+  <testcase name="conflictAndSnapshotReleaseRetainedAttempt(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.005"/>
+  <testcase name="acknowledgementCannotClaimUnsentOrUndurableEntries(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.005"/>
+  <testcase name="remotePrefixContinuesAcrossSeveralUndurableBatches(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationSessionTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

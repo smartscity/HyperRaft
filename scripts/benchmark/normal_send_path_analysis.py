@@ -106,12 +106,14 @@ def peer_capacity_overlaps(a,b,index,selected,windows):
     return totals
 
 
-def earlier_flights(events, owner, peers, audit=None, require_ack=False):
+def earlier_flights(events, owner, peers, audit=None, require_ack=False,
+                    required_windows=None, allow_retry_unknown=False):
     """Locate the prior RPC while it prevents a later request from sending.
 
     W1 only. Peer/request identity is exact; follower markers are associated by
-    the last log index on that peer, checked against the RPC range. Retries with ambiguous handler identities
-    invalidate this finer attribution rather than selecting a convenient attempt.
+    the last log index on that peer, checked against the RPC range. Ambiguous
+    retries fail strict callers or retain an explicit UNKNOWN interval when
+    requested; neither path selects a convenient follower attempt.
     """
     per_node = defaultdict(lambda: defaultdict(list))
     for e in events:
@@ -135,39 +137,63 @@ def earlier_flights(events, owner, peers, audit=None, require_ack=False):
         if e['type']=='io.hyperraft.SendPathProbe' and e['stage'] in ack_stages:
             if (e['stage']=='H_ACK_HANDLE' and e['thread']==owner) or (e['stage']!='H_ACK_HANDLE' and e['allowed']):
                 ack_markers[(e['peer'],e['requestId'])][e['stage']].append(e)
-    pending={};points=defaultdict(list)
+    pending={};retried=set();points=defaultdict(list)
     for e in probes:
         peer=e['peer'];key=(peer,e['requestId']);t=e['atNanos']
         if e['stage']=='TRACK' and e['lastIndex']>=e['firstIndex']:
             if any(p==peer for p,_ in pending):raise ValueError('earlier-flight split requires W1')
             pending[key]=e
         elif e['stage']=='RETRY' and key in pending:
-            raise ValueError('retry needs per-attempt follower identity before attribution')
+            if required_windows is None and not allow_retry_unknown:
+                raise ValueError('retry needs per-attempt follower identity before attribution')
+            retried.add(key)
         elif e['stage']=='ACK' and e.get('status') in ('ADVANCED','DEFERRED') and key in pending:
             start=pending.pop(key);i=start['lastIndex'];f=lookup[peer]
+            if required_windows is not None and not any(
+                    a < t and start['atNanos'] < b for a,b in required_windows.get(peer,[])):
+                # A flight after every measured first-send window cannot explain
+                # waiting before those sends. Preserve requests, scope only attribution.
+                retried.discard(key)
+                continue
+            if key in retried:
+                if not allow_retry_unknown:
+                    raise ValueError('retry needs per-attempt follower identity before attribution')
+                points[peer].extend([(start['atNanos'],'PREVIOUS_RETRY_UNRESOLVED'),(t,None)])
+                if audit is not None:
+                    audit.append(dict(peer=peer,requestId=start['requestId'],
+                        start=start['atNanos'],end=t,status='UNKNOWN_RETRY_ATTEMPT'))
+                retried.discard(key)
+                continue
             for stage in ('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT'):
                 marker=f[stage][i]
                 if not marker['firstIndex'] <= start['firstIndex'] <= i <= marker['lastIndex']:
                     raise ValueError('follower marker does not cover the prior RPC range')
-            bounds=[start['atNanos']]+[f[k][i]['startNanos'] for k in
-                ('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT')]+[t]
-            if bounds!=sorted(bounds):raise ValueError('unordered earlier-flight path')
+            follower=[f[k][i]['startNanos'] for k in
+                ('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT')]
+            if follower!=sorted(follower) or follower[-1]>t or start['atNanos']>t:
+                raise ValueError('unordered earlier-flight path')
+            # The post-publication TRACK marker can follow early follower work.
+            # Intersect that work with the observed window, without negative time.
+            bounds=[start['atNanos']]+[max(start['atNanos'],x) for x in follower]+[t]
             labels=['PREVIOUS_OUTBOUND','PREVIOUS_FOLLOWER_QUEUE','PREVIOUS_FOLLOWER_IO',
                     'PREVIOUS_FOLLOWER_COMPLETION','PREVIOUS_ACK_RETURN']
             for begin,label in zip(bounds,labels):points[peer].append((begin,label))
             io=f['IO_BEGIN'][i];force_key=(peer,io['thread'])
             ts=force_times.get(force_key,[]);fs=force_lookup.get(force_key,[])
-            spans=fs[bisect_left(ts,bounds[2]):bisect_left(ts,bounds[3])]
-            if any(e['endNanos']>bounds[3] for e in spans) or any(
+            spans=fs[bisect_left(ts,follower[1]):bisect_left(ts,follower[2])]
+            if any(e['endNanos']>follower[2] for e in spans) or any(
                     a['endNanos']>b['startNanos'] for a,b in zip(spans,spans[1:])):
                 raise ValueError('overlapping or out-of-I/O persistence force span')
             # Replace the coarse I/O label at exactly the same timestamp; do not
             # count nested force calls in addition to their enclosing I/O span.
-            points[peer].append((bounds[2],'PREVIOUS_FOLLOWER_IO_OTHER'))
+            if bounds[2]<bounds[3]:
+                points[peer].append((bounds[2],'PREVIOUS_FOLLOWER_IO_OTHER'))
             for e in spans:
-                points[peer].append((e['startNanos'],'PREVIOUS_FOLLOWER_'+e['stage']))
-                if e['endNanos']<bounds[3]:
-                    points[peer].append((e['endNanos'],'PREVIOUS_FOLLOWER_IO_OTHER'))
+                a,b=max(bounds[2],e['startNanos']),min(bounds[3],e['endNanos'])
+                if a<b:
+                    points[peer].append((a,'PREVIOUS_FOLLOWER_'+e['stage']))
+                    if b<bounds[3]:
+                        points[peer].append((b,'PREVIOUS_FOLLOWER_IO_OTHER'))
             if require_ack:
                 phases=ack_markers[key]
                 if any(len(phases[stage])!=1 for stage in ack_stages):
@@ -206,7 +232,7 @@ def pair_publications(markers, publications):
     return result
 
 
-def read(folder, require_ack=False):
+def read(folder, require_ack=False, allow_retry_unknown=False):
     folder=Path(folder)
     metadata=json.loads((folder/'stages.jfr.metadata.json').read_text())
     if metadata.get('exportTruncated') is not False: raise ValueError('truncated deep recording')
@@ -234,7 +260,6 @@ def read(folder, require_ack=False):
         work=activity(own)
         peers={e['peer'] for e in own if e['stage']=='WINDOW'}
         if len(peers)!=2:raise ValueError('missing effective peers')
-        blockers=earlier_flights(events,owner,peers,require_ack=require_ack)
         windows={p:Timeline([(e['endNanos'],(e['allowed'],e['nextIndex'],e['deferred']))
             for e in own if e['stage']=='WINDOW' and e['peer']==p]) for p in peers}
         queues={p:Timeline([(e['endNanos'],e['allowed']) for e in own
@@ -252,6 +277,7 @@ def read(folder, require_ack=False):
         by_index=defaultdict(list)
         for p in pubs:
             for i in range(p['firstIndex'],p['lastIndex']+1):by_index[i].append(p)
+        observations=[];required_windows=defaultdict(list)
         for rid,bind in sorted(binds.items()):
             i=bind['firstIndex'];a=accepted[i]['startNanos'];d=durable[i]['endNanos'];s=sent[i]['startNanos']
             preceding=[e for e in by_index[i] if e['endNanos']<=s]
@@ -260,6 +286,12 @@ def read(folder, require_ack=False):
             if pub['firstIndex']!=sent[i]['firstIndex'] or pub['lastIndex']!=sent[i]['lastIndex']:
                 raise ValueError('publication range differs from SENT')
             start=min(s,max(a,d))
+            observations.append((rid,i,a,d,s,peer,start))
+            if start<s:
+                required_windows[peer].append((start,s))
+        blockers=earlier_flights(events,owner,peers,require_ack=require_ack,
+            required_windows=required_windows,allow_retry_unknown=allow_retry_unknown)
+        for rid,i,a,d,s,peer,start in observations:
             parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer])
             overlaps.update(peer_capacity_overlaps(start,s,i,peer,windows))
             rows.append(dict(requestId=rid,index=i,peer=peer,accepted=a,durable=d,sent=s,

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.account.AccountComputationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:23:52.584Z" hostname="runnervm7aw5e" time="0.019">
+  <properties/>
+  <testcase name="orderedDebitsSeeOverlayAndKeepEveryResultAndFact()" classname="io.hyperraft.benchmark.account.AccountComputationTest" time="0.014"/>
+  <testcase name="crossAccountOrderAndConflictAreDeterministic()" classname="io.hyperraft.benchmark.account.AccountComputationTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

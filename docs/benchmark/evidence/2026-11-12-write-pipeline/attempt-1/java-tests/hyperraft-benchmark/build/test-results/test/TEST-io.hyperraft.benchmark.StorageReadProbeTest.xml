@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.StorageReadProbeTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-11-11T16:23:52.572Z" hostname="runnervm7aw5e" time="0.007">
+  <properties/>
+  <testcase name="reopenReadsColdOnceThenServesIdenticalWarmEntries(Path)" classname="io.hyperraft.benchmark.StorageReadProbeTest" time="0.007">
+    <skipped message="Assumption failed: assumption is not true" type="org.opentest4j.TestAbortedException">org.opentest4j.TestAbortedException: Assumption failed: assumption is not true
+	at org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:321)
+	at org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:120)
+	at org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:71)
+	at io.hyperraft.benchmark.StorageReadProbeTest.reopenReadsColdOnceThenServesIdenticalWarmEntries(StorageReadProbeTest.java:17)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</skipped>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

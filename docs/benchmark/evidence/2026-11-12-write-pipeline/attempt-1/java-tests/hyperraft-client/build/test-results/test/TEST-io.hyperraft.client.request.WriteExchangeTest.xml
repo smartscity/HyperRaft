@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.client.request.WriteExchangeTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:24:07.376Z" hostname="runnervm7aw5e" time="0.04">
+  <properties/>
+  <testcase name="explicitNotLeaderAllowsFiniteProbeAndDuplicateCompletionReleasesOnce()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.024"/>
+  <testcase name="noRetryPolicyStopsAfterFailedOfferAndExplicitRedirect()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.001"/>
+  <testcase name="successfulOfferWithLostResponseNeverResendsTheCommand()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.001"/>
+  <testcase name="failedOfferCanProbeAnotherNodeBeforeAnySuccessfulOffer()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.002"/>
+  <testcase name="shutdownBeforeOfferCompletionCannotClaimTheWriteWasUnsent()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.001"/>
+  <testcase name="malformedResultIsTypedFailureAndDoesNotResend()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.001"/>
+  <testcase name="timeoutBeforeOfferCompletionRemainsUnknownAndDoesNotRetry()" classname="io.hyperraft.client.request.WriteExchangeTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
