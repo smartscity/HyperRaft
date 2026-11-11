@@ -40,7 +40,7 @@ jobs:
           from normal_pipeline_validation import EXPERIMENT
           assert json.loads(Path('docs/benchmark/dispatch/2026-11-11-pipeline.json').read_text()) == {
               'experiment':'normal-write-pipeline','cases':len(schedule(EXPERIMENT))+12,
-              'budgetSeconds':2400,'automaticRetry':False,'revision':2,'qualificationRun':43056705184}
+              'budgetSeconds':2400,'automaticRetry':False,'revision':3,'qualificationRun':43056705184}
           PY
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
@@ -115,7 +115,7 @@ jobs:
               old_env=json.loads(z.read(next(n for n in z.namelist()
                   if n.startswith('compatibility/r5/') and n.endswith('/environment.json'))))
           properties=subprocess.check_output(['java','-XshowSettings:properties','-version'],stderr=subprocess.STDOUT,text=True)
-          for field,key in [('java.version','jdkVersion'),('java.vendor','jdkVendor')]:
+          for field,key in [('java.runtime.version','jdkVersion'),('java.vendor','jdkVendor')]:
               current=re.search(r'^\s*'+re.escape(field)+r' = (.+)$',properties,re.M).group(1).strip()
               assert current==old_env[key],(field,current,old_env[key])
           (target/'gate-results.md').write_text('Inherited full Java gate; unchanged production/test/build source.\n'

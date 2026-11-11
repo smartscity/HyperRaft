@@ -1,0 +1,9 @@
+{
+  "runId": 43063332138,
+  "source": "35c296e54b2a948f7b748b5129dba5e9b22f886e",
+  "benchmark": "NOT_RUN",
+  "failure": "Compared java.version with BenchmarkEnvironment java.runtime.version",
+  "observedShortVersion": "21.0.13",
+  "expectedRuntimeVersion": "21.0.13+9-LTS",
+  "correction": "Compare java.runtime.version on both sides; retain exact JDK equality"
+}

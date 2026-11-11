@@ -176,3 +176,10 @@ fixtures; six current-HyperRaft first-ACK details remain explicitly UNKNOWN. The
 full parent stage counts do not change. The report schema fixture and workflow
 YAML, shell and embedded Python syntax checks pass. This replay is not a new
 performance measurement.
+
+Continuation run `43063332138` stopped before timing because the workflow compared
+`java.version` (`21.0.13`) with the Benchmark environment's `java.runtime.version`
+(`21.0.13+9-LTS`). Revision 3 compares `java.runtime.version` on both sides; exact
+vendor/build equality remains required. No Java source changed and no measured
+case was executed. Workflow syntax, request revision and the owning environment
+capture property were checked before continuation.
