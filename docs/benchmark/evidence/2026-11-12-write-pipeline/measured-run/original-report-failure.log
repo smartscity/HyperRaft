@@ -1,0 +1,28 @@
+verify-and-measure	Independently qualify both populations	﻿2026-11-11T17:17:13.6405079Z ##[group]Run python3 -B scripts/benchmark/normal_pipeline_validation.py validate --output "$RUNNER_TEMP/pipeline/measurement" --report "$RUNNER_TEMP/pipeline/analysis"
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6406801Z [36;1mpython3 -B scripts/benchmark/normal_pipeline_validation.py validate --output "$RUNNER_TEMP/pipeline/measurement" --report "$RUNNER_TEMP/pipeline/analysis"[0m
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6408001Z [36;1mpython3 -B scripts/benchmark/normal_pipeline_validation.py validate-cold --output "$RUNNER_TEMP/pipeline/cold" --report "$RUNNER_TEMP/pipeline/analysis"[0m
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6409357Z [36;1mpython3 -B scripts/benchmark/normal_pipeline_review.py --measurement "$RUNNER_TEMP/pipeline/measurement" --cold-summary "$RUNNER_TEMP/pipeline/analysis/single-summary.json" --output "$RUNNER_TEMP/pipeline/analysis"[0m
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6429980Z shell: /usr/bin/bash -e {0}
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6430239Z env:
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6430455Z   BENCHMARK_RUNNER_CLASS: github-hosted
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6430851Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6431381Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6431776Z   MAVEN_ARGS: -ntp
+verify-and-measure	Independently qualify both populations	2026-11-11T17:17:13.6431995Z ##[endgroup]
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:37.4666752Z PASS: 12/12 independent first-write samples; 6/6 complete traces
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:57.8574136Z PASS: focused completion partitions and pre-readiness initialization
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2939042Z Traceback (most recent call last):
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2940580Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_pipeline_review.py", line 328, in <module>
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2942386Z     a=p.parse_args();report(a.measurement,a.cold_summary,a.output)
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2943464Z                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2944711Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_pipeline_review.py", line 112, in report
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2946078Z     stages=pooled(root,summary)
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2947203Z            ^^^^^^^^^^^^^^^^^^^^
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2948168Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_pipeline_review.py", line 70, in pooled
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2949729Z     if all(r['stages'][key] is not None for r in rows) else None
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2950443Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2951459Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_pipeline_review.py", line 70, in <genexpr>
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2952574Z     if all(r['stages'][key] is not None for r in rows) else None
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2953266Z            ~~~~~~~~~~~^^^^^
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.2953804Z KeyError: 'commit_queue'
+verify-and-measure	Independently qualify both populations	2026-11-11T17:18:58.3238005Z ##[error]Process completed with exit code 1.

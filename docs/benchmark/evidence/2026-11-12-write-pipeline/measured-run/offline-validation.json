@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "steadyCases": 27,
+  "coldCases": 12,
+  "remoteAnalysisReplay": {
+    "pipeline-summary.json": {
+      "remoteSha256": "349ac4c1d56cc7bf3c3842933b2fa6a905cd6f746392a802ece696480d460a77",
+      "localSha256": "349ac4c1d56cc7bf3c3842933b2fa6a905cd6f746392a802ece696480d460a77",
+      "identicalJson": true
+    },
+    "pipeline-paths.json": {
+      "remoteSha256": "60be64992de7cc608ae67301315b78d66e011d910350fc067c79d144b534040b",
+      "localSha256": "60be64992de7cc608ae67301315b78d66e011d910350fc067c79d144b534040b",
+      "identicalJson": true
+    },
+    "pipeline-deep-summary.json": {
+      "remoteSha256": "eccde852a2aafe66b15169852316cf92925ad4f3172706315dbec597375992d2",
+      "localSha256": "eccde852a2aafe66b15169852316cf92925ad4f3172706315dbec597375992d2",
+      "identicalJson": true
+    },
+    "single-summary.json": {
+      "remoteSha256": "c16c95def8c5627253a5d39796f4d4a40bc2441a3a03732e00e4a9eae6fc5fc5",
+      "localSha256": "c16c95def8c5627253a5d39796f4d4a40bc2441a3a03732e00e4a9eae6fc5fc5",
+      "identicalJson": true
+    }
+  },
+  "timingRerun": false
+}

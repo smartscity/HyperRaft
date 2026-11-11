@@ -1,0 +1,479 @@
+{
+  "H_AFTER": {
+    "allFollowers.persistence": {
+      "count": 12288,
+      "maxMs": 13.39371,
+      "meanMs": 3.455044291015625,
+      "p50Ms": 3.001858,
+      "p95Ms": 7.210122,
+      "p999Ms": 13.39371,
+      "p99Ms": 10.172354
+    },
+    "allFollowers.queue": {
+      "count": 12288,
+      "maxMs": 6.254031,
+      "meanMs": 0.7084647683919271,
+      "p50Ms": 0.369243,
+      "p95Ms": 2.328466,
+      "p999Ms": 6.254031,
+      "p99Ms": 4.036844
+    },
+    "coverage": {
+      "totalRequests": 6144,
+      "unknownFirstAckAttemptRequests": []
+    },
+    "phase12.other": {
+      "count": 6144,
+      "maxMs": 69.530948,
+      "meanMs": 9.242695626790365,
+      "p50Ms": 7.372693,
+      "p95Ms": 22.055391,
+      "p999Ms": 60.698516,
+      "p99Ms": 39.853572
+    },
+    "phase12.previousBusiness": {
+      "count": 6144,
+      "maxMs": 24.339976,
+      "meanMs": 1.7560080986328126,
+      "p50Ms": 0.89435,
+      "p95Ms": 6.238967,
+      "p999Ms": 19.028878,
+      "p99Ms": 11.871202
+    },
+    "phase12.total": {
+      "count": 6144,
+      "maxMs": 85.058564,
+      "meanMs": 10.998703725423178,
+      "p50Ms": 8.792411,
+      "p95Ms": 25.94821,
+      "p999Ms": 75.643881,
+      "p99Ms": 44.780394
+    },
+    "phase8.followerCompletion": {
+      "count": 6144,
+      "maxMs": 4.09691,
+      "meanMs": 0.31230757356770833,
+      "p50Ms": 0.154173,
+      "p95Ms": 1.135957,
+      "p999Ms": 3.786021,
+      "p99Ms": 2.250322
+    },
+    "phase8.followerPersistence": {
+      "count": 6144,
+      "maxMs": 13.39371,
+      "meanMs": 3.194261014160156,
+      "p50Ms": 2.787949,
+      "p95Ms": 6.761841,
+      "p999Ms": 13.39371,
+      "p99Ms": 9.539956
+    },
+    "phase8.followerQueue": {
+      "count": 6144,
+      "maxMs": 4.315166,
+      "meanMs": 0.6129223823242187,
+      "p50Ms": 0.312725,
+      "p95Ms": 1.943773,
+      "p999Ms": 4.315166,
+      "p99Ms": 3.597168
+    },
+    "phase8.outboundAndReceive": {
+      "count": 6144,
+      "maxMs": 12.693075,
+      "meanMs": 2.959291245768229,
+      "p50Ms": 2.59021,
+      "p95Ms": 6.621752,
+      "p999Ms": 12.693075,
+      "p99Ms": 8.983433
+    },
+    "phase8.returnAndLeaderConsumption": {
+      "count": 6144,
+      "maxMs": 29.279681,
+      "meanMs": 5.404572545084636,
+      "p50Ms": 4.716763,
+      "p95Ms": 10.897245,
+      "p999Ms": 26.402642,
+      "p99Ms": 19.495373
+    },
+    "phase9.ackToDispatch": {
+      "count": 6144,
+      "maxMs": 40.251601,
+      "meanMs": 2.5575897291666667,
+      "p50Ms": 0.761771,
+      "p95Ms": 13.01132,
+      "p999Ms": 36.779209,
+      "p99Ms": 21.573827
+    },
+    "phase9.beforeSend": {
+      "count": 6144,
+      "maxMs": 37.427853,
+      "meanMs": 9.181042242838542,
+      "p50Ms": 8.325379,
+      "p95Ms": 18.866573,
+      "p999Ms": 37.427853,
+      "p99Ms": 27.138854
+    },
+    "phase9.replication": {
+      "count": 6144,
+      "maxMs": 35.714644,
+      "meanMs": 12.483354760904946,
+      "p50Ms": 11.195588,
+      "p95Ms": 22.118561,
+      "p999Ms": 34.31926,
+      "p99Ms": 29.530951
+    },
+    "preSend.afterLocalIo": {
+      "count": 6144,
+      "maxMs": 25.603212,
+      "meanMs": 4.357599300130208,
+      "p50Ms": 3.466491,
+      "p95Ms": 12.274832,
+      "p999Ms": 25.603212,
+      "p99Ms": 18.754957
+    },
+    "preSend.beforeLocalIo": {
+      "count": 6144,
+      "maxMs": 21.544964,
+      "meanMs": 2.4255429777018227,
+      "p50Ms": 1.915074,
+      "p95Ms": 6.625383,
+      "p999Ms": 21.544964,
+      "p99Ms": 8.97637
+    },
+    "preSend.localIo": {
+      "count": 6144,
+      "maxMs": 22.546609,
+      "meanMs": 2.3978999650065105,
+      "p50Ms": 2.010298,
+      "p95Ms": 5.475258,
+      "p999Ms": 22.546609,
+      "p99Ms": 7.068686
+    },
+    "winnerPersistence.FORCE_DATA": {
+      "count": 6144,
+      "maxMs": 7.304182,
+      "meanMs": 1.2047777836914062,
+      "p50Ms": 0.909709,
+      "p95Ms": 3.156992,
+      "p999Ms": 7.304182,
+      "p99Ms": 5.350519
+    },
+    "winnerPersistence.FORCE_DIRECTORY": {
+      "count": 6144,
+      "maxMs": 0.0,
+      "meanMs": 0.0,
+      "p50Ms": 0.0,
+      "p95Ms": 0.0,
+      "p999Ms": 0.0,
+      "p99Ms": 0.0
+    },
+    "winnerPersistence.FORCE_METADATA": {
+      "count": 6144,
+      "maxMs": 7.32288,
+      "meanMs": 0.7433363860677084,
+      "p50Ms": 0.478659,
+      "p95Ms": 2.439965,
+      "p999Ms": 5.346363,
+      "p99Ms": 3.84884
+    },
+    "winnerPersistence.other": {
+      "count": 6144,
+      "maxMs": 10.079823,
+      "meanMs": 1.2461468444010417,
+      "p50Ms": 0.763964,
+      "p95Ms": 3.5976,
+      "p999Ms": 7.646238,
+      "p99Ms": 5.78456
+    }
+  },
+  "H_BEFORE": {
+    "allFollowers.persistence": {
+      "count": 12288,
+      "maxMs": 14.74423,
+      "meanMs": 5.412751173421223,
+      "p50Ms": 5.088463,
+      "p95Ms": 9.337733,
+      "p999Ms": 14.311294,
+      "p99Ms": 13.016082
+    },
+    "allFollowers.queue": {
+      "count": 12288,
+      "maxMs": 6.537206,
+      "meanMs": 0.6746349860026041,
+      "p50Ms": 0.362391,
+      "p95Ms": 2.36923,
+      "p999Ms": 6.537206,
+      "p99Ms": 3.805638
+    },
+    "coverage": {
+      "totalRequests": 6144,
+      "unknownFirstAckAttemptRequests": []
+    },
+    "phase12.other": {
+      "count": 6144,
+      "maxMs": 88.841743,
+      "meanMs": 10.918590704101563,
+      "p50Ms": 8.403589,
+      "p95Ms": 26.619118,
+      "p999Ms": 81.572439,
+      "p99Ms": 52.52873
+    },
+    "phase12.previousBusiness": {
+      "count": 6144,
+      "maxMs": 36.460712,
+      "meanMs": 1.893671212076823,
+      "p50Ms": 0.380657,
+      "p95Ms": 9.085139,
+      "p999Ms": 30.968642,
+      "p99Ms": 20.725636
+    },
+    "phase12.total": {
+      "count": 6144,
+      "maxMs": 125.302455,
+      "meanMs": 12.812261916178384,
+      "p50Ms": 9.337121,
+      "p95Ms": 32.217747,
+      "p999Ms": 112.541081,
+      "p99Ms": 71.765537
+    },
+    "phase8.followerCompletion": {
+      "count": 6144,
+      "maxMs": 7.535905,
+      "meanMs": 0.34367844319661456,
+      "p50Ms": 0.142077,
+      "p95Ms": 1.231264,
+      "p999Ms": 7.535905,
+      "p99Ms": 2.624361
+    },
+    "phase8.followerPersistence": {
+      "count": 6144,
+      "maxMs": 13.141067,
+      "meanMs": 4.954904479654949,
+      "p50Ms": 4.525392,
+      "p95Ms": 9.059045,
+      "p999Ms": 13.141067,
+      "p99Ms": 10.926026
+    },
+    "phase8.followerQueue": {
+      "count": 6144,
+      "maxMs": 4.211625,
+      "meanMs": 0.622582212890625,
+      "p50Ms": 0.339247,
+      "p95Ms": 2.056396,
+      "p999Ms": 4.211625,
+      "p99Ms": 3.112037
+    },
+    "phase8.outboundAndReceive": {
+      "count": 6144,
+      "maxMs": 22.091571,
+      "meanMs": 3.334620105143229,
+      "p50Ms": 2.96296,
+      "p95Ms": 7.282475,
+      "p999Ms": 22.091571,
+      "p99Ms": 9.075963
+    },
+    "phase8.returnAndLeaderConsumption": {
+      "count": 6144,
+      "maxMs": 42.203985,
+      "meanMs": 5.345394323730469,
+      "p50Ms": 4.458709,
+      "p95Ms": 12.399341,
+      "p999Ms": 32.31546,
+      "p99Ms": 23.288813
+    },
+    "phase9.ackToDispatch": {
+      "count": 6144,
+      "maxMs": 38.217355,
+      "meanMs": 2.2717127864583335,
+      "p50Ms": 0.407525,
+      "p95Ms": 10.53003,
+      "p999Ms": 37.804429,
+      "p99Ms": 19.069771
+    },
+    "phase9.beforeSend": {
+      "count": 6144,
+      "maxMs": 40.228966,
+      "meanMs": 12.873858738932292,
+      "p50Ms": 11.858908,
+      "p95Ms": 23.584463,
+      "p999Ms": 37.513627,
+      "p99Ms": 29.664121
+    },
+    "phase9.replication": {
+      "count": 6144,
+      "maxMs": 49.440598,
+      "meanMs": 14.601179564615885,
+      "p50Ms": 13.526059,
+      "p95Ms": 26.137795,
+      "p999Ms": 47.911315,
+      "p99Ms": 36.478771
+    },
+    "preSend.afterLocalIo": {
+      "count": 6144,
+      "maxMs": 30.076472,
+      "meanMs": 5.550678625325521,
+      "p50Ms": 4.188471,
+      "p95Ms": 15.532502,
+      "p999Ms": 29.982859,
+      "p99Ms": 21.06146
+    },
+    "preSend.beforeLocalIo": {
+      "count": 6144,
+      "maxMs": 16.065204,
+      "meanMs": 2.900054338704427,
+      "p50Ms": 2.352938,
+      "p95Ms": 6.694767,
+      "p999Ms": 16.065204,
+      "p99Ms": 12.939031
+    },
+    "preSend.localIo": {
+      "count": 6144,
+      "maxMs": 18.55175,
+      "meanMs": 4.423125774902344,
+      "p50Ms": 4.105565,
+      "p95Ms": 9.318616,
+      "p999Ms": 18.55175,
+      "p99Ms": 11.734447
+    },
+    "winnerPersistence.FORCE_DATA": {
+      "count": 6144,
+      "maxMs": 7.950804,
+      "meanMs": 1.2296466263020833,
+      "p50Ms": 0.895252,
+      "p95Ms": 3.721463,
+      "p999Ms": 7.950804,
+      "p99Ms": 4.975125
+    },
+    "winnerPersistence.FORCE_DIRECTORY": {
+      "count": 6144,
+      "maxMs": 4.416581,
+      "meanMs": 0.46262110595703126,
+      "p50Ms": 0.306835,
+      "p95Ms": 1.355276,
+      "p999Ms": 4.416581,
+      "p99Ms": 2.315612
+    },
+    "winnerPersistence.FORCE_METADATA": {
+      "count": 6144,
+      "maxMs": 8.43098,
+      "meanMs": 1.0734436918945311,
+      "p50Ms": 0.812357,
+      "p95Ms": 2.67775,
+      "p999Ms": 8.43098,
+      "p99Ms": 4.364539
+    },
+    "winnerPersistence.other": {
+      "count": 6144,
+      "maxMs": 7.896101,
+      "meanMs": 2.189193055501302,
+      "p50Ms": 1.752612,
+      "p95Ms": 5.149876,
+      "p999Ms": 7.889627,
+      "p99Ms": 7.842254
+    }
+  },
+  "JRAFT": {
+    "allFollowers.persistence": {
+      "count": 12288,
+      "maxMs": 9.816249,
+      "meanMs": 1.981633961751302,
+      "p50Ms": 1.572845,
+      "p95Ms": 5.008969,
+      "p999Ms": 9.173402,
+      "p99Ms": 5.855884
+    },
+    "allFollowers.queue": {
+      "count": 12288,
+      "maxMs": 9.346543,
+      "meanMs": 1.1748270233561198,
+      "p50Ms": 0.660411,
+      "p95Ms": 3.942862,
+      "p999Ms": 8.780313,
+      "p99Ms": 6.045078
+    },
+    "coverage": {
+      "totalRequests": 6144,
+      "unknownFirstAckAttemptRequests": []
+    },
+    "phase12.other": {
+      "count": 6144,
+      "maxMs": 77.202075,
+      "meanMs": 9.533836697265626,
+      "p50Ms": 4.748121,
+      "p95Ms": 35.580628,
+      "p999Ms": 76.220076,
+      "p99Ms": 58.392982
+    },
+    "phase12.previousBusiness": {
+      "count": 6144,
+      "maxMs": 35.804465,
+      "meanMs": 6.229846768391927,
+      "p50Ms": 3.692045,
+      "p95Ms": 20.497777,
+      "p999Ms": 33.423135,
+      "p99Ms": 27.151487
+    },
+    "phase12.total": {
+      "count": 6144,
+      "maxMs": 102.448249,
+      "meanMs": 15.763683465657552,
+      "p50Ms": 9.520243,
+      "p95Ms": 53.252521,
+      "p999Ms": 97.068634,
+      "p99Ms": 78.046952
+    },
+    "phase9.ackToDispatch": {
+      "count": 6144,
+      "maxMs": 3.417442,
+      "meanMs": 0.06809951611328124,
+      "p50Ms": 0.041969,
+      "p95Ms": 0.099407,
+      "p999Ms": 3.417442,
+      "p99Ms": 0.562036
+    },
+    "phase9.beforeSend": {
+      "count": 6144,
+      "maxMs": 28.440132,
+      "meanMs": 2.879688483886719,
+      "p50Ms": 1.900981,
+      "p95Ms": 7.940576,
+      "p999Ms": 28.440132,
+      "p99Ms": 15.731333
+    },
+    "phase9.replication": {
+      "count": 6144,
+      "maxMs": 32.975526,
+      "meanMs": 11.476532868652344,
+      "p50Ms": 10.199927,
+      "p95Ms": 20.573616,
+      "p999Ms": 32.522892,
+      "p99Ms": 28.176892
+    },
+    "preSend.afterLocalIo": {
+      "count": 6144,
+      "maxMs": 17.717127,
+      "meanMs": 1.1896481751302082,
+      "p50Ms": 0.241483,
+      "p95Ms": 4.980626,
+      "p999Ms": 15.624691,
+      "p99Ms": 12.705524
+    },
+    "preSend.beforeLocalIo": {
+      "count": 6144,
+      "maxMs": 9.651279,
+      "meanMs": 0.7749611691080729,
+      "p50Ms": 0.38845,
+      "p95Ms": 2.564536,
+      "p999Ms": 9.651279,
+      "p99Ms": 6.469948
+    },
+    "preSend.localIo": {
+      "count": 6144,
+      "maxMs": 13.002021,
+      "meanMs": 0.9150791396484375,
+      "p50Ms": 0.651394,
+      "p95Ms": 2.430315,
+      "p999Ms": 13.002021,
+      "p99Ms": 4.329402
+    }
+  }
+}

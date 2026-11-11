@@ -5,10 +5,27 @@ import unittest
 from unittest.mock import patch
 from normal_pipeline_validation import BASELINE, EXPERIMENT, roots, validate
 from normal_five_changes import schedule
-from normal_pipeline_review import complete_path_mean
+from normal_pipeline_review import complete_path_mean, stage_distribution
 
 
 class PipelineValidationTest(unittest.TestCase):
+    def test_only_structurally_absent_jraft_commit_stages_are_na(self):
+        for key in ('commit_queue', 'commit_io'):
+            self.assertIsNone(stage_distribution([{'stages': {}}], 'JRAFT', key))
+            self.assertIsNone(stage_distribution([{'stages': {key: None}}], 'JRAFT', key))
+            with self.assertRaisesRegex(ValueError, 'unexpected independent'):
+                stage_distribution([{'stages': {key: 0}}], 'JRAFT', key)
+
+    def test_missing_required_stage_is_not_hidden_as_na(self):
+        for variant, key in [('H_AFTER', 'commit_queue'), ('H_BEFORE', 'commit_io'),
+                             ('JRAFT', 'admission'), ('H_AFTER', 'delivery')]:
+            for missing in ({}, {key: None}):
+                with self.assertRaisesRegex(ValueError, 'missing required'):
+                    stage_distribution([{'stages': missing}], variant, key)
+        self.assertEqual(2, stage_distribution(
+            [{'stages': {'admission': 1_000_000}}, {'stages': {'admission': 3_000_000}}],
+            'JRAFT', 'admission')['meanMs'])
+
     def test_partial_ack_population_is_not_reported_as_full_population(self):
         paths={'H_AFTER':{'coverage':{'totalRequests':4},
             'phase8.followerQueue':{'count':3,'meanMs':1}}}

@@ -1,9 +1,16 @@
 # Write pipeline validation and comparison
 
-Status: IN_PROGRESS. The follow-up request authorizes correctness validation,
+Status: **VALIDATED_AND_MEASURED; REPORT_REPAIRED_OFFLINE**. The follow-up request authorizes correctness validation,
 Benchmark adaptation and actual GitHub Actions measurement after gates pass.
 This supersedes the source-only NOT_RUN restriction recorded in the implementation
 notes. It does not authorize merge, release or deployment.
+
+Final delivery: [Chinese report](../benchmark/analysis/2026-11-12-write-pipeline/README.zh-CN.md),
+[English report](../benchmark/analysis/2026-11-12-write-pipeline/README.en.md),
+[measured findings](../benchmark/analysis/2026-11-12-write-pipeline/findings.zh-CN.md),
+and [qualification evidence](../benchmark/analysis/2026-11-12-write-pipeline/evidence.md).
+The dated checkpoints below preserve earlier failures and NOT_RUN states; they
+are superseded by the final measured outcome at the end, not erased.
 
 ## Acceptance and scope
 
@@ -183,3 +190,42 @@ Continuation run `43063332138` stopped before timing because the workflow compar
 vendor/build equality remains required. No Java source changed and no measured
 case was executed. Workflow syntax, request revision and the owning environment
 capture property were checked before continuation.
+
+## Final measured outcome and report repair
+
+Run [43063882810](https://github.com/smartscity/HyperRaft/actions/runs/43063882810)
+measured `989cc7d`, whose production, Java tests/build and harness exactly match
+the full-gate `5ba10f0` snapshot. Inherited Java qualification is explicit:
+**836 tests, 202 integration, zero failures/errors, 5 intentional profile skips;
+ACTIVE_GATE 131/131, ARCHITECTURE_GATE 22/22, MISSING_TEST 0**. Current distributions
+were freshly built; current Python contracts and three complete-runtime native
+compatibility histories passed before measurement.
+
+**27/27 sustained cases and 12/12 cold cases completed.** Independent manifests,
+business results, aligned JRaft native settings, complete parent traces, cold
+partitions and pre-readiness initialization checks passed. The workflow then
+failed in report generation because JRaft structurally omits `commit_queue` and
+`commit_io`. The original workflow remains FAIL; it is not relabeled green.
+
+The offline report fix allows N/A only for these two JRaft fields and rejects
+missing required observations. Regression tests cover omitted/None structural
+fields, unexpected numeric JRaft values and missing measured values. The final
+Python suite is **153 PASS**. Replaying both complete raw populations locally
+reproduced all four Actions analysis JSON documents exactly. No timing rerun or
+production change was used to repair the report. Bilingual diagrams are rendered
+and inspected; final reproduction/numeric/link checks are in delivery-checks.json.
+
+Agent-free default workload: H mean **27.289 → 20.697 ms**, P99
+**76.278 → 64.635 ms**; J mean/P99 **12.142 / 29.136 ms**. With 4096 preloaded
+operations: H mean **19.355 → 13.287 ms**, P99 **39.594 → 23.385 ms**;
+J **7.373 / 14.987 ms**. The combined change improves these measured populations
+but does not beat JRaft. Diagnostic admission residence did not improve; commit
+queue and ACK-to-dispatch mean regressed while log/metadata persistence improved.
+No individual component ablation was run. Cold first-write latency remains higher
+than J despite passing required-class startup qualification.
+
+Historical reports remain intact. Full raw traces stay in the Actions artifact
+and local extracted directory, with compact request evidence and immutable
+manifests in the repository. Hosted same-JVM measurements are not a capacity SLA.
+Storage's guarded v2 activation still prevents direct old-binary rollback; an
+offline downgrade converter remains unimplemented. No merge, release or deployment.

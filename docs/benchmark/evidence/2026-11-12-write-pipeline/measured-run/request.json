@@ -1,0 +1,8 @@
+{
+  "experiment": "normal-write-pipeline",
+  "cases": 39,
+  "budgetSeconds": 2400,
+  "automaticRetry": false,
+  "revision": 3,
+  "qualificationRun": 43056705184
+}

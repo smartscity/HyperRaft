@@ -57,6 +57,17 @@ def complete_path_mean(paths, variant, key):
     return value.get('meanMs')
 
 
+def stage_distribution(rows, variant, key):
+    """Allow structural JRaft N/A only; missing measured boundaries fail closed."""
+    if variant == 'JRAFT' and key in ('commit_queue', 'commit_io'):
+        if any(r['stages'].get(key) is not None for r in rows):
+            raise ValueError(f'unexpected independent JRaft stage: {key}')
+        return None
+    if any(key not in r['stages'] or r['stages'][key] is None for r in rows):
+        raise ValueError(f'missing required stage: {variant}/{key}')
+    return distribution([r['stages'][key] for r in rows])
+
+
 def pooled(root, summary):
     result = {}
     for variant in VARIANTS:
@@ -66,8 +77,7 @@ def pooled(root, summary):
                 rows += [json.loads(s) for s in (root/sample['folder']/'request-stages.jsonl').read_text().splitlines()]
         if len(rows) != 6144:
             raise ValueError('incomplete report cohort')
-        result[variant] = {key: distribution([r['stages'][key] for r in rows])
-                           if all(r['stages'][key] is not None for r in rows) else None
+        result[variant] = {key: stage_distribution(rows, variant, key)
                            for key, _, _ in STAGES}
         result[variant]['e2e'] = distribution([sum(r['stages'][k] for k, _, additive in STAGES if additive) for r in rows])
     return result
@@ -131,6 +141,17 @@ def report(root, cold, output):
                   'Sustained load and cold first writes are separate populations. Old/current HyperRaft and JRaft share the runner, harness and aligned settings. Hosted same-JVM three-replica results are not production capacity or an SLA. Both use embedded submission and await real business results; replication uses Aeron versus Bolt/TCP. This is a complete-implementation comparison, not a pure Raft-algorithm comparison.'),'',
                   f"Actions: https://github.com/smartscity/HyperRaft/actions/runs/{summary['workflow']['runId']}",'',
                   f"H before: `{summary['sources']['before']['commit']}`; H current / harness: `{summary['sources']['r5']['commit']}`.",'',
+                  ('测量完成：27 组持续负载 + 12 组冷首笔，独立数据校验通过。Actions 的最后一步因报告脚本未识别 JRaft 第 10/11 项 N/A 而失败；本报告由同一份原始数据离线修复生成，没有重跑计时。' if zh else 'Measurement completed: 27 sustained cases and 12 cold writes, with independent validation passed. The last Actions step failed because the report script did not recognize structural JRaft N/A at positions 10/11. This report was repaired offline from the same raw data; timing was not rerun.'), '',
+                  '[Evidence / validation](evidence.md) · [Raw stage statistics](pooled-stages.json) · [Raw E2E statistics](pooled-fixed.json)', '',
+                  f'[{("本轮结论与优化优先级" if zh else "Findings and optimization priorities")}](findings.{language}.md)', '',
+                  '| '+('对齐条件 | 本轮设置' if zh else 'Matched condition | Setting')+' |', '|---|---|',
+                  '| '+('拓扑 / 业务' if zh else 'Topology / business')+' | 1 Group, 3 replicas, same JVM; ordinary account writes, actual Apply result |',
+                  '| '+('复制窗口 / 批次上限' if zh else 'Replication window / batch cap')+' | W1; 32 entries; 49,152 bytes/RPC |',
+                  '| '+('持久性' if zh else 'Durability')+' | H: data + recovery metadata force, commit metadata before Apply; J: sync=true, syncMeta=true |',
+                  '| '+('负载 / 重复' if zh else 'Work / repetitions')+' | 4,096 requests, 64 inflight, 512 warmup; 3 trials per variant/workload |',
+                  '| '+('历史数据场景' if zh else 'History workload')+' | 4,096 preloaded account operations |',
+                  '| '+('诊断' if zh else 'Diagnostics')+' | 2,048 requests/trial, 512 warmup; 6,144 requests/variant |',
+                  '| JRaft 1.4.1 | applyBatch=32; pipeline=true; disruptorBufferSize=4096 |', '',
                   '## '+('总览：先看全程' if zh else 'Overview: end-to-end first'),'']
         lines += [('以下是无 Java agent 的固定工作负载结果，保留常规资源观察。每行一个重复，不平均 P99。' if zh else
                   'Fixed-work results without the Java agent, retaining ordinary resource observation. One repetition per row; percentiles are not averaged.'),'',
@@ -166,7 +187,8 @@ def report(root, cold, output):
                   '  subgraph J[JRaft]','    direction TB',
                   '    J1["1 Apply queue"] --> J9["9 Memory replication + durable quorum"] --> J12["12 FSM queue"] --> J3["3 Compute"] --> J4["4 Install"] --> J5["5 Callback"]',
                   '    J9 -. "includes" .-> J8["8 Network + follower disk + ACK"]',
-                  '    J9 -. "overlaps send" .-> J6["6 Storage queue"] --> J7["7 Local log persistence"]','  end','```','',
+                  '    J9 -. "overlaps send" .-> J6["6 Storage queue"] --> J7["7 Local log persistence"]','  end','  H ~~~ J','```','',
+                  f'[{("流程图 SVG" if zh else "Flow SVG")}](flow.{language}.svg)', '',
                   '## '+('分项：哪里好、哪里慢，以及下一步' if zh else 'Each position: gains, gaps and next steps'),'']
         source_paths = [
             'hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java',
@@ -193,14 +215,43 @@ def report(root, cold, output):
             else:
                 cause = ('**根因状态：部分确认。** 上述执行机制可从源码确认，跨引擎差额中各机制的独立贡献尚未隔离。' if zh else '**Cause status: partially confirmed.** The mechanism is visible in source; its independent contribution to the cross-engine gap is not isolated.')
             lines += [f'### {i}. {ZH[i-1] if zh else title}','',
-                      '| H before Mean / P99 ms | H current Mean / P99 ms | J Mean / P99 ms | H current − J Mean | H current − before Mean |',
-                      '|---:|---:|---:|---:|---:|',
-                      '| '+' | '.join([f'{v["meanMs"]:.3f} / {v["p99Ms"]:.3f}' if v else 'N/A' for v in (before,after,j)]+[gap(means[1],means[2]),gap(means[1],means[0])])+' |','',
+                      '| H before Mean / P99 ms | H current Mean / P99 ms | J Mean / P99 ms | H current − J Mean | H current − J P99 | H current − before Mean |',
+                      '|---:|---:|---:|---:|---:|---:|',
+                      '| '+' | '.join([f'{v["meanMs"]:.3f} / {v["p99Ms"]:.3f}' if v else 'N/A' for v in (before,after,j)]+[gap(means[1],means[2]),gap(after['p99Ms'], j['p99Ms'] if j else None),gap(means[1],means[0])])+' |','',
                       NOTES[i-1][0 if zh else 1],'',
                       cause, '',
                       f"[{('源码位置' if zh else 'Source owner')}](https://github.com/smartscity/HyperRaft/blob/{summary['sources']['r5']['commit']}/{source_paths[i-1]}) · [raw stage statistics](pooled-stages.json) · `{key}`", '',
                       ('**证据边界。** 数值是本轮测量；机制来自当前源码。组合改造没有单项消融，不能把这个位置的变化全算给某一个改动。旧唤醒/锁试验不能直接外推到新流水线；未单独验证的方案保留 NOT_RUN。' if zh else
                        '**Evidence boundary.** Values are measured here; mechanisms are from current source. This combined change has no component ablation. Earlier wakeup/lock experiments do not directly transfer to the new pipeline. Unisolated candidates remain NOT_RUN.'),'']
+        lines += ['## '+('持续负载子步骤：第 1 项' if zh else 'Sustained children: position 1'), '',
+                  ('下列四段按请求先后顺序分割第 1 项，不包含接纳后的存储和复制。每行一个重复的 Mean / P99；不能相加 P99。J 没有这组 H 专用边界，不能以 0 代替。' if zh else 'These four sequential spans partition position 1 and exclude storage/replication after admission. Each row is a trial mean/P99; never add P99s. J lacks these H-specific boundaries; it is not zero.'), '',
+                  '| Variant | Trial | '+('子步骤 | Mean / P99 ms' if zh else 'Child | Mean / P99 ms')+' |', '|---|---:|---|---:|']
+        admission_labels = {
+            'driverToRuntime': ('1.1 调用驱动到运行时入口 · 线程/内存', '1.1 Driver to runtime entry · thread/memory'),
+            'serverToOffer': ('1.2 运行时入口到进入队列 · 内存/锁', '1.2 Runtime entry to enqueue · memory/lock'),
+            'mailboxResidence': ('1.3 入队到消费者取走 · 线程等待/合批', '1.3 Enqueue to dequeue · thread wait/batching'),
+            'extractedToReserved': ('1.4 取走到索引预留 · 线程/内存', '1.4 Dequeue to reservation · thread/memory')}
+        for sample in summary['samples']:
+            if sample['kind'] != 'diagnostic' or sample['variant'] == 'JRAFT':
+                continue
+            for key, label in admission_labels.items():
+                value = sample['admission']['spans'][key]
+                lines.append(f'| {sample["variant"]} | {sample["repetition"]} | {label[0 if zh else 1]} | {value["meanMs"]:.3f} / {value["p99Ms"]:.3f} |')
+        lines += ['', '### '+('12：从提交派发到开始业务计算' if zh else '12: commit dispatch to business computation'), '',
+                  ('H 的四段是与第 12 项相交后的顺序分区，均值之和等于该项均值。它们不是完整 I/O 或回调服务时间；正在运行的 State 可以在协议线程收取回执之前看到已发布的持久化进度，所以最后两段可能为零。J 没有相同提交写盘链路，见下方前序业务与其余时间分区。' if zh else 'H has four ordered partitions clipped to position 12; their means sum to its mean. These are not complete I/O/callback service times. Running State work may observe published durable progress before the protocol owner collects completion, so the last partitions may be zero. J lacks this commit-disk chain; its preceding-business/residual partition follows below.'), '',
+                  '| Variant | Trial | '+('子步骤 | Mean / P99 ms' if zh else 'Child | Mean / P99 ms')+' |', '|---|---:|---|---:|']
+        commit_labels = {
+            'commitQueueOverlap': ('12.1 等提交记录开始写 · 存储队列', '12.1 Wait to start commit write · storage queue'),
+            'commitIoOverlap': ('12.2 等提交记录持久化 · 磁盘', '12.2 Wait for commit durability · disk'),
+            'commitCallbackOverlap': ('12.3 已持久化，等待协议线程确认 · 线程', '12.3 Durable to owner confirmation · thread'),
+            'afterCallbackOverlap': ('12.4 已确认，等待 State 开始计算 · 线程', '12.4 Confirmed to State computation · thread')}
+        for sample in summary['samples']:
+            if sample['kind'] != 'diagnostic' or sample['variant'] == 'JRAFT':
+                continue
+            for key, label in commit_labels.items():
+                value = sample['attribution']['distributions'][key]
+                lines.append(f'| {sample["variant"]} | {sample["repetition"]} | {label[0 if zh else 1]} | {value["meanMs"]:.3f} / {value["p99Ms"]:.3f} |')
+        lines.append('')
         path_file = cold.parent / 'pipeline-paths.json'
         paths = json.loads(path_file.read_text())
         labels = {
@@ -214,6 +265,10 @@ def report(root, cold, output):
             'phase8.followerPersistence': ('8.3 首 ACK 对端持久化', '8.3 First-ACK follower persistence'),
             'phase8.followerCompletion': ('8.4 对端落盘到回 ACK', '8.4 Follower durable to ACK'),
             'phase8.returnAndLeaderConsumption': ('8.5 ACK 返回与 Leader 消费', '8.5 ACK return and leader handling'),
+            'winnerPersistence.FORCE_DATA': ('8.3.1 首 ACK 对端同步日志数据', '8.3.1 First-ACK follower data force'),
+            'winnerPersistence.FORCE_METADATA': ('8.3.2 首 ACK 对端同步元数据', '8.3.2 First-ACK follower metadata force'),
+            'winnerPersistence.FORCE_DIRECTORY': ('8.3.3 首 ACK 对端同步目录', '8.3.3 First-ACK follower directory force'),
+            'winnerPersistence.other': ('8.3.4 对端持久化其余工作', '8.3.4 Remaining follower persistence work'),
             'phase12.previousBusiness': ('12 等待期间前序业务重叠', '12 Overlap with preceding business'),
             'phase12.other': ('12 其余提交持久化与调度', '12 Remaining persistence and scheduling')}
         lines += ['## '+('持续负载子步骤：第 8、9、12 项' if zh else 'Sustained children: positions 8, 9 and 12'), '',
@@ -233,8 +288,8 @@ def report(root, cold, output):
         lines.append('')
         deep = json.loads((cold.parent/'pipeline-deep-summary.json').read_text())
         lines += ['### '+('9A：是否真的提前发送，以及落盘后仍在等什么' if zh else '9A: actual early sending and remaining post-durability waits'), '',
-                  ('“落盘前发送”按请求计数：它直接检验内存复制是否实际发生，但不表示可以提前提交。下面的分区只覆盖本地落盘完成后到首次发送的剩余区间，不覆盖整个 9A。' if zh else 'Sent-before-durable counts are request-weighted evidence of actual memory replication, not permission for early commit. The partitions below cover only the remaining interval from local durability to first send, not all of 9A.'), '',
-                  '| Variant | '+('落盘前发送 / 请求数 | 落盘后到发送 Mean / P99 ms' if zh else 'Sent before durable / requests | Durable-to-send Mean / P99 ms')+' |',
+                  ('“发送早于持久化标记”按请求计数，H 使用 DURABLE、J 使用 IO 结束标记。标记在持久化发布之后记录，不能把这些数量全部解释为物理落盘前发送；旧 H 也可能出现发布与标记之间的竞争。当前内存前缀复制能力另有源码和原生门禁证明，不能提前提交。下面只分解持久化标记到首次发送的非负剩余区间；提前发送的请求在此记 0，全部请求保留。' if zh else 'Sent-before-durable-marker counts compare H DURABLE and J IO-end observations. Markers follow persistence publication, so these counts do not all establish physical pre-force sends; old H can also race publication against its marker. Accepted-memory replication is separately source/native-gate qualified and cannot bypass commit durability. Below, only the nonnegative remaining marker-to-first-send span is partitioned; early sends contribute zero and all requests remain.'), '',
+                  '| Variant | '+('发送早于持久化标记 / 请求数 | 标记后到发送 Mean / P99 ms' if zh else 'Sent before durable marker / requests | Marker-to-send Mean / P99 ms')+' |',
                   '|---|---:|---:|']
         for variant in VARIANTS:
             value=deep[variant];cost=value['postDurable']
@@ -250,11 +305,29 @@ def report(root, cold, output):
             'OWNER_ENTRY':'进入协议线程', 'OUTSIDE_OWNER_QUEUED':'发送已排队，协议线程尚未执行',
             'OUTSIDE_OWNER_NOT_QUEUED':'协议线程未执行，发送尚未排队', 'EARLIER_FLIGHT':'窗口仍由上一批占用',
             'DEFERRED_ACK':'等待本地持久化约束释放', 'WINDOW_TRANSITION':'窗口转换中',
+            'PREVIOUS_OUTBOUND':'前一批占窗口：发送到对端入口',
+            'PREVIOUS_FOLLOWER_QUEUE':'前一批占窗口：对端排队',
+            'PREVIOUS_FOLLOWER_IO':'前一批占窗口：对端持久化',
+            'PREVIOUS_FOLLOWER_IO_OTHER':'前一批占窗口：对端持久化中未单列的工作',
+            'PREVIOUS_FOLLOWER_FORCE_DATA':'前一批占窗口：对端同步日志数据',
+            'PREVIOUS_FOLLOWER_FORCE_METADATA':'前一批占窗口：对端同步恢复元数据',
+            'PREVIOUS_FOLLOWER_FORCE_DIRECTORY':'前一批占窗口：对端同步目录',
+            'PREVIOUS_FOLLOWER_COMPLETION':'前一批占窗口：对端已落盘，准备回 ACK',
+            'PREVIOUS_ACK_RETURN':'前一批占窗口：ACK 返回及消费',
+            'PREVIOUS_ACK_BEFORE_RECEIVE':'前一批占窗口：ACK 尚未到 Leader',
+            'PREVIOUS_ACK_ADMISSION_WAIT':'前一批占窗口：ACK 等待入队',
+            'PREVIOUS_ACK_ADMISSION_WORK':'前一批占窗口：ACK 入队工作',
+            'PREVIOUS_ACK_INBOX_WAIT':'前一批占窗口：ACK 已入队，协议线程未取走',
+            'PREVIOUS_ACK_PROCESSING':'前一批占窗口：协议线程处理 ACK',
             'PREVIOUS_RETRY_UNRESOLVED':'前一批重发占用窗口；具体尝试耗时 UNKNOWN'}
         for variant in VARIANTS:
             for label,value in sorted(deep[variant]['parts'].items(),key=lambda x:-x[1]['meanMs']):
                 if value['meanMs']:
                     display=translations.get(label,label) if zh else label
+                    prefix='PREVIOUS_ACK_INBOX_WAIT_'
+                    if zh and label.startswith(prefix):
+                        owner=label[len(prefix):]
+                        display='前一批 ACK 已入队但未处理；此时'+translations.get(owner, '协议线程未运行' if owner=='OUTSIDE_OWNER' else owner)
                     lines.append(f'| {variant} | {display} (`{label}`) | {value["meanMs"]:.3f} | {value["p99Ms"]:.3f} |')
         lines.append('')
         lines += ['## '+('改动与实验账本' if zh else 'Change and experiment ledger'), '',
@@ -269,22 +342,24 @@ def report(root, cold, output):
         lines += ['## '+('冷首笔与原子子步骤' if zh else 'Cold first write and exclusive child steps'),'',
                   ('每个引擎、每种探针配置各 3 次新 JVM 首笔。没有上一笔业务；启动仍包括选主与 NO_OP。只有 3 次，P99/TPS 为 N/A。下面的独占子区间只在同一个父区间内部相加；方法 self 包含未打点调用和线程停顿，不是 CPU 指令级原子时间。' if zh else
                    'Three fresh-JVM first writes per engine/profile. No preceding business write; startup still includes election and NO_OP. P99/TPS are N/A. Exclusive children add only within their parent. Method self time includes unobserved callees and pauses, not CPU-instruction atomic time.'),'',
+                  ('H 的 1.1～1.4 与上方准入四段一致。5.1=状态安装到 Apply 标记；5.2=Apply 到结果发布；5.3=发布到结果线程消费；5.4=消费到响应决定；5.5=响应决定到开始派发（含收条清理）；5.6=派发到调用方观察完成。它们分割第 5 项，不包含后续步骤。9.1/9.2/9.3 对应 9A/9B/9C；8.1～8.5 见上方表。10.1/11.1/12.3/12.4 共同分割第 12 项。8.F1/F2 是两个对端的并行存储视图，不能再加到第 8 项。J 的 1.1/1.2 是 apply 调用与后续接纳等待，5.1/8.1/12.1 是其完整父区间，不能与 H 同号细项直接对齐。' if zh else 'H 1.1–1.4 follow the four admission spans above. 5.1=installation to Apply marker; 5.2=Apply to result publication; 5.3=publication to result-worker consumption; 5.4=consumption to response decision; 5.5=decision to delivery start, including receipt retirement; 5.6=delivery to caller observation. These partition 5 and exclude later work. 9.1/9.2/9.3 map to 9A/9B/9C; see 8.1–8.5 above. 10.1/11.1/12.3/12.4 partition 12. Parallel follower storage views 8.F1/F2 must not be added to 8. J 1.1/1.2 are its apply call and subsequent admission wait; J 5.1/8.1/12.1 cover their whole parents and are not equivalent to H children with those numbers.'), '',
                   '| Profile | Engine | Trial | E2E ms |','|---|---|---:|---:|']
         for sample in cold_summary['samples']:
             e2e=sample.get('e2eNanos')
             if e2e is None:
                 raise ValueError('missing cold E2E')
             lines.append(f'| {sample["profile"]} | {sample["engine"]} | {sample["trial"]} | {e2e/1e6:.3f} |')
-        for engine in ('HYPERRAFT','JRAFT'):
-            sample=next(s for s in cold_summary['samples'] if s['engine']==engine and s['diagnostic'] and s['trial']==1)
-            lines += ['',f'### {engine} · '+('第 1 次诊断首笔' if zh else 'first diagnostic trial'),'',
+        for sample in (s for s in cold_summary['samples'] if s['diagnostic']):
+            engine=sample['engine']
+            lines += ['',f'### {engine} · '+(f'第 {sample["trial"]} 次诊断首笔' if zh else f'diagnostic first-write trial {sample["trial"]}'),'',
                       '| Child | Wall ms | Exclusive measured methods (ms) |','|---|---:|---|']
             for region in sample['atomic']['regions']:
                 items=sorted(region['selfByMethod'].items(),key=lambda x:-x[1])
                 costs='; '.join(f'`{name}` {value/1e6:.3f}' for name,value in items if value)
                 lines.append(f'| {region["id"]} | {region["durationNanos"]/1e6:.3f} | {costs} |')
             if sample.get('deliveryDetail'):
-                lines += ['','| Focus | Exclusive operation | ms |','|---|---|---:|']
+                lines += ['', ('下面是另一种“显式操作”分区，与上面方法 self 表覆盖相同时间，不能重复相加。5.6 没有 WRITE_RETIRE 操作，操作视图全部 UNOBSERVED 是预期结果；其回调、解码和驱动工作见上面方法视图，并非整段完全没测。' if zh else 'The explicit-operation view below covers the same time as method self above; do not add them together. Position 5.6 has no WRITE_RETIRE operations, so an all-UNOBSERVED operation view is expected. Its callback/decoding/driver method breakdown is above; the span is not wholly unobserved.'), '',
+                          '| Focus | Exclusive operation | ms |','|---|---|---:|']
                 for region in sample['deliveryDetail']['regions']:
                     for operation,nanos in region['operations']['totals'].items():
                         lines.append(f'| {region["id"]} | `{operation}` | {nanos/1e6:.3f} |')

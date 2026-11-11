@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph H[HyperRaft]
+    direction TB
+    H1["1 排队与接纳<br/>5.609 ms Mean / 34.968 ms P99"] --> H9["9 发送与持久化多数派<br/>24.222 ms Mean / 58.355 ms P99"] --> H12["12 提交持久化与 State 交接<br/>10.999 ms Mean / 44.780 ms P99"] --> H3["3 业务计算<br/>0.081 ms Mean / 1.188 ms P99"] --> H4["4 安装状态<br/>0.049 ms Mean / 0.863 ms P99"] --> H5["5 结果分区与回调<br/>23.725 ms Mean / 163.274 ms P99"]
+    H9 -. "包含" .-> H8["8 网络、对端落盘与 ACK<br/>12.483 ms Mean / 29.531 ms P99"]
+    H9 -. "与发送并行" .-> H6["6 存储排队<br/>2.626 ms Mean / 10.154 ms P99"] --> H7["7 本地日志持久化<br/>2.857 ms Mean / 10.016 ms P99"]
+    H12 -. "包含" .-> H10["10 提交队列<br/>2.471 ms Mean / 14.188 ms P99"] --> H11["11 元数据同步<br/>0.963 ms Mean / 4.002 ms P99"]
+  end
+  subgraph J[JRaft]
+    direction TB
+    J1["1 Apply 队列<br/>1.042 ms Mean / 5.814 ms P99"] --> J9["9 内存复制与持久化多数派<br/>14.424 ms Mean / 42.170 ms P99"] --> J12["12 状态机队列<br/>15.764 ms Mean / 78.047 ms P99"] --> J3["3 业务计算<br/>0.106 ms Mean / 3.208 ms P99"] --> J4["4 安装状态<br/>0.084 ms Mean / 2.562 ms P99"] --> J5["5 结果回调<br/>0.138 ms Mean / 3.747 ms P99"]
+    J9 -. "包含" .-> J8["8 网络、对端落盘与 ACK<br/>11.477 ms Mean / 28.177 ms P99"]
+    J9 -. "与发送并行" .-> J6["6 存储排队<br/>0.907 ms Mean / 6.470 ms P99"] --> J7["7 本地日志持久化<br/>1.533 ms Mean / 5.948 ms P99"]
+  end
+  H ~~~ J

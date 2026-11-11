@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "generatedFilesIdentical": [
+    "README.en.md",
+    "README.zh-CN.md",
+    "flow.en.mmd",
+    "flow.zh-CN.mmd",
+    "overview.en.svg",
+    "overview.zh-CN.svg",
+    "pooled-fixed.json",
+    "pooled-stages.json"
+  ],
+  "twelvePositionCoverage": true,
+  "meanAndChildClosures": true,
+  "rawCompactCases": 111,
+  "svgXml": 4,
+  "rendering": {
+    "mermaid": "11.17.2",
+    "total": 4,
+    "passed": 4,
+    "results": [
+      {
+        "file": "flow.en.svg",
+        "status": "PASS",
+        "textBounds": "Mermaid layout"
+      },
+      {
+        "file": "flow.zh-CN.svg",
+        "status": "PASS",
+        "textBounds": "Mermaid layout"
+      },
+      {
+        "file": "overview.en.svg",
+        "status": "PASS",
+        "textBounds": "PASS"
+      },
+      {
+        "file": "overview.zh-CN.svg",
+        "status": "PASS",
+        "textBounds": "PASS"
+      }
+    ]
+  },
+  "inspectedImages": [
+    "overview.zh-CN.png",
+    "overview.en.png",
+    "flow.zh-CN.png",
+    "flow.en.png"
+  ],
+  "benchmarkRerun": false,
+  "localLinks": 65
+}
