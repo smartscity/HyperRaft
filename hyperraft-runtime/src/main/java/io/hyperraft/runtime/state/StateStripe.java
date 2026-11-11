@@ -10,9 +10,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
 /**
@@ -39,6 +37,8 @@ final class StateStripe {
     private final int maxQueriesPerGroup;
     private final Consumer<Throwable> onFailure;
     private final AtomicLong rejectedWork = new AtomicLong();
+    private final StateWorkSignal signal = new StateWorkSignal();
+    private final CompletableFuture<Void> stopped = new CompletableFuture<>();
     private int registeredGroups;
     private volatile Lifecycle lifecycle = Lifecycle.NEW;
     private Future<?> worker;
@@ -66,7 +66,7 @@ final class StateStripe {
                 DisruptorMailboxFactory.INSTANCE.create(
                         new MailboxSpec(
                                 "state-stripe-" + stripeId,
-                                Math.addExact(Math.addExact(maxGroups, auxiliaryCapacity),
+                                Math.addExact(Math.addExact(Math.multiplyExact(maxGroups, 2), auxiliaryCapacity),
                                         Math.multiplyExact(maxGroups, maxQueriesPerGroup)),
                                 64));
         queryCredits = new Semaphore(queries);
@@ -103,6 +103,7 @@ final class StateStripe {
             lifecycle = Lifecycle.FAILED;
             queue.close();
             discardQueued();
+            stopped.complete(null);
             throw failure;
         }
     }
@@ -118,6 +119,7 @@ final class StateStripe {
             rejectedWork.incrementAndGet();
             return false;
         }
+        signal.signal();
         return true;
     }
 
@@ -131,6 +133,8 @@ final class StateStripe {
         boolean admitted = running() && queue.tryPublish(work);
         if (!admitted) {
             rejectedWork.incrementAndGet();
+        } else {
+            signal.signal();
         }
         return admitted;
     }
@@ -154,9 +158,32 @@ final class StateStripe {
                 if (running()) {
                     throw new IllegalStateException("bounded State query queue invariant violated");
                 }
+            } else {
+                signal.signal();
             }
         }
         return query.result();
+    }
+
+    /**
+     * Publishes one retirement barrier from a stopped Group's lifetime.
+     *
+     * <p>Each registered Group has a reserved slot independent of Apply, query
+     * and auxiliary work. If shutdown has closed publication, callers wait for
+     * the worker's terminal completion instead of treating rejection as drainage.
+     */
+    CompletableFuture<Void> retire(StateRetirement retirement) {
+        if (!running()) {
+            return stopped;
+        }
+        if (queue.tryPublish(retirement)) {
+            signal.signal();
+            return retirement.completion();
+        }
+        if (running()) {
+            throw new IllegalStateException("bounded State retirement queue invariant violated");
+        }
+        return stopped;
     }
 
     void releaseQueryCredit() {
@@ -197,13 +224,16 @@ final class StateStripe {
     }
 
     private void run() {
+        signal.bind();
         try {
             while (running()) {
                 if (Thread.interrupted()) {
                     throw new InterruptedException("State stripe interrupted");
                 }
                 if (queue.drain(this::execute) == 0) {
-                    LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
+                    if (running()) {
+                        signal.awaitWork();
+                    }
                 }
             }
         } catch (InterruptedException failure) {
@@ -214,12 +244,17 @@ final class StateStripe {
         } catch (Throwable failure) {
             fail(failure);
         } finally {
-            synchronized (this) {
-                if (lifecycle != Lifecycle.FAILED) {
-                    lifecycle = Lifecycle.STOPPED;
+            try {
+                synchronized (this) {
+                    if (lifecycle != Lifecycle.FAILED) {
+                        lifecycle = Lifecycle.STOPPED;
+                    }
+                    queue.close();
+                    discardQueued();
                 }
-                queue.close();
-                discardQueued();
+            } finally {
+                signal.clear();
+                stopped.complete(null);
             }
         }
     }
@@ -245,9 +280,11 @@ final class StateStripe {
             lifecycle = Lifecycle.STOPPING;
         }
         queue.close();
+        signal.signal();
         if (worker == null) {
             discardQueued();
             lifecycle = Lifecycle.STOPPED;
+            stopped.complete(null);
         }
     }
 

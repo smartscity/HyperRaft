@@ -76,7 +76,15 @@ public final class SendPathProbe {
                 Sample sample = begin("WINDOW");
                 sample.peer = ((NodeId) entry.getKey()).value();
                 sample.nextIndex = ((ReplicationProgress) entry.getValue()).nextIndex();
-                sample.deferred = claims.containsKey(entry.getKey());
+                Object claim = claims.get(entry.getKey());
+                boolean independentRemotePrefix = claim != null
+                        && FIELDS.get(claim.getClass()).containsKey("promoted");
+                sample.remotePending = claim != null;
+                sample.deferred = claim != null && !independentRemotePrefix;
+                if (independentRemotePrefix) {
+                    sample.remoteAckIndex = (long) field(claim, "index");
+                    sample.nextIndex = Math.max(sample.nextIndex, sample.remoteAckIndex + 1);
+                }
                 sample.limitRequests = limits.maxRequests();
                 sample.limitBytes = limits.maxBytes();
                 Object window = windows.get(entry.getKey());
@@ -211,6 +219,8 @@ public final class SendPathProbe {
         public long limitRequests;
         public long limitBytes;
         public boolean deferred;
+        public boolean remotePending;
+        public long remoteAckIndex;
         public boolean allowed;
         public boolean failed;
     }

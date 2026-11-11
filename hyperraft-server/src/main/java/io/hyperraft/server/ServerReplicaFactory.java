@@ -44,6 +44,7 @@ final class ServerReplicaFactory {
     private final CommandCodec codec;
     private final ServerObservability observability;
     private final io.hyperraft.runtime.config.AppendSettings appends;
+    private final HostedLogs logs;
     private final IdentityHashMap<StateMachine, GroupId> machineOwners = new IdentityHashMap<>();
 
     ServerReplicaFactory(ServerConfig config, PeerTransport transport,
@@ -61,6 +62,18 @@ final class ServerReplicaFactory {
                          Map<GroupId, StateMachine> activeMachines,
                          ServerObservability observability,
                          io.hyperraft.runtime.config.AppendSettings appends) {
+        this(config, transport, apply, reads, machines, codec, activeMachines,
+                observability, appends, new HostedLogs(Math.max(1024, config.groups().size())));
+    }
+
+    ServerReplicaFactory(ServerConfig config, PeerTransport transport,
+                         ApplyCoordinator apply, ReadSettings reads,
+                         StateMachineFactory machines, CommandCodec codec,
+                         Map<GroupId, StateMachine> activeMachines,
+                         ServerObservability observability,
+                         io.hyperraft.runtime.config.AppendSettings appends,
+                         HostedLogs logs) {
+        this.logs = Objects.requireNonNull(logs, "logs");
         this.appends = Objects.requireNonNull(appends, "appends");
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
@@ -89,6 +102,7 @@ final class ServerReplicaFactory {
     }
 
     synchronized PreparedReplica prepare(GroupId groupId, GroupMembership seed, long admissionFloor) {
+        logs.requireAvailable(groupId);
         StateMachine machine = machines == null ? null
                 : Objects.requireNonNull(machines.create(groupId), "StateMachine");
         if (machine != null && machineOwners.containsKey(machine)) {
@@ -100,27 +114,29 @@ final class ServerReplicaFactory {
         }
         LogIoObserver ioObserver = observability.enabled()
                 ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
-        FileLogStorage opened = new FileLogStorage(config.storage().directory(),
-                config.node().nodeId(), groupId, config.storage().segmentBytes(),
-                TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), groupId.value()));
-        SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
-                config.node().nodeId(), groupId);
-        CommittedEntryApplier applier = machine == null ? entry -> {}
-                : new TypedStateMachineApplier(machine,
-                        Objects.requireNonNull(codec, "CommandCodec"));
-        applier = new TracedCommittedEntryApplier(applier, config.node().nodeId().value(), groupId.value());
-        if (observability.enabled()) {
-            applier = new ObservedCommittedEntryApplier(applier, observability.state());
-        }
-        // State only reads this log. Reserve its bounded slot before binding
-        // observations so a rejected or duplicate registration owns nothing to release.
-        apply.register(groupId, opened, applier);
-        ReplicaObservation observation = ReplicaObservation.disabled();
-        try {
+        try (ServerAssemblyScope assembly = new ServerAssemblyScope()) {
+            FileLogStorage opened = new FileLogStorage(config.storage().directory(),
+                    config.node().nodeId(), groupId, config.storage().segmentBytes(),
+                    TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), groupId.value()));
+            assembly.onFailure(opened::close);
+            SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
+                    config.node().nodeId(), groupId);
+            CommittedEntryApplier applier = machine == null ? entry -> {}
+                    : new TypedStateMachineApplier(machine,
+                            Objects.requireNonNull(codec, "CommandCodec"));
+            applier = new TracedCommittedEntryApplier(applier, config.node().nodeId().value(), groupId.value());
+            if (observability.enabled()) {
+                applier = new ObservedCommittedEntryApplier(applier, observability.state());
+            }
+            // Only a successful registration acquires State ownership to retire.
+            apply.register(groupId, opened, applier);
+            assembly.onFailure(() -> apply.unregisterAndDrain(groupId).toCompletableFuture().join());
+            assembly.onFailure(() -> observability.unregister(groupId));
             LogStorage log = observability.enabled()
                     ? new ObservedLogStorage(opened, observability.registry(),
                             observability.storageSegments().group(groupId)) : opened;
-            observation = observability.replica(groupId, reads.maxPendingReadsPerGroup());
+            ReplicaObservation observation = observability.replica(groupId, reads.maxPendingReadsPerGroup());
+            assembly.onFailure(observation::close);
             ReplicaRuntime replica = new ReplicaRuntime(config.clusterId(), groupId,
                     config.node().nodeId(), seed, peerEndpoints(), config.election(),
                     new FileElectionMetadataStorage(config.storage().directory(),
@@ -129,21 +145,22 @@ final class ServerReplicaFactory {
                     machine instanceof SnapshotStateMachine snapshot ? snapshot : null,
                     observation, config.governance() == null ? null : config.governance().authorityId(), admissionFloor)
                     .configureAppends(appends).configureReplication(config.replication());
+            assembly.onFailure(() -> replica.stopAndDrain().toCompletableFuture().join());
+            PreparedReplica prepared = new PreparedReplica(replica, log, store, machine);
             if (machine != null) {
                 machineOwners.put(machine, groupId);
+                assembly.onFailure(() -> machineOwners.remove(machine));
             }
-            return new PreparedReplica(replica, log, store, machine);
-        } catch (RuntimeException | Error failure) {
-            observation.close();
-            observability.unregister(groupId);
-            apply.unregister(groupId);
-            throw failure;
+            logs.retain(groupId, log);
+            assembly.transferOwnership();
+            return prepared;
         }
     }
 
     synchronized void unregister(GroupId groupId) {
-        apply.unregister(groupId);
+        apply.unregisterAndDrain(groupId).toCompletableFuture().join();
         machineOwners.entrySet().removeIf(entry -> entry.getValue().equals(groupId));
+        logs.release(groupId);
     }
 
     private Map<NodeId, Endpoint> peerEndpoints() {

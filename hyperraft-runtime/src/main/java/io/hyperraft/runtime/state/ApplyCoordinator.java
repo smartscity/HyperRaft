@@ -129,6 +129,17 @@ public final class ApplyCoordinator implements AutoCloseable {
         roster.unregister(groupId);
     }
 
+    /**
+     * Withdraws a Group and waits asynchronously for earlier State work to retire.
+     *
+     * <p>The Server resource owner awaits this off State/protocol workers before
+     * closing a persistent log. Replica storage work must be drained separately.
+     * Group removal does not reclaim its lifetime mailbox reservation.
+     */
+    public synchronized java.util.concurrent.CompletionStage<Void> unregisterAndDrain(GroupId groupId) {
+        return roster.unregister(groupId).minimalCompletionStage();
+    }
+
     public synchronized void start(ExecutorService executionPool) {
         if (started) {
             throw new IllegalStateException("ApplyCoordinator already started");

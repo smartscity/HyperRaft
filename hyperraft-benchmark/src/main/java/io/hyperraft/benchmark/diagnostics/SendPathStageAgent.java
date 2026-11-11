@@ -34,7 +34,10 @@ public final class SendPathStageAgent {
                 .type(named("io.hyperraft.runtime.replica.ReplicaAgent"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("step"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaStorage"))
-                .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("complete"))))
+                .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(
+                        named("complete").and(t.getDeclaredMethods().filter(named("complete")
+                                .and(takesArguments(boolean.class))).isEmpty()
+                                ? takesArguments(0) : takesArguments(boolean.class)))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaInbox"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(
                         namedOneOf("drainAcknowledgement", "drainAhead", "drainBatch")))
@@ -42,6 +45,7 @@ public final class SendPathStageAgent {
                 .type(named("io.hyperraft.runtime.replica.LeaderReplicationFlow"))
                 .transform((b, t, l, m, d) -> b
                         .visit(Advice.to(Span.class).on(namedOneOf("prepareAppend", "sendAppend", "heartbeat", "advanceCommit")))
+                        .visit(Advice.to(AcceptedMemory.class).on(named("acceptedReplication").and(takesArguments(1))))
                         .visit(Advice.to(Pump.class).on(named("pump"))))
                 .type(named("io.hyperraft.runtime.replica.LeaderReplicationSession"))
                 .transform((b, t, l, m, d) -> b
@@ -128,6 +132,27 @@ public final class SendPathStageAgent {
         @Advice.OnMethodEnter(suppress = Throwable.class)
         public static SendPathProbe.Sample enter(@Advice.Argument(0) NodeId peer) {
             var sample = SendPathProbe.begin("H_MEMORY");
+            if (sample != null) {
+                sample.peer = peer.value();
+            }
+            return sample;
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)
+        public static void exit(@Advice.Enter SendPathProbe.Sample sample,
+                @Advice.Return Replication request, @Advice.Thrown Throwable failure) {
+            if (sample != null && request != null) {
+                sample.firstIndex = request.prevLogIndex() + 1;
+                sample.lastIndex = request.prevLogIndex() + request.entries().size();
+            }
+            SendPathProbe.finish(sample, failure);
+        }
+    }
+
+    public static class AcceptedMemory {
+        @Advice.OnMethodEnter(suppress = Throwable.class)
+        public static SendPathProbe.Sample enter(@Advice.Argument(0) NodeId peer) {
+            var sample = SendPathProbe.begin("H_ACCEPTED_MEMORY");
             if (sample != null) {
                 sample.peer = peer.value();
             }

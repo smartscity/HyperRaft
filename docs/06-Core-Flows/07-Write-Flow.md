@@ -23,10 +23,11 @@ sequenceDiagram
     Replica->>Replica: seal count/byte/time bounded batch; bind each result slot
     par Local durability
         Replica->>Log: append(List) and publish durable batch boundary
-    and Eligible caught-up peers
-        Replica->>Replica: send immutable reserved batch
+    and Eligible peers
+        Replica->>Replica: send bounded immutable accepted or durable prefix
     end
-    Replica->>Replica: consume ACK after local durability; advance commit by quorum
+    Replica->>Replica: release send window on valid ACK; qualify commit by durable quorum
+    Replica->>Log: persist eligible commit progress
     Replica->>State: submit committed index
     State->>Machine: apply committed Command in log order
     Machine-->>State: stable business R
@@ -40,7 +41,8 @@ sequenceDiagram
 The local append is asynchronous relative to the Replica Agent. Logical indices
 are reserved by the protocol owner, while an ordered storage queue coalesces and
 persists accepted batches on shared workers without owner collection between
-batches. Durable `lastIndex` remains the recovery and local-voter boundary. Replication to caught-up peers can overlap that append,
+batches. Durable `lastIndex` remains the recovery and local-voter boundary.
+Replication can use the bounded accepted-memory prefix while local append is in flight,
 while eligible same-term ACK observations may proceed during classified storage
 work; quorum progress remains capped by local durability. Term/vote persistence
 precedes write admission. Replication and commit obey the current-term quorum rule. A follower rejects a write with
@@ -66,8 +68,11 @@ Shared storage workers combine adjacent compatible commands and persist them in
 order, yielding after eight physical operations. A commit can queue between
 appends once the durable quorum qualifies; its notification remains owner-only.
 Queued peer/control work suppresses fresh append refill before exclusive barriers.
-Replication uses the already durable prefix; a speculative reservation alone
-cannot supply a new prefix. Per-entry result slots preserve the correct business
+The accepted-log owner retains immutable entries and their term until the owner
+collects their append completion. Validated remote ACKs free sending capacity
+independently of local disk progress, but only locally durable progress can enter
+commit qualification. Reservation alone remains insufficient for commit or Apply.
+Per-entry result slots preserve the correct business
 result through storage-side coalescing. A shared storage force does not create cross-entry atomicity.
 
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
@@ -76,15 +81,24 @@ batch and returns individual results after committed apply. Business batching,
 replication batching and storage batching are separate boundaries. Neither this
 extension nor the historical Deprecated label removes the batching objective.
 
-The original durable metadata format is retained. A normal same-segment append
-batch forces data once, publishes metadata once and forces its directory once.
-A later commit publication needs its own metadata and directory forces. Rotation,
-conflict truncation and snapshots have additional ordered operations. These costs
-are not repeated per entry in the ordinary append batch. See the owning
+The 2026-11-11 storage revision uses a versioned guard and bounded metadata
+journal, while retaining legacy readers in the new implementation. An ordinary
+same-segment append forces data then its journal metadata record; an eligible
+commit forces its own metadata record before publication. Bounded checkpoints,
+rotation, conflict truncation and snapshots retain their additional ordered
+operations. Old binaries reject an upgraded metadata guard. These costs are not
+repeated per entry in an ordinary batch. See the owning
 [storage format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
 
+The Replica owner collects a bounded batch of completions and eligible queue-head
+ACKs, coalesces repeated commit/replication requests, and bounds append refill.
+An idle storage consumer starts after the owner submission scope; an already
+running consumer continues autonomously. This is not a fixed batching delay.
+The implementation is NOT_VERIFIED: no build, tests or new Benchmark were run
+for the [2026-11-11 revision](../engineering/Write-Pipeline-Implementation-2026-11-11.md).
+
 Replication timeouts retransmit the same immutable request and correlation ID.
-One pending batch is retained per effective peer until ACK, conflict response,
+A configured bounded window of pending batches is retained per effective peer until ACK, conflict response,
 snapshot progress or leadership loss. A retry cannot discard a delayed durable
 ACK merely by replacing its ID. Success remains capped by the request's sent
 boundary and local durable log; stale responses cannot rewind newer progress.

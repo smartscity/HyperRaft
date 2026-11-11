@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.LogMetadataJournalTest" tests="12" skipped="0" failures="1" errors="0" timestamp="2026-11-11T16:03:23.352Z" hostname="LideMacBook-Pro-2.local" time="3.73">
+  <properties/>
+  <testcase name="missingOrForeignJournalNeverFallsBackToGuardMetadata(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.41"/>
+  <testcase name="migratesLegacyMetadataAndRejectsTheOldReader(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.189"/>
+  <testcase name="reusesActiveChannelsAndReleasesThemBeforeDestructiveMutationAndClose(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.365"/>
+  <testcase name="closeIsIdempotentAndRetainsOnlyPublishedMetadata(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.19">
+    <failure message="java.lang.IllegalStateException: log storage is closed" type="java.lang.IllegalStateException">java.lang.IllegalStateException: log storage is closed
+	at io.hyperraft.storage.log.FileLogStorage.checkOpen(FileLogStorage.java:499)
+	at io.hyperraft.storage.log.FileLogStorage.lastIndex(FileLogStorage.java:289)
+	at io.hyperraft.storage.log.LogMetadataJournalTest.closeIsIdempotentAndRetainsOnlyPublishedMetadata(LogMetadataJournalTest.java:269)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="ordinaryAppendAndCommitDoNotReplaceTheGuardOrForceDirectory(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.28"/>
+  <testcase name="incompleteTrailingRecordRecoversThePreviousDurableBoundary(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.226"/>
+  <testcase name="sequenceGapAndCommittedRegressionFailClosed(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.413"/>
+  <testcase name="partialJournalWritePoisonsOwnerAndDoesNotPublishAppendedData(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.32"/>
+  <testcase name="completeCorruptFinalRecordFailsBeforeDataRecovery(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.282"/>
+  <testcase name="failedCheckpointPreservesPreviousPublicationAndPoisonsTheWriter(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.414"/>
+  <testcase name="failedJournalForceHasAnUncertainOutcomeButCannotAdvanceLiveVisibility(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.269"/>
+  <testcase name="boundedCheckpointPreservesLastAndCommitBeforeTheNextAppend(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.361"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

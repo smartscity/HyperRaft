@@ -26,6 +26,10 @@ import java.util.concurrent.ExecutorService;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaAgent {
+    private static final int COMPLETIONS_PER_TURN = 32;
+    private static final int ACKNOWLEDGEMENTS_PER_TURN = 32;
+    private static final int APPEND_BATCHES_PER_TURN = 4;
+    private static final long TURN_BUDGET_NANOS = 250_000L;
     private final ReplicaLifecycle lifecycle;
     private final ReplicaInbox inbox;
     private final ReplicaStorage storage;
@@ -66,76 +70,106 @@ final class ReplicaAgent {
             return false;
         }
         long started = System.nanoTime();
-        boolean readProgress = false;
+        boolean turnOpen = false;
         try {
-            long now = started;
-            var progress = reads.step(now);
-            readProgress = progress.worked();
-            if (progress.admitted()) {
-                return true;
-            }
-            boolean heartbeatProgress = protocol.heartbeat(now);
-            boolean completionProgress = false;
-            if (storage.busy()) {
-                completionProgress = storage.complete();
-                if (storage.busy()) {
-                    boolean acknowledgementProgress = storage.permitsMemoryReplication()
-                            && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
-                    boolean replicationProgress = storage.permitsMemoryReplication()
-                            && protocol.scheduleReplication();
-                    boolean appendProgress = storage.permitsMemoryReplication()
-                            && inbox.drainAhead(protocol::append, protocol.appendCapacity());
-                    return appendProgress || completionProgress || acknowledgementProgress || replicationProgress
-                            || heartbeatProgress || readProgress;
-                }
-            }
-            boolean transferProgress = protocol.transferTick(now);
-            if (storage.busy()) {
-                return true;
-            }
-            boolean snapshotProgress = protocol.snapshotTick();
-            if (storage.busy()) {
-                return true;
-            }
-            boolean membershipProgress = protocol.membershipTick();
-            if (storage.busy()) {
-                return true;
-            }
-            boolean governanceProgress = protocol.governanceTick(System.nanoTime());
-            if (storage.busy()) {
-                return true;
-            }
-            boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
-                    protocol::change, protocol::transferLeadership);
-            if (storage.busy()) {
-                return true;
-            }
-            boolean electionProgress = protocol.elect(System.nanoTime());
-            if (storage.busy()) {
-                return true;
-            }
-            boolean replicationProgress = protocol.scheduleReplication();
-            return completionProgress
-                    || electionProgress
-                    || heartbeatProgress
-                    || snapshotProgress
-                    || membershipProgress
-                    || inboundProgress
-                    || transferProgress
-                    || governanceProgress
-                    || replicationProgress
-                    || readProgress;
+            storage.beginTurn();
+            turnOpen = true;
+            protocol.beginTurn();
+            boolean worked = stepOwner(started, started + TURN_BUDGET_NANOS);
+            protocol.finishTurn();
+            storage.finishTurn();
+            turnOpen = false;
+            return worked;
         } catch (Throwable cause) {
             observation.failed();
-            fail(
-                    cause instanceof CompletionException && cause.getCause() != null
-                            ? cause.getCause()
-                            : cause);
-            return readProgress;
+            fail(cause instanceof CompletionException && cause.getCause() != null
+                    ? cause.getCause() : cause);
+            return false;
         } finally {
+            if (turnOpen) {
+                protocol.cancelTurn();
+                storage.abortTurn();
+            }
             stateSampler.publish(false);
             observation.completedCycle(started);
         }
+    }
+
+    private boolean stepOwner(long now, long deadline) {
+        var progress = reads.step(now);
+        boolean readProgress = progress.worked();
+        if (progress.admitted()) {
+            return true;
+        }
+        boolean heartbeatProgress = protocol.heartbeat(now);
+        boolean completionProgress = false;
+        if (storage.busy()) {
+            completionProgress = storage.completeBatch(COMPLETIONS_PER_TURN, deadline);
+            protocol.flushProgress();
+            if (storage.busy()) {
+                return progressWhileStoring(deadline) || completionProgress || heartbeatProgress || readProgress;
+            }
+        }
+        boolean transferProgress = protocol.transferTick(now);
+        if (storage.busy()) {
+            return true;
+        }
+        boolean snapshotProgress = protocol.snapshotTick();
+        if (storage.busy()) {
+            return true;
+        }
+        boolean membershipProgress = protocol.membershipTick();
+        if (storage.busy()) {
+            return true;
+        }
+        boolean governanceProgress = protocol.governanceTick(System.nanoTime());
+        if (storage.busy()) {
+            return true;
+        }
+        boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
+                protocol::change, protocol::transferLeadership);
+        if (storage.busy()) {
+            progressWhileStoring(deadline);
+            return true;
+        }
+        boolean electionProgress = protocol.elect(System.nanoTime());
+        if (storage.busy()) {
+            return true;
+        }
+        boolean replicationProgress = protocol.scheduleReplication();
+        return completionProgress || electionProgress || heartbeatProgress || snapshotProgress
+                || membershipProgress || inboundProgress || transferProgress || governanceProgress
+                || replicationProgress || readProgress;
+    }
+
+    /**
+     * Makes bounded memory-only progress without skipping a blocking head message.
+     *
+     * <p>Each category gets one attempt even after its time budget expires. This
+     * avoids starvation when an earlier operation has a long scheduling pause.
+     */
+    private boolean progressWhileStoring(long deadline) {
+        if (!storage.permitsMemoryReplication()) {
+            return false;
+        }
+        boolean worked = false;
+        for (int count = 0; count < ACKNOWLEDGEMENTS_PER_TURN
+                && (count == 0 || System.nanoTime() < deadline); count++) {
+            if (!inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                break;
+            }
+            worked = true;
+        }
+        protocol.flushProgress();
+        worked = protocol.scheduleReplication() || worked;
+        for (int count = 0; count < APPEND_BATCHES_PER_TURN
+                && (count == 0 || System.nanoTime() < deadline); count++) {
+            if (!inbox.drainAhead(protocol::append, protocol.appendCapacity())) {
+                break;
+            }
+            worked = true;
+        }
+        return worked;
     }
 
     private void fail(Throwable cause) {

@@ -1,0 +1,4 @@
+HYPERRAFT: complete first-write trace and empty baseline PASS
+HYPERRAFT: atomic hierarchy and parent closure PASS
+JRAFT: complete first-write trace and empty baseline PASS
+JRAFT: atomic hierarchy and parent closure PASS

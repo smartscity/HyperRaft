@@ -90,19 +90,33 @@ final class ServerReplicaLifecycle {
                 snapshotRegistered = true;
             }
             hosted.host(groupId, prepared.replica());
-            clients.register(groupId, prepared.replica(), prepared.machine());
             observability.register(groupId,
                     new ReplicaDiagnosticContributor(prepared.replica()));
+            clients.register(groupId, prepared.replica(), prepared.machine());
             return prepared.replica();
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             if (hosted.find(groupId) == prepared.replica()) {
-                hosted.unhost(groupId);
+                try {
+                    hosted.unhost(groupId);
+                } catch (RuntimeException cleanup) {
+                    failure.addSuppressed(cleanup);
+                }
             }
-            if (snapshotRegistered) {
-                snapshots.unregister(groupId);
+            HostedReplicas.Retirement retirement = hosted.retire(prepared.replica());
+            if (retirement.failure() != null && retirement.failure() != failure) {
+                failure.addSuppressed(retirement.failure());
             }
-            observability.unregister(groupId);
-            factory.unregister(groupId);
+            if (retirement.drained()) {
+                try {
+                    if (snapshotRegistered) {
+                        snapshots.unregister(groupId);
+                    }
+                    observability.unregister(groupId);
+                    factory.unregister(groupId);
+                } catch (RuntimeException cleanup) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
             throw failure;
         }
     }

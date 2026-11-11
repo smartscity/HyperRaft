@@ -8,221 +8,257 @@ import io.hyperraft.observability.metric.ClientObservation.Result;
 import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.runtime.replica.ReplicaRuntime;
 import io.hyperraft.runtime.state.ApplyCoordinator;
+import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
+import io.hyperraft.tools.concurrent.ExecutorSpec;
+import io.hyperraft.tools.concurrent.ManagedExecutor;
+import io.hyperraft.tools.concurrent.ShutdownPolicy;
 import io.hyperraft.transport.rpc.WriteRequest;
 import io.hyperraft.transport.rpc.WriteResponse;
 import io.hyperraft.transport.rpc.WriteStatus;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Semaphore;
 import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 
 /**
- * Leader-local bounded write receipts, observed after the Apply Pipeline
- * advances.
+ * Routes Leader-local write receipts to a fixed number of bounded result owners.
+ *
+ * <p>Admission and completion share only the selected stripe's monitor. A single
+ * managed pool hosts those stripes; no worker belongs to an individual Group.
+ * State and protocol owners signal results without invoking client continuations.
  */
 public final class WriteCompletionTracker {
-    private final Map<GroupId, GroupWrites> groups;
+    private enum Lifecycle {
+        NEW,
+        RUNNING,
+        STOPPING,
+        STOPPED
+    }
+
+    private final List<WriteResultStripe> stripes;
+    private final Semaphore groupSlots;
     private final ApplyCoordinator apply;
     private final int maxPendingWrites;
     private final long timeoutNanos;
     private final WriteOutcomeSink outcomes;
     private final ClientObservation observation;
     private final IntFunction<QueueSlot> queueObservation;
-    private final WriteResultDispatch dispatch = new WriteResultDispatch(this::drain);
-    private volatile boolean accepting = true;
+    private volatile Lifecycle lifecycle = Lifecycle.NEW;
+    private ManagedExecutor workers;
 
-    public WriteCompletionTracker(
-            Map<GroupId, ReplicaRuntime> replicas,
-            ApplyCoordinator apply,
-            int maxPendingWrites,
-            Duration pendingTimeout,
-            BiConsumer<Endpoint, WriteResponse> responses) {
+    public WriteCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+                                  ApplyCoordinator apply, int maxPendingWrites,
+                                  Duration pendingTimeout,
+                                  BiConsumer<Endpoint, WriteResponse> responses) {
         this(replicas, apply, maxPendingWrites, pendingTimeout, responses,
                 ClientObservation.disabled());
     }
 
-    public WriteCompletionTracker(
-            Map<GroupId, ReplicaRuntime> replicas,
-            ApplyCoordinator apply,
-            int maxPendingWrites,
-            Duration pendingTimeout,
-            BiConsumer<Endpoint, WriteResponse> responses,
-            ClientObservation observation) {
+    public WriteCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+                                  ApplyCoordinator apply, int maxPendingWrites,
+                                  Duration pendingTimeout,
+                                  BiConsumer<Endpoint, WriteResponse> responses,
+                                  ClientObservation observation) {
         this(replicas, apply, maxPendingWrites, pendingTimeout, responses,
                 observation, capacity -> QueueSlot.DISABLED);
     }
 
     /**
-     * Binds each Group's receipt queue to its node-aggregated observation slot.
+     * Preserves the single-stripe constructor for existing embedded callers.
      */
-    public WriteCompletionTracker(
-            Map<GroupId, ReplicaRuntime> replicas,
-            ApplyCoordinator apply,
-            int maxPendingWrites,
-            Duration pendingTimeout,
-            BiConsumer<Endpoint, WriteResponse> responses,
-            ClientObservation observation,
-            IntFunction<QueueSlot> queueObservation) {
+    public WriteCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+                                  ApplyCoordinator apply, int maxPendingWrites,
+                                  Duration pendingTimeout,
+                                  BiConsumer<Endpoint, WriteResponse> responses,
+                                  ClientObservation observation,
+                                  IntFunction<QueueSlot> queueObservation) {
+        this(replicas, apply, maxPendingWrites, pendingTimeout, responses,
+                observation, queueObservation, 1, Math.max(1024, replicas.size()));
+    }
+
+    /**
+     * Binds result partitioning and Group capacity to the existing Server limits.
+     *
+     * <p>The composition root supplies the State stripe count and hosted-Group
+     * bound. These values do not create per-Group workers or change response
+     * eligibility, wire fields, or persistence semantics.
+     */
+    public WriteCompletionTracker(Map<GroupId, ReplicaRuntime> replicas,
+                                  ApplyCoordinator apply, int maxPendingWrites,
+                                  Duration pendingTimeout,
+                                  BiConsumer<Endpoint, WriteResponse> responses,
+                                  ClientObservation observation,
+                                  IntFunction<QueueSlot> queueObservation,
+                                  int stripeCount, int maxHostedGroups) {
         this.apply = Objects.requireNonNull(apply, "apply");
+        Objects.requireNonNull(replicas, "replicas");
         Objects.requireNonNull(responses, "responses");
-        Objects.requireNonNull(observation, "observation");
-        this.observation = observation;
-        // Prepare the enum classification table before any result is dispatched.
+        this.observation = Objects.requireNonNull(observation, "observation");
+        this.queueObservation = Objects.requireNonNull(queueObservation, "queueObservation");
+        timeoutNanos = Objects.requireNonNull(pendingTimeout, "pendingTimeout").toNanos();
+        if (maxPendingWrites < 1 || timeoutNanos <= 0 || stripeCount < 1
+                || maxHostedGroups < Math.max(1, replicas.size())) {
+            throw new IllegalArgumentException("write completion limits");
+        }
+        this.maxPendingWrites = maxPendingWrites;
         result(WriteStatus.SUCCESS);
         outcomes = (endpoint, response, elapsed) -> {
             observation.completed(Operation.WRITE, result(response.status()), elapsed);
             responses.accept(endpoint, response);
         };
-        if (maxPendingWrites < 1) {
-            throw new IllegalArgumentException("maxPendingWrites");
+        groupSlots = new Semaphore(maxHostedGroups);
+        var assembled = new ArrayList<WriteResultStripe>(stripeCount);
+        for (int index = 0; index < stripeCount; index++) {
+            assembled.add(new WriteResultStripe(maxHostedGroups, this::accepting));
         }
-        timeoutNanos = pendingTimeout.toNanos();
-        if (timeoutNanos <= 0) {
-            throw new IllegalArgumentException("pendingTimeout");
+        stripes = List.copyOf(assembled);
+        try {
+            replicas.forEach(this::register);
+        } catch (RuntimeException failure) {
+            stop();
+            throw failure;
         }
-        this.maxPendingWrites = maxPendingWrites;
-        this.queueObservation = Objects.requireNonNull(queueObservation, "queueObservation");
-        Map<GroupId, GroupWrites> assembled = new ConcurrentHashMap<>();
-        for (GroupId groupId : replicas.keySet()) {
-            assembled.put(
-                    groupId,
-                    new GroupWrites(replicas.get(groupId), apply, maxPendingWrites,
-                            timeoutNanos, queueObservation.apply(maxPendingWrites),
-                            observation, dispatch::wake));
-        }
-        groups = assembled;
     }
 
     /**
-     * Adds one recovered Replica before client admission opens for its Group.
+     * Adds one recovered Replica before its client route becomes visible.
      */
     public synchronized void register(GroupId groupId, ReplicaRuntime replica) {
-        if (!accepting || groups.containsKey(groupId)) {
-            throw new IllegalStateException("write Group already present or tracker stopped");
+        if (!accepting() || !groupSlots.tryAcquire()) {
+            throw new IllegalStateException("write tracker stopped or Group capacity exhausted");
         }
-        groups.put(groupId, new GroupWrites(replica, apply, maxPendingWrites,
-                timeoutNanos, queueObservation.apply(maxPendingWrites), observation, dispatch::wake));
+        try {
+            stripe(groupId).register(groupId, Objects.requireNonNull(replica, "replica"),
+                    apply, maxPendingWrites, timeoutNanos, observation, queueObservation);
+        } catch (RuntimeException failure) {
+            groupSlots.release();
+            throw failure;
+        }
     }
 
     /**
-     * Withdraws a Group after all accepted receipts have completed.
+     * Closes Group admission before a lifecycle owner checks pending receipts.
+     *
+     * <p>This fences a request which observed its route immediately before the
+     * route was withdrawn. Previously accepted writes retain their original term
+     * and completion semantics.
+     */
+    public void unhost(GroupId groupId) {
+        stripe(groupId).unhost(groupId);
+    }
+
+    /**
+     * Removes a Group only after its accepted receipts have retired.
      */
     public synchronized void unregister(GroupId groupId) {
-        GroupWrites group = groups.get(groupId);
-        if (group != null) {
-            if (group.size() != 0) {
-                throw new IllegalStateException("accepted Group writes still pending");
-            }
-            groups.remove(groupId);
-            group.close();
+        if (stripe(groupId).unregister(groupId)) {
+            groupSlots.release();
         }
     }
 
-    public synchronized void accept(WriteRequest request) {
-        if (!accepting) {
-            reply(request, WriteStatus.SERVER_STOPPED);
-            return;
-        }
-        GroupWrites group = groups.get(request.groupId());
-        if (group == null) {
-            reply(request, WriteStatus.UNKNOWN_GROUP);
-            return;
-        }
-        group.accept(request, outcomes);
+    public void accept(WriteRequest request) {
+        stripe(request.groupId()).accept(request, outcomes, -1, timeoutNanos);
     }
 
     /**
-     * Starts the shared managed result worker before client admission opens.
+     * Starts the fixed result workers before client admission opens.
      */
-    public synchronized void start() {
-        if (!accepting) {
-            throw new IllegalStateException("write tracker stopped");
+    public void start() {
+        RuntimeException startupFailure = null;
+        synchronized (this) {
+            if (lifecycle != Lifecycle.NEW) {
+                throw new IllegalStateException("write tracker already started or stopped");
+            }
+            workers = BoundedExecutorFactory.INSTANCE.create(new ExecutorSpec(
+                    "hyperraft-write-results", stripes.size(), stripes.size(), ShutdownPolicy.DRAIN));
+            lifecycle = Lifecycle.RUNNING;
+            try {
+                for (WriteResultStripe stripe : stripes) {
+                    stripe.start(workers.executor());
+                }
+            } catch (RuntimeException failure) {
+                startupFailure = failure;
+            }
         }
-        dispatch.start();
+        if (startupFailure != null) {
+            // Retire accepted work and join started loops outside the lifecycle
+            // monitor, including when only some stripe submissions succeeded.
+            stop();
+            throw startupFailure;
+        }
     }
 
     /**
      * Submits an embedded write through the same receipt and result dispatcher.
-     * The caller supplies its original term and deadline budget; no RPC is sent.
+     *
+     * <p>The original term fence and deadline budget remain owned by the receipt;
+     * no RPC is sent and a completed append alone cannot complete this future.
      */
-    public synchronized java.util.concurrent.CompletableFuture<WriteResponse> submit(
+    public CompletableFuture<WriteResponse> submit(
             WriteRequest request, long expectedTerm, Duration timeout) {
         if (expectedTerm < 0 || timeout.isZero() || timeout.isNegative()) {
             throw new IllegalArgumentException("embedded write term or timeout");
         }
-        var result = new java.util.concurrent.CompletableFuture<WriteResponse>();
-        GroupWrites group = groups.get(request.groupId());
-        if (!accepting || group == null) {
-            result.complete(WriteResponse.failure(request.requestId(),
-                    accepting ? WriteStatus.UNKNOWN_GROUP : WriteStatus.SERVER_STOPPED, null));
-        } else {
-            group.accept(request, (endpoint, response, elapsed) -> {
-                observation.completed(Operation.WRITE, result(response.status()), elapsed);
-                result.complete(response);
-            }, expectedTerm, timeout.toNanos());
-        }
+        var result = new CompletableFuture<WriteResponse>();
+        stripe(request.groupId()).accept(request, (endpoint, response, elapsed) -> {
+            observation.completed(Operation.WRITE, result(response.status()), elapsed);
+            result.complete(response);
+        }, expectedTerm, timeout.toNanos());
         return result;
     }
 
     /**
-     * Consumes published notices and expired deadlines, never pending progress.
+     * Consumes signaled or expired work for compatibility with manual owners.
+     * No pending commit or Apply progress is polled.
      */
     public void tick() {
-        drain();
+        stripes.forEach(WriteResultStripe::tick);
     }
 
-    private long drain() {
-        var deliveries = new java.util.ArrayList<Runnable>();
-        long deadline = Long.MAX_VALUE;
-        synchronized (this) {
-            long now = System.nanoTime();
-            for (var entry : groups.entrySet()) {
-                deadline = Math.min(deadline,
-                        entry.getValue().drain(entry.getKey(), now, deliveries));
-            }
-        }
-        deliver(deliveries);
-        return deadline;
-    }
-
+    /**
+     * Stops all admissions before retiring receipts and closing the shared pool.
+     * User callbacks run outside lifecycle and stripe monitors.
+     */
     public void stop() {
-        var deliveries = new java.util.ArrayList<Runnable>();
+        ManagedExecutor owned;
         synchronized (this) {
-            if (!accepting) {
+            if (!accepting()) {
                 return;
             }
-            accepting = false;
-            groups.values().forEach(group -> {
-                group.stop(deliveries);
-                group.close();
-            });
+            lifecycle = Lifecycle.STOPPING;
+            owned = workers;
         }
-        deliver(deliveries);
-        dispatch.close();
-    }
-
-    private static void deliver(java.util.List<Runnable> deliveries) {
-        for (Runnable delivery : deliveries) {
-            try {
-                delivery.run();
-            } catch (RuntimeException failure) {
-                System.getLogger(WriteCompletionTracker.class.getName()).log(
-                        System.Logger.Level.WARNING, "Write response sink failed", failure);
+        stripes.forEach(WriteResultStripe::stopAdmission);
+        var deliveries = new ArrayList<Runnable>();
+        stripes.forEach(stripe -> stripe.retire(deliveries));
+        try {
+            WriteResultStripe.deliver(deliveries);
+        } finally {
+            stripes.forEach(WriteResultStripe::closeDispatch);
+            if (owned != null) {
+                owned.close();
             }
+            lifecycle = Lifecycle.STOPPED;
         }
     }
 
-    public synchronized int pending(GroupId groupId) {
-        GroupWrites group = groups.get(groupId);
-        return group == null ? 0 : group.size();
+    public int pending(GroupId groupId) {
+        return stripe(groupId).pending(groupId);
     }
 
-    private void reply(WriteRequest request, WriteStatus status) {
-        outcomes.accept(request.replyEndpoint(),
-                WriteResponse.failure(request.requestId(), status, null), 0);
+    private boolean accepting() {
+        Lifecycle state = lifecycle;
+        return state == Lifecycle.NEW || state == Lifecycle.RUNNING;
+    }
+
+    private WriteResultStripe stripe(GroupId groupId) {
+        return stripes.get(Math.floorMod(groupId.hashCode(), stripes.size()));
     }
 
     private static Result result(WriteStatus status) {

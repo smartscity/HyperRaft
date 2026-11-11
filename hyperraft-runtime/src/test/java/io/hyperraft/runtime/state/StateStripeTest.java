@@ -178,6 +178,51 @@ final class StateStripeTest {
         }
     }
 
+    @Test
+    void retirementWaitsForRunningStateWorkAndCannotBeCancelledByCaller(@TempDir Path directory)
+            throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try (var pool = Executors.newSingleThreadExecutor();
+             var apply = coordinator(directory)) {
+            apply.start(pool);
+            try {
+                var running = apply.query(GROUP, () -> {
+                    entered.countDown();
+                    release.await();
+                    return 1;
+                }, Long.MAX_VALUE);
+                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                var retirement = apply.unregisterAndDrain(GROUP);
+                assertFalse(retirement.toCompletableFuture().isDone(),
+                        "removal must not close logs while State still uses them");
+                retirement.toCompletableFuture().cancel(false);
+                assertFalse(retirement.toCompletableFuture().isDone(),
+                        "a caller cannot cancel the authoritative retirement barrier");
+                release.countDown();
+                running.get(2, TimeUnit.SECONDS);
+                retirement.toCompletableFuture().get(2, TimeUnit.SECONDS);
+            } finally {
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void repeatedIdlePublicationAndShutdownWakeTheStateOwner(@TempDir Path directory)
+            throws Exception {
+        try (var pool = Executors.newSingleThreadExecutor();
+             var apply = coordinator(directory)) {
+            apply.start(pool);
+            for (int i = 0; i < 100; i++) {
+                int expected = i;
+                assertEquals(expected, apply.query(GROUP, () -> expected, Long.MAX_VALUE)
+                        .get(2, TimeUnit.SECONDS));
+            }
+            apply.unregisterAndDrain(GROUP).toCompletableFuture().get(2, TimeUnit.SECONDS);
+        }
+    }
+
     private ApplyCoordinator coordinator(Path directory) {
         var log = new FileLogStorage(directory, new NodeId("node"), GROUP);
         return new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> { }),

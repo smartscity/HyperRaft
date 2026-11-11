@@ -26,6 +26,16 @@ The [Segmented Log Format](07-Segmented-Log-Format.md) is the single source of
 truth for the current file layout, record codes, checksums, crash ordering,
 legacy image migration, and recovery validation.
 
+`LogStorage` also extends `AutoCloseable`, with an idempotent default no-op close
+for adapters without retained resources. FileLogStorage retains one metadata
+journal descriptor and at most one active data writer. Its owner must stop and
+drain Runtime/State access before close, including failed assembly and dynamic
+Group removal. FileLogStorage rejects subsequent use and releases both handles
+even if one close fails; failures are unchecked and aggregated with suppression.
+The v2 guard/journal migration rejects old binaries instead of allowing a stale
+metadata snapshot to silently truncate acknowledged data. This 2026-11-11 change
+is implemented but unverified; no validation execution was authorized.
+
 ## Optional durable memory replication view
 
 `LogStorage.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes)` is an
@@ -43,3 +53,11 @@ those transitions. MISS uses the existing shared I/O worker. One legal oversized
 entry can exceed the batch-byte target, matching the existing bounded batch
 policy; payload size is still limited by the log contract. The Server observation
 decorator delegates this capability without changing its semantics.
+
+### Closed-handle diagnostics
+
+After server-owned file handles are drained and closed, the last published
+immutable metadata (last/committed/boundary indices and boundary term) remains
+readable for stopped Replica/Apply diagnostics. Closing does not publish a new
+durable state. Payload access, segment reads and mutations still reject closed
+handles; metadata visibility does not reopen storage or authorize protocol work.

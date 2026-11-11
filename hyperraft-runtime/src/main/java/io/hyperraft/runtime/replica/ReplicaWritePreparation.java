@@ -20,7 +20,7 @@ final class ReplicaWritePreparation {
         try {
             for (Class<?> type : List.of(ReplicaInbox.Append.class,
                     ReplicaInboxWork.Appends.class, LeaderLogReservations.Batch.class,
-                    AppendReplicationPlan.class)) {
+                    AppendReplicationPlan.class, AcceptedLeaderLog.class, LeaderProgressBatch.class)) {
                 lookup.ensureInitialized(type);
             }
         } catch (IllegalAccessException failure) {

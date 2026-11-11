@@ -37,6 +37,7 @@ final class ServerLifecycle {
     private final ServerObservability observability;
     private final GovernedHostingStep governance;
     private final io.hyperraft.storage.file.FileReplicaHostingCatalog catalog;
+    private final HostedLogs logs;
     private volatile State state = State.NEW;
     private ServerResources resources;
 
@@ -77,18 +78,15 @@ final class ServerLifecycle {
         state = State.STOPPING;
         try {
             shutdown();
-        } finally {
             state = State.STOPPED;
+        } catch (RuntimeException | Error failure) {
+            state = State.FAILED;
+            throw failure;
         }
     }
 
     private void shutdown() {
         governance.close();
-        if (resources == null) {
-            observability.close();
-            catalog.close();
-            return;
-        }
         RuntimeException failure = null;
         for (Runnable step :
                 java.util.List.<Runnable>of(
@@ -96,10 +94,22 @@ final class ServerLifecycle {
                         snapshots::close,
                         apply::close,
                         peers::close,
-                        resources::close,
                         peers::finishShutdown,
+                        () -> {
+                            requireStorageDrained();
+                            if (resources != null) {
+                                resources.close();
+                            }
+                        },
+                        () -> {
+                            requireStorageDrained();
+                            logs.close();
+                        },
                         observability::close,
-                        catalog::close)) {
+                        () -> {
+                            requireStorageDrained();
+                            catalog.close();
+                        })) {
             try {
                 step.run();
             } catch (RuntimeException cause) {
@@ -110,9 +120,20 @@ final class ServerLifecycle {
                 }
             }
         }
-        resources = null;
+        if (peers.storageDrained()) {
+            resources = null;
+        }
         if (failure != null) {
             throw failure;
+        }
+    }
+
+    /**
+     * Retains log handles and the hosting lease if accepted I/O may still run.
+     */
+    private void requireStorageDrained() {
+        if (!peers.storageDrained()) {
+            throw new IllegalStateException("Replica storage retirement is not established");
         }
     }
 

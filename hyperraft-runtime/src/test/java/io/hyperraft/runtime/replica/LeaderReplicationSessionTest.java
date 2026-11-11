@@ -62,7 +62,8 @@ class LeaderReplicationSessionTest {
         session.track(PEER, 17, request, 0);
         assertEquals(LeaderReplicationSession.Acknowledgement.DEFERRED,
                 session.acknowledge(reply(17, true, 100, 0), 1));
-        assertFalse(session.readyForAppend(PEER, TIMEOUT));
+        assertTrue(session.readyForAppend(PEER, TIMEOUT), "remote durability frees the send window");
+        assertEquals(2, session.nextIndex(PEER));
         assertNull(session.retry(PEER, TIMEOUT));
         assertEquals(0, session.committableIndex(1, 0));
         assertEquals(0, session.progress(PEER).matchIndex());
@@ -131,6 +132,52 @@ class LeaderReplicationSessionTest {
         assertEquals(LeaderReplicationSession.Acknowledgement.IGNORED,
                 session.acknowledge(reply(21, true, 0, 0), 1));
         assertEquals(21, session.retry(PEER, TIMEOUT).id());
+    }
+
+    @Test
+    void remotePrefixContinuesAcrossSeveralUndurableBatches(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        var session = session(log);
+        var first = new LogEntry(1, 1, new byte[] {1});
+        var second = new LogEntry(2, 1, new byte[] {2});
+        session.track(PEER, 30, new Replication(1, LOCAL, 0, 0, 0, List.of(first)), 0);
+        assertEquals(LeaderReplicationSession.Acknowledgement.DEFERRED,
+                session.acknowledge(reply(30, true, 1, 0), 1));
+        assertEquals(2, session.nextIndex(PEER));
+        session.track(PEER, 31, new Replication(1, LOCAL, 1, 1, 0, List.of(second)), 1);
+        assertEquals(LeaderReplicationSession.Acknowledgement.DEFERRED,
+                session.acknowledge(reply(31, true, 2, 0), 1));
+        assertEquals(3, session.nextIndex(PEER));
+        assertEquals(0, session.committableIndex(1, 0));
+        assertEquals(0, session.progress(PEER).matchIndex());
+        log.append(first);
+        assertTrue(session.promoteDurable(1));
+        assertEquals(1, session.progress(PEER).matchIndex());
+        assertEquals(1, session.committableIndex(1, 0));
+        assertEquals(3, session.nextIndex(PEER), "partial promotion retains the remote send cursor");
+        log.append(second);
+        assertTrue(session.promoteDurable(1));
+        assertEquals(2, session.committableIndex(1, 0));
+        assertFalse(session.promoteDurable(1));
+        assertEquals(LeaderReplicationSession.Acknowledgement.IGNORED,
+                session.acknowledge(reply(30, false, 0, 1), 1));
+    }
+
+    @Test
+    void conflictInvalidatesRemotePrefixBeforeLocalDurability(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        var session = session(log);
+        var first = new LogEntry(1, 1, new byte[] {1});
+        var second = new LogEntry(2, 1, new byte[] {2});
+        session.track(PEER, 40, new Replication(1, LOCAL, 0, 0, 0, List.of(first)), 0);
+        session.acknowledge(reply(40, true, 1, 0), 1);
+        session.track(PEER, 41, new Replication(1, LOCAL, 1, 1, 0, List.of(second)), 1);
+        assertEquals(LeaderReplicationSession.Acknowledgement.REWOUND,
+                session.acknowledge(reply(41, false, 0, 1), 1));
+        log.append(List.of(first, second));
+        assertFalse(session.promoteDurable(1));
+        assertEquals(0, session.committableIndex(1, 0));
+        assertEquals(1, session.nextIndex(PEER));
     }
 
     private LeaderReplicationSession session(FileLogStorage log) {

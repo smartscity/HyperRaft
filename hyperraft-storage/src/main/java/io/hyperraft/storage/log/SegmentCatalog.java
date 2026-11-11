@@ -20,13 +20,14 @@ import java.util.stream.Stream;
 /**
  * Owns deterministic segment discovery, indexed lookup, rotation, and cleanup.
  */
-final class SegmentCatalog {
+final class SegmentCatalog implements AutoCloseable {
     private static final String SUFFIX = ".log";
     private final DurableFileIo io;
     private final Path directory;
     private final int maxSegmentBytes;
     private final LogRecordCodec codec;
     private final LogIoObserver observer;
+    private final ActiveSegmentWriter writer;
     private final NavigableMap<Long, LogSegment> segments = new ConcurrentSkipListMap<>();
 
     int segmentCount() {
@@ -49,6 +50,7 @@ final class SegmentCatalog {
         this.maxSegmentBytes = maxSegmentBytes;
         this.codec = codec;
         this.observer = observer;
+        writer = new ActiveSegmentWriter(io, observer);
     }
 
     boolean hasFiles() {
@@ -218,7 +220,7 @@ final class SegmentCatalog {
                 observer.rotated();
                 continue;
             }
-            active.append(batch, codec);
+            active.append(batch, codec, writer);
         }
     }
 
@@ -242,6 +244,7 @@ final class SegmentCatalog {
     }
 
     void truncateSuffix(long lastIndex) {
+        writer.close();
         List<LogSegment> removed = new ArrayList<>(segments.tailMap(lastIndex + 1, true).values());
         for (LogSegment segment : removed) {
             segments.remove(segment.baseIndex());
@@ -257,6 +260,7 @@ final class SegmentCatalog {
     }
 
     void compactPrefix(long boundaryIndex) {
+        writer.close();
         List<LogSegment> removed = new ArrayList<>();
         for (LogSegment segment : segments.values()) {
             if (segment.lastIndex() <= boundaryIndex) {
@@ -310,6 +314,7 @@ final class SegmentCatalog {
     }
 
     void resetForMigration() {
+        writer.close();
         try {
             if (Files.exists(directory)) {
                 try (Stream<Path> files = Files.list(directory)) {
@@ -324,5 +329,13 @@ final class SegmentCatalog {
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to reset incomplete log migration", failure);
         }
+    }
+
+    /**
+     * Releases the catalog's sole retained writer after its owner is drained.
+     */
+    @Override
+    public void close() {
+        writer.close();
     }
 }

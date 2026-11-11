@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.JraftMultiGroupTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-11-11T15:40:53.083Z" hostname="LideMacBook-Pro-2.local" time="13.013">
+  <properties/>
+  <testcase name="[1] 3, 3" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="5.427"/>
+  <testcase name="[2] 5, 2" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="6.007"/>
+  <testcase name="failedPartialStartupJoinsAlreadyStartedGroups(Path)" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="0.309"/>
+  <testcase name="stoppedGroupKeepsOtherGroupListenerAndRejoinsFromItsOwnFiles(Path)" classname="io.hyperraft.benchmark.JraftMultiGroupTest" time="1.265">
+    <failure message="java.lang.IllegalStateException: JRaft cluster startup failed" type="java.lang.IllegalStateException">java.lang.IllegalStateException: JRaft cluster startup failed
+	at io.hyperraft.benchmark.JraftBenchmarkCluster.&lt;init&gt;(JraftBenchmarkCluster.java:53)
+	at io.hyperraft.benchmark.JraftMultiGroupTest.stoppedGroupKeepsOtherGroupListenerAndRejoinsFromItsOwnFiles(JraftMultiGroupTest.java:78)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.IllegalStateException: ERROR: Failed to start the Server!
+	at com.alipay.remoting.AbstractRemotingServer.startup(AbstractRemotingServer.java:104)
+	at com.alipay.sofa.jraft.rpc.impl.BoltRpcServer.init(BoltRpcServer.java:50)
+	at com.alipay.sofa.jraft.rpc.impl.BoltRpcServer.init(BoltRpcServer.java:37)
+	at io.hyperraft.benchmark.JraftBenchmarkNode.&lt;init&gt;(JraftBenchmarkNode.java:46)
+	at io.hyperraft.benchmark.JraftBenchmarkCluster.&lt;init&gt;(JraftBenchmarkCluster.java:45)
+	... 4 more
+Caused by: java.net.BindException: Address already in use
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:577)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.netBind(ServerSocketChannelImpl.java:344)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:301)
+	at io.netty.channel.socket.nio.NioServerSocketChannel.doBind(NioServerSocketChannel.java:132)
+	at io.netty.channel.AbstractChannel$AbstractUnsafe.bind(AbstractChannel.java:551)
+	at io.netty.channel.DefaultChannelPipeline$HeadContext.bind(DefaultChannelPipeline.java:1346)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeBind(AbstractChannelHandlerContext.java:503)
+	at io.netty.channel.AbstractChannelHandlerContext.bind(AbstractChannelHandlerContext.java:488)
+	at io.netty.channel.DefaultChannelPipeline.bind(DefaultChannelPipeline.java:985)
+	at io.netty.channel.AbstractChannel.bind(AbstractChannel.java:247)
+	at io.netty.bootstrap.AbstractBootstrap$2.run(AbstractBootstrap.java:344)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:163)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:510)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:518)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$6.run(SingleThreadEventExecutor.java:1044)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -45,11 +45,14 @@ class Experiment:
     send_path: bool = False
     budget_seconds: int = BUDGET_SECONDS
     kinds: tuple = ('fixed-default', 'fixed-history', 'diagnostic')
+    balanced_order: bool = False
 
 
 def schedule(experiment=None):
     variants = list(experiment.variants) if experiment else VARIANTS
-    orders = [variants, list(reversed(variants)), variants[5:] + variants[:5]]
+    orders = ([variants[i:] + variants[:i] for i in range(3)]
+              if experiment and experiment.balanced_order else
+              [variants, list(reversed(variants)), variants[5:] + variants[:5]])
     result = []
     for kind in (experiment.kinds if experiment else ('fixed-default', 'fixed-history', 'diagnostic')):
         for repetition, order in enumerate(orders, 1):
@@ -185,6 +188,8 @@ def compatibility(roots, output, data, experiment=None):
                     ['node.describe', 'node.metrics', 'thread.pool.metrics']]
         if experiment and experiment.admission:
             options += ['-Dbenchmark.admissionProbes=true']
+        if experiment and experiment.send_path:
+            options += ['-Dbenchmark.sendPathProbes=true']
         command = [java, *options, '-cp', cp, 'io.hyperraft.benchmark.NormalStageCase', 'HYPERRAFT',
                    str(output/key), str(data/key)]
         code, error = run_process(command, output/(key+'.log'), 120, cwd=roots[key])

@@ -58,21 +58,36 @@ public final class PeerReplicationProbe {
                 sample.firstIndex = entries.getFirst().index();
                 sample.lastIndex = entries.getLast().index();
                 sample.bytes = bytes(entries);
+                sample.confirmedNextIndex = position.nextIndex();
                 sample.nextIndex = position.nextIndex();
+                if (FIELDS.get(session.getClass()).containsKey("durableAcks")) {
+                    Map<?, ?> claims = (Map<?, ?>) field(field(session, "durableAcks"), "claims");
+                    Object claim = claims.get(peer);
+                    if (claim != null && FIELDS.get(claim.getClass()).containsKey("promoted")) {
+                        sample.nextIndex = Math.max(sample.nextIndex, (long) field(claim, "index") + 1);
+                    }
+                }
                 sample.matchIndex = position.matchIndex();
                 Object retained = inflight.get(peer);
                 if (windowed && retained != null) {
                     Map<?, ?> flights = (Map<?, ?>) field(retained, "requests");
                     sample.pendingCount = flights.size();
                     for (Object flight : flights.values()) {
-                        sample.windowBytes += bytes(((Replication) field(flight, "replication")).entries());
+                        Replication request = (Replication) field(flight, "replication");
+                        sample.windowBytes += bytes(request.entries());
+                        sample.nextIndex = Math.max(sample.nextIndex,
+                                request.prevLogIndex() + request.entries().size() + 1);
                     }
                     retained = flights.isEmpty() ? null : flights.values().iterator().next();
                 }
                 pending(sample, retained);
                 for (Object offer : offers) {
                     if (peer.equals(field(offer, "peer"))) {
-                        sample.offered = true;
+                        Replication request = (Replication) field(offer, "request");
+                        sample.offeredFirst = request.prevLogIndex() + 1;
+                        sample.offeredLast = request.prevLogIndex() + request.entries().size();
+                        sample.offered = sample.offeredFirst <= sample.firstIndex
+                                && sample.offeredLast >= sample.lastIndex;
                         break;
                     }
                 }
@@ -201,6 +216,9 @@ public final class PeerReplicationProbe {
         public long lastIndex;
         public long bytes;
         public long nextIndex;
+        public long confirmedNextIndex;
+        public long offeredFirst;
+        public long offeredLast;
         public long matchIndex;
         public long pendingId;
         public long pendingFirst;

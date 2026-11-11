@@ -77,13 +77,14 @@ final class ApplyGroupRoster {
         groups.put(id, apply);
     }
 
-    synchronized void unregister(GroupId id) {
+    synchronized java.util.concurrent.CompletableFuture<Void> unregister(GroupId id) {
         CommittedApply removed = groups.remove(id);
         recovering.remove(id);
         if (removed != null) {
-            removed.stop();
             assigned.get(stripeId(id)).removeIf(group -> group.groupId().equals(id));
+            return removed.stopAndDrain();
         }
+        return java.util.concurrent.CompletableFuture.completedFuture(null);
     }
 
     CommittedApply require(GroupId id) {

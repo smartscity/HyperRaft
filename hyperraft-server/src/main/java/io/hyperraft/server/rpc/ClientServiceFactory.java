@@ -76,7 +76,26 @@ public final class ClientServiceFactory {
             boolean dynamicTyped,
             ServerObservability observability) {
         return create(config, typed, replicas, machines, apply, writes, codec,
-                reads, dynamicTyped, observability.clientRpc());
+                reads, dynamicTyped, observability, Math.max(1024, replicas.size()));
+    }
+
+    /**
+     * Shares the composition root's hosted-Group bound with result scheduling.
+     */
+    public static ClientService create(
+            ServerConfig config,
+            Set<GroupId> typed,
+            Map<GroupId, ReplicaRuntime> replicas,
+            Map<GroupId, StateMachine> machines,
+            ApplyCoordinator apply,
+            TypedWriteSettings writes,
+            QueryCodec codec,
+            ReadSettings reads,
+            boolean dynamicTyped,
+            ServerObservability observability,
+            int maxHostedGroups) {
+        return create(config, typed, replicas, machines, apply, writes, codec,
+                reads, dynamicTyped, observability.clientRpc(), maxHostedGroups);
     }
 
     private static ClientService create(
@@ -90,6 +109,22 @@ public final class ClientServiceFactory {
             ReadSettings reads,
             boolean dynamicTyped,
             ClientRpcObservation observation) {
+        return create(config, typed, replicas, machines, apply, writes, codec,
+                reads, dynamicTyped, observation, Math.max(1024, replicas.size()));
+    }
+
+    private static ClientService create(
+            ServerConfig config,
+            Set<GroupId> typed,
+            Map<GroupId, ReplicaRuntime> replicas,
+            Map<GroupId, StateMachine> machines,
+            ApplyCoordinator apply,
+            TypedWriteSettings writes,
+            QueryCodec codec,
+            ReadSettings reads,
+            boolean dynamicTyped,
+            ClientRpcObservation observation,
+            int maxHostedGroups) {
         TransportConfig clientTransport = config.transport();
         while (clientTransport instanceof TransportConfigDecorator decorated) {
             clientTransport = decorated.delegate();
@@ -111,7 +146,8 @@ public final class ClientServiceFactory {
                         writes.pendingTimeout(),
                         responses::write,
                         observation.clients(),
-                        observation::pendingWrites);
+                        observation::pendingWrites,
+                        writes.stateStripes(), maxHostedGroups);
         var queryTracker =
                 new QueryCompletionTracker(
                         replicas, machines, apply, codec, reads, responses::query,

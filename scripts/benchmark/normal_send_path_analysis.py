@@ -34,7 +34,7 @@ def activity(events):
     for identity,e in enumerate(events):
         stage=e['stage']
         if stage=='H_PUBLICATION': priority,label=100,'PUBLICATION'
-        elif stage in ('H_MEMORY','J_PREPARATION') or stage.endswith(('.tryNextInMemory','.next','.readBatch')):
+        elif stage in ('H_MEMORY','H_ACCEPTED_MEMORY','J_PREPARATION') or stage.endswith(('.tryNextInMemory','.next','.readBatch')):
             priority,label=90,'PREPARATION'
         elif stage.endswith('.advanceCommit'): priority,label=80,'COMMIT_CHECK'
         elif stage.endswith('ReplicaStorage.complete'): priority,label=70,'STORAGE_COMPLETION'

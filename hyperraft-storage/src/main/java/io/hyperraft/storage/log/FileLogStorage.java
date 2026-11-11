@@ -17,8 +17,9 @@ import java.util.Optional;
  * Group-local durable segmented Raft log behind the stable {@link LogStorage} port.
  *
  * <p>Every mutation is serialized by this owner. Segment bytes are forced before
- * the small atomic metadata file publishes a new last index. Callers run these
- * synchronous methods on the shared storage executor.
+ * the bounded metadata journal publishes a new last index. Callers run these
+ * synchronous methods on the shared storage executor and close after draining
+ * all users; the active data and journal descriptors are retained until then.
  */
 public final class FileLogStorage implements LogStorage {
     @Override
@@ -34,12 +35,18 @@ public final class FileLogStorage implements LogStorage {
     private static final int MIN_SEGMENT_BYTES = 64 * 1024;
     private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
 
-    private final AtomicStorageFile metadataFile;
+    private final LogMetadataJournal metadataJournal;
     private final SegmentCatalog segments;
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
-    private volatile boolean poisoned;
+    private volatile Lifetime lifetime = Lifetime.OPEN;
     private volatile long identityGeneration;
+
+    private enum Lifetime {
+        OPEN,
+        FAILED,
+        CLOSED
+    }
 
     /**
      * Captures the segment owner's inventory after a completed operation.
@@ -47,6 +54,7 @@ public final class FileLogStorage implements LogStorage {
      * <p>The caller may publish this snapshot outside the storage monitor.
      */
     public synchronized SegmentStatistics segmentStatistics() {
+        checkHealthy();
         return new SegmentStatistics(segments.segmentCount(), segments.activeSegmentBytes());
     }
 
@@ -80,7 +88,7 @@ public final class FileLogStorage implements LogStorage {
         }
         ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
         LogIoObserver safeObserver = LogIoObserver.safe(observer);
-        metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
+        AtomicStorageFile metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
                 ? directory.file("log.meta")
                 : new AtomicStorageFile(directory.path().resolve("log.meta"),
                         nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
@@ -88,12 +96,32 @@ public final class FileLogStorage implements LogStorage {
                         nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
         segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
                 new LogRecordCodec(), safeObserver, io);
-        AtomicStorageFile legacy = directory.file("log.data");
+        LogMetadataJournal opened = null;
+        try {
+            byte[] guard = metadataFile.exists()
+                    ? metadataFile.read(LogMetadataJournalCodec.GUARD_BYTES) : null;
+            if (guard != null && new LogMetadataJournalCodec().isJournalGuard(guard)) {
+                opened = LogMetadataJournal.recover(directory.path(), guard, safeObserver, io);
+                metadata = opened.metadata();
+                segments.recover(metadata);
+            } else {
+                recoverLegacy(directory.file("log.data"), metadataFile);
+                opened = LogMetadataJournal.migrate(directory.path(), metadataFile, metadata, safeObserver, io);
+            }
+            metadataJournal = opened;
+        } catch (RuntimeException | Error failure) {
+            releaseAfterFailure(opened, failure);
+            releaseAfterFailure(segments, failure);
+            throw failure;
+        }
+    }
+
+    private void recoverLegacy(AtomicStorageFile legacy, AtomicStorageFile metadataFile) {
         if (metadataFile.exists()) {
             metadata = DurableLogMetadata.load(metadataFile);
             segments.recover(metadata);
         } else if (legacy.exists()) {
-            migrate(legacy);
+            migrate(legacy, metadataFile);
         } else {
             if (segments.hasFiles()) {
                 throw LogRecordCodec.corrupt("segment files without durable metadata");
@@ -103,7 +131,7 @@ public final class FileLogStorage implements LogStorage {
         }
     }
 
-    private void migrate(AtomicStorageFile legacy) {
+    private void migrate(AtomicStorageFile legacy, AtomicStorageFile metadataFile) {
         LogState old = new LogFileCodec().decode(legacy.read(LogFileCodec.MAX_FILE_BYTES));
         segments.resetForMigration();
         if (!old.entries().isEmpty()) {
@@ -133,7 +161,7 @@ public final class FileLogStorage implements LogStorage {
                     entries.getLast().index(), metadata.commitIndex()));
             entries.forEach(recent::retain);
         } catch (RuntimeException failure) {
-            poisoned = true;
+            lifetime = Lifetime.FAILED;
             throw failure;
         }
     }
@@ -324,7 +352,7 @@ public final class FileLogStorage implements LogStorage {
             segments.truncateSuffix(lastIndexKept);
             recent.truncateAfter(lastIndexKept);
         } catch (RuntimeException failure) {
-            poisoned = true;
+            lifetime = Lifetime.FAILED;
             throw failure;
         } finally {
             identityGeneration++;
@@ -342,7 +370,7 @@ public final class FileLogStorage implements LogStorage {
                 publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                         metadata.lastIndex(), index));
             } catch (RuntimeException failure) {
-                poisoned = true;
+                lifetime = Lifetime.FAILED;
                 throw failure;
             }
         }
@@ -369,7 +397,7 @@ public final class FileLogStorage implements LogStorage {
                     replacement.getLast().index(), newCommitIndex));
             replacement.forEach(recent::retain);
         } catch (RuntimeException failure) {
-            poisoned = true;
+            lifetime = Lifetime.FAILED;
             throw failure;
         }
     }
@@ -392,7 +420,7 @@ public final class FileLogStorage implements LogStorage {
             segments.compactPrefix(lastIncludedIndex);
             recent.compactThrough(lastIncludedIndex);
         } catch (RuntimeException failure) {
-            poisoned = true;
+            lifetime = Lifetime.FAILED;
             throw failure;
         } finally {
             identityGeneration++;
@@ -428,7 +456,7 @@ public final class FileLogStorage implements LogStorage {
             }
             segments.compactPrefix(lastIncludedIndex);
         } catch (RuntimeException failure) {
-            poisoned = true;
+            lifetime = Lifetime.FAILED;
             throw failure;
         } finally {
             identityGeneration++;
@@ -436,7 +464,7 @@ public final class FileLogStorage implements LogStorage {
     }
 
     private void publish(DurableLogMetadata after) {
-        after.save(metadataFile);
+        metadataJournal.publish(after);
         metadata = after;
     }
 
@@ -455,8 +483,62 @@ public final class FileLogStorage implements LogStorage {
     }
 
     private void checkHealthy() {
-        if (poisoned) {
+        if (lifetime == Lifetime.FAILED) {
             throw new IllegalStateException("log storage requires recovery after failed mutation");
+        }
+        checkOpen();
+    }
+
+    private void checkOpen() {
+        if (lifetime == Lifetime.CLOSED) {
+            throw new IllegalStateException("log storage is closed");
+        }
+    }
+
+    /**
+     * Releases both retained descriptors after all callers have been drained.
+     *
+     * <p>Immutable published metadata remains readable for stopped Replica/Apply
+     * diagnostics. Payload access and mutations remain rejected after close.
+     *
+     * <p>No new durable state is published. Both releases are attempted, failures
+     * are propagated with suppression, and repeated close calls are harmless.
+     */
+    @Override
+    public synchronized void close() {
+        if (lifetime == Lifetime.CLOSED) {
+            return;
+        }
+        lifetime = Lifetime.CLOSED;
+        RuntimeException failure = null;
+        try {
+            segments.close();
+        } catch (RuntimeException closed) {
+            failure = closed;
+        }
+        try {
+            metadataJournal.close();
+        } catch (RuntimeException closed) {
+            if (failure == null) {
+                failure = closed;
+            } else {
+                failure.addSuppressed(closed);
+            }
+        }
+        recent.clear();
+        if (failure != null) {
+            throw failure;
+        }
+    }
+
+    private static void releaseAfterFailure(AutoCloseable resource, Throwable failure) {
+        if (resource == null) {
+            return;
+        }
+        try {
+            resource.close();
+        } catch (Exception closed) {
+            failure.addSuppressed(closed);
         }
     }
 }

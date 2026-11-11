@@ -3,14 +3,17 @@ package io.hyperraft.storage.log;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.storage.file.ReplicaStorageDirectory;
 import io.hyperraft.storage.file.StorageIoFailure;
+import io.hyperraft.storage.file.DurableFileIo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -29,11 +32,12 @@ final class LogPublicationCrashTest {
     @Test
     void forcedProcessDeathPreservesPublicationAndCommittedPrefix(@TempDir Path root)
             throws Exception {
-        for (int force : List.of(1, 3, 4, 6)) {
+        for (int force : List.of(1, 2, 3, 4)) {
             Path trial = root.resolve("force-" + force);
             FileLogStorage log = open(trial);
             log.append(List.of(entry(1, 1), entry(2, 1)));
             log.commit(1);
+            log.close();
             Path signal = trial.resolve("ready");
             Path output = trial.resolve("child.log");
             Process child = new ProcessBuilder(
@@ -54,12 +58,8 @@ final class LogPublicationCrashTest {
                 assertNotEquals(0, child.exitValue());
                 FileLogStorage recovered = open(trial);
                 assertEquals(entry(1, 1), recovered.entry(1).orElseThrow());
-                if (force == 1) {
-                    // The temporary lower-bound metadata is forced but not renamed.
-                    assertEquals(2, recovered.lastIndex());
-                    assertEquals(1, recovered.commitIndex());
-                    assertEquals(entry(2, 1), recovered.entry(2).orElseThrow());
-                } else if (force < 6) {
+                if (force < 4) {
+                    // The journal lower-bound fence is durable before cleanup.
                     assertEquals(1, recovered.lastIndex());
                     assertEquals(1, recovered.commitIndex());
                     assertTrue(recovered.entry(2).isEmpty());
@@ -84,11 +84,12 @@ final class LogPublicationCrashTest {
     @Test
     void processDeathAtEveryBatchPublicationBoundaryNeverAcceptsAPartialBatch(@TempDir Path root)
             throws Exception {
-        for (int boundary = 0; boundary <= 5; boundary++) {
+        for (int boundary = 0; boundary <= 3; boundary++) {
             Path trial = root.resolve("batch-" + boundary);
             FileLogStorage log = open(trial);
             log.append(entry(1, 1));
             log.commit(1);
+            log.close();
             Path signal = trial.resolve("ready");
             Path output = trial.resolve("child.log");
             Process child = new ProcessBuilder(
@@ -105,8 +106,8 @@ final class LogPublicationCrashTest {
                 child.destroyForcibly();
                 assertTrue(child.waitFor(10, TimeUnit.SECONDS));
                 FileLogStorage recovered = open(trial);
-                assertEquals(boundary < 3 ? 1 : 9, recovered.lastIndex());
-                assertEquals(boundary < 5 ? 1 : 9, recovered.commitIndex());
+                assertEquals(boundary < 2 ? 1 : 9, recovered.lastIndex());
+                assertEquals(boundary < 3 ? 1 : 9, recovered.commitIndex());
                 for (long index = 1; index <= recovered.lastIndex(); index++) {
                     assertEquals(entry(index, 1), recovered.entry(index).orElseThrow());
                 }
@@ -120,8 +121,8 @@ final class LogPublicationCrashTest {
     }
 
     /**
-     * Boundary zero is after record writes but before force; 1..5 cover append
-     * data, metadata and directory force, then commit metadata and directory force.
+     * Boundary zero is after record writes but before force; 1..3 cover append
+     * data force, append journal force, and commit journal force.
      */
     public static final class BatchCrashWriter {
         public static void main(String[] args) {
@@ -167,15 +168,30 @@ final class LogPublicationCrashTest {
     @Test
     void failedMetadataPublicationPoisonsLiveAdapterAndTrimsUnpublishedBytes(@TempDir Path root)
             throws Exception {
-        FileLogStorage log = open(root);
-        log.append(entry(1, 1));
-        log.commit(1);
-        Path temporary = ReplicaStorageDirectory.at(root, NODE, GROUP).path().resolve("log.meta.tmp");
-        Files.createDirectory(temporary);
-        assertThrows(StorageIoFailure.class,
-                () -> log.replaceSuffix(1, List.of(entry(2, 2)), 2));
-        assertThrows(IllegalStateException.class, () -> log.entry(2));
-        Files.delete(temporary);
+        try (FileLogStorage initial = open(root)) {
+            initial.append(entry(1, 1));
+            initial.commit(1);
+        }
+        DurableFileIo failingMetadata = new DurableFileIo() {
+            @Override
+            public void write(FileChannel channel, ByteBuffer bytes) throws IOException {
+                if (bytes.remaining() == LogMetadataJournalCodec.RECORD_BYTES) {
+                    throw new IOException("injected metadata journal write failure");
+                }
+                DurableFileIo.SYSTEM.write(channel, bytes);
+            }
+
+            @Override
+            public void force(FileChannel channel, boolean metadata) throws IOException {
+                DurableFileIo.SYSTEM.force(channel, metadata);
+            }
+        };
+        try (FileLogStorage log = new FileLogStorage(root, NODE, GROUP,
+                FileLogStorage.DEFAULT_SEGMENT_BYTES, LogIoObserver.DISABLED, failingMetadata)) {
+            assertThrows(StorageIoFailure.class,
+                    () -> log.replaceSuffix(1, List.of(entry(2, 2)), 2));
+            assertThrows(IllegalStateException.class, () -> log.entry(2));
+        }
         FileLogStorage recovered = open(root);
         assertEquals(1, recovered.lastIndex());
         assertEquals(1, recovered.commitIndex());

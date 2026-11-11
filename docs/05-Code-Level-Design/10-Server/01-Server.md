@@ -58,6 +58,17 @@ cannot withdraw an existing Group's resources. Rollback retains durable log,
 Snapshot, election metadata, and hosting intent so recovery or retry remains
 possible; it does not reclaim the State stripe's lifetime mailbox reservation.
 
+`HostedLogs` owns the bounded set of opened log handles, including initial and
+dynamically hosted Groups. `ServerAssemblyScope` closes successfully constructed
+resources in reverse order if assembly fails before ownership transfer. Dynamic
+withdrawal drains accepted Replica I/O, waits for Snapshot work, and crosses the
+Group's State retirement barrier before releasing its log. Whole-Server shutdown
+keeps shared I/O resources alive until Replica drain stages terminate, then closes
+the logs before releasing the hosting catalog lease. A cancelled drain or a
+synchronous failure before a drain stage exists does not authorize resource or
+lease release. An exceptionally completed drain reports its cleanup failure
+separately from the fact that accepted I/O has exited.
+
 The current implementation uses Transport SPI for peer traffic and an Aeron
 adapter for Client RPC. Wire framing belongs to Transport codecs. Durable
 log, metadata, Snapshot, and hosting formats belong to Storage. The current FileLogStorage is segmented, with physical record and metadata
@@ -67,14 +78,26 @@ a separate design proposal, not the existing public contract.
 
 ## Normal-write result delivery
 
-`WriteCompletionTracker` owns `GroupWrites` admission and one `WriteResultDispatch`
-worker for the typed Server. The managed worker sleeps on a coalesced signal until
-notified or the earliest request deadline. `PendingWrites` owns deadline ordering,
-credits and exactly-once removal. `WriteNotice` permits at most one queued reference
-per admitted receipt and removes it before returning the credit. No Group owns a
-thread. The separate result lane keeps user continuations and transport response
-submission off State/protocol workers; a blocking continuation can delay other
-results on this Server, so it does not constitute result-latency isolation.
+`WriteCompletionTracker` routes Group writes to a fixed number of
+`WriteResultStripe` owners, using `TypedWriteSettings.stateStripes()` and the
+existing hosted-Group bound. One shared managed pool executes the stripes;
+no Group owns a thread. A stripe serializes its own admission and receipt
+retirement, while callbacks run outside its monitor and outside State/protocol
+workers. A blocking callback can still delay other Groups on the same stripe.
+
+`ReadyWriteGroups` coalesces notifications into a bounded ready-Group collection.
+`WriteDeadlines` owns indexed deadline heaps for receipts and Group scheduling;
+normal completion does not scan every Group or linearly search for a receipt.
+Each dispatcher sleeps until notification or its earliest deadline and consumes
+bounded Group/receipt batches. `PendingWrites` retains credits and exactly-once
+terminal removal; `WriteNotice` retains at most one queued reference per receipt.
+Unhosting atomically withdraws the route and closes receipt admission before
+checking pending work. Whole-Server stop closes admission on every result stripe
+before terminating receipts and stopping the shared pool.
+
+The 2026-11-11 implementation, including resource retirement, has not been built,
+tested or benchmarked; see the
+[implementation record](../../engineering/Write-Pipeline-Implementation-2026-11-11.md).
 
 `writeLocally(group, requestId, payload, expectedTerm, timeout)` is an additive
 embedding facade over the same namespace policy, admission, result encoding and

@@ -1,0 +1,144 @@
+# Write pipeline validation and comparison
+
+Status: IN_PROGRESS. The follow-up request authorizes correctness validation,
+Benchmark adaptation and actual GitHub Actions measurement after gates pass.
+This supersedes the source-only NOT_RUN restriction recorded in the implementation
+notes. It does not authorize merge, release or deployment.
+
+## Acceptance and scope
+
+Validate the complete production change, including guarded metadata recovery,
+accepted-memory replication, bounded owner progress, State wakeup/retirement,
+striped result delivery and retained file-handle shutdown. Preserve local durable
+append receipts versus commit/Apply business-success boundaries. Never weaken
+quorum, term or recovery checks to obtain a passing result.
+
+The original four failing Runtime expectations are being examined against the
+new contract: bounded multi-batch progress replaces a one-batch assumption;
+replication may occur before the old test capture point; a local durability
+receipt does not certify successful commit. Business-success and fatal-stop
+assertions remain separate. Actual rerun evidence is required before acceptance.
+
+## Bounded experiment
+
+- GitHub-hosted Ubuntu 24.04, Java 21, one sequential job, temporary isolated data.
+- Complete pre-change runtime distribution pinned to commit `1764471`, complete
+  candidate distribution, and JRaft 1.4.1; one common candidate harness. Compare
+  every external dependency digest. Never replace only a Runtime JAR.
+- Matched W1, 32 entries, 48 KiB message bound, synchronous persistence, ordinary
+  account writes with shared receipt history. Check effective native settings.
+- Sustained fixed work: empty/history cases, 4096 requests, 64 inflight, 512 warmup;
+  diagnostic cases: 2048 requests after 512 warmup. Three variants, three trials,
+  three populations: 27 cases, 1800-second total, 120-second child bound.
+- Independent cold first write: current H/J, three trials, agent-free and atomic
+  diagnostic profiles: 12 cases, 600-second total, 90-second child bound.
+- Cold first-write trials do not supply a P99 or throughput estimate. Historical
+  cold reports remain separate evidence, not a same-machine before/after control.
+- Estimated execution including builds/gates: 25–60 minutes; workflow cap 75 minutes.
+- No automatic timed retry. Failed correctness, source/binary drift, failed
+  business histories, missing traces, incomplete cases, observer errors or budget
+  exhaustion invalidate the affected comparison; preserve all available artifacts.
+
+## Reporting contract
+
+Preserve historical reports. New English and Chinese artifacts start with E2E
+and core resource-position comparisons, then all twelve parent positions and
+measured child steps. Show network-plus-peer spans, storage service, queues and
+thread handoffs explicitly. Include positions 9 and 12 as overlapping containers;
+never add them to their children or add percentiles. Explain measured gaps,
+source-confirmed mechanisms, hypotheses, candidates and attempted/excluded ideas
+separately. A combined change cannot establish an individual component's gain.
+
+## Evidence
+
+- Initial Python reducer suite: 142 tests PASS.
+- Initial Java module run: IN_PROGRESS; four Runtime test failures observed.
+- Full clean build, native probe compatibility, Actions and measured comparison:
+  NOT_RUN at the time this plan was written. Final evidence will supersede this
+  checkpoint without replacing old reports.
+
+## Findings during full local gates
+
+- Real lifecycle regression found: closing retained log descriptors made stopped
+  `applyView` diagnostics throw. Published immutable metadata remains readable
+  after close; disk payload reads and all mutations still reject closed handles.
+  The existing shutdown integration assertion is retained, and the storage close
+  test now explicitly checks both metadata visibility and rejected payload use.
+- The Apply-failure integration case used sequential durable appends and assumed
+  State would not reach the injected failure before the later append. Active
+  State notification invalidates that scheduling assumption. The test now holds
+  the failing Apply entry behind a latch until the intended log cohort is admitted,
+  then checks the unchanged failure index, ordered attempts, Raft commit progress,
+  and rejection of a new write after Apply failure.
+- One JRaft multi-Group case failed at TCP listener construction with BindException,
+  before its workload assertions. This failure is retained; it is neither a
+  successful correctness gate nor a timed performance result. No listener retry
+  or synthetic benchmark success was added.
+- Native probe qualification recognizes both early DEFERRED durable peer ACKs and
+  ADVANCED ACKs, and accepted-memory retrieval separately from durable cache reads.
+  Business-history and complete Apply verification remain mandatory.
+
+Reruns and final snapshot qualification remain pending at this checkpoint.
+
+## Architecture and pattern source review
+
+Source review completed for the changed owners; executable acceptance is tracked
+separately below. Core remains infrastructure-free. Accepted entries and deferred
+remote durable claims belong to bounded Replica-owned collections; neither
+changes durable storage indices. Owner-turn policy coalesces scheduling intentions,
+not accepted receipt identities. Metadata journal and active segment own their
+channels, force ordering and terminal failure states. FileLogStorage delegates
+these responsibilities rather than growing journal encoding/recovery algorithms.
+
+Result readiness and deadlines belong to bounded domain collections in fixed
+server-owned stripes. User callbacks execute outside stripe/lifecycle monitors.
+StateWorkSignal owns only the existing worker's wake permit; StateRetirement is a
+typed FIFO command with reserved capacity. HostedLogs and assembly rollback own
+resource lifetimes, while Server remains an orchestrator. No per-Group executor
+or protocol-owned diagnostic counter was introduced.
+
+Patterns: composition, existing Factory/Assembler and storage Adapter, typed
+Commands, Observer notification, bounded domain collections and journal/checkpoint
+publication. A new abstract Strategy/Factory family was rejected because no new
+selectable product mode exists. Full polymorphic State classes were not introduced
+for the storage handle's OPEN/FAILED/CLOSED state: checks and transitions remain
+centralized in one owner with no distributed mode switch. New collections protect
+their own bounds and identities; no unrelated mutable field cluster is added to
+ReplicaAgent or Server orchestration. Persistent-format migration and additive
+close behavior are explicit in owning designs, not hidden compatibility changes.
+
+One probe defect was found by matching advice against current source:
+AcceptedLeaderLog.next has five arguments, not six. The observer matcher is
+corrected and native qualification now requires the accepted-memory event itself;
+business histories still provide the independent success check.
+
+## Local candidate gate, 2026-11-12
+
+The first complete exploratory build finished in 31m22s: **836 tests, 5 failed,
+5 skipped; FAIL**. Repairs were made while this invocation still used earlier
+compiled classes. The closed-metadata regression appears in both integration and
+storage results; a JRaft listener bind collision and remaining old scheduling
+expectation account for the other failures. This invocation is not evidence of
+final-source acceptance.
+
+The corrected-source targeted invocation completed in 6m21s: **78 tests PASS**,
+zero failures/errors/skips: Runtime 30, Storage 12, Apply integration 19, JRaft
+multi-Group 4, native normal-stage probes 6, native single-write probes 7. It also
+rebuilt the affected production/harness JARs and installed the distribution.
+Both State retirement/wakeup tests pass. The full 202-test initial integration
+population and the corrected 19-test Apply cohort remain distinct evidence.
+
+Python reducers/contracts: **146 PASS**; the four new pipeline contract tests also
+pass after enabling strict startup qualification. Bilingual report schema and
+workflow YAML syntax checks pass. Schema fixture values are not measurements.
+
+Evidence: [local records](../benchmark/evidence/2026-11-12-write-pipeline/local/README.md).
+The initial failing XML and corrected targeted XML are preserved separately.
+A fresh final-source Actions clean build and its complete gate catalog remain
+required before timing. This commit is a CI candidate, not completed performance
+acceptance. Benchmark remains **NOT_RUN** until the remote measured cases finish.
+
+Offline reduction of both current native first-write fixtures also passed: all
+parent/child closures, focused completion operations and strict initialization
+before readiness were qualified. These fixtures validate observations; they do
+not establish a performance ranking.

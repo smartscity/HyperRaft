@@ -21,6 +21,7 @@ final class CommittedApply implements StateWork {
     private final int maxEntries;
     private final AtomicBoolean pending = new AtomicBoolean();
     private final AtomicBoolean progressPending = new AtomicBoolean();
+    private final StateRetirement retirement = new StateRetirement();
     private long queuedAt;
 
     void request() {
@@ -116,6 +117,17 @@ final class CommittedApply implements StateWork {
 
     void stop() {
         group.stop();
+    }
+
+    /**
+     * Stops this Group and queues its one State resource-retirement barrier.
+     *
+     * <p>The roster calls this only when removing the registered lifetime.
+     * The caller waits outside State and protocol workers before closing storage.
+     */
+    CompletableFuture<Void> stopAndDrain() {
+        group.stop();
+        return stripe.retire(retirement);
     }
 
     private void release() {

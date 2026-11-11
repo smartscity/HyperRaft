@@ -1,0 +1,38 @@
+{
+  "hyperraft-runtime:test": [
+    30,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-storage:test": [
+    12,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-integration-test:test": [
+    19,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-benchmark:test": [
+    4,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-benchmark:normalStageTest": [
+    6,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-benchmark:singleWriteTest": [
+    7,
+    0,
+    0,
+    0
+  ]
+}

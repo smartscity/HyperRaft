@@ -94,11 +94,17 @@ class NormalStageTest {
                 assertTrue(peers.stream().anyMatch(event -> event.getString("stage").equals("TRACK")
                         && event.getLong("lastIndex") >= event.getLong("firstIndex")));
                 assertTrue(peers.stream().anyMatch(event -> event.getString("stage").equals("ACK")
-                        && event.getString("status").equals("ADVANCED")));
+                        && (event.getString("status").equals("ADVANCED")
+                                || event.getString("status").equals("DEFERRED"))),
+                        "a valid remote ACK may precede local durability; history verification still requires Apply");
                 assertTrue(probes.stream().anyMatch(event ->
                         (event.getString("stage").equals("REPLICATION_READ")
-                                || event.getString("stage").equals("REPLICATION_MEMORY"))
+                                || event.getString("stage").equals("REPLICATION_MEMORY")
+                                || event.getString("stage").equals("REPLICATION_ACCEPTED_MEMORY"))
                                 && event.getLong("count") > 0), "cold or memory batch must be observed");
+                assertTrue(probes.stream().anyMatch(event ->
+                        event.getString("stage").equals("REPLICATION_ACCEPTED_MEMORY")),
+                        "the accepted-memory observer must match the actual five-argument method");
                 for (String stage : List.of("STORAGE_ENQUEUE_APPEND", "STORAGE_COMPLETE")) {
                     assertTrue(probes.stream().anyMatch(event -> event.getString("stage").equals(stage)), stage);
                 }

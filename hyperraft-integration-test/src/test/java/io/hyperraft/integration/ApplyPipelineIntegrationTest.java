@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.aeron.Aeron;
@@ -218,7 +220,13 @@ class ApplyPipelineIntegrationTest {
             int leader = awaitLeader(cluster, GROUP);
             RecordingApplier failing = recorders.get(cluster.id(leader), GROUP);
             failing.failAt(4);
-            appendRange(cluster, leader, GROUP, 1, 5);
+            failing.blockAt(4);
+            try {
+                appendRange(cluster, leader, GROUP, 1, 5);
+                assertTrue(failing.awaitEntered());
+            } finally {
+                failing.release();
+            }
             cluster.await(() -> cluster.server(leader).applyView(GROUP).status()
                     == ApplyStatus.APPLY_FAILED
                     && cluster.server(leader).view().commitIndex() == 6, WAIT);
@@ -228,6 +236,11 @@ class ApplyPipelineIntegrationTest {
                     .contains("APPLIER_FAILURE"));
             assertEquals(List.of(2L, 3L, 4L), failing.attemptedIndexes());
             assertEquals(List.of(2L, 3L), indexes(failing.entries()));
+            var rejected = assertThrows(java.util.concurrent.ExecutionException.class,
+                    () -> append(cluster, leader, GROUP, new byte[] {6}));
+            assertEquals(io.hyperraft.runtime.failure.RuntimeFailure.Reason.APPLY_FAILED,
+                    assertInstanceOf(io.hyperraft.runtime.failure.RuntimeFailure.class,
+                            rejected.getCause()).reason());
             assertTrue(cluster.server(leader).running());
         }
     }
@@ -240,8 +253,15 @@ class ApplyPipelineIntegrationTest {
             cluster.startAll();
             int leaderA = awaitLeader(cluster, A);
             int leaderB = awaitLeader(cluster, B);
-            recorders.get(cluster.id(0), A).failAt(3);
-            appendRange(cluster, leaderA, A, 1, 3);
+            RecordingApplier failing = recorders.get(cluster.id(0), A);
+            failing.failAt(3);
+            failing.blockAt(3);
+            try {
+                appendRange(cluster, leaderA, A, 1, 3);
+                assertTrue(failing.awaitEntered());
+            } finally {
+                failing.release();
+            }
             appendRange(cluster, leaderB, B, 1, 3);
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED

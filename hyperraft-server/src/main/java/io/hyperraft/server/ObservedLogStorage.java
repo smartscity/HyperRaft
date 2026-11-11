@@ -182,4 +182,9 @@ final class ObservedLogStorage implements LogStorage {
         FileLogStorage.SegmentStatistics current = delegate.segmentStatistics();
         segments.publish(current.count(), current.activeBytes());
     }
+
+    @Override
+    public void close() {
+        delegate.close();
+    }
 }

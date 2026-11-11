@@ -100,6 +100,7 @@ final class TypedClientService implements ClientService {
     @Override
     public synchronized boolean beginUnhost(GroupId group) {
         router.unhost(group);
+        writes.unhost(group);
         return writes.pending(group) == 0 && queries.pending(group) == 0;
     }
 

@@ -15,36 +15,37 @@ import java.util.concurrent.ConcurrentHashMap;
  * lifecycle boundary. Query readiness remains with the Query tracker.
  */
 final class ClientRequestPolicy {
+    private enum Route {
+        UNTYPED,
+        TYPED
+    }
+
     private final ClusterId cluster;
-    private final Set<GroupId> hosted = ConcurrentHashMap.newKeySet();
-    private final Set<GroupId> typed = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<GroupId, Route> routes = new ConcurrentHashMap<>();
 
     ClientRequestPolicy(ClusterId cluster, Set<GroupId> hosted, Set<GroupId> typed) {
         this.cluster = java.util.Objects.requireNonNull(cluster, "cluster");
-        this.hosted.addAll(hosted);
-        this.typed.addAll(typed);
+        hosted.forEach(group -> routes.put(group, Route.UNTYPED));
+        typed.forEach(group -> routes.put(group, Route.TYPED));
     }
 
     void register(GroupId groupId, boolean isTyped) {
-        hosted.add(groupId);
-        if (isTyped) {
-            typed.add(groupId);
-        }
+        routes.put(groupId, isTyped ? Route.TYPED : Route.UNTYPED);
     }
 
     void unhost(GroupId groupId) {
-        typed.remove(groupId);
-        hosted.remove(groupId);
+        routes.remove(groupId);
     }
 
     WriteStatus write(ClusterId requestedCluster, GroupId group) {
         if (!cluster.equals(requestedCluster)) {
             return WriteStatus.INVALID_REQUEST;
         }
-        if (typed.contains(group)) {
+        Route route = routes.get(group);
+        if (route == Route.TYPED) {
             return WriteStatus.SUCCESS;
         }
-        return hosted.contains(group) ? WriteStatus.INVALID_REQUEST : WriteStatus.NOT_LEADER;
+        return route != null ? WriteStatus.INVALID_REQUEST : WriteStatus.NOT_LEADER;
     }
 
     QueryStatus query(ClusterId requestedCluster) {

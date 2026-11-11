@@ -38,7 +38,9 @@ public final class AtomicWriteStageAgent {
                 Map.entry("io.hyperraft.observability.metric.ClientObservation", new String[] {"inflightAccepted", "inflightReleased", "completed"}),
                 Map.entry("io.hyperraft.server.write.PendingWrites", new String[] {"admit", "drain", "finish"}),
                 Map.entry("io.hyperraft.server.write.WriteReceipt", new String[] {"outcome", "subscribe", "close", "delivery"}),
-                Map.entry("io.hyperraft.server.write.WriteCompletionTracker", new String[] {"submit", "deliver", "result"}),
+                Map.entry("io.hyperraft.server.write.WriteCompletionTracker", new String[] {"submit", "result"}),
+                Map.entry("io.hyperraft.server.write.WriteResultStripe", new String[] {"accept", "drain", "deliver"}),
+                Map.entry("io.hyperraft.server.write.WriteDeadlines", new String[] {"schedule", "remove"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountLane", new String[] {"submit"}),
                 Map.entry("io.hyperraft.benchmark.JraftAccountReplica", new String[] {"append"}),
                 Map.entry("io.hyperraft.benchmark.account.AccountCodec", new String[] {
@@ -52,12 +54,24 @@ public final class AtomicWriteStageAgent {
                 Map.entry("io.hyperraft.runtime.replica.ReplicaInboxWork$Appends", new String[] {"execute"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderAppendFlow", new String[] {"append", "persist"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderLogReservations", new String[] {"reserve"}),
-                Map.entry("io.hyperraft.runtime.replica.ReplicaStorage", new String[] {"submitAppend", "submit", "submitCommit"}),
-                Map.entry("io.hyperraft.runtime.replica.OrderedStorageQueue", new String[] {"submit"}),
-                Map.entry("io.hyperraft.runtime.replica.LeaderReplicationFlow", new String[] {"prepareAppend", "sendAppend", "advanceCommit"}),
+                Map.entry("io.hyperraft.runtime.replica.ReplicaAgent", new String[] {"step", "stepOwner", "progressWhileStoring"}),
+                Map.entry("io.hyperraft.runtime.replica.ReplicaStorage", new String[] {
+                        "submitAppend", "submit", "submitCommit", "complete", "completeBatch", "beginTurn", "finishTurn"}),
+                Map.entry("io.hyperraft.runtime.replica.OrderedStorageQueue", new String[] {
+                        "submit", "beginOwnerBatch", "finishOwnerBatch", "completed", "take", "consume", "yieldWorker"}),
+                Map.entry("io.hyperraft.runtime.replica.LeaderReplicationFlow", new String[] {
+                        "prepareAppend", "sendAppend", "advanceCommit", "appendDurable", "flushProgress", "finishTurn", "acceptedReplication"}),
+                Map.entry("io.hyperraft.runtime.replica.AcceptedLeaderLog", new String[] {"accept", "durable", "next"}),
+                Map.entry("io.hyperraft.runtime.replica.LeaderProgressBatch", new String[] {"flush", "finish"}),
+                Map.entry("io.hyperraft.runtime.replica.PendingDurableAcknowledgements", new String[] {"retain", "promote", "nextIndex"}),
                 Map.entry("io.hyperraft.runtime.replica.ReplicaPeerChannel", new String[] {"replicate"}),
                 Map.entry("io.hyperraft.storage.log.FileLogStorage", new String[] {"append", "publish", "commit"}),
                 Map.entry("io.hyperraft.storage.log.LogSegment", new String[] {"append"}),
+                Map.entry("io.hyperraft.storage.log.ActiveSegmentWriter", new String[] {"append", "bind", "close"}),
+                Map.entry("io.hyperraft.storage.log.LogMetadataJournal", new String[] {
+                        "publish", "validateProgress", "force", "checkpoint", "checkpointFile", "openChannel", "close"}),
+                Map.entry("io.hyperraft.storage.log.LogMetadataJournalCodec", new String[] {
+                        "encodeUpdate", "encodeCheckpoint", "checked"}),
                 Map.entry("io.hyperraft.storage.log.LogRecordCodec", new String[] {"encode"}),
                 Map.entry("io.hyperraft.storage.log.DurableLogMetadata", new String[] {"save"}),
                 Map.entry("io.hyperraft.storage.file.AtomicStorageFile", new String[] {"replace"}),

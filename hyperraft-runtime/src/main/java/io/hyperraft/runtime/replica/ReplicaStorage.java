@@ -117,7 +117,44 @@ final class ReplicaStorage {
         }
     }
 
+    void beginTurn() {
+        queue.beginOwnerBatch();
+    }
+
+    void finishTurn() {
+        queue.finishOwnerBatch();
+    }
+
+    void abortTurn() {
+        queue.abortOwnerBatch();
+    }
+
     boolean complete() {
+        return complete(true);
+    }
+
+    /**
+     * Collects a bounded ready prefix, preserving each terminal callback in order.
+     *
+     * <p>Diagnostic publication precedes the first callback and follows a multiple-
+     * receipt batch. Protocol callbacks still observe the authoritative durable
+     * storage view; neither commit nor Apply is inferred from this publication.
+     */
+    boolean completeBatch(int limit, long deadline) {
+        int completed = 0;
+        while (completed < limit && (completed == 0 || System.nanoTime() < deadline)) {
+            if (!complete(completed == 0)) {
+                break;
+            }
+            completed++;
+        }
+        if (completed > 1) {
+            publish.run();
+        }
+        return completed != 0;
+    }
+
+    private boolean complete(boolean publishBeforeCallback) {
         var completed = queue.completed();
         if (completed == null) {
             return false;
@@ -132,7 +169,9 @@ final class ReplicaStorage {
             return true;
         }
         try {
-            publish.run();
+            if (publishBeforeCallback || completed.kind == OrderedStorageQueue.Kind.EXCLUSIVE) {
+                publish.run();
+            }
             completed.after.run();
         } catch (RuntimeException | Error failure) {
             completed.failed.accept(failure);

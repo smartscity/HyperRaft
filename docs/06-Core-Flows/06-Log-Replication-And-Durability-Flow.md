@@ -22,7 +22,7 @@ sequenceDiagram
     participant ST as ReplicaStorage shared I/O worker
     participant LS as LogStorage
     participant SG as Active LogSegment
-    participant MD as DurableLogMetadata
+    participant MD as LogMetadataJournal
     participant PT as ReplicationProgressTracker
 
     L->>LS: tryReadReplicationBatch (memory only, including prefix)
@@ -53,7 +53,7 @@ sequenceDiagram
         ST->>LS: replaceSuffix / append batch / commit
         LS->>SG: sequential record writes
         SG->>SG: force touched segment bytes
-        LS->>MD: atomic durable bounds publication
+        LS->>MD: append and force durable bounds record
         MD-->>ST: durable completion
         ST-->>F: completion on Replica owner
         F-->>SRPC: Response<ReplicationResult>
@@ -82,10 +82,20 @@ commit != apply
 ```
 
 An accepted replication response follows successful force of the acknowledged
-records and atomic durable metadata publication. There is no unsafe
+records and their durable journal metadata publication. There is no unsafe
 `sync = false` path. An append response is not proof of quorum commit or
 StateMachine apply. The arrows show completion ordering; disk I/O runs on the
 shared storage executor rather than the Replica protocol owner.
+
+The diagram shows the durable-cache/cold-read source. In the 2026-11-11 revision,
+the Leader may instead use its bounded, immutable accepted-memory prefix for
+subsequent sends while local storage is pending. A valid remote ACK can release
+the sending window immediately; consensus match progress is still capped by the
+Leader's local durable index. An eligible commit has its own durable journal
+publication before Apply. Sending an entry is not granting a local durable vote.
+Versioned migration, journal checkpoint and recovery ordering remain owned by
+the linked storage format. This revision is implemented but unverified; no
+execution gates or Benchmark ran for these changes.
 
 Runtime uses `io.hyperraft.discovery.HyperRaftDiscovery.registry().nodes()` for the peer address; Replication still owns progress and does not depend on Discovery. Peer connection establishment belongs to Runtime's join/recovery path through the peer connection owner, not the per-entry replication hot path. Aeron's internal `AeronPeerTransport` implements that side without a Runtime dependency on Aeron types.
 The peer connection owner also binds one `RpcClient` to each active `Connection`. RPC encodes and matches replication Request/Response; Transport moves complete `byte[]` messages and does not parse `Replication`.

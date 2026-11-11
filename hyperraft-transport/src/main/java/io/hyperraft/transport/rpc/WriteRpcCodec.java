@@ -68,18 +68,19 @@ public final class WriteRpcCodec {
     }
 
     public static byte[] encodeResponse(WriteResponse response) {
+        byte[] body = response.body();
         byte[] hint =
                 response.leaderHint() == null
                         ? new byte[0]
                         : ProtocolText.encode(response.leaderHint().value());
-        ByteBuffer bytes = BinaryWriter.allocate(2 + Long.BYTES * 3 + Integer.BYTES * 2 + hint.length + response.body().length);
+        ByteBuffer bytes = BinaryWriter.allocate(2 + Long.BYTES * 3 + Integer.BYTES * 2 + hint.length + body.length);
         bytes.put(VERSION)
                 .put((byte) response.status().code())
                 .putLong(response.requestId())
                 .putLong(response.logIndex())
                 .putLong(response.term());
         BinaryWriter.putBytes(bytes, hint);
-        BinaryWriter.putBytes(bytes, response.body());
+        BinaryWriter.putBytes(bytes, body);
         return bytes.array();
     }
 

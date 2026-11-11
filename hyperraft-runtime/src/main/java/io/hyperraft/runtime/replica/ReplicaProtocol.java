@@ -33,6 +33,22 @@ final class ReplicaProtocol {
         leader.stop();
     }
 
+    void beginTurn() {
+        leader.beginTurn();
+    }
+
+    void finishTurn() {
+        leader.finishTurn();
+    }
+
+    void flushProgress() {
+        leader.flushProgress();
+    }
+
+    void cancelTurn() {
+        leader.cancelTurn();
+    }
+
     boolean heartbeat(long now) {
         return leader.tick(now);
     }

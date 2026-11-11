@@ -41,11 +41,11 @@ class BatchDurabilityTest {
         assertEquals(1, log.commitIndex());
         assertEquals(1, counts.get(LogIoObserver.ForceTarget.DATA));
         assertEquals(1, counts.get(LogIoObserver.ForceTarget.METADATA));
-        assertEquals(1, counts.get(LogIoObserver.ForceTarget.DIRECTORY));
+        assertEquals(0, counts.getOrDefault(LogIoObserver.ForceTarget.DIRECTORY, 0));
         log.commit(9);
         assertEquals(1, counts.get(LogIoObserver.ForceTarget.DATA));
         assertEquals(2, counts.get(LogIoObserver.ForceTarget.METADATA));
-        assertEquals(2, counts.get(LogIoObserver.ForceTarget.DIRECTORY));
+        assertEquals(0, counts.getOrDefault(LogIoObserver.ForceTarget.DIRECTORY, 0));
         var reopened = new FileLogStorage(root, NODE, GROUP);
         assertEquals(9, reopened.commitIndex());
         assertEquals(batch, reopened.entries(2, 9));
@@ -53,7 +53,7 @@ class BatchDurabilityTest {
 
     @Test
     void partialWriteAndEachFailedForcePoisonWithoutAcceptingPartialBatch(@TempDir Path root) {
-        for (int failAt = 0; failAt <= 5; failAt++) {
+        for (int failAt = 0; failAt <= 3; failAt++) {
             Path trial = root.resolve("failure-" + failAt);
             var initial = new FileLogStorage(trial, NODE, GROUP);
             initial.append(entry(1));
@@ -94,7 +94,7 @@ class BatchDurabilityTest {
             assertTrue(reopened.lastIndex() == 1 || reopened.lastIndex() == 9,
                     "metadata cannot accept only part of the append batch");
             assertTrue(reopened.commitIndex() >= 1);
-            if (target < 3) {
+            if (target < 2) {
                 assertEquals(1, reopened.lastIndex());
             }
             if (reopened.lastIndex() == 9) {

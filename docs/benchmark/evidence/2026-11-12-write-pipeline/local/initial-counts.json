@@ -1,0 +1,98 @@
+{
+  "hyperraft-tools": [
+    10,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-transport-aeron": [
+    9,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-spring-boot-starter": [
+    11,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-control-plane": [
+    128,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-integration-test": [
+    202,
+    2,
+    0,
+    0
+  ],
+  "hyperraft-client": [
+    12,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-benchmark": [
+    101,
+    1,
+    0,
+    5
+  ],
+  "hyperraft-replication": [
+    10,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-consensus": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-control-app": [
+    2,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-transport": [
+    48,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-core": [
+    9,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-observability": [
+    28,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-storage": [
+    73,
+    1,
+    0,
+    0
+  ],
+  "hyperraft-server": [
+    12,
+    0,
+    0,
+    0
+  ],
+  "hyperraft-runtime": [
+    180,
+    1,
+    0,
+    0
+  ]
+}

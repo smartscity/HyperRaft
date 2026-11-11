@@ -388,21 +388,22 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
-    void completionContinuesOneBoundedAdmissionWithoutDrainingBacklog(@TempDir Path directory)
+    void completionContinuesBoundedAdmissionWithoutDrainingBacklog(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
                 Duration.ofMillis(35));
         try (Fixture fixture = new Fixture(directory, timing)) {
             fixture.electAndCommitNoOp();
             var receipts = new ArrayList<CompletableFuture<LogEntry>>();
-            for (int i = 0; i < 65; i++) {
+            for (int i = 0; i < 512; i++) {
                 receipts.add(fixture.replica.append(new byte[] {(byte) i}));
             }
             fixture.replica.step();
             fixture.executor.completeNext();
             fixture.replica.step();
-            assertEquals(32, receipts.stream().filter(CompletableFuture::isDone).count());
-            assertEquals(33, fixture.log.lastIndex());
+            assertTrue(receipts.stream().anyMatch(CompletableFuture::isDone));
+            assertTrue(fixture.log.lastIndex() >= 33 && fixture.log.lastIndex() < 513,
+                    "a bounded owner turn can coalesce several batches but not the entire backlog");
             assertTrue(fixture.executor.pending != null,
                     "same completion turn should submit the next bounded batch");
             assertFalse(receipts.getLast().isDone(), "one turn cannot drain the backlog");
@@ -429,6 +430,7 @@ class ReplicaElectionPersistenceTest {
                     .filter(message -> RaftPeerCodec.replication(message.payload()).entries().size() == 32)
                     .findFirst().orElseThrow();
             assertEquals(2, RaftPeerCodec.replication(first.payload()).entries().getFirst().index());
+            int before = fixture.transport.toB.size();
             fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
                     first.requestId(), CLUSTER, GROUP, B,
                     RaftPeerCodec.encode(new ReplicationResult(1, true, 33, 0))));
@@ -436,7 +438,6 @@ class ReplicaElectionPersistenceTest {
             assertEquals(1, fixture.log.commitIndex());
             assertTrue(fixture.executor.pending != null, "commit is queued but deliberately not run");
             var waiting = fixture.replica.append(new byte[] {66});
-            int before = fixture.transport.toB.size();
             for (int i = 0; i < 4; i++) {
                 fixture.replica.step();
             }
@@ -460,8 +461,14 @@ class ReplicaElectionPersistenceTest {
             fixture.executor.completeNext();
             fixture.replica.step();
             assertEquals(33, fixture.log.commitIndex());
-            assertEquals(33, new FileLogStorage(directory, A, GROUP).commitIndex());
-            assertFalse(waiting.isDone());
+            try (var recovered = new FileLogStorage(directory, A, GROUP)) {
+                assertEquals(33, recovered.commitIndex());
+            }
+            assertTrue(waiting.isDone());
+            assertEquals(66, waiting.join().index(),
+                    "the autonomous consumer drains queued appends after the held commit");
+            assertTrue(fixture.log.lastIndex() >= 66,
+                    "a successful append receipt still requires local durability");
             fixture.executor.completeNext();
             fixture.replica.step();
             assertEquals(65, fixture.log.commitIndex(), "later ACK needs no retransmission or fresh response");
@@ -479,9 +486,9 @@ class ReplicaElectionPersistenceTest {
             fixture.log.append(List.of(new LogEntry(2, 1, new byte[] {2}),
                     new LogEntry(3, 1, new byte[] {3})));
             Thread.sleep(40);
+            int before = fixture.transport.toB.size();
             var next = fixture.replica.append(new byte[] {4});
             fixture.replica.step();
-            int before = fixture.transport.toB.size();
             for (int i = 0; i < 3; i++) {
                 fixture.replica.step();
             }
@@ -565,8 +572,12 @@ class ReplicaElectionPersistenceTest {
             fixture.executor.completeNext();
             fixture.executor.shutdown();
             fixture.replica.step();
-            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally),
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isDone),
                     "commit admission failure must not abandon already-durable local receipts");
+            for (int i = 0; i < receipts.size(); i++) {
+                assertEquals(before + i + 1, receipts.get(i).join().index(),
+                        "local append receipts certify durability only, not commit or Apply");
+            }
             assertEquals(before, fixture.log.commitIndex());
             assertFalse(fixture.replica.running());
         }

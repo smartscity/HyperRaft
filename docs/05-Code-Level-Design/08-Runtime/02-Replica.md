@@ -52,10 +52,13 @@ the vote. Failed persistence does not reset this interval or produce a grant;
 shutdown cannot execute a pending persistence continuation. This changes neither
 the configured timeout bounds nor the persist-before-grant safety boundary.
 
-After pending I/O completes, the dispatcher checks due Leader heartbeats before
-admitting another local append, so continuous writes cannot place every heartbeat
-behind another durable operation. After control ticks it processes at most one
-ordinary inbox event if storage remains idle.
+The dispatcher checks due Leader heartbeats before admitting local appends.
+It collects a bounded prefix of ready storage completions, processes eligible
+head ACKs in a bounded batch, and coalesces resulting commit/send checks before
+refilling append work. Control ticks retain precedence when storage is idle.
+A turn admits at most four append batches and uses a 250 microsecond cooperative
+loop budget; each category still gets one attempt to avoid starvation after a
+long preceding operation. No operation is interrupted mid-protocol transition.
 Follower election timeouts are checked after ordinary ingress, unless it starts
 I/O: a queued leader contact or correlated vote response gets a chance to update
 election state before a delayed dispatcher starts a new round. These are distinct
@@ -92,8 +95,13 @@ need not wait for an entire maximum batch to fit. The worker yields after eight
 physical commands by resubmitting to the existing shared executor. Executor
 rejection and fatal I/O failure terminate outstanding work without lost receipts.
 
-Leader APPEND and monotonic COMMIT permit memory-only durable-prefix replication
-and correlated same-term ACK observation. One commit may queue behind existing
+Leader APPEND and monotonic COMMIT permit memory-only replication and correlated
+same-term ACK observation. AcceptedLeaderLog owns immutable accepted entries and
+their prefix identities within the existing append entry/byte bounds. It retires
+only collected durable append ranges; a storage worker publishing metadata does
+not independently retire this owner-held view. PendingDurableAcknowledgements
+keeps the highest validated remote prefix per peer, allowing its send window to
+continue while its locally durable portion alone advances consensus matches. One commit may queue behind existing
 appends and before later appends; eligibility still requires local durability and
 the existing current-term quorum. Its completion notification must be collected
 before another commit can be admitted. Apply is notified only after durable
@@ -109,9 +117,20 @@ not run. No old-term queued append can cross the persisted new-term barrier.
 
 Storage completion signals wake the existing protocol owner but execute no
 protocol work. The owner collects immutable completion receipts in submission
-order; disk progression does not depend on that collection between batches.
-Eligible replication may overlap a submitted append with an already durable
-prefix. If a queued batch's prefix is not yet durable, memory replication resumes
-from the durable view after storage progress; speculative reservation is not a
-new public log view. The wire/storage format and commit/Apply guarantees remain
-unchanged. See [implementation and validation](../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md).
+order and batches diagnostic publication; disk progression remains autonomous.
+LeaderProgressBatch combines repeated commit/send intentions while preserving
+individual receipt callbacks and checks the newly eligible commit before fresh
+append refill. An idle storage consumer is scheduled at the end of the owner
+submission scope, allowing same-turn appends to coalesce without a timer or sleep;
+existing consumers continue and exclusive work is scheduled immediately.
+
+Replication can use a contiguous accepted prefix before local durability. It
+still uses bounded per-peer request windows, immutable RPC identities and the
+existing durable/cold-read fallback. Term loss clears the accepted view and peer
+claims; exclusive barriers protect snapshot/truncation identity. Accepted progress
+is never substituted for durable lastIndex, election or recovery state. Commit
+eligibility, durable commit publication and Apply success semantics are unchanged.
+The [pipeline revision](../../engineering/Write-Pipeline-Replica-2026-11-11.md)
+is implementation-only, with all validation NOT RUN at the user's request.
+[Historical autonomous-consumer validation](../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md)
+does not validate the new revision.

@@ -29,6 +29,7 @@ final class LeaderAppendFlow {
 
     void configure(io.hyperraft.runtime.config.AppendSettings settings) {
         storage.configureAppends(settings);
+        replication.configureAppends(settings);
     }
 
     AppendCapacity capacity() {
@@ -70,9 +71,8 @@ final class LeaderAppendFlow {
         Runnable release = bytes.pending(batch.stream().mapToLong(entry -> entry.payloadLength() + 33L).sum());
         storage.submitAppend(batch, timeline,
                 () -> {
-                    replication.advanceCommit();
+                    replication.appendDurable(batch);
                     selected.complete();
-                    replication.sendAll();
                 },
                 selected::fail, release);
         replication.sendAppend(sends);

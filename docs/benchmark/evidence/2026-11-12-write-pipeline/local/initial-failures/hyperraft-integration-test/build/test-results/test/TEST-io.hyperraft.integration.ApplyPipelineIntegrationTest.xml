@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.ApplyPipelineIntegrationTest" tests="19" skipped="0" failures="2" errors="0" timestamp="2026-11-11T15:44:45.370Z" hostname="LideMacBook-Pro-2.local" time="142.799">
+  <properties/>
+  <testcase name="slowFollowerApplyDoesNotBlockReplicationOrCommit(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.09"/>
+  <testcase name="shutdownStopsApplySchedulingAndStateThreads(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.146">
+    <failure message="java.lang.IllegalStateException: log storage is closed" type="java.lang.IllegalStateException">java.lang.IllegalStateException: log storage is closed
+	at io.hyperraft.storage.log.FileLogStorage.checkOpen(FileLogStorage.java:499)
+	at io.hyperraft.storage.log.FileLogStorage.commitIndex(FileLogStorage.java:340)
+	at io.hyperraft.runtime.state.ApplyGroup.view(ApplyGroup.java:122)
+	at io.hyperraft.runtime.state.CommittedApply.view(CommittedApply.java:65)
+	at io.hyperraft.runtime.state.ApplyCoordinator.view(ApplyCoordinator.java:240)
+	at io.hyperraft.server.HyperRaftServer.applyView(HyperRaftServer.java:270)
+	at io.hyperraft.integration.ApplyPipelineIntegrationTest.shutdownStopsApplySchedulingAndStateThreads(ApplyPipelineIntegrationTest.java:511)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="commitAdvancementDuringBlockedApplyIsNotLost(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.081"/>
+  <testcase name="multipleStripesAllowParallelGroupsWhileKeepingEachOrdered(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="5.935"/>
+  <testcase name="conflictingUncommittedSuffixIsRepairedBeforeApply(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="3.321"/>
+  <testcase name="opaquePayloadBytesReachEveryApplierUnchanged(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.744"/>
+  <testcase name="noQuorumKeepsLocalAppendUnapplied(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.858"/>
+  <testcase name="survivingReplicasKeepApplyOrderThroughLeaderFailover(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.561"/>
+  <testcase name="groupsApplyOnlyTheirOwnPayloads(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.37"/>
+  <testcase name="leaderAppliesOnlyAfterCommit(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.372"/>
+  <testcase name="commitJumpDrainsAllUnappliedIndices(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.951"/>
+  <testcase name="repeatedHeartbeatsDoNotReapplyCommittedEntries(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.397"/>
+  <testcase name="followersApplySameEntryAndPayload(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.294"/>
+  <testcase name="applyFailureStopsAtFailedIndexWhileRaftContinues(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.748">
+    <failure message="java.util.concurrent.ExecutionException: io.hyperraft.runtime.failure.RuntimeFailure: APPLY_FAILED" type="java.util.concurrent.ExecutionException">java.util.concurrent.ExecutionException: io.hyperraft.runtime.failure.RuntimeFailure: APPLY_FAILED
+	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)
+	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2096)
+	at io.hyperraft.integration.ApplyPipelineIntegrationTest.append(ApplyPipelineIntegrationTest.java:587)
+	at io.hyperraft.integration.ApplyPipelineIntegrationTest.appendRange(ApplyPipelineIntegrationTest.java:598)
+	at io.hyperraft.integration.ApplyPipelineIntegrationTest.appendRange(ApplyPipelineIntegrationTest.java:592)
+	at io.hyperraft.integration.ApplyPipelineIntegrationTest.applyFailureStopsAtFailedIndexWhileRaftContinues(ApplyPipelineIntegrationTest.java:221)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: io.hyperraft.runtime.failure.RuntimeFailure: APPLY_FAILED
+	at app//io.hyperraft.runtime.replica.LeaderAppendFlow.append(LeaderAppendFlow.java:52)
+	at app//io.hyperraft.runtime.replica.ReplicaProtocol.append(ReplicaProtocol.java:113)
+	at app//io.hyperraft.runtime.replica.ReplicaInboxWork$Appends.execute(ReplicaInboxWork.java:30)
+	at app//io.hyperraft.runtime.replica.ReplicaInbox.drainBatch(ReplicaInbox.java:249)
+	at app//io.hyperraft.runtime.replica.ReplicaAgent.stepOwner(ReplicaAgent.java:129)
+	at app//io.hyperraft.runtime.replica.ReplicaAgent.step(ReplicaAgent.java:78)
+	at app//io.hyperraft.runtime.replica.ReplicaRuntime.step(ReplicaRuntime.java:368)
+	at app//io.hyperraft.runtime.replica.ReplicaDispatcher.run(ReplicaDispatcher.java:76)
+	at java.base@21.0.12.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base@21.0.12.1/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base@21.0.12.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at app//io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="everyReplicaAppliesEntriesInStrictIndexOrder(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.103"/>
+  <testcase name="emptyHeartbeatPropagatesCommitAndSchedulesApply(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="0.341"/>
+  <testcase name="uncommittedOrphanIsNeverAppliedBeforeReplacement(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.096"/>
+  <testcase name="oneGroupApplyFailureDoesNotStopAnotherGroup(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.687"/>
+  <testcase name="thousandEntryCommitBurstCoalescesOneGroupTask(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="102.693"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

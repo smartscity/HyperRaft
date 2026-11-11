@@ -16,8 +16,8 @@ import java.util.List;
 /**
  * Owns one contiguous segment and its rebuildable primitive offset/term index.
  *
- * <p>Each operation closes its channel, so an idle replica owns no descriptors.
- * The caller serializes writes; read channels never own a shared cursor.
+ * <p>The catalog supplies one reusable active writer. Reads retain temporary
+ * positional channels; index state changes only after forced data writes.
  */
 final class LogSegment {
     private final DurableFileIo io;
@@ -160,6 +160,12 @@ final class LogSegment {
     }
 
     void append(List<LogEntry> entries, LogRecordCodec codec) {
+        try (var writer = new ActiveSegmentWriter(io, observer)) {
+            append(entries, codec, writer);
+        }
+    }
+
+    void append(List<LogEntry> entries, LogRecordCodec codec, ActiveSegmentWriter writer) {
         if (entries.isEmpty()) {
             return;
         }
@@ -171,16 +177,7 @@ final class LogSegment {
             next = Math.addExact(next, record.remaining());
         }
         int writtenBytes = next - logicalEnd;
-        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
-            channel.position(logicalEnd);
-            for (ByteBuffer record : encoded) {
-                io.write(channel, record);
-            }
-            observer.wrote(writtenBytes);
-            force(channel, false, observer, io);
-        } catch (IOException failure) {
-            throw new StorageIoFailure("unable to append log segment " + path, failure);
-        }
+        writer.append(path, logicalEnd, encoded, writtenBytes);
         for (int i = 0; i < entries.size(); i++) {
             ByteBuffer record = encoded.get(i);
             LogEntry entry = entries.get(i);

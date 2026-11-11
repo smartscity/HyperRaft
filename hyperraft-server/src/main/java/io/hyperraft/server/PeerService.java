@@ -39,8 +39,20 @@ final class PeerService implements AutoCloseable {
         transport.close();
     }
 
+    /**
+     * Awaits accepted Replica I/O off the protocol owner while resources remain live.
+     * An exception is reported independently of whether storage is safe to close.
+     */
     void finishShutdown() {
         replicas.stop();
+    }
+
+    /**
+     * Returns true only after all accepted Replica I/O and install cleanup exited.
+     * Cancelled or synchronously failed drain requests leave this false.
+     */
+    boolean storageDrained() {
+        return replicas.storageDrained();
     }
 
     boolean running() {

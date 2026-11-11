@@ -8,7 +8,17 @@ import java.util.Optional;
  * Durable, Group-local opaque Raft log. Mutations are called by the storage
  * executor.
  */
-public interface LogStorage {
+public interface LogStorage extends AutoCloseable {
+    /**
+     * Releases storage resources after callers have stopped and drained all use.
+     *
+     * <p>The default preserves adapters without retained resources. Implementors
+     * must make close idempotent and report failures as unchecked exceptions.
+     */
+    @Override
+    default void close() {
+    }
+
     /**
      * Reports the append durability contract; unclassified adapters remain unknown.
      */

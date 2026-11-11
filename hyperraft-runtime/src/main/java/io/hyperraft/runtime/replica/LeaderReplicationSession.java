@@ -83,11 +83,11 @@ final class LeaderReplicationSession {
     }
 
     boolean ready(NodeId peer, long now) {
-        return !durableAcks.contains(peer) && window(peer).ready(now);
+        return window(peer).ready(now);
     }
 
     boolean readyForAppend(NodeId peer, long now) {
-        return !durableAcks.contains(peer) && window(peer).canSend();
+        return window(peer).canSend();
     }
 
     boolean hasInflight(NodeId peer) {
@@ -95,7 +95,7 @@ final class LeaderReplicationSession {
     }
 
     long nextIndex(NodeId peer) {
-        return window(peer).nextIndex(snapshot.get(peer).nextIndex());
+        return window(peer).nextIndex(durableAcks.nextIndex(peer, snapshot.get(peer).nextIndex()));
     }
 
     /**
@@ -134,9 +134,6 @@ final class LeaderReplicationSession {
     }
 
     void track(NodeId peer, long id, Replication request, long now) {
-        if (durableAcks.contains(peer)) {
-            throw new IllegalStateException("peer waiting for local durability");
-        }
         window(peer).track(new Request(id, request, now + requestTimeout));
     }
 

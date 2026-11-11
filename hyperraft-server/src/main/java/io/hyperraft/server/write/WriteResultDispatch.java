@@ -1,37 +1,42 @@
 package io.hyperraft.server.write;
 
-import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
-import io.hyperraft.tools.concurrent.ExecutorSpec;
-import io.hyperraft.tools.concurrent.ManagedExecutor;
-import io.hyperraft.tools.concurrent.ShutdownPolicy;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
 /**
- * Owns one sleeping result worker shared by every Group in a typed Server.
+ * Owns one result stripe's event loop and coalesced wake permit.
  *
- * <p>Notifications coalesce into one wake permit. The worker waits until an event
- * or the nearest receipt deadline; it never polls commit or Apply progress.
+ * <p>The enclosing tracker supplies a shared managed pool. This object creates
+ * no threads and sleeps until an event or the nearest indexed deadline.
  */
 final class WriteResultDispatch implements AutoCloseable {
+    private enum Lifecycle {
+        NEW,
+        RUNNING,
+        STOPPED
+    }
+
     private final Semaphore available = new Semaphore(0);
     private final LongSupplier drain;
-    private ManagedExecutor worker;
-    private volatile boolean running;
+    private volatile Lifecycle lifecycle = Lifecycle.NEW;
 
     WriteResultDispatch(LongSupplier drain) {
         this.drain = drain;
     }
 
-    synchronized void start() {
-        if (worker != null) {
-            throw new IllegalStateException("write dispatcher already started");
+    synchronized void start(ExecutorService workers) {
+        if (lifecycle != Lifecycle.NEW) {
+            throw new IllegalStateException("write dispatcher already started or stopped");
         }
-        worker = BoundedExecutorFactory.INSTANCE.create(new ExecutorSpec(
-                "hyperraft-write-results", 1, 1, ShutdownPolicy.DRAIN));
-        running = true;
-        worker.executor().execute(this::run);
+        lifecycle = Lifecycle.RUNNING;
+        try {
+            workers.execute(this::run);
+        } catch (RuntimeException failure) {
+            lifecycle = Lifecycle.STOPPED;
+            throw failure;
+        }
     }
 
     void wake() {
@@ -43,9 +48,9 @@ final class WriteResultDispatch implements AutoCloseable {
     }
 
     private void run() {
-        while (running) {
+        while (lifecycle == Lifecycle.RUNNING) {
             long deadline = drain.getAsLong();
-            if (!running) {
+            if (lifecycle != Lifecycle.RUNNING) {
                 break;
             }
             try {
@@ -63,15 +68,8 @@ final class WriteResultDispatch implements AutoCloseable {
     }
 
     @Override
-    public void close() {
-        running = false;
+    public synchronized void close() {
+        lifecycle = Lifecycle.STOPPED;
         wake();
-        ManagedExecutor owned;
-        synchronized (this) {
-            owned = worker;
-        }
-        if (owned != null) {
-            owned.close();
-        }
     }
 }

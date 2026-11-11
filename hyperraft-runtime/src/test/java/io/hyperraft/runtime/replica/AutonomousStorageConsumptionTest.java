@@ -37,6 +37,60 @@ import org.junit.jupiter.api.io.TempDir;
 @Timeout(15)
 class AutonomousStorageConsumptionTest {
     @Test
+    void idleWorkerStartsAfterOwnerBatchAndStillConsumesWithoutCollection(@TempDir Path root) {
+        var sizes = new ArrayList<Integer>();
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> sizes.add(batch.size()));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        fixture.storage.beginTurn();
+        var first = append(fixture.storage, 1, 1);
+        var second = append(fixture.storage, 2, 1);
+        assertTrue(executor.tasks.isEmpty(), "idle consumption waits only for this owner turn");
+        fixture.storage.finishTurn();
+        assertEquals(1, executor.tasks.size());
+        executor.next();
+        assertEquals(List.of(2), sizes);
+        assertEquals(2, fixture.log.lastIndex());
+        assertFalse(first.isDone());
+        assertFalse(second.isDone());
+        assertTrue(fixture.storage.completeBatch(1, Long.MAX_VALUE));
+        assertTrue(first.isDone());
+        assertFalse(second.isDone());
+        assertTrue(fixture.storage.completeBatch(4, Long.MAX_VALUE));
+        assertTrue(second.isDone());
+    }
+
+    @Test
+    void rejectedDeferredWorkerRetainsFailureOwnership(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        fixture.storage.beginTurn();
+        var first = append(fixture.storage, 1, 1);
+        var second = append(fixture.storage, 2, 1);
+        executor.shutdown();
+        assertThrows(RejectedExecutionException.class, fixture.storage::finishTurn);
+        assertThrows(CompletionException.class, fixture.storage.pendingCompletion()::join);
+        fixture.storage.stop(new IllegalStateException("owner failed"));
+        assertTrue(first.isCompletedExceptionally());
+        assertTrue(second.isCompletedExceptionally());
+        assertEquals(0, fixture.log.lastIndex());
+    }
+
+    @Test
+    void exclusiveWorkIsNotHeldByOwnerBatch(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        fixture.storage.beginTurn();
+        fixture.storage.submit(() -> {}, () -> {}, error -> fail(error));
+        assertEquals(1, executor.tasks.size());
+        fixture.storage.finishTurn();
+        executor.next();
+        assertTrue(fixture.storage.complete());
+    }
+
+    @Test
     void consumesAndCoalescesMultipleBatchesWithoutAnyOwnerCollection(@TempDir Path root) {
         var sizes = new ArrayList<Integer>();
         var fixture = fixture(root, settings(4, 2, 49152), batch -> sizes.add(batch.size()));

@@ -16,26 +16,34 @@ import io.hyperraft.observability.metric.ClientObservation;
  * One Group's write admission and receipts; no cross-Group state or scheduling.
  */
 final class GroupWrites implements AutoCloseable {
+    private final GroupId groupId;
     private final ReplicaRuntime replica;
     private final ApplyCoordinator apply;
     private final PendingWrites pending;
     private final long timeoutNanos;
+    private boolean accepting = true;
 
-    GroupWrites(ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
+    GroupWrites(GroupId groupId, ReplicaRuntime replica, ApplyCoordinator apply, int capacity,
                 long timeoutNanos, QueueSlot observation,
-                ClientObservation clients, Runnable wake) {
+                ClientObservation clients, java.util.function.Consumer<GroupWrites> wake) {
+        this.groupId = groupId;
         this.replica = replica;
         this.apply = apply;
-        this.pending = new PendingWrites(capacity, observation, clients, wake);
+        this.pending = new PendingWrites(capacity, observation, clients, () -> wake.accept(this));
         this.timeoutNanos = timeoutNanos;
     }
 
-    void accept(WriteRequest request, WriteOutcomeSink responses) {
-        accept(request, responses, -1, timeoutNanos);
+    void accept(WriteRequest request, WriteOutcomeSink responses,
+                java.util.List<Runnable> rejected) {
+        accept(request, responses, -1, timeoutNanos, rejected);
     }
 
     void accept(WriteRequest request, WriteOutcomeSink responses, long expectedTerm,
-                long timeout) {
+                long timeout, java.util.List<Runnable> rejected) {
+        if (!accepting) {
+            reject(request, WriteStatus.NOT_LEADER, responses, rejected);
+            return;
+        }
         long started = System.nanoTime();
         var view = replica.view();
         try (var span = io.hyperraft.observability.DiagnosticSpan.start(
@@ -45,23 +53,22 @@ final class GroupWrites implements AutoCloseable {
         }
         if (view.role() != ReplicaRole.LEADER || !view.running()
                 || (expectedTerm >= 0 && view.currentTerm() != expectedTerm)) {
-            responses.accept(
-                    request.replyEndpoint(),
-                    WriteResponse.failure(
-                            request.requestId(), WriteStatus.NOT_LEADER, view.leaderId()),
-                    System.nanoTime() - started);
+            WriteResponse response = WriteResponse.failure(
+                    request.requestId(), WriteStatus.NOT_LEADER, view.leaderId());
+            long elapsed = System.nanoTime() - started;
+            rejected.add(() -> responses.accept(request.replyEndpoint(), response, elapsed));
             return;
         }
         if (apply.view(request.groupId()).status() == ApplyStatus.APPLY_FAILED) {
-            reject(request, WriteStatus.APPLY_FAILED, responses);
+            reject(request, WriteStatus.APPLY_FAILED, responses, rejected);
             return;
         }
         try {
             if (!pending.admit(() -> receipt(request, view.currentTerm(), started, timeout, expectedTerm, responses))) {
-                reject(request, WriteStatus.BACKPRESSURE, responses);
+                reject(request, WriteStatus.BACKPRESSURE, responses, rejected);
             }
         } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
-            reject(request, WriteStatus.BACKPRESSURE, responses);
+            reject(request, WriteStatus.BACKPRESSURE, responses, rejected);
         }
     }
 
@@ -87,8 +94,16 @@ final class GroupWrites implements AutoCloseable {
         }
     }
 
-    long drain(GroupId group, long now, java.util.List<Runnable> deliveries) {
-        return pending.drain(replica::view, () -> apply.view(group), now, deliveries);
+    long drain(long now, java.util.List<Runnable> deliveries, int budget) {
+        return pending.drain(replica::view, () -> apply.view(groupId), now, deliveries, budget);
+    }
+
+    void unhost() {
+        accepting = false;
+    }
+
+    long nextDeadline() {
+        return pending.nextDeadline();
     }
 
     void stop(java.util.List<Runnable> deliveries) {
@@ -107,9 +122,9 @@ final class GroupWrites implements AutoCloseable {
     private void reject(
             WriteRequest request,
             WriteStatus status,
-            WriteOutcomeSink responses) {
-        responses.accept(
-                request.replyEndpoint(), WriteResponse.failure(request.requestId(), status, null),
-                0);
+            WriteOutcomeSink responses,
+            java.util.List<Runnable> rejected) {
+        WriteResponse response = WriteResponse.failure(request.requestId(), status, null);
+        rejected.add(() -> responses.accept(request.replyEndpoint(), response, 0));
     }
 }

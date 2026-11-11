@@ -46,8 +46,8 @@ class SegmentedLogStorageTest {
         forces.set(0);
         writes.clear();
         log.replaceSuffix(1, List.of(new LogEntry(2, 2, new byte[] {2})), 2);
-        assertEquals(List.of(34L, 44L), writes);
-        assertEquals(3, forces.get(), "record force, metadata force, directory force");
+        assertEquals(List.of(34L, (long) LogMetadataJournalCodec.RECORD_BYTES), writes);
+        assertEquals(2, forces.get(), "record force followed by metadata journal force");
         FileLogStorage recovered = log(root);
         assertEquals(2, recovered.lastIndex());
         assertEquals(2, recovered.commitIndex());

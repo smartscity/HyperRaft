@@ -1,0 +1,7 @@
+{
+  "experiment": "normal-write-pipeline",
+  "cases": 39,
+  "budgetSeconds": 2400,
+  "automaticRetry": false,
+  "revision": 1
+}

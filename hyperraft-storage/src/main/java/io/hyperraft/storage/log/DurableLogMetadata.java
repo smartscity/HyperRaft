@@ -7,10 +7,10 @@ import java.nio.ByteOrder;
 import java.util.zip.CRC32C;
 
 /**
- * Publishes the durable logical log bounds independently of segment bytes.
+ * Represents durable logical log bounds independently of segment bytes.
  *
- * <p>The atomic replacement is the commit point for append, truncation, and
- * compaction. A record beyond {@code lastIndex} is never recovered as accepted.
+ * <p>The v1 codec remains for migration. LogMetadataJournal owns current durable
+ * publication. A record beyond {@code lastIndex} is never recovered as accepted.
  */
 record DurableLogMetadata(long boundaryIndex, long boundaryTerm, long lastIndex,
                           long commitIndex) {

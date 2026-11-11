@@ -38,11 +38,17 @@ public final class NormalReplicationStageAgent {
                         .visit(Advice.to(Retry.class).on(named("retry").and(takesArguments(2))))
                         .visit(Advice.to(Read.class).on(named("readBatch").and(takesArguments(1))))
                         .visit(Advice.to(Memory.class).on(named("tryNextInMemory").and(takesArguments(3)))))
+                .type(named("io.hyperraft.runtime.replica.AcceptedLeaderLog"))
+                .transform((builder, type, loader, module, domain) -> builder.visit(
+                        Advice.to(AcceptedMemory.class).on(named("next").and(takesArguments(5)))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaStorage"))
                 .transform((builder, type, loader, module, domain) -> builder
                         .visit(Advice.to(Submit.class).on(named("submit").and(takesArguments(4).or(takesArguments(5)))))
                         .visit(Advice.to(QueuedSubmit.class).on(named("submit").and(takesArguments(6))))
-                        .visit(Advice.to(Complete.class).on(named("complete").and(takesArguments(0)))))
+                        .visit(Advice.to(Complete.class).on(named("complete").and(
+                                type.getDeclaredMethods().filter(named("complete")
+                                        .and(takesArguments(boolean.class))).isEmpty()
+                                        ? takesArguments(0) : takesArguments(boolean.class)))))
                 .installOn(instrumentation);
     }
 
@@ -105,6 +111,28 @@ public final class NormalReplicationStageAgent {
         @Advice.OnMethodEnter(suppress = Throwable.class)
         public static NormalWriteProbe.Sample enter() {
             return NormalWriteProbe.begin("REPLICATION_MEMORY", 0, 0, "", "");
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)
+        public static void exit(@Advice.Enter NormalWriteProbe.Sample sample,
+                                @Advice.Return Replication request,
+                                @Advice.Thrown Throwable failure) {
+            if (sample != null && request != null) {
+                sample.firstIndex = request.prevLogIndex() + 1;
+                sample.lastIndex = request.prevLogIndex() + request.entries().size();
+            }
+            NormalWriteProbe.finish(sample, request == null ? 0 : request.entries().size(),
+                    request == null ? 0 : request.entries().stream().mapToLong(LogEntry::payloadLength).sum(), failure);
+        }
+    }
+
+    /**
+     * Retains the accepted-prefix source separately from durable cache reads.
+     */
+    public static class AcceptedMemory {
+        @Advice.OnMethodEnter(suppress = Throwable.class)
+        public static NormalWriteProbe.Sample enter() {
+            return NormalWriteProbe.begin("REPLICATION_ACCEPTED_MEMORY", 0, 0, "", "");
         }
 
         @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)

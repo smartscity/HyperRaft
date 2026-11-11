@@ -29,6 +29,8 @@ final class LeaderReplicationFlow {
     private final ReplicationObservation observation;
     private final PeerSendQueue queuedPeers;
     private final ReplicaWriteTimeline timeline;
+    private final AcceptedLeaderLog accepted = new AcceptedLeaderLog();
+    private final LeaderProgressBatch progressBatch = new LeaderProgressBatch();
 
     LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
                           ReplicaPeerChannel peers, LeaderReplicationSession session,
@@ -49,7 +51,37 @@ final class LeaderReplicationFlow {
         session.configure(settings);
     }
 
+    void configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+        accepted.configure(settings);
+    }
+
+    void beginTurn() {
+        progressBatch.begin();
+    }
+
+    void finishTurn() {
+        progressBatch.finish(this::advanceCommit, () -> {
+            sendAll();
+            pump();
+        });
+    }
+
+    void flushProgress() {
+        progressBatch.flush(this::advanceCommit, this::sendAll);
+    }
+
+    void cancelTurn() {
+        progressBatch.cancel();
+    }
+
+    void appendDurable(List<LogEntry> batch) {
+        accepted.durable(batch.getLast().index());
+        advanceCommit();
+        sendAll();
+    }
+
     void start() {
+        accepted.clear();
         session.start();
         var log = storage.log();
         if (log.term(log.commitIndex()) == election.currentTerm()) {
@@ -97,7 +129,7 @@ final class LeaderReplicationFlow {
     }
 
     void sendAll() {
-        if (!isLeader()) {
+        if (progressBatch.deferReplication() || !isLeader()) {
             return;
         }
         session.reconfigure();
@@ -107,24 +139,24 @@ final class LeaderReplicationFlow {
     }
 
     /**
-     * Captures a sendable immutable batch while its prefix is already durable.
+     * Retains a bounded accepted prefix and captures sendable immutable batches.
      *
      * <p>The Replica owner has completed term/vote persistence before admission.
-     * Lagging peers use the existing cold-read path after local completion.
+     * An accepted prefix may supply replication before local append completion;
+     * it never supplies commit eligibility or changes the durable log view.
      */
     AppendReplicationPlan prepareAppend(List<LogEntry> entries) {
+        accepted.accept(election.currentTerm(), storage.log().lastIndex(), entries);
         session.reconfigure();
         var offers = new java.util.ArrayList<AppendReplicationPlan.Offer>();
-        if (entries.getFirst().index() - 1 > storage.log().lastIndex()) {
-            return new AppendReplicationPlan(election.currentTerm(), offers);
-        }
         long now = System.nanoTime();
         for (NodeId peer : peers.peers()) {
             ReplicationProgress progress = session.progress(peer);
-            if (progress != null && session.nextIndex(peer) == entries.getFirst().index()
-                    && session.readyForAppend(peer, now) && !session.needsSnapshot(peer)) {
-                offers.add(new AppendReplicationPlan.Offer(peer,
-                        session.next(peer, election.currentTerm(), storage.log().commitIndex(), entries)));
+            if (progress != null && session.readyForAppend(peer, now) && !session.needsSnapshot(peer)) {
+                var request = acceptedReplication(peer);
+                if (request != null) {
+                    offers.add(new AppendReplicationPlan.Offer(peer, request));
+                }
             }
         }
         return new AppendReplicationPlan(election.currentTerm(), offers);
@@ -149,6 +181,11 @@ final class LeaderReplicationFlow {
             observation.sent(offer.request().entries().size(), offer.request().entries().stream()
                     .mapToLong(LogEntry::payloadLength).sum());
         }
+    }
+
+    private io.hyperraft.core.protocol.Replication acceptedReplication(NodeId peer) {
+        return accepted.next(election.leaderId(), election.currentTerm(),
+                storage.log().commitIndex(), session.nextIndex(peer), storage.log());
     }
 
     private void send(NodeId peer) {
@@ -200,12 +237,15 @@ final class LeaderReplicationFlow {
                 sent = true;
                 continue;
             }
-            var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
+            var hot = acceptedReplication(peer);
+            if (hot == null) {
+                hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
+            }
             if (hot != null) {
                 long id = peers.nextRequestId();
                 session.track(peer, id, hot, now);
                 transmit(peer, id, hot);
-                if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
+                if (session.behind(peer, accepted.lastIndex(storage.log().lastIndex())) && session.readyForAppend(peer, now)) {
                     send(peer);
                 }
                 sent = true;
@@ -279,12 +319,11 @@ final class LeaderReplicationFlow {
 
     void onResult(PeerRequest<ReplicationResult> reply) {
         var acknowledgement = session.acknowledge(reply, election.currentTerm());
-        if (acknowledgement == LeaderReplicationSession.Acknowledgement.DEFERRED) {
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-        } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
+        if (acknowledgement == LeaderReplicationSession.Acknowledgement.DEFERRED
+                || acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
             advanceCommit();
-            if (session.behind(reply.source(), storage.log().lastIndex())) {
+            if (session.behind(reply.source(), accepted.lastIndex(storage.log().lastIndex()))) {
                 send(reply.source());
             }
         } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.REWOUND) {
@@ -305,7 +344,7 @@ final class LeaderReplicationFlow {
     }
 
     void advanceCommit() {
-        if (!isLeader() || !storage.canSubmitCommit()) {
+        if (progressBatch.deferCommit() || !isLeader() || !storage.canSubmitCommit()) {
             return;
         }
         session.promoteDurable(election.currentTerm());
@@ -332,12 +371,16 @@ final class LeaderReplicationFlow {
     }
 
     void stop() {
+        accepted.clear();
+        progressBatch.cancel();
         snapshots.stop();
         session.stop();
         queuedPeers.clear();
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
+        accepted.clear();
+        progressBatch.cancel();
         var drained = snapshots.stop(pendingIo);
         session.stop();
         queuedPeers.clear();

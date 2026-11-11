@@ -39,6 +39,7 @@ final class OrderedStorageQueue {
     private ExecutorService executor;
     private State state = State.NEW;
     private boolean scheduled;
+    private boolean ownerBatch;
     private int entries;
     private long bytes;
 
@@ -93,6 +94,38 @@ final class OrderedStorageQueue {
     }
 
     /**
+     * Defers scheduling an idle append consumer until this bounded owner turn ends.
+     * Existing workers keep consuming and exclusive commands are never deferred.
+     */
+    synchronized void beginOwnerBatch() {
+        if (ownerBatch) {
+            throw new IllegalStateException("nested storage submission batch");
+        }
+        ownerBatch = true;
+    }
+
+    synchronized void finishOwnerBatch() {
+        ownerBatch = false;
+        if (state != State.RUNNING || scheduled || waiting.isEmpty()) {
+            return;
+        }
+        scheduled = true;
+        try {
+            executor.execute(this::consume);
+        } catch (RuntimeException failure) {
+            state = State.FAILED;
+            scheduled = false;
+            rejectWaiting(failure);
+            signal.signal();
+            throw failure;
+        }
+    }
+
+    synchronized void abortOwnerBatch() {
+        ownerBatch = false;
+    }
+
+    /**
      * Transfers one immutable command, with rejection still owned by the caller.
      */
     synchronized void submit(Ticket ticket) {
@@ -112,7 +145,7 @@ final class OrderedStorageQueue {
         waiting.addLast(ticket);
         entries += ticket.write.entries();
         bytes += ticket.write.bytes();
-        if (!scheduled) {
+        if (!scheduled && (!ownerBatch || ticket.kind == Kind.EXCLUSIVE)) {
             scheduled = true;
             try {
                 executor.execute(this::consume);

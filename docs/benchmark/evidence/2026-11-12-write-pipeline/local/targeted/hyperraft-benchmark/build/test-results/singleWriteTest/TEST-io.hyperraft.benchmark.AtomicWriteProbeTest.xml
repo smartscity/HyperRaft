@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.AtomicWriteProbeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-11T16:12:15.731Z" hostname="LideMacBook-Pro-2.local" time="1.529">
+  <properties/>
+  <testcase name="observerKeepsNestedFailedCallsAndDisablesCleanly(Path)" classname="io.hyperraft.benchmark.AtomicWriteProbeTest" time="1.529"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

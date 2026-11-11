@@ -9,9 +9,12 @@ bounded `PendingApplyResults` ledger; `WriteApplication` owns the temporary
 typed result lifecycle. Business `StateMachine.apply(Command<R>)` stays
 synchronous and deterministic, with no transport callback.
 
-`ReplicaStorage` owns at most one in-flight durable operation per Replica.
-It submits synchronous Storage operations to the shared Server executor and
-returns continuations to the Replica dispatcher only after completion.
+`ReplicaStorage` delegates bounded ordered append/commit consumption to
+`OrderedStorageQueue`. A shared storage worker persists commands without waiting
+for owner collection between batches. The Replica owner collects completions in
+order and retains all protocol continuations; exclusive storage work still waits
+for the existing barrier. Accepted-memory replication does not redefine durable
+log progress or the commit/Apply boundary.
 Storage owns file formats and force ordering; Runtime owns orchestration.
 No Group creates a storage thread or executor. See the
 [durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md)
@@ -46,13 +49,31 @@ Apply coalescing, query admission credits, and per-Group serial execution retain
 Runtime ownership. The stripe stops publication before terminal draining and
 never interrupts a business callback merely to close the mailbox.
 
-Mailbox capacity reserves one coalesced Apply slot per maximum hosted Group,
+Mailbox capacity reserves one coalesced Apply slot and one State-retirement slot
+per maximum hosted Group,
 the configured Query capacity, and two auxiliary slots per maximum hosted
 Group. Snapshot and progress-sampling commands share the bounded auxiliary
 quota; a consumed auxiliary command releases its credit before its callback.
 All lanes publish to the same FIFO and execute on the same stripe. Auxiliary
 saturation returns backpressure and cannot steal Apply or Query reservations.
 These are queue bounds, not preemption of a blocking business callback.
+
+The stripe binds `StateWorkSignal` before its first drain. Every successful Apply,
+query or auxiliary publication signals that worker after publishing. An empty
+drain parks without a polling interval; LockSupport retains a permit when a signal
+arrives just before the park. Work published before binding is consumed by the
+first drain. Quiesce closes publication and signals the worker, which rejects
+remaining accepted work before publishing terminal completion. The signal never
+executes business callbacks on the publishing thread.
+
+`unregisterAndDrain` withdraws a Group and crosses its FIFO State retirement
+barrier. The caller awaits it outside State/protocol workers before closing the
+log; accepted Replica storage I/O and Snapshot work have separate drainage owners.
+If publication has stopped, retirement uses the stripe's terminal completion.
+Neither this barrier nor unregistration reclaims the Group's lifetime mailbox
+reservation. The public completion view cannot cancel the internal barrier.
+The 2026-11-11 implementation is unverified; see the
+[implementation record](../../engineering/Write-Pipeline-Implementation-2026-11-11.md).
 
 Snapshot capture is a `StateWork` command that reads the Group's actual
 `appliedIndex`, looks up its log term, and asks the optional
