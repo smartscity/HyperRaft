@@ -194,6 +194,11 @@ def analyze(folder,parent):
         total=sum(r['durationNanos'] for r in regions if r['id'] in ('10.1','11.1','12.3','12.4'))
     else:total=one([r for r in regions if r['id']=='12.1'],'12')['durationNanos']
     if total!=parent['stages']['apply_dispatch']:raise ValueError('parent mismatch 12')
-    return dict(status='COMPLETE',regions=regions,calls=calls,jvmOverlaps=jvm,
+    result = dict(status='COMPLETE',regions=regions,calls=calls,jvmOverlaps=jvm,
                 epochOffsetNanos=offset,clockAlignmentP95DeviationNanos=uncertainty,
                 interpretation='deepest observed method self wall plus explicit UNOBSERVED; CPU for complete calls only')
+    if h:
+        from normal_admission_analysis import correlate as admission_boundaries
+        result['admissionBoundaries'] = admission_boundaries(rows, [dict(
+            requestId=request['requestId'], index=idx, startNanos=start, stages=parent['stages'])])
+    return result

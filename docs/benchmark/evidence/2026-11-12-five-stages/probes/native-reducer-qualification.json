@@ -1,0 +1,320 @@
+{
+  "status": "PASS",
+  "benchmark": "NOT RUN",
+  "fixtures": [
+    {
+      "case": "normal-fixed",
+      "engine": "HYPERRAFT",
+      "source": "hyperraft-benchmark/build/fixed-stage-case-fixtures/HYPERRAFT/20261112-144210-normal-stages-112d440d-1c3f-4b85-8478-73419a1c3ef1",
+      "status": "COMPLETE",
+      "requests": 128,
+      "admission": {
+        "status": "COMPLETE",
+        "schemaVersion": 2,
+        "requests": 128,
+        "spans": {
+          "driverToRuntime": {
+            "count": 128,
+            "meanMs": 0.212316640625,
+            "maxMs": 1.187286,
+            "p50Ms": 0.199964,
+            "p95Ms": 0.423229,
+            "p99Ms": 0.726674,
+            "p999Ms": 1.187286
+          },
+          "serverToOffer": {
+            "count": 128,
+            "meanMs": 0.0824876875,
+            "maxMs": 1.275642,
+            "p50Ms": 0.048109,
+            "p95Ms": 0.332692,
+            "p99Ms": 0.87172,
+            "p999Ms": 1.275642
+          },
+          "mailboxResidence": {
+            "count": 128,
+            "meanMs": 1.633404640625,
+            "maxMs": 11.120799,
+            "p50Ms": 0.579108,
+            "p95Ms": 8.158477,
+            "p99Ms": 10.607517,
+            "p999Ms": 11.120799
+          },
+          "extractedToReserved": {
+            "count": 128,
+            "meanMs": 0.3462024921875,
+            "maxMs": 1.578693,
+            "p50Ms": 0.175576,
+            "p95Ms": 1.329059,
+            "p99Ms": 1.536748,
+            "p999Ms": 1.578693
+          }
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "correctedSpans": {
+          "driverToRuntime": {
+            "count": 128,
+            "meanMs": 0.212316640625,
+            "maxMs": 1.187286,
+            "p50Ms": 0.199964,
+            "p95Ms": 0.423229,
+            "p99Ms": 0.726674,
+            "p999Ms": 1.187286
+          },
+          "serverToOffer": {
+            "count": 128,
+            "meanMs": 0.0824876875,
+            "maxMs": 1.275642,
+            "p50Ms": 0.048109,
+            "p95Ms": 0.332692,
+            "p99Ms": 0.87172,
+            "p999Ms": 1.275642
+          },
+          "offerToBatchDrain": {
+            "count": 128,
+            "meanMs": 1.4938381796875,
+            "maxMs": 11.094271,
+            "p50Ms": 0.455907,
+            "p95Ms": 7.852276,
+            "p99Ms": 10.540424,
+            "p999Ms": 11.094271
+          },
+          "batchDrainToReserved": {
+            "count": 128,
+            "meanMs": 0.485768953125,
+            "maxMs": 1.614425,
+            "p50Ms": 0.264185,
+            "p95Ms": 1.589098,
+            "p99Ms": 1.614425,
+            "p999Ms": 1.614425
+          }
+        },
+        "drainMarkerLag": {
+          "count": 128,
+          "meanMs": 0.1395664609375,
+          "maxMs": 1.315802,
+          "p50Ms": 0.044231,
+          "p95Ms": 0.608556,
+          "p99Ms": 0.789684,
+          "p999Ms": 1.315802
+        },
+        "alternativePartition": true
+      }
+    },
+    {
+      "case": "normal-fixed",
+      "engine": "JRAFT",
+      "source": "hyperraft-benchmark/build/fixed-stage-case-fixtures/JRAFT/20261112-144236-normal-stages-e0e0dcff-2fb9-4dc5-8323-06957b353add",
+      "status": "COMPLETE",
+      "requests": 128
+    },
+    {
+      "case": "single-fixed",
+      "engine": "HYPERRAFT",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT/20261112-144315-normal-single-1c27ed5f-18a6-458d-aa3c-d04988a00171",
+      "status": "COMPLETE",
+      "admission": {
+        "status": "COMPLETE",
+        "schemaVersion": 2,
+        "requests": 1,
+        "spans": {
+          "driverToRuntime": {
+            "count": 1,
+            "meanMs": 30.167405,
+            "maxMs": 30.167405,
+            "p50Ms": 30.167405,
+            "p95Ms": 30.167405,
+            "p99Ms": 30.167405,
+            "p999Ms": 30.167405
+          },
+          "serverToOffer": {
+            "count": 1,
+            "meanMs": 0.348679,
+            "maxMs": 0.348679,
+            "p50Ms": 0.348679,
+            "p95Ms": 0.348679,
+            "p99Ms": 0.348679,
+            "p999Ms": 0.348679
+          },
+          "mailboxResidence": {
+            "count": 1,
+            "meanMs": 1.417933,
+            "maxMs": 1.417933,
+            "p50Ms": 1.417933,
+            "p95Ms": 1.417933,
+            "p99Ms": 1.417933,
+            "p999Ms": 1.417933
+          },
+          "extractedToReserved": {
+            "count": 1,
+            "meanMs": 1.106965,
+            "maxMs": 1.106965,
+            "p50Ms": 1.106965,
+            "p95Ms": 1.106965,
+            "p99Ms": 1.106965,
+            "p999Ms": 1.106965
+          }
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "correctedSpans": {
+          "driverToRuntime": {
+            "count": 1,
+            "meanMs": 30.167405,
+            "maxMs": 30.167405,
+            "p50Ms": 30.167405,
+            "p95Ms": 30.167405,
+            "p99Ms": 30.167405,
+            "p999Ms": 30.167405
+          },
+          "serverToOffer": {
+            "count": 1,
+            "meanMs": 0.348679,
+            "maxMs": 0.348679,
+            "p50Ms": 0.348679,
+            "p95Ms": 0.348679,
+            "p99Ms": 0.348679,
+            "p999Ms": 0.348679
+          },
+          "offerToBatchDrain": {
+            "count": 1,
+            "meanMs": 1.308592,
+            "maxMs": 1.308592,
+            "p50Ms": 1.308592,
+            "p95Ms": 1.308592,
+            "p99Ms": 1.308592,
+            "p999Ms": 1.308592
+          },
+          "batchDrainToReserved": {
+            "count": 1,
+            "meanMs": 1.216306,
+            "maxMs": 1.216306,
+            "p50Ms": 1.216306,
+            "p95Ms": 1.216306,
+            "p99Ms": 1.216306,
+            "p999Ms": 1.216306
+          }
+        },
+        "drainMarkerLag": {
+          "count": 1,
+          "meanMs": 0.109341,
+          "maxMs": 0.109341,
+          "p50Ms": 0.109341,
+          "p95Ms": 0.109341,
+          "p99Ms": 0.109341,
+          "p999Ms": 0.109341
+        },
+        "alternativePartition": true
+      }
+    },
+    {
+      "case": "single-fixed",
+      "engine": "JRAFT",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/JRAFT/20261112-144335-normal-single-acb162ce-b2c2-4e2d-b9c1-522aacbba0fa",
+      "status": "COMPLETE"
+    },
+    {
+      "case": "single-fixed",
+      "engine": "HYPERRAFT-preload",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT-preload/20261112-144349-normal-single-0fc212a8-c38a-49ed-9a7e-4ff78f328ae6",
+      "status": "COMPLETE",
+      "admission": {
+        "status": "COMPLETE",
+        "schemaVersion": 2,
+        "requests": 1,
+        "spans": {
+          "driverToRuntime": {
+            "count": 1,
+            "meanMs": 0.395506,
+            "maxMs": 0.395506,
+            "p50Ms": 0.395506,
+            "p95Ms": 0.395506,
+            "p99Ms": 0.395506,
+            "p999Ms": 0.395506
+          },
+          "serverToOffer": {
+            "count": 1,
+            "meanMs": 0.087973,
+            "maxMs": 0.087973,
+            "p50Ms": 0.087973,
+            "p95Ms": 0.087973,
+            "p99Ms": 0.087973,
+            "p999Ms": 0.087973
+          },
+          "mailboxResidence": {
+            "count": 1,
+            "meanMs": 0.567321,
+            "maxMs": 0.567321,
+            "p50Ms": 0.567321,
+            "p95Ms": 0.567321,
+            "p99Ms": 0.567321,
+            "p999Ms": 0.567321
+          },
+          "extractedToReserved": {
+            "count": 1,
+            "meanMs": 0.289645,
+            "maxMs": 0.289645,
+            "p50Ms": 0.289645,
+            "p95Ms": 0.289645,
+            "p99Ms": 0.289645,
+            "p999Ms": 0.289645
+          }
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "correctedSpans": {
+          "driverToRuntime": {
+            "count": 1,
+            "meanMs": 0.395506,
+            "maxMs": 0.395506,
+            "p50Ms": 0.395506,
+            "p95Ms": 0.395506,
+            "p99Ms": 0.395506,
+            "p999Ms": 0.395506
+          },
+          "serverToOffer": {
+            "count": 1,
+            "meanMs": 0.087973,
+            "maxMs": 0.087973,
+            "p50Ms": 0.087973,
+            "p95Ms": 0.087973,
+            "p99Ms": 0.087973,
+            "p999Ms": 0.087973
+          },
+          "offerToBatchDrain": {
+            "count": 1,
+            "meanMs": 0.512647,
+            "maxMs": 0.512647,
+            "p50Ms": 0.512647,
+            "p95Ms": 0.512647,
+            "p99Ms": 0.512647,
+            "p999Ms": 0.512647
+          },
+          "batchDrainToReserved": {
+            "count": 1,
+            "meanMs": 0.344319,
+            "maxMs": 0.344319,
+            "p50Ms": 0.344319,
+            "p95Ms": 0.344319,
+            "p99Ms": 0.344319,
+            "p999Ms": 0.344319
+          }
+        },
+        "drainMarkerLag": {
+          "count": 1,
+          "meanMs": 0.054674,
+          "maxMs": 0.054674,
+          "p50Ms": 0.054674,
+          "p95Ms": 0.054674,
+          "p99Ms": 0.054674,
+          "p999Ms": 0.054674
+        },
+        "alternativePartition": true
+      }
+    },
+    {
+      "case": "single-fixed",
+      "engine": "JRAFT-preload",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/JRAFT-preload/20261112-144405-normal-single-514727db-509a-4a28-99e5-c6a2bc5b10fd",
+      "status": "COMPLETE"
+    }
+  ]
+}

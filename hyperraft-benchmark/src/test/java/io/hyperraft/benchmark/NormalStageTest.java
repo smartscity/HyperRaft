@@ -77,6 +77,7 @@ class NormalStageTest {
                             .mapToLong(event -> event.getLong("requestId")).sorted().toArray();
                     assertArrayEquals(java.util.stream.LongStream.rangeClosed(1, 128).toArray(), points, stage);
                 }
+                assertAdmissionBatchBoundaries(events);
             }
             var probes = events.stream().filter(event -> event.getEventType().getName()
                     .equals("io.hyperraft.NormalWriteProbe")).toList();
@@ -127,6 +128,51 @@ class NormalStageTest {
         }
         Files.writeString(output.resolve("fixture.json"), BenchmarkReporter.json(Map.of(
                 "engine", engine.name(), "successful", 128, "status", "PASS")));
+    }
+
+    private static void assertAdmissionBatchBoundaries(List<jdk.jfr.consumer.RecordedEvent> events) {
+        var drains = new java.util.HashMap<Long, jdk.jfr.consumer.RecordedEvent>();
+        var offers = new java.util.HashMap<Long, Long>();
+        var idsByIndex = new java.util.HashMap<Long, Long>();
+        for (var event : events) {
+            if (!event.getEventType().getName().equals("io.hyperraft.AccountStage")) {
+                continue;
+            }
+            String stage = event.getString("stage");
+            if (List.of("SERVER_SUBMIT", "MAILBOX_OFFER", "MAILBOX_DRAIN").contains(stage)) {
+                assertEquals(2, event.getInt("admissionSchema"));
+            }
+            if (stage.equals("MAILBOX_DRAIN")) {
+                drains.put(event.getLong("requestId"), event);
+            } else if (stage.equals("MAILBOX_OFFER")) {
+                offers.put(event.getLong("requestId"), event.getLong("startNanos"));
+            } else if (stage.equals("BIND")) {
+                idsByIndex.put(event.getLong("firstIndex"), event.getLong("requestId"));
+            }
+        }
+        var covered = new java.util.HashSet<Long>();
+        for (var batch : events) {
+            if (!batch.getEventType().getName().equals("io.hyperraft.WriteStage")
+                    || !batch.getString("stage").equals("RESERVED")) {
+                continue;
+            }
+            Long common = null;
+            for (long index = batch.getLong("firstIndex"); index <= batch.getLong("lastIndex"); index++) {
+                long id = idsByIndex.get(index);
+                var drain = drains.get(id);
+                long boundary = drain.getLong("batchDrainedNanos");
+                assertTrue(boundary >= offers.get(id));
+                assertTrue(boundary <= drain.getLong("startNanos"));
+                assertEquals(batch.getThread().getJavaThreadId(), drain.getThread().getJavaThreadId());
+                assertTrue(covered.add(id), "one reservation per observed request");
+                if (common == null) {
+                    common = boundary;
+                } else {
+                    assertEquals(common.longValue(), boundary, "one timestamp before the entire observation loop");
+                }
+            }
+        }
+        assertEquals(drains.keySet(), covered);
     }
 
     @ParameterizedTest

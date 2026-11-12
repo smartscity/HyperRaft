@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "scope": "Admission observation schema-v2; parent positions and legacy marker semantics retained",
+  "production_checkpoint": "ac5871f",
+  "source_state": "Native test ran with stage-2 production files before their commit; probe files were uncommitted. Hashes identify probe snapshot.",
+  "benchmark": "NOT RUN",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:test --tests *AdmissionStageAgentTest :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --no-daemon --console=plain",
+  "build": "BUILD SUCCESSFUL in 2m 46s",
+  "totals": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "task": "test",
+      "name": "io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest",
+      "file": "TEST-io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest.xml",
+      "sha256": "1bd6f8b50e8adf660e8fe106deac34439f50feec61f6b53f7438bdfc49b4d809",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "normalStageTest",
+      "name": "io.hyperraft.benchmark.NormalStageTest",
+      "file": "TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "sha256": "6533af2b36f43d1ec068091ad4ca3d22832ecb520349c8d3afe21f3502aa4bf9",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "normalStageTest",
+      "name": "io.hyperraft.benchmark.StorageReadProbeTest",
+      "file": "TEST-io.hyperraft.benchmark.StorageReadProbeTest.xml",
+      "sha256": "cc24901cf7aaf29887706b7c8ca4f2bb91b8e2229c885d2c5e37e11078675225",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "io.hyperraft.benchmark.AtomicWriteProbeTest",
+      "file": "TEST-io.hyperraft.benchmark.AtomicWriteProbeTest.xml",
+      "sha256": "99d4a7340541d3ac648e7893a033cd6619cb052c3bbc0781817f524835cade97",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "io.hyperraft.benchmark.NormalSingleWriteTest",
+      "file": "TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+      "sha256": "f5f16f26b8549079b49f034efef148f2935c51df2d6e4a0853529e1d3b02302f",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "io.hyperraft.benchmark.SingleWriteReadinessTest",
+      "file": "TEST-io.hyperraft.benchmark.SingleWriteReadinessTest.xml",
+      "sha256": "efaab44b3f13493c0a233a7c759b0a1d93ce6f8a0453740dcbafcf0e57c9d063",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "python": {
+    "command": "python3 -m unittest discover -s scripts/benchmark -p 'test_*.py'",
+    "tests": 155,
+    "status": "PASS"
+  },
+  "tested_source_sha256": {
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/diagnostics/AccountStageTrace.java": "c2239d91539765dea6fd93e7bf8851ad296fb60af5ec1e903d8902da6f5b5a36",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/diagnostics/AdmissionStageAgent.java": "d09b7244a3086a821d85edd267be08b105a77b0bce4a021469bc4999244586dd",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/NormalStageTest.java": "1c424b2ff134e16922aa5f0ae2f3c344ea5d3251bedce15156b533f4c9f4b95d",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/diagnostics/AdmissionStageAgentTest.java": "b8690a66456741e5af91b3a00ba1fa40daf3f9942e672cd25db80e48069deef2",
+    "scripts/benchmark/normal_admission_analysis.py": "f97f6c3c4be9512f5839fb675a6f5490749efb5c64b04afa75be86cf1214907a",
+    "scripts/benchmark/normal_atomic_analysis.py": "ba28ad2d478f9ee9fad1700017a4259570c905a10703978e57950c63130bcc2e",
+    "scripts/benchmark/test_normal_admission_analysis.py": "116389ce1163bd2b5cf764d6064f28d22080721b8c855aa69b4c9731a7f04090"
+  },
+  "native_export_reducers": "PASS: H/J 128-request fixed cases plus H/J cold/preload single-write fixtures; schema2 on all H fixtures",
+  "historical_runtime_common_harness": "NOT RUN: deferred to final complete-distribution comparison matrix",
+  "evidence_note": "Logs and JUnit XML copied from actual completed gates; reducer qualification uses actual native exported JSONL. No timed Benchmark performance claim."
+}

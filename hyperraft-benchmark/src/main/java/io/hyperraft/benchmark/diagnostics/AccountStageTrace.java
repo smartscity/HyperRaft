@@ -57,6 +57,28 @@ public final class AccountStageTrace {
         emit(stage, node, 0, first, last, now, now);
     }
 
+    /**
+     * Preserves the legacy request marker and adds the schema-v2 batch boundary.
+     *
+     * <p>The batch timestamp is captured before per-request observation starts.
+     * It is meaningful only for {@code MAILBOX_DRAIN}; no protocol state or
+     * request object is retained by this observation.
+     */
+    public static void admission(String stage, long request, long observedAt, long batchDrainedAt) {
+        if (!enabled()) {
+            return;
+        }
+        var event = new StageEvent();
+        event.stage = stage;
+        event.node = "";
+        event.requestId = request;
+        event.startNanos = observedAt;
+        event.endNanos = observedAt;
+        event.admissionSchema = 2;
+        event.batchDrainedNanos = batchDrainedAt;
+        event.commit();
+    }
+
     public static void accept(Object storage, List<LogEntry> entries) throws ReflectiveOperationException {
         if (!enabled()) {
             return;
@@ -140,5 +162,7 @@ public final class AccountStageTrace {
         public long lastIndex;
         public long startNanos;
         public long endNanos;
+        public int admissionSchema;
+        public long batchDrainedNanos;
     }
 }
