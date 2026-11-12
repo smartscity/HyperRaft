@@ -1,5 +1,50 @@
 # Aeron Types
 
+## Current peer publication ownership
+
+The current peer configuration remains
+`AeronTransportConfig(directory, peerStreamId, outboundCapacity,
+sendTimeoutMillis, embeddedDriver)`. The declarations below this section are
+retained earlier sketches; this section and the module architecture describe the
+implemented peer path.
+
+`AeronPeerTransport` owns startup, reception and native transport shutdown.
+`AeronPeerOutbound` owns accepted send count, deadlines, publication reuse, queued
+encoding plans and exactly one terminal completion. Its monitor is also the
+transport lifecycle lock. Drain releases the monitor between individual attempts;
+it does not monopolize admission for an entire outbound queue. All publication
+use and frame access occur under that monitor, including close. Existing shared
+workers drive polling; no new thread or executor is introduced.
+
+`AeronFrameSender` chooses by the complete encoded frame length and the actual
+publication `maxPayloadLength()`. A fitting frame writes its immutable
+`PeerProtocolCodec.Encoding` directly into `BufferClaim` storage. Each successful
+claim commits on completed encoding or aborts on every exceptional exit. An
+oversized frame uses a direct lease and fragmented `Publication.offer`. Backpressure,
+not-connected and administrative retry codes preserve the frame and original
+deadline. Success remains local publication acceptance, not delivery, persistence,
+Raft commit or Apply. Cancellation of the returned future does not prematurely
+release an accepted frame. Closed publications, maximum position, timeout and
+shutdown fail accepted work and release its frame.
+
+`DirectFramePool` owns at most `min(outboundCapacity, 32)` native buffers. Each is
+at most `PeerProtocolCodec.MAX_FRAME_BYTES` (68,634 bytes), so active plus cached
+storage is at most 2,196,288 bytes per transport. One 4 KiB buffer is prepared before
+send admission opens; the rest are allocated only as needed. Growth frees an idle
+buffer before replacement. Exhausting pool slots defers the offer without allocating
+more storage. Returned buffers are reused, and close explicitly frees idle buffers;
+an outstanding lease, if any, is freed when returned. The queue separately retains
+at most `outboundCapacity` immutable messages. The byte bound is the sum of direct
+buffer capacities; allocator bookkeeping/alignment, Aeron's own term buffers and
+driver allocations are excluded. Inbound decoding retains an owned byte copy
+because Runtime may keep a message after the Aeron receive callback returns.
+
+The codec plan is infrastructure-neutral. Public PeerMessage construction and
+payload access keep defensive copies. No wire bytes, public PeerTransport methods,
+configuration fields, Core dependencies or durability/Apply semantics change.
+
+## Retained earlier type sketches
+
 ```java
 import io.hyperraft.core.endpoint.Endpoint;
 

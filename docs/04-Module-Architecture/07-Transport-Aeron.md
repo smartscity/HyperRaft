@@ -6,8 +6,13 @@ Owns the current Aeron implementation of peer transport and Client RPC
 channels. `AeronTransportProvider` creates an `AeronPeerTransport` from
 `AeronTransportConfig`; `AeronWriteClient` and `AeronWriteServer` own Client
 RPC subscriptions/publications. `RpcOutbound`, `RpcPublications`, and the
-peer outbound credit/queue owner bound accepted offers. Aeron system counter
+`AeronPeerOutbound` bound accepted offers. Aeron system counter
 adaptation stays in this module.
+
+Peer publication encoding and buffer ownership are composed by
+`AeronFrameSender` and `DirectFramePool`; their count/byte bounds, claim/offer
+selection and cleanup contract are owned by
+[Aeron Types](../05-Code-Level-Design/07-Transport-Aeron/01-Aeron-Types.md).
 
 The adapter owns MediaDriver, Aeron clients, subscriptions, publications,
 publication retries and native close order. It reports completed sends,

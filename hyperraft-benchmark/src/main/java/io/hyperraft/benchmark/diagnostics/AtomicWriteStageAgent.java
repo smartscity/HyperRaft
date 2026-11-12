@@ -55,17 +55,34 @@ public final class AtomicWriteStageAgent {
                 Map.entry("io.hyperraft.runtime.replica.LeaderAppendFlow", new String[] {"append", "persist"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderLogReservations", new String[] {"reserve"}),
                 Map.entry("io.hyperraft.runtime.replica.ReplicaAgent", new String[] {"step", "stepOwner", "progressWhileStoring"}),
+                // Optional current-runtime owners: absence is valid on pinned old runtimes.
+                Map.entry("io.hyperraft.runtime.replica.ReplicaTurnBudget", new String[] {
+                        "begin", "deadline", "completionLimit", "acknowledgementLimit", "appendOpportunity", "nextRound"}),
+                Map.entry("io.hyperraft.runtime.replica.ReplicaReadySignal", new String[] {
+                        "observeOwner", "signal", "clear"}),
+                Map.entry("io.hyperraft.transport.peer.PeerProtocolCodec", new String[] {"encode", "prepare"}),
+                Map.entry("io.hyperraft.transport.peer.PeerProtocolCodec$Encoding", new String[] {"writeTo"}),
+                Map.entry("io.hyperraft.transport.aeron.peer.AeronPeerTransport", new String[] {"send", "poll", "offer"}),
+                Map.entry("io.hyperraft.transport.aeron.peer.AeronPeerOutbound", new String[] {
+                        "send", "drain", "attempt"}),
+                Map.entry("io.hyperraft.transport.aeron.peer.AeronFrameSender", new String[] {
+                        "trySend", "claim", "offer"}),
+                Map.entry("io.hyperraft.transport.aeron.peer.DirectFramePool", new String[] {"acquire"}),
                 Map.entry("io.hyperraft.runtime.replica.ReplicaStorage", new String[] {
                         "submitAppend", "submit", "submitCommit", "complete", "completeBatch", "beginTurn", "finishTurn"}),
                 Map.entry("io.hyperraft.runtime.replica.OrderedStorageQueue", new String[] {
                         "submit", "beginOwnerBatch", "finishOwnerBatch", "completed", "take", "consume", "yieldWorker"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Commit", new String[] {"execute"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Append", new String[] {"execute"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$CommitBatch", new String[] {"execute"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$AppendCommit", new String[] {"execute"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderReplicationFlow", new String[] {
                         "prepareAppend", "sendAppend", "advanceCommit", "appendDurable", "flushProgress", "finishTurn", "acceptedReplication"}),
                 Map.entry("io.hyperraft.runtime.replica.AcceptedLeaderLog", new String[] {"accept", "durable", "next"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderProgressBatch", new String[] {"flush", "finish"}),
                 Map.entry("io.hyperraft.runtime.replica.PendingDurableAcknowledgements", new String[] {"retain", "promote", "nextIndex"}),
                 Map.entry("io.hyperraft.runtime.replica.ReplicaPeerChannel", new String[] {"replicate"}),
-                Map.entry("io.hyperraft.storage.log.FileLogStorage", new String[] {"append", "publish", "commit"}),
+                Map.entry("io.hyperraft.storage.log.FileLogStorage", new String[] {"append", "publish", "commit", "replaceSuffix"}),
                 Map.entry("io.hyperraft.storage.log.LogSegment", new String[] {"append"}),
                 Map.entry("io.hyperraft.storage.log.ActiveSegmentWriter", new String[] {"append", "bind", "close"}),
                 Map.entry("io.hyperraft.storage.log.LogMetadataJournal", new String[] {

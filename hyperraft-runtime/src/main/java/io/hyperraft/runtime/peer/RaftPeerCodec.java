@@ -78,7 +78,7 @@ public final class RaftPeerCodec {
         byte[] leader = idBytes(replication.leaderId());
         int size = 1 + 8 * 4 + 4 * 2 + leader.length;
         for (LogEntry entry : replication.entries()) {
-            int length = entry.payload().length;
+            int length = entry.payloadLength();
             if (length > MAX_ENTRY_BYTES) {
                 throw new IllegalArgumentException("LogEntry payload too large");
             }

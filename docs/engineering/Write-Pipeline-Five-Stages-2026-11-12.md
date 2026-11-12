@@ -70,8 +70,9 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 - Stage 1: PASS focused Runtime gates (18 tests, zero failures/errors/skips). Idle COMMIT starts before owner-turn end; APPEND batching, FIFO callbacks, rejection and shared-worker isolation remain covered. Architecture/pattern review: existing queue owns this policy; no new state, API, thread or persistence format. Full-suite and timed acceptance remain pending.
 - Stage 2: PASS focused Runtime gates (54 tests, zero failures/errors/skips). CommitProgress bounds retained receipts at 32 and admits a new commit after physical completion without waiting for the prior owner callback. Typed commands retain quorum ownership on the protocol owner and validate the durable target/term on the I/O consumer. Tests cover credits, FIFO identity, rejection, failure, stop, exclusive barriers and election persistence. Architecture/pattern review: cohesive receipt owner and typed Command; no persistence/wire format change. Pending target coalescing is reserved for stage 5.
 - Stage 3: PASS focused Runtime gates (88 tests, zero failures/errors/skips). Reusable 8/8/1 alternating rounds retain 32/32/4 total bounds and a 250-microsecond deadline. A shared ready signal covers storage and successful inbox ingress. Tests cover paused/expired budgets, bounded quotas, wake-before-park permits, stop cleanup, peer/control barriers, storage failures, elections, overlap and snapshots. One prior single-turn callback assumption failed and was corrected with owner-only bounded collection; original failure evidence is retained below. Architecture/pattern review: budget state has one Policy Object owner, signal has one shared assembly identity, callback bindings are allocated once, and no new worker, protocol API or persistence format is introduced.
-- Stages 4–5: NOT_RUN.
-- Observer/native compatibility: IN_PROGRESS.
+- Stage 4: PASS focused/native gates (90 tests: Transport 51, Aeron 21, Runtime peer codecs 5, normal-stage fixtures 6, cold fixtures 7; zero failures/errors/skips). Wire golden bytes, defensive copies, direct-buffer bounds/reuse/cleanup, real small claims and fragmented large offers, claim abort, retry/timeout/cancel/close, callback reentrancy and throwing queue observations are covered. All 932 Java/build inputs matched before and after the final gate. Full clean build and timed acceptance remain pending; [exact evidence](../benchmark/evidence/2026-11-12-five-stages/stage-4/gate.json) records task execution versus unchanged UP-TO-DATE results.
+- Stage 5: NOT_RUN.
+- Observer/native compatibility: PASS on the combined stage-4 snapshot; all checkpoint/common-harness compatibility remains pending.
 - Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.
 
 ## Stage 3 implementation decision
@@ -102,6 +103,55 @@ event bus or new lifecycle state machine is needed. The agent remains an
 orchestrator. Method signatures used by existing probes remain stable. Move
 `COMMIT_IO_BEGIN` before target validation so storage term lookup belongs to
 execution rather than queue wait. Benchmark remains NOT_RUN for this stage.
+
+## Stage 4 implementation decision
+
+`PeerProtocolCodec.Encoding` is a transport-neutral immutable encoding plan. It
+validates the existing peer envelope once and writes unchanged bytes into a caller
+owned ByteBuffer. PeerMessage continues to clone constructor and public accessor
+arrays; only its owning codec can copy the internal payload into a destination.
+RaftPeerCodec uses the existing payloadLength accessor for sizing.
+
+`AeronPeerOutbound` owns accepted sends, deadlines, publication reuse and terminal
+completion. Its monitor also serializes transport lifecycle operations, retaining
+one lock order and allowing completion callbacks to reenter send/close. A returned
+future's cancellation does not return the accepted send's resources prematurely.
+`AeronFrameSender` owns the claim-versus-offer mechanism: frames no larger than the
+actual publication maxPayloadLength write directly to an Aeron claim and commit;
+every exceptional exit after a successful claim aborts it. Larger frames use a
+retained direct-buffer lease and Aeron's fragmented offer. Retryable codes retain
+the accepted send; success still means local publication acceptance only.
+
+`DirectFramePool` bounds active plus idle native buffers to
+min(outboundCapacity, 32) slots, each at most the maximum peer frame size
+(64 KiB payload + three 1024-byte identities + 26-byte framing). A single 4 KiB
+slot is prepared at startup. Growth frees an idle slot before allocating its
+replacement, so no temporary old/new overlap exceeds that bound. Exhausted leases
+leave accepted sends queued until capacity returns or their original deadline
+expires. Success, terminal failure, timeout and shutdown release each lease once;
+shutdown explicitly frees native allocations. No new public configuration,
+executor, thread, Core infrastructure type or wire version is introduced.
+
+Pattern review before code: adopt an immutable Value Object for encoding, a
+Resource Owner for native leases and the existing transport Adapter boundary.
+Keep queue/terminal invariants in the outbound owner instead of adding mutable
+buffer fields to the transport facade. No Strategy hierarchy or generic pool
+framework is needed; one focused sender preserves injectable publication attempts
+for native failure-path tests. Architecture/pattern review after implementation:
+PASS; the transport facade loses queue and publication state, no Core mutable state
+or infrastructure dependency is added, and no new worker or configuration is
+introduced. Per-send locking retains admission opportunities between offers.
+Terminal cleanup is outside publication retry handling; observer failure cannot
+return duplicate credits or leave a future unresolved. Closing publications cannot
+skip the new native pool cleanup. The pool accounts for active and idle buffer
+capacities, excluding allocator overhead and Aeron's own allocations.
+
+Validation: [stage-4 gate](../benchmark/evidence/2026-11-12-five-stages/stage-4/gate.json),
+exact JUnit XML, source-input hashes and all three successful incremental build logs
+are retained. The final invocation completed in 1m45s and built installDist. These
+native fixtures verify correctness and probe coverage; Benchmark remains NOT_RUN.
+Inner Raft payload encoding, public defensive copies and inbound ownership copies
+still exist. This change does not claim end-to-end zero-copy or zero-GC.
 
 Stage 3 regression investigation: the second focused run failed one assertion
 that required a completed COMMIT and following APPEND receipt to be collected in

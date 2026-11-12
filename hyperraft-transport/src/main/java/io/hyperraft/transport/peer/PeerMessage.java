@@ -3,6 +3,7 @@ package io.hyperraft.transport.peer;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import java.nio.ByteBuffer;
 import java.util.Objects;
 
 public record PeerMessage(
@@ -28,5 +29,19 @@ public record PeerMessage(
     @Override
     public byte[] payload() {
         return payload.clone();
+    }
+
+    /**
+     * Gives the owning envelope codec the immutable payload size without a copy.
+     */
+    int payloadLength() {
+        return payload.length;
+    }
+
+    /**
+     * Copies owned bytes into an envelope without exposing the internal array.
+     */
+    void writePayloadTo(ByteBuffer destination) {
+        destination.put(payload);
     }
 }

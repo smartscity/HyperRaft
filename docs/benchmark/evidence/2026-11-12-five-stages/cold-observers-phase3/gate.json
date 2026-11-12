@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "production_checkpoint": "3a8def2",
+  "scope": "Optional phase-3 cold observation, preserving existing stage markers and old-runtime required methods",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew -PincludeBenchmark=true :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --no-daemon --console=plain",
+  "build": "BUILD SUCCESSFUL in 1m 44s",
+  "totals": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "name": "io.hyperraft.benchmark.AtomicWriteProbeTest",
+      "file": "TEST-io.hyperraft.benchmark.AtomicWriteProbeTest.xml",
+      "sha256": "5ed678a3117f90ec5177d758836cdb115431c88a618d603a255ffeb18c6fed2e",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "io.hyperraft.benchmark.NormalSingleWriteTest",
+      "file": "TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+      "sha256": "0bb6945bd9d56fe33136524524b0c2619604c28c79e8e6ce253bd14b309229e8",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "io.hyperraft.benchmark.SingleWriteReadinessTest",
+      "file": "TEST-io.hyperraft.benchmark.SingleWriteReadinessTest.xml",
+      "sha256": "eca2a1e0d56e0afeff1c4d980ededb1ed8135c1ad86c9d46e822730cd08aa9b1",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "benchmark": "NOT RUN",
+  "tested_source_sha256": {
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/diagnostics/AtomicWriteStageAgent.java": "71f8a6549c97b6a863d635e50cfef2b93bb9e9128032a13de28e03a7952e6afb",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/NormalSingleWriteTest.java": "e08e3cb7b6be9396ad02de652e1ea73c61a5545e01cb2da0d195d6dcfe3eb39b",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaTurnBudget.java": "786f02eb8124db0882e5d0e87619928450bfa7252ad3d1b3e8f1824e36150997",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaReadySignal.java": "6c252492bda0c203dd1e7fa2eb887a9290418a7adf2abfa620d63a885979ce7d"
+  },
+  "tested_binary_sha256": {
+    "hyperraft-benchmark-0.1.0.jar": "4a566dde9f0365e0e0d2347d56094b7bc0e2e866b79d90e4dbb179167ebf0e4c",
+    "hyperraft-transport-aeron-0.1.0.jar": "0a05a4b4a1c796c973d4a439209fe965cc174b75d35f291596132fcfa6cb9faa",
+    "hyperraft-client-0.1.0.jar": "2e8b331bd5003336497d25f1d1f97e1d4cd431b879b6e9f6d921c3c28f91981a",
+    "hyperraft-transport-0.1.0.jar": "3c7df7857d09a1d4a9d365bc174f4824f63d85168ac7034a777e3e961b0ee36c",
+    "hyperraft-server-0.1.0.jar": "08acc6e1e1b205369e598e87f70f8525022d3ec895d9132c604deade496f7b38",
+    "hyperraft-core-0.1.0.jar": "9d284e16eb926aee0e110647b254b33678ad6d4259e21f4132a37c1f02f2a713",
+    "hyperraft-storage-0.1.0.jar": "3b575cfd74241d1c2992caa275e456af020779f98f075d097ad409ff6635cacc",
+    "hyperraft-consensus-0.1.0.jar": "18add1b47417cbb7ddc99febf34257bb74dbb2cb2290cd27cc3ee38537f628c5",
+    "hyperraft-discovery-0.1.0.jar": "988954a278c7374374237ea6043972b6486a5ba9c931425a048c51164af55580",
+    "hyperraft-replication-0.1.0.jar": "561a3897ee9433267df0b8614fb2ac2c25065da5bb4d90b524068bec156b8bd4",
+    "hyperraft-observability-0.1.0.jar": "94fa9e02f5c627d7f6826032d0c41526f063274c7620a909c7434aa861fb02a6",
+    "hyperraft-runtime-0.1.0.jar": "755e0b3c1e6774d3af28b59cb18ac4373544720eef8ff6963c467eca02f32721",
+    "hyperraft-tools-0.1.0.jar": "0da0b6259b3cf532bac34f2d5a6365831f9fad3973293eaf1aabf999a5d22de7"
+  },
+  "remaining": "Optional phase-4/5 methods and complete historical-runtime/common-harness matrix remain pending"
+}

@@ -73,6 +73,23 @@ class NormalSingleWriteTest {
                 for (String method : required) {
                     assertTrue(leaves.stream().anyMatch(event -> event.getString("method").equals(method)), method);
                 }
+                if (engine == BenchmarkEngine.HYPERRAFT) {
+                    for (String method : java.util.List.of(
+                            "io.hyperraft.runtime.replica.ReplicaTurnBudget.begin",
+                            "io.hyperraft.runtime.replica.ReplicaTurnBudget.appendOpportunity",
+                            "io.hyperraft.runtime.replica.ReplicaReadySignal.signal",
+                            "io.hyperraft.transport.peer.PeerProtocolCodec$Encoding.writeTo",
+                            "io.hyperraft.transport.aeron.peer.AeronFrameSender.trySend")) {
+                        String owner = method.substring(0, method.lastIndexOf('.'));
+                        try {
+                            Class.forName(owner, false, getClass().getClassLoader());
+                        } catch (ClassNotFoundException olderRuntime) {
+                            continue;
+                        }
+                        assertTrue(leaves.stream().anyMatch(event -> event.getString("method").equals(method)),
+                                "present runtime owner must be observed: " + method);
+                    }
+                }
                 assertTrue(leaves.stream().anyMatch(event -> event.getString("method")
                         .equals("io.hyperraft.benchmark.account.AccountComputation.prepare")));
                 assertTrue(leaves.stream().allMatch(event -> event.getLong("endNanos") >= event.getLong("startNanos")));

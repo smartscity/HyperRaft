@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.rpc.AdminRpcCodecTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:16:00.251Z" hostname="LideMacBook-Pro-2.local" time="0.021">
+  <properties/>
+  <testcase name="membershipCommandAndFailureRoundTrip()" classname="io.hyperraft.transport.rpc.AdminRpcCodecTest" time="0.004"/>
+  <testcase name="snapshotCommandsAndSafeDescriptorRoundTrip()" classname="io.hyperraft.transport.rpc.AdminRpcCodecTest" time="0.006"/>
+  <testcase name="requestAndObservationRoundTripWithAbsentOptionalLeaderHint()" classname="io.hyperraft.transport.rpc.AdminRpcCodecTest" time="0.006"/>
+  <testcase name="tornAndOversizedFramesFailBeforeDispatch()" classname="io.hyperraft.transport.rpc.AdminRpcCodecTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -23,16 +23,11 @@ import io.hyperraft.transport.peer.PeerTransport;
 
 import org.agrona.concurrent.SleepingIdleStrategy;
 import org.agrona.concurrent.UnsafeBuffer;
+import org.agrona.CloseHelper;
 
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -42,11 +37,8 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
     private final Endpoint localEndpoint;
     private final AeronTransportConfig config;
-    private final Semaphore outboundCredits;
-    private final ConcurrentLinkedQueue<Outbound> outbound = new ConcurrentLinkedQueue<>();
-    private final Map<Endpoint, Publication> publications = new ConcurrentHashMap<>();
+    private final AeronPeerOutbound outbound;
     private final AtomicBoolean running = new AtomicBoolean();
-    private final OfferAttempt offerAttempt;
     private volatile Aeron aeron;
     private volatile TransportObservation observation = TransportObservation.disabled();
     private QueueSlot outboundObservation = QueueSlot.DISABLED;
@@ -57,24 +49,28 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
      * Attaches an inert or enabled observer before transport startup.
      */
     @Override
-    public synchronized void attachObservation(TransportObservation observation) {
-        if (running.get()) {
-            throw new IllegalStateException("transport observation attached after startup");
+    public void attachObservation(TransportObservation observation) {
+        synchronized (outbound) {
+            if (running.get()) {
+                throw new IllegalStateException("transport observation attached after startup");
+            }
+            this.observation = Objects.requireNonNull(observation, "observation");
         }
-        this.observation = Objects.requireNonNull(observation, "observation");
     }
 
     /**
      * Binds the actual bounded outbound queue without registering on the send path.
      */
     @Override
-    public synchronized void attachOutboundQueue(
+    public void attachOutboundQueue(
             java.util.function.IntFunction<QueueSlot> observationFactory) {
-        if (running.get()) {
-            throw new IllegalStateException("transport queue observation attached after startup");
+        synchronized (outbound) {
+            if (running.get()) {
+                throw new IllegalStateException("transport queue observation attached after startup");
+            }
+            outboundObservation = Objects.requireNonNull(observationFactory, "observationFactory")
+                    .apply(config.outboundCapacity());
         }
-        outboundObservation = Objects.requireNonNull(observationFactory, "observationFactory")
-                .apply(config.outboundCapacity());
     }
 
     /**
@@ -91,67 +87,53 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     }
 
     public AeronPeerTransport(Endpoint localEndpoint, AeronTransportConfig config) {
-        this(localEndpoint, config, Publication::offer);
+        this(localEndpoint, config, new AeronFrameSender());
     }
 
     AeronPeerTransport(
             Endpoint localEndpoint, AeronTransportConfig config, OfferAttempt offerAttempt) {
+        this(localEndpoint, config, new AeronFrameSender(offerAttempt));
+    }
+
+    AeronPeerTransport(
+            Endpoint localEndpoint, AeronTransportConfig config, AeronFrameSender sender) {
         this.localEndpoint = Objects.requireNonNull(localEndpoint, "localEndpoint");
         this.config = Objects.requireNonNull(config, "config");
-        this.offerAttempt = Objects.requireNonNull(offerAttempt, "offerAttempt");
-        this.outboundCredits = new Semaphore(config.outboundCapacity());
+        this.outbound = new AeronPeerOutbound(config, sender);
     }
 
     @Override
-    public synchronized void start(PeerInbound inbound, Executor executor) {
+    public void start(PeerInbound inbound, Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(executor, "executor");
-        if (!running.compareAndSet(false, true)) {
-            throw new IllegalStateException("transport already running");
-        }
-        try {
-            if (config.embeddedDriver()) {
-                driver =
-                        MediaDriver.launchEmbedded(
-                                new MediaDriver.Context()
-                                        .aeronDirectoryName(config.directory())
-                                        .threadingMode(ThreadingMode.SHARED)
-                                        .dirDeleteOnStart(false)
-                                        .dirDeleteOnShutdown(true));
+        synchronized (outbound) {
+            if (!running.compareAndSet(false, true)) {
+                throw new IllegalStateException("transport already running");
             }
-            aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
-            subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
-            executor.execute(() -> poll(inbound));
-        } catch (RuntimeException exception) {
-            close();
-            throw exception;
+            try {
+                if (config.embeddedDriver()) {
+                    driver =
+                            MediaDriver.launchEmbedded(
+                                    new MediaDriver.Context()
+                                            .aeronDirectoryName(config.directory())
+                                            .threadingMode(ThreadingMode.SHARED)
+                                            .dirDeleteOnStart(false)
+                                            .dirDeleteOnShutdown(true));
+                }
+                aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
+                subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
+                outbound.open(aeron, observation, outboundObservation);
+                executor.execute(() -> poll(inbound));
+            } catch (RuntimeException | Error exception) {
+                close();
+                throw exception;
+            }
         }
     }
 
     @Override
-    public synchronized CompletionStage<Void> send(Endpoint target, PeerMessage message) {
-        Objects.requireNonNull(target, "target");
-        Objects.requireNonNull(message, "message");
-        if (!running.get()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
-        }
-        byte[] encoded = PeerProtocolCodec.encode(message);
-        if (!outboundCredits.tryAcquire()) {
-            observation.outboundBackpressured();
-            outboundObservation.rejected();
-            return CompletableFuture.failedFuture(
-                    new RejectedExecutionException("Aeron outbound queue is full"));
-        }
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        outboundObservation.admitted();
-        outbound.add(
-                new Outbound(
-                        target,
-                        new UnsafeBuffer(encoded),
-                        kind(message.type()),
-                        result,
-                        System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
-        return result;
+    public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
+        return outbound.send(target, message);
     }
 
     private void poll(PeerInbound inbound) {
@@ -195,20 +177,10 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             while (running.get()) {
                 aborted[0] = false;
                 int fragments = subscription.controlledPoll(assembler, 100);
-                int attempted = outbound.size();
-                int settled = 0;
-                for (int index = 0; index < attempted; index++) {
-                    Outbound item = outbound.poll();
-                    if (item == null) {
-                        break;
-                    }
-                    if (offer(item)) {
-                        settled++;
-                    }
-                }
+                int settled = outbound.drain();
                 idle.idle(aborted[0] ? 0 : fragments + settled);
             }
-        } catch (RuntimeException exception) {
+        } catch (RuntimeException | Error exception) {
             if (running.get()) {
                 LOG.log(Level.SEVERE, "Aeron peer polling failed", exception);
                 close();
@@ -216,58 +188,11 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         }
     }
 
-    private synchronized boolean offer(Outbound item) {
-        if (!running.get()) {
-            fail(item, new IllegalStateException("transport stopped"));
-            return true;
-        }
-        if (System.nanoTime() >= item.deadlineNanos()) {
-            fail(item, new IllegalStateException("Aeron send timed out"));
-            return true;
-        }
-        try {
-            Publication publication =
-                    publications.computeIfAbsent(
-                            item.target(),
-                            target -> aeron.addPublication(channel(target), config.peerStreamId()));
-            long position = offerAttempt.offer(publication, item.bytes());
-            if (position > 0) {
-                observation.outbound(item.kind(), item.bytes().capacity());
-                outboundObservation.drained();
-                outboundCredits.release();
-                item.result().complete(null);
-                return true;
-            } else if (position == Publication.BACK_PRESSURED) {
-                observation.outboundBackpressured();
-                outbound.add(item);
-            } else if (position == Publication.NOT_CONNECTED) {
-                observation.outboundNotConnected();
-                outbound.add(item);
-            } else if (position == Publication.CLOSED
-                    || position == Publication.MAX_POSITION_EXCEEDED) {
-                fail(item, new IllegalStateException("Aeron publication unavailable: " + position));
-                return true;
-            } else {
-                outbound.add(item);
-            }
-        } catch (RuntimeException exception) {
-            fail(item, exception);
-            return true;
-        }
-        return false;
-    }
-
-    private void fail(Outbound item, RuntimeException exception) {
-        outboundObservation.drained();
-        outboundCredits.release();
-        item.result().completeExceptionally(exception);
-    }
-
-    private static String channel(Endpoint endpoint) {
+    static String channel(Endpoint endpoint) {
         return "aeron:udp?endpoint=" + endpoint.host() + ":" + endpoint.port();
     }
 
-    private static TransportObservation.Kind kind(MessageType type) {
+    static TransportObservation.Kind kind(MessageType type) {
         return switch (type) {
             case VOTE, VOTE_RESULT, TIMEOUT_NOW -> TransportObservation.Kind.VOTE;
             case REPLICATION, REPLICATION_RESULT -> TransportObservation.Kind.REPLICATION;
@@ -276,34 +201,18 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     }
 
     @Override
-    public synchronized void close() {
-        if (!running.getAndSet(false)) {
-            return;
-        }
-        Outbound item;
-        while ((item = outbound.poll()) != null) {
-            fail(item, new IllegalStateException("transport stopped"));
-        }
-        outboundObservation.close();
-        if (subscription != null) {
-            subscription.close();
-        }
-        publications.values().forEach(Publication::close);
-        publications.clear();
-        if (aeron != null) {
-            aeron.close();
-        }
-        if (driver != null) {
-            driver.close();
+    public void close() {
+        synchronized (outbound) {
+            if (!running.getAndSet(false)) {
+                return;
+            }
+            try {
+                outbound.close();
+            } finally {
+                CloseHelper.closeAll(outboundObservation, subscription, aeron, driver);
+            }
         }
     }
-
-    private record Outbound(
-            Endpoint target,
-            UnsafeBuffer bytes,
-            TransportObservation.Kind kind,
-            CompletableFuture<Void> result,
-            long deadlineNanos) {}
 
     @FunctionalInterface
     interface OfferAttempt {

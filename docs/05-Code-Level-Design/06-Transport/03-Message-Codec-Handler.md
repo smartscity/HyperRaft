@@ -2,6 +2,17 @@
 
 ## Current wire and application codec owners
 
+`PeerProtocolCodec.prepare` produces an immutable `Encoding` plan with the exact
+frame length and `writeTo(ByteBuffer)` operation. This transport-neutral bridge
+allows an adapter to supply managed destination storage; it owns no Aeron types.
+The existing `encode(PeerMessage)` delegates to the same plan, retaining byte-for-byte
+compatibility. The plan owns encoded identity fields and retains the immutable
+PeerMessage. Package-private payload copying avoids an intermediate clone without
+exposing the owned array; the public constructor and payload accessor still clone.
+Writing rejects insufficient destination space before mutation, advances only the
+frame region and restores the destination's byte order. Peer v1 and bound-ticket
+v2 framing and payload limits remain unchanged.
+
 An optional [SBE application codec](04-SBE-Application-Codecs.md) supplies the
 same Command/Query interfaces using application-owned generated message adapters.
 Selection is explicit at assembly; default record codecs remain the default.
