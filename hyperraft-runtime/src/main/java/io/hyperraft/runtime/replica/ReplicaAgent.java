@@ -12,10 +12,10 @@ import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
 import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-
 import java.util.Optional;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -24,12 +24,7 @@ import java.util.concurrent.ExecutorService;
  * Server-dispatched execution order and lifecycle orchestration; never
  * allocates a worker.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaAgent {
-    private static final int COMPLETIONS_PER_TURN = 32;
-    private static final int ACKNOWLEDGEMENTS_PER_TURN = 32;
-    private static final int APPEND_BATCHES_PER_TURN = 4;
-    private static final long TURN_BUDGET_NANOS = 250_000L;
     private final ReplicaLifecycle lifecycle;
     private final ReplicaInbox inbox;
     private final ReplicaStorage storage;
@@ -38,7 +33,34 @@ final class ReplicaAgent {
     private final ReplicaDiagnostics diagnostics;
     private final ReplicaStateSampler stateSampler;
     private final AgentObservation observation;
+    private final ReplicaTurnBudget budget = new ReplicaTurnBudget();
+    private final Consumer<PeerMessage> peerHandler;
+    private final Consumer<List<ReplicaInbox.Append>> appendHandler;
+    private final Consumer<ReplicaInbox.Change> changeHandler;
+    private final Consumer<ReplicaInbox.Transfer> transferHandler;
+    private final Predicate<PeerMessage> acknowledgementEligible;
     private java.util.concurrent.CompletionStage<Void> termination;
+
+    /**
+     * Binds reusable callbacks once; owner turns allocate no callback adapters.
+     */
+    ReplicaAgent(ReplicaLifecycle lifecycle, ReplicaInbox inbox, ReplicaStorage storage,
+                 ReplicaProtocol protocol, ReplicaReadFlow reads, ReplicaDiagnostics diagnostics,
+                 ReplicaStateSampler stateSampler, AgentObservation observation) {
+        this.lifecycle = lifecycle;
+        this.inbox = inbox;
+        this.storage = storage;
+        this.protocol = protocol;
+        this.reads = reads;
+        this.diagnostics = diagnostics;
+        this.stateSampler = stateSampler;
+        this.observation = observation;
+        peerHandler = protocol::receive;
+        appendHandler = protocol::append;
+        changeHandler = protocol::change;
+        transferHandler = protocol::transferLeadership;
+        acknowledgementEligible = protocol::canObserveReplication;
+    }
 
     CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application, long expectedTerm) {
@@ -75,7 +97,8 @@ final class ReplicaAgent {
             storage.beginTurn();
             turnOpen = true;
             protocol.beginTurn();
-            boolean worked = stepOwner(started, started + TURN_BUDGET_NANOS);
+            budget.begin(started);
+            boolean worked = stepOwner(started, budget.deadline());
             protocol.finishTurn();
             storage.finishTurn();
             turnOpen = false;
@@ -104,7 +127,7 @@ final class ReplicaAgent {
         boolean heartbeatProgress = protocol.heartbeat(now);
         boolean completionProgress = false;
         if (storage.busy()) {
-            completionProgress = storage.completeBatch(COMPLETIONS_PER_TURN, deadline);
+            completionProgress = storage.completeBatch(budget.completionLimit(), deadline);
             protocol.flushProgress();
             if (storage.busy()) {
                 return progressWhileStoring(deadline) || completionProgress || heartbeatProgress || readProgress;
@@ -126,8 +149,8 @@ final class ReplicaAgent {
         if (storage.busy()) {
             return true;
         }
-        boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
-                protocol::change, protocol::transferLeadership);
+        boolean inboundProgress = budget.appendOpportunity()
+                && inbox.drainBatch(peerHandler, appendHandler, changeHandler, transferHandler);
         if (storage.busy()) {
             progressWhileStoring(deadline);
             return true;
@@ -143,32 +166,45 @@ final class ReplicaAgent {
     }
 
     /**
-     * Makes bounded memory-only progress without skipping a blocking head message.
+     * Alternates small ready-completion, eligible-ACK and append opportunities.
      *
-     * <p>Each category gets one attempt even after its time budget expires. This
-     * avoids starvation when an earlier operation has a long scheduling pause.
+     * <p>The initial completion drain already spends round one's allowance. Each
+     * category still gets its first opportunity after an earlier pause. Later
+     * rounds are bounded by the shared turn deadline and remaining quotas. A
+     * blocking head message remains a barrier; an idle queue returns to control
+     * ticks on the next owner turn before more local appends are admitted.
      */
     private boolean progressWhileStoring(long deadline) {
         if (!storage.permitsMemoryReplication()) {
             return false;
         }
         boolean worked = false;
-        for (int count = 0; count < ACKNOWLEDGEMENTS_PER_TURN
-                && (count == 0 || System.nanoTime() < deadline); count++) {
-            if (!inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+        do {
+            int completions = budget.completionLimit();
+            boolean roundWork = completions > 0 && storage.completeBatch(completions, deadline);
+            if (!storage.permitsMemoryReplication()) {
+                protocol.flushProgress();
+                return roundWork || worked;
+            }
+            int acknowledgements = budget.acknowledgementLimit();
+            for (int count = 0; count < acknowledgements
+                    && (count == 0 || System.nanoTime() < deadline); count++) {
+                if (!inbox.drainAcknowledgement(acknowledgementEligible, peerHandler)) {
+                    break;
+                }
+                roundWork = true;
+            }
+            protocol.flushProgress();
+            if (budget.appendOpportunity()
+                    && inbox.drainAhead(appendHandler, protocol.appendCapacity())) {
+                roundWork = true;
+            }
+            roundWork = protocol.scheduleReplication() || roundWork;
+            worked = roundWork || worked;
+            if (!roundWork || !storage.permitsMemoryReplication()) {
                 break;
             }
-            worked = true;
-        }
-        protocol.flushProgress();
-        worked = protocol.scheduleReplication() || worked;
-        for (int count = 0; count < APPEND_BATCHES_PER_TURN
-                && (count == 0 || System.nanoTime() < deadline); count++) {
-            if (!inbox.drainAhead(protocol::append, protocol.appendCapacity())) {
-                break;
-            }
-            worked = true;
-        }
+        } while (budget.nextRound(System.nanoTime()));
         return worked;
     }
 

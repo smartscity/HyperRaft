@@ -53,12 +53,20 @@ shutdown cannot execute a pending persistence continuation. This changes neither
 the configured timeout bounds nor the persist-before-grant safety boundary.
 
 The dispatcher checks due Leader heartbeats before admitting local appends.
-It collects a bounded prefix of ready storage completions, processes eligible
-head ACKs in a bounded batch, and coalesces resulting commit/send checks before
-refilling append work. Control ticks retain precedence when storage is idle.
-A turn admits at most four append batches and uses a 250 microsecond cooperative
-loop budget; each category still gets one attempt to avoid starvation after a
-long preceding operation. No operation is interrupted mid-protocol transition.
+`ReplicaTurnBudget` distributes a reusable turn into at most four alternating
+rounds: up to eight completion receipts, eight eligible head ACKs, commit-progress
+flush, one append opportunity, then replication scheduling. The initial completion
+drain uses round one's allowance. Overall limits remain 32 completions, 32 ACKs,
+four append opportunities and 250 microseconds; unused per-round reservations are
+not carried forward. An ordinary mixed inbox drain reserves one possible append
+opportunity. Control ticks retain precedence when storage is idle. Every category
+gets its first-round opportunity even after a preceding pause; later rounds must
+start before the deadline. An opportunity is an attempt, not a guaranteed completed
+request; eligibility, queue capacity and control barriers may prevent work. No
+operation is interrupted mid-protocol transition.
+The budget and callback adapters are allocated once at agent assembly, not per turn.
+Head ACK eligibility and the append-ahead barrier never bypass queued peer or
+control work, including higher-term responses, conflicts and votes.
 Follower election timeouts are checked after ordinary ingress, unless it starts
 I/O: a queued leader contact or correlated vote response gets a chance to update
 election state before a delayed dispatcher starts a new round. These are distinct
@@ -126,9 +134,12 @@ existing snapshot owner can close the resulting handle. Unstarted append/commit
 commands are rejected on stop; active I/O is awaited; late success callbacks do
 not run. No old-term queued append can cross the persisted new-term barrier.
 
-Storage completion signals wake the existing protocol owner but execute no
-protocol work. The owner collects immutable completion receipts in submission
-order and batches diagnostic publication; disk progression remains autonomous.
+`ReplicaAssembler` shares one `ReplicaReadySignal` between storage and inbox.
+`ReplicaStorage.beginTurn` binds the actual protocol-owner thread. Successful
+append, peer and local-control admission and storage completion unpark that owner
+without executing protocol work. A permit survives publication before park; stop
+clears the owner reference. No new worker or per-Group thread is introduced. The
+owner collects immutable completion receipts in submission order and batches diagnostic publication; disk progression remains autonomous.
 LeaderProgressBatch combines repeated commit/send intentions while preserving
 individual receipt callbacks and checks the newly eligible commit before fresh
 append refill. An idle storage consumer is scheduled at the end of the owner

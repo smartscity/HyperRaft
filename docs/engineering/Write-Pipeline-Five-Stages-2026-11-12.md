@@ -69,6 +69,47 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 
 - Stage 1: PASS focused Runtime gates (18 tests, zero failures/errors/skips). Idle COMMIT starts before owner-turn end; APPEND batching, FIFO callbacks, rejection and shared-worker isolation remain covered. Architecture/pattern review: existing queue owns this policy; no new state, API, thread or persistence format. Full-suite and timed acceptance remain pending.
 - Stage 2: PASS focused Runtime gates (54 tests, zero failures/errors/skips). CommitProgress bounds retained receipts at 32 and admits a new commit after physical completion without waiting for the prior owner callback. Typed commands retain quorum ownership on the protocol owner and validate the durable target/term on the I/O consumer. Tests cover credits, FIFO identity, rejection, failure, stop, exclusive barriers and election persistence. Architecture/pattern review: cohesive receipt owner and typed Command; no persistence/wire format change. Pending target coalescing is reserved for stage 5.
-- Stages 3–5: NOT_RUN.
+- Stage 3: PASS focused Runtime gates (88 tests, zero failures/errors/skips). Reusable 8/8/1 alternating rounds retain 32/32/4 total bounds and a 250-microsecond deadline. A shared ready signal covers storage and successful inbox ingress. Tests cover paused/expired budgets, bounded quotas, wake-before-park permits, stop cleanup, peer/control barriers, storage failures, elections, overlap and snapshots. One prior single-turn callback assumption failed and was corrected with owner-only bounded collection; original failure evidence is retained below. Architecture/pattern review: budget state has one Policy Object owner, signal has one shared assembly identity, callback bindings are allocated once, and no new worker, protocol API or persistence format is introduced.
+- Stages 4–5: NOT_RUN.
 - Observer/native compatibility: IN_PROGRESS.
 - Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.
+
+## Stage 3 implementation decision
+
+`ReplicaTurnBudget` owns one reusable owner-turn budget: 32 completion receipt
+opportunities, 32 eligible head ACK opportunities, four append opportunities and
+250 microseconds. Each round reserves at most 8/8/1 respectively. The initial
+completion drain belongs to round one; it does not receive a second completion
+allowance before that round's ACK/append opportunity. An ordinary inbox drain
+reserves one possible append allowance, even when it selects peer/control work.
+Unused reservations are conservative, so these limits cannot be exceeded.
+Round one gives each category an opportunity after a pause; later rounds must
+start before the deadline. Opportunity means one attempt, not guaranteed progress:
+head eligibility, capacity and control barriers can still prevent work. A transition already in progress is never interrupted.
+Idle-storage control ticks retain precedence. The existing FIFO head eligibility
+and `drainAhead` peer/control barriers remain authoritative.
+
+`ReplicaReadySignal` replaces the storage-only signal. ReplicaAssembler shares
+one instance between storage and inbox. `beginTurn` binds the actual protocol
+owner; successful append/peer/control admission and storage completion only
+unpark that owner. Stop clears the reference. The existing dispatcher, shared
+executors and protocol mutation owner remain unchanged. Callback bindings and
+the budget are allocated once with the agent, not in each turn.
+
+Pattern review before code: use a cohesive Policy Object for rounds/quotas and
+reuse the explicit wake signal plus Assembler; no Strategy hierarchy, generic
+event bus or new lifecycle state machine is needed. The agent remains an
+orchestrator. Method signatures used by existing probes remain stable. Move
+`COMMIT_IO_BEGIN` before target validation so storage term lookup belongs to
+execution rather than queue wait. Benchmark remains NOT_RUN for this stage.
+
+Stage 3 regression investigation: the second focused run failed one assertion
+that required a completed COMMIT and following APPEND receipt to be collected in
+one owner turn. `completeBatch` guarantees a first opportunity after the deadline,
+not all ready receipts: a slow callback can exhaust the 250-microsecond budget.
+The test now allows at most four owner-only turns, executes no additional storage
+work during that wait, and asserts commit remains 33 throughout. Durable append,
+restart commit 33 and later commit 65 without another ACK remain required. A
+separate expired-deadline test proves a ready second receipt is collected later
+without repeating I/O. The failing log/XML are retained, not overwritten. These
+checks cover the stated behavior, not a proof of complete protocol safety.

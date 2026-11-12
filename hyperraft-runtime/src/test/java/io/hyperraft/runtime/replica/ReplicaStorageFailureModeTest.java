@@ -38,6 +38,7 @@ class ReplicaStorageFailureModeTest {
             storage.start(io);
             var work = owner.submit(() -> {
                 ownerThread.set(Thread.currentThread());
+                storage.beginTurn();
                 storage.submitCommit(() -> {
                     entered.countDown();
                     try {
@@ -47,6 +48,7 @@ class ReplicaStorageFailureModeTest {
                         throw new IllegalStateException(error);
                     }
                 }, () -> callbackThread.set(Thread.currentThread()), ignored -> {});
+                storage.finishTurn();
                 while (!storage.complete()) {
                     java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.SECONDS.toNanos(5));
                 }

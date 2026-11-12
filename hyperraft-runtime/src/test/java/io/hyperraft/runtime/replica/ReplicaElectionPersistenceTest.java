@@ -464,7 +464,14 @@ class ReplicaElectionPersistenceTest {
             try (var recovered = new FileLogStorage(directory, A, GROUP)) {
                 assertEquals(33, recovered.commitIndex());
             }
-            assertTrue(waiting.isDone());
+            assertTrue(fixture.log.lastIndex() >= 66,
+                    "the autonomous worker persisted the append before any later owner collection");
+            for (int turn = 0; turn < 4 && !waiting.isDone(); turn++) {
+                fixture.replica.step(); // Only collect ready receipts; do not execute more I/O.
+                assertEquals(33, fixture.log.commitIndex(),
+                        "owner collection cannot publish the next commit without its I/O");
+            }
+            assertTrue(waiting.isDone(), "bounded owner turns collect the already durable append receipt");
             assertEquals(66, waiting.join().index(),
                     "the autonomous consumer drains queued appends after the held commit");
             assertTrue(fixture.log.lastIndex() >= 66,

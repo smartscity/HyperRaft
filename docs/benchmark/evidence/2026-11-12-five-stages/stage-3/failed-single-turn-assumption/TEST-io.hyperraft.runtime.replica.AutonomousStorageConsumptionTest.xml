@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-12T14:55:28.869Z" hostname="LideMacBook-Pro-2.local" time="6.502">
+  <properties/>
+  <testcase name="consumesAndCoalescesMultipleBatchesWithoutAnyOwnerCollection(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.562"/>
+  <testcase name="rejectedRescheduleTerminatesEveryAcceptedRemainder(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.451"/>
+  <testcase name="idleWorkerStartsAfterOwnerBatchAndStillConsumesWithoutCollection(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.19"/>
+  <testcase name="commitStartsIdleConsumerBeforeOwnerTurnEndsAndPreservesOrder(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.257"/>
+  <testcase name="failedLaterCommitRetainsEarlierSuccessAndRejectsFollowingAppend(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.245"/>
+  <testcase name="stopBeforeWorkerStartsRejectsAllWorkWithoutWriting(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.13"/>
+  <testcase name="rejectedImmediateCommitRetainsDeferredAppendForOwnerFailure(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.126"/>
+  <testcase name="rejectedNewCommitPreservesOlderUncollectedIdentity(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.227"/>
+  <testcase name="byteCreditsCoverQueuedRunningAndUncollectedWork(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.195"/>
+  <testcase name="completedCommitsAdvanceWithoutCollectionUntilIndependentReceiptLimit(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="2.53"/>
+  <testcase name="stopDuringIoWaitsForActiveWriteAndNeverStartsLaterBatch(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.245"/>
+  <testcase name="diskFailureStopsLaterCommandsAndRetainsTerminalReceipts(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.183"/>
+  <testcase name="busyGroupYieldsSharedWorkerBeforeContinuingItsBacklog(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.337"/>
+  <testcase name="commitOccupiesItsOrderedPositionWithoutWaitingForAppendQueueToEmpty(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.183"/>
+  <testcase name="exclusiveWorkIsNotHeldByOwnerBatch(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.096"/>
+  <testcase name="rejectedDeferredWorkerRetainsFailureOwnership(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.104"/>
+  <testcase name="stopRejectsCompletedAndQueuedCommitCallbacksWithoutLateSuccess(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.126"/>
+  <testcase name="typedCommitRejectsUnpersistedAndWrongTermTargets(Path)" classname="io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest" time="0.238"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

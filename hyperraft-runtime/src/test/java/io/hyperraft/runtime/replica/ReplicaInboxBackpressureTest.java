@@ -50,6 +50,67 @@ final class ReplicaInboxBackpressureTest {
     }
 
     @Test
+    void aheadAdmissionCannotCrossVoteHigherTermOrConflictHead() {
+        var cluster = new ClusterId("inbox");
+        var group = new GroupId("group");
+        var peer = new NodeId("peer");
+        var barriers = List.of(
+                new PeerMessage(MessageType.VOTE, 1, cluster, group, peer, new byte[0]),
+                new PeerMessage(MessageType.REPLICATION_RESULT, 2, cluster, group, peer,
+                        io.hyperraft.runtime.peer.RaftPeerCodec.encode(
+                                new io.hyperraft.core.protocol.ReplicationResult(2, true, 1, 0))),
+                new PeerMessage(MessageType.REPLICATION_RESULT, 3, cluster, group, peer,
+                        io.hyperraft.runtime.peer.RaftPeerCodec.encode(
+                                new io.hyperraft.core.protocol.ReplicationResult(1, false, 0, 1))));
+        java.util.function.Predicate<PeerMessage> eligible = message -> {
+            if (message.type() != MessageType.REPLICATION_RESULT) {
+                return false;
+            }
+            var response = io.hyperraft.runtime.peer.RaftPeerCodec.replicationResult(message.payload());
+            return response.term() == 1 && response.success();
+        };
+        for (var barrier : barriers) {
+            var inbox = inbox();
+            var append = inbox.append(new byte[1]);
+            inbox.receive(barrier);
+            inbox.receive(new PeerMessage(MessageType.REPLICATION_RESULT, 4, cluster, group, peer,
+                    io.hyperraft.runtime.peer.RaftPeerCodec.encode(
+                            new io.hyperraft.core.protocol.ReplicationResult(1, true, 1, 0))));
+            assertFalse(inbox.drainAcknowledgement(eligible, ignored -> fail("skipped barrier")));
+            assertFalse(inbox.drainAhead(ignored -> fail("append crossed barrier"),
+                    new AppendCapacity(32, 49152)));
+            assertFalse(append.isDone());
+            assertTrue(inbox.drainBatch(message -> assertSame(barrier, message),
+                    ignored -> fail("append crossed barrier"), ignored -> {}, ignored -> {}));
+            assertTrue(inbox.drainAcknowledgement(eligible, message -> assertEquals(4, message.requestId())));
+            assertTrue(inbox.drainAhead(batch -> batch.forEach(request -> request.result().complete(
+                    new io.hyperraft.core.log.LogEntry(1, 1, request.payload()))),
+                    new AppendCapacity(32, 49152)));
+            assertTrue(append.isDone());
+            inbox.stop(new IllegalStateException("test complete"));
+        }
+    }
+
+    @Test
+    void aheadAdmissionRetainsLocalControlPriority() {
+        var inbox = inbox();
+        var append = inbox.append(new byte[1]);
+        var peer = new NodeId("peer");
+        var change = inbox.change(ReplicaInbox.MembershipAction.ADD_LEARNER, peer);
+        var transfer = inbox.transferLeadership(peer);
+        assertFalse(inbox.drainAhead(ignored -> fail("crossed control"), new AppendCapacity(32, 49152)));
+        assertTrue(inbox.drainBatch(ignored -> {}, ignored -> fail("crossed control"),
+                request -> request.result().complete(null), ignored -> fail("change precedes transfer")));
+        assertTrue(change.isDone());
+        assertFalse(inbox.drainAhead(ignored -> fail("crossed transfer"), new AppendCapacity(32, 49152)));
+        assertTrue(inbox.drainBatch(ignored -> {}, ignored -> fail("crossed transfer"),
+                ignored -> fail("change already drained"), request -> request.result().complete(peer)));
+        assertTrue(transfer.isDone());
+        inbox.stop(new IllegalStateException("test complete"));
+        assertTrue(append.isCompletedExceptionally());
+    }
+
+    @Test
     void blockedHandlerDoesNotBlockAdmissionAndStopRejectsOnlyQueuedOwnership() throws Exception {
         ReplicaInbox inbox = inbox();
         var accepted = inbox.append(new byte[] {1});

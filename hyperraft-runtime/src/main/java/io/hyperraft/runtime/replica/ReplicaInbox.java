@@ -49,34 +49,41 @@ final class ReplicaInbox {
     private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
     private final ArrayBlockingQueue<Transfer> transfers = new ArrayBlockingQueue<>(32);
     private final InboxObservation observation;
+    private final ReplicaReadySignal readySignal;
     private boolean accepting;
     private boolean preferAppend;
 
     ReplicaInbox(ReplicaTopology topology) {
         this(topology, topology::membership, 4096,
-                InboxObservation.disabled());
+                InboxObservation.disabled(), new ReplicaReadySignal());
     }
 
     ReplicaInbox(ReplicaTopology topology, int peerCapacity) {
         this(topology, topology::membership, peerCapacity,
-                InboxObservation.disabled());
+                InboxObservation.disabled(), new ReplicaReadySignal());
     }
 
     ReplicaInbox(ReplicaTopology topology, MembershipLog membership) {
-        this(topology, membership::current, 4096, InboxObservation.disabled());
+        this(topology, membership::current, 4096, InboxObservation.disabled(), new ReplicaReadySignal());
     }
 
     ReplicaInbox(ReplicaTopology topology, MembershipLog membership,
                  InboxObservation observation) {
-        this(topology, membership::current, 4096, observation);
+        this(topology, membership, observation, new ReplicaReadySignal());
     }
 
-    private ReplicaInbox(ReplicaTopology topology, Supplier<GroupMembership> membership,
-                         int peerCapacity, InboxObservation observation) {
+    ReplicaInbox(ReplicaTopology topology, MembershipLog membership,
+                 InboxObservation observation, ReplicaReadySignal readySignal) {
+        this(topology, membership::current, 4096, observation, readySignal);
+    }
+
+    ReplicaInbox(ReplicaTopology topology, Supplier<GroupMembership> membership,
+                 int peerCapacity, InboxObservation observation, ReplicaReadySignal readySignal) {
         this.topology = Objects.requireNonNull(topology, "topology");
         this.membership = Objects.requireNonNull(membership, "membership");
         this.messages = new ArrayBlockingQueue<>(peerCapacity);
         this.observation = Objects.requireNonNull(observation, "observation");
+        this.readySignal = Objects.requireNonNull(readySignal, "readySignal");
         configureAppends(AppendSettings.defaults());
     }
 
@@ -118,6 +125,7 @@ final class ReplicaInbox {
         }
         if (messages.offer(message)) {
             observation.peers().admitted();
+            readySignal.signal();
             return PeerAdmission.ACCEPTED;
         }
         observation.peers().rejected();
@@ -154,6 +162,7 @@ final class ReplicaInbox {
         } else {
             observation.appends().admitted();
             observation.bytes().queued(payload.length + 33L);
+            readySignal.signal();
         }
         return result;
     }
@@ -172,6 +181,7 @@ final class ReplicaInbox {
             observation.changes().rejected();
         } else {
             observation.changes().admitted();
+            readySignal.signal();
         }
         return result;
     }
@@ -192,6 +202,7 @@ final class ReplicaInbox {
             observation.changes().rejected();
         } else {
             observation.changes().admitted();
+            readySignal.signal();
         }
         return result;
     }
@@ -209,6 +220,7 @@ final class ReplicaInbox {
             observation.transfers().rejected();
         } else {
             observation.transfers().admitted();
+            readySignal.signal();
         }
         return result;
     }
@@ -326,6 +338,7 @@ final class ReplicaInbox {
 
     synchronized void stop(Throwable cause) {
         accepting = false;
+        readySignal.clear();
         while (messages.poll() != null) {
             observation.peers().drained();
         }

@@ -55,10 +55,10 @@ sealed interface StorageWrite permits StorageWrite.Action, StorageWrite.Append, 
 
         @Override
         public void execute() {
+            timeline.record(Stage.COMMIT_IO_BEGIN, index);
             if (index > log.lastIndex() || log.term(index) != term) {
                 throw new IllegalStateException("commit target is outside its durable term");
             }
-            timeline.record(Stage.COMMIT_IO_BEGIN, index);
             log.commit(index);
             timeline.record(Stage.COMMIT_DURABLE, index);
         }

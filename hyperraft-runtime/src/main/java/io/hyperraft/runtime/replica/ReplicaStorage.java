@@ -27,7 +27,7 @@ final class ReplicaStorage {
     private final Runnable publish;
     private final ElectionMetadata recoveredElection;
     private final StorageIoObservation observation;
-    private final StorageCompletionSignal completionSignal = new StorageCompletionSignal();
+    private final ReplicaReadySignal readySignal;
     private final OrderedStorageQueue queue;
 
     ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish,
@@ -37,12 +37,19 @@ final class ReplicaStorage {
 
     ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish,
                    ElectionMetadata recoveredElection, StorageIoObservation observation) {
+        this(metadata, log, publish, recoveredElection, observation, new ReplicaReadySignal());
+    }
+
+    ReplicaStorage(ElectionMetadataStorage metadata, LogStorage log, Runnable publish,
+                   ElectionMetadata recoveredElection, StorageIoObservation observation,
+                   ReplicaReadySignal readySignal) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
         this.publish = publish;
         this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
         this.observation = Objects.requireNonNull(observation, "observation");
-        queue = new OrderedStorageQueue(observation, completionSignal);
+        this.readySignal = Objects.requireNonNull(readySignal, "readySignal");
+        queue = new OrderedStorageQueue(observation, readySignal);
     }
 
     void configureAppends(AppendSettings settings) {
@@ -112,7 +119,6 @@ final class ReplicaStorage {
     private void submit(StorageWrite write, OrderedStorageQueue.Kind kind, Runnable after,
                         Consumer<Throwable> failed, boolean fatal, Runnable released) {
         try {
-            completionSignal.observeOwner();
             queue.submit(new OrderedStorageQueue.Ticket(write, kind, after, failed, fatal,
                     observation.queued(() -> {}), released));
         } catch (RuntimeException failure) {
@@ -128,6 +134,7 @@ final class ReplicaStorage {
     }
 
     void beginTurn() {
+        readySignal.observeOwner();
         queue.beginOwnerBatch();
     }
 
@@ -195,7 +202,7 @@ final class ReplicaStorage {
     }
 
     void stop(Throwable cause) {
-        completionSignal.clear();
+        readySignal.clear();
         for (var ticket : queue.stop(cause)) {
             ticket.failed.accept(cause);
         }

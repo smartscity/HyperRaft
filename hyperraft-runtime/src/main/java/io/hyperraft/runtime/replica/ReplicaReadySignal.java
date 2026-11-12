@@ -3,23 +3,23 @@ package io.hyperraft.runtime.replica;
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * Wakes the existing protocol owner when asynchronous storage completes.
+ * Wakes the existing protocol owner when admitted work or storage completion is ready.
  *
  * <p>The signal owns no worker and executes no protocol work. A permit survives
- * completion before the owner's next park; shutdown releases the thread reference.
+ * publication before the owner's next park; shutdown releases the thread reference.
  */
-final class StorageCompletionSignal {
+final class ReplicaReadySignal {
     private volatile Thread owner;
 
     /**
-     * Binds the thread that admits the current storage operation.
+     * Binds the actual protocol owner at the beginning of its current turn.
      */
     void observeOwner() {
         owner = Thread.currentThread();
     }
 
     /**
-     * Signals completion from any thread without invoking an owner continuation.
+     * Signals available work from any thread without invoking an owner continuation.
      */
     void signal() {
         LockSupport.unpark(owner);

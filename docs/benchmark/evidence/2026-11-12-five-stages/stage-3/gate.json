@@ -1,0 +1,182 @@
+{
+  "stage": 3,
+  "status": "PASS",
+  "base_commit": "27621d91bd15c93ea295ef9e0b40a59bfee21bda",
+  "source_state": "Uncommitted phase-3 runtime changes; SHA-256 identifies the tested source. Gate-only documentation was updated after testing. Unrelated changes are excluded.",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew :hyperraft-runtime:test --tests io.hyperraft.runtime.replica.ReplicaTurnBudgetTest --tests io.hyperraft.runtime.replica.ReplicaReadySignalTest --tests io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest --tests io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest --tests io.hyperraft.runtime.replica.CommitProgressTest --tests io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest --tests io.hyperraft.runtime.replica.LeaderReplicationSessionTest --tests io.hyperraft.runtime.replica.LeaderProgressBatchTest --tests io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest --tests io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest --tests io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest --tests io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest --no-daemon --console=plain",
+  "build": "BUILD SUCCESSFUL in 1m 37s",
+  "benchmark": "NOT RUN",
+  "native_probe_validation": "NOT RUN in this gate",
+  "totals": {
+    "tests": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaTurnBudgetTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:11.550Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaTurnBudgetTest.xml",
+      "sha256": "61ab2c4123f414c2004a9b6d098c3f1a545573bed7f4b51dfe179e672166ddad"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaReadySignalTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:10.960Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaReadySignalTest.xml",
+      "sha256": "2ebad80e5e3d58831fa969662b94edd8577e4b9f2167429ac7f570cee14a8456"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:10.900Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml",
+      "sha256": "29a8c808e1490404edc7259702045613a3583bf1ab035cd2251f035b056bb07f"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:59:55.335Z",
+      "file": "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml",
+      "sha256": "6c3b5f962412a9da329269ab99cf40e67c1bcf49982d6e9aaf5edf57ae36df0d"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.CommitProgressTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:02.566Z",
+      "file": "TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml",
+      "sha256": "8f5c8d049eb89e5af9cf690633d48e4b8eff7f1bf7e582f9fdc71e7a554b4366"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:11.002Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "sha256": "8ca6367748a61ee40d3b4f9ebf64d77e0c3803a5d0ce239949aa49c4624896b1"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.LeaderReplicationSessionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:07.286Z",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml",
+      "sha256": "79ab47eff6296df93e7919eff805cf432bb57b12e2194e902b8cdf4702376bb9"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.LeaderProgressBatchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:07.280Z",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml",
+      "sha256": "ef643be08859a04f8629f4cd02e478634bc64e5315b1791ab3f4fa3dd78ec6a7"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:59:42.116Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "sha256": "bf295565d88ccffac7992e2a256fb31b5d23ef109ad4434f7ceb2203fa514104"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:10.253Z",
+      "file": "TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml",
+      "sha256": "7f61b403e8f1ebb2c32032380d3459f34c8419cc0934d7227eb69410383d7217"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:08.768Z",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml",
+      "sha256": "da6d29397cb6aad4a1699ca8a003f46ec0718969cdff8e3777b5c07717d83375"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T15:00:02.584Z",
+      "file": "TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml",
+      "sha256": "52b845f342438cf52b3446f312b87c4e223ebfa1a4af032f0787a36c9bee6483"
+    }
+  ],
+  "source_sha256": {
+    "docs/05-Code-Level-Design/08-Runtime/02-Replica.md": "2990bfa78a36a6167aadbf2331ac7d9144dd96e431f9605ab24627d7460fe63e",
+    "docs/engineering/Write-Pipeline-Five-Stages-2026-11-12.md": "7d4e7100e40f6d0083f8e9d7c45d68b7623f7d578ba838f0bf91bf7bd78cb3bb",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/OrderedStorageQueue.java": "351425de1d05546d9da4ee8c7bf210f9b4c18b05294be09211e769e8ac383fbc",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": "2434a65ca4c68390e627ecbd5b1803c6b9e2c17b7600f4964c48ddea4d5f09e1",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAssembler.java": "1caaaa38716f67c0038d13fdedfe6eb2a3d7bf3415d30344c364b229be0f7dba",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java": "f73b4e4cfc4e4e1ed0da63591a1afa8429b2047c3f42d5050b8960fd4a53b861",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": "7d4b299afed4325a50600cb8a86165e79779b7e0c0e8460bf2d27ef0e1cdf876",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/StorageWrite.java": "a5ae3990c78a24d3b1bfeb90d14fe3b299756951057aad485ee07703960a2123",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaReadySignal.java": "6c252492bda0c203dd1e7fa2eb887a9290418a7adf2abfa620d63a885979ce7d",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaTurnBudget.java": "786f02eb8124db0882e5d0e87619928450bfa7252ad3d1b3e8f1824e36150997",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaTurnBudgetTest.java": "a5cae850b5c367c3d0b12c71a1bd32fc7b7d2d8830d4f0f1182c555b017c036f",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaReadySignalTest.java": "41a37a3d87cd097f36298cea40db85c318a2549cf61ef0f9c3d93c899a9c4ae3",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaInboxBackpressureTest.java": "339945da062787680a26cf1d2c3bf28cb73de9856e672c6470dc36b9c54169d0",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaStorageFailureModeTest.java": "3a5d35cc38a70ac28a712539e2192786cfc2aaca8b01f4088476efbc09dc55c2",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/AutonomousStorageConsumptionTest.java": "722b8af04c93a471bc682aa5bf983daf432c7c306112d5cc05951481b5f37d6e",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaElectionPersistenceTest.java": "2283a1246d48976f998c1448546572206dbdec475721d888fa0144829da9e3af"
+  },
+  "deleted_source": [
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/StorageCompletionSignal.java"
+  ],
+  "prior_attempts": [
+    {
+      "status": "PASS",
+      "evidence": "initial-gradle.log",
+      "note": "Initial source before eliminating a zero-limit completion call. Original XML was overwritten by the subsequent run; only the original log is retained."
+    },
+    {
+      "status": "FAIL",
+      "evidence": "failed-single-turn-assumption/",
+      "tests": 87,
+      "failures": 1,
+      "note": "Existing test assumed both COMMIT and following APPEND callback complete in one owner turn. The deadline permits the second ready receipt to remain. Final test allows at most four owner-only turns, does not execute any new I/O, and preserves commit=33, recovery=33 and later commit=65 without a new ACK. A separate expired-budget test verifies deferred receipt collection without repeated I/O."
+    }
+  ],
+  "scope": [
+    "Reusable Policy Object owns at most 32 completion/32 ACK/4 append opportunities; alternating rounds reserve at most 8/8/1.",
+    "Successful inbox admission and storage completion share one owner wake signal; beginTurn binds the actual owner and stop clears it.",
+    "Existing head/control/exclusive barriers and protocol ownership remain; COMMIT_IO_BEGIN includes durable/term validation."
+  ],
+  "limits": [
+    "This gate verifies focused local correctness behavior, not performance or complete protocol safety.",
+    "No benchmark, deployment or network/wire/persistence format change."
+  ]
+}

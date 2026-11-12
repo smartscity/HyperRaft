@@ -61,6 +61,26 @@ class AutonomousStorageConsumptionTest {
     }
 
     @Test
+    void expiredCompletionBudgetRetainsFollowingReadyReceiptWithoutRepeatingIo(@TempDir Path root) {
+        var sizes = new ArrayList<Integer>();
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> sizes.add(batch.size()));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var first = append(fixture.storage, 1, 1);
+        var second = append(fixture.storage, 2, 1);
+        executor.next();
+        assertEquals(2, fixture.log.lastIndex());
+        assertEquals(List.of(2), sizes);
+        assertTrue(fixture.storage.completeBatch(8, System.nanoTime() - 1));
+        assertTrue(first.isDone(), "first opportunity remains available despite the expired deadline");
+        assertFalse(second.isDone(), "the following ready receipt belongs to a later owner opportunity");
+        assertTrue(executor.tasks.isEmpty(), "both writes already finished on the shared worker");
+        assertTrue(fixture.storage.completeBatch(8, Long.MAX_VALUE));
+        assertTrue(second.isDone());
+        assertEquals(List.of(2), sizes, "collecting the later receipt never repeats storage work");
+    }
+
+    @Test
     void commitStartsIdleConsumerBeforeOwnerTurnEndsAndPreservesOrder(@TempDir Path root) {
         var order = new ArrayList<String>();
         var fixture = fixture(root, settings(4, 4, 49152),

@@ -35,7 +35,7 @@ final class OrderedStorageQueue {
     private final ArrayDeque<Ticket> retained = new ArrayDeque<>();
     private final CommitProgress commits = new CommitProgress();
     private final StorageIoObservation observation;
-    private final StorageCompletionSignal signal;
+    private final ReplicaReadySignal signal;
     private AppendSettings settings = AppendSettings.defaults();
     private ExecutorService executor;
     private State state = State.NEW;

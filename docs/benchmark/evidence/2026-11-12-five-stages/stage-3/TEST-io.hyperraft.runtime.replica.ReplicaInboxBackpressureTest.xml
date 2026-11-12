@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:00:10.900Z" hostname="LideMacBook-Pro-2.local" time="0.057">
+  <properties/>
+  <testcase name="fullPeerInbox_reportsBackpressureInsteadOfSilentlyDroppingMessage()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.007"/>
+  <testcase name="callbackFailureTerminatesEveryExtractedRequest()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.01"/>
+  <testcase name="acknowledgementPriorityNeverSkipsHeadTrafficOrDrainsTheBacklog()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.004"/>
+  <testcase name="laggingVoterAdmitsKnownNewLeaderReplicationButNotItsVote()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.002"/>
+  <testcase name="aheadAdmissionCannotCrossVoteHigherTermOrConflictHead()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.006"/>
+  <testcase name="aheadAdmissionRetainsLocalControlPriority()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.007"/>
+  <testcase name="blockedHandlerDoesNotBlockAdmissionAndStopRejectsOnlyQueuedOwnership()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.006"/>
+  <testcase name="peerIngressOnlyAdmitsAndProtocolHandlerRunsOnReplicaOwner()" classname="io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -75,8 +75,9 @@ final class ReplicaAssembler {
                 () -> apply.view(topology.groupId()).appliedIndex(),
                 () -> session.maxLag(log.lastIndex()), observation.group(),
                 () -> apply.invalidateWrites(topology.groupId()));
+        var readySignal = new ReplicaReadySignal();
         var storage = new ReplicaStorage(metadata, log, diagnostics,
-                recovered.election(), observation.storageIo());
+                recovered.election(), observation.storageIo(), readySignal);
         var peers = new ReplicaPeerChannel(topology, transport, membership);
         var index =
                 new ReadIndexCoordinator(
@@ -150,7 +151,7 @@ final class ReplicaAssembler {
                 changes, membership, governed);
         return new ReplicaAgent(
                 lifecycle,
-                new ReplicaInbox(topology, membership, observation.queues().inbox()),
+                new ReplicaInbox(topology, membership, observation.queues().inbox(), readySignal),
                 storage,
                 protocol,
                 new ReplicaReadFlow(reads, election, log),
