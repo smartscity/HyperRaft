@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "generatedAtUtc": "2026-11-12T17:47:16.644203+00:00",
+  "scope": "Offline physical-counter extraction only; no Java, new benchmark, repository/raw mutation or independent full archive qualification.",
+  "sourceRoot": "/tmp/hyperraft-five-stages-43258599799/measurement",
+  "previewInput": {
+    "path": "/tmp/hyperraft-five-stages-physical.json",
+    "sha256": "ff0788c98aad66231f8b8a9f9ec285612006ae84e6ca93da9ac6f57fa33549ef"
+  },
+  "fullOutput": {
+    "path": "/tmp/hyperraft-five-stages-physical-full.json",
+    "sha256": "ed099613b1e1176726e1ba05269c22629dffe9ea70c139e43a73ecb324d66d3d"
+  },
+  "sourceManifest": {
+    "path": "/tmp/hyperraft-five-stages-43258599799/analysis/measurement-manifest.json",
+    "sha256": "79eab935daec40e15d8588ddc31d2ed5f8ef1a1289faa6abc586b45fe627773c"
+  },
+  "extractor": {
+    "path": "/tmp/hyperraft-physical-evidence.py",
+    "sha256": "16dbac36486c70ccfdf990d083cd28e81a7ca56a9c7cddfff120060d88ae94eb",
+    "modifiedForFullExtraction": false
+  },
+  "equality": {
+    "ignoredTopLevelFields": [
+      "root"
+    ],
+    "allOtherFields": "PASS",
+    "caseCount": 42,
+    "perCase": "PASS",
+    "pooled": "PASS",
+    "caseOrderAndMetadata": "PASS"
+  },
+  "population": {
+    "cases": 42,
+    "byEngine": {
+      "HYPERRAFT": 36,
+      "JRAFT": 6
+    },
+    "successesPerCase": 4096,
+    "HReplicaWindows": 108,
+    "HAppendEntriesPerReplicaWindow": 4096,
+    "HReplicatedAppendEntries": 442368,
+    "HMissingQualificationNotes": 0,
+    "HForceTargetClosure": "PASS",
+    "HBatchEntryClosure": "PASS",
+    "HStableLeaderKnown": "PASS"
+  },
+  "selfChecks": {
+    "status": "PASS",
+    "count": 8,
+    "rerunAgainstFrozenExtractor": true,
+    "script": "/tmp/hyperraft-physical-evidence-checks.py",
+    "scriptSha256": "4342ead8c943307009580ba1528d006c7ab87b74a1b40ca804c5c1088848c7da",
+    "log": "/tmp/hyperraft-physical-evidence-checks.log",
+    "logSha256": "eba1d216f97866fcf703443c556b936585dbad292347b9a07fe06e9faf20737d",
+    "checks": [
+      "PASS missing dataForces retains UNKNOWN and closure qualification note",
+      "PASS missing allLogForces retains UNKNOWN and closure qualification note",
+      "PASS missing appendBatchEntries retains UNKNOWN and closure qualification note",
+      "PASS missing appendEntries retains UNKNOWN and closure qualification note",
+      "PASS known mismatch fails: target-force aggregate",
+      "PASS known mismatch fails: append counter",
+      "PASS known rollback fails even with another series absent",
+      "PASS historical 18 fixed-work cases; 12 HyperRaft complete measured-append populations"
+    ],
+    "historicalMatrixCount": 18,
+    "historicalHyperRaftCaseCount": 12
+  },
+  "measurementLimits": {
+    "physical": "Completed log FileChannel force observations and durable append operations. Three node snapshots are sequential, before resource capture and after driver/resources; later than snapshots follower tail is not counted. Counts normalized by successful requests are amortized, not directly assigned to requests.",
+    "warmup": "512 requests/group on separate closed fleet. Measurement fleet startup and optional 4096/group preload complete before baseline snapshots. Baseline subtraction excludes accumulated warmup/preload work, but same-JVM JIT/heap/GC effects remain.",
+    "resources": "Whole JVM including 3 replicas, benchmark driver and shared/native engine Java threads; bracketing capture includes its own small read overhead, excludes metrics scraping and final verification. No per-thread or transport-only allocation. Heap allocation only; direct/native/mmap allocation is UNKNOWN.",
+    "force": "Each successful force callback counts once. Counts do not represent all host fsync, device cache flushes or requests. Duration sums across replicas are aggregate wall time inside successful force calls, not pure device service or E2E latency; scheduler/JVM delays may be included.",
+    "transport": "Successful Aeron publication acceptance, REPLICATION includes request/ACK/heartbeat, not UDP packet/retransmit count. All-node inbound+outbound would double count logical transfers; use outbound only.",
+    "observer": "No Javaagent/stage probes for fixed-work cells; benchmark.observe=true still enables HyperRaft physical metrics. JRaft native physical counters unavailable; observer overhead has not been isolated.",
+    "S4": "S3->S4 adjacent process heap allocation change is measurable; transport-specific removed allocation, direct allocation and zero-GC attribution are UNKNOWN.",
+    "S5": "S4->H_AFTER adjacent real DATA/METADATA force totals are measurable; exact number of fused commands and commit targets merged is UNKNOWN without command identity. Batching/replication counts can change too; force savings alone do not exclusively explain latency."
+  },
+  "cases": [
+    {
+      "folder": "fixed-default-1-1-H_BEFORE/20261112-164912-normal-matrix-8a421481-5c2b-4d11-bfb0-0bb0925171ba",
+      "sha256": "d7e1556a3b7ce9d670930e4c3db6d240fe19bf5996941643a489951ba49d3a99",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-2-H_S1/20261112-164926-normal-matrix-3c54286a-7642-4707-9583-e196bb21523e",
+      "sha256": "65f697e60489557af476c3cfca43c2de4f8a4ee3cdb573ab09fe0faf0adadb8d",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-3-H_S2/20261112-164940-normal-matrix-6f572402-0700-4bb1-87ae-f1e8b98c9d71",
+      "sha256": "b19e258531588619d8aceb778de87e03829ed66bffaf18d995bd19f5eb501528",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-4-H_S3/20261112-164954-normal-matrix-77169de9-b893-4589-a29f-9c51cd2bf382",
+      "sha256": "49bba617d3ea6b5a30eaa709eaaa33554b5d50e4302bbed9f054ccd6b367c5fd",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-5-H_S4/20261112-165007-normal-matrix-8ef4d7f4-a943-4b87-997e-8d4c9ecd635d",
+      "sha256": "2d744c1d88716c98ccde9f60d8ba1f995843f33da894eb6524ba3a29a20d575a",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-6-H_AFTER/20261112-165021-normal-matrix-888bdf46-b7e0-40c1-8deb-7ec80f0bae6b",
+      "sha256": "69e2649635bfd84f488cd95c94bb18bc15acf9a4f9344e8db1771fe4032e20e3",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-1-7-JRAFT/20261112-165034-normal-matrix-04a9d7a2-0d5d-462e-a4a6-20e1e366e25d",
+      "sha256": "a468e224cbd26025068d6d2bc219f696d3c19bb264386c945fadb3d55b2be5eb",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-1-H_S4/20261112-165047-normal-matrix-84244907-84b9-4153-807d-2066ba150639",
+      "sha256": "5e259d9480cc22f303136ce5115df6f2b77cb5f940ef58df3899f3790db1411c",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-2-JRAFT/20261112-165100-normal-matrix-7bd7023c-8876-4508-859c-66ef5c08b156",
+      "sha256": "0b53ac3db0c3252f3b12028aaaf3f0231eb40b0789f382a143e111d6dae684b4",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-3-H_S3/20261112-165113-normal-matrix-92f4d926-3d4f-4157-bf8a-9dfabe065445",
+      "sha256": "3352aa19c538a5f1290ce224254a7e5b0d181f27e311cd813f456c4b6bf59108",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-4-H_BEFORE/20261112-165127-normal-matrix-1b1a6cf3-716b-4d07-8b74-350c69d1e6df",
+      "sha256": "042410cc4e8345e99bb59248881ab92f3ddd3875949aed97cb4b874894659c1a",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-5-H_AFTER/20261112-165140-normal-matrix-4d611ab5-2aab-4fb2-9603-ae671e0f4ef9",
+      "sha256": "56eefbc008dcc9ac685521d25bc0d9e576ad1e5a0b16e2e479b5f85498d0646d",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-6-H_S1/20261112-165153-normal-matrix-4c3f5604-86ed-48f7-9fde-3656c6288092",
+      "sha256": "16531ba0e1489b9c2f358c7e9249387d538ed6b3370f894e01bc42da811c9ae1",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-2-7-H_S2/20261112-165207-normal-matrix-2d8dfb30-2cfc-42ad-9035-0092dd007769",
+      "sha256": "2799125a3f929fbfb42ff272d85cdf414b97456a32667f2ce0f6ece38a26af5a",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-1-H_AFTER/20261112-165221-normal-matrix-86e0940e-723c-482c-9dc1-7a865873e3b5",
+      "sha256": "67d0b1b9d0aeb69d7bad7dc2429ab6e64daac255ab3f9e929cc15d27598924a1",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-2-H_S2/20261112-165234-normal-matrix-1b3f131b-4500-40b1-b32d-2ccb3ba2e6de",
+      "sha256": "c53f3f5452a10291672a0c877b4a85e5ae836453cf1b4bd06218f288a2ba85e8",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-3-JRAFT/20261112-165248-normal-matrix-e22ea2b2-6d4b-4bc4-85d9-8c689f76eb4f",
+      "sha256": "9cd05555f6e97cae0d764d5cddb10f96153ee72551e67bbcff5dd4ac6d9cf5b4",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-4-H_S1/20261112-165300-normal-matrix-2e86b8cd-6a9c-499e-b16f-3ac42b959730",
+      "sha256": "c8e736ed790bdf198c45189ba8f13a453dc3b20efd7c3d423e010baf535e493f",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-5-H_S3/20261112-165314-normal-matrix-0c9fda22-b7f7-4f8b-9103-28a4bd22ab0f",
+      "sha256": "d691a2100bfcf701189ea13772fbc5ff3675dae071cd2a91ba20dc1b268a0a67",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-6-H_S4/20261112-165327-normal-matrix-88592b62-5daf-4327-ae72-20d67475c6ff",
+      "sha256": "042427409f126ecfeb3488680791af0ea0011c1c89c44b65181038a1204fb973",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-default-3-7-H_BEFORE/20261112-165340-normal-matrix-fb9f9078-c9e5-4923-b41a-1dfa2574fda8",
+      "sha256": "4bf1901b5c2c597cf3c90b921664b767ac71e096da2510effe9ba9aabfa414a7",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-1-H_BEFORE/20261112-165354-normal-matrix-ae1a63a1-3484-411a-bf3c-eea574457d6a",
+      "sha256": "403c594418ebaea3bb4f7c488ff736ef9934f35c7c15d678bce9b32163af120d",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-2-H_S1/20261112-165409-normal-matrix-e2521cc1-d5f7-4061-b897-90451af6075b",
+      "sha256": "e8a90b42dd957cb2dfaea93c1bfb1217483b87953d470e45f8e5a39215783174",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-3-H_S2/20261112-165423-normal-matrix-538f2e42-126d-4bbb-a36f-997f7a160d43",
+      "sha256": "472ee3b8d1ce1823d65f180f407a03d0d3959ac33e83ed9ea72b24ba21fc0100",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-4-H_S3/20261112-165437-normal-matrix-03c22992-0bfb-4953-9ae5-08a6f5084e46",
+      "sha256": "60b55b2aa2539ce8b2e7fc744f5d526b2ffbfb0f8f9c5d55de473a6b589b6414",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-5-H_S4/20261112-165451-normal-matrix-efaa5c7d-de7c-416c-b8c8-35a216d1b68b",
+      "sha256": "9e9f77dff0c33d2890c9e43a3b0a55df00f82733e3d3167ad5847187edd15049",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-6-H_AFTER/20261112-165508-normal-matrix-1340e0cb-1931-4bb4-b398-e252ea712463",
+      "sha256": "22e19612f7f29377615d4d5673e5ec3a63161bb7f98f160dbf0b70d851e692a4",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-1-7-JRAFT/20261112-165522-normal-matrix-1d5a6788-e091-4a2d-8666-ad1b1943b1fc",
+      "sha256": "be50511588e4d485cd72962c85c6369e5969c0164c95df9548f0c549bcb26d8c",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-1-H_S4/20261112-165536-normal-matrix-8c19acb8-a01c-45a8-8f85-ad38dc636e57",
+      "sha256": "ac4159e130565b28357fe50f0b4b64b4774ffeea83ebd94829ee6fa7dd17569e",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-2-JRAFT/20261112-165550-normal-matrix-24f683d5-5008-44b0-b492-89ccb9b0f42a",
+      "sha256": "eaafecb64b42fba6b6a86a8936cad5046c83332ea037409423e1d8c399a233fb",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-3-H_S3/20261112-165603-normal-matrix-316d2b80-6c41-43cb-a114-c08a4a6e0051",
+      "sha256": "72d983574292ebfbce9641e99c5b6716a610d7cc5051364c522fa4fab3a6f073",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-4-H_BEFORE/20261112-165619-normal-matrix-9e22966d-09fd-4518-8410-5fb014eb3ac2",
+      "sha256": "8541a5120c895112e3dd04daf54c7f6dcd9b840051b4af2b5d64828a456b69ef",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-5-H_AFTER/20261112-165633-normal-matrix-e43e0f81-786a-40f1-90e1-93a115c954c9",
+      "sha256": "85a326298a89490c5e5db7894408ce78f7ef480803ef15de218647e097d6b6cc",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-6-H_S1/20261112-165648-normal-matrix-44633017-cad6-45a5-8df1-1ec8f386e021",
+      "sha256": "c80a7b3ac40bb1c9af5be7f4feb3f9b67c7547a8a4dcd8641a224b4f68d9f338",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-2-7-H_S2/20261112-165703-normal-matrix-186145b4-639d-4aae-90fe-879cf887241d",
+      "sha256": "70eef1bb2abd2aef2daa4ff83451e1cd4d01d457f29fe88d7d06b5ce556a4fcc",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-1-H_AFTER/20261112-165717-normal-matrix-21b7a789-8ec2-4c37-891f-ea6cc19e8ec2",
+      "sha256": "0becf9742584964e919f4d11982b3220b330630406f3506d07988e9842c313b0",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-2-H_S2/20261112-165732-normal-matrix-42861791-6899-492e-99bd-e55ea5254f8a",
+      "sha256": "3d97b65c38a7c9945f7661c19958a9c601a2993e385904081ca8acde18923776",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-3-JRAFT/20261112-165746-normal-matrix-32370071-2700-4927-aca5-06e98757f512",
+      "sha256": "25991ef5b375d79fd4e2d5805e7e8a7a37e0af47f33435f23a418060daa9c017",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-4-H_S1/20261112-165759-normal-matrix-279f26f8-c08c-47b7-b3b2-d8a69ca5686e",
+      "sha256": "5ad18941ada533525d0203ad11c80a5ef3762d7f61b69e95ccf080aa6faa8e35",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-5-H_S3/20261112-165814-normal-matrix-a02a622f-573c-4066-90e5-db28aecf199b",
+      "sha256": "a535ff1164fbd3f50c93fa881de7507cdc2b421b8fbc518ae0379502bf74e5dc",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-6-H_S4/20261112-165829-normal-matrix-f80138b4-ae1a-49ba-86d3-1bdf4719e591",
+      "sha256": "64fb61fc35b0c80a3bb8411747701f78f183990f36a6d2b37057d040043468ba",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    },
+    {
+      "folder": "fixed-history-3-7-H_BEFORE/20261112-165843-normal-matrix-a4e8fa2a-5bdd-49ab-8edf-0c1adf6f0fdf",
+      "sha256": "9559a62c1a2322eb11442f31218aeb33f26932477d62936d416e6b86cd891325",
+      "manifest": "PASS",
+      "previewCaseEquality": "PASS"
+    }
+  ]
+}

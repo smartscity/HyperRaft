@@ -1,0 +1,8 @@
+PASS missing dataForces retains UNKNOWN and closure qualification note
+PASS missing allLogForces retains UNKNOWN and closure qualification note
+PASS missing appendBatchEntries retains UNKNOWN and closure qualification note
+PASS missing appendEntries retains UNKNOWN and closure qualification note
+PASS known mismatch fails: target-force aggregate
+PASS known mismatch fails: append counter
+PASS known rollback fails even with another series absent
+PASS historical 18 fixed-work cases; 12 HyperRaft complete measured-append populations

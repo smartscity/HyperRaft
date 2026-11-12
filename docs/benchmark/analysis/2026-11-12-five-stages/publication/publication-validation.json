@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "file": "README.en.md",
+      "sha256": "f008015e38b0cc0377219997d98f173935a882d3f438e54dceaf3d7cbf9636fc",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "README.zh-CN.md",
+      "sha256": "c386bc6e9471608661b8398a36b167e59eb9da272d423b2f4c29cd9c319d6882",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "cold-manifest.json",
+      "sha256": "89f33ab439aff7977ce9d88dbb5e0e5df1a550e65fd3c81f51750b07dc484020",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "cold-receipt.json",
+      "sha256": "0846c45632efe8849b23d28824c50489247ebd782f2fd35fc3387e97f64a6462",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "delivery.en.mmd",
+      "sha256": "6eb25fb099b118b708e1b841f125e8a6f6b247ca7081d6ce12b9412c451fac7d",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "delivery.en.svg",
+      "sha256": "0c822ea2509974018b3a4f747df020e13927c00e95a7ee61239aa1889d6f037b",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "delivery.zh-CN.mmd",
+      "sha256": "d9dbbe52d5ea4d054d889e0b234b6715c0dc932913aaf7d5f383b902c31eaa5e",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "delivery.zh-CN.svg",
+      "sha256": "5e2313a1378a430ce5e2ea6a554cf263ac401f0d2f107c3da097cce496506444",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "evidence.md",
+      "sha256": "aada8941175bb7eb3bf7026534babcc49e66a0e21309d70fce5537b069476bc0",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "findings.en.md",
+      "sha256": "0ae39d969e45fcf148302200dee936b124d14511534f8e56cbaa808f004cf7e1",
+      "kind": "editorial input copied"
+    },
+    {
+      "file": "findings.zh-CN.md",
+      "sha256": "ab57d295b6b323f95006ce3729277901a16cb57f91b93c93e3ac6f49659c6736",
+      "kind": "editorial input copied"
+    },
+    {
+      "file": "flow.en.mmd",
+      "sha256": "deeef68621e4608f51e6e8c1c9cff95e21e9980b9d583500272cd76975445e85",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "flow.en.svg",
+      "sha256": "62ff702c29d6a9b1ab3d97e538ad0e12a695da779ca70f2d5c1056ac9a5e42f1",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "flow.zh-CN.mmd",
+      "sha256": "116e53389b2ff01579b536edb94a4aacc5cabc723bfec1c07000560b6106ec09",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "flow.zh-CN.svg",
+      "sha256": "769b0f2b305889bc686161ac66d4ea30a09fc15174ca3316562af05bd6f395a0",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "measurement-manifest.json",
+      "sha256": "79eab935daec40e15d8588ddc31d2ed5f8ef1a1289faa6abc586b45fe627773c",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "measurement-receipt.json",
+      "sha256": "01a02b1a00ca7a4405f58a7a2ef14afb2c1d0a451172e8f844e2c2ae68334c5d",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "overview.en.svg",
+      "sha256": "99667e29ee912eb30765a4da8aabca87c2a24d4f046d24dc7684c831536982f5",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "overview.zh-CN.svg",
+      "sha256": "99b5edb100447c9d00830ddfcd265c387f058f29c522b2149779c449422a738b",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "physical.en.md",
+      "sha256": "f530507637e903d08c82cdd4297741bef4e70b2ac1cb1f7b498b959e7e3fa341",
+      "kind": "editorial input copied"
+    },
+    {
+      "file": "physical.zh-CN.md",
+      "sha256": "07c0ac1ac398312aae6fe54a393d50560f633b2224b3deea597ae2b0438ef8d8",
+      "kind": "editorial input copied"
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "b31e4886e12eec53bfa6f60306e5cc9d688fe860202b6f497d5b4b41a2f0cd39",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "21f2d90b2934003f470b4015f7e68c5885fbb78918362b4288a30835879e465a",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "797891423e57cb30ca375f0a730bdcbb30f93d84139576ca5d6954e09bd390eb",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "pooled-children.json",
+      "sha256": "629db7ba6461f0f82ebcfe0627360ff9fa72a864feba1886551b506a555afcfe",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "pooled-fixed.json",
+      "sha256": "cbab2ddf802ec5b1c00b50940989d92c4fc1ecabe536dfe895eca690439ca1e6",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "pooled-stages.json",
+      "sha256": "a10ce3e7ffcc0e58cddc517d63025eed344520f5e44c2cc01a20443608a065c9",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "report-inputs.json",
+      "sha256": "ad0014b8c7bcfbc68648f58ac4c24704e010d2d682bf5403dbb371e40fd83359",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "sequential.en.svg",
+      "sha256": "587d5a9f39d8bd101c5b844ef3769c4d284a5bce9cd973500337506be039bf21",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "sequential.zh-CN.svg",
+      "sha256": "0b34f4f329282741da06edc3b7bf30927f95e7b8b08ed47dee17a05ca70955cb",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "bfe0074a4b2eb5ac00b0df9a20ff14aacabde1ecff8def7a821e42fa9978b854",
+      "kind": "generated or verified render"
+    },
+    {
+      "file": "stage-increments.json",
+      "sha256": "3964c4f5a09c233b13e95ab9c01e76260ad6dfbc4f41b407dcfc6dc6f8fa9d1a",
+      "kind": "generated or verified render"
+    }
+  ],
+  "localMarkdownLinks": 94,
+  "renderedInputs": [
+    "delivery.en.mmd",
+    "delivery.zh-CN.mmd",
+    "flow.en.mmd",
+    "flow.zh-CN.mmd",
+    "overview.en.svg",
+    "overview.zh-CN.svg",
+    "sequential.en.svg",
+    "sequential.zh-CN.svg"
+  ],
+  "renderedInputIdentity": "BYTE_IDENTICAL",
+  "completeRawReprocessed": true,
+  "publisherIdempotence": "PASS"
+}

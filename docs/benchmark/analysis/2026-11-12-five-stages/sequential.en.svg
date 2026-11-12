@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="650" viewBox="0 0 1500 650">
+<rect width="1500" height="650" fill="#f7f9fc"/>
+<g font-family="Arial, PingFang SC, sans-serif" fill="#203047">
+<text x="35" y="48" font-size="28" font-weight="bold">Where the E2E gap sits: one request, sequential intervals</text>
+<text x="35" y="84" font-size="18" font-weight="normal">Diagnostic cohort: 6144 requests per engine; means only. Colored intervals close to diagnostic E2E.</text>
+<text x="35" y="115" font-size="17" font-weight="normal">Not an attribution of agent-free E2E: these shares cannot be applied to the 19.379 / 12.439 ms fixed workload.</text>
+<text x="35" y="192" font-size="23" font-weight="bold">HyperRaft</text>
+<rect x="220.000000" y="162" width="97.169081" height="44" fill="#2177b8"/>
+<rect x="317.169081" y="162" width="394.685379" height="44" fill="#bd6a16"/>
+<rect x="711.854460" y="162" width="189.616987" height="44" fill="#7950a1"/>
+<rect x="901.471447" y="162" width="2.235359" height="44" fill="#248675"/>
+<rect x="903.706806" y="162" width="436.293194" height="44" fill="#c34646"/>
+<text x="1352.0" y="191" font-size="18" font-weight="bold">58.777 ms</text>
+<text x="35" y="272" font-size="23" font-weight="bold">JRaft</text>
+<rect x="220.000000" y="242" width="22.754990" height="44" fill="#2177b8"/>
+<rect x="242.754990" y="242" width="280.342556" height="44" fill="#bd6a16"/>
+<rect x="523.097546" y="242" width="303.133505" height="44" fill="#7950a1"/>
+<rect x="826.231051" y="242" width="3.535314" height="44" fill="#248675"/>
+<rect x="829.766365" y="242" width="2.546679" height="44" fill="#c34646"/>
+<text x="844.3130442833133" y="271" font-size="18" font-weight="bold">32.134 ms</text>
+<text x="35" y="345" font-size="18" font-weight="bold">Interval (resource icons in the main resource chart)</text>
+<text x="770" y="345" font-size="18" font-weight="bold">HyperRaft ms</text>
+<text x="1000" y="345" font-size="18" font-weight="bold">JRaft ms</text>
+<text x="1220" y="345" font-size="18" font-weight="bold">H − J ms</text>
+<rect x="35" y="369" width="16" height="16" fill="#2177b8"/>
+<text x="65" y="385" font-size="18" font-weight="normal">1 Admission</text>
+<text x="770" y="385" font-size="18" font-weight="normal">5.099</text>
+<text x="1000" y="385" font-size="18" font-weight="normal">1.194</text>
+<text x="1220" y="385" font-size="18" font-weight="normal">+3.905</text>
+<rect x="35" y="409" width="16" height="16" fill="#bd6a16"/>
+<text x="65" y="425" font-size="18" font-weight="normal">9 Admission to commit dispatch</text>
+<text x="770" y="425" font-size="18" font-weight="normal">20.713</text>
+<text x="1000" y="425" font-size="18" font-weight="normal">14.712</text>
+<text x="1220" y="425" font-size="18" font-weight="normal">+6.001</text>
+<rect x="35" y="449" width="16" height="16" fill="#7950a1"/>
+<text x="65" y="465" font-size="18" font-weight="normal">12 Dispatch to business start</text>
+<text x="770" y="465" font-size="18" font-weight="normal">9.951</text>
+<text x="1000" y="465" font-size="18" font-weight="normal">15.908</text>
+<text x="1220" y="465" font-size="18" font-weight="normal">-5.957</text>
+<rect x="35" y="489" width="16" height="16" fill="#248675"/>
+<text x="65" y="505" font-size="18" font-weight="normal">3+4 Compute and install</text>
+<text x="770" y="505" font-size="18" font-weight="normal">0.117</text>
+<text x="1000" y="505" font-size="18" font-weight="normal">0.186</text>
+<text x="1220" y="505" font-size="18" font-weight="normal">-0.068</text>
+<rect x="35" y="529" width="16" height="16" fill="#c34646"/>
+<text x="65" y="545" font-size="18" font-weight="normal">5 Result delivery</text>
+<text x="770" y="545" font-size="18" font-weight="normal">22.896</text>
+<text x="1000" y="545" font-size="18" font-weight="normal">0.134</text>
+<text x="1220" y="545" font-size="18" font-weight="normal">+22.763</text>
+<text x="35" y="598" font-size="19" font-weight="bold">The gap in 9 is almost offset by 12; the net diagnostic difference is mainly in 5 and 1.</text>
+<text x="35" y="630" font-size="16" font-weight="normal">Source: pooled-stages.json. No parallel disk/network intervals or P99 values are added.</text>
+</g></svg>

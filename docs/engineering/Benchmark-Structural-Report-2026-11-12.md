@@ -1,8 +1,11 @@
 # Five-stage report and optional cold observer contract
 
-Status: IMPLEMENTED; 181 report/reducer Python tests PASS. Phase-3/4/5 optional cold-method
-observers PASS fresh native qualification. Timed results are NOT RUN at this
-document checkpoint; generated templates do not establish performance gains.
+Status: COMPLETE; final publication has 182 report/reducer Python tests PASS
+(measured Actions snapshot: 181). Phase-3/4/5 optional cold observers pass native
+qualification. Actions 43258599799 completes 63 sustained and 12 cold cases;
+full-archive replay, arithmetic and eight localized diagrams PASS. Actual gains
+and regressions are in the [Chinese](../benchmark/analysis/2026-11-12-five-stages/README.zh-CN.md)
+and [English](../benchmark/analysis/2026-11-12-five-stages/README.en.md) reports.
 
 This implements the existing [Performance Report Contract](Performance-Report-Contract.md)
 for the [five-stage plan](Write-Pipeline-Five-Stages-2026-11-12.md). Historical
@@ -195,3 +198,25 @@ summary; complete 10/11 service spans and parent 12 remain intact. Original even
 hashes, clocks, signed offsets and losslessly compressed atomic trees are retained.
 All 181-test Python source hashes remain unchanged. Historical runtime/common
 harness compatibility and real Actions measurements remain separate gates.
+
+## Final publication qualification
+
+The preceding paragraph records the native-fixture checkpoint. Historical runtime
+compatibility and real Actions measurements subsequently passed in run 43258599799.
+All 13 numerical report sidecars remain unchanged after complete local JFR/cold
+replay. Independent standard-library checks cover 172032 fixed-work requests and
+43008 diagnostic requests, with 466 and 665 comparisons respectively.
+
+Publication corrections preserve the original parent clocks while removing the
+overbroad claim that full 11 is always inside 12. A late durable marker can extend
+full 11 past Apply. The flow gives JRaft 12 a neutral dispatch-to-business-start
+title, explains S4 encoding relative to SENT, and distinguishes native observation
+from Java-agent probes. A new late-marker caption test brings the final suite to
+182 passing tests. These changes modify no production or benchmark Java inputs.
+
+The main report retains all twelve positions and child/cold views; dated editorial
+notes identify the current gaps and the two source-confirmed result batch barriers
+without inventing their unmeasured shares. A sequential Mean chart explains how
+9 and 12 offset, separately from the non-additive resource chart. Eight diagrams
+were rendered in Chrome, inspected as PNGs and bound to the final source hashes.
+[Exact evidence](../benchmark/analysis/2026-11-12-five-stages/publication/qualification.json).

@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "workflowConclusion": "success",
+  "runId": 43258599799,
+  "jobId": 131323452013,
+  "measuredHarness": "2d6bd065d0a2e8cdb5ca9d587f032e3c5e8642aa",
+  "finalProduction": "64754ff15adfec3f61b3b98fcc1324989bab98b8",
+  "artifactId": 13965524462,
+  "artifactBytes": 327559957,
+  "zipSha256": "030d0e4adec868a9b3f48666bd69e1983445c0fd0dca42aa120443600e9f43dd",
+  "zipDigestIndependentlyVerified": true,
+  "zipFiles": 741,
+  "steadyCases": 63,
+  "coldCases": 12,
+  "steadyWallSeconds": 1120.480739963,
+  "coldWallSeconds": 159.77821367900015,
+  "independentJfrAndColdQualification": "PASS",
+  "regeneratedInputs": [
+    {
+      "file": "pipeline-summary.json",
+      "byteIdentical": true,
+      "sha256": "797891423e57cb30ca375f0a730bdcbb30f93d84139576ca5d6954e09bd390eb"
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "byteIdentical": true,
+      "sha256": "b31e4886e12eec53bfa6f60306e5cc9d688fe860202b6f497d5b4b41a2f0cd39"
+    },
+    {
+      "file": "pipeline-paths.json",
+      "byteIdentical": true,
+      "sha256": "21f2d90b2934003f470b4015f7e68c5885fbb78918362b4288a30835879e465a"
+    },
+    {
+      "file": "single-summary.json",
+      "byteIdentical": true,
+      "sha256": "bfe0074a4b2eb5ac00b0df9a20ff14aacabde1ecff8def7a821e42fa9978b854"
+    }
+  ],
+  "fixedRawIndependent": {
+    "requests": 172032,
+    "comparisons": 466,
+    "status": "PASS"
+  },
+  "diagnosticRawIndependent": {
+    "requests": 43008,
+    "comparisons": 665,
+    "status": "PASS"
+  },
+  "junit": {
+    "records": 889,
+    "failures": 0,
+    "errors": 0,
+    "skips": 5,
+    "integration": 202,
+    "skipExplanation": "Default diagnostics-disabled profiles; dedicated normal/cold tasks executed"
+  },
+  "gates": {
+    "active": "131/131",
+    "architecture": "22/22",
+    "missingTests": 0
+  },
+  "pythonPublicationTests": 182,
+  "sourceBoundary": "Production and benchmark Java/build inputs unchanged after measured 2d6bd06; publication changes only report prose, labels, offline checks and documentation",
+  "formalMultiHostCapacity": "NOT_RUN",
+  "javaBuildInputsUnchanged": 934,
+  "productionAndBenchmarkJavaDiffFromMeasured": [],
+  "visuals": {
+    "status": "PASS",
+    "figures": 8,
+    "sourceIdentity": "BYTE_IDENTICAL",
+    "mermaid": "11.17.2",
+    "playwright": "1.63.0"
+  },
+  "originalReportByteIdenticalFiles": 20,
+  "revisedBaseByteIdenticalFiles": 20,
+  "publicationValidation": {
+    "status": "PASS",
+    "publishedTopLevelFiles": 32,
+    "editorialInputFiles": 4,
+    "regeneratedOrRenderedFiles": 28,
+    "localMarkdownLinks": 94,
+    "localizedDiagrams": 8,
+    "twelvePositionsPerLanguage": true,
+    "publisherIdempotence": "PASS"
+  }
+}

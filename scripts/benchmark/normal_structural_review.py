@@ -315,7 +315,7 @@ def flow(stages, zh):
         9: ('🧵 发送与持久化多数派', '🧵 Send and durable quorum'),
         10: ('🧵 提交存储排队', '🧵 Commit storage queue'),
         11: ('💾 提交持久化', '💾 Commit persistence'),
-        12: ('💾🧵 提交持久化与 Apply 交接', '💾🧵 Commit persistence / Apply handoff'),
+        12: ('🧵 提交派发至业务开始', '🧵 Commit dispatch to business start'),
     }
     lines = ['flowchart LR']
     for prefix, variant, name in [('H', 'H_AFTER', 'HyperRaft'), ('J', 'JRAFT', 'JRaft')]:
@@ -323,12 +323,15 @@ def flow(stages, zh):
         for index, label in labels.items():
             value = stages[variant][STAGES[index-1][0]]
             timing = 'N/A' if value is None else f'{value["meanMs"]:.3f} ms Mean / {value["p99Ms"]:.3f} ms P99'
-            lines.append(f'    {prefix}{index}["{index}. {label[0 if zh else 1]}<br/>{timing}"]')
+            boundary = ('<br/>' + choose(zh, '完整11；晚标记尾部可超出12',
+                                        'Full 11; a late marker tail may extend beyond 12')
+                        if prefix == 'H' and index == 11 else '')
+            lines.append(f'    {prefix}{index}["{index}. {label[0 if zh else 1]}<br/>{timing}{boundary}"]')
         lines += [f'    {prefix}1 --> {prefix}9 --> {prefix}12 --> {prefix}3 --> {prefix}4 --> {prefix}5',
                   f'    {prefix}9 -. "{choose(zh,"包含","includes")}" .-> {prefix}8',
                   f'    {prefix}9 -. "{choose(zh,"重叠","overlaps")}" .-> {prefix}6 --> {prefix}7']
         if prefix == 'H':
-            lines += [f'    H12 -. "{choose(zh,"包含","includes")}" .-> H10 --> H11',
+            lines += [f'    H12 -. "{choose(zh,"仅请求等待内的部分","request-wait portion only")}" .-> H10 --> H11',
                       f'    H7 -. "{choose(zh,"融合任务可重叠；不可相加","fused work may overlap; do not add")}" .-> H11']
         lines.append('  end')
     lines += ['  H ~~~ J']
@@ -353,11 +356,13 @@ def overview_lines(summary, fixed, stages, zh):
               '## ' + choose(zh, '总：先看无 agent 的全程和资源成本', 'Overview: agent-free end-to-end and resource cost'), '',
               choose(zh, '每个负载合并 3 × 4096 条原始请求，512 条预热；history 另有 4096 条历史数据。P99/P99.9 从合并请求重新计算；TPS = 总请求 / 三轮实际时长。CPU 与分配是整个进程的增量除以请求数，包括驱动、三副本和后台线程，不能分摊成某个步骤。GC 是计数/累计时间；零次不等于零分配，也不证明 zero GC。',
                          'Pool 3 × 4096 raw requests per workload after 512 warmup; history adds 4096 prior operations. Recompute P99/P99.9 from pooled requests. TPS = total requests / summed elapsed time. CPU and allocation are process-wide deltas per request, including driver, three replicas and background threads, not individual-stage costs. GC is a count/time counter; zero collections imply neither zero allocation nor a zero-GC design.'), '',
+              choose(zh, '固定负载没有 Java agent 或阶段探针，但 `benchmark.observe=true` 的生产观测计数仍开启，结果包含这部分成本。512 条预热使用同一 JVM 内的独立 fleet，计时 fleet 会重建；history 的 4096 条历史在物理/资源计数基线前写入，不能据此说 JIT、GC 或新 fleet 的初始化影响已被预热完全消除。',
+                         'Fixed workloads have no Java agent or stage probes, but production counters remain enabled by benchmark.observe=true and contribute overhead. The 512 warmup requests use a separate fleet in the same JVM; the measured fleet is rebuilt, and the 4096 history operations precede physical/resource counter baselines, so warmup does not establish that JIT, GC or fresh-fleet initialization effects have disappeared.'), '',
               choose(zh, '`allocatedBytes` 来自 JVM ThreadMXBean 的线程累计堆分配计数；不包含保留的 direct buffer、native 内存或 mmap。S4 的堆分配即使下降，也不能据此宣称总内存零分配或 zero GC；应另看直接内存与映射资源生命周期。',
-                         '`allocatedBytes` is the JVM ThreadMXBean cumulative thread heap-allocation counter. It excludes retained direct buffers, native memory and mmap. Even a heap-allocation reduction in S4 does not establish zero total allocation or zero GC; direct and mapped resource lifecycles need separate evidence.'), '',
-              '| Workload | Variant | TPS | Mean / P99 ms | P99.9 ms | CPU ms/request | Allocated KiB/request | GC count / ms |',
-              '|---|---|---:|---:|---:|---:|---:|---:|']
+                         '`allocatedBytes` is the JVM ThreadMXBean cumulative thread heap-allocation counter. It excludes retained direct buffers, native memory and mmap. Even a heap-allocation reduction in S4 does not establish zero total allocation or zero GC; direct and mapped resource lifecycles need separate evidence.'), '']
     for kind, values in fixed.items():
+        lines += ['| Workload | Variant | TPS | Mean / P99 ms | P99.9 ms | CPU ms/request | Allocated KiB/request | GC count / ms |',
+                  '|---|---|---:|---:|---:|---:|---:|---:|']
         for variant in FOCUS:
             r = values[variant]
             lines.append(f'| {kind} | {variant} | {r["tps"]:.1f} | {pair(r["latency"])} | {r["latency"]["p999Ms"]:.3f} | {unknown(r["cpuMsPerRequest"])} | {unknown(r["allocatedKiBPerRequest"])} | {unknown(r["gcCount"])} / {unknown(r["gcMillis"])} |')
@@ -383,6 +388,8 @@ def incremental_lines(summary, stages, fixed, zh):
                    'S3 also changes the effective per-turn cap: old ordinary inbox drain could admit one batch plus four in the progress loop, up to five in total. The new total cap is four. A mixed drain conservatively consumes one possible append opportunity even if it only handles peer/control work; unused allowance is not recycled. This bounded-fairness change does not keep every effective parameter identical. Evaluate realized batch sizes, positions 1/9 and agent-free CPU, including regressions.'), '',
         choose(zh, 'S3 另有一个计时分类修正：S2 先在存储线程重新检查任期与本地日志位置，检查完才记录“开始执行提交任务”（`COMMIT_IO_BEGIN`），所以检查耗时被放进第 10 项。S3 把标记前移到任务开始，这段检查耗时从 10 移到 11，工作并没有消失。基线版本没有这次重复检查。比较 S2→S3 时，要同时看每个请求的 10+11 总耗时与无 agent 全程，不能只看 10 下降或 11 上升；下表的合计分位数也从逐请求总耗时重新计算。',
                    'S3 also corrects timing classification: S2 typed COMMIT recorded COMMIT_IO_BEGIN after term/localLast checks; S3 records execute entry, moving those checks from 10 into 11. The old opaque baseline COMMIT did not repeat the worker term check. Do not interpret all S2→S3 position-10 reductions or position-11 increases as speed changes. Below, sum 10+11 for each request before recomputing quantiles, preserving dispatch-to-durability closure alongside agent-free E2E.'), '',
+        choose(zh, 'S4 把一部分编码工作交给网络线程。H 的 `SENT` 标记在 `peers.replicate` 返回后记录：旧实现先同步完成外层编码；S4 先准备并入队，由网络线程 poll 执行 `writeTo`。部分成本可能从 9A 移入 8.1；网络线程也可能抢先执行，因此不是全部或固定比例的搬移。比较 S3→S4，要同时看 8.1、第 9 项整体，以及无 agent 的全程、CPU 和堆分配，不能只凭 9A 下降认定收益。',
+                   'S4 delegates some encoding work to the network thread. H records SENT after peers.replicate returns: the old path encoded the outer frame synchronously; S4 prepares/enqueues it and network poll executes writeTo. Some cost may move from 9A into 8.1, but poll can run first, so neither all cost nor a fixed proportion necessarily moves. Judge S3→S4 using 8.1, total position 9, and agent-free E2E, CPU and heap allocation—not a 9A reduction alone.'), '',
         choose(zh, 'S5 有两种合并：多个尚未开始执行、同任期且递增的提交目标可一起持久化最高位置；若旁边还有兼容的后续日志写入，可把这批日志与已落盘前缀的提交位置一起发布。开始执行后不再升级目标；没有后续日志也会独立完成提交。每个原请求仍保留独立回执并按原顺序收取。一个较早的回执可能唤醒状态机，让它先处理已经持久化的最高位置，因此“业务先执行，自己的提交回执稍后收取”是合法顺序，新的第12子项会单独标明。',
                    'S5 supports two combinations: compatible increasing same-term commit targets that have not started can force their maximum together; an adjacent compatible append can also publish its data and the already-durable commit prefix together. Executing targets never upgrade, and commits flush without a following append. Original receipts remain separate and FIFO. An earlier receipt may wake State to consume the forced maximum before its own later receipt is collected; the corrected position-12 view identifies that legal ordering.'), '',
         '| Stage | Change | Workload | Δ Mean ms | Δ P99 ms | ' + choose(zh, 'Mean / P99 下降次数', 'Mean / P99 lower trials') + ' | Δ TPS | Δ CPU ms/request | Δ allocated KiB/request |',
@@ -408,8 +415,8 @@ def incremental_lines(summary, stages, fixed, zh):
 def resource_lines(stages, language, zh):
     return ['## ' + choose(zh, '总：核心资源位置的左右对照', 'Overview: resource positions side by side'), '',
         f'![{choose(zh,"核心资源位置耗时","Core resource-position latency")}](overview.{language}.svg)', '',
-        choose(zh, '上述图来自每个版本 3 × 2048 条诊断请求。每项标出自己的 Mean/P99，不能相加分位数。1～5 是全程的顺序分区；2 = 9 + 12；9 包含 8 并与 6/7 重叠；12 包含 10/11。最终版融合存储命令时，7 与 11 也可能覆盖同一物理工作，禁止把它们相加当磁盘总耗时。J 的 10/11 是结构性 N/A，不是零。🧵=线程交接/排队，💾=持久化，🌐=传输及对端，🧠=内存，🧮=计算；JVM 尖峰需要具体同线程停顿证据，图标不是归因证明。',
-                   'The chart pools 3 × 2048 diagnostic requests per variant. Each position has its own mean/P99; never add percentiles. Positions 1–5 partition E2E; 2 = 9 + 12; 9 includes 8 and overlaps 6/7; 12 contains 10/11. Final fused storage commands may make 7 and 11 cover the same physical work: do not add them as total disk cost. J 10/11 are structural N/A, not zero. 🧵=handoff/queue, 💾=persistence, 🌐=transport/peer, 🧠=memory, 🧮=computation. JVM spikes require specific same-thread pause evidence; icons do not prove causality.'), '',
+        choose(zh, '上述图来自每个版本 3 × 2048 条诊断请求。每项标出自己的 Mean/P99，不能相加分位数。1～5 是全程的顺序分区，等价路径仍为 1→9→12→3→4→5；2 = 9 + 12；9 包含 8 并与 6/7 重叠。12 只计 10/11 在请求等待内的部分：若 Apply 早于持久化完成标记，完整 11 的尾部会延伸到 12 之后；晚到标记单列，不能算成请求还在等待。完整 10/11 与父 12 的原始计时都保留。最终版融合存储命令时，7 与 11 也可能覆盖同一物理工作，禁止把它们相加当磁盘总耗时。J 的 10/11 是结构性 N/A，不是零。🧵=线程交接/排队，💾=持久化，🌐=传输及对端，🧠=内存，🧮=计算；JVM 尖峰需要具体同线程停顿证据，图标不是归因证明。',
+                   'The chart pools 3 × 2048 diagnostic requests per variant. Each position has its own mean/P99; never add percentiles. Positions 1–5 partition E2E, equivalently 1→9→12→3→4→5; 2 = 9 + 12; 9 includes 8 and overlaps 6/7. Position 12 counts only the request-wait portions of 10/11. When Apply precedes the durable marker, full 11 extends beyond 12; the late marker is separate, not additional request waiting. Original full 10/11 and parent 12 timings remain. Final fused storage commands may make 7 and 11 cover the same physical work: do not add them as total disk cost. J 10/11 are structural N/A, not zero. 🧵=handoff/queue, 💾=persistence, 🌐=transport/peer, 🧠=memory, 🧮=computation. JVM spikes require specific same-thread pause evidence; icons do not prove causality.'), '',
         '```mermaid', flow(stages, zh).rstrip(), '```', '',
         f'[Mermaid source](flow.{language}.mmd)', '']
 
@@ -422,7 +429,18 @@ def resource_overview(output, language, stages):
                   'S5 fused work may overlap positions 7 and 11; never add them as total disk time.')
     validation = choose(language == 'zh-CN', '第 11 项还含存储线程的内存校验与运行/暂停，并非纯磁盘服务时间。',
                         'Position 11 also includes memory validation and worker execution/pauses; it is not pure disk service.')
-    content = path.read_text().replace('</g></svg>',
+    # Keep the historical report untouched while replacing its now-overbroad
+    # containment caption in this report's independently generated SVG.
+    previous = choose(language == 'zh-CN',
+        '2 = 9 + 12；8 包含对端写盘；12 包含 10、11。JVM 尾部归因仍需独立证据。',
+        '2 = 9 + 12; 8 includes follower disk; 12 includes 10/11. JVM tail attribution needs separate evidence.')
+    current = choose(language == 'zh-CN',
+        '2 = 9 + 12；12 只计 10/11 的请求等待内部分；完整 11 的晚标记尾部另列。JVM 归因需独立证据。',
+        '2 = 9 + 12; only the request-wait portion of 10/11 belongs to 12. Full 11 may extend past Apply; late markers stay separate.')
+    content = path.read_text()
+    if previous not in content:
+        raise ValueError('historical resource-caption template changed')
+    content = content.replace(previous, current).replace('</g></svg>',
         f'<text x="30" y="1110" font-size="15" fill="#24364b">{note}</text>'
         f'<text x="30" y="1135" font-size="14" fill="#24364b">{validation}</text></g></svg>')
     path.write_text(content)
@@ -472,8 +490,8 @@ CAUSES = [
   'H forces log data before recovery metadata; J syncs a RocksDB WriteBatch. Zero-copy or transport changes cannot remove force. Compatible fusion shares eligible metadata publication without permitting pre-durability success.'),
  ('这段含网络、对端排队/落盘、ACK 回程和 Leader 消费；不是纯网络 RTT。首 ACK 来自哪个对端必须由身份关联确认，不能拿所有对端均值替代。',
   'This includes network, follower queue/disk, ACK return and leader handling, not pure RTT. First-ACK peer identity requires correlation; all-follower averages cannot substitute for it.'),
- ('H 与 J 都能从已接纳的内存日志发复制；成功仍等本地持久化和多数派。慢可以发生在发前、等 ACK 或条件齐全后派发三个不同位置；9A/9B/9C 必须分别看。',
-  'H and J replicate admitted memory logs; success still requires local durability and quorum. Delay can occur before send, before ACK or after prerequisites. Inspect 9A/9B/9C separately.'),
+ ('H 与 J 都能从已接纳的内存日志发复制。H 提交仍要求 Leader 本地持久化及多数派；J 按各副本持久化投票，三副本中两个 Follower 可构成多数派，不要求每次都含 Leader 本地磁盘票。两边都要执行 Apply 并返回真实结果。慢可以发生在发前、等 ACK 或 ACK 回来后到提交派发三个不同位置；9A/9B/9C 必须分别看。H 的 `SENT` 在复制调用返回后记录，S4 将外层编码交给网络线程，部分成本可能从 9A 转入 8.1；网络线程可抢先执行，转移量并不固定。因此 S3→S4 的 9A 降低要与 8.1、整个 9 及无 agent 全程、CPU、堆分配一起判断。',
+  'H and J replicate admitted memory logs. H requires leader-local durability and quorum before committing. J counts durable replica votes: two followers can form a three-node majority without the leader-local disk vote. Both still execute Apply and return actual results. Delay can occur before send, while awaiting ACK, or between ACK and commit dispatch. Inspect 9A/9B/9C separately. H records SENT after the replication call returns; S4 defers outer encoding to network poll, potentially moving some cost from 9A into 8.1. Poll can run first, so the transfer is not fixed. Evaluate S3→S4 changes alongside 8.1, total 9 and agent-free E2E, CPU and heap allocation.'),
  ('H 把提交进度持久化，必须排在所依赖的日志之后；J 普通路径没有对应的独立提交位置写盘任务。H 队列里的等待是真实工作依赖及消费者调度，不是 J 漏测。',
   'H persists commit progress after its prerequisite logs; J has no equivalent independent commit-index write in this path. H queue time reflects actual dependencies and consumer scheduling, not a missing J measurement.'),
  ('H 在已提交位置可恢复后才允许 Apply，J 无此独立任务。这里还包括存储线程的任期与本地位置校验；任期查询查的是内存索引，不是额外读盘，所以 11 并非纯磁盘服务时间。兼容融合可能让提交同步与后续 APPEND 共用元数据发布，11 仍是该提交的服务区间，可与 7 重叠。',

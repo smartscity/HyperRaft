@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph H["HyperRaft · Complete diagnostic position 5 · 22.896 / 142.893 ms Mean/P99"]
+    direction TB
+    H0["Business state installed"]
+    H1["🧮 Finish later Apply items in this batch<br/>Child cost UNKNOWN"]
+    H2["🧵 Publish ready notification to result worker"]
+    H3["🧠 Collect, check and retire this turn of receipts<br/>Child cost UNKNOWN"]
+    H4["🧵 Leave collection lock, then dispatch results"]
+    H5["Driver records the result"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft · Complete diagnostic position 5 · 0.134 / 3.527 ms Mean/P99"]
+    direction TB
+    J0["Business state installed"]
+    J1["🧮 Encode and complete this item’s future"]
+    J2["Driver records the result"]
+    J0 --> J1 --> J2
+  end
+  Jnext["Outside position 5: Then continue the next Apply item<br/>More prior work appears in that request’s 12"]
+  J2 -.-> Jnext
+  H ~~~ J
+  classDef barrier fill:#fde7e7,stroke:#b53d3d,color:#382121
+  class H1,H3 barrier

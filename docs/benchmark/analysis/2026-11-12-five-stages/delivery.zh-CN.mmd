@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph H["HyperRaft · 第5项完整诊断区间 · 22.896 / 142.893 ms Mean/P99"]
+    direction TB
+    H0["业务状态已安装"]
+    H1["🧮 等本批后续 Apply 结束<br/>子耗时 UNKNOWN"]
+    H2["🧵 发布 ready 通知给结果线程"]
+    H3["🧠 本轮收取、检查、清理收条<br/>子耗时 UNKNOWN"]
+    H4["🧵 退出收取锁，再派发本轮结果"]
+    H5["驱动记录收到结果"]
+    H0 --> H1 --> H2 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft · 第5项完整诊断区间 · 0.134 / 3.527 ms Mean/P99"]
+    direction TB
+    J0["业务状态已安装"]
+    J1["🧮 编码并完成当前条目的 Future"]
+    J2["驱动记录收到结果"]
+    J0 --> J1 --> J2
+  end
+  Jnext["第5项区间外：随后继续下一条 Apply<br/>前序工作更多体现在后续请求的12"]
+  J2 -.-> Jnext
+  H ~~~ J
+  classDef barrier fill:#fde7e7,stroke:#b53d3d,color:#382121
+  class H1,H3 barrier

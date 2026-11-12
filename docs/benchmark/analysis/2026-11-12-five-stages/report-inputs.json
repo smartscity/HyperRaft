@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "files": {
+    "pipeline-summary.json": "797891423e57cb30ca375f0a730bdcbb30f93d84139576ca5d6954e09bd390eb",
+    "single-summary.json": "bfe0074a4b2eb5ac00b0df9a20ff14aacabde1ecff8def7a821e42fa9978b854",
+    "pipeline-paths.json": "21f2d90b2934003f470b4015f7e68c5885fbb78918362b4288a30835879e465a",
+    "pipeline-deep-summary.json": "b31e4886e12eec53bfa6f60306e5cc9d688fe860202b6f497d5b4b41a2f0cd39",
+    "measurement-receipt.json": "01a02b1a00ca7a4405f58a7a2ef14afb2c1d0a451172e8f844e2c2ae68334c5d",
+    "measurement-manifest.json": "79eab935daec40e15d8588ddc31d2ed5f8ef1a1289faa6abc586b45fe627773c",
+    "cold-receipt.json": "0846c45632efe8849b23d28824c50489247ebd782f2fd35fc3387e97f64a6462",
+    "cold-manifest.json": "89f33ab439aff7977ce9d88dbb5e0e5df1a550e65fd3c81f51750b07dc484020"
+  },
+  "structuralQualification": {
+    "cases": 63,
+    "diagnosticRequestsPerVariant": 6144,
+    "manifestSha256": "79eab935daec40e15d8588ddc31d2ed5f8ef1a1289faa6abc586b45fe627773c",
+    "schema": 1,
+    "status": "PASS",
+    "variants": [
+      "H_BEFORE",
+      "H_S1",
+      "H_S2",
+      "H_S3",
+      "H_S4",
+      "H_AFTER",
+      "JRAFT"
+    ]
+  }
+}

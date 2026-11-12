@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "tests": 182,
+  "exitCode": 0,
+  "unittestReportedSeconds": 1.443,
+  "command": "python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v",
+  "files": {
+    "scripts/benchmark/normal_structural_review.py": "c140c773abf66c6e68cbd423044ba1bb76da8340e664591bcbd4b463aa06745e",
+    "scripts/benchmark/test_normal_structural_review.py": "db6630617a4ed169ea5b1728e9463477ef3a01d1cefa96fa89368947ac3bf221"
+  }
+}

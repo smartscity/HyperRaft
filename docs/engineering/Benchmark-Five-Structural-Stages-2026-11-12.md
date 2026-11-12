@@ -1,7 +1,10 @@
 # Five structural checkpoints: execution and evidence contract
 
-Status: IMPLEMENTED; local Python/static validation and full clean Java gate PASS.
-Actions, timing and published measured reports remain pending at this checkpoint.
+Status: COMPLETE. Local and Actions clean gates PASS; all 75 timed cases completed
+without retry. Full-archive independent qualification and bilingual publication PASS.
+Measured execution: [43258599799](https://github.com/smartscity/HyperRaft/actions/runs/43258599799).
+Reports: [Chinese](../benchmark/analysis/2026-11-12-five-stages/README.zh-CN.md),
+[English](../benchmark/analysis/2026-11-12-five-stages/README.en.md).
 
 The user authorized the [five ordered changes](Write-Pipeline-Five-Stages-2026-11-12.md),
 correctness validation and GitHub Actions comparison. The new workflow and request
@@ -90,3 +93,21 @@ normal/cold tasks execute. ACTIVE_GATE 131/131 and ARCHITECTURE_GATE 22/22 PASS,
 MISSING_TEST 0. All 934 Java/build inputs match across the 28m56s invocation.
 The Python suite passes 181 tests. These local checks are correctness prerequisites,
 not timed performance evidence; Actions repeats the clean gate on its own source.
+
+## Final execution evidence
+
+Actions repeated the clean build successfully in 17m13s: 889 test records,
+202 integration tests, zero failures/errors, five default diagnostic-profile skips
+covered by dedicated tasks, ACTIVE 131/131 and ARCHITECTURE 22/22. The 63-case
+measurement receipt records 1120.481 seconds; the 12 cold cases record 159.778
+seconds, both within their respective budgets. Workflow/reduction time is separate.
+Complete raw ZIP digest and all event/manifest identities were verified locally.
+Original and corrected-base reports each regenerate 20 files byte-identically;
+all 13 numerical JSON sidecars are unchanged by publication corrections.
+
+Publication changes clarify late durability-marker containment, JRaft's position-12
+boundary, S4's encoding movement across SENT and the actual observation windows.
+They add one regression test (182 Python tests PASS), evidence-specific prose and
+eight localized diagrams. No Java, build, runtime or benchmark workload changed.
+The [publication record](../benchmark/analysis/2026-11-12-five-stages/publication/README.md)
+contains raw retrieval, arithmetic checks, rendering and reproduction details.

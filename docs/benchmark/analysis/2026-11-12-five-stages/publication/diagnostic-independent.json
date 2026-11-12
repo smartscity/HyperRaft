@@ -1,0 +1,5124 @@
+{
+  "status": "PASS",
+  "workflow": "43258599799",
+  "scope": "21 exported request-stages.jsonl populations only: per-request integer closure and independent raw pooled statistics; no repository reducer imported",
+  "limits": [
+    "This validates exported request-stage durations and their aggregation; JFR event-to-request recorrelation belongs to the separate root full qualification.",
+    "No Java, timed Benchmark, production mutation or raw file write was performed."
+  ],
+  "inputs": [
+    {
+      "path": "diagnostic-1-1-H_BEFORE/20261112-165857-normal-stages-bd18469f-86e6-42e7-952f-1d13560a6c85/request-stages.jsonl",
+      "sha256": "e1379d38f23c1d76106078c4e03b1785c47231894369f483e37648a4a3f7fac5",
+      "manifestMatch": true,
+      "variant": "H_BEFORE",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-2-H_S1/20261112-165925-normal-stages-65f05730-0933-498e-aa37-41da32316c1e/request-stages.jsonl",
+      "sha256": "9370daa461f433294f997262e001425ffa55a48ba7d56a4d1e7764865103b3df",
+      "manifestMatch": true,
+      "variant": "H_S1",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-3-H_S2/20261112-165952-normal-stages-198acbe6-5b2f-4f96-b060-fc6abd5d3110/request-stages.jsonl",
+      "sha256": "8f47137130acdc759ebd8ca14190488abb40c82d2f7540bf2fd7a823ca5ad5cc",
+      "manifestMatch": true,
+      "variant": "H_S2",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-4-H_S3/20261112-170017-normal-stages-125ac13b-5aec-4c2b-bb58-d3e350714039/request-stages.jsonl",
+      "sha256": "7b335020d8ab36fc9731f1dc65e05105190fcb54c44a78ad571e0d743e79d979",
+      "manifestMatch": true,
+      "variant": "H_S3",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-5-H_S4/20261112-170046-normal-stages-70841aea-0932-4880-857b-594d07d634a1/request-stages.jsonl",
+      "sha256": "65b0a2d22760d144168f19e012edbb0ae9e24baa0cdda8116a7cab0050d28089",
+      "manifestMatch": true,
+      "variant": "H_S4",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-6-H_AFTER/20261112-170112-normal-stages-f0d30251-4b0f-491c-9f05-fc69412a4df3/request-stages.jsonl",
+      "sha256": "b7a5c2c445729aafc44cef9176dae55024a5840ad21fa6f29027df3d24d88400",
+      "manifestMatch": true,
+      "variant": "H_AFTER",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-1-7-JRAFT/20261112-170139-normal-stages-fa8e261b-b784-4c78-884e-0d84a2e580b8/request-stages.jsonl",
+      "sha256": "0e06a07aecac866bd361bedda8777387baca718e9c70c550893dd2c422abc7ed",
+      "manifestMatch": true,
+      "variant": "JRAFT",
+      "repetition": 1,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 4096
+    },
+    {
+      "path": "diagnostic-2-1-H_S4/20261112-170157-normal-stages-d6030a1c-f450-4e72-b419-8d371ecfa210/request-stages.jsonl",
+      "sha256": "23c8ce3d09a86fb4f26a5e7fdf12c6fae6cfe5c91e1b06004900b037ad38fa48",
+      "manifestMatch": true,
+      "variant": "H_S4",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-2-2-JRAFT/20261112-170224-normal-stages-8f8294fe-35f3-4c9d-813e-f8eb24712b4b/request-stages.jsonl",
+      "sha256": "8fe0a6704093bf3d5178f04ece768c3572dd6c7a8bb42df547b79157c81dbdda",
+      "manifestMatch": true,
+      "variant": "JRAFT",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 4096
+    },
+    {
+      "path": "diagnostic-2-3-H_S3/20261112-170241-normal-stages-a92f8588-55b1-4b52-9395-be18d25980c0/request-stages.jsonl",
+      "sha256": "b5431bb8cf9d8f9132788e49ff05a6b4b8573ae7ca5f11a3b07f6866bebc5708",
+      "manifestMatch": true,
+      "variant": "H_S3",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-2-4-H_BEFORE/20261112-170308-normal-stages-cf63849b-87d4-4197-97ee-a7bf15780746/request-stages.jsonl",
+      "sha256": "bebfc53593c1bb3732a519f2f6a68649072287e147ed21268172ff0268d6dbc6",
+      "manifestMatch": true,
+      "variant": "H_BEFORE",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-2-5-H_AFTER/20261112-170335-normal-stages-00ce283f-8cf5-434d-b3c9-daee87e5f04c/request-stages.jsonl",
+      "sha256": "e55908387c96000c5c2c2c2d48e92fb064d782bea3dc8c71401aa05de35787f7",
+      "manifestMatch": true,
+      "variant": "H_AFTER",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-2-6-H_S1/20261112-170401-normal-stages-c6d0a1ba-8ad5-4eff-88ba-46502ca65740/request-stages.jsonl",
+      "sha256": "12e45be4a49ac52bcd1202b0f058b3de3337726ca09931f766005dd72b17a6ea",
+      "manifestMatch": true,
+      "variant": "H_S1",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-2-7-H_S2/20261112-170429-normal-stages-ef9d68e8-ba7d-44d2-9ae7-22121f1934bf/request-stages.jsonl",
+      "sha256": "1a2a19b598f465bbdab7a7b219eb680bd7c19319cd83d35911f581c3dda3fcb9",
+      "manifestMatch": true,
+      "variant": "H_S2",
+      "repetition": 2,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-1-H_AFTER/20261112-170455-normal-stages-4780a82d-e62c-4ac7-86ef-920cfd24603b/request-stages.jsonl",
+      "sha256": "8dd6f92ccf15944fc81519b2eed9be5ee236314cf1875d13d2103ce35f9e8b0b",
+      "manifestMatch": true,
+      "variant": "H_AFTER",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-2-H_S2/20261112-170521-normal-stages-97f837e0-16d2-4e2a-a73e-a27c23db4c75/request-stages.jsonl",
+      "sha256": "1b0054e50ef2417585436001f6d4ae74be74eb6bdaf80ad2ef3fe82138877e02",
+      "manifestMatch": true,
+      "variant": "H_S2",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-3-JRAFT/20261112-170548-normal-stages-e1c032fb-093a-4e5d-bf71-b39c817759a5/request-stages.jsonl",
+      "sha256": "b2222738c838c5f08eba227866300c9dfbd9036016035f4af843d8fc0956f500",
+      "manifestMatch": true,
+      "variant": "JRAFT",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 4096
+    },
+    {
+      "path": "diagnostic-3-4-H_S1/20261112-170605-normal-stages-16f14239-c980-40e7-808b-cc8a35b59a21/request-stages.jsonl",
+      "sha256": "37068dbaa5480a4f96d4fb7923adb3e2d8848174844161d7237abc87c06d3c29",
+      "manifestMatch": true,
+      "variant": "H_S1",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-5-H_S3/20261112-170631-normal-stages-5588cf16-de1d-4731-b41f-25421a12b294/request-stages.jsonl",
+      "sha256": "b522bf3e8fa803a06f32bcd20aef561295b623169b56a8cc4a0d754e6e69867d",
+      "manifestMatch": true,
+      "variant": "H_S3",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-6-H_S4/20261112-170700-normal-stages-4a3b0e97-f991-4bd0-a732-515d83ff5439/request-stages.jsonl",
+      "sha256": "b8cfa0041999cb340a30173eb47c296e2f2fecee412dab292f2da45ce604a798",
+      "manifestMatch": true,
+      "variant": "H_S4",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    },
+    {
+      "path": "diagnostic-3-7-H_BEFORE/20261112-170726-normal-stages-679df377-1051-424d-b394-fe274d039ee4/request-stages.jsonl",
+      "sha256": "490ab5ea2e327f0e501fd9574c7cb77379141e5f1c2364ae5b0b569f78e27ba9",
+      "manifestMatch": true,
+      "variant": "H_BEFORE",
+      "repetition": 3,
+      "requests": 2048,
+      "perRequestClosure": "EXACT integer nanos",
+      "jraftStructuralNA": 0
+    }
+  ],
+  "numericComparisons": [
+    {
+      "metric": "H_BEFORE/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/admission/meanMs",
+      "recomputed": 5.867316385904949,
+      "reported": 5.867316385904949,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/admission/maxMs",
+      "recomputed": 84.127164,
+      "reported": 84.127164,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/admission/p50Ms",
+      "recomputed": 2.951502,
+      "reported": 2.951502,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/admission/p95Ms",
+      "recomputed": 25.153661,
+      "reported": 25.153661,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/admission/p99Ms",
+      "recomputed": 44.533294,
+      "reported": 44.533294,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/admission/p999Ms",
+      "recomputed": 66.201179,
+      "reported": 66.201179,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/meanMs",
+      "recomputed": 33.452225912597655,
+      "reported": 33.452225912597655,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/maxMs",
+      "recomputed": 149.643696,
+      "reported": 149.643696,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/p50Ms",
+      "recomputed": 27.385285,
+      "reported": 27.385285,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/p95Ms",
+      "recomputed": 74.411878,
+      "reported": 74.411878,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/p99Ms",
+      "recomputed": 124.278327,
+      "reported": 124.278327,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/consensus_apply/p999Ms",
+      "recomputed": 143.558146,
+      "reported": 143.558146,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/compute/meanMs",
+      "recomputed": 0.068029376953125,
+      "reported": 0.068029376953125,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/maxMs",
+      "recomputed": 31.35019,
+      "reported": 31.35019,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/p50Ms",
+      "recomputed": 0.013064,
+      "reported": 0.013064,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/p95Ms",
+      "recomputed": 0.362146,
+      "reported": 0.362146,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/p99Ms",
+      "recomputed": 1.036417,
+      "reported": 1.036417,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/compute/p999Ms",
+      "recomputed": 2.369707,
+      "reported": 2.369707,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/install/meanMs",
+      "recomputed": 0.04793529638671875,
+      "reported": 0.04793529638671875,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/maxMs",
+      "recomputed": 3.407497,
+      "reported": 3.407497,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/p50Ms",
+      "recomputed": 0.008817,
+      "reported": 0.008817,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/p95Ms",
+      "recomputed": 0.283259,
+      "reported": 0.283259,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/p99Ms",
+      "recomputed": 0.837114,
+      "reported": 0.837114,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/install/p999Ms",
+      "recomputed": 2.332298,
+      "reported": 2.332298,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/delivery/meanMs",
+      "recomputed": 26.755027370605468,
+      "reported": 26.755027370605468,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/maxMs",
+      "recomputed": 213.038539,
+      "reported": 213.038539,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/p50Ms",
+      "recomputed": 17.053293,
+      "reported": 17.053293,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/p95Ms",
+      "recomputed": 96.995624,
+      "reported": 96.995624,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/p99Ms",
+      "recomputed": 165.406689,
+      "reported": 165.406689,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/delivery/p999Ms",
+      "recomputed": 206.05832,
+      "reported": 206.05832,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/meanMs",
+      "recomputed": 2.708167956542969,
+      "reported": 2.708167956542969,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/maxMs",
+      "recomputed": 34.539009,
+      "reported": 34.539009,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/p50Ms",
+      "recomputed": 1.789535,
+      "reported": 1.789535,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/p95Ms",
+      "recomputed": 7.92771,
+      "reported": 7.92771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/p99Ms",
+      "recomputed": 16.267843,
+      "reported": 16.267843,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_queue/p999Ms",
+      "recomputed": 34.539009,
+      "reported": 34.539009,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/meanMs",
+      "recomputed": 2.918379543457031,
+      "reported": 2.918379543457031,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/maxMs",
+      "recomputed": 33.335968,
+      "reported": 33.335968,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/p50Ms",
+      "recomputed": 2.145556,
+      "reported": 2.145556,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/p95Ms",
+      "recomputed": 6.578328,
+      "reported": 6.578328,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/p99Ms",
+      "recomputed": 12.350944,
+      "reported": 12.350944,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/storage_io/p999Ms",
+      "recomputed": 33.335968,
+      "reported": 33.335968,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/replication/meanMs",
+      "recomputed": 11.836299067545573,
+      "reported": 11.836299067545573,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/maxMs",
+      "recomputed": 48.671421,
+      "reported": 48.671421,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/p50Ms",
+      "recomputed": 10.091441,
+      "reported": 10.091441,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/p95Ms",
+      "recomputed": 25.009918,
+      "reported": 25.009918,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/p99Ms",
+      "recomputed": 34.587759,
+      "reported": 34.587759,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/replication/p999Ms",
+      "recomputed": 48.671421,
+      "reported": 48.671421,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/meanMs",
+      "recomputed": 21.81391930810547,
+      "reported": 21.81391930810547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/maxMs",
+      "recomputed": 67.863957,
+      "reported": 67.863957,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/p50Ms",
+      "recomputed": 19.482443,
+      "reported": 19.482443,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/p95Ms",
+      "recomputed": 40.343961,
+      "reported": 40.343961,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/p99Ms",
+      "recomputed": 55.753149,
+      "reported": 55.753149,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_ready/p999Ms",
+      "recomputed": 67.863957,
+      "reported": 67.863957,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/meanMs",
+      "recomputed": 2.1814802044270833,
+      "reported": 2.1814802044270833,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/maxMs",
+      "recomputed": 18.563483,
+      "reported": 18.563483,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/p50Ms",
+      "recomputed": 1.32185,
+      "reported": 1.32185,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/p95Ms",
+      "recomputed": 6.369559,
+      "reported": 6.369559,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/p99Ms",
+      "recomputed": 18.177547,
+      "reported": 18.177547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue/p999Ms",
+      "recomputed": 18.563483,
+      "reported": 18.563483,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/meanMs",
+      "recomputed": 0.8290840014648437,
+      "reported": 0.8290840014648437,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/maxMs",
+      "recomputed": 15.603818,
+      "reported": 15.603818,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/p50Ms",
+      "recomputed": 0.549035,
+      "reported": 0.549035,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/p95Ms",
+      "recomputed": 2.242821,
+      "reported": 2.242821,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/p99Ms",
+      "recomputed": 3.790227,
+      "reported": 3.790227,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_io/p999Ms",
+      "recomputed": 15.603818,
+      "reported": 15.603818,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/meanMs",
+      "recomputed": 11.638306604492188,
+      "reported": 11.638306604492188,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/maxMs",
+      "recomputed": 102.473859,
+      "reported": 102.473859,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/p50Ms",
+      "recomputed": 7.927196,
+      "reported": 7.927196,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/p95Ms",
+      "recomputed": 33.664606,
+      "reported": 33.664606,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/p99Ms",
+      "recomputed": 72.59694,
+      "reported": 72.59694,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/apply_dispatch/p999Ms",
+      "recomputed": 93.053018,
+      "reported": 93.053018,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/e2e/meanMs",
+      "recomputed": 66.19053434244792,
+      "reported": 66.19053434244792,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/maxMs",
+      "recomputed": 345.420122,
+      "reported": 345.420122,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/p50Ms",
+      "recomputed": 48.370787,
+      "reported": 48.370787,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/p95Ms",
+      "recomputed": 185.799145,
+      "reported": 185.799145,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/p99Ms",
+      "recomputed": 321.796581,
+      "reported": 321.796581,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/e2e/p999Ms",
+      "recomputed": 344.46004,
+      "reported": 344.46004,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/meanMs",
+      "recomputed": 3.010564205891927,
+      "reported": 3.010564205891927,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/maxMs",
+      "recomputed": 20.470299,
+      "reported": 20.470299,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/p50Ms",
+      "recomputed": 2.279969,
+      "reported": 2.279969,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/p95Ms",
+      "recomputed": 7.643371,
+      "reported": 7.643371,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/p99Ms",
+      "recomputed": 19.33295,
+      "reported": 19.33295,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_BEFORE/commit_queue_io/p999Ms",
+      "recomputed": 20.470299,
+      "reported": 20.470299,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/admission/meanMs",
+      "recomputed": 5.920842439615885,
+      "reported": 5.920842439615885,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/maxMs",
+      "recomputed": 63.113315,
+      "reported": 63.113315,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/p50Ms",
+      "recomputed": 3.657593,
+      "reported": 3.657593,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/p95Ms",
+      "recomputed": 19.333943,
+      "reported": 19.333943,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/p99Ms",
+      "recomputed": 31.657418,
+      "reported": 31.657418,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/admission/p999Ms",
+      "recomputed": 54.99616,
+      "reported": 54.99616,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/consensus_apply/meanMs",
+      "recomputed": 32.612635778483074,
+      "reported": 32.612635778483074,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/maxMs",
+      "recomputed": 164.041576,
+      "reported": 164.041576,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/p50Ms",
+      "recomputed": 28.291184,
+      "reported": 28.291184,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/p95Ms",
+      "recomputed": 61.173595,
+      "reported": 61.173595,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/p99Ms",
+      "recomputed": 106.981544,
+      "reported": 106.981544,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/consensus_apply/p999Ms",
+      "recomputed": 154.851097,
+      "reported": 154.851097,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/compute/meanMs",
+      "recomputed": 0.06821960481770833,
+      "reported": 0.06821960481770833,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/maxMs",
+      "recomputed": 16.172969,
+      "reported": 16.172969,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/p50Ms",
+      "recomputed": 0.012714,
+      "reported": 0.012714,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/p95Ms",
+      "recomputed": 0.359732,
+      "reported": 0.359732,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/p99Ms",
+      "recomputed": 1.052667,
+      "reported": 1.052667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/compute/p999Ms",
+      "recomputed": 2.818526,
+      "reported": 2.818526,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/install/meanMs",
+      "recomputed": 0.05674868505859375,
+      "reported": 0.05674868505859375,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/maxMs",
+      "recomputed": 25.499089,
+      "reported": 25.499089,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/p50Ms",
+      "recomputed": 0.008576,
+      "reported": 0.008576,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/p95Ms",
+      "recomputed": 0.284301,
+      "reported": 0.284301,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/p99Ms",
+      "recomputed": 0.889953,
+      "reported": 0.889953,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/install/p999Ms",
+      "recomputed": 3.315543,
+      "reported": 3.315543,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/delivery/meanMs",
+      "recomputed": 27.205531623209637,
+      "reported": 27.205531623209637,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/maxMs",
+      "recomputed": 220.265118,
+      "reported": 220.265118,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/p50Ms",
+      "recomputed": 17.620106,
+      "reported": 17.620106,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/p95Ms",
+      "recomputed": 86.322064,
+      "reported": 86.322064,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/p99Ms",
+      "recomputed": 174.374129,
+      "reported": 174.374129,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/delivery/p999Ms",
+      "recomputed": 208.352908,
+      "reported": 208.352908,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/storage_queue/meanMs",
+      "recomputed": 2.5317856684570312,
+      "reported": 2.5317856684570312,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/maxMs",
+      "recomputed": 45.894716,
+      "reported": 45.894716,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/p50Ms",
+      "recomputed": 1.779581,
+      "reported": 1.779581,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/p95Ms",
+      "recomputed": 6.695762,
+      "reported": 6.695762,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/p99Ms",
+      "recomputed": 13.10463,
+      "reported": 13.10463,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_queue/p999Ms",
+      "recomputed": 19.374937,
+      "reported": 19.374937,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/storage_io/meanMs",
+      "recomputed": 2.730355285481771,
+      "reported": 2.730355285481771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/maxMs",
+      "recomputed": 41.729056,
+      "reported": 41.729056,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/p50Ms",
+      "recomputed": 2.09311,
+      "reported": 2.09311,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/p95Ms",
+      "recomputed": 5.979072,
+      "reported": 5.979072,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/p99Ms",
+      "recomputed": 9.227207,
+      "reported": 9.227207,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/storage_io/p999Ms",
+      "recomputed": 41.729056,
+      "reported": 41.729056,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/replication/meanMs",
+      "recomputed": 11.356439003580729,
+      "reported": 11.356439003580729,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/maxMs",
+      "recomputed": 66.082479,
+      "reported": 66.082479,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/p50Ms",
+      "recomputed": 10.87167,
+      "reported": 10.87167,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/p95Ms",
+      "recomputed": 18.346319,
+      "reported": 18.346319,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/p99Ms",
+      "recomputed": 27.338034,
+      "reported": 27.338034,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/replication/p999Ms",
+      "recomputed": 66.082479,
+      "reported": 66.082479,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/commit_ready/meanMs",
+      "recomputed": 21.944504350423177,
+      "reported": 21.944504350423177,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/maxMs",
+      "recomputed": 107.669299,
+      "reported": 107.669299,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/p50Ms",
+      "recomputed": 19.917593,
+      "reported": 19.917593,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/p95Ms",
+      "recomputed": 39.757455,
+      "reported": 39.757455,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/p99Ms",
+      "recomputed": 54.989266,
+      "reported": 54.989266,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_ready/p999Ms",
+      "recomputed": 107.669299,
+      "reported": 107.669299,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/commit_queue/meanMs",
+      "recomputed": 1.3554247659505207,
+      "reported": 1.3554247659505207,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/maxMs",
+      "recomputed": 42.059462,
+      "reported": 42.059462,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/p50Ms",
+      "recomputed": 0.865929,
+      "reported": 0.865929,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/p95Ms",
+      "recomputed": 4.391655,
+      "reported": 4.391655,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/p99Ms",
+      "recomputed": 6.752517,
+      "reported": 6.752517,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue/p999Ms",
+      "recomputed": 18.016518,
+      "reported": 18.016518,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/commit_io/meanMs",
+      "recomputed": 0.8743364796549479,
+      "reported": 0.8743364796549479,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/maxMs",
+      "recomputed": 5.043341,
+      "reported": 5.043341,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/p50Ms",
+      "recomputed": 0.58894,
+      "reported": 0.58894,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/p95Ms",
+      "recomputed": 2.533763,
+      "reported": 2.533763,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/p99Ms",
+      "recomputed": 4.069217,
+      "reported": 4.069217,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_io/p999Ms",
+      "recomputed": 4.674482,
+      "reported": 4.674482,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/meanMs",
+      "recomputed": 10.668131428059896,
+      "reported": 10.668131428059896,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/maxMs",
+      "recomputed": 74.536426,
+      "reported": 74.536426,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/p50Ms",
+      "recomputed": 7.988131,
+      "reported": 7.988131,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/p95Ms",
+      "recomputed": 26.259735,
+      "reported": 26.259735,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/p99Ms",
+      "recomputed": 58.501565,
+      "reported": 58.501565,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/apply_dispatch/p999Ms",
+      "recomputed": 71.164237,
+      "reported": 71.164237,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/e2e/meanMs",
+      "recomputed": 65.8639781311849,
+      "reported": 65.8639781311849,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/maxMs",
+      "recomputed": 318.047623,
+      "reported": 318.047623,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/p50Ms",
+      "recomputed": 50.749956,
+      "reported": 50.749956,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/p95Ms",
+      "recomputed": 187.875512,
+      "reported": 187.875512,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/p99Ms",
+      "recomputed": 279.26872,
+      "reported": 279.26872,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/e2e/p999Ms",
+      "recomputed": 311.507207,
+      "reported": 311.507207,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/meanMs",
+      "recomputed": 2.2297612456054687,
+      "reported": 2.2297612456054687,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/maxMs",
+      "recomputed": 47.102803,
+      "reported": 47.102803,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/p50Ms",
+      "recomputed": 1.632508,
+      "reported": 1.632508,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/p95Ms",
+      "recomputed": 5.6418,
+      "reported": 5.6418,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/p99Ms",
+      "recomputed": 7.54751,
+      "reported": 7.54751,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S1/commit_queue_io/p999Ms",
+      "recomputed": 18.704702,
+      "reported": 18.704702,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/admission/meanMs",
+      "recomputed": 5.719921411458333,
+      "reported": 5.719921411458333,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/maxMs",
+      "recomputed": 108.045995,
+      "reported": 108.045995,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/p50Ms",
+      "recomputed": 3.530326,
+      "reported": 3.530326,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/p95Ms",
+      "recomputed": 18.461411,
+      "reported": 18.461411,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/p99Ms",
+      "recomputed": 34.598341,
+      "reported": 34.598341,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/admission/p999Ms",
+      "recomputed": 53.607796,
+      "reported": 53.607796,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/consensus_apply/meanMs",
+      "recomputed": 30.399125208658855,
+      "reported": 30.399125208658855,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/maxMs",
+      "recomputed": 96.290735,
+      "reported": 96.290735,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/p50Ms",
+      "recomputed": 26.693344,
+      "reported": 26.693344,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/p95Ms",
+      "recomputed": 60.522969,
+      "reported": 60.522969,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/p99Ms",
+      "recomputed": 84.851289,
+      "reported": 84.851289,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/consensus_apply/p999Ms",
+      "recomputed": 93.532131,
+      "reported": 93.532131,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/compute/meanMs",
+      "recomputed": 0.07167876139322917,
+      "reported": 0.07167876139322917,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/maxMs",
+      "recomputed": 21.279671,
+      "reported": 21.279671,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/p50Ms",
+      "recomputed": 0.013345,
+      "reported": 0.013345,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/p95Ms",
+      "recomputed": 0.402903,
+      "reported": 0.402903,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/p99Ms",
+      "recomputed": 1.098332,
+      "reported": 1.098332,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/compute/p999Ms",
+      "recomputed": 2.764114,
+      "reported": 2.764114,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/install/meanMs",
+      "recomputed": 0.04920557503255209,
+      "reported": 0.04920557503255209,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/maxMs",
+      "recomputed": 6.947058,
+      "reported": 6.947058,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/p50Ms",
+      "recomputed": 0.008746,
+      "reported": 0.008746,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/p95Ms",
+      "recomputed": 0.188792,
+      "reported": 0.188792,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/p99Ms",
+      "recomputed": 0.925238,
+      "reported": 0.925238,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/install/p999Ms",
+      "recomputed": 2.833599,
+      "reported": 2.833599,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/delivery/meanMs",
+      "recomputed": 25.38998843180339,
+      "reported": 25.38998843180339,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/maxMs",
+      "recomputed": 193.560728,
+      "reported": 193.560728,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/p50Ms",
+      "recomputed": 14.404768,
+      "reported": 14.404768,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/p95Ms",
+      "recomputed": 104.905367,
+      "reported": 104.905367,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/p99Ms",
+      "recomputed": 164.609644,
+      "reported": 164.609644,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/delivery/p999Ms",
+      "recomputed": 191.171879,
+      "reported": 191.171879,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/storage_queue/meanMs",
+      "recomputed": 2.2581308623046876,
+      "reported": 2.2581308623046876,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/maxMs",
+      "recomputed": 35.697322,
+      "reported": 35.697322,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/p50Ms",
+      "recomputed": 1.641287,
+      "reported": 1.641287,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/p95Ms",
+      "recomputed": 5.982598,
+      "reported": 5.982598,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/p99Ms",
+      "recomputed": 8.699514,
+      "reported": 8.699514,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_queue/p999Ms",
+      "recomputed": 18.154905,
+      "reported": 18.154905,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/storage_io/meanMs",
+      "recomputed": 2.4271475167643226,
+      "reported": 2.4271475167643226,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/maxMs",
+      "recomputed": 10.038217,
+      "reported": 10.038217,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/p50Ms",
+      "recomputed": 1.910199,
+      "reported": 1.910199,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/p95Ms",
+      "recomputed": 5.686424,
+      "reported": 5.686424,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/p99Ms",
+      "recomputed": 7.753825,
+      "reported": 7.753825,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/storage_io/p999Ms",
+      "recomputed": 10.038217,
+      "reported": 10.038217,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/replication/meanMs",
+      "recomputed": 11.964818810384115,
+      "reported": 11.964818810384115,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/maxMs",
+      "recomputed": 40.527046,
+      "reported": 40.527046,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/p50Ms",
+      "recomputed": 10.95258,
+      "reported": 10.95258,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/p95Ms",
+      "recomputed": 21.347789,
+      "reported": 21.347789,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/p99Ms",
+      "recomputed": 27.024493,
+      "reported": 27.024493,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/replication/p999Ms",
+      "recomputed": 40.527046,
+      "reported": 40.527046,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/commit_ready/meanMs",
+      "recomputed": 20.75738185481771,
+      "reported": 20.75738185481771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/maxMs",
+      "recomputed": 56.952395,
+      "reported": 56.952395,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/p50Ms",
+      "recomputed": 19.356124,
+      "reported": 19.356124,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/p95Ms",
+      "recomputed": 33.746529,
+      "reported": 33.746529,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/p99Ms",
+      "recomputed": 46.362898,
+      "reported": 46.362898,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_ready/p999Ms",
+      "recomputed": 56.952395,
+      "reported": 56.952395,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/commit_queue/meanMs",
+      "recomputed": 1.2613165961914063,
+      "reported": 1.2613165961914063,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/maxMs",
+      "recomputed": 8.113084,
+      "reported": 8.113084,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/p50Ms",
+      "recomputed": 0.869735,
+      "reported": 0.869735,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/p95Ms",
+      "recomputed": 3.595551,
+      "reported": 3.595551,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/p99Ms",
+      "recomputed": 6.303254,
+      "reported": 6.303254,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue/p999Ms",
+      "recomputed": 7.09219,
+      "reported": 7.09219,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/commit_io/meanMs",
+      "recomputed": 0.7778426315104167,
+      "reported": 0.7778426315104167,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/maxMs",
+      "recomputed": 9.043453,
+      "reported": 9.043453,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/p50Ms",
+      "recomputed": 0.486888,
+      "reported": 0.486888,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/p95Ms",
+      "recomputed": 2.25542,
+      "reported": 2.25542,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/p99Ms",
+      "recomputed": 3.721051,
+      "reported": 3.721051,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_io/p999Ms",
+      "recomputed": 9.043453,
+      "reported": 9.043453,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/meanMs",
+      "recomputed": 9.641743353841147,
+      "reported": 9.641743353841147,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/maxMs",
+      "recomputed": 71.932734,
+      "reported": 71.932734,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/p50Ms",
+      "recomputed": 6.804172,
+      "reported": 6.804172,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/p95Ms",
+      "recomputed": 28.155856,
+      "reported": 28.155856,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/p99Ms",
+      "recomputed": 47.321097,
+      "reported": 47.321097,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/apply_dispatch/p999Ms",
+      "recomputed": 64.659367,
+      "reported": 64.659367,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/e2e/meanMs",
+      "recomputed": 61.62991938834635,
+      "reported": 61.62991938834635,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/maxMs",
+      "recomputed": 262.893342,
+      "reported": 262.893342,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/p50Ms",
+      "recomputed": 45.276237,
+      "reported": 45.276237,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/p95Ms",
+      "recomputed": 181.460998,
+      "reported": 181.460998,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/p99Ms",
+      "recomputed": 245.637127,
+      "reported": 245.637127,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/e2e/p999Ms",
+      "recomputed": 260.322193,
+      "reported": 260.322193,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/meanMs",
+      "recomputed": 2.039159227701823,
+      "reported": 2.039159227701823,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/maxMs",
+      "recomputed": 10.828997,
+      "reported": 10.828997,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/p50Ms",
+      "recomputed": 1.658939,
+      "reported": 1.658939,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/p95Ms",
+      "recomputed": 5.066625,
+      "reported": 5.066625,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/p99Ms",
+      "recomputed": 8.343044,
+      "reported": 8.343044,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S2/commit_queue_io/p999Ms",
+      "recomputed": 10.828997,
+      "reported": 10.828997,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/admission/meanMs",
+      "recomputed": 4.482164291666667,
+      "reported": 4.482164291666667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/maxMs",
+      "recomputed": 57.306345,
+      "reported": 57.306345,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/p50Ms",
+      "recomputed": 3.134673,
+      "reported": 3.134673,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/p95Ms",
+      "recomputed": 12.85922,
+      "reported": 12.85922,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/p99Ms",
+      "recomputed": 27.152677,
+      "reported": 27.152677,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/admission/p999Ms",
+      "recomputed": 40.769976,
+      "reported": 40.769976,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/consensus_apply/meanMs",
+      "recomputed": 29.86385829427083,
+      "reported": 29.86385829427083,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/maxMs",
+      "recomputed": 103.790847,
+      "reported": 103.790847,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/p50Ms",
+      "recomputed": 26.950251,
+      "reported": 26.950251,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/p95Ms",
+      "recomputed": 56.102135,
+      "reported": 56.102135,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/p99Ms",
+      "recomputed": 90.185954,
+      "reported": 90.185954,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/consensus_apply/p999Ms",
+      "recomputed": 102.508853,
+      "reported": 102.508853,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/compute/meanMs",
+      "recomputed": 0.05956517496744791,
+      "reported": 0.05956517496744791,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/maxMs",
+      "recomputed": 5.479715,
+      "reported": 5.479715,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/p50Ms",
+      "recomputed": 0.012623,
+      "reported": 0.012623,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/p95Ms",
+      "recomputed": 0.310029,
+      "reported": 0.310029,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/p99Ms",
+      "recomputed": 0.993868,
+      "reported": 0.993868,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/compute/p999Ms",
+      "recomputed": 2.650422,
+      "reported": 2.650422,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/install/meanMs",
+      "recomputed": 0.0449685546875,
+      "reported": 0.0449685546875,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/maxMs",
+      "recomputed": 4.62015,
+      "reported": 4.62015,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/p50Ms",
+      "recomputed": 0.008586,
+      "reported": 0.008586,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/p95Ms",
+      "recomputed": 0.191007,
+      "reported": 0.191007,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/p99Ms",
+      "recomputed": 0.922363,
+      "reported": 0.922363,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/install/p999Ms",
+      "recomputed": 2.386331,
+      "reported": 2.386331,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/delivery/meanMs",
+      "recomputed": 24.403531112141927,
+      "reported": 24.403531112141927,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/maxMs",
+      "recomputed": 177.386238,
+      "reported": 177.386238,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/p50Ms",
+      "recomputed": 16.658065,
+      "reported": 16.658065,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/p95Ms",
+      "recomputed": 78.445106,
+      "reported": 78.445106,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/p99Ms",
+      "recomputed": 141.02918,
+      "reported": 141.02918,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/delivery/p999Ms",
+      "recomputed": 171.851009,
+      "reported": 171.851009,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/storage_queue/meanMs",
+      "recomputed": 2.66669703141276,
+      "reported": 2.66669703141276,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/maxMs",
+      "recomputed": 24.627718,
+      "reported": 24.627718,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/p50Ms",
+      "recomputed": 2.0994,
+      "reported": 2.0994,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/p95Ms",
+      "recomputed": 6.370671,
+      "reported": 6.370671,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/p99Ms",
+      "recomputed": 10.085457,
+      "reported": 10.085457,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_queue/p999Ms",
+      "recomputed": 15.424399,
+      "reported": 15.424399,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/storage_io/meanMs",
+      "recomputed": 2.4732473313802084,
+      "reported": 2.4732473313802084,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/maxMs",
+      "recomputed": 10.42562,
+      "reported": 10.42562,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/p50Ms",
+      "recomputed": 1.981715,
+      "reported": 1.981715,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/p95Ms",
+      "recomputed": 5.913597,
+      "reported": 5.913597,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/p99Ms",
+      "recomputed": 9.114014,
+      "reported": 9.114014,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/storage_io/p999Ms",
+      "recomputed": 10.42562,
+      "reported": 10.42562,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/replication/meanMs",
+      "recomputed": 11.229839889485678,
+      "reported": 11.229839889485678,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/maxMs",
+      "recomputed": 30.953079,
+      "reported": 30.953079,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/p50Ms",
+      "recomputed": 10.152569,
+      "reported": 10.152569,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/p95Ms",
+      "recomputed": 20.994156,
+      "reported": 20.994156,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/p99Ms",
+      "recomputed": 27.669385,
+      "reported": 27.669385,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/replication/p999Ms",
+      "recomputed": 30.953079,
+      "reported": 30.953079,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/commit_ready/meanMs",
+      "recomputed": 20.30492050097656,
+      "reported": 20.30492050097656,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/maxMs",
+      "recomputed": 58.968983,
+      "reported": 58.968983,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/p50Ms",
+      "recomputed": 19.052028,
+      "reported": 19.052028,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/p95Ms",
+      "recomputed": 35.975423,
+      "reported": 35.975423,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/p99Ms",
+      "recomputed": 47.096836,
+      "reported": 47.096836,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_ready/p999Ms",
+      "recomputed": 58.968983,
+      "reported": 58.968983,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/commit_queue/meanMs",
+      "recomputed": 1.2176300208333333,
+      "reported": 1.2176300208333333,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/maxMs",
+      "recomputed": 13.00302,
+      "reported": 13.00302,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/p50Ms",
+      "recomputed": 0.746534,
+      "reported": 0.746534,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/p95Ms",
+      "recomputed": 3.756863,
+      "reported": 3.756863,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/p99Ms",
+      "recomputed": 7.29054,
+      "reported": 7.29054,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue/p999Ms",
+      "recomputed": 8.251648,
+      "reported": 8.251648,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/commit_io/meanMs",
+      "recomputed": 0.8207056691080729,
+      "reported": 0.8207056691080729,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/maxMs",
+      "recomputed": 5.843305,
+      "reported": 5.843305,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/p50Ms",
+      "recomputed": 0.57181,
+      "reported": 0.57181,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/p95Ms",
+      "recomputed": 2.176008,
+      "reported": 2.176008,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/p99Ms",
+      "recomputed": 4.127407,
+      "reported": 4.127407,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_io/p999Ms",
+      "recomputed": 5.533013,
+      "reported": 5.533013,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/meanMs",
+      "recomputed": 9.558937793294271,
+      "reported": 9.558937793294271,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/maxMs",
+      "recomputed": 74.834006,
+      "reported": 74.834006,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/p50Ms",
+      "recomputed": 7.581874,
+      "reported": 7.581874,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/p95Ms",
+      "recomputed": 23.729621,
+      "reported": 23.729621,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/p99Ms",
+      "recomputed": 51.609083,
+      "reported": 51.609083,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/apply_dispatch/p999Ms",
+      "recomputed": 68.155982,
+      "reported": 68.155982,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/e2e/meanMs",
+      "recomputed": 58.85408742773438,
+      "reported": 58.85408742773438,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/maxMs",
+      "recomputed": 276.543411,
+      "reported": 276.543411,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/p50Ms",
+      "recomputed": 47.272535,
+      "reported": 47.272535,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/p95Ms",
+      "recomputed": 155.993278,
+      "reported": 155.993278,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/p99Ms",
+      "recomputed": 244.611126,
+      "reported": 244.611126,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/e2e/p999Ms",
+      "recomputed": 275.071191,
+      "reported": 275.071191,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/meanMs",
+      "recomputed": 2.0383356899414062,
+      "reported": 2.0383356899414062,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/maxMs",
+      "recomputed": 14.316443,
+      "reported": 14.316443,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/p50Ms",
+      "recomputed": 1.591413,
+      "reported": 1.591413,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/p95Ms",
+      "recomputed": 5.361401,
+      "reported": 5.361401,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/p99Ms",
+      "recomputed": 7.763936,
+      "reported": 7.763936,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S3/commit_queue_io/p999Ms",
+      "recomputed": 8.82403,
+      "reported": 8.82403,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/admission/meanMs",
+      "recomputed": 5.457420839518229,
+      "reported": 5.457420839518229,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/maxMs",
+      "recomputed": 55.163816,
+      "reported": 55.163816,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/p50Ms",
+      "recomputed": 3.298118,
+      "reported": 3.298118,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/p95Ms",
+      "recomputed": 17.276387,
+      "reported": 17.276387,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/p99Ms",
+      "recomputed": 36.081399,
+      "reported": 36.081399,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/admission/p999Ms",
+      "recomputed": 51.757199,
+      "reported": 51.757199,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/consensus_apply/meanMs",
+      "recomputed": 32.741834991210936,
+      "reported": 32.741834991210936,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/maxMs",
+      "recomputed": 90.163753,
+      "reported": 90.163753,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/p50Ms",
+      "recomputed": 29.089306,
+      "reported": 29.089306,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/p95Ms",
+      "recomputed": 62.22132,
+      "reported": 62.22132,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/p99Ms",
+      "recomputed": 79.241257,
+      "reported": 79.241257,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/consensus_apply/p999Ms",
+      "recomputed": 88.699602,
+      "reported": 88.699602,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/compute/meanMs",
+      "recomputed": 0.06578892447916668,
+      "reported": 0.06578892447916668,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/maxMs",
+      "recomputed": 15.086359,
+      "reported": 15.086359,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/p50Ms",
+      "recomputed": 0.013616,
+      "reported": 0.013616,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/p95Ms",
+      "recomputed": 0.340966,
+      "reported": 0.340966,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/p99Ms",
+      "recomputed": 1.003694,
+      "reported": 1.003694,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/compute/p999Ms",
+      "recomputed": 2.825681,
+      "reported": 2.825681,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/install/meanMs",
+      "recomputed": 0.05298620052083334,
+      "reported": 0.05298620052083334,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/maxMs",
+      "recomputed": 35.797368,
+      "reported": 35.797368,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/p50Ms",
+      "recomputed": 0.009027,
+      "reported": 0.009027,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/p95Ms",
+      "recomputed": 0.228055,
+      "reported": 0.228055,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/p99Ms",
+      "recomputed": 0.888003,
+      "reported": 0.888003,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/install/p999Ms",
+      "recomputed": 2.829848,
+      "reported": 2.829848,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/delivery/meanMs",
+      "recomputed": 25.553910410319013,
+      "reported": 25.553910410319013,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/maxMs",
+      "recomputed": 186.133683,
+      "reported": 186.133683,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/p50Ms",
+      "recomputed": 16.886349,
+      "reported": 16.886349,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/p95Ms",
+      "recomputed": 98.640657,
+      "reported": 98.640657,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/p99Ms",
+      "recomputed": 160.641635,
+      "reported": 160.641635,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/delivery/p999Ms",
+      "recomputed": 183.947228,
+      "reported": 183.947228,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/storage_queue/meanMs",
+      "recomputed": 3.0426013779296874,
+      "reported": 3.0426013779296874,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/maxMs",
+      "recomputed": 32.178097,
+      "reported": 32.178097,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/p50Ms",
+      "recomputed": 2.38952,
+      "reported": 2.38952,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/p95Ms",
+      "recomputed": 7.301459,
+      "reported": 7.301459,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/p99Ms",
+      "recomputed": 13.360719,
+      "reported": 13.360719,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_queue/p999Ms",
+      "recomputed": 32.178097,
+      "reported": 32.178097,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/storage_io/meanMs",
+      "recomputed": 2.8605982599283855,
+      "reported": 2.8605982599283855,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/maxMs",
+      "recomputed": 23.887908,
+      "reported": 23.887908,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/p50Ms",
+      "recomputed": 2.278222,
+      "reported": 2.278222,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/p95Ms",
+      "recomputed": 6.817299,
+      "reported": 6.817299,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/p99Ms",
+      "recomputed": 10.363521,
+      "reported": 10.363521,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/storage_io/p999Ms",
+      "recomputed": 23.887908,
+      "reported": 23.887908,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/replication/meanMs",
+      "recomputed": 12.549512545898438,
+      "reported": 12.549512545898438,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/maxMs",
+      "recomputed": 42.605502,
+      "reported": 42.605502,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/p50Ms",
+      "recomputed": 11.451954,
+      "reported": 11.451954,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/p95Ms",
+      "recomputed": 24.341855,
+      "reported": 24.341855,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/p99Ms",
+      "recomputed": 30.822571,
+      "reported": 30.822571,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/replication/p999Ms",
+      "recomputed": 42.361529,
+      "reported": 42.361529,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/commit_ready/meanMs",
+      "recomputed": 22.15968406673177,
+      "reported": 22.15968406673177,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/maxMs",
+      "recomputed": 78.264814,
+      "reported": 78.264814,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/p50Ms",
+      "recomputed": 19.974403,
+      "reported": 19.974403,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/p95Ms",
+      "recomputed": 40.2797,
+      "reported": 40.2797,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/p99Ms",
+      "recomputed": 49.352481,
+      "reported": 49.352481,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_ready/p999Ms",
+      "recomputed": 58.280011,
+      "reported": 58.280011,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/commit_queue/meanMs",
+      "recomputed": 1.52316848046875,
+      "reported": 1.52316848046875,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/maxMs",
+      "recomputed": 23.405347,
+      "reported": 23.405347,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/p50Ms",
+      "recomputed": 0.892033,
+      "reported": 0.892033,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/p95Ms",
+      "recomputed": 4.948296,
+      "reported": 4.948296,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/p99Ms",
+      "recomputed": 7.516354,
+      "reported": 7.516354,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue/p999Ms",
+      "recomputed": 23.405347,
+      "reported": 23.405347,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/commit_io/meanMs",
+      "recomputed": 0.8128856272786459,
+      "reported": 0.8128856272786459,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/maxMs",
+      "recomputed": 8.947856,
+      "reported": 8.947856,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/p50Ms",
+      "recomputed": 0.586424,
+      "reported": 0.586424,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/p95Ms",
+      "recomputed": 2.149622,
+      "reported": 2.149622,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/p99Ms",
+      "recomputed": 3.610222,
+      "reported": 3.610222,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_io/p999Ms",
+      "recomputed": 8.947856,
+      "reported": 8.947856,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/meanMs",
+      "recomputed": 10.582150924479166,
+      "reported": 10.582150924479166,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/maxMs",
+      "recomputed": 61.540618,
+      "reported": 61.540618,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/p50Ms",
+      "recomputed": 8.257092,
+      "reported": 8.257092,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/p95Ms",
+      "recomputed": 27.184209,
+      "reported": 27.184209,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/p99Ms",
+      "recomputed": 41.758183,
+      "reported": 41.758183,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/apply_dispatch/p999Ms",
+      "recomputed": 53.903724,
+      "reported": 53.903724,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/e2e/meanMs",
+      "recomputed": 63.871941366048176,
+      "reported": 63.871941366048176,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/maxMs",
+      "recomputed": 283.692438,
+      "reported": 283.692438,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/p50Ms",
+      "recomputed": 49.771361,
+      "reported": 49.771361,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/p95Ms",
+      "recomputed": 179.531928,
+      "reported": 179.531928,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/p99Ms",
+      "recomputed": 246.804343,
+      "reported": 246.804343,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/e2e/p999Ms",
+      "recomputed": 278.260089,
+      "reported": 278.260089,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/meanMs",
+      "recomputed": 2.336054107747396,
+      "reported": 2.336054107747396,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/maxMs",
+      "recomputed": 32.353203,
+      "reported": 32.353203,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/p50Ms",
+      "recomputed": 1.600541,
+      "reported": 1.600541,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/p95Ms",
+      "recomputed": 6.610248,
+      "reported": 6.610248,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/p99Ms",
+      "recomputed": 8.388147,
+      "reported": 8.388147,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_S4/commit_queue_io/p999Ms",
+      "recomputed": 32.353203,
+      "reported": 32.353203,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/admission/meanMs",
+      "recomputed": 5.099349306966145,
+      "reported": 5.099349306966145,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/maxMs",
+      "recomputed": 93.570154,
+      "reported": 93.570154,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/p50Ms",
+      "recomputed": 2.693501,
+      "reported": 2.693501,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/p95Ms",
+      "recomputed": 16.84703,
+      "reported": 16.84703,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/p99Ms",
+      "recomputed": 44.914524,
+      "reported": 44.914524,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/admission/p999Ms",
+      "recomputed": 77.401392,
+      "reported": 77.401392,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/meanMs",
+      "recomputed": 30.663682748860676,
+      "reported": 30.663682748860676,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/maxMs",
+      "recomputed": 173.665944,
+      "reported": 173.665944,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/p50Ms",
+      "recomputed": 26.58383,
+      "reported": 26.58383,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/p95Ms",
+      "recomputed": 57.804105,
+      "reported": 57.804105,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/p99Ms",
+      "recomputed": 96.692183,
+      "reported": 96.692183,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/consensus_apply/p999Ms",
+      "recomputed": 168.569356,
+      "reported": 168.569356,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/compute/meanMs",
+      "recomputed": 0.06278914599609375,
+      "reported": 0.06278914599609375,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/maxMs",
+      "recomputed": 5.825729,
+      "reported": 5.825729,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/p50Ms",
+      "recomputed": 0.012855,
+      "reported": 0.012855,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/p95Ms",
+      "recomputed": 0.349744,
+      "reported": 0.349744,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/p99Ms",
+      "recomputed": 1.025966,
+      "reported": 1.025966,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/compute/p999Ms",
+      "recomputed": 2.947279,
+      "reported": 2.947279,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/install/meanMs",
+      "recomputed": 0.05452058056640625,
+      "reported": 0.05452058056640625,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/maxMs",
+      "recomputed": 39.854105,
+      "reported": 39.854105,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/p50Ms",
+      "recomputed": 0.008646,
+      "reported": 0.008646,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/p95Ms",
+      "recomputed": 0.231162,
+      "reported": 0.231162,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/p99Ms",
+      "recomputed": 0.865176,
+      "reported": 0.865176,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/install/p999Ms",
+      "recomputed": 3.056924,
+      "reported": 3.056924,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/delivery/meanMs",
+      "recomputed": 22.896289414713543,
+      "reported": 22.896289414713543,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/maxMs",
+      "recomputed": 206.097207,
+      "reported": 206.097207,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/p50Ms",
+      "recomputed": 18.012849,
+      "reported": 18.012849,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/p95Ms",
+      "recomputed": 61.097168,
+      "reported": 61.097168,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/p99Ms",
+      "recomputed": 142.893276,
+      "reported": 142.893276,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/delivery/p999Ms",
+      "recomputed": 200.054012,
+      "reported": 200.054012,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/meanMs",
+      "recomputed": 2.6188600481770834,
+      "reported": 2.6188600481770834,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/maxMs",
+      "recomputed": 68.310102,
+      "reported": 68.310102,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/p50Ms",
+      "recomputed": 1.889162,
+      "reported": 1.889162,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/p95Ms",
+      "recomputed": 6.928419,
+      "reported": 6.928419,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/p99Ms",
+      "recomputed": 13.647135,
+      "reported": 13.647135,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_queue/p999Ms",
+      "recomputed": 40.502314,
+      "reported": 40.502314,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/storage_io/meanMs",
+      "recomputed": 2.514614066731771,
+      "reported": 2.514614066731771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/maxMs",
+      "recomputed": 13.024372,
+      "reported": 13.024372,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/p50Ms",
+      "recomputed": 1.988295,
+      "reported": 1.988295,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/p95Ms",
+      "recomputed": 5.64435,
+      "reported": 5.64435,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/p99Ms",
+      "recomputed": 12.631586,
+      "reported": 12.631586,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/storage_io/p999Ms",
+      "recomputed": 13.024372,
+      "reported": 13.024372,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/replication/meanMs",
+      "recomputed": 11.958307744303385,
+      "reported": 11.958307744303385,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/maxMs",
+      "recomputed": 56.225606,
+      "reported": 56.225606,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/p50Ms",
+      "recomputed": 10.410163,
+      "reported": 10.410163,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/p95Ms",
+      "recomputed": 23.672865,
+      "reported": 23.672865,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/p99Ms",
+      "recomputed": 38.178104,
+      "reported": 38.178104,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/replication/p999Ms",
+      "recomputed": 56.225606,
+      "reported": 56.225606,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/meanMs",
+      "recomputed": 20.712747287923175,
+      "reported": 20.712747287923175,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/maxMs",
+      "recomputed": 88.248526,
+      "reported": 88.248526,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/p50Ms",
+      "recomputed": 18.675789,
+      "reported": 18.675789,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/p95Ms",
+      "recomputed": 39.021248,
+      "reported": 39.021248,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/p99Ms",
+      "recomputed": 54.319183,
+      "reported": 54.319183,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_ready/p999Ms",
+      "recomputed": 65.242521,
+      "reported": 65.242521,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/meanMs",
+      "recomputed": 0.9154386772460937,
+      "reported": 0.9154386772460937,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/maxMs",
+      "recomputed": 5.695615,
+      "reported": 5.695615,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/p50Ms",
+      "recomputed": 0.638514,
+      "reported": 0.638514,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/p95Ms",
+      "recomputed": 2.821175,
+      "reported": 2.821175,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/p99Ms",
+      "recomputed": 4.329051,
+      "reported": 4.329051,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue/p999Ms",
+      "recomputed": 5.477838,
+      "reported": 5.477838,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/commit_io/meanMs",
+      "recomputed": 1.1690262153320312,
+      "reported": 1.1690262153320312,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/maxMs",
+      "recomputed": 6.140675,
+      "reported": 6.140675,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/p50Ms",
+      "recomputed": 0.80789,
+      "reported": 0.80789,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/p95Ms",
+      "recomputed": 3.487966,
+      "reported": 3.487966,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/p99Ms",
+      "recomputed": 5.109782,
+      "reported": 5.109782,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_io/p999Ms",
+      "recomputed": 6.042983,
+      "reported": 6.042983,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/meanMs",
+      "recomputed": 9.9509354609375,
+      "reported": 9.9509354609375,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/maxMs",
+      "recomputed": 121.911488,
+      "reported": 121.911488,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/p50Ms",
+      "recomputed": 7.764465,
+      "reported": 7.764465,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/p95Ms",
+      "recomputed": 22.199845,
+      "reported": 22.199845,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/p99Ms",
+      "recomputed": 52.082632,
+      "reported": 52.082632,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/apply_dispatch/p999Ms",
+      "recomputed": 116.8149,
+      "reported": 116.8149,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/e2e/meanMs",
+      "recomputed": 58.776631197102866,
+      "reported": 58.776631197102866,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/maxMs",
+      "recomputed": 360.534285,
+      "reported": 360.534285,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/p50Ms",
+      "recomputed": 48.355629,
+      "reported": 48.355629,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/p95Ms",
+      "recomputed": 118.443737,
+      "reported": 118.443737,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/p99Ms",
+      "recomputed": 272.516053,
+      "reported": 272.516053,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/e2e/p999Ms",
+      "recomputed": 351.574461,
+      "reported": 351.574461,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/meanMs",
+      "recomputed": 2.084464892578125,
+      "reported": 2.084464892578125,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/maxMs",
+      "recomputed": 9.537829,
+      "reported": 9.537829,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/p50Ms",
+      "recomputed": 1.587332,
+      "reported": 1.587332,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/p95Ms",
+      "recomputed": 5.199778,
+      "reported": 5.199778,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/p99Ms",
+      "recomputed": 6.728553,
+      "reported": 6.728553,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "H_AFTER/commit_queue_io/p999Ms",
+      "recomputed": 9.537829,
+      "reported": 9.537829,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/admission/meanMs",
+      "recomputed": 1.1941622151692708,
+      "reported": 1.1941622151692708,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/maxMs",
+      "recomputed": 22.66263,
+      "reported": 22.66263,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/p50Ms",
+      "recomputed": 0.666856,
+      "reported": 0.666856,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/p95Ms",
+      "recomputed": 4.00865,
+      "reported": 4.00865,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/p99Ms",
+      "recomputed": 7.962908,
+      "reported": 7.962908,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/admission/p999Ms",
+      "recomputed": 22.39479,
+      "reported": 22.39479,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/meanMs",
+      "recomputed": 30.620318961751302,
+      "reported": 30.620318961751302,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/maxMs",
+      "recomputed": 113.302356,
+      "reported": 113.302356,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/p50Ms",
+      "recomputed": 23.450654,
+      "reported": 23.450654,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/p95Ms",
+      "recomputed": 71.25428,
+      "reported": 71.25428,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/p99Ms",
+      "recomputed": 90.8689,
+      "reported": 90.8689,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/consensus_apply/p999Ms",
+      "recomputed": 107.037747,
+      "reported": 107.037747,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/compute/meanMs",
+      "recomputed": 0.10639029850260417,
+      "reported": 0.10639029850260417,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/maxMs",
+      "recomputed": 10.24329,
+      "reported": 10.24329,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/p50Ms",
+      "recomputed": 0.016441,
+      "reported": 0.016441,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/p95Ms",
+      "recomputed": 0.061114,
+      "reported": 0.061114,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/p99Ms",
+      "recomputed": 3.488491,
+      "reported": 3.488491,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/compute/p999Ms",
+      "recomputed": 7.975941,
+      "reported": 7.975941,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/install/meanMs",
+      "recomputed": 0.07913993570963543,
+      "reported": 0.07913993570963543,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/maxMs",
+      "recomputed": 10.896451,
+      "reported": 10.896451,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/p50Ms",
+      "recomputed": 0.014398,
+      "reported": 0.014398,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/p95Ms",
+      "recomputed": 0.044473,
+      "reported": 0.044473,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/p99Ms",
+      "recomputed": 2.434176,
+      "reported": 2.434176,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/install/p999Ms",
+      "recomputed": 6.32418,
+      "reported": 6.32418,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/delivery/meanMs",
+      "recomputed": 0.13364750048828125,
+      "reported": 0.13364750048828125,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/maxMs",
+      "recomputed": 12.132045,
+      "reported": 12.132045,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/p50Ms",
+      "recomputed": 0.02163,
+      "reported": 0.02163,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/p95Ms",
+      "recomputed": 0.139922,
+      "reported": 0.139922,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/p99Ms",
+      "recomputed": 3.526863,
+      "reported": 3.526863,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/delivery/p999Ms",
+      "recomputed": 7.647757,
+      "reported": 7.647757,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/storage_queue/meanMs",
+      "recomputed": 0.8846269222005209,
+      "reported": 0.8846269222005209,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/maxMs",
+      "recomputed": 14.854854,
+      "reported": 14.854854,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/p50Ms",
+      "recomputed": 0.364152,
+      "reported": 0.364152,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/p95Ms",
+      "recomputed": 3.137921,
+      "reported": 3.137921,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/p99Ms",
+      "recomputed": 8.198948,
+      "reported": 8.198948,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_queue/p999Ms",
+      "recomputed": 9.437491,
+      "reported": 9.437491,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/storage_io/meanMs",
+      "recomputed": 1.4880546865234374,
+      "reported": 1.4880546865234374,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/maxMs",
+      "recomputed": 8.807113,
+      "reported": 8.807113,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/p50Ms",
+      "recomputed": 1.103762,
+      "reported": 1.103762,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/p95Ms",
+      "recomputed": 3.756052,
+      "reported": 3.756052,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/p99Ms",
+      "recomputed": 6.487397,
+      "reported": 6.487397,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/storage_io/p999Ms",
+      "recomputed": 8.807113,
+      "reported": 8.807113,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/replication/meanMs",
+      "recomputed": 11.683828166015624,
+      "reported": 11.683828166015624,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/maxMs",
+      "recomputed": 40.570002,
+      "reported": 40.570002,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/p50Ms",
+      "recomputed": 10.27547,
+      "reported": 10.27547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/p95Ms",
+      "recomputed": 23.200451,
+      "reported": 23.200451,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/p99Ms",
+      "recomputed": 31.211228,
+      "reported": 31.211228,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/replication/p999Ms",
+      "recomputed": 39.406599,
+      "reported": 39.406599,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/commit_ready/meanMs",
+      "recomputed": 14.712134828450521,
+      "reported": 14.712134828450521,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/maxMs",
+      "recomputed": 56.213267,
+      "reported": 56.213267,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/p50Ms",
+      "recomputed": 12.971629,
+      "reported": 12.971629,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/p95Ms",
+      "recomputed": 29.972366,
+      "reported": 29.972366,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/p99Ms",
+      "recomputed": 39.865917,
+      "reported": 39.865917,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/commit_ready/p999Ms",
+      "recomputed": 49.107793,
+      "reported": 49.107793,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/meanMs",
+      "recomputed": 15.90818413330078,
+      "reported": 15.90818413330078,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/maxMs",
+      "recomputed": 85.094696,
+      "reported": 85.094696,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/p50Ms",
+      "recomputed": 9.47918,
+      "reported": 9.47918,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/p95Ms",
+      "recomputed": 53.426189,
+      "reported": 53.426189,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/p99Ms",
+      "recomputed": 67.767754,
+      "reported": 67.767754,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/apply_dispatch/p999Ms",
+      "recomputed": 82.431302,
+      "reported": 82.431302,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/count",
+      "recomputed": 6144,
+      "reported": 6144,
+      "absoluteDifference": 0
+    },
+    {
+      "metric": "JRAFT/e2e/meanMs",
+      "recomputed": 32.13365891162109,
+      "reported": 32.13365891162109,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/maxMs",
+      "recomputed": 118.488932,
+      "reported": 118.488932,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/p50Ms",
+      "recomputed": 24.786806,
+      "reported": 24.786806,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/p95Ms",
+      "recomputed": 73.676672,
+      "reported": 73.676672,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/p99Ms",
+      "recomputed": 95.421547,
+      "reported": 95.421547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "metric": "JRAFT/e2e/p999Ms",
+      "recomputed": 114.608155,
+      "reported": 114.608155,
+      "absoluteDifference": 0.0
+    }
+  ],
+  "findings": [
+    "All 21 input SHA-256 values match the measurement manifest.",
+    "All 43008 request paths close exactly in integer nanoseconds; no missing or negative required stage was repaired or dropped.",
+    "All available pooled stage Mean/P50/P95/P99/P99.9/max/count values match the artifact; JRaft 10/11 and combined 10+11 remain structural N/A.",
+    "The independently recomputed H-J diagnostic position-9 excess is offset almost entirely by position-12 advantage; positions 5 and 1 dominate the net diagnostic gap.",
+    "Diagnostic shares are not an attribution of the agent-free fixed-work E2E difference."
+  ],
+  "provenance": {
+    "summarySha256": "797891423e57cb30ca375f0a730bdcbb30f93d84139576ca5d6954e09bd390eb",
+    "measurementManifestSha256": "79eab935daec40e15d8588ddc31d2ed5f8ef1a1289faa6abc586b45fe627773c",
+    "artifactPooledStagesSha256": "a10ce3e7ffcc0e58cddc517d63025eed344520f5e44c2cc01a20443608a065c9"
+  },
+  "recomputedPooled": {
+    "H_BEFORE": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 5.867316385904949,
+        "maxMs": 84.127164,
+        "p50Ms": 2.951502,
+        "p95Ms": 25.153661,
+        "p99Ms": 44.533294,
+        "p999Ms": 66.201179
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 33.452225912597655,
+        "maxMs": 149.643696,
+        "p50Ms": 27.385285,
+        "p95Ms": 74.411878,
+        "p99Ms": 124.278327,
+        "p999Ms": 143.558146
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.068029376953125,
+        "maxMs": 31.35019,
+        "p50Ms": 0.013064,
+        "p95Ms": 0.362146,
+        "p99Ms": 1.036417,
+        "p999Ms": 2.369707
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.04793529638671875,
+        "maxMs": 3.407497,
+        "p50Ms": 0.008817,
+        "p95Ms": 0.283259,
+        "p99Ms": 0.837114,
+        "p999Ms": 2.332298
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 26.755027370605468,
+        "maxMs": 213.038539,
+        "p50Ms": 17.053293,
+        "p95Ms": 96.995624,
+        "p99Ms": 165.406689,
+        "p999Ms": 206.05832
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.708167956542969,
+        "maxMs": 34.539009,
+        "p50Ms": 1.789535,
+        "p95Ms": 7.92771,
+        "p99Ms": 16.267843,
+        "p999Ms": 34.539009
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.918379543457031,
+        "maxMs": 33.335968,
+        "p50Ms": 2.145556,
+        "p95Ms": 6.578328,
+        "p99Ms": 12.350944,
+        "p999Ms": 33.335968
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.836299067545573,
+        "maxMs": 48.671421,
+        "p50Ms": 10.091441,
+        "p95Ms": 25.009918,
+        "p99Ms": 34.587759,
+        "p999Ms": 48.671421
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 21.81391930810547,
+        "maxMs": 67.863957,
+        "p50Ms": 19.482443,
+        "p95Ms": 40.343961,
+        "p99Ms": 55.753149,
+        "p999Ms": 67.863957
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 2.1814802044270833,
+        "maxMs": 18.563483,
+        "p50Ms": 1.32185,
+        "p95Ms": 6.369559,
+        "p99Ms": 18.177547,
+        "p999Ms": 18.563483
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 0.8290840014648437,
+        "maxMs": 15.603818,
+        "p50Ms": 0.549035,
+        "p95Ms": 2.242821,
+        "p99Ms": 3.790227,
+        "p999Ms": 15.603818
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 11.638306604492188,
+        "maxMs": 102.473859,
+        "p50Ms": 7.927196,
+        "p95Ms": 33.664606,
+        "p99Ms": 72.59694,
+        "p999Ms": 93.053018
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 66.19053434244792,
+        "maxMs": 345.420122,
+        "p50Ms": 48.370787,
+        "p95Ms": 185.799145,
+        "p99Ms": 321.796581,
+        "p999Ms": 344.46004
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 3.010564205891927,
+        "maxMs": 20.470299,
+        "p50Ms": 2.279969,
+        "p95Ms": 7.643371,
+        "p99Ms": 19.33295,
+        "p999Ms": 20.470299
+      }
+    },
+    "H_S1": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 5.920842439615885,
+        "maxMs": 63.113315,
+        "p50Ms": 3.657593,
+        "p95Ms": 19.333943,
+        "p99Ms": 31.657418,
+        "p999Ms": 54.99616
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 32.612635778483074,
+        "maxMs": 164.041576,
+        "p50Ms": 28.291184,
+        "p95Ms": 61.173595,
+        "p99Ms": 106.981544,
+        "p999Ms": 154.851097
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.06821960481770833,
+        "maxMs": 16.172969,
+        "p50Ms": 0.012714,
+        "p95Ms": 0.359732,
+        "p99Ms": 1.052667,
+        "p999Ms": 2.818526
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.05674868505859375,
+        "maxMs": 25.499089,
+        "p50Ms": 0.008576,
+        "p95Ms": 0.284301,
+        "p99Ms": 0.889953,
+        "p999Ms": 3.315543
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 27.205531623209637,
+        "maxMs": 220.265118,
+        "p50Ms": 17.620106,
+        "p95Ms": 86.322064,
+        "p99Ms": 174.374129,
+        "p999Ms": 208.352908
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.5317856684570312,
+        "maxMs": 45.894716,
+        "p50Ms": 1.779581,
+        "p95Ms": 6.695762,
+        "p99Ms": 13.10463,
+        "p999Ms": 19.374937
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.730355285481771,
+        "maxMs": 41.729056,
+        "p50Ms": 2.09311,
+        "p95Ms": 5.979072,
+        "p99Ms": 9.227207,
+        "p999Ms": 41.729056
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.356439003580729,
+        "maxMs": 66.082479,
+        "p50Ms": 10.87167,
+        "p95Ms": 18.346319,
+        "p99Ms": 27.338034,
+        "p999Ms": 66.082479
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 21.944504350423177,
+        "maxMs": 107.669299,
+        "p50Ms": 19.917593,
+        "p95Ms": 39.757455,
+        "p99Ms": 54.989266,
+        "p999Ms": 107.669299
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 1.3554247659505207,
+        "maxMs": 42.059462,
+        "p50Ms": 0.865929,
+        "p95Ms": 4.391655,
+        "p99Ms": 6.752517,
+        "p999Ms": 18.016518
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 0.8743364796549479,
+        "maxMs": 5.043341,
+        "p50Ms": 0.58894,
+        "p95Ms": 2.533763,
+        "p99Ms": 4.069217,
+        "p999Ms": 4.674482
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 10.668131428059896,
+        "maxMs": 74.536426,
+        "p50Ms": 7.988131,
+        "p95Ms": 26.259735,
+        "p99Ms": 58.501565,
+        "p999Ms": 71.164237
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 65.8639781311849,
+        "maxMs": 318.047623,
+        "p50Ms": 50.749956,
+        "p95Ms": 187.875512,
+        "p99Ms": 279.26872,
+        "p999Ms": 311.507207
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 2.2297612456054687,
+        "maxMs": 47.102803,
+        "p50Ms": 1.632508,
+        "p95Ms": 5.6418,
+        "p99Ms": 7.54751,
+        "p999Ms": 18.704702
+      }
+    },
+    "H_S2": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 5.719921411458333,
+        "maxMs": 108.045995,
+        "p50Ms": 3.530326,
+        "p95Ms": 18.461411,
+        "p99Ms": 34.598341,
+        "p999Ms": 53.607796
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 30.399125208658855,
+        "maxMs": 96.290735,
+        "p50Ms": 26.693344,
+        "p95Ms": 60.522969,
+        "p99Ms": 84.851289,
+        "p999Ms": 93.532131
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.07167876139322917,
+        "maxMs": 21.279671,
+        "p50Ms": 0.013345,
+        "p95Ms": 0.402903,
+        "p99Ms": 1.098332,
+        "p999Ms": 2.764114
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.04920557503255209,
+        "maxMs": 6.947058,
+        "p50Ms": 0.008746,
+        "p95Ms": 0.188792,
+        "p99Ms": 0.925238,
+        "p999Ms": 2.833599
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 25.38998843180339,
+        "maxMs": 193.560728,
+        "p50Ms": 14.404768,
+        "p95Ms": 104.905367,
+        "p99Ms": 164.609644,
+        "p999Ms": 191.171879
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.2581308623046876,
+        "maxMs": 35.697322,
+        "p50Ms": 1.641287,
+        "p95Ms": 5.982598,
+        "p99Ms": 8.699514,
+        "p999Ms": 18.154905
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.4271475167643226,
+        "maxMs": 10.038217,
+        "p50Ms": 1.910199,
+        "p95Ms": 5.686424,
+        "p99Ms": 7.753825,
+        "p999Ms": 10.038217
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.964818810384115,
+        "maxMs": 40.527046,
+        "p50Ms": 10.95258,
+        "p95Ms": 21.347789,
+        "p99Ms": 27.024493,
+        "p999Ms": 40.527046
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 20.75738185481771,
+        "maxMs": 56.952395,
+        "p50Ms": 19.356124,
+        "p95Ms": 33.746529,
+        "p99Ms": 46.362898,
+        "p999Ms": 56.952395
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 1.2613165961914063,
+        "maxMs": 8.113084,
+        "p50Ms": 0.869735,
+        "p95Ms": 3.595551,
+        "p99Ms": 6.303254,
+        "p999Ms": 7.09219
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 0.7778426315104167,
+        "maxMs": 9.043453,
+        "p50Ms": 0.486888,
+        "p95Ms": 2.25542,
+        "p99Ms": 3.721051,
+        "p999Ms": 9.043453
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 9.641743353841147,
+        "maxMs": 71.932734,
+        "p50Ms": 6.804172,
+        "p95Ms": 28.155856,
+        "p99Ms": 47.321097,
+        "p999Ms": 64.659367
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 61.62991938834635,
+        "maxMs": 262.893342,
+        "p50Ms": 45.276237,
+        "p95Ms": 181.460998,
+        "p99Ms": 245.637127,
+        "p999Ms": 260.322193
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 2.039159227701823,
+        "maxMs": 10.828997,
+        "p50Ms": 1.658939,
+        "p95Ms": 5.066625,
+        "p99Ms": 8.343044,
+        "p999Ms": 10.828997
+      }
+    },
+    "H_S3": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 4.482164291666667,
+        "maxMs": 57.306345,
+        "p50Ms": 3.134673,
+        "p95Ms": 12.85922,
+        "p99Ms": 27.152677,
+        "p999Ms": 40.769976
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 29.86385829427083,
+        "maxMs": 103.790847,
+        "p50Ms": 26.950251,
+        "p95Ms": 56.102135,
+        "p99Ms": 90.185954,
+        "p999Ms": 102.508853
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.05956517496744791,
+        "maxMs": 5.479715,
+        "p50Ms": 0.012623,
+        "p95Ms": 0.310029,
+        "p99Ms": 0.993868,
+        "p999Ms": 2.650422
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.0449685546875,
+        "maxMs": 4.62015,
+        "p50Ms": 0.008586,
+        "p95Ms": 0.191007,
+        "p99Ms": 0.922363,
+        "p999Ms": 2.386331
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 24.403531112141927,
+        "maxMs": 177.386238,
+        "p50Ms": 16.658065,
+        "p95Ms": 78.445106,
+        "p99Ms": 141.02918,
+        "p999Ms": 171.851009
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.66669703141276,
+        "maxMs": 24.627718,
+        "p50Ms": 2.0994,
+        "p95Ms": 6.370671,
+        "p99Ms": 10.085457,
+        "p999Ms": 15.424399
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.4732473313802084,
+        "maxMs": 10.42562,
+        "p50Ms": 1.981715,
+        "p95Ms": 5.913597,
+        "p99Ms": 9.114014,
+        "p999Ms": 10.42562
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.229839889485678,
+        "maxMs": 30.953079,
+        "p50Ms": 10.152569,
+        "p95Ms": 20.994156,
+        "p99Ms": 27.669385,
+        "p999Ms": 30.953079
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 20.30492050097656,
+        "maxMs": 58.968983,
+        "p50Ms": 19.052028,
+        "p95Ms": 35.975423,
+        "p99Ms": 47.096836,
+        "p999Ms": 58.968983
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 1.2176300208333333,
+        "maxMs": 13.00302,
+        "p50Ms": 0.746534,
+        "p95Ms": 3.756863,
+        "p99Ms": 7.29054,
+        "p999Ms": 8.251648
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 0.8207056691080729,
+        "maxMs": 5.843305,
+        "p50Ms": 0.57181,
+        "p95Ms": 2.176008,
+        "p99Ms": 4.127407,
+        "p999Ms": 5.533013
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 9.558937793294271,
+        "maxMs": 74.834006,
+        "p50Ms": 7.581874,
+        "p95Ms": 23.729621,
+        "p99Ms": 51.609083,
+        "p999Ms": 68.155982
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 58.85408742773438,
+        "maxMs": 276.543411,
+        "p50Ms": 47.272535,
+        "p95Ms": 155.993278,
+        "p99Ms": 244.611126,
+        "p999Ms": 275.071191
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 2.0383356899414062,
+        "maxMs": 14.316443,
+        "p50Ms": 1.591413,
+        "p95Ms": 5.361401,
+        "p99Ms": 7.763936,
+        "p999Ms": 8.82403
+      }
+    },
+    "H_S4": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 5.457420839518229,
+        "maxMs": 55.163816,
+        "p50Ms": 3.298118,
+        "p95Ms": 17.276387,
+        "p99Ms": 36.081399,
+        "p999Ms": 51.757199
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 32.741834991210936,
+        "maxMs": 90.163753,
+        "p50Ms": 29.089306,
+        "p95Ms": 62.22132,
+        "p99Ms": 79.241257,
+        "p999Ms": 88.699602
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.06578892447916668,
+        "maxMs": 15.086359,
+        "p50Ms": 0.013616,
+        "p95Ms": 0.340966,
+        "p99Ms": 1.003694,
+        "p999Ms": 2.825681
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.05298620052083334,
+        "maxMs": 35.797368,
+        "p50Ms": 0.009027,
+        "p95Ms": 0.228055,
+        "p99Ms": 0.888003,
+        "p999Ms": 2.829848
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 25.553910410319013,
+        "maxMs": 186.133683,
+        "p50Ms": 16.886349,
+        "p95Ms": 98.640657,
+        "p99Ms": 160.641635,
+        "p999Ms": 183.947228
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 3.0426013779296874,
+        "maxMs": 32.178097,
+        "p50Ms": 2.38952,
+        "p95Ms": 7.301459,
+        "p99Ms": 13.360719,
+        "p999Ms": 32.178097
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.8605982599283855,
+        "maxMs": 23.887908,
+        "p50Ms": 2.278222,
+        "p95Ms": 6.817299,
+        "p99Ms": 10.363521,
+        "p999Ms": 23.887908
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 12.549512545898438,
+        "maxMs": 42.605502,
+        "p50Ms": 11.451954,
+        "p95Ms": 24.341855,
+        "p99Ms": 30.822571,
+        "p999Ms": 42.361529
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 22.15968406673177,
+        "maxMs": 78.264814,
+        "p50Ms": 19.974403,
+        "p95Ms": 40.2797,
+        "p99Ms": 49.352481,
+        "p999Ms": 58.280011
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 1.52316848046875,
+        "maxMs": 23.405347,
+        "p50Ms": 0.892033,
+        "p95Ms": 4.948296,
+        "p99Ms": 7.516354,
+        "p999Ms": 23.405347
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 0.8128856272786459,
+        "maxMs": 8.947856,
+        "p50Ms": 0.586424,
+        "p95Ms": 2.149622,
+        "p99Ms": 3.610222,
+        "p999Ms": 8.947856
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 10.582150924479166,
+        "maxMs": 61.540618,
+        "p50Ms": 8.257092,
+        "p95Ms": 27.184209,
+        "p99Ms": 41.758183,
+        "p999Ms": 53.903724
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 63.871941366048176,
+        "maxMs": 283.692438,
+        "p50Ms": 49.771361,
+        "p95Ms": 179.531928,
+        "p99Ms": 246.804343,
+        "p999Ms": 278.260089
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 2.336054107747396,
+        "maxMs": 32.353203,
+        "p50Ms": 1.600541,
+        "p95Ms": 6.610248,
+        "p99Ms": 8.388147,
+        "p999Ms": 32.353203
+      }
+    },
+    "H_AFTER": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 5.099349306966145,
+        "maxMs": 93.570154,
+        "p50Ms": 2.693501,
+        "p95Ms": 16.84703,
+        "p99Ms": 44.914524,
+        "p999Ms": 77.401392
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 30.663682748860676,
+        "maxMs": 173.665944,
+        "p50Ms": 26.58383,
+        "p95Ms": 57.804105,
+        "p99Ms": 96.692183,
+        "p999Ms": 168.569356
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.06278914599609375,
+        "maxMs": 5.825729,
+        "p50Ms": 0.012855,
+        "p95Ms": 0.349744,
+        "p99Ms": 1.025966,
+        "p999Ms": 2.947279
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.05452058056640625,
+        "maxMs": 39.854105,
+        "p50Ms": 0.008646,
+        "p95Ms": 0.231162,
+        "p99Ms": 0.865176,
+        "p999Ms": 3.056924
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 22.896289414713543,
+        "maxMs": 206.097207,
+        "p50Ms": 18.012849,
+        "p95Ms": 61.097168,
+        "p99Ms": 142.893276,
+        "p999Ms": 200.054012
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 2.6188600481770834,
+        "maxMs": 68.310102,
+        "p50Ms": 1.889162,
+        "p95Ms": 6.928419,
+        "p99Ms": 13.647135,
+        "p999Ms": 40.502314
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 2.514614066731771,
+        "maxMs": 13.024372,
+        "p50Ms": 1.988295,
+        "p95Ms": 5.64435,
+        "p99Ms": 12.631586,
+        "p999Ms": 13.024372
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.958307744303385,
+        "maxMs": 56.225606,
+        "p50Ms": 10.410163,
+        "p95Ms": 23.672865,
+        "p99Ms": 38.178104,
+        "p999Ms": 56.225606
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 20.712747287923175,
+        "maxMs": 88.248526,
+        "p50Ms": 18.675789,
+        "p95Ms": 39.021248,
+        "p99Ms": 54.319183,
+        "p999Ms": 65.242521
+      },
+      "commit_queue": {
+        "count": 6144,
+        "meanMs": 0.9154386772460937,
+        "maxMs": 5.695615,
+        "p50Ms": 0.638514,
+        "p95Ms": 2.821175,
+        "p99Ms": 4.329051,
+        "p999Ms": 5.477838
+      },
+      "commit_io": {
+        "count": 6144,
+        "meanMs": 1.1690262153320312,
+        "maxMs": 6.140675,
+        "p50Ms": 0.80789,
+        "p95Ms": 3.487966,
+        "p99Ms": 5.109782,
+        "p999Ms": 6.042983
+      },
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 9.9509354609375,
+        "maxMs": 121.911488,
+        "p50Ms": 7.764465,
+        "p95Ms": 22.199845,
+        "p99Ms": 52.082632,
+        "p999Ms": 116.8149
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 58.776631197102866,
+        "maxMs": 360.534285,
+        "p50Ms": 48.355629,
+        "p95Ms": 118.443737,
+        "p99Ms": 272.516053,
+        "p999Ms": 351.574461
+      },
+      "commit_queue_io": {
+        "count": 6144,
+        "meanMs": 2.084464892578125,
+        "maxMs": 9.537829,
+        "p50Ms": 1.587332,
+        "p95Ms": 5.199778,
+        "p99Ms": 6.728553,
+        "p999Ms": 9.537829
+      }
+    },
+    "JRAFT": {
+      "admission": {
+        "count": 6144,
+        "meanMs": 1.1941622151692708,
+        "maxMs": 22.66263,
+        "p50Ms": 0.666856,
+        "p95Ms": 4.00865,
+        "p99Ms": 7.962908,
+        "p999Ms": 22.39479
+      },
+      "consensus_apply": {
+        "count": 6144,
+        "meanMs": 30.620318961751302,
+        "maxMs": 113.302356,
+        "p50Ms": 23.450654,
+        "p95Ms": 71.25428,
+        "p99Ms": 90.8689,
+        "p999Ms": 107.037747
+      },
+      "compute": {
+        "count": 6144,
+        "meanMs": 0.10639029850260417,
+        "maxMs": 10.24329,
+        "p50Ms": 0.016441,
+        "p95Ms": 0.061114,
+        "p99Ms": 3.488491,
+        "p999Ms": 7.975941
+      },
+      "install": {
+        "count": 6144,
+        "meanMs": 0.07913993570963543,
+        "maxMs": 10.896451,
+        "p50Ms": 0.014398,
+        "p95Ms": 0.044473,
+        "p99Ms": 2.434176,
+        "p999Ms": 6.32418
+      },
+      "delivery": {
+        "count": 6144,
+        "meanMs": 0.13364750048828125,
+        "maxMs": 12.132045,
+        "p50Ms": 0.02163,
+        "p95Ms": 0.139922,
+        "p99Ms": 3.526863,
+        "p999Ms": 7.647757
+      },
+      "storage_queue": {
+        "count": 6144,
+        "meanMs": 0.8846269222005209,
+        "maxMs": 14.854854,
+        "p50Ms": 0.364152,
+        "p95Ms": 3.137921,
+        "p99Ms": 8.198948,
+        "p999Ms": 9.437491
+      },
+      "storage_io": {
+        "count": 6144,
+        "meanMs": 1.4880546865234374,
+        "maxMs": 8.807113,
+        "p50Ms": 1.103762,
+        "p95Ms": 3.756052,
+        "p99Ms": 6.487397,
+        "p999Ms": 8.807113
+      },
+      "replication": {
+        "count": 6144,
+        "meanMs": 11.683828166015624,
+        "maxMs": 40.570002,
+        "p50Ms": 10.27547,
+        "p95Ms": 23.200451,
+        "p99Ms": 31.211228,
+        "p999Ms": 39.406599
+      },
+      "commit_ready": {
+        "count": 6144,
+        "meanMs": 14.712134828450521,
+        "maxMs": 56.213267,
+        "p50Ms": 12.971629,
+        "p95Ms": 29.972366,
+        "p99Ms": 39.865917,
+        "p999Ms": 49.107793
+      },
+      "commit_queue": null,
+      "commit_io": null,
+      "apply_dispatch": {
+        "count": 6144,
+        "meanMs": 15.90818413330078,
+        "maxMs": 85.094696,
+        "p50Ms": 9.47918,
+        "p95Ms": 53.426189,
+        "p99Ms": 67.767754,
+        "p999Ms": 82.431302
+      },
+      "e2e": {
+        "count": 6144,
+        "meanMs": 32.13365891162109,
+        "maxMs": 118.488932,
+        "p50Ms": 24.786806,
+        "p95Ms": 73.676672,
+        "p99Ms": 95.421547,
+        "p999Ms": 114.608155
+      },
+      "commit_queue_io": null
+    }
+  },
+  "diagnosticGapClosureMs": {
+    "admission": 3.9051870917968743,
+    "commit_ready": 6.000612459472654,
+    "apply_dispatch": -5.957248672363281,
+    "compute": -0.04360115250651042,
+    "install": -0.02461935514322918,
+    "delivery": 22.762641914225263,
+    "consensus_apply": 0.043363787109374385,
+    "e2e": 26.642972285481775
+  },
+  "diagnosticNetGapSharesPercent": {
+    "delivery": 85.4358202617995,
+    "admission": 14.657475337032421
+  },
+  "files": 21,
+  "requests": 43008,
+  "cohorts": 7,
+  "requestsPerCohort": 6144,
+  "perRequestClosures": {
+    "sequentialPath": 43008,
+    "position2": 43008,
+    "firstFive": 43008
+  },
+  "numericComparisonCount": 665,
+  "maxAbsoluteNumericDifference": 0
+}

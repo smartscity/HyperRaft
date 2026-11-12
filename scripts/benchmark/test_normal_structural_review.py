@@ -10,7 +10,9 @@ from normal_structural_stages import validation_stamp
 from normal_structural_review import (VARIANTS, KINDS, admission_values, check_matrix,
                                       commit_queue_io_distribution, durable_batch_sizes,
                                       fixed_population, flow, report, trial_increment_summary,
-                                      check_local_links, cold_region_label, cold_lines)
+                                      check_local_links, cold_region_label, cold_lines,
+                                      resource_lines, resource_overview)
+from normal_commit_observation import observe as commit_observation
 from normal_stage_analysis import STAGES
 
 
@@ -120,6 +122,42 @@ class StructuralReviewTest(unittest.TestCase):
             self.assertIn('H7 -.', text)
             self.assertIn('.-> H11', text)
             self.assertIn('1.000 ms Mean / 2.000 ms P99', text)
+
+    def test_late_durable_marker_preserves_full_io_and_sequential_request_closure(self):
+        # Apply can observe published metadata before its post-publication marker.
+        start,accepted,dispatch,begin,apply,durable,callback,computed,installed,done=(
+            v*1_000_000 for v in (0,5,10,20,50,60,90,55,60,70))
+        observation=commit_observation([dispatch,begin,durable,callback],apply)
+        values=dict(admission=accepted-start,commit_ready=dispatch-accepted,
+                    apply_dispatch=apply-dispatch,compute=computed-apply,
+                    install=installed-computed,delivery=done-installed,
+                    commit_queue=begin-dispatch,commit_io=durable-begin)
+        self.assertEqual(done-start,sum(values[k] for k in
+            ('admission','commit_ready','apply_dispatch','compute','install','delivery')))
+        self.assertEqual(values['apply_dispatch'],sum(observation['partsNanos'].values()))
+        self.assertGreater(values['commit_queue']+values['commit_io'],values['apply_dispatch'])
+        self.assertEqual(10_000_000,observation['signedDurableMarkerMinusApplyNanos'])
+        stages={v:{key:dict(meanMs=values.get(key,1_000_000)/1e6,
+                            p99Ms=values.get(key,1_000_000)/1e6) for key,_,_ in STAGES}
+                for v in VARIANTS}
+        for key in ('commit_queue','commit_io'):stages['JRAFT'][key]=None
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)
+            for language,zh in [('zh-CN',True),('en',False)]:
+                diagram=flow(stages,zh)
+                self.assertIn('H1 --> H9 --> H12 --> H3 --> H4 --> H5',diagram)
+                self.assertIn('40.000 ms Mean / 40.000 ms P99',
+                              next(line for line in diagram.splitlines() if 'H11[' in line))
+                self.assertNotIn('H12 -. "'+('包含' if zh else 'includes')+'"',diagram)
+                self.assertIn('晚标记' if zh else 'late marker',diagram)
+                prose='\n'.join(resource_lines(stages,language,zh))
+                self.assertIn('1→9→12→3→4→5',prose)
+                self.assertIn('12 只计' if zh else 'request-wait portions',prose)
+                resource_overview(output,language,stages)
+                svg=output/f'overview.{language}.svg'
+                ElementTree.parse(svg)
+                self.assertNotIn('12 包含 10、11' if zh else '12 includes 10/11',svg.read_text())
+                self.assertIn('晚标记尾部另列' if zh else 'late markers stay separate',svg.read_text())
 
     def test_relative_links_fail_closed_and_cold_interval_labels_keep_engine_semantics(self):
         with tempfile.TemporaryDirectory() as directory:

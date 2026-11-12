@@ -1,0 +1,800 @@
+{
+  "status": "PREVIEW_SUMMARY_CONSISTENCY_ONLY",
+  "fullRawIndependentQualification": "PENDING root complete JFR event recorrelation and cold qualification; fixed raw and exported diagnostic statistics independently PASS",
+  "source": "CRC-checked report-zone preview supplied by root",
+  "workflow": "43258599799",
+  "inputSha256": {
+    "pooled-fixed.json": "cbab2ddf802ec5b1c00b50940989d92c4fc1ecabe536dfe895eca690439ca1e6",
+    "pooled-stages.json": "a10ce3e7ffcc0e58cddc517d63025eed344520f5e44c2cc01a20443608a065c9",
+    "pooled-children.json": "629db7ba6461f0f82ebcfe0627360ff9fa72a864feba1886551b506a555afcfe",
+    "pipeline-paths.json": "21f2d90b2934003f470b4015f7e68c5885fbb78918362b4288a30835879e465a",
+    "pipeline-deep-summary.json": "b31e4886e12eec53bfa6f60306e5cc9d688fe860202b6f497d5b4b41a2f0cd39",
+    "stage-increments.json": "3964c4f5a09c233b13e95ab9c01e76260ad6dfbc4f41b407dcfc6dc6f8fa9d1a",
+    "pipeline-summary.json": "797891423e57cb30ca375f0a730bdcbb30f93d84139576ca5d6954e09bd390eb"
+  },
+  "summaryOnlyChecks": [
+    {
+      "name": "H_BEFORE:2=9+12",
+      "left": 33.452225912597655,
+      "right": 33.452225912597655,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:E2E=1+9+12+3+4+5",
+      "left": 66.19053434244792,
+      "right": 66.19053434244792,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:9A+9B+9C",
+      "left": 21.81391930810547,
+      "right": 21.81391930810547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:preSend three observations",
+      "left": 8.23047541813151,
+      "right": 8.23047541813151,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:deep accounting",
+      "left": 3.8858580024414064,
+      "right": 3.8858580024414064,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:corrected admission",
+      "left": 5.867316385904949,
+      "right": 5.867316385904948,
+      "absoluteDifference": 8.881784197001252e-16
+    },
+    {
+      "name": "H_BEFORE:legacy admission",
+      "left": 5.867316385904949,
+      "right": 5.867316385904948,
+      "absoluteDifference": 8.881784197001252e-16
+    },
+    {
+      "name": "H_BEFORE:corrected12",
+      "left": 11.638306604492188,
+      "right": 11.638306604492188,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_BEFORE:legacy12",
+      "left": 11.638306604492188,
+      "right": 11.638306604492186,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "H_S1:2=9+12",
+      "left": 32.612635778483074,
+      "right": 32.612635778483074,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:E2E=1+9+12+3+4+5",
+      "left": 65.8639781311849,
+      "right": 65.8639781311849,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:9A+9B+9C",
+      "left": 21.944504350423177,
+      "right": 21.944504350423177,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:preSend three observations",
+      "left": 7.993784777018229,
+      "right": 7.993784777018229,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:deep accounting",
+      "left": 3.6232067543945314,
+      "right": 3.623206754394531,
+      "absoluteDifference": 4.440892098500626e-16
+    },
+    {
+      "name": "H_S1:corrected admission",
+      "left": 5.920842439615885,
+      "right": 5.920842439615885,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:legacy admission",
+      "left": 5.920842439615885,
+      "right": 5.920842439615885,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:corrected12",
+      "left": 10.668131428059896,
+      "right": 10.668131428059896,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S1:legacy12",
+      "left": 10.668131428059896,
+      "right": 10.668131428059896,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:2=9+12",
+      "left": 30.399125208658855,
+      "right": 30.399125208658855,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:E2E=1+9+12+3+4+5",
+      "left": 61.62991938834635,
+      "right": 61.62991938834636,
+      "absoluteDifference": 7.105427357601002e-15
+    },
+    {
+      "name": "H_S2:9A+9B+9C",
+      "left": 20.75738185481771,
+      "right": 20.75738185481771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:preSend three observations",
+      "left": 7.926304720865886,
+      "right": 7.926304720865886,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:deep accounting",
+      "left": 3.9382052722981773,
+      "right": 3.9382052722981773,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:corrected admission",
+      "left": 5.719921411458333,
+      "right": 5.7199214114583325,
+      "absoluteDifference": 8.881784197001252e-16
+    },
+    {
+      "name": "H_S2:legacy admission",
+      "left": 5.719921411458333,
+      "right": 5.719921411458333,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:corrected12",
+      "left": 9.641743353841147,
+      "right": 9.641743353841147,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S2:legacy12",
+      "left": 9.641743353841147,
+      "right": 9.641743353841147,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:2=9+12",
+      "left": 29.86385829427083,
+      "right": 29.863858294270834,
+      "absoluteDifference": 3.552713678800501e-15
+    },
+    {
+      "name": "H_S3:E2E=1+9+12+3+4+5",
+      "left": 58.85408742773438,
+      "right": 58.85408742773437,
+      "absoluteDifference": 7.105427357601002e-15
+    },
+    {
+      "name": "H_S3:9A+9B+9C",
+      "left": 20.30492050097656,
+      "right": 20.304920500976564,
+      "absoluteDifference": 3.552713678800501e-15
+    },
+    {
+      "name": "H_S3:preSend three observations",
+      "left": 8.321815816731771,
+      "right": 8.321815816731771,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:deep accounting",
+      "left": 4.070237501139323,
+      "right": 4.070237501139323,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:corrected admission",
+      "left": 4.482164291666667,
+      "right": 4.482164291666667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:legacy admission",
+      "left": 4.482164291666667,
+      "right": 4.482164291666667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:corrected12",
+      "left": 9.558937793294271,
+      "right": 9.558937793294271,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S3:legacy12",
+      "left": 9.558937793294271,
+      "right": 9.558937793294271,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:2=9+12",
+      "left": 32.741834991210936,
+      "right": 32.741834991210936,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:E2E=1+9+12+3+4+5",
+      "left": 63.871941366048176,
+      "right": 63.871941366048176,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:9A+9B+9C",
+      "left": 22.15968406673177,
+      "right": 22.15968406673177,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:preSend three observations",
+      "left": 8.723576519856772,
+      "right": 8.72357651985677,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "H_S4:deep accounting",
+      "left": 3.9275959422200524,
+      "right": 3.927595942220052,
+      "absoluteDifference": 4.440892098500626e-16
+    },
+    {
+      "name": "H_S4:corrected admission",
+      "left": 5.457420839518229,
+      "right": 5.457420839518229,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:legacy admission",
+      "left": 5.457420839518229,
+      "right": 5.457420839518229,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_S4:corrected12",
+      "left": 10.582150924479166,
+      "right": 10.582150924479167,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "H_S4:legacy12",
+      "left": 10.582150924479166,
+      "right": 10.582150924479167,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "H_AFTER:2=9+12",
+      "left": 30.663682748860676,
+      "right": 30.663682748860673,
+      "absoluteDifference": 3.552713678800501e-15
+    },
+    {
+      "name": "H_AFTER:E2E=1+9+12+3+4+5",
+      "left": 58.776631197102866,
+      "right": 58.776631197102866,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_AFTER:9A+9B+9C",
+      "left": 20.712747287923175,
+      "right": 20.712747287923175,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_AFTER:preSend three observations",
+      "left": 7.970282532389323,
+      "right": 7.970282532389323,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_AFTER:deep accounting",
+      "left": 3.862465055826823,
+      "right": 3.862465055826823,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_AFTER:corrected admission",
+      "left": 5.099349306966145,
+      "right": 5.099349306966146,
+      "absoluteDifference": 8.881784197001252e-16
+    },
+    {
+      "name": "H_AFTER:legacy admission",
+      "left": 5.099349306966145,
+      "right": 5.099349306966146,
+      "absoluteDifference": 8.881784197001252e-16
+    },
+    {
+      "name": "H_AFTER:corrected12",
+      "left": 9.9509354609375,
+      "right": 9.9509354609375,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "H_AFTER:legacy12",
+      "left": 9.9509354609375,
+      "right": 9.950935460937501,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "JRAFT:2=9+12",
+      "left": 30.620318961751302,
+      "right": 30.620318961751302,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "JRAFT:E2E=1+9+12+3+4+5",
+      "left": 32.13365891162109,
+      "right": 32.13365891162109,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "JRAFT:9A+9B+9C",
+      "left": 14.712134828450521,
+      "right": 14.71213482845052,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "JRAFT:preSend three observations",
+      "left": 2.9385212421875,
+      "right": 2.9385212421875,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "JRAFT:deep accounting",
+      "left": 1.3526577607421875,
+      "right": 1.3526577607421877,
+      "absoluteDifference": 2.220446049250313e-16
+    },
+    {
+      "name": "fixed-default/H_BEFORE:Mean from weighted trial means",
+      "left": 20.07698082397461,
+      "right": 20.07698082397461,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_BEFORE:TPS",
+      "left": 2944.10352292949,
+      "right": 2944.10352292949,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_BEFORE:cpuMsPerRequest",
+      "left": 0.6461588541666666,
+      "right": 0.6461588541666666,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_BEFORE:allocatedKiBPerRequest",
+      "left": 19.722606658935547,
+      "right": 19.722606658935547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S1:Mean from weighted trial means",
+      "left": 20.17108526546224,
+      "right": 20.17108526546224,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S1:TPS",
+      "left": 2963.691461363666,
+      "right": 2963.691461363666,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S1:cpuMsPerRequest",
+      "left": 0.6429036458333334,
+      "right": 0.6429036458333334,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S1:allocatedKiBPerRequest",
+      "left": 19.73564084370931,
+      "right": 19.73564084370931,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S2:Mean from weighted trial means",
+      "left": 19.616091521647135,
+      "right": 19.616091521647135,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S2:TPS",
+      "left": 3041.6600041655493,
+      "right": 3041.6600041655493,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S2:cpuMsPerRequest",
+      "left": 0.63720703125,
+      "right": 0.63720703125,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S2:allocatedKiBPerRequest",
+      "left": 19.41040802001953,
+      "right": 19.41040802001953,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S3:Mean from weighted trial means",
+      "left": 20.134125931396483,
+      "right": 20.134125931396483,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S3:TPS",
+      "left": 2955.823710041026,
+      "right": 2955.823710041026,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S3:cpuMsPerRequest",
+      "left": 0.6494140625,
+      "right": 0.6494140625,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S3:allocatedKiBPerRequest",
+      "left": 19.73650360107422,
+      "right": 19.73650360107422,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S4:Mean from weighted trial means",
+      "left": 20.124814857177736,
+      "right": 20.124814857177736,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S4:TPS",
+      "left": 2966.850012927165,
+      "right": 2966.850012927165,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S4:cpuMsPerRequest",
+      "left": 0.6437174479166666,
+      "right": 0.6437174479166666,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_S4:allocatedKiBPerRequest",
+      "left": 19.377822240193684,
+      "right": 19.377822240193684,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_AFTER:Mean from weighted trial means",
+      "left": 19.37878109798177,
+      "right": 19.378781097981772,
+      "absoluteDifference": 3.552713678800501e-15
+    },
+    {
+      "name": "fixed-default/H_AFTER:TPS",
+      "left": 2983.2808057895063,
+      "right": 2983.2808057895063,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_AFTER:cpuMsPerRequest",
+      "left": 0.6412760416666666,
+      "right": 0.6412760416666666,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/H_AFTER:allocatedKiBPerRequest",
+      "left": 19.343125025431316,
+      "right": 19.343125025431316,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/JRAFT:Mean from weighted trial means",
+      "left": 12.439124701090494,
+      "right": 12.439124701090494,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/JRAFT:TPS",
+      "left": 4815.034167387233,
+      "right": 4815.034167387233,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/JRAFT:cpuMsPerRequest",
+      "left": 0.40283203125,
+      "right": 0.40283203125,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-default/JRAFT:allocatedKiBPerRequest",
+      "left": 15.717302958170572,
+      "right": 15.717302958170572,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_BEFORE:Mean from weighted trial means",
+      "left": 12.829432987792968,
+      "right": 12.82943298779297,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "fixed-history/H_BEFORE:TPS",
+      "left": 4741.078260882395,
+      "right": 4741.078260882395,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_BEFORE:cpuMsPerRequest",
+      "left": 0.400390625,
+      "right": 0.400390625,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_BEFORE:allocatedKiBPerRequest",
+      "left": 19.555078506469727,
+      "right": 19.555078506469727,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S1:Mean from weighted trial means",
+      "left": 13.176039252929687,
+      "right": 13.176039252929689,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "fixed-history/H_S1:TPS",
+      "left": 4624.393783484639,
+      "right": 4624.393783484639,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S1:cpuMsPerRequest",
+      "left": 0.4093424479166667,
+      "right": 0.4093424479166667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S1:allocatedKiBPerRequest",
+      "left": 19.588266372680664,
+      "right": 19.588266372680664,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S2:Mean from weighted trial means",
+      "left": 13.068125348632812,
+      "right": 13.068125348632812,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S2:TPS",
+      "left": 4664.635658689917,
+      "right": 4664.635658689917,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S2:cpuMsPerRequest",
+      "left": 0.4069010416666667,
+      "right": 0.4069010416666667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S2:allocatedKiBPerRequest",
+      "left": 19.635224024454754,
+      "right": 19.635224024454754,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S3:Mean from weighted trial means",
+      "left": 12.771469087972006,
+      "right": 12.771469087972006,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S3:TPS",
+      "left": 4790.117930575029,
+      "right": 4790.117930575029,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S3:cpuMsPerRequest",
+      "left": 0.3963216145833333,
+      "right": 0.3963216145833333,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S3:allocatedKiBPerRequest",
+      "left": 19.460155487060547,
+      "right": 19.460155487060547,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S4:Mean from weighted trial means",
+      "left": 12.431837970377604,
+      "right": 12.431837970377606,
+      "absoluteDifference": 1.7763568394002505e-15
+    },
+    {
+      "name": "fixed-history/H_S4:TPS",
+      "left": 4898.44978427214,
+      "right": 4898.44978427214,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S4:cpuMsPerRequest",
+      "left": 0.3865559895833333,
+      "right": 0.3865559895833333,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_S4:allocatedKiBPerRequest",
+      "left": 19.004841486612957,
+      "right": 19.004841486612957,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_AFTER:Mean from weighted trial means",
+      "left": 12.585750241373697,
+      "right": 12.585750241373697,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_AFTER:TPS",
+      "left": 4810.629987070402,
+      "right": 4810.629987070402,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_AFTER:cpuMsPerRequest",
+      "left": 0.3922526041666667,
+      "right": 0.3922526041666667,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/H_AFTER:allocatedKiBPerRequest",
+      "left": 19.053930282592773,
+      "right": 19.053930282592773,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/JRAFT:Mean from weighted trial means",
+      "left": 7.45262292586263,
+      "right": 7.45262292586263,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/JRAFT:TPS",
+      "left": 8014.139665925971,
+      "right": 8014.139665925971,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/JRAFT:cpuMsPerRequest",
+      "left": 0.24088541666666666,
+      "right": 0.24088541666666666,
+      "absoluteDifference": 0.0
+    },
+    {
+      "name": "fixed-history/JRAFT:allocatedKiBPerRequest",
+      "left": 15.716936111450195,
+      "right": 15.716936111450195,
+      "absoluteDifference": 0.0
+    }
+  ],
+  "diagnosticMeanGapsMs": {
+    "admission": 3.9051870917968743,
+    "consensus_apply": 0.043363787109374385,
+    "compute": -0.04360115250651042,
+    "install": -0.02461935514322918,
+    "delivery": 22.762641914225263,
+    "commit_ready": 6.000612459472654,
+    "apply_dispatch": -5.957248672363281,
+    "e2e": 26.642972285481775
+  },
+  "diagnosticNetGapSharesPercent": {
+    "delivery": 85.4358202617995,
+    "admission": 14.657475337032421
+  },
+  "postDurableExclusiveGroupsMs": {
+    "previousFlightExclusive": 2.357742627278646,
+    "previousAckInboxExclusive": 0.8399483784179688,
+    "currentPreparationPublication": 0.3008996520182292,
+    "appendPumpCommitCheck": 0.9595153159179688
+  },
+  "postDurableOverlapsNotAdditive": {
+    "allPeerWindowsBlocked": {
+      "count": 6144,
+      "maxMs": 24.819928,
+      "meanMs": 2.3618105240885416,
+      "p50Ms": 1.29058,
+      "p99Ms": 12.843864
+    },
+    "otherPeerHasCapacity": {
+      "count": 6144,
+      "maxMs": 6.106353,
+      "meanMs": 0.12016449609375,
+      "p50Ms": 0.0,
+      "p99Ms": 2.87579
+    },
+    "ownerActive": {
+      "count": 6144,
+      "maxMs": 26.614429,
+      "meanMs": 3.4744179755859377,
+      "p50Ms": 2.499541,
+      "p99Ms": 15.211564
+    },
+    "sendQueued": {
+      "count": 6144,
+      "maxMs": 15.177854,
+      "meanMs": 1.5885232981770832,
+      "p50Ms": 0.853986,
+      "p99Ms": 10.20083
+    },
+    "windowBlocked": {
+      "count": 6144,
+      "maxMs": 24.819928,
+      "meanMs": 2.422922504720052,
+      "p50Ms": 1.296403,
+      "p99Ms": 13.217766
+    }
+  },
+  "s4AllocationDeltaKiBPerRequestByTrial": {
+    "fixed-default": [
+      -0.2557792663574219,
+      -0.31853675842285156,
+      -0.5017280578613281
+    ],
+    "fixed-history": [
+      -0.21653175354003906,
+      -1.0345840454101562,
+      -0.11482620239257812
+    ]
+  },
+  "pooledPercentiles": "Fixed-work distributions independently recomputed from 42 matrix histories; all diagnostic parent-stage distributions independently recomputed from 21 request-stages files. JFR event/path/deep and cold full qualification remain separate root gates.",
+  "notes": [
+    "Diagnostic and fixed-work populations differ; do not allocate the fixed-work E2E gap using diagnostic shares.",
+    "Deep partitions cover only the positive local-durable-marker-to-first-send interval, not full 9A.",
+    "Ordered stage increments are not independent ablations; three JVM repetitions do not establish significance."
+  ],
+  "fixedRawValidation": {
+    "status": "PASS",
+    "cases": 42,
+    "requests": 172032,
+    "cohorts": 14,
+    "numericChecks": 466,
+    "evidence": "/tmp/hyperraft-five-stages-fixed-independent.json"
+  },
+  "exportedDiagnosticRawValidation": {
+    "status": "PASS",
+    "files": 21,
+    "requests": 43008,
+    "cohorts": 7,
+    "numericComparisons": 665,
+    "maxAbsoluteDifference": 0,
+    "evidence": "/tmp/hyperraft-five-stages-diagnostic-independent.json",
+    "scope": "Exported request-stage integer closure and pooled statistics; not independent JFR event recorrelation"
+  }
+}

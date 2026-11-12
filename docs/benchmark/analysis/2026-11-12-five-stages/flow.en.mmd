@@ -1,0 +1,38 @@
+flowchart LR
+  subgraph H[HyperRaft]
+    direction TB
+    H1["1. 🧵 Admission / queue<br/>5.099 ms Mean / 44.915 ms P99"]
+    H3["3. 🧮 Business computation<br/>0.063 ms Mean / 1.026 ms P99"]
+    H4["4. 🧠 Install state<br/>0.055 ms Mean / 0.865 ms P99"]
+    H5["5. 🧵 Return business result<br/>22.896 ms Mean / 142.893 ms P99"]
+    H6["6. 🧵 Append storage queue<br/>2.619 ms Mean / 13.647 ms P99"]
+    H7["7. 💾 Log persistence<br/>2.515 ms Mean / 12.632 ms P99"]
+    H8["8. 🌐 Follower queue, disk and ACK<br/>11.958 ms Mean / 38.178 ms P99"]
+    H9["9. 🧵 Send and durable quorum<br/>20.713 ms Mean / 54.319 ms P99"]
+    H10["10. 🧵 Commit storage queue<br/>0.915 ms Mean / 4.329 ms P99"]
+    H11["11. 💾 Commit persistence<br/>1.169 ms Mean / 5.110 ms P99<br/>Full 11; a late marker tail may extend beyond 12"]
+    H12["12. 🧵 Commit dispatch to business start<br/>9.951 ms Mean / 52.083 ms P99"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+    H9 -. "includes" .-> H8
+    H9 -. "overlaps" .-> H6 --> H7
+    H12 -. "request-wait portion only" .-> H10 --> H11
+    H7 -. "fused work may overlap; do not add" .-> H11
+  end
+  subgraph J[JRaft]
+    direction TB
+    J1["1. 🧵 Admission / queue<br/>1.194 ms Mean / 7.963 ms P99"]
+    J3["3. 🧮 Business computation<br/>0.106 ms Mean / 3.488 ms P99"]
+    J4["4. 🧠 Install state<br/>0.079 ms Mean / 2.434 ms P99"]
+    J5["5. 🧵 Return business result<br/>0.134 ms Mean / 3.527 ms P99"]
+    J6["6. 🧵 Append storage queue<br/>0.885 ms Mean / 8.199 ms P99"]
+    J7["7. 💾 Log persistence<br/>1.488 ms Mean / 6.487 ms P99"]
+    J8["8. 🌐 Follower queue, disk and ACK<br/>11.684 ms Mean / 31.211 ms P99"]
+    J9["9. 🧵 Send and durable quorum<br/>14.712 ms Mean / 39.866 ms P99"]
+    J10["10. 🧵 Commit storage queue<br/>N/A"]
+    J11["11. 💾 Commit persistence<br/>N/A"]
+    J12["12. 🧵 Commit dispatch to business start<br/>15.908 ms Mean / 67.768 ms P99"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+    J9 -. "includes" .-> J8
+    J9 -. "overlaps" .-> J6 --> J7
+  end
+  H ~~~ J

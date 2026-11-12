@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "scope": "Eight final visual sources; final source-to-raw identity to be confirmed by root publication qualification",
+  "fullRawReproduction": "NOT_ASSERTED_BY_THIS_REVIEW",
+  "method": "Six PNGs/SVGs verified byte-identical to prior actual visual review; both revised delivery PNGs opened with tools.view_image",
+  "images": {
+    "delivery.en.png": "60021b4b51cb96f7a0bec1b1a0c75ca3e39758b01ee63e8179c190668a03fb98",
+    "delivery.zh-CN.png": "8ba0510c15b1a9c1620d66d555e1d1221f5efebe23a45d5f2bdff5467b3a9558",
+    "flow.en.png": "2cf6e29f2b679516d4133eb186c3dc009572a3d8a7d8fdc8b26eb5702c79b6aa",
+    "flow.zh-CN.png": "645c1291f1cfeb3a678c78c2a99cfefefa2ffb6e1e3cb826d0ef2651f478e335",
+    "overview.en.png": "e95bccab5c466bfc3b28651a736eb7ade16e724f20c7e677fc2cc12034dc5ff3",
+    "overview.zh-CN.png": "cdbd077f66e74129b0b860e2223638d362e9d1e1b135bcc3e6a60989eb5cdbf2",
+    "sequential.en.png": "d873557519a7ebdc6030e2bd423e34580c2703c326319f5801909283d250a471",
+    "sequential.zh-CN.png": "fda768dd362fa1807277ad1a4ba293e1680de832280fd5843aba8fe48519a9bf"
+  },
+  "sourceHashes": {
+    "delivery.en.mmd": "6eb25fb099b118b708e1b841f125e8a6f6b247ca7081d6ce12b9412c451fac7d",
+    "delivery.zh-CN.mmd": "d9dbbe52d5ea4d054d889e0b234b6715c0dc932913aaf7d5f383b902c31eaa5e",
+    "flow.en.mmd": "deeef68621e4608f51e6e8c1c9cff95e21e9980b9d583500272cd76975445e85",
+    "flow.zh-CN.mmd": "116e53389b2ff01579b536edb94a4aacc5cabc723bfec1c07000560b6106ec09",
+    "overview.en.svg": "99667e29ee912eb30765a4da8aabca87c2a24d4f046d24dc7684c831536982f5",
+    "overview.zh-CN.svg": "99b5edb100447c9d00830ddfcd265c387f058f29c522b2149779c449422a738b",
+    "sequential.en.svg": "587d5a9f39d8bd101c5b844ef3769c4d284a5bce9cd973500337506be039bf21",
+    "sequential.zh-CN.svg": "0b34f4f329282741da06edc3b7bf30927f95e7b8b08ed47dee17a05ca70955cb"
+  },
+  "renderReceiptSha256": "c43ede5fd600be0d7eb715a78c3d7cbbed68f9b1b34eb41d385e6f23ff6aba1d",
+  "checks": [
+    "Chinese and English labels and resource icons visible without clipping",
+    "HyperRaft and JRaft sides and numerical columns distinct",
+    "Overview and flow distinguish Mean and P99; positions 9 and 12 retained",
+    "Overview and flow explain full position 11 late-marker tail may extend beyond position 12",
+    "JRaft 10/11 remain N/A; position 12 title does not imply equivalent commit persistence",
+    "Sequential bars show mutually exclusive Mean intervals 1 -> 9 -> 12 -> 3+4 -> 5",
+    "Sequential chart explicitly limits attribution to diagnostic cohort, not agent-free E2E",
+    "Sequential chart visibly shows position 5 and position 1 dominate net diagnostic difference",
+    "Sequential position 9 label starts at admission, not first send"
+  ],
+  "summaryValueCheck": {
+    "status": "PASS",
+    "source": "/tmp/hyperraft-five-stages-preview-43258599799/analysis/pooled-stages.json",
+    "sha256": "a10ce3e7ffcc0e58cddc517d63025eed344520f5e44c2cc01a20443608a065c9",
+    "checkedCellsOrNodes": 122,
+    "sequentialMeanClosure": "PASS",
+    "deliveryParentPairs": "PASS: both languages match measured parent 5; no numeric child cost asserted"
+  },
+  "priorCheckerFailure": {
+    "receipt": "/tmp/hyperraft-five-stages-render-first-attempt/render-results.json",
+    "cause": "Checker counted Chinese footer beginning with 9 as a table row; fixed selector to table label column x=65, without changing chart sources"
+  },
+  "previousVisualReviewSha256": "289c2da4522837a372dbeb53786b8a915802a22358e6d783990056995c8434df",
+  "deliveryChecks": [
+    "Both H batch waits highlighted separately",
+    "Only complete parent position 5 has measured Mean/P99",
+    "Both highlighted child costs explicitly UNKNOWN with no numerical causal shares",
+    "J current-item future completion ends at driver result",
+    "Subsequent Apply appears visibly outside the J position-5 box, explicitly labelled Outside position 5 and connected by a dashed arrow"
+  ],
+  "resolvedClarification": "Subsequent J Apply moved outside the measured position-5 subgraph in both languages; visual boundary and explanatory label verified."
+}

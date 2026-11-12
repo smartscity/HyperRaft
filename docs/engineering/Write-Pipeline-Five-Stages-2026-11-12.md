@@ -1,6 +1,7 @@
 # Five-stage write-path optimization and evidence plan
 
-Status: IMPLEMENTED; local combined correctness PASS, remote timing pending. User authorization: implement the five reviewed structural
+Status: IMPLEMENTED AND VERIFIED; local and Actions correctness PASS; 75 timed
+cases COMPLETE with independently reproduced bilingual reports. User authorization: implement the five reviewed structural
 changes in order, preserve commit/Apply/term/durability semantics, correct the
 observers, then execute Actions and publish bilingual twelve-position reports.
 Baseline: `814266c02da33b738078fe6ee0e929b190d058f4` (production identical to
@@ -75,7 +76,15 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 - Stage 5: PASS focused Runtime/Storage gates (100 tests: 87 Runtime and 13 Storage, zero failures/errors/skips). Typed targets queue within the 32-receipt bound and adjacent compatible targets share a maximum-target publication; append-only combinations reuse the existing no-op-truncate replaceSuffix path. Real file observations confirm one DATA plus one METADATA force for compatible append/commit work. Gates cover FIFO/exactly-once callbacks, duplicate/term/capacity barriers, immutable executing batches, failure/stop, actual force failures and isolated child-JVM crash recovery. A real ApplyCoordinator fixture confirms durable maximum Apply may precede the last owner receipt callback. The prior serial-commit intermediate-index assertion and original failure evidence are retained. Architecture/pattern review: cohesive CommitProgress and immutable typed Command composition; no new public storage API, persistent/wire format or thread. Full combined build/native/Actions and Benchmark remain separately pending.
 - Observer/native compatibility: PASS on the combined stage-5 snapshot: six fresh normal/cold/preload fixture populations plus H/J delivery/startup reducers. Seven of 128 normal HyperRaft requests actually enter Apply before their own owner callback; schema 2 preserves this order and closes parent 12. Full historical-checkpoint/current-harness compatibility remains an Actions prerequisite.
 - Final local clean build: PASS, 889 test records, zero failures/errors; 202 integration tests passed. Five diagnostics-disabled records in the default test task are intentionally skipped, with their dedicated normal/cold profile tasks executed in the same build. ACTIVE_GATE 131/131, ARCHITECTURE_GATE 22/22, MISSING_TEST 0. All 934 Java/build inputs remained unchanged through the 28m56s build; [full evidence](../benchmark/evidence/2026-11-12-five-stages/full-clean/gate.json).
-- Final Python report/qualification suite: PASS, 181 tests. Remote Actions, timed comparison and measured bilingual reports: NOT_RUN.
+- Actions [43258599799](https://github.com/smartscity/HyperRaft/actions/runs/43258599799): SUCCESS. Fresh clean gate repeats 889 test records, 202 integration tests, zero failures/errors and the five documented default-profile skips; 153/153 gates PASS. Complete pinned-runtime/common-harness compatibility passes before all 63 sustained and 12 cold cases. No timed retry occurred.
+- Final publication: 182 Python tests PASS (Actions snapshot: 181). Complete ZIP SHA-256, manifests, JFR/cold reductions, independent fixed/diagnostic arithmetic and eight localized rendered diagrams PASS. Java/build inputs remain unchanged. Reports: [Chinese](../benchmark/analysis/2026-11-12-five-stages/README.zh-CN.md), [English](../benchmark/analysis/2026-11-12-five-stages/README.en.md), [exact publication evidence](../benchmark/analysis/2026-11-12-five-stages/publication/qualification.json).
+
+The final default workload improves mean 20.077→19.379 ms but remains slower than
+JRaft at 12.439 ms. History mean improves 12.829→12.586 ms, while P99 regresses
+23.637→26.712 ms. Position 10 improves materially; diagnostic position 9's gap is
+almost offset by position 12, leaving positions 5 and 1 as the largest diagnostic
+net differences. The report does not extrapolate those shares to agent-free E2E.
+Stage evidence below retains the status at each historical implementation checkpoint.
 
 ## Stage 3 implementation decision
 

@@ -19,7 +19,11 @@ and evidence; it grants no permission for new timed runs or production changes.
   Resource spans often overlap: never sum them into total latency or present a
   resource pie chart without an exhaustive exclusive decomposition.
 - Separately show the same-request sequential path. For current normal writes:
-  1→9→12→3→4→5; 2=9+12; 6/7/8 nest in 9, 10/11 in 12. Never sum percentiles.
+  1→9→12→3→4→5; 2=9+12. Position 8 is within 9; 6/7 can overlap it.
+  Only the request-wait portions of 10/11 belong to 12. With commit-observation
+  schema 2, Apply may precede a post-publication durability marker, so full 11
+  can extend past 12. Preserve full intervals, signed late-marker offsets and
+  the exactly closing request partition separately. Never sum percentiles.
   Revalidate this mapping if probe boundaries change.
 - JVM/GC/preemption is a possible cross-cutting influence. A P99 spike or aggregate
   GC counter is not request-aligned causal evidence.

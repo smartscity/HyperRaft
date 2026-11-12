@@ -1,0 +1,30 @@
+{
+  "zh-CN": {
+    "1": "修正后的“调用入队→整批取出”仍为 4.003 ms，占父项 78.51%，但包含入队/取出执行，不能全叫纯排队。观察标记偏移仅 0.172 ms。当前已取消单 APPEND 限制；需要改的是实际准入机会与 ACK/控制消息的竞争，不是再加空唤醒。详见逐点归因。",
+    "2": "9 比 J 多 6.001 ms，但 12 少 5.957 ms；本项仅多 0.043 ms。不能把第 9 项单独的差额当成整个共识加 Apply 等待的差额。",
+    "3": "当前 H 为 0.063 ms，J 为 0.106 ms；本轮没有修改账户算法。H 在这组诊断里更快，但究竟是 CPU、缓存、JIT 还是暂停差异，仍 UNKNOWN，不能给网络改造记业务算法收益。",
+    "4": "H 比 J 快，但 H 自身均值从 0.048 增到 0.055 ms。改动没有增加账户状态安装工作；这点微小变化尚未独立归因，不据此提出新的状态结构改造。",
+    "5": "诊断差额 22.763 ms 占该样本全程净差的 85.44%。源码仍有“整批 Apply 后通知”和“本轮收条准备完才派发”两道门槛；各自份额未单独测到。J 本次适配器逐条完成结果，会把更多前序业务工作放进下一请求的 12；两边都返回真实结果。见结果依赖图，不能把 85.44% 套到无 agent 全程。",
+    "6": "H 2.619 ms、J 0.885 ms，差 1.734 ms。这里是日志任务开始前的窗口，并非磁盘服务。H 仍共享 FIFO 物理存储消费者；后续工作可能排在 APPEND 或 COMMIT 后面。S5 没有取消这条串行执行链，各命令造成的排队份额尚未独立统计。",
+    "7": "H 的数据 force 后还有恢复元数据发布，J 使用同步 RocksDB WriteBatch。S5 的真实三副本总 force 仅减少 2.41% / 4.12%，DATA force 没有减少。已有收益是部分元数据次数下降，不能解释成整个日志写盘被消除；J 没有等价物理次数计数，保留 N/A。",
+    "8": "整段 H/J 仅差 0.274 ms。H 内部 5.280 ms 在 ACK 回程及 Leader 消费、2.947 ms 在首 ACK 对端持久化、2.929 ms 在出站到接收；这些是完整路径中的位置，不是纯网络 RTT。J 缺少同口径首 ACK 子项，不能宣称哪一种网络协议独占解释差距。",
+    "9": "本项差额的 83.85% 在首次发送前。落盘标记后还有 3.862 ms，其中协议线程活跃区间重叠 3.474 ms；不是单纯“线程没调度”。互斥记账中，上一批 ACK 已入队未被消费有 0.840 ms。优先验证有效 ACK 后先推进已有待发批次，同时检查 1、12 和无 agent 全程。",
+    "10": "均值已经下降 58.04%，P99 从 18.178 降到 4.329 ms。S5 相邻增量让本项少 0.608 ms，但 11 多 0.356 ms，合计净少 0.252 ms。空闲 COMMIT 现在立即启动；剩余等待不能再归因于“故意等 owner 整轮结束”。",
+    "11": "均值 0.829→1.169 ms 不能直接当成纯磁盘退步：S3 修正了执行起点，S5 的融合命令又可覆盖共享 APPEND 工作。完整 10+11 已从 3.011 降到 2.084 ms。实际 Leader metadata force 确有下降，但每种负载都只有 2/3 次下降。",
+    "12": "本项已比 J 少 5.957 ms。H 的发布后到业务开始仍有 7.866 ms；它包含 owner 工作、State 前序业务和交接，不能全叫操作系统调度。566/6144 请求在自身 owner 提交标记之前已开始 Apply，因此这张收条不是每个请求的前置条件。"
+  },
+  "en": {
+    "1": "Corrected offer-entry→common-drain is still 4.003 ms, 78.51% of this parent, including offer/drain execution. Observer lag is only 0.172 ms. The single-APPEND restriction is already removed; the remaining target is admission opportunities competing with ACK/control work, not another idle wakeup.",
+    "2": "Position 9 adds 6.001 ms versus J, while 12 saves 5.957 ms. This parent differs by only 0.043 ms; position 9 alone does not describe the complete consensus-to-Apply wait.",
+    "3": "H is 0.063 ms versus J at 0.106 ms. The account algorithm is unchanged. H is faster in this diagnostic cohort, but the CPU/cache/JIT/pause contribution remains UNKNOWN; transport changes do not establish an algorithmic gain.",
+    "4": "H is faster than J, while its own mean changes from 0.048 to 0.055 ms. No extra account installation work was introduced. This small change is not independently attributed and does not justify a new state representation.",
+    "5": "The 22.763 ms diagnostic gap is 85.44% of that cohort’s net E2E gap. Source still has two barriers: notify after the Apply batch, then dispatch after receipt preparation for the turn. Their individual shares are unmeasured. J completes each result inline, shifting more prior work into the next request’s 12. Both return actual results; do not project 85.44% onto agent-free E2E.",
+    "6": "H is 2.619 ms versus J at 0.885 ms, a 1.734 ms gap before append execution rather than disk service. H retains a shared FIFO physical storage consumer; work may follow APPEND or COMMIT. S5 does not remove serial execution, and each command’s queue contribution is not independently quantified.",
+    "7": "H forces data and publishes recovery metadata; J uses synchronous RocksDB WriteBatch. S5 reduces actual three-replica force totals by only 2.41% / 4.12%, with no reduction in DATA forces. The measured gain removes some metadata operations, not log durability. Equivalent J physical counters remain N/A.",
+    "8": "The full H/J difference is only 0.274 ms. H has 5.280 ms in ACK return/leader consumption, 2.947 ms in the first-ACK follower’s persistence, and 2.929 ms outbound-to-receive. These are path positions, not pure RTT. Equivalent J first-ACK children are unavailable, so a transport-only cause is not established.",
+    "9": "Pre-send accounts for 83.85% of this gap. After the local durable marker, 3.862 ms remains, overlapping 3.474 ms of active owner work: this is not simply an unscheduled thread. Exclusive accounting includes 0.840 ms with a prior ACK queued but unconsumed. Test a ready-send opportunity after eligible ACKs, while checking 1, 12 and agent-free E2E.",
+    "10": "Mean is already 58.04% lower; P99 falls from 18.178 to 4.329 ms. The S5 increment removes 0.608 ms here but adds 0.356 ms in 11, saving 0.252 ms combined. Idle COMMIT now starts immediately; deliberate waiting for the full owner turn is no longer the explanation.",
+    "11": "The 0.829→1.169 ms increase is not directly a disk regression: S3 corrects execute entry, and S5 fusion can include shared APPEND work. Full per-request 10+11 falls from 3.011 to 2.084 ms. Leader metadata forces do fall, but only in two of three trials per workload.",
+    "12": "This parent is 5.957 ms faster than J. H still has 7.866 ms after publication before business starts, including owner work, earlier State work and handoffs rather than exclusively OS scheduling. For 566/6144 requests, Apply starts before the own owner-commit marker, so that receipt is not a prerequisite for every request."
+  }
+}
