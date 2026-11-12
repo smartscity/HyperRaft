@@ -71,7 +71,7 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 - Stage 2: PASS focused Runtime gates (54 tests, zero failures/errors/skips). CommitProgress bounds retained receipts at 32 and admits a new commit after physical completion without waiting for the prior owner callback. Typed commands retain quorum ownership on the protocol owner and validate the durable target/term on the I/O consumer. Tests cover credits, FIFO identity, rejection, failure, stop, exclusive barriers and election persistence. Architecture/pattern review: cohesive receipt owner and typed Command; no persistence/wire format change. Pending target coalescing is reserved for stage 5.
 - Stage 3: PASS focused Runtime gates (88 tests, zero failures/errors/skips). Reusable 8/8/1 alternating rounds retain 32/32/4 total bounds and a 250-microsecond deadline. A shared ready signal covers storage and successful inbox ingress. Tests cover paused/expired budgets, bounded quotas, wake-before-park permits, stop cleanup, peer/control barriers, storage failures, elections, overlap and snapshots. One prior single-turn callback assumption failed and was corrected with owner-only bounded collection; original failure evidence is retained below. Architecture/pattern review: budget state has one Policy Object owner, signal has one shared assembly identity, callback bindings are allocated once, and no new worker, protocol API or persistence format is introduced.
 - Stage 4: PASS focused/native gates (90 tests: Transport 51, Aeron 21, Runtime peer codecs 5, normal-stage fixtures 6, cold fixtures 7; zero failures/errors/skips). Wire golden bytes, defensive copies, direct-buffer bounds/reuse/cleanup, real small claims and fragmented large offers, claim abort, retry/timeout/cancel/close, callback reentrancy and throwing queue observations are covered. All 932 Java/build inputs matched before and after the final gate. Full clean build and timed acceptance remain pending; [exact evidence](../benchmark/evidence/2026-11-12-five-stages/stage-4/gate.json) records task execution versus unchanged UP-TO-DATE results.
-- Stage 5: NOT_RUN.
+- Stage 5: PASS focused Runtime/Storage gates (100 tests: 87 Runtime and 13 Storage, zero failures/errors/skips). Typed targets queue within the 32-receipt bound and adjacent compatible targets share a maximum-target publication; append-only combinations reuse the existing no-op-truncate replaceSuffix path. Real file observations confirm one DATA plus one METADATA force for compatible append/commit work. Gates cover FIFO/exactly-once callbacks, duplicate/term/capacity barriers, immutable executing batches, failure/stop, actual force failures and isolated child-JVM crash recovery. A real ApplyCoordinator fixture confirms durable maximum Apply may precede the last owner receipt callback. The prior serial-commit intermediate-index assertion and original failure evidence are retained. Architecture/pattern review: cohesive CommitProgress and immutable typed Command composition; no new public storage API, persistent/wire format or thread. Full combined build/native/Actions and Benchmark remain separately pending.
 - Observer/native compatibility: PASS on the combined stage-4 snapshot; all checkpoint/common-harness compatibility remains pending.
 - Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.
 
@@ -163,3 +163,54 @@ restart commit 33 and later commit 65 without another ACK remain required. A
 separate expired-deadline test proves a ready second receipt is collected later
 without repeating I/O. The failing log/XML are retained, not overwritten. These
 checks cover the stated behavior, not a proof of complete protocol safety.
+
+## Stage 5 implementation decision
+
+`CommitProgress` retains at most 32 immutable typed commit receipts across queued,
+executing and completed states. It derives the highest retained target and rejects
+duplicate/decreasing indices or different terms before admission. The existing
+legacy opaque-action gate remains serial and opaque actions never merge. Typed
+work waits for an opaque tail receipt to be collected, including completed work;
+this conservative compatibility boundary needs no hot-path iterator or watermark
+rollback state. The
+protocol owner first checks `canEvaluateCommit` (RUNNING and no exclusive barrier),
+then certifies current-term quorum/local durability, and finally checks the typed
+index/term admission gate. A later target cannot mutate a command already taken
+by the storage worker. Previously collected targets are covered by the owner's
+existing `candidate > durable commitIndex` check.
+
+`StorageWrite.CommitBatch` combines only adjacent compatible typed targets into
+one maximum-target metadata publication. `StorageWrite.AppendCommit` composes that
+bounded immutable target set with contiguous same-term append work. Selection
+under the queue monitor checks command identities and bounds only. The worker
+validates every target against the durable last index captured before the combined
+transaction and its indexed in-memory term. It calls existing
+`replaceSuffix(oldLast, append, maxTarget)` only when append starts at oldLast+1;
+the internal truncate is then a no-op. Data forces still precede the metadata
+journal force. No storage format, new thread, timer or delayed standalone commit
+is introduced. No compatible queued append means an immediate commit-only flush.
+
+Original tickets retain FIFO futures and callbacks. Every original commit target
+has one BEGIN/DURABLE marker around the shared operation; append ranges retain
+one covering physical BEGIN/DURABLE pair. These spans overlap and must not be
+added. Term/index validation is worker execution cost, not disk read I/O. Stop,
+fatal failure, exclusive transitions, snapshot and term barriers remain unchanged.
+
+Pattern decision: reuse typed Command composition and the bounded CommitProgress
+domain collection. Two immutable composite commands express commit-only merging
+and append/commit publication; no mutable cross-thread target, new Strategy family
+or duplicated storage algorithm is required. Tests must cover duplicates, bounds,
+queued-versus-executing identity, FIFO/exactly-once completion, standalone flush,
+real force counts, interrupted data/metadata publication, stop and term barriers.
+
+Stage 5 regression investigation: the first focused run preserved force-before-
+commit but invalidated an old test's intermediate commit=33 assumption. Target 65
+had already been validated from the later ACK while the first command was held;
+bounded typed admission now lets the same worker publication cover both targets.
+The updated test requires commit=1 before any force, commit=65 after the single
+worker execution and after reopen, and no new ACK/worker execution to reach 65.
+Its original failing log/XML remain archived. A real ApplyCoordinator fixture also
+shows that the combined durable maximum may be applied after the first receipt
+callback but before the last callback. COMMITTED is therefore an owner observation,
+not an additional durability prerequisite; production Apply is not delayed to
+make observational timestamps appear sequential.

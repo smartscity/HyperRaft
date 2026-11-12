@@ -1,0 +1,199 @@
+{
+  "stage": 5,
+  "status": "PASS",
+  "base_commit": "5ac24970817dc5b032bfdbf5994fbddc0b92acf7",
+  "source_state": "Uncommitted phase-5 implementation on stage-4 checkpoint. Source hashes identify the tested code. Gate-only documentation updated after tests; unrelated changes excluded.",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew :hyperraft-runtime:test --tests io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest --tests io.hyperraft.runtime.replica.CommitProgressTest --tests io.hyperraft.runtime.replica.CommitPublicationTest --tests io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest --tests io.hyperraft.runtime.replica.LeaderProgressBatchTest --tests io.hyperraft.runtime.replica.LeaderReplicationSessionTest --tests io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest --tests io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest --tests io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest --tests io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest :hyperraft-storage:test --tests io.hyperraft.storage.log.AppendCommitPublicationTest --tests io.hyperraft.storage.log.FileLogStorageTest --tests io.hyperraft.storage.log.LogPublicationCrashTest --tests io.hyperraft.storage.log.SnapshotLogBoundaryTest --no-daemon --console=plain",
+  "build": "BUILD SUCCESSFUL in 52s",
+  "benchmark": "NOT RUN",
+  "full_combined_gate": "NOT RUN in this evidence set",
+  "totals": {
+    "tests": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest",
+      "file": "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml",
+      "timestamp": "2026-11-12T15:46:40.540Z",
+      "sha256": "94dd4b301c34f8bac0a30de0d7e40bd5d7fc93229fbf646c2fc132ecd965d084",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.CommitProgressTest",
+      "file": "TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml",
+      "timestamp": "2026-11-12T15:46:46.339Z",
+      "sha256": "aa92b2294f6818d34ffc1c80223c16baea3c165be494d7d99ad7760533b3994c",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.CommitPublicationTest",
+      "file": "TEST-io.hyperraft.runtime.replica.CommitPublicationTest.xml",
+      "timestamp": "2026-11-12T15:46:46.346Z",
+      "sha256": "fabb1c8b54a9fc677688edc5580dd32e68a9f1e51689f7cbb65930ce82d60c4c",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest",
+      "file": "TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml",
+      "timestamp": "2026-11-12T15:46:51.737Z",
+      "sha256": "3289482c013e54747dae3a285c1223f17ab8fc312acbafa63c302913602a9452",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.LeaderProgressBatchTest",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml",
+      "timestamp": "2026-11-12T15:46:55.419Z",
+      "sha256": "3e4cb4255804f9b87f9c9730968c4bc551a80fad512879a72bb782eea2d4a6c9",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.LeaderReplicationSessionTest",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml",
+      "timestamp": "2026-11-12T15:46:55.424Z",
+      "sha256": "db8f0359a7462b22ec06fe958eb61e4c2997e6cece0b65335075dd53efab8a25",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml",
+      "timestamp": "2026-11-12T15:46:56.579Z",
+      "sha256": "0b13618cb3d674546f2ead586803dba3c9ad44b918a19a526bed50cf8520a5d8",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest",
+      "file": "TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml",
+      "timestamp": "2026-11-12T15:46:57.841Z",
+      "sha256": "27650a77c6b0cd54ba232508d57896532837db998eb1f45081d3d3f543bb72fb",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "timestamp": "2026-11-12T15:46:30.408Z",
+      "sha256": "b7fd97672c6c4f8e82c0ca9481b6fa2f0455d56bffc13d9e454eb71721acc95d",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "class": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "timestamp": "2026-11-12T15:46:58.384Z",
+      "sha256": "bcdb50b059ad5ce4b477da7e3b727b3c2283d1e6bcb940d492b90b4f817fa2f4",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-storage",
+      "class": "io.hyperraft.storage.log.AppendCommitPublicationTest",
+      "file": "TEST-io.hyperraft.storage.log.AppendCommitPublicationTest.xml",
+      "timestamp": "2026-11-12T15:47:01.425Z",
+      "sha256": "ca431aabdb1c58c65c85976f520aa5db3cfa1d9af192cc082a7b568fa4359ef3",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-storage",
+      "class": "io.hyperraft.storage.log.FileLogStorageTest",
+      "file": "TEST-io.hyperraft.storage.log.FileLogStorageTest.xml",
+      "timestamp": "2026-11-12T15:47:03.488Z",
+      "sha256": "5db15c5cdaa7f21d9c5fa9f88635598ec430d1e0da86bf7e367dd019ad3fea92",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-storage",
+      "class": "io.hyperraft.storage.log.LogPublicationCrashTest",
+      "file": "TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+      "timestamp": "2026-11-12T15:47:04.345Z",
+      "sha256": "1c4c0f8812e39660f6445b8294ccf5c3a13c874f721546cf6bf253c3c2bbf60e",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-storage",
+      "class": "io.hyperraft.storage.log.SnapshotLogBoundaryTest",
+      "file": "TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml",
+      "timestamp": "2026-11-12T15:47:08.456Z",
+      "sha256": "d151cc346d4aef09d4a7c3508c22ff191dd4fe215c5ca427afe0b0b742b93808",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "source_sha256": {
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/CommitProgress.java": "50ef07b5c2e6a61e4b6eee1ba215c38387fb71299b07a282360cd7a5e774277b",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/OrderedStorageQueue.java": "da36187312974b7b304a722ae604a49aec82570e4d61b3c6a9e40a0cae18990b",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": "2aeb95700c26322e79351845f322af1ea815fac1b8d34e2fd0798f35bc61a37c",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": "f7693c954c63a39951f388d5c13e7c8accd32f5b992a5bf144a4953db6bd4510",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/StorageWrite.java": "63493072d425bb8dd1e8df162569051bb36c9fa1c7ef43a55aa92902c4634acb",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/CommitPublicationTest.java": "0ca602bb4550e6e83c5ce6fe8a2e8cd38b81431e43b46071a911b8945eddf221",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaElectionPersistenceTest.java": "e63e0c56c77b4276e26b0cd524c0f7737313a6a39c74939a7240e12adfb8bde0",
+    "hyperraft-storage/src/test/java/io/hyperraft/storage/log/AppendCommitPublicationTest.java": "62fa0387d74e95d3429a20e70f03b081ac327bd622f4b63008b2923de0ebf54d",
+    "docs/engineering/Write-Pipeline-Five-Stages-2026-11-12.md": "352377a19ce0699da173d8b8d6cf09585d936c4ac1d5da065ac82ddc8a6b7ab0",
+    "docs/05-Code-Level-Design/08-Runtime/02-Replica.md": "53794fe6cec925a157b462c56cf9e2e54e9fb523166e0c584f46635e3108af1a",
+    "docs/05-Code-Level-Design/05-Storage/01-Log.md": "374db4fe81b56d34b2e52a49483209b4ff1a1fcebbe1bc9274ee7bdc61c30ea1",
+    "docs/05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md": "09c5a50a2c3077b2ab098ff5237df02f04ed7e13f10414e2c367ca5053454019"
+  },
+  "failed_prior_attempt": "failed-serial-commit-assumption/ retains the original 86-test runtime result (1 failure); Storage did not run in that attempt. The former commit=33 expectation was replaced with the authorized shared max=65 publication, preserving commit=1 before force, recovery=65 and no fresh ACK/worker execution.",
+  "architecture_review": "PASS: bounded CommitProgress owns admission identity; immutable typed Command composition owns physical publication; queue keeps FIFO receipts and exclusive/lifecycle barriers; no new thread, storage public API or format.",
+  "safety_evidence": [
+    "Same-segment combined append/commit has one observed DATA force and one METADATA force; no truncate event.",
+    "Every original commit target retains exactly one BEGIN and DURABLE marker in a real JFR recording; callbacks remain FIFO and owner-only.",
+    "Higher targets may queue but cannot change a command already executing. Receipt credits cover all queued/running/completed work.",
+    "Real force failures poison storage; separate child JVMs killed at write/data-force/metadata-force boundaries recover only the old or whole new prefix.",
+    "A real ApplyCoordinator applies the durable combined maximum before the last owner callback, preserving the distinction between durability and observation."
+  ],
+  "limits": [
+    "Focused local gates are not full protocol safety proof or measured performance.",
+    "Final full clean/native gate and Actions Benchmark are owned by the root task."
+  ]
+}

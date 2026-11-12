@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.FileLogStorageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:47:03.488Z" hostname="LideMacBook-Pro-2.local" time="0.853">
+  <properties/>
+  <testcase name="versionOneEntriesLoadAsDataAndUpgradeOnAppend(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.207"/>
+  <testcase name="durableReopenKeepsGroupsSeparateAndRefusesCommittedTruncation(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.443"/>
+  <testcase name="noOpKindSurvivesDurableReopen(Path)" classname="io.hyperraft.storage.log.FileLogStorageTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

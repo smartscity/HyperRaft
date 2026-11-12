@@ -87,8 +87,9 @@ final class ReplicaStorage {
     }
 
     /**
-     * Admits a typed, owner-qualified commit without waiting for older completed
-     * commit callbacks to be collected. Independent receipt credits remain bounded.
+     * Admits a newer typed, owner-qualified target while older targets remain
+     * queued, executing or uncollected. Independent receipt credits stay bounded;
+     * admission never changes an immutable command already taken by the worker.
      */
     void submitCommit(long index, long term, ReplicaWriteTimeline timeline,
                       Runnable after, Consumer<Throwable> failed) {
@@ -98,6 +99,17 @@ final class ReplicaStorage {
 
     boolean canSubmitCommit() {
         return queue.canCommit();
+    }
+
+    /**
+     * Checks lifecycle and exclusive storage barriers before quorum evaluation.
+     */
+    boolean canEvaluateCommit() {
+        return queue.canEvaluateCommit();
+    }
+
+    boolean canSubmitCommit(long index, long term) {
+        return queue.canCommit(index, term);
     }
 
     AppendCapacity appendCapacity() {

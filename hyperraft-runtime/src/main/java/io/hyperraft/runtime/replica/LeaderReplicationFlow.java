@@ -344,13 +344,13 @@ final class LeaderReplicationFlow {
     }
 
     void advanceCommit() {
-        if (progressBatch.deferCommit() || !isLeader() || !storage.canSubmitCommit()) {
+        if (progressBatch.deferCommit() || !isLeader() || !storage.canEvaluateCommit()) {
             return;
         }
         session.promoteDurable(election.currentTerm());
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
-        if (candidate > log.commitIndex()) {
+        if (candidate > log.commitIndex() && storage.canSubmitCommit(candidate, election.currentTerm())) {
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_SUBMITTED, candidate);
             storage.submitCommit(
                     candidate, election.currentTerm(), timeline,

@@ -16,6 +16,15 @@ ACK or leader local durability completion. Runtime submits blocking mutations
 and cold replication reads to its shared storage executor; the Replica owner
 receives completions and sends protocol responses.
 
+The existing `replaceSuffix(oldLast, replacement, newCommitIndex)` operation also
+supports an append-only publication when oldLast equals the current durable last
+index. In that subset `truncateSuffix(oldLast)` performs no mutation, replacement
+records are forced, and one metadata publication advances last and commit together.
+Runtime's combined normal-write command uses only that subset and requires its
+owner-qualified commit target to be within the durable prefix before the append.
+Storage retains its full validation and failure-poisoning rules; no new format or
+quorum authority is introduced. An absent compatible append uses ordinary `commit`.
+
 `NO_OP` and `CONFIGURATION` remain ordinary durable log records with distinct
 kind codes. A `NO_OP` advances commit/apply position but is never decoded as an
 application Command. Snapshot compaction retains a logical index/term boundary
@@ -33,8 +42,10 @@ drain Runtime/State access before close, including failed assembly and dynamic
 Group removal. FileLogStorage rejects subsequent use and releases both handles
 even if one close fails; failures are unchecked and aggregated with suppression.
 The v2 guard/journal migration rejects old binaries instead of allowing a stale
-metadata snapshot to silently truncate acknowledged data. This 2026-11-11 change
-is implemented but unverified; no validation execution was authorized.
+metadata snapshot to silently truncate acknowledged data. Current implementation
+and validation evidence are tracked in the
+[five-stage revision](../../engineering/Write-Pipeline-Five-Stages-2026-11-12.md);
+focused gates do not constitute a proof of full protocol safety or a performance result.
 
 ## Optional durable memory replication view
 

@@ -78,7 +78,18 @@ final class OrderedStorageQueue {
     }
 
     synchronized boolean canCommit() {
-        return state == State.RUNNING && memorySafe() && commits.canSubmit();
+        return canEvaluateCommit() && commits.canSubmit();
+    }
+
+    synchronized boolean canCommit(long index, long term) {
+        return canEvaluateCommit() && commits.canSubmit(index, term);
+    }
+
+    /**
+     * Guards owner-side qualification even when receipt credits are exhausted.
+     */
+    synchronized boolean canEvaluateCommit() {
+        return state == State.RUNNING && memorySafe();
     }
 
     synchronized boolean memorySafe() {
@@ -135,7 +146,7 @@ final class OrderedStorageQueue {
         }
         if (state != State.RUNNING || !memorySafe()
                 || (ticket.kind == Kind.EXCLUSIVE && busy())
-                || (ticket.kind == Kind.COMMIT && !canCommit())) {
+                || (ticket.kind == Kind.COMMIT && !commits.canSubmit(ticket.write))) {
             throw new IllegalStateException("storage admission outside its ordered lifetime");
         }
         if (entries + ticket.write.entries() > settings.capacity()

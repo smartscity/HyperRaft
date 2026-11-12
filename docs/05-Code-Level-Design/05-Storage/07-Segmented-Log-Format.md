@@ -1,8 +1,10 @@
 # Segmented Raft Log: Format and Durability Source of Truth
 
 This document owns the current source implementation's format and crash ordering.
-The 2026-11-11 journal implementation is **UNVERIFIED**; build, tests and Benchmark
-are NOT_RUN at the user's request. See [design and authorization](../../engineering/Write-Pipeline-Storage-2026-11-11.md).
+The journal was introduced under the
+[2026-11-11 design and authorization](../../engineering/Write-Pipeline-Storage-2026-11-11.md).
+Current validation and remaining gates are tracked in the
+[five-stage revision](../../engineering/Write-Pipeline-Five-Stages-2026-11-12.md).
 The synchronous `LogStorage` port remains Group-local. Runtime supplies shared
 storage workers; there is no per-Group worker or cross-Group WAL.
 
@@ -82,6 +84,19 @@ replacement first forces a reduced-last metadata fence, then trims the old tail,
 forces replacement data and publishes the new last/commit record. Compaction or
 snapshot installation publishes the boundary before obsolete segment deletion.
 All existing term and committed-history validation stays in force.
+
+### Append-only combined publication
+
+When `replaceSuffix` keeps exactly the current durable last index, its truncate
+step is a no-op: no reduced-last fence or destructive cleanup occurs. Replacement
+data is forced before one ordinary journal record publishes both the new last
+index and the supplied commit index. The metadata format is unchanged. Runtime
+uses this path only for already-quorum-qualified commit targets no greater than
+the pre-append durable last index. Newly accepted or newly written append bytes
+cannot satisfy that qualification. The same failure poisoning and recovery rules
+apply: before metadata publication the old complete prefix remains authoritative;
+a complete valid published record may recover the whole new prefix, never a
+partial logical batch. This combined call is not an asynchronous or no-sync mode.
 
 ## Recovery and migration
 

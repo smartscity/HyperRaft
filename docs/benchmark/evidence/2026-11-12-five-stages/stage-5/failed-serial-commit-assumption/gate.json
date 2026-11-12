@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "runtimeTests": 86,
+  "failures": 1,
+  "storageTests": "NOT RUN; runtime task failed first",
+  "reason": "Old integration test required intermediate commit 33 after worker execution; the authorized typed queue now coalesces already-qualified target 65 into that publication. Actual 65 preserves prior majority/local durability and is the intended behavior."
+}

@@ -110,21 +110,39 @@ only collected durable append ranges; a storage worker publishing metadata does
 not independently retire this owner-held view. PendingDurableAcknowledgements
 keeps the highest validated remote prefix per peer, allowing its send window to
 continue while its locally durable portion alone advances consensus matches.
-A typed `StorageWrite.Commit` carries the owner-qualified index and term, storage
-identity and timeline. Its worker independently checks the durable prefix and
-target term before writing; quorum qualification remains owner-only. A commit
-may queue behind existing appends and before later appends. `CommitProgress`
-separates physical execution from FIFO receipt collection: at most one commit is
-queued/running, while up to 32 commit receipts may be retained including completed
-but uncollected work. Physical completion frees the execution gate; collecting a
-receipt frees its separate credit. At the receipt bound, commit advancement is
-deferred until owner collection, with explicit BACKPRESSURE if an internal caller
-submits despite the bound. Append entry/byte credits remain independent. An older
-callback cannot clear newer in-flight identity. The original retained FIFO still
-blocks exclusive transitions, owns terminal failures and suppresses late callbacks
-on stop. Pending commit targets are not merged in this phase. Apply is notified
-only after durable commit completion. Logical reservation never advances a vote
-or recovery boundary.
+A typed `StorageWrite.Commit` carries an owner-qualified index and term, storage
+identity and timeline. `canEvaluateCommit` first enforces RUNNING and the absence
+of an exclusive barrier before quorum/durability evaluation. After qualification,
+a typed admission gate rejects duplicate, decreasing or different-term retained
+targets. `CommitProgress` bounds all typed commit receipts at 32 across queued,
+running and completed-but-uncollected work. It derives the highest retained target;
+the existing `candidate > log.commitIndex` check covers previously collected work.
+Legacy opaque commit actions retain the serial-completion gate and never merge.
+Typed work waits for an opaque tail receipt to be collected, even after its I/O
+finishes; the production path uses typed commands throughout.
+Append entry/byte credits remain independent. Full commit receipt capacity defers
+advancement until collection; direct submission beyond the bound returns BACKPRESSURE.
+Collecting an older ticket cannot remove a newer identity. Exclusive transitions
+still require every retained ticket to be collected.
+
+The shared worker combines only adjacent compatible typed commits in a bounded
+immutable `StorageWrite.CommitBatch`. One metadata publication covers its highest
+target, while every original ticket still completes once in FIFO order. A later
+admission cannot change an executing batch. `StorageWrite.AppendCommit` additionally
+combines compatible contiguous same-term appends within the existing entry/byte
+limits. Before executing, all targets must fit the locally durable prefix captured
+before that transaction; newly appended entries cannot authorize their own commit.
+The worker uses `replaceSuffix(oldLast, entries, maximumTarget)` only with an
+append beginning at oldLast+1, so the truncate step is a no-op. Existing data forces
+precede one metadata publication covering both durable last and commit indices.
+An isolated commit is flushed immediately without waiting for future append work.
+
+Every original commit target retains BEGIN/DURABLE trace markers and owner-only
+COMMITTED callbacks; a merged append has one covering physical BEGIN/DURABLE pair.
+Commit and append service spans may therefore overlap. They are not additive,
+and indexed term validation is in-memory execution cost, not a disk read. Storage
+never certifies quorum or substitutes accepted memory for the durable/recovery
+boundary. The existing commit/Apply success conditions remain authoritative.
 
 Term/vote, snapshot, destructive operations and cold reads require a fully drained
 queue and remain exclusive barriers. Queued peer/control messages suppress fresh

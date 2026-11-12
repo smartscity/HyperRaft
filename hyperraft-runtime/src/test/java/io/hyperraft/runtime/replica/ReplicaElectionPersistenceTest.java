@@ -459,26 +459,27 @@ class ReplicaElectionPersistenceTest {
             fixture.replica.step();
             assertEquals(1, fixture.log.commitIndex(), "observed ACK cannot finish held commit I/O");
             fixture.executor.completeNext();
+            assertEquals(65, fixture.log.commitIndex(),
+                    "both qualified targets may share the held commit and append publication");
             fixture.replica.step();
-            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(65, fixture.log.commitIndex());
             try (var recovered = new FileLogStorage(directory, A, GROUP)) {
-                assertEquals(33, recovered.commitIndex());
+                assertEquals(65, recovered.commitIndex());
             }
             assertTrue(fixture.log.lastIndex() >= 66,
                     "the autonomous worker persisted the append before any later owner collection");
             for (int turn = 0; turn < 4 && !waiting.isDone(); turn++) {
                 fixture.replica.step(); // Only collect ready receipts; do not execute more I/O.
-                assertEquals(33, fixture.log.commitIndex(),
-                        "owner collection cannot publish the next commit without its I/O");
+                assertEquals(65, fixture.log.commitIndex(),
+                        "owner collection cannot commit the new append without its quorum");
             }
             assertTrue(waiting.isDone(), "bounded owner turns collect the already durable append receipt");
             assertEquals(66, waiting.join().index(),
                     "the autonomous consumer drains queued appends after the held commit");
             assertTrue(fixture.log.lastIndex() >= 66,
                     "a successful append receipt still requires local durability");
-            fixture.executor.completeNext();
-            fixture.replica.step();
-            assertEquals(65, fixture.log.commitIndex(), "later ACK needs no retransmission or fresh response");
+            assertEquals(65, fixture.log.commitIndex(),
+                    "the later ACK needs no retransmission, second worker execution or fresh response");
         }
     }
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.CommitPublicationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:46:46.346Z" hostname="LideMacBook-Pro-2.local" time="5.389">
+  <properties/>
+  <testcase name="typedTargetsQueueWithinOneForceAndKeepFifoCallbacks(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.278"/>
+  <testcase name="fusionRetainsAppendBoundsStorageIdentityAndTermBoundaries(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.385"/>
+  <testcase name="duplicatesRegressionsAndDifferentTermsConsumeNoReceipt(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.282"/>
+  <testcase name="qualificationGateRejectsNewExclusiveFailedAndStoppedLifetimes(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.128"/>
+  <testcase name="commitsThenAppendShareOneDataAndMetadataForceAndRetainMarkers(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.585"/>
+  <testcase name="anIsolatedLastTargetFlushesWithoutAnyAppendOrOwnerWake(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.28"/>
+  <testcase name="appendBeforeCommitsKeepsTicketOrderAndUsesTheSamePublication(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.311"/>
+  <testcase name="combinedFailureRejectsAllOriginalAndQueuedReceipts(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.263"/>
+  <testcase name="opaqueCommitIsNeitherMergedNorCrossedByTypedTargets(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.303"/>
+  <testcase name="fusionRejectsSelfCommitDestructiveReplacementAndWrongTerm(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.262"/>
+  <testcase name="laterTargetsCannotChangeAnExecutingCommit(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.3"/>
+  <testcase name="stopRejectsEveryActiveCombinedReceiptExactlyOnce(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.281"/>
+  <testcase name="fullReceiptBoundPersistsUntilCollectionEvenAfterCombinedForce(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="1.397"/>
+  <testcase name="realApplyCanObserveCombinedMaximumBeforeTheLastOwnerCallback(Path)" classname="io.hyperraft.runtime.replica.CommitPublicationTest" time="0.319"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
