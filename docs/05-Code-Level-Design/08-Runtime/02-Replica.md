@@ -122,7 +122,9 @@ LeaderProgressBatch combines repeated commit/send intentions while preserving
 individual receipt callbacks and checks the newly eligible commit before fresh
 append refill. An idle storage consumer is scheduled at the end of the owner
 submission scope, allowing same-turn appends to coalesce without a timer or sleep;
-existing consumers continue and exclusive work is scheduled immediately.
+existing consumers continue. Only APPEND defers idle startup; COMMIT and exclusive
+work schedule the existing serial consumer immediately, without bypassing queued
+predecessors. See the [five-stage revision](../../engineering/Write-Pipeline-Five-Stages-2026-11-12.md).
 
 Replication can use a contiguous accepted prefix before local durability. It
 still uses bounded per-peer request windows, immutable RPC identities and the

@@ -95,7 +95,8 @@ final class OrderedStorageQueue {
 
     /**
      * Defers scheduling an idle append consumer until this bounded owner turn ends.
-     * Existing workers keep consuming and exclusive commands are never deferred.
+     * Existing workers keep consuming. Commit and exclusive commands start an
+     * idle consumer immediately, retaining their ordered queue position.
      */
     synchronized void beginOwnerBatch() {
         if (ownerBatch) {
@@ -145,7 +146,7 @@ final class OrderedStorageQueue {
         waiting.addLast(ticket);
         entries += ticket.write.entries();
         bytes += ticket.write.bytes();
-        if (!scheduled && (!ownerBatch || ticket.kind == Kind.EXCLUSIVE)) {
+        if (!scheduled && (!ownerBatch || ticket.kind != Kind.APPEND)) {
             scheduled = true;
             try {
                 executor.execute(this::consume);

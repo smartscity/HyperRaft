@@ -1,0 +1,73 @@
+# Five-stage write-path optimization and evidence plan
+
+Status: IMPLEMENTING. User authorization: implement the five reviewed structural
+changes in order, preserve commit/Apply/term/durability semantics, correct the
+observers, then execute Actions and publish bilingual twelve-position reports.
+Baseline: `814266c02da33b738078fe6ee0e929b190d058f4` (production identical to
+measured `989cc7d`). Historical reports and unrelated worktree changes remain intact.
+No merge, tag, release or deployment is authorized.
+
+## Objects and ownership before implementation
+
+| Stage | Owning object and responsibility | Invariants and boundary |
+|---|---|---|
+| 1 | OrderedStorageQueue controls idle consumer submission | Only APPEND may wait for the owner's batching scope; COMMIT starts the existing serial consumer promptly, preserving FIFO |
+| 2 | A cohesive commit-progress owner manages desired, durable and outstanding commit work | Owner certifies term/quorum/local durability; bounded pending targets and completion retention; receipt reclamation is separate from disk progress |
+| 3 | Replica owner-turn policy distributes bounded completion, ACK and admission work | One owner, explicit control barriers, shared managed workers, no per-Group thread, no mid-transition interruption |
+| 4 | Codec and transport-owned frame/buffer leases manage encoded bytes | Preserve wire and public defensive-copy contracts; bounded storage, release on success/failure/timeout/close, no Agrona in Core |
+| 5 | Typed storage work and LogStorage's durability implementation combine compatible publication | Candidate already certified and locally durable; data force before metadata force; Apply only sees forced commit; standalone flush when no append follows |
+
+ReplicaRuntime/Server remain orchestrators. State and behavior protecting the new
+commit bounds belong together rather than as additional fields on those facades.
+The existing guarded journal format is retained; this plan does not remove a force
+boundary without a replacement that provides the same recovery guarantee.
+
+## Pattern opportunities
+
+| Problem | Pattern | Decision |
+|---|---|---|
+| Commit target, bounds and publication lifetime | Domain object / explicit lifecycle | Adopt a dedicated commit owner rather than expanding ReplicaAgent |
+| Safe mergeable persistent operations | Typed Command / composition | Reuse StorageWrite, replace opaque commit actions with explicit identity where needed |
+| Fair protocol progress | Policy object | Encapsulate guaranteed work opportunities and budget; no tunable strategy family without a second algorithm |
+| Buffer reuse and completion | Resource owner / Adapter | Confine leases to existing codec/transport boundary and managed lifetimes |
+| Observer boundary repair | Existing observer advice and reducer | Keep protocol state free of diagnostics; preserve historical parent timings and version new child observations |
+| Assembly and shared workers | Existing Factory/Assembler | Reuse; no new executor family or per-Group pool |
+
+## Ordered execution and acceptance
+
+Each stage receives a separate source checkpoint after focused correctness passes.
+Parallel read-only design and observer work do not reorder production stages.
+The final full Java/native gate must qualify the combined snapshot before timing.
+Stage tests cover ordinary progress, bounds, backpressure, FIFO callbacks, failure,
+shutdown and relevant term/control barriers. No successful callback may precede
+its required force, revive after stop, or transfer failure ownership silently.
+
+Observer repair retains old parent positions 1–12 and historical child markers.
+A separate batch timestamp, captured before per-request observer work, supplies
+corrected child spans. Schema/version and complete request closure are required.
+Both runtime baseline and candidate use the same qualified current harness.
+
+## Planned measured comparison
+
+Use the existing normal-account harness and GitHub-hosted Ubuntu/Java 21 setup:
+W1, 32 entries, 49,152-byte RPC bound, synchronous durability, shared account
+history, real Apply results. Compare baseline and stage checkpoints with JRaft
+1.4.1; keep complete runtime distributions and verify dependency digests. Fixed
+empty/history populations use 4096 requests and 64 inflight after 512 warmup;
+diagnostics use 2048 requests after 512 warmup. Use three rotated repetitions.
+Retain agent-free CPU/allocation/GC measurements; never attribute process totals
+to individual stages. Cold first writes remain a separate population.
+
+The final workflow will record the exact matrix and bounded execution budget
+before dispatch. Failed histories, missing markers, source drift, observer failure
+or exhausted budget invalidate affected evidence; no automatic timed rerun.
+Reports begin with E2E/CPU/allocation and resource-position charts, then all twelve
+positions and child spans, particularly 1/9/10. Mark unknown causal shares and
+non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
+
+## Stage evidence
+
+- Stage 1: PASS focused Runtime gates (18 tests, zero failures/errors/skips). Idle COMMIT starts before owner-turn end; APPEND batching, FIFO callbacks, rejection and shared-worker isolation remain covered. Architecture/pattern review: existing queue owns this policy; no new state, API, thread or persistence format. Full-suite and timed acceptance remain pending.
+- Stages 2–5: NOT_RUN.
+- Observer/native compatibility: IN_PROGRESS.
+- Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.

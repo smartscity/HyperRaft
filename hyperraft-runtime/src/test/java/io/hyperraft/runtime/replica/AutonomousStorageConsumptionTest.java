@@ -61,6 +61,58 @@ class AutonomousStorageConsumptionTest {
     }
 
     @Test
+    void commitStartsIdleConsumerBeforeOwnerTurnEndsAndPreservesOrder(@TempDir Path root) {
+        var order = new ArrayList<String>();
+        var fixture = fixture(root, settings(4, 4, 49152),
+                batch -> order.add("append-" + batch.getFirst().index()));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        fixture.storage.beginTurn();
+        var first = append(fixture.storage, 1, 1);
+        assertTrue(executor.tasks.isEmpty());
+        var notified = new AtomicInteger();
+        fixture.storage.submitCommit(() -> {
+            order.add("commit-1");
+            fixture.log.commit(1);
+        }, notified::incrementAndGet, error -> fail(error));
+        assertEquals(1, executor.tasks.size(), "commit must not wait for finishTurn");
+        var second = append(fixture.storage, 2, 1);
+        assertEquals(1, executor.tasks.size(), "the active consumer owns subsequent appends");
+        executor.next();
+        assertEquals(List.of("append-1", "commit-1", "append-2"), order);
+        assertEquals(1, fixture.log.commitIndex());
+        assertEquals(0, notified.get(), "I/O must not run protocol callbacks");
+        assertFalse(first.isDone());
+        assertFalse(second.isDone());
+        fixture.storage.finishTurn();
+        assertTrue(executor.tasks.isEmpty(), "ending the turn must not start a duplicate consumer");
+        assertTrue(fixture.storage.completeBatch(4, Long.MAX_VALUE));
+        assertTrue(first.isDone());
+        assertTrue(second.isDone());
+        assertEquals(1, notified.get());
+    }
+
+    @Test
+    void rejectedImmediateCommitRetainsDeferredAppendForOwnerFailure(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        fixture.storage.beginTurn();
+        var first = append(fixture.storage, 1, 1);
+        var rejected = new AtomicInteger();
+        executor.shutdown();
+        assertThrows(RejectedExecutionException.class, () -> fixture.storage.submitCommit(
+                () -> fixture.log.commit(1), () -> fail("rejected commit succeeded"),
+                error -> rejected.incrementAndGet()));
+        assertEquals(1, rejected.get());
+        fixture.storage.abortTurn();
+        fixture.storage.stop(new IllegalStateException("owner failed"));
+        assertTrue(first.isCompletedExceptionally());
+        assertEquals(0, fixture.log.lastIndex());
+        assertEquals(0, fixture.log.commitIndex());
+    }
+
+    @Test
     void rejectedDeferredWorkerRetainsFailureOwnership(@TempDir Path root) {
         var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
         var executor = new ManualExecutor();
