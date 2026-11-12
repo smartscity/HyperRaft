@@ -13,7 +13,7 @@ import java.util.List;
  * <p>Commands contain no protocol continuation. Only adjacent, contiguous
  * appends in the same term can share one physical append call.
  */
-sealed interface StorageWrite permits StorageWrite.Action, StorageWrite.Append {
+sealed interface StorageWrite permits StorageWrite.Action, StorageWrite.Append, StorageWrite.Commit {
     void execute();
 
     default int entries() {
@@ -32,6 +32,35 @@ sealed interface StorageWrite permits StorageWrite.Action, StorageWrite.Append {
         @Override
         public void execute() {
             operation.run();
+        }
+    }
+
+    /**
+     * Carries an owner-qualified current-term commit target to durable storage.
+     *
+     * <p>The protocol owner alone certifies the quorum. Execution independently
+     * checks the locally durable index and its term before writing metadata;
+     * accepted memory entries cannot satisfy either check. No protocol callback
+     * runs here, and this phase does not coalesce pending commit targets.
+     */
+    record Commit(LogStorage log, long index, long term, ReplicaWriteTimeline timeline)
+            implements StorageWrite {
+        public Commit {
+            java.util.Objects.requireNonNull(log, "log");
+            java.util.Objects.requireNonNull(timeline, "timeline");
+            if (index < 1 || term < 1) {
+                throw new IllegalArgumentException("invalid commit target");
+            }
+        }
+
+        @Override
+        public void execute() {
+            if (index > log.lastIndex() || log.term(index) != term) {
+                throw new IllegalStateException("commit target is outside its durable term");
+            }
+            timeline.record(Stage.COMMIT_IO_BEGIN, index);
+            log.commit(index);
+            timeline.record(Stage.COMMIT_DURABLE, index);
         }
     }
 

@@ -33,6 +33,7 @@ final class OrderedStorageQueue {
 
     private final ArrayDeque<Ticket> waiting = new ArrayDeque<>();
     private final ArrayDeque<Ticket> retained = new ArrayDeque<>();
+    private final CommitProgress commits = new CommitProgress();
     private final StorageIoObservation observation;
     private final StorageCompletionSignal signal;
     private AppendSettings settings = AppendSettings.defaults();
@@ -77,8 +78,7 @@ final class OrderedStorageQueue {
     }
 
     synchronized boolean canCommit() {
-        return state == State.RUNNING && memorySafe()
-                && retained.stream().noneMatch(ticket -> ticket.kind == Kind.COMMIT);
+        return state == State.RUNNING && memorySafe() && commits.canSubmit();
     }
 
     synchronized boolean memorySafe() {
@@ -130,6 +130,9 @@ final class OrderedStorageQueue {
      * Transfers one immutable command, with rejection still owned by the caller.
      */
     synchronized void submit(Ticket ticket) {
+        if (ticket.kind == Kind.COMMIT && state == State.RUNNING && !commits.hasCapacity()) {
+            throw new RuntimeFailure(Reason.BACKPRESSURE);
+        }
         if (state != State.RUNNING || !memorySafe()
                 || (ticket.kind == Kind.EXCLUSIVE && busy())
                 || (ticket.kind == Kind.COMMIT && !canCommit())) {
@@ -141,6 +144,9 @@ final class OrderedStorageQueue {
         }
         if (ticket.write.entries() > settings.maxEntries() || ticket.write.bytes() > settings.maxBytes()) {
             throw new IllegalArgumentException("append exceeds physical batch limits");
+        }
+        if (ticket.kind == Kind.COMMIT) {
+            commits.admit(ticket);
         }
         retained.addLast(ticket);
         waiting.addLast(ticket);
@@ -154,6 +160,9 @@ final class OrderedStorageQueue {
                 scheduled = false;
                 waiting.removeLastOccurrence(ticket);
                 retained.removeLastOccurrence(ticket);
+                if (ticket.kind == Kind.COMMIT) {
+                    commits.rejectLatest(ticket);
+                }
                 releaseCredit(ticket);
                 throw failure;
             }
@@ -168,6 +177,9 @@ final class OrderedStorageQueue {
             return null;
         }
         Ticket ticket = retained.removeFirst();
+        if (ticket.kind == Kind.COMMIT) {
+            commits.collect(ticket);
+        }
         releaseCredit(ticket);
         return ticket;
     }
@@ -190,6 +202,7 @@ final class OrderedStorageQueue {
         }
         var abandoned = List.copyOf(retained);
         retained.clear();
+        commits.clear();
         entries = 0;
         bytes = 0;
         return abandoned;

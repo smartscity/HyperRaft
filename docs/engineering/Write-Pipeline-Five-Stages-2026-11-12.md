@@ -68,6 +68,7 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 ## Stage evidence
 
 - Stage 1: PASS focused Runtime gates (18 tests, zero failures/errors/skips). Idle COMMIT starts before owner-turn end; APPEND batching, FIFO callbacks, rejection and shared-worker isolation remain covered. Architecture/pattern review: existing queue owns this policy; no new state, API, thread or persistence format. Full-suite and timed acceptance remain pending.
-- Stages 2–5: NOT_RUN.
+- Stage 2: PASS focused Runtime gates (54 tests, zero failures/errors/skips). CommitProgress bounds retained receipts at 32 and admits a new commit after physical completion without waiting for the prior owner callback. Typed commands retain quorum ownership on the protocol owner and validate the durable target/term on the I/O consumer. Tests cover credits, FIFO identity, rejection, failure, stop, exclusive barriers and election persistence. Architecture/pattern review: cohesive receipt owner and typed Command; no persistence/wire format change. Pending target coalescing is reserved for stage 5.
+- Stages 3–5: NOT_RUN.
 - Observer/native compatibility: IN_PROGRESS.
 - Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.

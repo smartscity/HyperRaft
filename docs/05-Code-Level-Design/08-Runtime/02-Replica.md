@@ -101,11 +101,22 @@ their prefix identities within the existing append entry/byte bounds. It retires
 only collected durable append ranges; a storage worker publishing metadata does
 not independently retire this owner-held view. PendingDurableAcknowledgements
 keeps the highest validated remote prefix per peer, allowing its send window to
-continue while its locally durable portion alone advances consensus matches. One commit may queue behind existing
-appends and before later appends; eligibility still requires local durability and
-the existing current-term quorum. Its completion notification must be collected
-before another commit can be admitted. Apply is notified only after durable
-commit completion. Logical reservation never advances a vote or recovery boundary.
+continue while its locally durable portion alone advances consensus matches.
+A typed `StorageWrite.Commit` carries the owner-qualified index and term, storage
+identity and timeline. Its worker independently checks the durable prefix and
+target term before writing; quorum qualification remains owner-only. A commit
+may queue behind existing appends and before later appends. `CommitProgress`
+separates physical execution from FIFO receipt collection: at most one commit is
+queued/running, while up to 32 commit receipts may be retained including completed
+but uncollected work. Physical completion frees the execution gate; collecting a
+receipt frees its separate credit. At the receipt bound, commit advancement is
+deferred until owner collection, with explicit BACKPRESSURE if an internal caller
+submits despite the bound. Append entry/byte credits remain independent. An older
+callback cannot clear newer in-flight identity. The original retained FIFO still
+blocks exclusive transitions, owns terminal failures and suppresses late callbacks
+on stop. Pending commit targets are not merged in this phase. Apply is notified
+only after durable commit completion. Logical reservation never advances a vote
+or recovery boundary.
 
 Term/vote, snapshot, destructive operations and cold reads require a fully drained
 queue and remain exclusive barriers. Queued peer/control messages suppress fresh

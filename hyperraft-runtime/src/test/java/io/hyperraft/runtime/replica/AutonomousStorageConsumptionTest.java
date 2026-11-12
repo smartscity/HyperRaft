@@ -190,7 +190,7 @@ class AutonomousStorageConsumptionTest {
         assertEquals(2, fixture.log.lastIndex());
         assertEquals(1, fixture.log.commitIndex());
         assertEquals(0, notifications.get());
-        assertFalse(fixture.storage.canSubmitCommit(), "one outstanding commit includes its owner notification");
+        assertTrue(fixture.storage.canSubmitCommit(), "physical completion frees commit execution, not receipt credits");
         fixture.storage.complete();
         fixture.storage.complete();
         assertEquals(1, notifications.get());
@@ -211,6 +211,133 @@ class AutonomousStorageConsumptionTest {
         fixture.storage.complete();
         assertEquals(32801, fixture.storage.appendCapacity().bytes());
         assertTrue(first.isDone());
+    }
+
+    @Test
+    void completedCommitsAdvanceWithoutCollectionUntilIndependentReceiptLimit(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        for (int index = 1; index <= CommitProgress.CAPACITY + 1; index++) {
+            fixture.log.append(new LogEntry(index, 1, new byte[1]));
+        }
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var callbacks = new ArrayList<Integer>();
+        for (int index = 1; index <= CommitProgress.CAPACITY; index++) {
+            int captured = index;
+            assertTrue(fixture.storage.canSubmitCommit());
+            fixture.storage.submitCommit(index, 1, TIMELINE,
+                    () -> callbacks.add(captured), error -> fail(error));
+            assertFalse(fixture.storage.canSubmitCommit(), "at most one unfinished physical commit");
+            executor.next();
+            assertEquals(index, fixture.log.commitIndex());
+            assertTrue(callbacks.isEmpty(), "storage never executes protocol continuations");
+        }
+        assertFalse(fixture.storage.canSubmitCommit(), "completed receipts still consume commit credits");
+        assertTrue(fixture.storage.busy(), "exclusive transitions still require collection");
+        assertEquals(4, fixture.storage.appendCapacity().entries(), "commit credits do not consume append credits");
+        assertThrows(IllegalStateException.class, () -> fixture.storage.submit(
+                () -> fail("exclusive transition crossed retained commits"), () -> {}, ignored -> {}));
+        var rejected = new AtomicInteger();
+        RuntimeFailure failure = assertThrows(RuntimeFailure.class, () -> fixture.storage.submitCommit(
+                CommitProgress.CAPACITY + 1, 1, TIMELINE, () -> fail("rejected commit succeeded"),
+                ignored -> rejected.incrementAndGet()));
+        assertEquals(RuntimeFailure.Reason.BACKPRESSURE, failure.reason());
+        assertEquals(1, rejected.get());
+        assertTrue(fixture.storage.complete());
+        assertEquals(List.of(1), callbacks);
+        fixture.storage.submitCommit(CommitProgress.CAPACITY + 1, 1, TIMELINE,
+                () -> callbacks.add(CommitProgress.CAPACITY + 1), error -> fail(error));
+        for (int index = 2; index <= CommitProgress.CAPACITY; index++) {
+            assertTrue(fixture.storage.complete());
+            assertFalse(fixture.storage.canSubmitCommit(), "old receipt cannot clear the newest in-flight identity");
+        }
+        executor.next();
+        assertTrue(fixture.storage.canSubmitCommit());
+        assertTrue(fixture.storage.complete());
+        assertEquals(java.util.stream.IntStream.rangeClosed(1, CommitProgress.CAPACITY + 1).boxed().toList(), callbacks);
+        assertFalse(fixture.storage.busy());
+        fixture.storage.submit(() -> {}, () -> {}, error -> fail(error));
+        executor.next();
+        assertTrue(fixture.storage.complete(), "exclusive work is admitted after the FIFO fully drains");
+    }
+
+    @Test
+    void stopRejectsCompletedAndQueuedCommitCallbacksWithoutLateSuccess(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        fixture.log.append(List.of(new LogEntry(1, 1, new byte[1]), new LogEntry(2, 1, new byte[1])));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var failed = new AtomicInteger();
+        fixture.storage.submitCommit(1, 1, TIMELINE, () -> fail("stopped commit callback ran"),
+                ignored -> failed.incrementAndGet());
+        executor.next();
+        fixture.storage.submitCommit(2, 1, TIMELINE, () -> fail("stopped commit callback ran"),
+                ignored -> failed.incrementAndGet());
+        var pending = fixture.storage.pendingCompletion();
+        fixture.storage.stop(new IllegalStateException("term lifetime ended"));
+        assertEquals(2, failed.get());
+        assertThrows(CompletionException.class, pending::join);
+        executor.next();
+        assertEquals(1, fixture.log.commitIndex());
+        assertFalse(fixture.storage.canSubmitCommit());
+        assertFalse(fixture.storage.complete());
+    }
+
+    @Test
+    void failedLaterCommitRetainsEarlierSuccessAndRejectsFollowingAppend(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        fixture.log.append(new LogEntry(1, 1, new byte[1]));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var success = new AtomicInteger();
+        var failure = new AtomicInteger();
+        fixture.storage.submitCommit(1, 1, TIMELINE, success::incrementAndGet, error -> fail(error));
+        executor.next();
+        fixture.storage.submitCommit(() -> { throw new IllegalStateException("commit force failed"); },
+                () -> fail("failed commit succeeded"), ignored -> failure.incrementAndGet());
+        var following = append(fixture.storage, 2, 1);
+        executor.next();
+        assertFalse(fixture.storage.canSubmitCommit());
+        assertEquals(1, fixture.log.lastIndex());
+        assertTrue(fixture.storage.complete());
+        assertEquals(1, success.get());
+        assertThrows(CompletionException.class, fixture.storage::complete);
+        assertEquals(1, failure.get());
+        fixture.storage.stop(new IllegalStateException("fatal persistence error"));
+        assertTrue(following.isCompletedExceptionally());
+    }
+
+    @Test
+    void rejectedNewCommitPreservesOlderUncollectedIdentity(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        fixture.log.append(List.of(new LogEntry(1, 1, new byte[1]), new LogEntry(2, 1, new byte[1])));
+        var executor = new ManualExecutor();
+        fixture.storage.start(executor);
+        var success = new AtomicInteger();
+        var failure = new AtomicInteger();
+        fixture.storage.submitCommit(1, 1, TIMELINE, success::incrementAndGet, error -> fail(error));
+        executor.next();
+        executor.shutdown();
+        assertThrows(RejectedExecutionException.class, () -> fixture.storage.submitCommit(
+                2, 1, TIMELINE, () -> fail("rejected commit succeeded"), ignored -> failure.incrementAndGet()));
+        assertEquals(1, failure.get());
+        assertTrue(fixture.storage.complete());
+        assertEquals(1, success.get());
+        assertEquals(1, fixture.log.commitIndex());
+        assertFalse(fixture.storage.busy());
+    }
+
+    @Test
+    void typedCommitRejectsUnpersistedAndWrongTermTargets(@TempDir Path root) {
+        var fixture = fixture(root, settings(4, 4, 49152), batch -> {});
+        fixture.log.append(new LogEntry(1, 1, new byte[1]));
+        assertThrows(IllegalArgumentException.class, () -> new StorageWrite.Commit(fixture.log, 0, 1, TIMELINE));
+        assertThrows(IllegalArgumentException.class, () -> new StorageWrite.Commit(fixture.log, 1, 0, TIMELINE));
+        assertThrows(IllegalStateException.class, () -> new StorageWrite.Commit(fixture.log, 2, 1, TIMELINE).execute());
+        assertThrows(IllegalStateException.class, () -> new StorageWrite.Commit(fixture.log, 1, 2, TIMELINE).execute());
+        assertEquals(0, fixture.log.commitIndex());
+        new StorageWrite.Commit(fixture.log, 1, 1, TIMELINE).execute();
+        assertEquals(1, fixture.log.commitIndex());
     }
 
     @Test

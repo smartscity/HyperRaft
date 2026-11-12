@@ -1,0 +1,83 @@
+{
+  "stage": 2,
+  "status": "PASS",
+  "base_commit": "a33b9bc95529cc23acc1649ca4722711421b7592",
+  "source_state": "Uncommitted phase-2 changes on phase-1 commit. File hashes identify the tested source snapshot; unrelated changes were present and are excluded.",
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew :hyperraft-runtime:test --tests io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest --tests io.hyperraft.runtime.replica.CommitProgressTest --tests io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest --tests io.hyperraft.runtime.replica.LeaderReplicationSessionTest --tests io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest --no-daemon --console=plain",
+  "build": "BUILD SUCCESSFUL in 45s",
+  "benchmark": "NOT RUN",
+  "totals": {
+    "tests": 54,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:39:59.581Z",
+      "file": "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml",
+      "sha256": "a723eda370d5e475e91a8e13a8f76dfa12ad2b7f5464d00b345a2a57be689188"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.CommitProgressTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:40:04.564Z",
+      "file": "TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml",
+      "sha256": "543e6681b660b8cb68af7ea86cab549b638d26073fb1d3c9f5775b926d9960b0"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:40:16.123Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "sha256": "6e9a6f16d8dd6e99907bfa83d7cecf684ad3b745d80f1bf6ca9be8c266adde0c"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.LeaderReplicationSessionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:40:04.589Z",
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml",
+      "sha256": "6bfe5967de5162658561c5c5960862f3ecae6cd6f3eaea4db42d5c8664f6315c"
+    },
+    {
+      "class": "io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-11-12T14:40:06.015Z",
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "sha256": "4e97d65505a48273691041c76956d73ed305a54037e021185a294b117d14f79d"
+    }
+  ],
+  "tested_source_sha256": {
+    "docs/05-Code-Level-Design/08-Runtime/02-Replica.md": "563fc3762ec3e5c3800245dbf98afb701b69205162e59cfa5e2dc2c161f06997",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/CommitProgress.java": "d00e14a82b412048d4a18038ce2dbcf6971505128948b7ad164e635302a65d2e",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/OrderedStorageQueue.java": "880ca32903975e2be7bef3ab735a64f37a4252f1547bc9db47f030fdbc78aae4",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/StorageWrite.java": "7cf818eab25fa51ac0625ade7fb257c0969d8daf3f6439ddc8f1b035df4b1606",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaStorage.java": "3f49f9ea737dd5843d857ed231a49f7c8fe7faa27ebd958e9072bf7f93eaf11e",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java": "2891f62c942490b35bdbfb1c4ad3891bfe1f91cafaad29592f8319058bd9fc2e",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/CommitProgressTest.java": "b7d95e2158d95e31e1abacba55df64d9e84d67e60168776b0f91829f4457b6c8",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/AutonomousStorageConsumptionTest.java": "279eef96499f9ec1c8f699e396d31413f0d10ec25e641912453f79cdb2fc6392"
+  },
+  "scope": [
+    "Completed COMMIT execution no longer waits for owner receipt collection before the next COMMIT can run.",
+    "COMMIT receipt retention has an independent capacity of 32; FIFO callbacks, stop, fatal failure and exclusive barriers remain.",
+    "Typed commit targets check the durable prefix and term; target coalescing and metadata-force fusion are not implemented in this stage."
+  ],
+  "evidence_note": "Copied the original runtime JUnit XML outputs and original Gradle log after the successful phase-2 command. No tests or Benchmark rerun for archiving."
+}

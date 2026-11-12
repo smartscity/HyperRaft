@@ -79,6 +79,16 @@ final class ReplicaStorage {
                 after, failed, true, () -> {});
     }
 
+    /**
+     * Admits a typed, owner-qualified commit without waiting for older completed
+     * commit callbacks to be collected. Independent receipt credits remain bounded.
+     */
+    void submitCommit(long index, long term, ReplicaWriteTimeline timeline,
+                      Runnable after, Consumer<Throwable> failed) {
+        submit(new StorageWrite.Commit(log, index, term, timeline), OrderedStorageQueue.Kind.COMMIT,
+                after, failed, true, () -> {});
+    }
+
     boolean canSubmitCommit() {
         return queue.canCommit();
     }
