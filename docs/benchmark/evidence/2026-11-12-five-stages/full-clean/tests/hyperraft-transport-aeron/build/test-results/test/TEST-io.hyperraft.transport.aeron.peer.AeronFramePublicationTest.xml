@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronFramePublicationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:51.368Z" hostname="LideMacBook-Pro-2.local" time="0.782">
+  <properties/>
+  <testcase name="realClaimAndFragmentedOfferDeliverUnchangedMessages(Path)" classname="io.hyperraft.transport.aeron.peer.AeronFramePublicationTest" time="0.538"/>
+  <testcase name="claimWritesAtNestedBufferOffsetAndPublishesOnlyAfterEncoding(Path)" classname="io.hyperraft.transport.aeron.peer.AeronFramePublicationTest" time="0.121"/>
+  <testcase name="failedEncodingAbortsClaimAndNextSendCanUseReturnedCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronFramePublicationTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

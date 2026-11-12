@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.placement.PlacementArchitectureTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:43.741Z" hostname="LideMacBook-Pro-2.local" time="0.03">
+  <properties/>
+  <testcase name="coreDoesNotDependUpwardOnPlacement()" classname="io.hyperraft.control.placement.PlacementArchitectureTest" time="0.017"/>
+  <testcase name="placementDependsOnlyOnCoreAndDoesNotExecuteMigration()" classname="io.hyperraft.control.placement.PlacementArchitectureTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

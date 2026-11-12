@@ -1,0 +1,15 @@
+{
+  "experiment": "normal-write-five-structural-stages",
+  "cases": 75,
+  "budgetSeconds": 4200,
+  "automaticRetry": false,
+  "revision": 1,
+  "checkpoints": {
+    "before": "814266c02da33b738078fe6ee0e929b190d058f4",
+    "s1": "a33b9bc95529cc23acc1649ca4722711421b7592",
+    "s2": "ac5871fad94f87af3911dc49787e1b423773b645",
+    "s3": "3a8def2266e4d31fa7cd2ddae7021e495fcb9d83",
+    "s4": "5ac24970817dc5b032bfdbf5994fbddc0b92acf7",
+    "r5": "64754ff15adfec3f61b3b98fcc1324989bab98b8"
+  }
+}

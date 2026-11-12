@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.ConfigurationCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:15:48.203Z" hostname="LideMacBook-Pro-2.local" time="0.026">
+  <properties/>
+  <testcase name="checksumAndUnknownVersionFailClosed()" classname="io.hyperraft.storage.log.ConfigurationCodecTest" time="0.007"/>
+  <testcase name="stableAndJointRoundTripWithDeterministicOrder()" classname="io.hyperraft.storage.log.ConfigurationCodecTest" time="0.011"/>
+  <testcase name="checksummedDuplicateCrossRoleAndZeroVoterInputsFailClosed()" classname="io.hyperraft.storage.log.ConfigurationCodecTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

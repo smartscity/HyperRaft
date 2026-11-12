@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.rebalance.RebalancePlannerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:46.087Z" hostname="LideMacBook-Pro-2.local" time="0.006">
+  <properties/>
+  <testcase name="jointMembershipAndUncommittedStableEntryAreNeverFinal()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.001"/>
+  <testcase name="completelyDifferentVoterSetPicksNonLeaderSourceFirst()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.0"/>
+  <testcase name="learnerReplacementAddsAndCatchesUpBeforeRemovingSource()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.0"/>
+  <testcase name="missingVoterIsPreparedBeforeOneAtomicReplacement()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.0"/>
+  <testcase name="targetUnavailableFailsWithoutChoosingFallbackOrRemovingSource()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.001"/>
+  <testcase name="currentLeaderIsTransferredToRetainedVoterBeforeRemoval()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.001"/>
+  <testcase name="missingFinalReplicaIsRecreatedBeforeCompletion()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.0"/>
+  <testcase name="roleSwapReplacesOneCaughtUpVoterAndRetainsSourceAsLearner()" classname="io.hyperraft.control.rebalance.RebalancePlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.api.AdminApiHandlerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:33.481Z" hostname="LideMacBook-Pro-2.local" time="0.944">
+  <properties/>
+  <testcase name="dashboardAssetsAreSameOriginAndHaveBrowserPolicy()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.439"/>
+  <testcase name="replicaStateReadsAuthorizeAndPreserveUnknownEvidence()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.093"/>
+  <testcase name="authenticationReadContractAndTypedErrors()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.052"/>
+  <testcase name="legacyRejectionConsumesTheCompleteRequestBeforePublishingResponse()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.258"/>
+  <testcase name="inventoryReadsPreserveLegacyListsAndAuthorizeBeforeTelemetry()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.058"/>
+  <testcase name="snapshotMutationRequiresPermissionAndReusesOperationId()" classname="io.hyperraft.control.api.AdminApiHandlerTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

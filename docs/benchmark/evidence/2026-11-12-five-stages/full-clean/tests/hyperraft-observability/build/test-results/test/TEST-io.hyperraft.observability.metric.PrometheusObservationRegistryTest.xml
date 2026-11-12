@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.observability.metric.PrometheusObservationRegistryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:12:19.252Z" hostname="LideMacBook-Pro-2.local" time="0.497">
+  <properties/>
+  <testcase name="groupSeriesAreRemovedAndRegistrationIsBounded()" classname="io.hyperraft.observability.metric.PrometheusObservationRegistryTest" time="0.449"/>
+  <testcase name="catalogMatchesTypedIdsAndRejectsUnboundedLabels()" classname="io.hyperraft.observability.metric.PrometheusObservationRegistryTest" time="0.003"/>
+  <testcase name="counterHistogramAndJvmMetersAppearWithCatalogNames()" classname="io.hyperraft.observability.metric.PrometheusObservationRegistryTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -12,6 +12,7 @@ import statistics
 
 from normal_single_analysis import one
 from normal_stage_analysis import trace_rows
+from normal_commit_observation import observe as commit_observation
 
 
 def trees(events):
@@ -155,9 +156,18 @@ def analyze(folder,parent):
         for i in range(5):region('8.'+str(i+1),vals[i],vals[i+1],fio['thread'] if i==2 else '',
                                  'METHODS' if i==2 else 'HANDOFF')
         cb=event(leader,'COMMIT_IO_BEGIN');ce=pt('COMMIT_DURABLE');committed=pt('COMMITTED')
+        commit_view=commit_observation([commit,cb['startNanos'],ce,committed],compute['startNanos'])
         region('10.1',commit,cb['startNanos'],owner)
         region('11.1',cb['startNanos'],ce,cb['thread'])
-        region('12.3',ce,committed,owner);region('12.4',committed,compute['startNanos'],compute['thread'])
+        for identifier,key,thread in [('12.3','ownerPickup',owner),('12.4','applyHandoff',compute['thread'])]:
+            begin,finish=commit_view['intervalsNanos'][key]
+            region(identifier,begin,finish,thread)
+        if commit_view['durableMarkerAfterApply']:
+            # Full 11.1 remains the original service span, even when its marker
+            # arrives after Apply. This alternative overlap belongs only to 12.
+            begin,finish=commit_view['intervalsNanos']['persistence']
+            region('12.2',begin,finish,cb['thread'])
+            regions[-1]['meaning']='execution/publication observation window; actual force/publication split UNKNOWN'
     else:
         region('8.1',sent,ack,'','HANDOFF')
         region('12.1',commit,compute['startNanos'],compute['thread'])
@@ -191,13 +201,19 @@ def analyze(folder,parent):
         total=sum(r['durationNanos'] for r in regions if r['id'].startswith(str(position)+'.') and r['additiveToParent'])
         if total!=parent['stages'][key]:raise ValueError('parent mismatch '+str(position))
     if h:
-        total=sum(r['durationNanos'] for r in regions if r['id'] in ('10.1','11.1','12.3','12.4'))
+        for identifier,key in [('10.1','commit_queue'),('11.1','commit_io')]:
+            if one([r for r in regions if r['id']==identifier],identifier)['durationNanos'] != parent['stages'][key]:
+                raise ValueError('parent mismatch '+identifier)
+        commit_regions=('10.1','12.2' if commit_view['durableMarkerAfterApply'] else '11.1','12.3','12.4')
+        total=sum(r['durationNanos'] for r in regions if r['id'] in commit_regions)
+        commit_view['atomicParent12Regions']=list(commit_regions)
     else:total=one([r for r in regions if r['id']=='12.1'],'12')['durationNanos']
     if total!=parent['stages']['apply_dispatch']:raise ValueError('parent mismatch 12')
     result = dict(status='COMPLETE',regions=regions,calls=calls,jvmOverlaps=jvm,
                 epochOffsetNanos=offset,clockAlignmentP95DeviationNanos=uncertainty,
                 interpretation='deepest observed method self wall plus explicit UNOBSERVED; CPU for complete calls only')
     if h:
+        result['commitApplyObservation'] = commit_view
         from normal_admission_analysis import correlate as admission_boundaries
         result['admissionBoundaries'] = admission_boundaries(rows, [dict(
             requestId=request['requestId'], index=idx, startNanos=start, stages=parent['stages'])])

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.JraftClientAdmissionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:55:26.253Z" hostname="LideMacBook-Pro-2.local" time="0.007">
+  <properties/>
+  <testcase name="groupsShareOneInflightBudgetAndCloseCompletesAcceptedWork()" classname="io.hyperraft.benchmark.JraftClientAdmissionTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

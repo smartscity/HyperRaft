@@ -46,11 +46,19 @@ class Experiment:
     budget_seconds: int = BUDGET_SECONDS
     kinds: tuple = ('fixed-default', 'fixed-history', 'diagnostic')
     balanced_order: bool = False
+    explicit_order: tuple = ()
 
 
 def schedule(experiment=None):
     variants = list(experiment.variants) if experiment else VARIANTS
-    orders = ([variants[i:] + variants[:i] for i in range(3)]
+    if experiment and experiment.explicit_order:
+        expected = list(range(len(variants)))
+        if len(experiment.explicit_order) != 3 or any(
+                sorted(order) != expected for order in experiment.explicit_order):
+            raise ValueError('explicit order requires three complete variant permutations')
+        orders = [[variants[index] for index in order] for order in experiment.explicit_order]
+    else:
+        orders = ([variants[i:] + variants[:i] for i in range(3)]
               if experiment and experiment.balanced_order else
               [variants, list(reversed(variants)), variants[5:] + variants[:5]])
     result = []
@@ -116,7 +124,7 @@ def validate_case(folder, sample, source, expected=2048, fixture=False, admissio
     return summary, env
 
 
-def reduce_output(output, verify_manifest=True, experiment=None):
+def reduce_output(output, verify_manifest=True, experiment=None, write_summary=True):
     receipt = read_json(output/'receipt.json')
     plan = schedule(experiment)
     if receipt['status'] != 'COMPLETE' or receipt['plan'] != plan or len(receipt['cases']) != len(plan):
@@ -147,7 +155,8 @@ def reduce_output(output, verify_manifest=True, experiment=None):
     summary = dict(status='COMPLETE', sources=receipt['sources'], environment=common,
                    workflow=receipt.get('workflow', {}),
                    samples=samples, scope='Hosted same-JVM three-replica experiment; not dedicated capacity')
-    write_json(output/'summary.json', summary)
+    if write_summary:
+        write_json(output/'summary.json', summary)
     return summary
 
 
@@ -229,13 +238,15 @@ def compatibility(roots, output, data, experiment=None):
         print('JRaft: aligned options and all 128 timelines PASS',flush=True)
 
 
-def execute(roots, output, data, experiment=None):
+def execute(roots, output, data, experiment=None, qualification=None, reduce_results=True):
     budget_seconds = experiment.budget_seconds if experiment else BUDGET_SECONDS
     output.mkdir(parents=True, exist_ok=False)
     write_json(output/'preflight.json', preflight(data, False))
     sources = {key: source_snapshot(root) for key, root in roots.items()}
     if any(source['dirty'] for source in sources.values()):
         raise ValueError('clean runtime checkouts required')
+    if qualification is not None and qualification.get('sources') != sources:
+        raise ValueError('source changed after runtime qualification')
     jars = list((roots['r5']/'hyperraft-benchmark/build/install/hyperraft-benchmark/lib').glob('hyperraft-benchmark-*.jar'))
     if len(jars) != 1:
         raise ValueError('one common harness required')
@@ -247,6 +258,8 @@ def execute(roots, output, data, experiment=None):
         workflow=dict(runId=os.environ.get('GITHUB_RUN_ID'), attempt=os.environ.get('GITHUB_RUN_ATTEMPT')),
         binaries={key: value[1] for key, value in installs.items()}, plan=schedule(experiment), cases=[],
         budgetSeconds=budget_seconds, childBudgetSeconds=CHILD_SECONDS)
+    if qualification is not None:
+        receipt['runtimeQualification'] = qualification
     write_json(output/'receipt.json', receipt)
     native = output/'native-logs'
     native.mkdir()
@@ -312,7 +325,7 @@ def execute(roots, output, data, experiment=None):
         receipt['wallSeconds'] = time.monotonic()-started
         write_json(output/'receipt.json', receipt)
         write_json(output/'manifest.json', manifest(output))
-    return reduce_output(output, experiment=experiment)
+    return reduce_output(output, experiment=experiment) if reduce_results else None
 
 
 if __name__ == '__main__':

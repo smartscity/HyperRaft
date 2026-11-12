@@ -12,6 +12,7 @@ import statistics
 
 from normal_stage_analysis import indexed
 from normal_repeated_analysis import distribution
+from normal_commit_observation import commit_window, observe as commit_observation, summarize as summarize_commit_observations
 
 class Intervals:
 
@@ -33,19 +34,6 @@ class Intervals:
 
     def overlap(self, a, b):
         return self.prefix(b) - self.prefix(a)
-
-
-def commit_window(boundaries, compute_start):
-    """Intersect one request wait with publication/owner-return observations.
-
-    An already-running Apply task can see durable metadata before the owner
-    callback. Preserve that ordering as evidence; do not invent a negative wait
-    or require a callback that is not a prerequisite for this particular entry.
-    """
-    if boundaries != sorted(boundaries) or compute_start < boundaries[0]:
-        raise ValueError('unordered commit observations')
-    clipped = [min(compute_start, point) for point in boundaries] + [compute_start]
-    return [end - start for start, end in zip(clipped, clipped[1:])]
 
 
 def commit_dispatch_observation(submitted, durable_marker, ack, commit_io, autonomous=False):
@@ -108,6 +96,7 @@ def attribution(folder):
     callback_after_compute = []
     durable_marker_after_compute = []
     dispatch_before_append_marker = []
+    commit_observations = []
     for rid, e in calc.items():
         idx = bind[rid]
         a = ready[idx]['startNanos']
@@ -138,6 +127,10 @@ def attribution(folder):
             for key, value in zip(['commitQueueOverlap', 'commitIoOverlap',
                                    'commitCallbackOverlap', 'afterCallbackOverlap'], commit_window(t, b)):
                 ds[key].append(value)
+            observation = commit_observation(t,b)
+            commit_observations.append(observation)
+            for key,value in observation['partsNanos'].items():
+                ds['commitCorrected.'+key].append(value)
             if t[-1] > b:
                 callback_after_compute.append(t[-1] - b)
             if t[-2] > b:
@@ -162,6 +155,8 @@ def attribution(folder):
         callbackLag=distribution(callback_after_compute) if callback_after_compute else None)
     result['applyBeforeDurableMarker'] = dict(count=len(durable_marker_after_compute),
         markerLag=distribution(durable_marker_after_compute) if durable_marker_after_compute else None)
+    if engine == 'HYPERRAFT':
+        result['commitApplyObservation'] = summarize_commit_observations(commit_observations)
     result['publicationSemantics'] = ('Commit window categories are exact intersections, not full operation durations. '
         'An already-running Apply task reads volatile durable metadata without waiting for the owner callback; '
         'COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.')

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.AppendCommitPublicationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:15:43.493Z" hostname="LideMacBook-Pro-2.local" time="3.456">
+  <properties/>
+  <testcase name="appendOnlyPublicationHasOneDataAndOneMetadataForce(Path)" classname="io.hyperraft.storage.log.AppendCommitPublicationTest" time="0.303"/>
+  <testcase name="processDeathNeverRecoversAPartialCombinedPublication(Path)" classname="io.hyperraft.storage.log.AppendCommitPublicationTest" time="2.412"/>
+  <testcase name="dataOrMetadataForceFailurePoisonsLiveStorageWithoutPartialRecovery(Path)" classname="io.hyperraft.storage.log.AppendCommitPublicationTest" time="0.739"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

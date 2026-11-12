@@ -1,6 +1,6 @@
 # Five-stage write-path optimization and evidence plan
 
-Status: IMPLEMENTING. User authorization: implement the five reviewed structural
+Status: IMPLEMENTED; local combined correctness PASS, remote timing pending. User authorization: implement the five reviewed structural
 changes in order, preserve commit/Apply/term/durability semantics, correct the
 observers, then execute Actions and publish bilingual twelve-position reports.
 Baseline: `814266c02da33b738078fe6ee0e929b190d058f4` (production identical to
@@ -58,8 +58,9 @@ diagnostics use 2048 requests after 512 warmup. Use three rotated repetitions.
 Retain agent-free CPU/allocation/GC measurements; never attribute process totals
 to individual stages. Cold first writes remain a separate population.
 
-The final workflow will record the exact matrix and bounded execution budget
-before dispatch. Failed histories, missing markers, source drift, observer failure
+The [execution contract](Benchmark-Five-Structural-Stages-2026-11-12.md) and pinned
+request fix 63 steady cases plus 12 cold first writes, with 3600 + 600 seconds of
+timed execution and no automatic retry. Failed histories, missing markers, source drift, observer failure
 or exhausted budget invalidate affected evidence; no automatic timed rerun.
 Reports begin with E2E/CPU/allocation and resource-position charts, then all twelve
 positions and child spans, particularly 1/9/10. Mark unknown causal shares and
@@ -72,8 +73,9 @@ non-equivalent JRaft substeps; do not add overlapping spans or percentiles.
 - Stage 3: PASS focused Runtime gates (88 tests, zero failures/errors/skips). Reusable 8/8/1 alternating rounds retain 32/32/4 total bounds and a 250-microsecond deadline. A shared ready signal covers storage and successful inbox ingress. Tests cover paused/expired budgets, bounded quotas, wake-before-park permits, stop cleanup, peer/control barriers, storage failures, elections, overlap and snapshots. One prior single-turn callback assumption failed and was corrected with owner-only bounded collection; original failure evidence is retained below. Architecture/pattern review: budget state has one Policy Object owner, signal has one shared assembly identity, callback bindings are allocated once, and no new worker, protocol API or persistence format is introduced.
 - Stage 4: PASS focused/native gates (90 tests: Transport 51, Aeron 21, Runtime peer codecs 5, normal-stage fixtures 6, cold fixtures 7; zero failures/errors/skips). Wire golden bytes, defensive copies, direct-buffer bounds/reuse/cleanup, real small claims and fragmented large offers, claim abort, retry/timeout/cancel/close, callback reentrancy and throwing queue observations are covered. All 932 Java/build inputs matched before and after the final gate. Full clean build and timed acceptance remain pending; [exact evidence](../benchmark/evidence/2026-11-12-five-stages/stage-4/gate.json) records task execution versus unchanged UP-TO-DATE results.
 - Stage 5: PASS focused Runtime/Storage gates (100 tests: 87 Runtime and 13 Storage, zero failures/errors/skips). Typed targets queue within the 32-receipt bound and adjacent compatible targets share a maximum-target publication; append-only combinations reuse the existing no-op-truncate replaceSuffix path. Real file observations confirm one DATA plus one METADATA force for compatible append/commit work. Gates cover FIFO/exactly-once callbacks, duplicate/term/capacity barriers, immutable executing batches, failure/stop, actual force failures and isolated child-JVM crash recovery. A real ApplyCoordinator fixture confirms durable maximum Apply may precede the last owner receipt callback. The prior serial-commit intermediate-index assertion and original failure evidence are retained. Architecture/pattern review: cohesive CommitProgress and immutable typed Command composition; no new public storage API, persistent/wire format or thread. Full combined build/native/Actions and Benchmark remain separately pending.
-- Observer/native compatibility: PASS on the combined stage-4 snapshot; all checkpoint/common-harness compatibility remains pending.
-- Final clean build, Actions, timed comparison, bilingual reports: NOT_RUN.
+- Observer/native compatibility: PASS on the combined stage-5 snapshot: six fresh normal/cold/preload fixture populations plus H/J delivery/startup reducers. Seven of 128 normal HyperRaft requests actually enter Apply before their own owner callback; schema 2 preserves this order and closes parent 12. Full historical-checkpoint/current-harness compatibility remains an Actions prerequisite.
+- Final local clean build: PASS, 889 test records, zero failures/errors; 202 integration tests passed. Five diagnostics-disabled records in the default test task are intentionally skipped, with their dedicated normal/cold profile tasks executed in the same build. ACTIVE_GATE 131/131, ARCHITECTURE_GATE 22/22, MISSING_TEST 0. All 934 Java/build inputs remained unchanged through the 28m56s build; [full evidence](../benchmark/evidence/2026-11-12-five-stages/full-clean/gate.json).
+- Final Python report/qualification suite: PASS, 181 tests. Remote Actions, timed comparison and measured bilingual reports: NOT_RUN.
 
 ## Stage 3 implementation decision
 

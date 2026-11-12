@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.observation.GroupReplicaStateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:39.046Z" hostname="LideMacBook-Pro-2.local" time="0.011">
+  <properties/>
+  <testcase name="lossRetainsObservedMembersAndIgnoresUnrelatedUnsupportedNodes()" classname="io.hyperraft.control.observation.GroupReplicaStateTest" time="0.004"/>
+  <testcase name="unreachableGroupKeepsRowsAndRejectsCrossSamplePagination()" classname="io.hyperraft.control.observation.GroupReplicaStateTest" time="0.001"/>
+  <testcase name="preservesLearnerAndSeparatesMatchCommitAndAppliedWithFixedBarrier()" classname="io.hyperraft.control.observation.GroupReplicaStateTest" time="0.002"/>
+  <testcase name="staleAndIncompatibleObservationsNeverReportCaughtUp()" classname="io.hyperraft.control.observation.GroupReplicaStateTest" time="0.002"/>
+  <testcase name="expiredApplyEvidenceInvalidatesMergedPhaseButPreservesLocalRole()" classname="io.hyperraft.control.observation.GroupReplicaStateTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

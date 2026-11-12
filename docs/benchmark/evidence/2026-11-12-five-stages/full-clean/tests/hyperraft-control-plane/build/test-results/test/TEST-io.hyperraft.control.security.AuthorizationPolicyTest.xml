@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.security.AuthorizationPolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:48.754Z" hostname="LideMacBook-Pro-2.local" time="0.004">
+  <properties/>
+  <testcase name="resourceGrantsDoNotCrossClusterOrResourceKind()" classname="io.hyperraft.control.security.AuthorizationPolicyTest" time="0.002"/>
+  <testcase name="deniesMissingIdentityAndViewerMutation()" classname="io.hyperraft.control.security.AuthorizationPolicyTest" time="0.001"/>
+  <testcase name="adminCannotBypassResourceScope()" classname="io.hyperraft.control.security.AuthorizationPolicyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

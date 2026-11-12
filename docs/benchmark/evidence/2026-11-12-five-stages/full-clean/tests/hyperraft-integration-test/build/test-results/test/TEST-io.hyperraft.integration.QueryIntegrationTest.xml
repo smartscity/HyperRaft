@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.QueryIntegrationTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:03:31.508Z" hostname="LideMacBook-Pro-2.local" time="19.332">
+  <properties/>
+  <testcase name="localReadReturnsAppliedStateWhileLocalLogHasUncommittedSuffix(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.246"/>
+  <testcase name="readsAndStateRemainGroupLocal(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="2.587"/>
+  <testcase name="hundredConcurrentQueriesComplete(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.525"/>
+  <testcase name="newLeaderCommitsItsNoOpBeforeServingRead(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="2.086"/>
+  <testcase name="shutdownFailsPendingReadWithoutRunningQuery(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.13"/>
+  <testcase name="largeQueryAndResultFailWithoutTruncation(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.151"/>
+  <testcase name="customQueryCodecRunsOnceAtEachClientServerBoundary(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.078"/>
+  <testcase name="lostQueryResponseCanBeRetriedWithoutMutation(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.692"/>
+  <testcase name="timedOutSlowQueryIsInterruptedAndDoesNotBlockLaterApply(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.439"/>
+  <testcase name="realAeronReadPathsAndLeaderNoOp(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.302"/>
+  <testcase name="noQuorumNeverDowngradesLinearizableButLocalStillReads(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.736"/>
+  <testcase name="readWaitsForAppliedBarrierAndQueryDoesNotRaceApply(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.234"/>
+  <testcase name="timedOutCallbackRemainsVisibleUntilItActuallyExits(Path)" classname="io.hyperraft.integration.QueryIntegrationTest" time="1.122"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Nov 13, 2026 12:03:45 AM io.hyperraft.server.query.QueryInvocation execute
+WARNING: Query failed groupId=query-group requestId=1 queryType=io.hyperraft.integration.QueryIntegrationTest$Slow
+java.lang.IllegalStateException: java.lang.InterruptedException: sleep interrupted
+	at io.hyperraft.integration.QueryIntegrationTest$Counter.query(QueryIntegrationTest.java:695)
+	at io.hyperraft.server.query.QueryInvocation.execute(QueryInvocation.java:41)
+	at io.hyperraft.server.query.QueryProcess.lambda$enqueue$0(QueryProcess.java:128)
+	at io.hyperraft.server.query.QueryExecution.run(QueryExecution.java:26)
+	at io.hyperraft.server.query.QueryProcess.lambda$enqueue$1(QueryProcess.java:126)
+	at io.hyperraft.runtime.state.ApplyGroup.query(ApplyGroup.java:241)
+	at io.hyperraft.runtime.state.StateQuery.execute(StateQuery.java:53)
+	at io.hyperraft.runtime.state.StateStripe.execute(StateStripe.java:269)
+	at io.hyperraft.tools.concurrent.mailbox.DisruptorMailbox.drain(DisruptorMailbox.java:94)
+	at io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:233)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep0(Native Method)
+	at java.base/java.lang.Thread.sleep(Thread.java:509)
+	at io.hyperraft.integration.QueryIntegrationTest$Counter.query(QueryIntegrationTest.java:691)
+	... 15 more
+
+Nov 13, 2026 12:03:45 AM io.hyperraft.server.query.QueryInvocation execute
+WARNING: Slow Query groupId=query-group requestId=1 queryType=io.hyperraft.integration.QueryIntegrationTest$Slow elapsedNanos=216121114
+Nov 13, 2026 12:03:50 AM io.hyperraft.server.query.QueryInvocation execute
+WARNING: Slow Query groupId=query-group requestId=1 queryType=io.hyperraft.integration.QueryIntegrationTest$Stubborn elapsedNanos=214397645
+]]></system-err>
+</testsuite>

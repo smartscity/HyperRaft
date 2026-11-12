@@ -1,0 +1,74 @@
+{
+  "case": "JRAFT",
+  "engine": "JRAFT",
+  "count": 128,
+  "meansMs": {
+    "dispatchToCompute": 2.027906609375,
+    "leaderReadOverlap": null,
+    "leaderExecuteOverlap": null,
+    "previousBusinessOverlap": 0.6175404609375,
+    "uncovered": 1.4103661484375,
+    "acceptedToFirstSend": 0.84697553125
+  },
+  "meanPredecessorsUninstalled": 24.09375,
+  "readWallTotalMs": null,
+  "readCpuTotalMs": null,
+  "executeWallTotalMs": null,
+  "readMonitorWaitMs": null,
+  "readMonitorEvents": null,
+  "maxReadMonitorWaitMs": null,
+  "gcPauseTotalMs": 0.0,
+  "distributions": {
+    "dispatchToCompute": {
+      "count": 128,
+      "meanMs": 2.027906609375,
+      "maxMs": 5.825331,
+      "p50Ms": 0.941376,
+      "p95Ms": 5.396931,
+      "p99Ms": 5.778631,
+      "p999Ms": 5.825331
+    },
+    "previousBusinessOverlap": {
+      "count": 128,
+      "meanMs": 0.6175404609375,
+      "maxMs": 1.681222,
+      "p50Ms": 0.303331,
+      "p95Ms": 1.558861,
+      "p99Ms": 1.666808,
+      "p999Ms": 1.681222
+    },
+    "uncovered": {
+      "count": 128,
+      "meanMs": 1.4103661484375,
+      "maxMs": 4.144109,
+      "p50Ms": 0.666746,
+      "p95Ms": 3.83807,
+      "p99Ms": 4.111823,
+      "p999Ms": 4.144109
+    },
+    "acceptedToFirstSend": {
+      "count": 128,
+      "meanMs": 0.84697553125,
+      "maxMs": 2.445706,
+      "p50Ms": 0.852459,
+      "p95Ms": 1.451284,
+      "p99Ms": 2.445706,
+      "p999Ms": 2.445706
+    }
+  },
+  "commitDispatchBeforeAppendMarker": {
+    "count": 0,
+    "markerLag": null,
+    "signedMeanMs": null,
+    "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker."
+  },
+  "applyBeforeOwnerCallback": {
+    "count": 0,
+    "callbackLag": null
+  },
+  "applyBeforeDurableMarker": {
+    "count": 0,
+    "markerLag": null
+  },
+  "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point."
+}

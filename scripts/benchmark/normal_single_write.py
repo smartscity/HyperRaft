@@ -36,7 +36,7 @@ def fixtures(root):
             print(engine+': atomic hierarchy and parent closure PASS', flush=True)
 
 
-def validate(output, report):
+def validate(output, report, write_summary=True):
     receipt = read_json(output/'receipt.json')
     if (receipt['status']!='COMPLETE' or receipt['plan']!=schedule()
             or len(receipt['cases'])!=12 or receipt['source']!=receipt['finalSource']
@@ -84,13 +84,14 @@ def validate(output, report):
                  percentiles='N/A',capacity='N/A',illustratedTrial=1)
     if receipt.get('atomicProbes'):
         summary['atomicProbes'] = True
-    report.mkdir(parents=True,exist_ok=True)
-    write_json(report/'single-summary.json',summary)
+    if write_summary:
+        report.mkdir(parents=True,exist_ok=True)
+        write_json(report/'single-summary.json',summary)
     print('PASS: 12/12 independent first-write samples; 6/6 complete traces',flush=True)
     return summary
 
 
-def run(output, data, report, atomic=False):
+def run(output, data, report, atomic=False, qualification=None, reduce_results=True):
     root=Path(__file__).resolve().parents[2]
     output,data=output.resolve(),data.resolve()
     output.mkdir(parents=True,exist_ok=False)
@@ -98,6 +99,8 @@ def run(output, data, report, atomic=False):
     source=source_snapshot(root)
     if source['dirty']:
         raise ValueError('timed run requires clean checkout')
+    if qualification is not None and qualification.get('source') != source:
+        raise ValueError('source changed after cold runtime qualification')
     harnesses=list((root/'hyperraft-benchmark/build/install/hyperraft-benchmark/lib').glob('hyperraft-benchmark-*.jar'))
     if len(harnesses)!=1:
         raise ValueError('missing harness')
@@ -108,6 +111,8 @@ def run(output, data, report, atomic=False):
                  workflow=dict(runId=os.environ.get('GITHUB_RUN_ID','LOCAL'),
                                attempt=os.environ.get('GITHUB_RUN_ATTEMPT','1')))
     receipt['atomicProbes'] = atomic
+    if qualification is not None:
+        receipt['runtimeQualification'] = qualification
     native=output/'native-logs'
     native.mkdir()
     java=str(Path(os.environ['JAVA_HOME'])/'bin/java')
@@ -156,7 +161,7 @@ def run(output, data, report, atomic=False):
         receipt['wallSeconds']=time.monotonic()-started
         write_json(output/'receipt.json',receipt)
         write_json(output/'manifest.json',manifest(output))
-    return validate(output,report)
+    return validate(output,report) if reduce_results else None
 
 
 if __name__=='__main__':

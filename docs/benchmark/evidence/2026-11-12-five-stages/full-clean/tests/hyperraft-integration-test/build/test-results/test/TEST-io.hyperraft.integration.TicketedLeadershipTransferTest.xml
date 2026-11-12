@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.TicketedLeadershipTransferTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:09:21.298Z" hostname="LideMacBook-Pro-2.local" time="7.372">
+  <properties/>
+  <testcase name="transfersOnceWithDurableElectionAndCanTransferBackInNewTerm()" classname="io.hyperraft.integration.TicketedLeadershipTransferTest" time="2.014"/>
+  <testcase name="sourceRetirementBeforeStartAndRestartNeverReusesTheOldLifetime()" classname="io.hyperraft.integration.TicketedLeadershipTransferTest" time="2.132"/>
+  <testcase name="retirementClosesDelayedTriggerBeforeAnotherAttemptWithoutStoppingWrites()" classname="io.hyperraft.integration.TicketedLeadershipTransferTest" time="1.458"/>
+  <testcase name="explicitRecoveryFencesUnreachableTargetAndDoesNotReplayRecovery()" classname="io.hyperraft.integration.TicketedLeadershipTransferTest" time="1.767"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

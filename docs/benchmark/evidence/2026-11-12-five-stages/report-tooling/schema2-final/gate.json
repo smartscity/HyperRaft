@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "scope": "Offline reducer and report contracts; no timed engine execution",
+  "benchmark": "NOT RUN",
+  "python": {
+    "tests": 181,
+    "seconds": "2.485",
+    "command": "python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py'",
+    "result": "PASS",
+    "reportTests": 10,
+    "commitObservationTests": 5
+  },
+  "schema2": {
+    "parent12": "COMMIT_SUBMITTED to COMPUTE, exact per-request closure",
+    "parents10and11": "Original complete queue/execution marker spans retained",
+    "orders": [
+      "CALLBACK_BEFORE_APPLY",
+      "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK",
+      "APPLY_BEFORE_DURABLE_MARKER"
+    ],
+    "rawClocks": "Preserved with signed offsets; legacy intersection view retained",
+    "nativeBehaviorEvidence": "../../stage-5/gate.json",
+    "nativeBehaviorTest": "CommitPublicationTest.realApplyCanObserveCombinedMaximumBeforeTheLastOwnerCallback"
+  },
+  "render": {
+    "status": "PASS",
+    "scope": "Synthetic bilingual output, XML-parsed resource SVG and self-contained local links only; actual final Mermaid browser publication remains pending"
+  },
+  "source_sha256": {
+    "scripts/benchmark/normal_commit_observation.py": "3ea0879a716ba5e23284a7ad0021a1b7213e464e68bb26c5c548d62ecf419f6e",
+    "scripts/benchmark/test_normal_commit_observation.py": "ecf5bed9d3eed0345047502b0f31cf43e8f5658a35593a3a166764a44d7b2b64",
+    "scripts/benchmark/normal_structural_review.py": "35ac21ad2e25f84439403087785fa913286aaa8307b69a07817998c87ae17892",
+    "scripts/benchmark/test_normal_structural_review.py": "767e1fb9ffce82ec6ffd74d3927a1fcee45b91918e7ac6dc8571784b51cf62e0",
+    "scripts/benchmark/normal_write_attribution.py": "781ebb943323abbf3bbca444c0a6208ed3da7fb17e8fe6fd6d2c7547830ffb65",
+    "scripts/benchmark/normal_single_analysis.py": "d70268efcedd37859e17b2e30bbce3b37eb0d5933ef203bd60f3803f24439f19",
+    "scripts/benchmark/normal_atomic_analysis.py": "ce1c635e29192a8144ccd4181e973c0a5d2e23163d32268415e84b5108d4c2e3",
+    "scripts/benchmark/normal_admission_analysis.py": "f97f6c3c4be9512f5839fb675a6f5490749efb5c64b04afa75be86cf1214907a",
+    "scripts/benchmark/normal_stage_analysis.py": "cc0cb8f78cbeef08c208c1c81c594f1b42b2e13eb1760e05c056ed666d00d30a",
+    "scripts/benchmark/normal_structural_stages.py": "989b37b010a2771a571339ae863cb9f8a4c551725d2a8175f2f8c260d4bead49",
+    "scripts/benchmark/test_normal_structural_stages.py": "a02e019d0f117977d08c5de753c29b301c68a203a96fdaded7c7a9d8e69dff91"
+  },
+  "nativeFixtureReplay": "Pending root full clean gate completion; phase4 prior replay remains separately archived",
+  "oldRuntimeCommonHarness": "Pending root complete historical runtime installation qualification",
+  "reportQualification": "Rejects duplicate/incomplete cold engine/profile/trial matrix, diagnostic mismatch and stale manifest stamp before report acceptance"
+}

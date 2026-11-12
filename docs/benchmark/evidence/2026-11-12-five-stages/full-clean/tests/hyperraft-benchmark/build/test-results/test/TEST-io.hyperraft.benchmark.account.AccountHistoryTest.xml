@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.account.AccountHistoryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:06.978Z" hostname="LideMacBook-Pro-2.local" time="0.528">
+  <properties/>
+  <testcase name="publicStateDefensivelyCopiesCallerOwnedCollections()" classname="io.hyperraft.benchmark.account.AccountHistoryTest" time="0.001"/>
+  <testcase name="copiedAndSharedModelsProduceIdenticalHistorySnapshotsAndRetries()" classname="io.hyperraft.benchmark.account.AccountHistoryTest" time="0.32"/>
+  <testcase name="arbitraryIdsRemainIndexedAndOrderedOutboxSurvivesAllBlockBoundaries()" classname="io.hyperraft.benchmark.account.AccountHistoryTest" time="0.206"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

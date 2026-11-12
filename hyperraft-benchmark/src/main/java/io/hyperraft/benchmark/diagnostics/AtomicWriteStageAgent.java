@@ -72,10 +72,10 @@ public final class AtomicWriteStageAgent {
                         "submitAppend", "submit", "submitCommit", "complete", "completeBatch", "beginTurn", "finishTurn"}),
                 Map.entry("io.hyperraft.runtime.replica.OrderedStorageQueue", new String[] {
                         "submit", "beginOwnerBatch", "finishOwnerBatch", "completed", "take", "consume", "yieldWorker"}),
-                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Commit", new String[] {"execute"}),
-                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Append", new String[] {"execute"}),
-                Map.entry("io.hyperraft.runtime.replica.StorageWrite$CommitBatch", new String[] {"execute"}),
-                Map.entry("io.hyperraft.runtime.replica.StorageWrite$AppendCommit", new String[] {"execute"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Commit", new String[] {"execute", "merge"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$Append", new String[] {"execute", "merge"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$CommitBatch", new String[] {"execute", "merge"}),
+                Map.entry("io.hyperraft.runtime.replica.StorageWrite$AppendCommit", new String[] {"execute", "merge"}),
                 Map.entry("io.hyperraft.runtime.replica.LeaderReplicationFlow", new String[] {
                         "prepareAppend", "sendAppend", "advanceCommit", "appendDurable", "flushProgress", "finishTurn", "acceptedReplication"}),
                 Map.entry("io.hyperraft.runtime.replica.AcceptedLeaderLog", new String[] {"accept", "durable", "next"}),

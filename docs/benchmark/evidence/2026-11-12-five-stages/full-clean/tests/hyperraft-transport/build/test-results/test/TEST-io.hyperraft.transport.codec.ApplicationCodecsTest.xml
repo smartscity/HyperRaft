@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.codec.ApplicationCodecsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:48.005Z" hostname="LideMacBook-Pro-2.local" time="0.151">
+  <properties/>
+  <testcase name="sbeLoadsIndependentCompatiblePairs(Path)" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.101"/>
+  <testcase name="malformedProvidersAndProviderFailuresDoNotFallback(Path)" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.009"/>
+  <testcase name="missingOrEmptyProvidersFail(Path)" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.009"/>
+  <testcase name="overlappingProvidersFailRegardlessOfDiscoveryOrder(Path)" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.012"/>
+  <testcase name="recordDoesNotInspectBrokenSbeProviders(Path)" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.011"/>
+  <testcase name="explicitLegacyOverridesArePreservedAndSbeConflictsFail()" classname="io.hyperraft.transport.codec.ApplicationCodecsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

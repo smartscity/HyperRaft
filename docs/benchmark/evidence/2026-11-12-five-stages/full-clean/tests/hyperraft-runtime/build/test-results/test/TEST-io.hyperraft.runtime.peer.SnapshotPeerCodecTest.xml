@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:12:31.237Z" hostname="LideMacBook-Pro-2.local" time="0.016">
+  <properties/>
+  <testcase name="unknownVersionTruncationAndOversizedChunkFailClosed()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.003"/>
+  <testcase name="chunkAndResultRoundTripAtMaximumBound()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.009"/>
+  <testcase name="jointConfigurationTravelsWithSnapshotChunk()" classname="io.hyperraft.runtime.peer.SnapshotPeerCodecTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

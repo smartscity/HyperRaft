@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "Offline report/reducer contracts, not timed performance",
+  "benchmark": "NOT RUN",
+  "python": {
+    "tests": 172,
+    "reportTests": 8,
+    "command": "python3 -m unittest discover -s scripts/benchmark -p 'test_*.py'",
+    "result": "PASS"
+  },
+  "nativeFixtureReplay": {
+    "status": "PASS",
+    "source": "Already generated probe-gate current-runtime 128-request fixed fixtures; no new engine execution",
+    "hyperraft": "128 exact admission/commit partitions, 6 actual durable batches",
+    "jraft": "Structural child N/A preserved"
+  },
+  "render": {
+    "status": "PASS",
+    "scope": "Synthetic bilingual template and SVG XML parsing only; final real browser/Mermaid review remains pending"
+  },
+  "tested_source_sha256": {
+    "scripts/benchmark/normal_structural_review.py": "9d737ad35f7ee88b707ccf2f76dd06db16c9e7eb86c6479ef7a6452529ad01fc",
+    "scripts/benchmark/test_normal_structural_review.py": "d7d25496f47fb8e035bdf7b3e393091cdddbf88f643410b160e7d9679226d359"
+  },
+  "optionalColdTargets": "Phase-3 PASS: see cold-observers-phase3/gate.json; phase-4/5 and complete runtime compatibility pending",
+  "full_suite_source_sha256": {
+    "scripts/benchmark/normal_structural_review.py": "9d737ad35f7ee88b707ccf2f76dd06db16c9e7eb86c6479ef7a6452529ad01fc",
+    "scripts/benchmark/test_normal_structural_review.py": "d7d25496f47fb8e035bdf7b3e393091cdddbf88f643410b160e7d9679226d359"
+  }
+}

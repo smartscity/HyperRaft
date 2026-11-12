@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.membership.MembershipLogTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:12:28.516Z" hostname="LideMacBook-Pro-2.local" time="2.712">
+  <properties/>
+  <testcase name="installChecksCompactedMembershipBeforePublicationAndCanRetry(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.823"/>
+  <testcase name="compactedConfigurationRecoversWithUncommittedSuffixAndConflictReplay(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.585"/>
+  <testcase name="jointActivationTruncationAndSnapshotBoundary(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.438"/>
+  <testcase name="directVoterChangeCannotBypassJoint(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.227"/>
+  <testcase name="checkpointCannotClaimDataIndexButUnknownRemoteHistoryRemainsInstallable(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.382"/>
+  <testcase name="restartFromUncommittedJointUsesTheEffectiveJointRule(Path)" classname="io.hyperraft.runtime.membership.MembershipLogTest" time="0.251"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

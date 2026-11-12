@@ -5,6 +5,7 @@ from pathlib import Path
 
 from normal_stage_analysis import correlate, trace_rows
 from normal_path_breakdown import ack_peers, observed_window
+from normal_commit_observation import observe as commit_observation
 
 
 def one(events, description):
@@ -168,8 +169,9 @@ def analyze(folder):
         commit_begin = point(leader, 'COMMIT_IO_BEGIN')['startNanos']
         commit_end = point(leader, 'COMMIT_DURABLE')['startNanos']
         committed = point(leader, 'COMMITTED')['startNanos']
-        result['phase12'] = dict(storageQueue=commit_begin-commit, persistence=commit_end-commit_begin,
-                                ownerPickup=committed-commit_end, applyHandoff=compute['startNanos']-committed)
+        observation = commit_observation([commit,commit_begin,commit_end,committed],compute['startNanos'])
+        result['phase12Observation'] = observation
+        result['phase12'] = observation['partsNanos']
         for stage in ('SERVER_SUBMIT','MAILBOX_OFFER','MAILBOX_DRAIN'):
             points[stage] = one([e for e in measured if e['stage']==stage],stage)['startNanos']
         result['phase1'] = dict(caller=points['SERVER_SUBMIT']-start,

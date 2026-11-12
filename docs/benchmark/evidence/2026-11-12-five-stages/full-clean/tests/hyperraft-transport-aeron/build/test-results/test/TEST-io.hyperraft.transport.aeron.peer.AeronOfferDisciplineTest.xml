@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:52.154Z" hostname="LideMacBook-Pro-2.local" time="1.415">
+  <properties/>
+  <testcase name="closeWaitsForTheActiveOfferBeforeReleasingItsFrame(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.124"/>
+  <testcase name="adminActionRetainsAcceptedMessageUntilOfferSucceeds(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.12"/>
+  <testcase name="closedAndMaxPositionFailExplicitlyAndReleaseCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.114"/>
+  <testcase name="throwingQueueObservationFailsTheFutureWithoutDuplicatingAdmissionCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.122"/>
+  <testcase name="throwingDrainDuringCloseStillSettlesEveryAcceptedSend(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.113"/>
+  <testcase name="sustainedPressureEndsInExplicitTimeoutAndCreditReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.324"/>
+  <testcase name="cancellationKeepsAcceptedFrameAndCreditUntilPublicationOrClose(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.126"/>
+  <testcase name="backPressuredOfferIsNotSuccessAndRetriesAfterCapacityReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.117"/>
+  <testcase name="publicationFailureDoesNotDropQueuedSendOrItsCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.124"/>
+  <testcase name="successCallbackCanReenterSendThenCloseWithoutLosingAcceptedWork(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

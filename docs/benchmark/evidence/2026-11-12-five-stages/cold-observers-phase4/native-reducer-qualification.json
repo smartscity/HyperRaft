@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "benchmark": "NOT RUN",
+  "fixtures": [
+    {
+      "case": "normal-fixed",
+      "engine": "HYPERRAFT",
+      "status": "PASS",
+      "source": "hyperraft-benchmark/build/fixed-stage-case-fixtures/HYPERRAFT/20261112-152541-normal-stages-7d976039-c6ee-4fab-a371-7802174fe59e",
+      "requests": 128,
+      "admissionSchema": 2
+    },
+    {
+      "case": "normal-fixed",
+      "engine": "JRAFT",
+      "status": "PASS",
+      "source": "hyperraft-benchmark/build/fixed-stage-case-fixtures/JRAFT/20261112-152559-normal-stages-61171488-b7cc-400d-9067-77bb2231db30",
+      "requests": 128,
+      "admissionSchema": null
+    },
+    {
+      "case": "cold-fixed",
+      "engine": "HYPERRAFT",
+      "status": "COMPLETE",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT/20261112-152627-normal-single-d6a7be8c-f7c8-417c-855b-3fa730dce554",
+      "regions": 28,
+      "admissionSchema": 2
+    },
+    {
+      "case": "cold-fixed",
+      "engine": "JRAFT",
+      "status": "COMPLETE",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/JRAFT/20261112-152642-normal-single-57b83801-2d0b-43e9-bc09-f1326d8b0159",
+      "regions": 14,
+      "admissionSchema": null
+    },
+    {
+      "case": "cold-fixed",
+      "engine": "HYPERRAFT-preload",
+      "status": "COMPLETE",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT-preload/20261112-152650-normal-single-4283f6f9-6012-4811-81d9-626ad364bf74",
+      "regions": 28,
+      "admissionSchema": 2
+    },
+    {
+      "case": "cold-fixed",
+      "engine": "JRAFT-preload",
+      "status": "COMPLETE",
+      "source": "hyperraft-benchmark/build/single-write-fixtures/JRAFT-preload/20261112-152704-normal-single-7df76ede-ac3e-4e60-a8b2-f3888b238708",
+      "regions": 14,
+      "admissionSchema": null
+    }
+  ]
+}

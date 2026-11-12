@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "production_and_probe_checkpoint": "5ac2497",
+  "benchmark": "NOT RUN",
+  "nativeGate": "../stage-4/gate.json",
+  "nativeSourceManifest": "../stage-4/source-inputs.json",
+  "nativeLog": "../stage-4/gradle.log",
+  "nativeBenchmarkTests": {
+    "normalStageTest": 6,
+    "singleWriteTest": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reducerQualification": "native-reducer-qualification.json",
+  "scope": "Actual exported fixed-operation H/J normal and cold/preload fixtures; all parent/atomic/admission reducers COMPLETE",
+  "tested_probe_sha256": {
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/diagnostics/AtomicWriteStageAgent.java": "3ac970a98fc0c0525ebb8507a286f9d2e3157646917d39472e69024ce811c531",
+    "hyperraft-benchmark/src/test/java/io/hyperraft/benchmark/NormalSingleWriteTest.java": "0d26455782a55d44c746d9d3be24f3cadd4962ee3846aa84bd9d8708acee0e00"
+  },
+  "remaining": "Phase-5 fused/merged command observation and complete historical-runtime/common-harness matrix pending"
+}

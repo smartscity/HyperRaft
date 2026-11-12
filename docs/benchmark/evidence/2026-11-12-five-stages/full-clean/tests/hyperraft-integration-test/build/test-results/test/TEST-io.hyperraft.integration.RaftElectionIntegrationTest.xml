@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RaftElectionIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:03:50.841Z" hostname="LideMacBook-Pro-2.local" time="22.638">
+  <properties/>
+  <testcase name="persistedTwoToTwoSplitVoteRecoversInANewTerm(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="4.311"/>
+  <testcase name="threeNodesElectOneLeaderAndHeartbeatsKeepItStable(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="2.039"/>
+  <testcase name="higherTermVoteMakesLeaderStepDownAndElectionCanContinue(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="1.964"/>
+  <testcase name="shutdownReleasesServerOwnedThreads(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="1.122"/>
+  <testcase name="staleHeartbeatDoesNotRefreshElectionDeadline(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="1.677"/>
+  <testcase name="higherTermResponseMakesLeaderStepDown(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="2.263"/>
+  <testcase name="nearSimultaneousTimeoutsEventuallyConverge(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="1.304"/>
+  <testcase name="stoppedLeaderIsReplacedAndOldLeaderRejoinsAsFollower(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="1.881"/>
+  <testcase name="fiveVotersKeepQuorumWithThreeAndCannotElectWithTwo(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="3.874"/>
+  <testcase name="loneVoterCannotElectLeader(Path)" classname="io.hyperraft.integration.RaftElectionIntegrationTest" time="2.2"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

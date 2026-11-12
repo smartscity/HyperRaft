@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.control.observation.NodeTelemetryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-12T15:57:39.075Z" hostname="LideMacBook-Pro-2.local" time="4.079">
+  <properties/>
+  <testcase name="scalarParserEnforcesLabelsBoundsAndReportsTruncation()" classname="io.hyperraft.control.observation.NodeTelemetryTest" time="0.022"/>
+  <testcase name="cacheCoalescesBoundsPendingAndRecentEntriesAndRetriesExpiredFailures()" classname="io.hyperraft.control.observation.NodeTelemetryTest" time="0.004"/>
+  <testcase name="slowExporterConsumesOnlyTheProbeBudget()" classname="io.hyperraft.control.observation.NodeTelemetryTest" time="4.02"/>
+  <testcase name="readsConfiguredIdentityAndPreservesNonFiniteMetrics()" classname="io.hyperraft.control.observation.NodeTelemetryTest" time="0.01"/>
+  <testcase name="rejectsWrongIdentitiesMalformedDataRedirectsAndOversizedResponses()" classname="io.hyperraft.control.observation.NodeTelemetryTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

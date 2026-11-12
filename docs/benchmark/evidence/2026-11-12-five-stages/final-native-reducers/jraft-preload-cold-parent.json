@@ -1,0 +1,228 @@
+{
+  "engine": "JRAFT",
+  "e2eNanos": 41480852,
+  "baseline": {
+    "stableStartNanos": 460950647075537,
+    "readyNanos": 460951156589211,
+    "observations": 45,
+    "snapshot": {
+      "leaderTerm": 1,
+      "replicas": [
+        {
+          "node": "127.0.0.1:58271",
+          "leader": "127.0.0.1:58271",
+          "isLeader": true,
+          "lastIndex": 1,
+          "committedIndex": 1,
+          "appliedIndex": 1,
+          "healthy": true
+        },
+        {
+          "node": "127.0.0.1:58272",
+          "leader": "127.0.0.1:58271",
+          "isLeader": false,
+          "lastIndex": 1,
+          "committedIndex": 1,
+          "appliedIndex": 1,
+          "healthy": true
+        },
+        {
+          "node": "127.0.0.1:58273",
+          "leader": "127.0.0.1:58271",
+          "isLeader": false,
+          "lastIndex": 1,
+          "committedIndex": 1,
+          "appliedIndex": 1,
+          "healthy": true
+        }
+      ]
+    }
+  },
+  "noPreviousBusiness": "PASS",
+  "oneEntryEachReplica": "PASS",
+  "diagnostic": true,
+  "postRequestHigherIndexSends": [],
+  "index": 2,
+  "leader": "127.0.0.1:58271",
+  "stages": {
+    "admission": 306955,
+    "consensus_apply": 40873739,
+    "compute": 85063,
+    "install": 85476,
+    "delivery": 129619,
+    "storage_queue": 259295,
+    "storage_io": 19327400,
+    "replication": 40011234,
+    "commit_ready": 40673339,
+    "apply_dispatch": 200400
+  },
+  "milestonesNanos": {
+    "issue": 0,
+    "accepted": 306955,
+    "sent": 890730,
+    "ack": 40901964,
+    "commit": 40980294,
+    "compute": 41180694,
+    "install": 41265757,
+    "installed": 41351233,
+    "result": 41480852
+  },
+  "phase9": {
+    "beforeSend": 583775,
+    "replication": 40011234,
+    "ackToDispatch": 78330
+  },
+  "initializationPersistenceSettled": "PASS",
+  "followers": {
+    "127.0.0.1:58272": {
+      "begin": 2319575,
+      "end": 39878472,
+      "duration": 37558897,
+      "forceNanos": null,
+      "otherNanos": null,
+      "received": 2187559,
+      "queueNanos": 132016
+    },
+    "127.0.0.1:58273": {
+      "begin": 2319394,
+      "end": 39879598,
+      "duration": 37560204,
+      "forceNanos": null,
+      "otherNanos": null,
+      "received": 2187436,
+      "queueNanos": 131958
+    }
+  },
+  "leaderStorage": {
+    "begin": 566250,
+    "end": 19893650,
+    "duration": 19327400,
+    "forceNanos": null,
+    "otherNanos": null
+  },
+  "ackPeer": "UNKNOWN",
+  "phase8": "UNKNOWN: ACK peer/receive markers unavailable",
+  "phase12": {
+    "queueAndApplyHandoff": 200400
+  },
+  "phase1": "UNKNOWN: internal split unavailable",
+  "timedCalls": [
+    {
+      "stage": "J_PUBLICATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58273",
+      "thread": "JRaft-Rpc-Closure-Executor-9",
+      "begin": 18188570,
+      "end": 18501523,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PUBLICATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58272",
+      "thread": "JRaft-Rpc-Closure-Executor-8",
+      "begin": 18137506,
+      "end": 18501656,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58272",
+      "thread": "Append-Entries-Thread-Send3",
+      "begin": 41084618,
+      "end": 41138463,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58273",
+      "thread": "Append-Entries-Thread-Send2",
+      "begin": 41044430,
+      "end": 41115460,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PUBLICATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58273",
+      "thread": "JRaft-Group-Default-Executor-11",
+      "begin": 896379,
+      "end": 1260152,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58273",
+      "thread": "JRaft-Group-Default-Executor-11",
+      "begin": 588778,
+      "end": 1280601,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58273",
+      "thread": "JRaft-Group-Default-Executor-11",
+      "begin": 1283832,
+      "end": 1361597,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PUBLICATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58272",
+      "thread": "JRaft-Group-Default-Executor-10",
+      "begin": 896421,
+      "end": 1257844,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58272",
+      "thread": "JRaft-Group-Default-Executor-10",
+      "begin": 546726,
+      "end": 1279366,
+      "cpuNanos": null
+    },
+    {
+      "stage": "J_PREPARATION",
+      "node": "127.0.0.1:58271",
+      "peer": "127.0.0.1:58272",
+      "thread": "JRaft-Group-Default-Executor-10",
+      "begin": 1282828,
+      "end": 1342065,
+      "cpuNanos": null
+    },
+    {
+      "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+      "node": "",
+      "peer": "",
+      "thread": "JRaft-NodeImpl-Disruptor-0",
+      "begin": 364239,
+      "end": 503582,
+      "cpuNanos": null
+    },
+    {
+      "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+      "node": "",
+      "peer": "",
+      "thread": "group-1/PeerPair[127.0.0.1:58272 -> 127.0.0.1:58271]-AppendEntriesThread0",
+      "begin": 2198987,
+      "end": 2286586,
+      "cpuNanos": null
+    },
+    {
+      "stage": "com.alipay.sofa.jraft.storage.impl.LogManagerImpl.appendEntries",
+      "node": "",
+      "peer": "",
+      "thread": "group-1/PeerPair[127.0.0.1:58273 -> 127.0.0.1:58271]-AppendEntriesThread0",
+      "begin": 2198987,
+      "end": 2276356,
+      "cpuNanos": null
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "case": "HYPERRAFT",
+  "engine": "HYPERRAFT",
+  "count": 128,
+  "meansMs": {
+    "dispatchToCompute": 141.4189243203125,
+    "leaderReadOverlap": 0.1111431796875,
+    "leaderExecuteOverlap": 4.5580462734375,
+    "previousBusinessOverlap": 2.6907525390625,
+    "uncovered": 136.7497348671875,
+    "acceptedToFirstSend": 51.4188664609375,
+    "durableAndAckToCommitDispatch": 1.5392966640625,
+    "commitQueueOverlap": 81.7828063203125,
+    "commitIoOverlap": 56.469045515625,
+    "commitCallbackOverlap": 0.6186740390625,
+    "afterCallbackOverlap": 2.5483984453125,
+    "commitCorrected.storageQueue": 81.7828063203125,
+    "commitCorrected.persistence": 56.469045515625,
+    "commitCorrected.ownerPickup": 0.5392433046875,
+    "commitCorrected.applyHandoff": 2.6278291796875
+  },
+  "meanPredecessorsUninstalled": 31.4921875,
+  "readWallTotalMs": 0.419959,
+  "readCpuTotalMs": 1.415,
+  "executeWallTotalMs": 15.626388,
+  "readMonitorWaitMs": 0.0,
+  "readMonitorEvents": 0,
+  "maxReadMonitorWaitMs": 0.0,
+  "gcPauseTotalMs": 0.0,
+  "distributions": {
+    "dispatchToCompute": {
+      "count": 128,
+      "meanMs": 141.4189243203125,
+      "maxMs": 267.097515,
+      "p50Ms": 150.583763,
+      "p95Ms": 264.706699,
+      "p99Ms": 266.751714,
+      "p999Ms": 267.097515
+    },
+    "leaderReadOverlap": {
+      "count": 128,
+      "meanMs": 0.1111431796875,
+      "maxMs": 0.348329,
+      "p50Ms": 0.059626,
+      "p95Ms": 0.327461,
+      "p99Ms": 0.345359,
+      "p999Ms": 0.348329
+    },
+    "leaderExecuteOverlap": {
+      "count": 128,
+      "meanMs": 4.5580462734375,
+      "maxMs": 11.176948,
+      "p50Ms": 3.339633,
+      "p95Ms": 10.59502,
+      "p99Ms": 11.073002,
+      "p999Ms": 11.176948
+    },
+    "previousBusinessOverlap": {
+      "count": 128,
+      "meanMs": 2.6907525390625,
+      "maxMs": 6.981208,
+      "p50Ms": 1.836544,
+      "p95Ms": 6.636616,
+      "p99Ms": 6.920194,
+      "p999Ms": 6.981208
+    },
+    "uncovered": {
+      "count": 128,
+      "meanMs": 136.7497348671875,
+      "maxMs": 265.07641,
+      "p50Ms": 141.191293,
+      "p95Ms": 264.225346,
+      "p99Ms": 264.901038,
+      "p999Ms": 265.07641
+    },
+    "acceptedToFirstSend": {
+      "count": 128,
+      "meanMs": 51.4188664609375,
+      "maxMs": 130.638071,
+      "p50Ms": 25.40292,
+      "p95Ms": 127.270136,
+      "p99Ms": 130.292595,
+      "p999Ms": 130.638071
+    },
+    "durableAndAckToCommitDispatch": {
+      "count": 128,
+      "meanMs": 1.5392966640625,
+      "maxMs": 2.235533,
+      "p50Ms": 1.742415,
+      "p95Ms": 2.235533,
+      "p99Ms": 2.235533,
+      "p999Ms": 2.235533
+    },
+    "commitQueueOverlap": {
+      "count": 128,
+      "meanMs": 81.7828063203125,
+      "maxMs": 131.74597,
+      "p50Ms": 73.925826,
+      "p95Ms": 131.74597,
+      "p99Ms": 131.74597,
+      "p999Ms": 131.74597
+    },
+    "commitIoOverlap": {
+      "count": 128,
+      "meanMs": 56.469045515625,
+      "maxMs": 133.422724,
+      "p50Ms": 55.606401,
+      "p95Ms": 133.422724,
+      "p99Ms": 133.422724,
+      "p999Ms": 133.422724
+    },
+    "commitCallbackOverlap": {
+      "count": 128,
+      "meanMs": 0.6186740390625,
+      "maxMs": 4.387911,
+      "p50Ms": 0.366937,
+      "p95Ms": 4.387911,
+      "p99Ms": 4.387911,
+      "p999Ms": 4.387911
+    },
+    "afterCallbackOverlap": {
+      "count": 128,
+      "meanMs": 2.5483984453125,
+      "maxMs": 8.609501,
+      "p50Ms": 2.099824,
+      "p95Ms": 7.260691,
+      "p99Ms": 8.347169,
+      "p999Ms": 8.609501
+    },
+    "commitCorrected.storageQueue": {
+      "count": 128,
+      "meanMs": 81.7828063203125,
+      "maxMs": 131.74597,
+      "p50Ms": 73.925826,
+      "p95Ms": 131.74597,
+      "p99Ms": 131.74597,
+      "p999Ms": 131.74597
+    },
+    "commitCorrected.persistence": {
+      "count": 128,
+      "meanMs": 56.469045515625,
+      "maxMs": 133.422724,
+      "p50Ms": 55.606401,
+      "p95Ms": 133.422724,
+      "p99Ms": 133.422724,
+      "p999Ms": 133.422724
+    },
+    "commitCorrected.ownerPickup": {
+      "count": 128,
+      "meanMs": 0.5392433046875,
+      "maxMs": 4.387911,
+      "p50Ms": 0.366937,
+      "p95Ms": 4.387911,
+      "p99Ms": 4.387911,
+      "p999Ms": 4.387911
+    },
+    "commitCorrected.applyHandoff": {
+      "count": 128,
+      "meanMs": 2.6278291796875,
+      "maxMs": 8.609501,
+      "p50Ms": 2.099824,
+      "p95Ms": 7.260691,
+      "p99Ms": 8.347169,
+      "p999Ms": 8.609501
+    }
+  },
+  "commitDispatchBeforeAppendMarker": {
+    "count": 0,
+    "markerLag": null,
+    "signedMeanMs": 1.5392966640625,
+    "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker."
+  },
+  "applyBeforeOwnerCallback": {
+    "count": 7,
+    "callbackLag": {
+      "count": 7,
+      "meanMs": 3.114410285714286,
+      "maxMs": 3.679175,
+      "p50Ms": 3.070253,
+      "p95Ms": 3.679175,
+      "p99Ms": 3.679175,
+      "p999Ms": 3.679175
+    }
+  },
+  "applyBeforeDurableMarker": {
+    "count": 0,
+    "markerLag": null
+  },
+  "commitApplyObservation": {
+    "schemaVersion": 2,
+    "requests": 128,
+    "orders": {
+      "CALLBACK_BEFORE_APPLY": 121,
+      "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 7
+    },
+    "ownerCallbackAfterApplyCount": 7,
+    "durableMarkerAfterApplyCount": 0,
+    "signedOffsets": {
+      "signedCallbackMinusApplyNanos": {
+        "count": 128,
+        "meanNanos": -2378079.1328125,
+        "minimumNanos": -8609501,
+        "maximumNanos": 3679175
+      },
+      "signedDurableMarkerMinusApplyNanos": {
+        "count": 128,
+        "meanNanos": -3167072.484375,
+        "minimumNanos": -9070960,
+        "maximumNanos": -329774
+      }
+    },
+    "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones"
+  },
+  "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point."
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.rpc.AdminTransferCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:49.151Z" hostname="LideMacBook-Pro-2.local" time="0.068">
+  <properties/>
+  <testcase name="upgradedPeerAcceptsOrdinaryV1ButRejectsBareV1TimeoutNow()" classname="io.hyperraft.transport.rpc.AdminTransferCodecTest" time="0.001"/>
+  <testcase name="rejectsMixedScopeAndPreservesTypedRejectionWithoutChangingLegacyFailures()" classname="io.hyperraft.transport.rpc.AdminTransferCodecTest" time="0.016"/>
+  <testcase name="allNineCommandsAndFourResultsPreserveExactEvidence()" classname="io.hyperraft.transport.rpc.AdminTransferCodecTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

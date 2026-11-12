@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.LogReplicationIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:02:22.285Z" hostname="LideMacBook-Pro-2.local" time="18.265">
+  <properties/>
+  <testcase name="failoverRetainsCommittedLogAndContinuesAppending(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="2.577"/>
+  <testcase name="disconnectedFollowerCatchesUpFromMissingEntries(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="1.865"/>
+  <testcase name="conflictingSuffixRejectsBacktracksAndRepairs(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="3.962"/>
+  <testcase name="multipleEntriesConvergeToIdenticalLogs(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="2.441"/>
+  <testcase name="loneLeaderAppendsLocallyWithoutCommit(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="2.098"/>
+  <testcase name="isolatedUncommittedEntryIsOverwrittenAfterFailover(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="2.287"/>
+  <testcase name="singleEntryReplicatesAndCommitReachesFollowers(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="1.145"/>
+  <testcase name="twoGroupsKeepLogsCommitsAndProgressSeparate(Path)" classname="io.hyperraft.integration.LogReplicationIntegrationTest" time="1.889"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

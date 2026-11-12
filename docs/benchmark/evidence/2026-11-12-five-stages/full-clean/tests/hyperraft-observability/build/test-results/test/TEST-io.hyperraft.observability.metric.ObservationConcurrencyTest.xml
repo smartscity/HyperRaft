@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.observability.metric.ObservationConcurrencyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:12:19.187Z" hostname="LideMacBook-Pro-2.local" time="0.063">
+  <properties/>
+  <testcase name="concurrentAdmissionsRetainTheLifetimeHighWatermark()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.012"/>
+  <testcase name="closingDuringAdmissionRemovesDepthAndCapacityExactlyOnce()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.014"/>
+  <testcase name="concurrentGroupPublicationsRetainTheCombinedActiveBytes()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.007"/>
+  <testcase name="concurrentSlotCreationRetainsTheCombinedCapacity()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.007"/>
+  <testcase name="concurrentWithdrawalRetainsOnlyTheRemainingGroupInventory()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.006"/>
+  <testcase name="concurrentGroupPublicationsRetainTheCombinedSegmentCount()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.005"/>
+  <testcase name="admissionAndCompletionLeaveNoIdleQueueDepth()" classname="io.hyperraft.observability.metric.ObservationConcurrencyTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:41.476Z" hostname="LideMacBook-Pro-2.local" time="1.577">
+  <properties/>
+  <testcase name="jointMembershipSurvivesSnapshotAndInstall(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.252"/>
+  <testcase name="partialInstallNeverPublishesAndDuplicateChunksAreVerified(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.232"/>
+  <testcase name="corruptInstallCleansStagingAndRetryKeepsMembership(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.375"/>
+  <testcase name="unknownChecksummedManifestVersionIsRejected()" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.001"/>
+  <testcase name="corruptPayloadBlocksLoadAndFailedSaveKeepsOldSnapshot(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.119"/>
+  <testcase name="savesAndReadsVerifiedChunks(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.129"/>
+  <testcase name="replicasKeepIndependentPositionsAndGroupsUnderTheSameRoot(Path)" classname="io.hyperraft.storage.snapshot.FileSnapshotStorageTest" time="0.465"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

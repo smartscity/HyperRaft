@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.DirectFramePoolTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:16:53.571Z" hostname="LideMacBook-Pro-2.local" time="0.009">
+  <properties/>
+  <testcase name="rejectsLengthsOutsideTheWireBound()" classname="io.hyperraft.transport.aeron.peer.DirectFramePoolTest" time="0.001"/>
+  <testcase name="reusesStorageAndRetainsOnlyTheExactOfferLength()" classname="io.hyperraft.transport.aeron.peer.DirectFramePoolTest" time="0.001"/>
+  <testcase name="capsActivePlusCachedNativeMemoryAndFreesAfterCloseAndLeaseReturn()" classname="io.hyperraft.transport.aeron.peer.DirectFramePoolTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

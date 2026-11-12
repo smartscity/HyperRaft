@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "workflowSha256": "a12f6fafb4ebadb991fde514a2e1738f249fc9bac40621b55c726eedd3eaa4e5",
+  "yaml": true,
+  "bash": [
+    "Verify explicit bounded request",
+    "Bootstrap exact Gradle distribution through release API",
+    "Fresh full correctness, native and reducer gates",
+    "Build complete pinned stage checkpoints and qualify common harness",
+    "Measure matched steady workloads without retries",
+    "Measure independent cold first writes without retries",
+    "Independently qualify both populations",
+    "Preserve evidence on success or failure"
+  ],
+  "pythonHeredocs": 4
+}

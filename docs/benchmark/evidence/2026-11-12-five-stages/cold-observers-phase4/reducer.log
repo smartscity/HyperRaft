@@ -1,0 +1,6 @@
+HYPERRAFT normal-fixed child reducer PASS
+JRAFT normal-fixed child reducer PASS
+HYPERRAFT cold parent/atomic/admission reducer COMPLETE
+JRAFT cold parent/atomic/admission reducer COMPLETE
+HYPERRAFT-preload cold parent/atomic/admission reducer COMPLETE
+JRAFT-preload cold parent/atomic/admission reducer COMPLETE

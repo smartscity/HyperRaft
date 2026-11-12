@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.SbeCodecIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:08:08.299Z" hostname="LideMacBook-Pro-2.local" time="10.859">
+  <properties/>
+  <testcase name="[1] RECORD" classname="io.hyperraft.integration.SbeCodecIntegrationTest" time="3.476"/>
+  <testcase name="[2] SBE" classname="io.hyperraft.integration.SbeCodecIntegrationTest" time="3.662"/>
+  <testcase name="[1] RECORD" classname="io.hyperraft.integration.SbeCodecIntegrationTest" time="1.897"/>
+  <testcase name="[2] SBE" classname="io.hyperraft.integration.SbeCodecIntegrationTest" time="1.82"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

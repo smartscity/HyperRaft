@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.file.FileReplicaHostingCatalogTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-12T16:15:41.840Z" hostname="LideMacBook-Pro-2.local" time="0.409">
+  <properties/>
+  <testcase name="corruptionFailsClosedAndNewHostMustBeLearner(Path)" classname="io.hyperraft.storage.file.FileReplicaHostingCatalogTest" time="0.158"/>
+  <testcase name="canonicalSeedPreservesLearnerIdentityAndIndexAcrossRestart(Path)" classname="io.hyperraft.storage.file.FileReplicaHostingCatalogTest" time="0.035"/>
+  <testcase name="jointInputCannotBeFlattenedIntoAStableHostingSeed(Path)" classname="io.hyperraft.storage.file.FileReplicaHostingCatalogTest" time="0.05"/>
+  <testcase name="tombstoneOverridesStaleConfigAndRehostPurgesOldReplicaData(Path)" classname="io.hyperraft.storage.file.FileReplicaHostingCatalogTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
