@@ -1,0 +1,37 @@
+{
+  "status": "RESTORED_AND_HASH_VERIFIED",
+  "transport": {
+    "archiveBytes": 218229552,
+    "archiveSha256": "7fc5b9964b22220b692b8736980301fee5ed2c3dfda5934d1614c5ef4142dcf6",
+    "chunkBytes": 12288,
+    "chunks": 17760,
+    "codec": "ustar.xz",
+    "files": 4,
+    "manifestSha256": "07591363271dfe48df141677c735d2ac15584702b5bbead7243f8844d4828194",
+    "rawBytes": 268436048,
+    "session": "preflight-43475416994-1"
+  },
+  "files": [
+    {
+      "path": "measurement/fixed-default-1-1-H_AFTER/synthetic-log-preflight/matrix.json",
+      "sha256": "e8b4b2801ba26f767f394dd501befe519fdce4961dd5fb8fdd669b8b76f1195e",
+      "size": 268435507
+    },
+    {
+      "path": "measurement/manifest.json",
+      "sha256": "5b8f1ffcaed0e94a4a5712440e1552fc4dd51e88f7af3a6c69b319b9a2a4530d",
+      "size": 224
+    },
+    {
+      "path": "measurement/receipt.json",
+      "sha256": "c07157986855c5a22c0227366a5a5a8a534c712e52b28b0da2c0791aff5b6d26",
+      "size": 218
+    },
+    {
+      "path": "provenance/request.json",
+      "sha256": "3dfd0dcfedfaccc04a7852c30787a448ac45dd8ceee5a22884d10064c858291d",
+      "size": 99
+    }
+  ],
+  "scope": "Transport integrity only; original benchmark validators must still run."
+}

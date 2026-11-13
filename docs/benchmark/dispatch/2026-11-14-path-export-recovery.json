@@ -1,0 +1,28 @@
+{
+  "experiment": "normal-write-path-optimization-export-recovery",
+  "reason": "Run 43465110984 completed measurement but artifact creation failed because storage quota was exhausted; no raw artifact exists.",
+  "predecessorRun": 43465110984,
+  "matrixRequest": "2026-11-13-path-optimization.json",
+  "cases": 48,
+  "budgetSeconds": 4200,
+  "automaticRetry": false,
+  "productionCheckpoint": "711a1a799b8a726dd10f7061b4d51ab0ad0708dd",
+  "productionOrProbeChangesSinceFailedExport": false,
+  "delivery": {
+    "logBackupRequired": true,
+    "uploadArtifact": false,
+    "preserveOldArtifacts": true
+  },
+  "prerequisites": [
+    "Historical complete manifest restore and original steady/cold validation",
+    "Remote synthetic delivery-only log download, complete reconstruction and hash verification",
+    "Fresh full correctness and native gates on the dispatched source before timing"
+  ],
+  "acceptance": {
+    "concurrency": 64,
+    "metric": "probe-free E2E for each matched workload",
+    "meanRatioAtMost": 0.5,
+    "p99RatioAtMost": 1.0,
+    "reportCpuAndAllocation": true
+  }
+}

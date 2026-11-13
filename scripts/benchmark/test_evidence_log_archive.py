@@ -69,6 +69,26 @@ class EvidenceLogArchiveTest(unittest.TestCase):
         self.files['credentials.json']=b'DO_NOT_EXPORT'; (self.source/'measurement/credentials.json').write_bytes(b'DO_NOT_EXPORT');self.manifest()
         with self.assertRaises(ValueError): self.encoded()
 
+    def test_github_block_bom_before_timestamp_preserves_the_complete_archive(self):
+        text, header = self.encoded()
+        timestamped = ''.join(
+            ('\ufeff' if index % 3 == 0 else '')
+            + '2026-11-13T17:43:28.1079630Z ' + line + '\n'
+            for index, line in enumerate(text.splitlines()))
+        receipt = self.decode(timestamped)
+        self.assertEqual(header, receipt['transport'])
+        self.assertEqual(archive.select(self.source, self.limits),
+                         archive.select(self.root/'restored', self.limits))
+
+    def test_bom_without_a_valid_timestamp_or_inside_the_frame_is_rejected(self):
+        text, _ = self.encoded()
+        for prefix in ('\ufeff', '\ufeffnot-a-timestamp ',
+                       '\ufeff\ufeff2026-11-13T17:43:28Z ',
+                       '2026-11-13T17:43:28Z \ufeff'):
+            with self.assertRaises(ValueError):
+                self.decode(prefix + text)
+            self.assertFalse((self.root/'restored').exists())
+
     def test_source_digest_missing_file_or_extra_file_fails_before_begin(self):
         for mode in ('digest','missing','extra'):
             path=self.source/'measurement/receipt.json'

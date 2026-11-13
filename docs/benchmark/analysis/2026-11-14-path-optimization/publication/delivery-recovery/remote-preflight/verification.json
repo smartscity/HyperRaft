@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "kind": "SYNTHETIC_DELIVERY_PREFLIGHT_NOT_BENCHMARK",
+  "runId": 43475416994,
+  "source": "98e738719b12fa5b3a97365c93335467ad45826e",
+  "checkedUtc": "2026-11-13T18:06:19.168657+00:00",
+  "mainMeasurementJob": "SKIPPED",
+  "timedCases": 0,
+  "download": {
+    "bytes": 293697425,
+    "sha256": "3a23235685a94a96a00ca9a27c6500efcd816917eccf5d8c4b5395c39a567b90",
+    "etag": "\"0x8DF41AE26B5DD74\"",
+    "parts": 36,
+    "checks": "Every new range: 206, Content-Range, Content-Length, If-Match and matching ETag; joined full length and local SHA verified."
+  },
+  "restore": {
+    "status": "RESTORED_AND_HASH_VERIFIED",
+    "archiveSha256": "7fc5b9964b22220b692b8736980301fee5ed2c3dfda5934d1614c5ef4142dcf6",
+    "archiveBytes": 218229552,
+    "chunks": 17760,
+    "endFrames": 1,
+    "allChunkDigestsAndArchiveDigest": "PASS",
+    "fileChecks": [
+      {
+        "path": "measurement/fixed-default-1-1-H_AFTER/synthetic-log-preflight/matrix.json",
+        "bytes": 268435507,
+        "sha256": "e8b4b2801ba26f767f394dd501befe519fdce4961dd5fb8fdd669b8b76f1195e",
+        "status": "PASS"
+      },
+      {
+        "path": "measurement/manifest.json",
+        "bytes": 224,
+        "sha256": "5b8f1ffcaed0e94a4a5712440e1552fc4dd51e88f7af3a6c69b319b9a2a4530d",
+        "status": "PASS"
+      },
+      {
+        "path": "measurement/receipt.json",
+        "bytes": 218,
+        "sha256": "c07157986855c5a22c0227366a5a5a8a534c712e52b28b0da2c0791aff5b6d26",
+        "status": "PASS"
+      },
+      {
+        "path": "provenance/request.json",
+        "bytes": 99,
+        "sha256": "3dfd0dcfedfaccc04a7852c30787a448ac45dd8ceee5a22884d10064c858291d",
+        "status": "PASS"
+      }
+    ],
+    "originalManifestChecks": "PASS"
+  },
+  "payload": {
+    "bytes": 201326592,
+    "expectedBytes": 201326592,
+    "sha256": "2df1412b2608f9a936546afb514b01fcdd3f88ac96b0f0f2eea29c6a4f59d586",
+    "receiptMatch": "PASS",
+    "independentDeterministicRegeneration": "PASS"
+  },
+  "initialDecoderAttempt": {
+    "status": "FAIL",
+    "reason": "GitHub concatenated log blocks insert a BOM before timestamp",
+    "bomLines": 140
+  },
+  "correctedDecoder": {
+    "path": "scripts/benchmark/evidence_log_archive.py",
+    "sha256": "25b27939ce16fc17a007570de70cd7f82c6a41a378c049c8f46cbab087ba1554",
+    "emittingSourceFileSha256": "b32ae391375524d2a3369ecb5546e891cca8784dbc2812373072d9aa805e093c",
+    "emitFunctionUnchanged": "PASS",
+    "fix": "Accept one BOM only immediately before a valid GitHub timestamp; original log remains unchanged."
+  },
+  "scope": "Synthetic export and restore only. No new timed cases, no Benchmark result or performance acceptance."
+}

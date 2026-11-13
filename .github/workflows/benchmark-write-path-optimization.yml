@@ -143,11 +143,15 @@ jobs:
           PY
       - name: Preserve evidence on success or failure
         if: always()
+        env:
+          EXPORT_ARTIFACT: ${{ github.event_name == 'push' || inputs.upload_artifact }}
+          EXPORT_LOG: ${{ inputs.run_benchmark || github.event_name == 'push' }}
         run: |
           mkdir -p "$RUNNER_TEMP/path-optimization/provenance"
           python3 - <<'PY'
-          import os,pathlib,shutil
+          import json,os,pathlib,shutil
           dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance'
+          (dst/'run.json').write_text(json.dumps(dict(runId=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],source=os.environ['GITHUB_SHA'],event=os.environ['GITHUB_EVENT_NAME'],artifactRequested=os.environ['EXPORT_ARTIFACT']=='true',logBackupRequired=os.environ['EXPORT_LOG']=='true'),indent=2)+'\n')
           for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
               target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
           for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs','fixed-stage-case-fixtures','fixed-stage-case-native-logs']:

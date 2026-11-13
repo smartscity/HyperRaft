@@ -1,0 +1,163 @@
+{
+  "status": "PASS",
+  "classification": "OLD_FIXTURE_ONLY",
+  "benchmarkRun": false,
+  "sourceFixture": {
+    "runId": "43429919913",
+    "root": "/tmp/hyperraft-delivery-43429919913",
+    "description": "Historical complete raw evidence; no new workloads executed"
+  },
+  "finalSourceScope": "Transport and offline validator checks only; not new optimization performance or new Actions acceptance",
+  "compression": {
+    "preset": 1,
+    "wallSeconds": 90.43,
+    "session": "historical-roundtrip-preset1",
+    "codec": "ustar.xz",
+    "files": 492,
+    "rawBytes": 2089125482,
+    "archiveBytes": 186535328,
+    "archiveSha256": "02a87738209f9d75a228edc29ed3f7483a617858e2e04a8d894a43b6fbfeb8cf",
+    "manifestSha256": "a2a7d5719d14587f13938b5d1f0a56d0dd0543ec2dae808db0e9604de733ef89",
+    "chunks": 15181,
+    "chunkBytes": 12288
+  },
+  "restore": {
+    "status": "RESTORED_AND_HASH_VERIFIED",
+    "wallSeconds": 29.05,
+    "destination": "/tmp/hyperraft-evidence-history-restored"
+  },
+  "log": {
+    "path": "/tmp/hyperraft-evidence-history-backup-preset1.log",
+    "bytes": 250787224,
+    "sha256": "39a40b72e330c5f92e9c4275e39b06ad2dc240ca2fc850b08a3e93e2fd1fa8b3",
+    "repositoryRetained": false
+  },
+  "limitsDuringEmissionAndRestore": {
+    "total": 4294967296,
+    "file": 536870912,
+    "files": 2000,
+    "compressed": 268435456,
+    "log": 402653184
+  },
+  "finalCompatibleLimits": {
+    "total": 4294967296,
+    "file": 1073741824,
+    "files": 2000,
+    "compressed": 268435456,
+    "log": 402653184
+  },
+  "limitChange": "Final per-file limit increased from 512 MiB to 1 GiB after this successful round trip; all other limits unchanged. Historical largest file remains below both.",
+  "coverage": [
+    {
+      "population": "measurement",
+      "files": 208,
+      "bytes": 751944521
+    },
+    {
+      "population": "cold",
+      "files": 57,
+      "bytes": 1312402758
+    },
+    {
+      "population": "analysis",
+      "files": 18,
+      "bytes": 24463075
+    },
+    {
+      "population": "provenance",
+      "files": 209,
+      "bytes": 315128
+    }
+  ],
+  "largestFile": {
+    "path": "cold/diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/stages.jfr.jsonl",
+    "size": 502776148,
+    "sha256": "30a65fd802f60dff181b8f7877465ce93b6dc751e2ba2a5d94e29ba209a34e87"
+  },
+  "originalManifests": [
+    {
+      "population": "measurement",
+      "entries": 206,
+      "sha256": "d9181476e24339d225275e4093a01d4e35ef1f37fd94cbf51071ba2aa2693f30",
+      "byteIdentical": true
+    },
+    {
+      "population": "cold",
+      "entries": 56,
+      "sha256": "dd60145c61fa38aab4dc7d37d3cc610c0eb9ceca451917fd1157b7d036cba35b",
+      "byteIdentical": true
+    }
+  ],
+  "validation": [
+    {
+      "command": "python3 -B scripts/benchmark/normal_delivery_stages.py validate --output /tmp/hyperraft-evidence-history-restored/measurement --report /tmp/hyperraft-evidence-history-revalidated",
+      "exitCode": 0,
+      "wallSeconds": 232.57,
+      "cases": 36
+    },
+    {
+      "command": "python3 -B scripts/benchmark/normal_delivery_stages.py validate-cold --output /tmp/hyperraft-evidence-history-restored/cold --report /tmp/hyperraft-evidence-history-revalidated",
+      "exitCode": 0,
+      "wallSeconds": 194.56,
+      "cases": 12,
+      "completeTraces": 6
+    }
+  ],
+  "unchangedValidatorSha256": "f054ee35e7edee9375ee17d8eb161bb828c8d5321c80e29ba8a2946162d7c994",
+  "byteIdenticalRecomputedFiles": [
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "5ef9f61edd913f193da96625270a95a42e71cf9c99a384ca3ab83a1a22bba560",
+      "byteIdentical": true
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "585bfb9a5639fbeeebeeb49580ac8a198bb63c4e86c3612bc625d871cb4d5882",
+      "byteIdentical": true
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "80c079a64ccf75ea271a0bb57ab585c42af09918a1fc2674ea669bacb3aafabc",
+      "byteIdentical": true
+    },
+    {
+      "file": "delivery-barriers.json",
+      "sha256": "507d4963d8fc26c8a6788ed7324c2d16a1e64b2a2b27b92016bb9a42e5df927a",
+      "byteIdentical": true
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "f7c1e940da805b6f938b6509ce35f7f80e09fcd1bda0886484fe28d56168b11d",
+      "byteIdentical": true
+    }
+  ],
+  "transportManifest": {
+    "file": "old-fixture-transport-manifest.json.gz",
+    "sha256": "f909d54dc800d96fcde2181bcfcb88a6ee7c8879fc3d4fac2bd7f41781683966"
+  },
+  "logs": [
+    {
+      "file": "old-fixture-emit-preset1.stderr.gz",
+      "sha256": "b57d6e41c7d93066b8890d67c6bca31ee2aba839e2f80b24aed865c9f3a070d4"
+    },
+    {
+      "file": "old-fixture-restore.stderr.gz",
+      "sha256": "346fb21f15394c65c0cf229e3053d61d9b77057f308668688b12ea018e1ea86a"
+    },
+    {
+      "file": "old-fixture-steady-validation.log.gz",
+      "sha256": "968ca7c80425257cdefef78a37744a6fcc6ad83c5cfb564b7a083cbb9c3d663a"
+    },
+    {
+      "file": "old-fixture-cold-validation.log.gz",
+      "sha256": "c0887c64f1d597d7ea7b650d9a35ac4792d8eb55e90f7f1ee6b5548c5379d0da"
+    }
+  ],
+  "supersededAttempt": {
+    "preset": 6,
+    "status": "INTERRUPTED_LOCAL_FIXTURE",
+    "reason": "CPU/time cost; changed to preset 1 before final implementation",
+    "beginFrameEmitted": false
+  },
+  "remaining": "192 MiB real Actions log-channel round trip is separate; local historical recovery does not prove remote log retention capacity."
+}

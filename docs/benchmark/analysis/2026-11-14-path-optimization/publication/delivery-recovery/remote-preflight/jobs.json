@@ -1,0 +1,65 @@
+{
+  "jobs": [
+    {
+      "id": 132057884734,
+      "name": "verify-evidence-delivery",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 43475416994,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Reject a timed request in delivery-only mode",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify archive regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Emit a bounded synthetic 192-MiB log delivery fixture",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 132057886924,
+      "name": "verify-and-measure",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 43475416994,
+      "logs_url": null,
+      "steps": null
+    }
+  ]
+}

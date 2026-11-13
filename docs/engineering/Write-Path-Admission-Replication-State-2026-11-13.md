@@ -150,3 +150,30 @@ delivery probe is not evidence that an arbitrarily large log will be retained;
 the final restored archive must pass its own complete hashes and both original
 validators. Keep the failed run and all historical reports/artifacts. No
 automatic timed retry or artifact deletion is part of this repair.
+
+Local export verification passed 234 Python tests. A complete historical fixture
+roundtrip recovered all 492 selected files (2,089,125,482 original bytes;
+186,535,328 compressed bytes) with exact hashes. Preset-1 compression took
+90.43 seconds; restoration took 29.05 seconds. The original steady and cold
+validators both passed, and all five reproduced analysis JSON files were
+byte-identical to the historical originals. These are **OLD_FIXTURE_ONLY**
+transport checks, not new performance results; their
+[receipts](../benchmark/analysis/2026-11-14-path-optimization/publication/delivery-recovery/old-fixture-roundtrip.json)
+retain this distinction.
+
+The bounded recovery comparison is described separately in
+[the export recovery request](../benchmark/dispatch/2026-11-14-path-export-recovery.json):
+the same 48 cases, unchanged production/probes/checkpoints, a 4,200-second timed
+budget, mandatory complete log export and no automatic repeat. Its remote
+synthetic delivery prerequisite must pass before dispatching any new timed work.
+
+[Delivery-only Actions 43475416994](https://github.com/smartscity/HyperRaft/actions/runs/43475416994)
+passed with the entire build/measurement job skipped. Its complete 293,697,425-byte
+raw job log was downloaded with consistent byte ranges and ETag, then restored
+locally: all 17,760 chunks, the terminal marker, archive digest, four file digests
+and the exact 192-MiB synthetic payload matched. This exposed GitHub inserting
+UTF-8 BOMs before timestamps at log-block boundaries; the decoder now accepts
+that prefix only, without rewriting the raw log or relaxing frame/digest checks.
+The initial decoder rejection is preserved. Emission and measurement behavior
+did not change. After the two regression additions, all 236 Python tests passed.
+The synthetic run is delivery evidence only and contains zero timed cases.

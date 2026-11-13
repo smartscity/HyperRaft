@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "files": {
+    "README.md": {
+      "bytes": 4255,
+      "sha256": "05a5e2482cd35f423d02443b4eb9838c2c59a6fcfc589c358cf2443d8e730e95"
+    },
+    "decoder-change.diff": {
+      "bytes": 1069,
+      "sha256": "adf0eac0d85bb7b4880aabdbea213d1d9b1dbb863d67f5f08d6e068b018aa4aa"
+    },
+    "initial-restore-failure.json": {
+      "bytes": 2452,
+      "sha256": "cef261cbb61ded5e6a4adf5b49f245e81934d7abc646252da47f97e3b1ea9928"
+    },
+    "jobs.json": {
+      "bytes": 1579,
+      "sha256": "46842c0fe4f5d45c6dd1a97cb26e7bb40490871c336fed3618f3d9b285354dac"
+    },
+    "original-manifest.json": {
+      "bytes": 224,
+      "sha256": "5b8f1ffcaed0e94a4a5712440e1552fc4dd51e88f7af3a6c69b319b9a2a4530d"
+    },
+    "range-download.json": {
+      "bytes": 8234,
+      "sha256": "fc6199dbef8a925f87a514458ac6beb6620c632a10d46c4a76b3bab5fb5de422"
+    },
+    "restore.json": {
+      "bytes": 1217,
+      "sha256": "590719db8e685b6a2ffe15e1fa9a80ae5d495d117bc2629adcc6f5c207406131"
+    },
+    "run.json": {
+      "bytes": 656,
+      "sha256": "f8e12866a7f887e76ace333acf619f6cbeb0d4f0471c38387a3c328032231828"
+    },
+    "steps.json": {
+      "bytes": 986,
+      "sha256": "a4d1dbf52eafb5439913634c5bee26fc8558fef25b5a8829deae24134c4c3268"
+    },
+    "synthetic-receipt.json": {
+      "bytes": 218,
+      "sha256": "c07157986855c5a22c0227366a5a5a8a534c712e52b28b0da2c0791aff5b6d26"
+    },
+    "synthetic-request.json": {
+      "bytes": 99,
+      "sha256": "3dfd0dcfedfaccc04a7852c30787a448ac45dd8ceee5a22884d10064c858291d"
+    },
+    "verification.json": {
+      "bytes": 2673,
+      "sha256": "fbcda4ae626e25194ec41c9dd890ac1d53b5f543c438048cd82b2a4a99d027ad"
+    }
+  }
+}
