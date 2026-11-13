@@ -161,6 +161,10 @@ final class ApplyGroup {
             appliedIndex = entry.index();
             WriteApplication result = results.find(entry);
             if (result != null) {
+                try (var span = io.hyperraft.observability.DiagnosticSpan.start(
+                        "WRITE_APPLY_ENTRY_VISIBLE", "", groupId.value(), 0, entry.index())) {
+                    // This local result's applied index is visible before batch-tail notification.
+                }
                 if (completed == null) {
                     completed = new java.util.ArrayList<>();
                 }
