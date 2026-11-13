@@ -99,10 +99,10 @@ final class ReplicaAgent {
             protocol.beginTurn();
             budget.begin(started);
             boolean worked = stepOwner(started, budget.deadline());
-            protocol.finishTurn();
+            boolean replicationProgress = protocol.finishTurn();
             storage.finishTurn();
             turnOpen = false;
-            return worked;
+            return worked || replicationProgress;
         } catch (Throwable cause) {
             observation.failed();
             fail(cause instanceof CompletionException && cause.getCause() != null

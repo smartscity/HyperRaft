@@ -59,11 +59,16 @@ final class LeaderReplicationFlow {
         progressBatch.begin();
     }
 
-    void finishTurn() {
-        progressBatch.finish(this::advanceCommit, () -> {
-            sendAll();
-            pump();
-        });
+    /**
+     * Captures the completed turn's prefix and reports actual send progress.
+     *
+     * <p>A deferred intention alone is not work: a blocked window must still
+     * permit idle parking. Conversely, a successful final pump must prevent the
+     * dispatcher from parking while a ready peer batch remains queued.
+     */
+    boolean finishTurn() {
+        progressBatch.finish(this::advanceCommit, this::sendAll);
+        return !queuedPeers.isEmpty() && pump();
     }
 
     void flushProgress() {
@@ -147,6 +152,9 @@ final class LeaderReplicationFlow {
      */
     AppendReplicationPlan prepareAppend(List<LogEntry> entries) {
         accepted.accept(election.currentTerm(), storage.log().lastIndex(), entries);
+        if (progressBatch.deferReplication()) {
+            return new AppendReplicationPlan(election.currentTerm(), List.of());
+        }
         session.reconfigure();
         var offers = new java.util.ArrayList<AppendReplicationPlan.Offer>();
         long now = System.nanoTime();
@@ -192,7 +200,17 @@ final class LeaderReplicationFlow {
         queuedPeers.offer(peer);
     }
 
+    /**
+     * Retains peer work until the current bounded admission turn has completed.
+     *
+     * <p>Capturing a tiny first batch mid-turn would occupy W1 while more entries
+     * from that same turn are already being admitted. Commit flushes stay prompt;
+     * replication uses the final accepted prefix without waiting for new arrivals.
+     */
     boolean schedule() {
+        if (queuedPeers.size() > 0 && progressBatch.deferReplication()) {
+            return false;
+        }
         return pump();
     }
 

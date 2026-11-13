@@ -37,8 +37,8 @@ final class ReplicaProtocol {
         leader.beginTurn();
     }
 
-    void finishTurn() {
-        leader.finishTurn();
+    boolean finishTurn() {
+        return leader.finishTurn();
     }
 
     void flushProgress() {

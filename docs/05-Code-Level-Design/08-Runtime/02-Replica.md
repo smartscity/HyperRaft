@@ -160,7 +160,15 @@ clears the owner reference. No new worker or per-Group thread is introduced. The
 owner collects immutable completion receipts in submission order and batches diagnostic publication; disk progression remains autonomous.
 LeaderProgressBatch combines repeated commit/send intentions while preserving
 individual receipt callbacks and checks the newly eligible commit before fresh
-append refill. An idle storage consumer is scheduled at the end of the owner
+append refill. During an active turn, ordinary append replication captures its
+immutable send batch after the bounded admission opportunities, using the final
+accepted prefix instead of occupying a peer window with the first small batch.
+This does not wait for future arrivals or expand the turn, entry, byte or window
+limits. Outside a turn, immediate capture remains available. The final pump
+returns actual progress through ReplicaProtocol to ReplicaAgent: a real send
+prevents an unnecessary dispatcher park, while a blocked intention alone does
+not count as work. Failure or term loss cannot turn a deferred intention into a
+success receipt. An idle storage consumer is scheduled at the end of the owner
 submission scope, allowing same-turn appends to coalesce without a timer or sleep;
 existing consumers continue. Only APPEND defers idle startup; COMMIT and exclusive
 work schedule the existing serial consumer immediately, without bypassing queued
