@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "OLD_FIXTURE_ONLY",
+  "expected": {
+    "runId": "43429919913",
+    "source": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+    "before": "cbbb09838134b5d508fc12a475762b887f079e60",
+    "s1": "19d09954f5926dfcf3f90356bce0cbe443f2ff7f"
+  },
+  "scope": {
+    "completeSteadyAndColdManifestHashes": true,
+    "coldRawDriverE2E": true,
+    "coldDiagnosticTwelveParents": true,
+    "atomicChildren": "NOT_VERIFIED",
+    "causalAttribution": "NOT_VERIFIED",
+    "performanceAcceptance": "NOT_EVALUATED; use independent-check.py pooled steady samples"
+  },
+  "coldCases": [],
+  "manifests": {},
+  "sourceBinding": {},
+  "status": "ERROR",
+  "fatalError": "[Errno 2] No such file or directory: '/private/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/hyperraft-cold-missing-fixture-8ku4828j/cold/receipt.json'",
+  "checksPassed": 0,
+  "failures": [],
+  "exitCode": 2
+}

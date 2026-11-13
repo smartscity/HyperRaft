@@ -1,0 +1,54 @@
+{
+  "README.md": {
+    "bytes": 3124,
+    "sha256": "a3bc0deb0babe9d0e4e2a91d8b9ae7f09bb8fd527c0157dc1b16e9d2e0cdea3c"
+  },
+  "artifact-list.json": {
+    "bytes": 42,
+    "sha256": "f7417e1fb877d3f5934f143cc38ad9e2905476e8f5ac6776507d09441efcd6f6"
+  },
+  "bounded-request.json": {
+    "bytes": 458,
+    "sha256": "616ccbad495e64bb0870e3c4fa491a8180ae16ab9879f102a60ab39354f3bdda"
+  },
+  "correctness-summary.json": {
+    "bytes": 55993,
+    "sha256": "0e495239db3bb29f7ac9702d460f04b4353eba9ad922e8849fc0f05218cdd360"
+  },
+  "gate-results.md": {
+    "bytes": 43156,
+    "sha256": "e22fc90b56b41d0b0dc6ceaedf46fe66af0f5a3ab095c2f6baaecf211ddab512"
+  },
+  "job.json": {
+    "bytes": 4870,
+    "sha256": "a2e43c7b5af9ef8307a0985afd889f65a9b6a9521fc542e5a26ae6c4f02c3e3a"
+  },
+  "jobs.json": {
+    "bytes": 6697,
+    "sha256": "f2606918414e79de74eb415f46ef6902b3bc4391d585f4ff3cae614c89c45345"
+  },
+  "range-download.json": {
+    "bytes": 6934,
+    "sha256": "c445b9e1f581590bd731d6d89a8213bd15f866a310343a3d70abfc9a9b36663a"
+  },
+  "restore-receipt.json": {
+    "bytes": 114026,
+    "sha256": "c338c923aa4225a57dcd996a20e985b38fa229f8acb58fa3c16bd3f364d119e3"
+  },
+  "run-provenance.json": {
+    "bytes": 194,
+    "sha256": "09e47e051bfd08b424b55f7b03868bfdce735086fd2369f90898644443952583"
+  },
+  "run.json": {
+    "bytes": 15377,
+    "sha256": "46a8abf95368b3b51ce33c013232cea73b0a4a67d3c227522e5d4b7843bc8db5"
+  },
+  "steps.json": {
+    "bytes": 2388,
+    "sha256": "40d9c79ae8c57503c5af3a9df40ef13beef40dfe42bb68121a1dd6d54f7b61bb"
+  },
+  "verification.json": {
+    "bytes": 3025,
+    "sha256": "5dde99a3421c27408f1d2aca72aee6ac3b2c6789e889ee0ab93e7b6f1d573e00"
+  }
+}

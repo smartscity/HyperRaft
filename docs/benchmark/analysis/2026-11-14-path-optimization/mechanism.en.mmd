@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H1["🧵 Admission shares owner with ACKs/receipts"]
+    H2["🧠 Select an accepted-log batch at turn end; W1 per peer"]
+    H3["🌐💾 Follower persists and ACKs"]
+    H4["💾 Confirm local durability + quorum → persist commit progress"]
+    H5["🧮🧠 Sequential Apply; raw progress snapshot; exact lookup"]
+    H6["🧵 Notify result worker → retire → business result"]
+    H1 --> H2 --> H3 --> H4 --> H5 --> H6
+  end
+  subgraph J["JRaft 1.4.1"]
+    direction TB
+    J1["🧵 Apply consumer batches → log-manager entry"]
+    J2["🧠 Memory logs feed replicators; disk consumer progresses separately"]
+    J3["🌐💾 Follower persists and ACKs"]
+    J4["🧠 Durable quorum → notify FSM"]
+    J5["🧮 Sequential Apply → adapter completes Future"]
+    J1 --> J2 --> J3 --> J4 --> J5
+  end
+  H ~~~ J

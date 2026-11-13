@@ -1,0 +1,1879 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "OLD_FIXTURE_ONLY",
+  "expected": {
+    "runId": "43429919913",
+    "source": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+    "before": "cbbb09838134b5d508fc12a475762b887f079e60",
+    "s1": "19d09954f5926dfcf3f90356bce0cbe443f2ff7f"
+  },
+  "scope": {
+    "completeSteadyAndColdManifestHashes": true,
+    "coldRawDriverE2E": true,
+    "coldDiagnosticTwelveParents": true,
+    "atomicChildren": "NOT_VERIFIED",
+    "causalAttribution": "NOT_VERIFIED",
+    "performanceAcceptance": "NOT_EVALUATED; use independent-check.py pooled steady samples"
+  },
+  "coldCases": [
+    {
+      "name": "probe-free-1-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "probe-free",
+      "trial": 1,
+      "e2eNanos": 33569304,
+      "e2eMs": 33.569304,
+      "leader": "node-1",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "probe-free-1-JRAFT",
+      "engine": "JRAFT",
+      "profile": "probe-free",
+      "trial": 1,
+      "e2eNanos": 16789197,
+      "e2eMs": 16.789197,
+      "leader": "127.0.0.1:40259",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "probe-free-2-JRAFT",
+      "engine": "JRAFT",
+      "profile": "probe-free",
+      "trial": 2,
+      "e2eNanos": 11778241,
+      "e2eMs": 11.778241,
+      "leader": "127.0.0.1:36415",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "probe-free-2-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "probe-free",
+      "trial": 2,
+      "e2eNanos": 43348599,
+      "e2eMs": 43.348599,
+      "leader": "node-3",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "probe-free-3-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "probe-free",
+      "trial": 3,
+      "e2eNanos": 31357545,
+      "e2eMs": 31.357545,
+      "leader": "node-1",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "probe-free-3-JRAFT",
+      "engine": "JRAFT",
+      "profile": "probe-free",
+      "trial": 3,
+      "e2eNanos": 16336741,
+      "e2eMs": 16.336741,
+      "leader": "127.0.0.1:35011",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "status": "NOT_APPLICABLE",
+        "reason": "probe-free control has no diagnostic trace"
+      }
+    },
+    {
+      "name": "diagnostic-1-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "diagnostic",
+      "trial": 1,
+      "e2eNanos": 77610213,
+      "e2eMs": 77.610213,
+      "leader": "node-1",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 856530,
+        "retainedBoundaryEvents": 68,
+        "parentsNanos": {
+          "admission": 26235630,
+          "consensus_apply": 41076565,
+          "compute": 2184047,
+          "install": 2715280,
+          "delivery": 5398691,
+          "storage_queue": 31154686,
+          "storage_io": 2272561,
+          "replication": 10026166,
+          "commit_ready": 35315237,
+          "commit_queue": 226833,
+          "commit_io": 671644,
+          "apply_dispatch": 5761328
+        },
+        "notApplicable": [],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 26235630,
+          "sent": 51353562,
+          "ack": 61379728,
+          "commit": 61550867,
+          "compute": 67312195,
+          "install": 69496242,
+          "installed": 72211522,
+          "result": 77610213
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    },
+    {
+      "name": "diagnostic-1-JRAFT",
+      "engine": "JRAFT",
+      "profile": "diagnostic",
+      "trial": 1,
+      "e2eNanos": 23520279,
+      "e2eMs": 23.520279,
+      "leader": "127.0.0.1:37271",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 5789,
+        "retainedBoundaryEvents": 34,
+        "parentsNanos": {
+          "admission": 4649902,
+          "consensus_apply": 14915995,
+          "compute": 651674,
+          "install": 1904466,
+          "delivery": 1398242,
+          "storage_queue": 3359994,
+          "storage_io": 2613106,
+          "replication": 6663002,
+          "commit_ready": 12003807,
+          "commit_queue": null,
+          "commit_io": null,
+          "apply_dispatch": 2912188
+        },
+        "notApplicable": [
+          "commit_queue",
+          "commit_io"
+        ],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 4649902,
+          "sent": 9924157,
+          "ack": 16587159,
+          "commit": 16653709,
+          "compute": 19565897,
+          "install": 20217571,
+          "installed": 22122037,
+          "result": 23520279
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    },
+    {
+      "name": "diagnostic-2-JRAFT",
+      "engine": "JRAFT",
+      "profile": "diagnostic",
+      "trial": 2,
+      "e2eNanos": 23583231,
+      "e2eMs": 23.583231,
+      "leader": "127.0.0.1:45681",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 6057,
+        "retainedBoundaryEvents": 34,
+        "parentsNanos": {
+          "admission": 3397478,
+          "consensus_apply": 15711158,
+          "compute": 654729,
+          "install": 1626565,
+          "delivery": 2193301,
+          "storage_queue": 3369187,
+          "storage_io": 579435,
+          "replication": 5638993,
+          "commit_ready": 11665641,
+          "commit_queue": null,
+          "commit_io": null,
+          "apply_dispatch": 4045517
+        },
+        "notApplicable": [
+          "commit_queue",
+          "commit_io"
+        ],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 3397478,
+          "sent": 9381412,
+          "ack": 15020405,
+          "commit": 15063119,
+          "compute": 19108636,
+          "install": 19763365,
+          "installed": 21389930,
+          "result": 23583231
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    },
+    {
+      "name": "diagnostic-2-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "diagnostic",
+      "trial": 2,
+      "e2eNanos": 76162803,
+      "e2eMs": 76.162803,
+      "leader": "node-3",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 1334865,
+        "retainedBoundaryEvents": 73,
+        "parentsNanos": {
+          "admission": 20398623,
+          "consensus_apply": 44089006,
+          "compute": 1304359,
+          "install": 968361,
+          "delivery": 9402454,
+          "storage_queue": 31323405,
+          "storage_io": 1475007,
+          "replication": 8346299,
+          "commit_ready": 36531206,
+          "commit_queue": 862813,
+          "commit_io": 833719,
+          "apply_dispatch": 7557800
+        },
+        "notApplicable": [],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 20398623,
+          "sent": 47710362,
+          "ack": 56056661,
+          "commit": 56929829,
+          "compute": 64487629,
+          "install": 65791988,
+          "installed": 66760349,
+          "result": 76162803
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    },
+    {
+      "name": "diagnostic-3-HYPERRAFT",
+      "engine": "HYPERRAFT",
+      "profile": "diagnostic",
+      "trial": 3,
+      "e2eNanos": 112600118,
+      "e2eMs": 112.600118,
+      "leader": "node-3",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 910544,
+        "retainedBoundaryEvents": 72,
+        "parentsNanos": {
+          "admission": 47217312,
+          "consensus_apply": 48086114,
+          "compute": 12070792,
+          "install": 2580516,
+          "delivery": 2645384,
+          "storage_queue": 35420163,
+          "storage_io": 1757503,
+          "replication": 10883961,
+          "commit_ready": 43267780,
+          "commit_queue": 151919,
+          "commit_io": 973270,
+          "apply_dispatch": 4818334
+        },
+        "notApplicable": [],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 47217312,
+          "sent": 79395400,
+          "ack": 90279361,
+          "commit": 90485092,
+          "compute": 95303426,
+          "install": 107374218,
+          "installed": 109954734,
+          "result": 112600118
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    },
+    {
+      "name": "diagnostic-3-JRAFT",
+      "engine": "JRAFT",
+      "profile": "diagnostic",
+      "trial": 3,
+      "e2eNanos": 25399675,
+      "e2eMs": 25.399675,
+      "leader": "127.0.0.1:34381",
+      "initialIndex": 1,
+      "environment": {
+        "jdkVersion": "21.0.13+9-LTS",
+        "jdkVendor": "Eclipse Adoptium",
+        "os": "Linux 7.0.0-1017-azure",
+        "architecture": "amd64",
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "cpuCores": 2,
+        "memoryBytes": 8317935616,
+        "filesystem": "ext4",
+        "disk": "/dev/root",
+        "isolation": "shared-client-server-cpu",
+        "consistency": "majority-durable-commit-and-leader-apply"
+      },
+      "trace": {
+        "exportedEvents": 5888,
+        "retainedBoundaryEvents": 34,
+        "parentsNanos": {
+          "admission": 4139669,
+          "consensus_apply": 12439469,
+          "compute": 1474346,
+          "install": 3768700,
+          "delivery": 3577491,
+          "storage_queue": 2758665,
+          "storage_io": 4538672,
+          "replication": 6426161,
+          "commit_ready": 11265347,
+          "commit_queue": null,
+          "commit_io": null,
+          "apply_dispatch": 1174122
+        },
+        "notApplicable": [
+          "commit_queue",
+          "commit_io"
+        ],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 4139669,
+          "sent": 8944373,
+          "ack": 15370534,
+          "commit": 15405016,
+          "compute": 16579138,
+          "install": 18053484,
+          "installed": 21822184,
+          "result": 25399675
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries only"
+      }
+    }
+  ],
+  "manifests": {
+    "measurement": {
+      "files": 206,
+      "manifestSha256": "d9181476e24339d225275e4093a01d4e35ef1f37fd94cbf51071ba2aa2693f30",
+      "filesVerified": [
+        {
+          "path": "diagnostic-1-1-H_BEFORE-lifecycle.txt",
+          "sha256": "dba31fc6a9743f30eee35fafd75695a11ab1b5d6d7704882a204063b03624edf",
+          "expectedSha256": "dba31fc6a9743f30eee35fafd75695a11ab1b5d6d7704882a204063b03624edf"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/account.json",
+          "sha256": "021679648833383ad955ef2fd3e607320c365488ccf41a162b3b792704f0bc5f",
+          "expectedSha256": "021679648833383ad955ef2fd3e607320c365488ccf41a162b3b792704f0bc5f"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/environment.json",
+          "sha256": "c6502430c92515863c66654ea4b34147d23543167dcc4ed05c4e2f27651b3c37",
+          "expectedSha256": "c6502430c92515863c66654ea4b34147d23543167dcc4ed05c4e2f27651b3c37"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/request-stages.jsonl",
+          "sha256": "d53af7a779c0025db5ccec0a68379115d8d936cedb0a7ef19b1ec0bac31c166c",
+          "expectedSha256": "d53af7a779c0025db5ccec0a68379115d8d936cedb0a7ef19b1ec0bac31c166c"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/stage-summary.json",
+          "sha256": "4e7979bd3984625cda470439455a96205df0ac4529f101703ee6d324e7370e47",
+          "expectedSha256": "4e7979bd3984625cda470439455a96205df0ac4529f101703ee6d324e7370e47"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/stages.jfr",
+          "sha256": "9bae091061bc4c49faabdec3515221e51389e792642b634f642fd806c3fc4a60",
+          "expectedSha256": "9bae091061bc4c49faabdec3515221e51389e792642b634f642fd806c3fc4a60"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/stages.jfr.jsonl",
+          "sha256": "e61058b1b74f6779a87070ebdff516f3b3f9dcf1fdc408bb712e7b0ea26783b1",
+          "expectedSha256": "e61058b1b74f6779a87070ebdff516f3b3f9dcf1fdc408bb712e7b0ea26783b1"
+        },
+        {
+          "path": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0/stages.jfr.metadata.json",
+          "sha256": "7482d5b794e69e4dff1ebab889bf55b76fb295c18a2a6cdcbc6f1baa60591fb7",
+          "expectedSha256": "7482d5b794e69e4dff1ebab889bf55b76fb295c18a2a6cdcbc6f1baa60591fb7"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1-lifecycle.txt",
+          "sha256": "870852b32a0808f373b5d3d1b234b741a71762577781965f44cef67291b531b4",
+          "expectedSha256": "870852b32a0808f373b5d3d1b234b741a71762577781965f44cef67291b531b4"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/account.json",
+          "sha256": "dcddb07877d1a4a2c28c25d0333e715b1bec232b08dbf0f0aa4bfb8abad0de53",
+          "expectedSha256": "dcddb07877d1a4a2c28c25d0333e715b1bec232b08dbf0f0aa4bfb8abad0de53"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/environment.json",
+          "sha256": "3cd1ff7982acc72e5029f13ccdf4128392faf8d074e6b271043c02ee38c9aba3",
+          "expectedSha256": "3cd1ff7982acc72e5029f13ccdf4128392faf8d074e6b271043c02ee38c9aba3"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/request-stages.jsonl",
+          "sha256": "3d31e6c75026c6dd014a79c6c03aa5003074b44822556495aa45eb7d80867f73",
+          "expectedSha256": "3d31e6c75026c6dd014a79c6c03aa5003074b44822556495aa45eb7d80867f73"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/stage-summary.json",
+          "sha256": "2d2c76f0016095fe22a81e9a03fd9f1f830ae879ae8187e01c50128447499055",
+          "expectedSha256": "2d2c76f0016095fe22a81e9a03fd9f1f830ae879ae8187e01c50128447499055"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/stages.jfr",
+          "sha256": "bbc4635dc9ef7b9427b38c61d318d2bb9abbd9acf3cde412c59925e1ada4fee4",
+          "expectedSha256": "bbc4635dc9ef7b9427b38c61d318d2bb9abbd9acf3cde412c59925e1ada4fee4"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/stages.jfr.jsonl",
+          "sha256": "6b2cd214ddb834c03296e6f54bd367966a49553da63dfb14209e7a1064670527",
+          "expectedSha256": "6b2cd214ddb834c03296e6f54bd367966a49553da63dfb14209e7a1064670527"
+        },
+        {
+          "path": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615/stages.jfr.metadata.json",
+          "sha256": "a037f1a6fc081bed6452748c275f5ac7582e7566bd588ba3868dea338c4fd4d4",
+          "expectedSha256": "a037f1a6fc081bed6452748c275f5ac7582e7566bd588ba3868dea338c4fd4d4"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER-lifecycle.txt",
+          "sha256": "9cc189109c5dd837187ccec9af82ba2dd1e8d04ef32f3a4bb1c984fd7c3d7b36",
+          "expectedSha256": "9cc189109c5dd837187ccec9af82ba2dd1e8d04ef32f3a4bb1c984fd7c3d7b36"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/account.json",
+          "sha256": "ed6af1457db5a56d2c34a3d68092c0402d00584b8a8f6ee583a1a9bdbb050a30",
+          "expectedSha256": "ed6af1457db5a56d2c34a3d68092c0402d00584b8a8f6ee583a1a9bdbb050a30"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/environment.json",
+          "sha256": "41839a883d4f2f89d09f1fbdfa48d31056269396b9cbb84c304c7e1927ab51a0",
+          "expectedSha256": "41839a883d4f2f89d09f1fbdfa48d31056269396b9cbb84c304c7e1927ab51a0"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/request-stages.jsonl",
+          "sha256": "ece3195018d47d9f2603d09f8dc4eacb5957c5047f4946086f265827b9cc2e5d",
+          "expectedSha256": "ece3195018d47d9f2603d09f8dc4eacb5957c5047f4946086f265827b9cc2e5d"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/stage-summary.json",
+          "sha256": "00f1ee63048bc47b5633654690ab558d427c9f85a5b4e8be724d9c0886ec86e3",
+          "expectedSha256": "00f1ee63048bc47b5633654690ab558d427c9f85a5b4e8be724d9c0886ec86e3"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/stages.jfr",
+          "sha256": "5ae2f18107d20cdda8d05deafe536100bc27679b0c1de365cb5bb47e4dfcbe09",
+          "expectedSha256": "5ae2f18107d20cdda8d05deafe536100bc27679b0c1de365cb5bb47e4dfcbe09"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/stages.jfr.jsonl",
+          "sha256": "283621c635ff0a225d5d5c71a407ea46ae3bb067c06f756babdbb9522f34ba3d",
+          "expectedSha256": "283621c635ff0a225d5d5c71a407ea46ae3bb067c06f756babdbb9522f34ba3d"
+        },
+        {
+          "path": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1/stages.jfr.metadata.json",
+          "sha256": "8c9e89576997f311b0959ce09f3606ad873dd37faa7f2d2b4d7af4e148462efe",
+          "expectedSha256": "8c9e89576997f311b0959ce09f3606ad873dd37faa7f2d2b4d7af4e148462efe"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT-lifecycle.txt",
+          "sha256": "71fffb34069cc11af195d6cc44f3c51d90ea3f3f82e1532e2cfc32374cac3342",
+          "expectedSha256": "71fffb34069cc11af195d6cc44f3c51d90ea3f3f82e1532e2cfc32374cac3342"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/account.json",
+          "sha256": "d3a1412da286580bde0c663221d9cb2a35c7eadc27bf1852e2554a366be5cbf8",
+          "expectedSha256": "d3a1412da286580bde0c663221d9cb2a35c7eadc27bf1852e2554a366be5cbf8"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/environment.json",
+          "sha256": "1d91ae577d3720d13171f489dc62d52d00271156f6565ea0434a8d472345e22c",
+          "expectedSha256": "1d91ae577d3720d13171f489dc62d52d00271156f6565ea0434a8d472345e22c"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/request-stages.jsonl",
+          "sha256": "1ab107ca3a94a947193a7eb37d252d9f30f0aa3512d540e4513ae89473e1036c",
+          "expectedSha256": "1ab107ca3a94a947193a7eb37d252d9f30f0aa3512d540e4513ae89473e1036c"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/stage-summary.json",
+          "sha256": "2a0946f1fec7350257d752133f15b6c201bca93f6667f8cbafa7cd8fad7710e6",
+          "expectedSha256": "2a0946f1fec7350257d752133f15b6c201bca93f6667f8cbafa7cd8fad7710e6"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/stages.jfr",
+          "sha256": "931033ba398ab3023a4fde7f1d772d7904d83aa4fdc028a467e6f05482d3b1a2",
+          "expectedSha256": "931033ba398ab3023a4fde7f1d772d7904d83aa4fdc028a467e6f05482d3b1a2"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/stages.jfr.jsonl",
+          "sha256": "c2f327656ef9e338310f50b64258df81d747a58c8dd601d17ab4794ee98e0b33",
+          "expectedSha256": "c2f327656ef9e338310f50b64258df81d747a58c8dd601d17ab4794ee98e0b33"
+        },
+        {
+          "path": "diagnostic-1-4-JRAFT/20261113-132842-normal-stages-e1f5fc91-7aa7-4a5b-9f2d-afe39b32cdfc/stages.jfr.metadata.json",
+          "sha256": "25025820419bf5f0fc3a8a7f75cc104c3a4f1676efee96f24027765600c42076",
+          "expectedSha256": "25025820419bf5f0fc3a8a7f75cc104c3a4f1676efee96f24027765600c42076"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER-lifecycle.txt",
+          "sha256": "e0333470424ea92e3bd5b7fae3d9158b840da69c35f55b22fd0dabe4171ead9c",
+          "expectedSha256": "e0333470424ea92e3bd5b7fae3d9158b840da69c35f55b22fd0dabe4171ead9c"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/account.json",
+          "sha256": "bcb732038521872f9c3784ac1003d6f5e456f9b7aa4374224140185e955f543d",
+          "expectedSha256": "bcb732038521872f9c3784ac1003d6f5e456f9b7aa4374224140185e955f543d"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/environment.json",
+          "sha256": "2bcf27b59266f75829181d561be8edad827749b5466162c798c876217c46bd28",
+          "expectedSha256": "2bcf27b59266f75829181d561be8edad827749b5466162c798c876217c46bd28"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/request-stages.jsonl",
+          "sha256": "445806b7b47d5da096b804f61732e447cf42929af37010064dca9e80d758a062",
+          "expectedSha256": "445806b7b47d5da096b804f61732e447cf42929af37010064dca9e80d758a062"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/stage-summary.json",
+          "sha256": "375a88294b600895078f5c46564097fa6dad7a533a9e10ebd17571adafec540b",
+          "expectedSha256": "375a88294b600895078f5c46564097fa6dad7a533a9e10ebd17571adafec540b"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/stages.jfr",
+          "sha256": "19e89db0b2b44ed50a7db4081366d2757b88a181dd3cf3915dbfe74e5d527312",
+          "expectedSha256": "19e89db0b2b44ed50a7db4081366d2757b88a181dd3cf3915dbfe74e5d527312"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/stages.jfr.jsonl",
+          "sha256": "cfb47d0edc255c86fe941dbbbe4e463626478291b68a9d76ba88841fab6be606",
+          "expectedSha256": "cfb47d0edc255c86fe941dbbbe4e463626478291b68a9d76ba88841fab6be606"
+        },
+        {
+          "path": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba/stages.jfr.metadata.json",
+          "sha256": "1bf718a9c5d087973723fef0cbe5e382fe58e89962eaf22f93ded4ceb50143c6",
+          "expectedSha256": "1bf718a9c5d087973723fef0cbe5e382fe58e89962eaf22f93ded4ceb50143c6"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT-lifecycle.txt",
+          "sha256": "cb3e7107a5efcccc0cd30813f313d0e1cc8d092836dec9a7430f9c4c59af03ee",
+          "expectedSha256": "cb3e7107a5efcccc0cd30813f313d0e1cc8d092836dec9a7430f9c4c59af03ee"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/account.json",
+          "sha256": "557096ce780c46c35364776418cc42300e638d95aed082b496a5ed94e046d70d",
+          "expectedSha256": "557096ce780c46c35364776418cc42300e638d95aed082b496a5ed94e046d70d"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/environment.json",
+          "sha256": "1d413ca60bf38ef8f6782311fa8a304d48dc02d09b98f0fdc5a4ad1277706d4b",
+          "expectedSha256": "1d413ca60bf38ef8f6782311fa8a304d48dc02d09b98f0fdc5a4ad1277706d4b"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/request-stages.jsonl",
+          "sha256": "9da0eb09314bdcb87cffcf64f4bb915adf60d1dff6f099cd31f2decfa7e281d1",
+          "expectedSha256": "9da0eb09314bdcb87cffcf64f4bb915adf60d1dff6f099cd31f2decfa7e281d1"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/stage-summary.json",
+          "sha256": "c1b54c20b464c0e48226dbad70a740ac7e39898333db9e9e1e5ff490b97128af",
+          "expectedSha256": "c1b54c20b464c0e48226dbad70a740ac7e39898333db9e9e1e5ff490b97128af"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/stages.jfr",
+          "sha256": "bd65f3267ebb5f9d904f1d16929ebfb484e6c7e70d74067cecfd28c8b899ec9a",
+          "expectedSha256": "bd65f3267ebb5f9d904f1d16929ebfb484e6c7e70d74067cecfd28c8b899ec9a"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/stages.jfr.jsonl",
+          "sha256": "3d40bc0d8c1379c1d33022686071e95c693bc8ad3b91b5623c5773216290dbfd",
+          "expectedSha256": "3d40bc0d8c1379c1d33022686071e95c693bc8ad3b91b5623c5773216290dbfd"
+        },
+        {
+          "path": "diagnostic-2-2-JRAFT/20261113-132921-normal-stages-14b6becd-c551-4014-b506-4bf1273e3149/stages.jfr.metadata.json",
+          "sha256": "b6fb7769ad14a799a2a69e6a7595dd71c3a9079dfaac8ccb1f16526cf1bd6716",
+          "expectedSha256": "b6fb7769ad14a799a2a69e6a7595dd71c3a9079dfaac8ccb1f16526cf1bd6716"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE-lifecycle.txt",
+          "sha256": "e7d3faf12d8a52fa0f2a007a1966e66e30005c4b559729ab6ad9cc52c44e7b1e",
+          "expectedSha256": "e7d3faf12d8a52fa0f2a007a1966e66e30005c4b559729ab6ad9cc52c44e7b1e"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/account.json",
+          "sha256": "31176c49942c53b84fcb25ae873b66225aea84f1eb7f2125c3d496110e846baf",
+          "expectedSha256": "31176c49942c53b84fcb25ae873b66225aea84f1eb7f2125c3d496110e846baf"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/environment.json",
+          "sha256": "7c5f0a4a55471d506f1ef9a0d18834c42b433d3c461f452687394773eb2e9f5e",
+          "expectedSha256": "7c5f0a4a55471d506f1ef9a0d18834c42b433d3c461f452687394773eb2e9f5e"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/request-stages.jsonl",
+          "sha256": "71829ffd726e69eb973fcc811778b5172615f74e3400812e2acab67c34d5706b",
+          "expectedSha256": "71829ffd726e69eb973fcc811778b5172615f74e3400812e2acab67c34d5706b"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/stage-summary.json",
+          "sha256": "b95bd4a888e5b7c605fee07f14030a6b1eab369c950aa1c8a769cf71cb2d89d8",
+          "expectedSha256": "b95bd4a888e5b7c605fee07f14030a6b1eab369c950aa1c8a769cf71cb2d89d8"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/stages.jfr",
+          "sha256": "8e46fac67361271d12e4f5ad4261cd50dffecc988019e81f42df62e45fc34f55",
+          "expectedSha256": "8e46fac67361271d12e4f5ad4261cd50dffecc988019e81f42df62e45fc34f55"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/stages.jfr.jsonl",
+          "sha256": "4677d4880be7455785a25f5896821c50a702ec4bf38dfd943eca5b92c71c4412",
+          "expectedSha256": "4677d4880be7455785a25f5896821c50a702ec4bf38dfd943eca5b92c71c4412"
+        },
+        {
+          "path": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0/stages.jfr.metadata.json",
+          "sha256": "7f337a37d99a3f761eb40a43cb05cdfd16f9c49d2218fa1feb5df5667b0b655d",
+          "expectedSha256": "7f337a37d99a3f761eb40a43cb05cdfd16f9c49d2218fa1feb5df5667b0b655d"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1-lifecycle.txt",
+          "sha256": "f526fa7ea6d5d31e607b64e1300788d7640e01b7c0593914e871877127371656",
+          "expectedSha256": "f526fa7ea6d5d31e607b64e1300788d7640e01b7c0593914e871877127371656"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/account.json",
+          "sha256": "28e5790eb00126230c2e93c4ebef3495a95acd4580876f7cd0043816effe1e7e",
+          "expectedSha256": "28e5790eb00126230c2e93c4ebef3495a95acd4580876f7cd0043816effe1e7e"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/environment.json",
+          "sha256": "bbb3dbd75f5ab4a4769d0b3a76b0fe1e6cb9170e42d984ac0dc9b75a41e673a0",
+          "expectedSha256": "bbb3dbd75f5ab4a4769d0b3a76b0fe1e6cb9170e42d984ac0dc9b75a41e673a0"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/request-stages.jsonl",
+          "sha256": "d6374f587a818bc55a9fa30ab25f055d395da15a78e0c4ac919acd39ba807ac6",
+          "expectedSha256": "d6374f587a818bc55a9fa30ab25f055d395da15a78e0c4ac919acd39ba807ac6"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/stage-summary.json",
+          "sha256": "20af5e9686740221bef681ccd078fa210f5fce97850808340fc38ec33248a249",
+          "expectedSha256": "20af5e9686740221bef681ccd078fa210f5fce97850808340fc38ec33248a249"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/stages.jfr",
+          "sha256": "bc714ff6b1b72f3abd6430d93ecc27a0297762c25f37342861f65408d54aa006",
+          "expectedSha256": "bc714ff6b1b72f3abd6430d93ecc27a0297762c25f37342861f65408d54aa006"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/stages.jfr.jsonl",
+          "sha256": "92e992611b00181d4201f2706e66a771ac186f8e0103be46c0952e1c666bdbfa",
+          "expectedSha256": "92e992611b00181d4201f2706e66a771ac186f8e0103be46c0952e1c666bdbfa"
+        },
+        {
+          "path": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51/stages.jfr.metadata.json",
+          "sha256": "bcbc6c56809de2788ba08a7a83f2f0b560f9845d331abc19a611002d2184e754",
+          "expectedSha256": "bcbc6c56809de2788ba08a7a83f2f0b560f9845d331abc19a611002d2184e754"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT-lifecycle.txt",
+          "sha256": "5d764a402984913ad552c8e287a4368773ca613a38faa4fe8f5210a1e3d996a4",
+          "expectedSha256": "5d764a402984913ad552c8e287a4368773ca613a38faa4fe8f5210a1e3d996a4"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/account.json",
+          "sha256": "b71881b6feb27a42836976fc2d005be605f90704479a89763998b9242e4fbc73",
+          "expectedSha256": "b71881b6feb27a42836976fc2d005be605f90704479a89763998b9242e4fbc73"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/environment.json",
+          "sha256": "eccdd3575c4ca2f78f21f400d36994a126662121b2d2007ed042c8480ad41236",
+          "expectedSha256": "eccdd3575c4ca2f78f21f400d36994a126662121b2d2007ed042c8480ad41236"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/request-stages.jsonl",
+          "sha256": "080d92b5449a6405e01338faa7e6b6e18fcc8fd8ce82fb6364d3fc96d89f6da8",
+          "expectedSha256": "080d92b5449a6405e01338faa7e6b6e18fcc8fd8ce82fb6364d3fc96d89f6da8"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/stage-summary.json",
+          "sha256": "94b066a332718457c848bd897ad9136c2c0dc3f0de8e538f724293173ddc758e",
+          "expectedSha256": "94b066a332718457c848bd897ad9136c2c0dc3f0de8e538f724293173ddc758e"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/stages.jfr",
+          "sha256": "b851d34334ec13cce9f37803f03e8abc9d3ed1bc2e829451343446ada6fe08e7",
+          "expectedSha256": "b851d34334ec13cce9f37803f03e8abc9d3ed1bc2e829451343446ada6fe08e7"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/stages.jfr.jsonl",
+          "sha256": "ced4e69bbe1678446e7271b92c4132851191cd525d360b3bea1086cf60e437ab",
+          "expectedSha256": "ced4e69bbe1678446e7271b92c4132851191cd525d360b3bea1086cf60e437ab"
+        },
+        {
+          "path": "diagnostic-3-1-JRAFT/20261113-133026-normal-stages-28af2ad1-8b14-4971-a664-1eed7d55ea2e/stages.jfr.metadata.json",
+          "sha256": "bbdbb4d0e58c657e3041db0bb7eea5f32860127465eb9c76be1dd27238233cc8",
+          "expectedSha256": "bbdbb4d0e58c657e3041db0bb7eea5f32860127465eb9c76be1dd27238233cc8"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1-lifecycle.txt",
+          "sha256": "4cc0beee7b4d12ba7c6810299b3cea77d36193cdba2d79e322d456fe5befca13",
+          "expectedSha256": "4cc0beee7b4d12ba7c6810299b3cea77d36193cdba2d79e322d456fe5befca13"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/account.json",
+          "sha256": "59774e3938586f24c37a37bd3062e48fc47109ada47c3a771ee790cfff371333",
+          "expectedSha256": "59774e3938586f24c37a37bd3062e48fc47109ada47c3a771ee790cfff371333"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/environment.json",
+          "sha256": "cfd01bc3747792c4d518551da92dd24c93625470631422cd108d59d3a97b7255",
+          "expectedSha256": "cfd01bc3747792c4d518551da92dd24c93625470631422cd108d59d3a97b7255"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/request-stages.jsonl",
+          "sha256": "a13b72f85e6b89b60b62b7941e7c3e98380c23b6b807fae0418187850ba53d7c",
+          "expectedSha256": "a13b72f85e6b89b60b62b7941e7c3e98380c23b6b807fae0418187850ba53d7c"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/stage-summary.json",
+          "sha256": "54e57cb001ff896257e7664422f78c6ca6946a078e4b918130373be0bab5be95",
+          "expectedSha256": "54e57cb001ff896257e7664422f78c6ca6946a078e4b918130373be0bab5be95"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/stages.jfr",
+          "sha256": "3e590e09107eb53633dbd69c4cfd5b5c747bcbbc08eae9d7366c46b71643902a",
+          "expectedSha256": "3e590e09107eb53633dbd69c4cfd5b5c747bcbbc08eae9d7366c46b71643902a"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/stages.jfr.jsonl",
+          "sha256": "4b01c73ad44c3df1068537463a4eceaf79f787b42e73918e2130609f7980f3c6",
+          "expectedSha256": "4b01c73ad44c3df1068537463a4eceaf79f787b42e73918e2130609f7980f3c6"
+        },
+        {
+          "path": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073/stages.jfr.metadata.json",
+          "sha256": "037e98738de2c0c1e2a031d270fd1166156c11bf19ab23a5bb49eba37199da98",
+          "expectedSha256": "037e98738de2c0c1e2a031d270fd1166156c11bf19ab23a5bb49eba37199da98"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER-lifecycle.txt",
+          "sha256": "0f36a299524c6af8f2bb12d3292f3323bb26b8ce025abb0ce800c0768e0083a1",
+          "expectedSha256": "0f36a299524c6af8f2bb12d3292f3323bb26b8ce025abb0ce800c0768e0083a1"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/account.json",
+          "sha256": "7060b233d600186563d24d94d24a15bd08940e7611106a59a54a67beb2fc0d3f",
+          "expectedSha256": "7060b233d600186563d24d94d24a15bd08940e7611106a59a54a67beb2fc0d3f"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/environment.json",
+          "sha256": "6beb7d908bae87d2b507746c226ecd44f20f06da9cd1558f59ddd372916101a4",
+          "expectedSha256": "6beb7d908bae87d2b507746c226ecd44f20f06da9cd1558f59ddd372916101a4"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/request-stages.jsonl",
+          "sha256": "697f6cf919b85567a0169897a5b28aeeed30f0acfb0cc564bb9adea69f400ae3",
+          "expectedSha256": "697f6cf919b85567a0169897a5b28aeeed30f0acfb0cc564bb9adea69f400ae3"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/stage-summary.json",
+          "sha256": "8c0463e3236cb4082c4e9c3d8a027ed54e65a3b4ee3df582ae7eba2456738ba5",
+          "expectedSha256": "8c0463e3236cb4082c4e9c3d8a027ed54e65a3b4ee3df582ae7eba2456738ba5"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/stages.jfr",
+          "sha256": "bf5a26740709e29c18707d678d48b02ba4c90a65145da620a4b2711724cf418c",
+          "expectedSha256": "bf5a26740709e29c18707d678d48b02ba4c90a65145da620a4b2711724cf418c"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/stages.jfr.jsonl",
+          "sha256": "e0bfaeb590e29756220336d75092aeb734474b3bc1813dfe068b625d05af1aaa",
+          "expectedSha256": "e0bfaeb590e29756220336d75092aeb734474b3bc1813dfe068b625d05af1aaa"
+        },
+        {
+          "path": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4/stages.jfr.metadata.json",
+          "sha256": "bac90a05f6316fdf7297e4a23f8c57e4717c1bc812e89fa8a3353c9b29a3df88",
+          "expectedSha256": "bac90a05f6316fdf7297e4a23f8c57e4717c1bc812e89fa8a3353c9b29a3df88"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE-lifecycle.txt",
+          "sha256": "3c00ebb54063a2ea65340a58882716f33c1bf1421beb0f572e5bb9d36a45d970",
+          "expectedSha256": "3c00ebb54063a2ea65340a58882716f33c1bf1421beb0f572e5bb9d36a45d970"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/account.json",
+          "sha256": "ae60759e1497f2c2ab52ae217650a935eca2d974f559b1d9754d6b846c67d3d6",
+          "expectedSha256": "ae60759e1497f2c2ab52ae217650a935eca2d974f559b1d9754d6b846c67d3d6"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/environment.json",
+          "sha256": "2aa7a9d00e8bb227db0306a6e1499ed34f1b6cda16de7021bc81190bf2557829",
+          "expectedSha256": "2aa7a9d00e8bb227db0306a6e1499ed34f1b6cda16de7021bc81190bf2557829"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/request-stages.jsonl",
+          "sha256": "6a1ce7e7c506a356847f79deecb0ac68dd795605b42c237550b982d0399e15ff",
+          "expectedSha256": "6a1ce7e7c506a356847f79deecb0ac68dd795605b42c237550b982d0399e15ff"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/stage-summary.json",
+          "sha256": "39b041dba668b867fb28e9332b2ff25d863474b486981b8c35d9311eb7822a7d",
+          "expectedSha256": "39b041dba668b867fb28e9332b2ff25d863474b486981b8c35d9311eb7822a7d"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/stages.jfr",
+          "sha256": "ea61616dac003ac3b89ab75eabcfdc6ada47f4c49302f7c72b0350fba9265d77",
+          "expectedSha256": "ea61616dac003ac3b89ab75eabcfdc6ada47f4c49302f7c72b0350fba9265d77"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/stages.jfr.jsonl",
+          "sha256": "e6dcd4a3d64db4951f3bb1e65438360b31e1f29e7172db6dac60568d46bf1d45",
+          "expectedSha256": "e6dcd4a3d64db4951f3bb1e65438360b31e1f29e7172db6dac60568d46bf1d45"
+        },
+        {
+          "path": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162/stages.jfr.metadata.json",
+          "sha256": "e9f91b1098160345cf799d3cf2f7470153432df5909411196e39f18c36cc028d",
+          "expectedSha256": "e9f91b1098160345cf799d3cf2f7470153432df5909411196e39f18c36cc028d"
+        },
+        {
+          "path": "fixed-default-1-1-H_BEFORE-lifecycle.txt",
+          "sha256": "120b1831daf194d52fa56b93edc518fa2ff6a4731759b8a892db5d5831c809f1",
+          "expectedSha256": "120b1831daf194d52fa56b93edc518fa2ff6a4731759b8a892db5d5831c809f1"
+        },
+        {
+          "path": "fixed-default-1-1-H_BEFORE.log",
+          "sha256": "a0dbbf453295a870e4b788185e056aa3b8c9e634838d2f294ec9fabb8bbe2fc3",
+          "expectedSha256": "a0dbbf453295a870e4b788185e056aa3b8c9e634838d2f294ec9fabb8bbe2fc3"
+        },
+        {
+          "path": "fixed-default-1-1-H_BEFORE/20261113-132148-normal-matrix-ae6410f8-36c1-4831-b024-d85ef993eb69/environment.json",
+          "sha256": "0808f9ce2de5b66fa8dc9aba5ea2dc67dba77eaf3e6acb2f7710d33039fa8edc",
+          "expectedSha256": "0808f9ce2de5b66fa8dc9aba5ea2dc67dba77eaf3e6acb2f7710d33039fa8edc"
+        },
+        {
+          "path": "fixed-default-1-1-H_BEFORE/20261113-132148-normal-matrix-ae6410f8-36c1-4831-b024-d85ef993eb69/matrix.json",
+          "sha256": "16975e8b4c263e494124fdedadf509c0fb53b2ea2dd1e6452911ba0f62de2223",
+          "expectedSha256": "16975e8b4c263e494124fdedadf509c0fb53b2ea2dd1e6452911ba0f62de2223"
+        },
+        {
+          "path": "fixed-default-1-2-H_S1-lifecycle.txt",
+          "sha256": "7d6d73adc757fcc8f44f36fcee36ced35ab4c6f5f41af045f4ac19eb2378317e",
+          "expectedSha256": "7d6d73adc757fcc8f44f36fcee36ced35ab4c6f5f41af045f4ac19eb2378317e"
+        },
+        {
+          "path": "fixed-default-1-2-H_S1.log",
+          "sha256": "8ac415d2681f367cd7f2518a21deece1c3e14ca4dea84f039c1c98957b82ff26",
+          "expectedSha256": "8ac415d2681f367cd7f2518a21deece1c3e14ca4dea84f039c1c98957b82ff26"
+        },
+        {
+          "path": "fixed-default-1-2-H_S1/20261113-132202-normal-matrix-d859ddf1-2dd6-4b76-9ce2-82df2c29a1a5/environment.json",
+          "sha256": "42284592efe34a66938a9b4799ddfa83151409f8a950f396f372d7907aefa097",
+          "expectedSha256": "42284592efe34a66938a9b4799ddfa83151409f8a950f396f372d7907aefa097"
+        },
+        {
+          "path": "fixed-default-1-2-H_S1/20261113-132202-normal-matrix-d859ddf1-2dd6-4b76-9ce2-82df2c29a1a5/matrix.json",
+          "sha256": "10868b0c3bbe6e807145db289e32cc527e9c9ceb6954faeaadbcd522ce05506b",
+          "expectedSha256": "10868b0c3bbe6e807145db289e32cc527e9c9ceb6954faeaadbcd522ce05506b"
+        },
+        {
+          "path": "fixed-default-1-3-H_AFTER-lifecycle.txt",
+          "sha256": "b2899b3d1961bd4bf89da82b05b5eb42976b2fc88b42bdcf937fff68c55821a4",
+          "expectedSha256": "b2899b3d1961bd4bf89da82b05b5eb42976b2fc88b42bdcf937fff68c55821a4"
+        },
+        {
+          "path": "fixed-default-1-3-H_AFTER.log",
+          "sha256": "cdf1e1625a2a6f4bf61d409bb08b5ffd85c0e67caade420c671efec99cac19ce",
+          "expectedSha256": "cdf1e1625a2a6f4bf61d409bb08b5ffd85c0e67caade420c671efec99cac19ce"
+        },
+        {
+          "path": "fixed-default-1-3-H_AFTER/20261113-132215-normal-matrix-5dba1eeb-e417-4882-aa68-801158546bd2/environment.json",
+          "sha256": "9b21a7b5a48dd3ed644a3604cfaeec1f98e2c5f0153a228a3fd0eb5dcc3db500",
+          "expectedSha256": "9b21a7b5a48dd3ed644a3604cfaeec1f98e2c5f0153a228a3fd0eb5dcc3db500"
+        },
+        {
+          "path": "fixed-default-1-3-H_AFTER/20261113-132215-normal-matrix-5dba1eeb-e417-4882-aa68-801158546bd2/matrix.json",
+          "sha256": "2f182ffdaf9f94be98ea833d9aec6a21d3b0b6ec764a740436973beecb378e26",
+          "expectedSha256": "2f182ffdaf9f94be98ea833d9aec6a21d3b0b6ec764a740436973beecb378e26"
+        },
+        {
+          "path": "fixed-default-1-4-JRAFT-lifecycle.txt",
+          "sha256": "7584304d275b2d9e7d9648a13bc4f83210a638cc852f2495df89efbc8c0677db",
+          "expectedSha256": "7584304d275b2d9e7d9648a13bc4f83210a638cc852f2495df89efbc8c0677db"
+        },
+        {
+          "path": "fixed-default-1-4-JRAFT.log",
+          "sha256": "ed5c4e6dec95df8204ef3bf6648f3e17adc178f78decd742637d779f84fe3353",
+          "expectedSha256": "ed5c4e6dec95df8204ef3bf6648f3e17adc178f78decd742637d779f84fe3353"
+        },
+        {
+          "path": "fixed-default-1-4-JRAFT/20261113-132229-normal-matrix-f7012b58-cecb-447a-a830-1b6ffecb2d81/environment.json",
+          "sha256": "163b3d61c2a627c42555f4684d08da0ca57b51fb9c6adcefa684f9b72fd86568",
+          "expectedSha256": "163b3d61c2a627c42555f4684d08da0ca57b51fb9c6adcefa684f9b72fd86568"
+        },
+        {
+          "path": "fixed-default-1-4-JRAFT/20261113-132229-normal-matrix-f7012b58-cecb-447a-a830-1b6ffecb2d81/matrix.json",
+          "sha256": "ba7715817c0ff6ba9122fec2a571adb99147eae61cd4fb5dbc11b73ee411240b",
+          "expectedSha256": "ba7715817c0ff6ba9122fec2a571adb99147eae61cd4fb5dbc11b73ee411240b"
+        },
+        {
+          "path": "fixed-default-2-1-H_AFTER-lifecycle.txt",
+          "sha256": "93aaab0e93e862d4bbffdc6758c01fac8ae40b5a7ad8e67e9e18ff60713e72b8",
+          "expectedSha256": "93aaab0e93e862d4bbffdc6758c01fac8ae40b5a7ad8e67e9e18ff60713e72b8"
+        },
+        {
+          "path": "fixed-default-2-1-H_AFTER.log",
+          "sha256": "17fe2f22e8acab9e68f22b776773aba3720c1c547954e4993bf067400bf99ff0",
+          "expectedSha256": "17fe2f22e8acab9e68f22b776773aba3720c1c547954e4993bf067400bf99ff0"
+        },
+        {
+          "path": "fixed-default-2-1-H_AFTER/20261113-132242-normal-matrix-d0c99aaf-27f2-4bfa-8bfb-60b545fccdc8/environment.json",
+          "sha256": "026e99d4abe5bfc62d9586279a8f27e7725023e5a80bce05b2a252e8f5e8a8ac",
+          "expectedSha256": "026e99d4abe5bfc62d9586279a8f27e7725023e5a80bce05b2a252e8f5e8a8ac"
+        },
+        {
+          "path": "fixed-default-2-1-H_AFTER/20261113-132242-normal-matrix-d0c99aaf-27f2-4bfa-8bfb-60b545fccdc8/matrix.json",
+          "sha256": "606b76583cc5178bf8bfa69c3832c0a09e7c67c16de7a7757ed782ad3530ec93",
+          "expectedSha256": "606b76583cc5178bf8bfa69c3832c0a09e7c67c16de7a7757ed782ad3530ec93"
+        },
+        {
+          "path": "fixed-default-2-2-JRAFT-lifecycle.txt",
+          "sha256": "ab428a77269305612e7b3f89398f76c7f40a24be6da4fa7c97f9d0a368dbe146",
+          "expectedSha256": "ab428a77269305612e7b3f89398f76c7f40a24be6da4fa7c97f9d0a368dbe146"
+        },
+        {
+          "path": "fixed-default-2-2-JRAFT.log",
+          "sha256": "851e2ccb1dc5df3fb1e732809c179d290be95e2626e8ebe063614af6e7abb879",
+          "expectedSha256": "851e2ccb1dc5df3fb1e732809c179d290be95e2626e8ebe063614af6e7abb879"
+        },
+        {
+          "path": "fixed-default-2-2-JRAFT/20261113-132257-normal-matrix-49c5de36-8267-4395-8828-7d8e342ac26c/environment.json",
+          "sha256": "ede00dd4327b65ff8ddcf7b3348377c5538c27dd6d1d0286a959afd4aa38813f",
+          "expectedSha256": "ede00dd4327b65ff8ddcf7b3348377c5538c27dd6d1d0286a959afd4aa38813f"
+        },
+        {
+          "path": "fixed-default-2-2-JRAFT/20261113-132257-normal-matrix-49c5de36-8267-4395-8828-7d8e342ac26c/matrix.json",
+          "sha256": "a2dab398e84002ac5cbc8c4f77c6547e84ded40552e98295682ab1301fc28a78",
+          "expectedSha256": "a2dab398e84002ac5cbc8c4f77c6547e84ded40552e98295682ab1301fc28a78"
+        },
+        {
+          "path": "fixed-default-2-3-H_BEFORE-lifecycle.txt",
+          "sha256": "3e1a9447cce6e71664c2af6697185e7237a4c19e9e1c0c1ede96e13cc90c7c49",
+          "expectedSha256": "3e1a9447cce6e71664c2af6697185e7237a4c19e9e1c0c1ede96e13cc90c7c49"
+        },
+        {
+          "path": "fixed-default-2-3-H_BEFORE.log",
+          "sha256": "de1622dc8b6c5f61e9b9ba11c8bdbe9d5ac6ee6664c075a8a525f1a570f3e40e",
+          "expectedSha256": "de1622dc8b6c5f61e9b9ba11c8bdbe9d5ac6ee6664c075a8a525f1a570f3e40e"
+        },
+        {
+          "path": "fixed-default-2-3-H_BEFORE/20261113-132309-normal-matrix-539fe892-a2a2-4891-bc6d-7847abb10a57/environment.json",
+          "sha256": "7fb6e9f69e12c57b76280e6cf9f4939fcc1ebe192c8fe0d0bf617f0e787110c0",
+          "expectedSha256": "7fb6e9f69e12c57b76280e6cf9f4939fcc1ebe192c8fe0d0bf617f0e787110c0"
+        },
+        {
+          "path": "fixed-default-2-3-H_BEFORE/20261113-132309-normal-matrix-539fe892-a2a2-4891-bc6d-7847abb10a57/matrix.json",
+          "sha256": "3214169f922707ce6ae8367d0e9bcae8b90bf12ba67041ab366c07600978a516",
+          "expectedSha256": "3214169f922707ce6ae8367d0e9bcae8b90bf12ba67041ab366c07600978a516"
+        },
+        {
+          "path": "fixed-default-2-4-H_S1-lifecycle.txt",
+          "sha256": "877bc1aa41d40b290f9154b04e2e06ba59c080a6b5f3d070ec90044935aca3ec",
+          "expectedSha256": "877bc1aa41d40b290f9154b04e2e06ba59c080a6b5f3d070ec90044935aca3ec"
+        },
+        {
+          "path": "fixed-default-2-4-H_S1.log",
+          "sha256": "4b998440c243b5676fb0172e57c5b8c5dbb2ff513a19aa6f14fa608b20defc0b",
+          "expectedSha256": "4b998440c243b5676fb0172e57c5b8c5dbb2ff513a19aa6f14fa608b20defc0b"
+        },
+        {
+          "path": "fixed-default-2-4-H_S1/20261113-132323-normal-matrix-5ae09e68-2839-43e3-bc9f-9911ebf553f7/environment.json",
+          "sha256": "794be130a3ad703f862839678018594715e607534f26993819db70b6efb88eee",
+          "expectedSha256": "794be130a3ad703f862839678018594715e607534f26993819db70b6efb88eee"
+        },
+        {
+          "path": "fixed-default-2-4-H_S1/20261113-132323-normal-matrix-5ae09e68-2839-43e3-bc9f-9911ebf553f7/matrix.json",
+          "sha256": "cbf8edfed818c0570c2e7b0fee2453f1dc80e26583592e0e87caf49b90986d5d",
+          "expectedSha256": "cbf8edfed818c0570c2e7b0fee2453f1dc80e26583592e0e87caf49b90986d5d"
+        },
+        {
+          "path": "fixed-default-3-1-JRAFT-lifecycle.txt",
+          "sha256": "7dcf6385d21df957bda405d34ff2efd700f43b9d94772d5bc060c53e9c9f4ca7",
+          "expectedSha256": "7dcf6385d21df957bda405d34ff2efd700f43b9d94772d5bc060c53e9c9f4ca7"
+        },
+        {
+          "path": "fixed-default-3-1-JRAFT.log",
+          "sha256": "bb93ede1f1c0ef033968ba673b2e6ca0a04e752d6c8faa9d40a25b314e521acb",
+          "expectedSha256": "bb93ede1f1c0ef033968ba673b2e6ca0a04e752d6c8faa9d40a25b314e521acb"
+        },
+        {
+          "path": "fixed-default-3-1-JRAFT/20261113-132337-normal-matrix-20e2c082-f9a4-48a1-8bed-9722942f0a62/environment.json",
+          "sha256": "fc2f3e7a821907acdc3f2865fe999261ea5cc01eebd55f87eee070cf75c6ad33",
+          "expectedSha256": "fc2f3e7a821907acdc3f2865fe999261ea5cc01eebd55f87eee070cf75c6ad33"
+        },
+        {
+          "path": "fixed-default-3-1-JRAFT/20261113-132337-normal-matrix-20e2c082-f9a4-48a1-8bed-9722942f0a62/matrix.json",
+          "sha256": "e52841a3926e2c1731f3b221f94101465dcbf0ccec1dbcf7b0b33a6dc6a9560b",
+          "expectedSha256": "e52841a3926e2c1731f3b221f94101465dcbf0ccec1dbcf7b0b33a6dc6a9560b"
+        },
+        {
+          "path": "fixed-default-3-2-H_S1-lifecycle.txt",
+          "sha256": "816c4ce9f7e0ec73b23986e836fc95f42e653cb2b303e645cb684cde929a8b2a",
+          "expectedSha256": "816c4ce9f7e0ec73b23986e836fc95f42e653cb2b303e645cb684cde929a8b2a"
+        },
+        {
+          "path": "fixed-default-3-2-H_S1.log",
+          "sha256": "d6f9256fbc4561486e666d880dbdb8715fc5309d282f13d061e9afb87458a8bc",
+          "expectedSha256": "d6f9256fbc4561486e666d880dbdb8715fc5309d282f13d061e9afb87458a8bc"
+        },
+        {
+          "path": "fixed-default-3-2-H_S1/20261113-132350-normal-matrix-a10f7f5c-529c-44a7-83c9-8a1d5f240598/environment.json",
+          "sha256": "f26a2b51772e294be16edc810bd2070c1dad6f003c1e31b528c2ae19115019bb",
+          "expectedSha256": "f26a2b51772e294be16edc810bd2070c1dad6f003c1e31b528c2ae19115019bb"
+        },
+        {
+          "path": "fixed-default-3-2-H_S1/20261113-132350-normal-matrix-a10f7f5c-529c-44a7-83c9-8a1d5f240598/matrix.json",
+          "sha256": "dd4b08e53db83fa6efa1ea2e52d059732ca15508c4d713b986e1c31a9082eb71",
+          "expectedSha256": "dd4b08e53db83fa6efa1ea2e52d059732ca15508c4d713b986e1c31a9082eb71"
+        },
+        {
+          "path": "fixed-default-3-3-H_AFTER-lifecycle.txt",
+          "sha256": "a061b969edbe941b45efbc1e42f15569e6efd50537d463dfe83623693be0aa87",
+          "expectedSha256": "a061b969edbe941b45efbc1e42f15569e6efd50537d463dfe83623693be0aa87"
+        },
+        {
+          "path": "fixed-default-3-3-H_AFTER.log",
+          "sha256": "b637ce8a50049d08cf497fba777f5422583700611f1d71e23a1fded81f875b88",
+          "expectedSha256": "b637ce8a50049d08cf497fba777f5422583700611f1d71e23a1fded81f875b88"
+        },
+        {
+          "path": "fixed-default-3-3-H_AFTER/20261113-132403-normal-matrix-60ee0fc3-7672-4ffd-8e42-5f1ca9a4f676/environment.json",
+          "sha256": "34e402e24c64b4c4e85cfc27acb20881aee3d0fc91145b241ba2db21fe362360",
+          "expectedSha256": "34e402e24c64b4c4e85cfc27acb20881aee3d0fc91145b241ba2db21fe362360"
+        },
+        {
+          "path": "fixed-default-3-3-H_AFTER/20261113-132403-normal-matrix-60ee0fc3-7672-4ffd-8e42-5f1ca9a4f676/matrix.json",
+          "sha256": "0d3a8d64dfd4c19f1c98e16bc476db94a88110aa5459ece63e50f45c4aedfbdf",
+          "expectedSha256": "0d3a8d64dfd4c19f1c98e16bc476db94a88110aa5459ece63e50f45c4aedfbdf"
+        },
+        {
+          "path": "fixed-default-3-4-H_BEFORE-lifecycle.txt",
+          "sha256": "6132baa7730a9eaf68fccf6f7b188232f3a1936eb465bf2d1b48b3d84085ef7d",
+          "expectedSha256": "6132baa7730a9eaf68fccf6f7b188232f3a1936eb465bf2d1b48b3d84085ef7d"
+        },
+        {
+          "path": "fixed-default-3-4-H_BEFORE.log",
+          "sha256": "dc12f252da3b50cc4c6e709c29896eb2061ae4ea1ab3043a3080b2951c6ed673",
+          "expectedSha256": "dc12f252da3b50cc4c6e709c29896eb2061ae4ea1ab3043a3080b2951c6ed673"
+        },
+        {
+          "path": "fixed-default-3-4-H_BEFORE/20261113-132416-normal-matrix-7a076b7a-9ae9-46a9-a39a-19a04f7989d7/environment.json",
+          "sha256": "38a0c994a57f42639f1bb76a1c567ae0d6523782f9c5f6b9ff40837264e38e22",
+          "expectedSha256": "38a0c994a57f42639f1bb76a1c567ae0d6523782f9c5f6b9ff40837264e38e22"
+        },
+        {
+          "path": "fixed-default-3-4-H_BEFORE/20261113-132416-normal-matrix-7a076b7a-9ae9-46a9-a39a-19a04f7989d7/matrix.json",
+          "sha256": "2a1d8edceff62dbb9c76c664047b321ebd914888d287d779178c0d9c9598f4af",
+          "expectedSha256": "2a1d8edceff62dbb9c76c664047b321ebd914888d287d779178c0d9c9598f4af"
+        },
+        {
+          "path": "fixed-history-1-1-H_BEFORE-lifecycle.txt",
+          "sha256": "0bb59e215b77358e2946ccdbd91e8287fa487b0b4dea686bc71e983b3bbbf754",
+          "expectedSha256": "0bb59e215b77358e2946ccdbd91e8287fa487b0b4dea686bc71e983b3bbbf754"
+        },
+        {
+          "path": "fixed-history-1-1-H_BEFORE.log",
+          "sha256": "811fef73987fd8416d806ecc15db5107456962bd3bceb787b02ebb6400c3d856",
+          "expectedSha256": "811fef73987fd8416d806ecc15db5107456962bd3bceb787b02ebb6400c3d856"
+        },
+        {
+          "path": "fixed-history-1-1-H_BEFORE/20261113-132431-normal-matrix-f606d170-415b-4c60-8b58-f9f428d5153c/environment.json",
+          "sha256": "b1025d09ee162865745b58fad71e0a8ea71e532ef2cdc6c6c3ca3e312b981f25",
+          "expectedSha256": "b1025d09ee162865745b58fad71e0a8ea71e532ef2cdc6c6c3ca3e312b981f25"
+        },
+        {
+          "path": "fixed-history-1-1-H_BEFORE/20261113-132431-normal-matrix-f606d170-415b-4c60-8b58-f9f428d5153c/matrix.json",
+          "sha256": "9d5c007526171eed5322cda961ac12fa36ac82db2afdbbc5d2546957f05ad67a",
+          "expectedSha256": "9d5c007526171eed5322cda961ac12fa36ac82db2afdbbc5d2546957f05ad67a"
+        },
+        {
+          "path": "fixed-history-1-2-H_S1-lifecycle.txt",
+          "sha256": "5ff1f03a380ab00bed9eec38f9f53ba59203da3260c4986247061c4502f89ba3",
+          "expectedSha256": "5ff1f03a380ab00bed9eec38f9f53ba59203da3260c4986247061c4502f89ba3"
+        },
+        {
+          "path": "fixed-history-1-2-H_S1.log",
+          "sha256": "2edf42ade61c7b42397ec09f1506e1761fb55d36701e8cd699c6fe0e24802bcf",
+          "expectedSha256": "2edf42ade61c7b42397ec09f1506e1761fb55d36701e8cd699c6fe0e24802bcf"
+        },
+        {
+          "path": "fixed-history-1-2-H_S1/20261113-132446-normal-matrix-8c50cbdd-bb7f-426c-b2b2-d02d29076717/environment.json",
+          "sha256": "320569ee2f592523a20405eaa96775cf036c30baf34e1912432d44692b33ddb3",
+          "expectedSha256": "320569ee2f592523a20405eaa96775cf036c30baf34e1912432d44692b33ddb3"
+        },
+        {
+          "path": "fixed-history-1-2-H_S1/20261113-132446-normal-matrix-8c50cbdd-bb7f-426c-b2b2-d02d29076717/matrix.json",
+          "sha256": "15ad64f893bdd69e91ac8adac709dfcc88fe31a309a110061c24b64126a940ae",
+          "expectedSha256": "15ad64f893bdd69e91ac8adac709dfcc88fe31a309a110061c24b64126a940ae"
+        },
+        {
+          "path": "fixed-history-1-3-H_AFTER-lifecycle.txt",
+          "sha256": "032fa05d0d6803e41833f5c103c3d1033fd131040fff726f7c13ad74a9a688bf",
+          "expectedSha256": "032fa05d0d6803e41833f5c103c3d1033fd131040fff726f7c13ad74a9a688bf"
+        },
+        {
+          "path": "fixed-history-1-3-H_AFTER.log",
+          "sha256": "c9822e0389b481ef604aad22fea5a5605c6d484bb06880d3ba6a6fbcb70877f9",
+          "expectedSha256": "c9822e0389b481ef604aad22fea5a5605c6d484bb06880d3ba6a6fbcb70877f9"
+        },
+        {
+          "path": "fixed-history-1-3-H_AFTER/20261113-132502-normal-matrix-4fa535c6-4629-4db7-adbf-ea8ef7009369/environment.json",
+          "sha256": "fd0e11dbdecde6647579edaa72eb3e63462c1ef73c1a7cc85af9ee245a79a0ac",
+          "expectedSha256": "fd0e11dbdecde6647579edaa72eb3e63462c1ef73c1a7cc85af9ee245a79a0ac"
+        },
+        {
+          "path": "fixed-history-1-3-H_AFTER/20261113-132502-normal-matrix-4fa535c6-4629-4db7-adbf-ea8ef7009369/matrix.json",
+          "sha256": "5ee14a28d272c05c7dad97f57ba749490d71a643f625c50a62ecf4ca6b863fa4",
+          "expectedSha256": "5ee14a28d272c05c7dad97f57ba749490d71a643f625c50a62ecf4ca6b863fa4"
+        },
+        {
+          "path": "fixed-history-1-4-JRAFT-lifecycle.txt",
+          "sha256": "496a978eaf1429a8487c13f5a1b43f32f5ebec9f4b1c632bae18e0609b9c4ede",
+          "expectedSha256": "496a978eaf1429a8487c13f5a1b43f32f5ebec9f4b1c632bae18e0609b9c4ede"
+        },
+        {
+          "path": "fixed-history-1-4-JRAFT.log",
+          "sha256": "8ecf646b725c8fdd9b5505ff57c94ddf3ea8c7714badbbff727c9f19afc78920",
+          "expectedSha256": "8ecf646b725c8fdd9b5505ff57c94ddf3ea8c7714badbbff727c9f19afc78920"
+        },
+        {
+          "path": "fixed-history-1-4-JRAFT/20261113-132519-normal-matrix-3e7fcc27-b62e-482c-aba5-55f6836e1065/environment.json",
+          "sha256": "09a0e44b75d00db9786843b9151cfe071a44180d866cc00977e5c03ef995a58d",
+          "expectedSha256": "09a0e44b75d00db9786843b9151cfe071a44180d866cc00977e5c03ef995a58d"
+        },
+        {
+          "path": "fixed-history-1-4-JRAFT/20261113-132519-normal-matrix-3e7fcc27-b62e-482c-aba5-55f6836e1065/matrix.json",
+          "sha256": "4bd4d1659ad94197e82235933bb6d08c07e71418ce500d03a4e69c09d9129a1b",
+          "expectedSha256": "4bd4d1659ad94197e82235933bb6d08c07e71418ce500d03a4e69c09d9129a1b"
+        },
+        {
+          "path": "fixed-history-2-1-H_AFTER-lifecycle.txt",
+          "sha256": "65ae1d33cfcbfa36ba053d88b6ba127f03555254c07fd6abcfac5e2d22f7d8a9",
+          "expectedSha256": "65ae1d33cfcbfa36ba053d88b6ba127f03555254c07fd6abcfac5e2d22f7d8a9"
+        },
+        {
+          "path": "fixed-history-2-1-H_AFTER.log",
+          "sha256": "838d2173ca70ce2742b995813bbf8a51e89d933f864ce313872670f80910065f",
+          "expectedSha256": "838d2173ca70ce2742b995813bbf8a51e89d933f864ce313872670f80910065f"
+        },
+        {
+          "path": "fixed-history-2-1-H_AFTER/20261113-132533-normal-matrix-cd4dc5f2-45fb-45a8-afa4-6afcf2fb4a14/environment.json",
+          "sha256": "d494b8ce40aafa20fa75010cd8b572d8fcdbfddf9646b52760869f8168bddc08",
+          "expectedSha256": "d494b8ce40aafa20fa75010cd8b572d8fcdbfddf9646b52760869f8168bddc08"
+        },
+        {
+          "path": "fixed-history-2-1-H_AFTER/20261113-132533-normal-matrix-cd4dc5f2-45fb-45a8-afa4-6afcf2fb4a14/matrix.json",
+          "sha256": "ee10ac5c1aee9868d04f15c079b79fbfbf210c1a8174b70132186a2a83e1f60a",
+          "expectedSha256": "ee10ac5c1aee9868d04f15c079b79fbfbf210c1a8174b70132186a2a83e1f60a"
+        },
+        {
+          "path": "fixed-history-2-2-JRAFT-lifecycle.txt",
+          "sha256": "f70581bb1173334e7899911c623ec8993a38772477bf22650a0db1725fbf67b8",
+          "expectedSha256": "f70581bb1173334e7899911c623ec8993a38772477bf22650a0db1725fbf67b8"
+        },
+        {
+          "path": "fixed-history-2-2-JRAFT.log",
+          "sha256": "240b90b215a72c92f57a270033a2938352b3af4b1491aa117ea3caa58d485599",
+          "expectedSha256": "240b90b215a72c92f57a270033a2938352b3af4b1491aa117ea3caa58d485599"
+        },
+        {
+          "path": "fixed-history-2-2-JRAFT/20261113-132548-normal-matrix-2305aef3-4a31-4047-998b-f0dfb41a713b/environment.json",
+          "sha256": "bd75392ff77e6d81bf909df65f852160ddea204713ecf6fa2fbda1722e79e2c2",
+          "expectedSha256": "bd75392ff77e6d81bf909df65f852160ddea204713ecf6fa2fbda1722e79e2c2"
+        },
+        {
+          "path": "fixed-history-2-2-JRAFT/20261113-132548-normal-matrix-2305aef3-4a31-4047-998b-f0dfb41a713b/matrix.json",
+          "sha256": "60b30090ceec40bb35940e39f6cf1078a3244fb7abe573baee20fd43f4715a21",
+          "expectedSha256": "60b30090ceec40bb35940e39f6cf1078a3244fb7abe573baee20fd43f4715a21"
+        },
+        {
+          "path": "fixed-history-2-3-H_BEFORE-lifecycle.txt",
+          "sha256": "9348ae82aa402eab96ddd9d883c6f66ac0ba27d8b7f510f8ac961ea1d90a6a0e",
+          "expectedSha256": "9348ae82aa402eab96ddd9d883c6f66ac0ba27d8b7f510f8ac961ea1d90a6a0e"
+        },
+        {
+          "path": "fixed-history-2-3-H_BEFORE.log",
+          "sha256": "3b1d6e7eaf42716f3406d1914a625a3246e571d8163c472089b81512e0b807ba",
+          "expectedSha256": "3b1d6e7eaf42716f3406d1914a625a3246e571d8163c472089b81512e0b807ba"
+        },
+        {
+          "path": "fixed-history-2-3-H_BEFORE/20261113-132603-normal-matrix-c42af6af-bfa5-441d-a8bb-277b7e187a49/environment.json",
+          "sha256": "36921616c0865e51fbab83236682263366e5c3681e060f5da7fb84f20a5b9dc9",
+          "expectedSha256": "36921616c0865e51fbab83236682263366e5c3681e060f5da7fb84f20a5b9dc9"
+        },
+        {
+          "path": "fixed-history-2-3-H_BEFORE/20261113-132603-normal-matrix-c42af6af-bfa5-441d-a8bb-277b7e187a49/matrix.json",
+          "sha256": "ed20bef8220b2ba345f3e3c5c590ca2f67de68f7f07eb4793db8b5c752a5c245",
+          "expectedSha256": "ed20bef8220b2ba345f3e3c5c590ca2f67de68f7f07eb4793db8b5c752a5c245"
+        },
+        {
+          "path": "fixed-history-2-4-H_S1-lifecycle.txt",
+          "sha256": "bad7c0d183987efab2fbcc80a2fae963684e985b6b5e4459d5edf37d5dfeec5e",
+          "expectedSha256": "bad7c0d183987efab2fbcc80a2fae963684e985b6b5e4459d5edf37d5dfeec5e"
+        },
+        {
+          "path": "fixed-history-2-4-H_S1.log",
+          "sha256": "40b25870858eb755e20fd6b929fb29f6f348d7b23f5267dcd94d80fc2f503fac",
+          "expectedSha256": "40b25870858eb755e20fd6b929fb29f6f348d7b23f5267dcd94d80fc2f503fac"
+        },
+        {
+          "path": "fixed-history-2-4-H_S1/20261113-132620-normal-matrix-15754f33-ad0d-4f10-bf9d-28a30697d9a3/environment.json",
+          "sha256": "05f43fb50412af7da1fa00e4db6f58f8d6c84587407639c02b2ba4559e8d978b",
+          "expectedSha256": "05f43fb50412af7da1fa00e4db6f58f8d6c84587407639c02b2ba4559e8d978b"
+        },
+        {
+          "path": "fixed-history-2-4-H_S1/20261113-132620-normal-matrix-15754f33-ad0d-4f10-bf9d-28a30697d9a3/matrix.json",
+          "sha256": "5704dca8684baaf7d45368697cb523d17232dd14cc71bc6958ab6afb7f81d145",
+          "expectedSha256": "5704dca8684baaf7d45368697cb523d17232dd14cc71bc6958ab6afb7f81d145"
+        },
+        {
+          "path": "fixed-history-3-1-JRAFT-lifecycle.txt",
+          "sha256": "4c0813a59028782e1358eaa9e81b1f1cd1ed4bfd460a8c6057f43d430b6cb86d",
+          "expectedSha256": "4c0813a59028782e1358eaa9e81b1f1cd1ed4bfd460a8c6057f43d430b6cb86d"
+        },
+        {
+          "path": "fixed-history-3-1-JRAFT.log",
+          "sha256": "9216d94ff0d315304e4734451ab04d1e33b4bca635bd7300a632c50f9d04a8ae",
+          "expectedSha256": "9216d94ff0d315304e4734451ab04d1e33b4bca635bd7300a632c50f9d04a8ae"
+        },
+        {
+          "path": "fixed-history-3-1-JRAFT/20261113-132635-normal-matrix-e48e031d-3f88-48bf-bb81-887c9079ebf8/environment.json",
+          "sha256": "4a4ee65d52c5fe06e8bae43d78af745ae6d6b684c804dc4c58c9dc5fd7b74e45",
+          "expectedSha256": "4a4ee65d52c5fe06e8bae43d78af745ae6d6b684c804dc4c58c9dc5fd7b74e45"
+        },
+        {
+          "path": "fixed-history-3-1-JRAFT/20261113-132635-normal-matrix-e48e031d-3f88-48bf-bb81-887c9079ebf8/matrix.json",
+          "sha256": "d175d87b1225ddb782496bcdc7549f762e39c81377f3df0fecfc99102c112c71",
+          "expectedSha256": "d175d87b1225ddb782496bcdc7549f762e39c81377f3df0fecfc99102c112c71"
+        },
+        {
+          "path": "fixed-history-3-2-H_S1-lifecycle.txt",
+          "sha256": "bd7da5ffbd9048a30d49437a7b7c0b00ff1f2d54dc9ed1ca59f55b6e205f6fc9",
+          "expectedSha256": "bd7da5ffbd9048a30d49437a7b7c0b00ff1f2d54dc9ed1ca59f55b6e205f6fc9"
+        },
+        {
+          "path": "fixed-history-3-2-H_S1.log",
+          "sha256": "764f5828d1829a5b9932fb81c60c501838fca90dd9170c89238974ced4480793",
+          "expectedSha256": "764f5828d1829a5b9932fb81c60c501838fca90dd9170c89238974ced4480793"
+        },
+        {
+          "path": "fixed-history-3-2-H_S1/20261113-132648-normal-matrix-b49d1f39-1b06-44f6-9326-f4f1a7ac4ee9/environment.json",
+          "sha256": "e8bf10bf7d5545ffb864d3b1f6ea0ec569be4918130394f7abdc248599413577",
+          "expectedSha256": "e8bf10bf7d5545ffb864d3b1f6ea0ec569be4918130394f7abdc248599413577"
+        },
+        {
+          "path": "fixed-history-3-2-H_S1/20261113-132648-normal-matrix-b49d1f39-1b06-44f6-9326-f4f1a7ac4ee9/matrix.json",
+          "sha256": "c6b2d1b10ec9567bc16f4e98d4eaf2bf0e27a5781e17037b2ebf8a5f2826a4b3",
+          "expectedSha256": "c6b2d1b10ec9567bc16f4e98d4eaf2bf0e27a5781e17037b2ebf8a5f2826a4b3"
+        },
+        {
+          "path": "fixed-history-3-3-H_AFTER-lifecycle.txt",
+          "sha256": "5994facc83391221bf411995d9a631b157aca66ee6d25a6e84e08bb67494f538",
+          "expectedSha256": "5994facc83391221bf411995d9a631b157aca66ee6d25a6e84e08bb67494f538"
+        },
+        {
+          "path": "fixed-history-3-3-H_AFTER.log",
+          "sha256": "17d2e3086bc4642fd75c4332dca7e355ad06db3b436742969f1818b8a6126905",
+          "expectedSha256": "17d2e3086bc4642fd75c4332dca7e355ad06db3b436742969f1818b8a6126905"
+        },
+        {
+          "path": "fixed-history-3-3-H_AFTER/20261113-132702-normal-matrix-a8beaaf3-6c31-45b2-8dd3-e2b979457e49/environment.json",
+          "sha256": "d359837f359febfc96cd4beaf7cc932ad6b0e08f46378dd543d80d20b60d2217",
+          "expectedSha256": "d359837f359febfc96cd4beaf7cc932ad6b0e08f46378dd543d80d20b60d2217"
+        },
+        {
+          "path": "fixed-history-3-3-H_AFTER/20261113-132702-normal-matrix-a8beaaf3-6c31-45b2-8dd3-e2b979457e49/matrix.json",
+          "sha256": "ce48317b243b0ca04f26c3eda3a3bcd1df9f4d1c930ce828585f5d274990204e",
+          "expectedSha256": "ce48317b243b0ca04f26c3eda3a3bcd1df9f4d1c930ce828585f5d274990204e"
+        },
+        {
+          "path": "fixed-history-3-4-H_BEFORE-lifecycle.txt",
+          "sha256": "e5ddbf4c307d68b8e849a9c4d966c7893cad98037e9c0b10a458526e199c3c9b",
+          "expectedSha256": "e5ddbf4c307d68b8e849a9c4d966c7893cad98037e9c0b10a458526e199c3c9b"
+        },
+        {
+          "path": "fixed-history-3-4-H_BEFORE.log",
+          "sha256": "9ace9fa1943086c631888ec8fcfae65f28f3d742266366dcce78f998ae5f8628",
+          "expectedSha256": "9ace9fa1943086c631888ec8fcfae65f28f3d742266366dcce78f998ae5f8628"
+        },
+        {
+          "path": "fixed-history-3-4-H_BEFORE/20261113-132718-normal-matrix-60b411ae-13c7-4728-9860-74cff412deaa/environment.json",
+          "sha256": "1326fa2084c7bb7304e3cfe3a047892e72aa80c7cc65fec17ab5c7f737694af0",
+          "expectedSha256": "1326fa2084c7bb7304e3cfe3a047892e72aa80c7cc65fec17ab5c7f737694af0"
+        },
+        {
+          "path": "fixed-history-3-4-H_BEFORE/20261113-132718-normal-matrix-60b411ae-13c7-4728-9860-74cff412deaa/matrix.json",
+          "sha256": "2db6a1c6391fcc75b24ef847c1e82550a23a93b78335f0c660f467e1ca9f8623",
+          "expectedSha256": "2db6a1c6391fcc75b24ef847c1e82550a23a93b78335f0c660f467e1ca9f8623"
+        },
+        {
+          "path": "preflight.json",
+          "sha256": "d8baa4a8de62837e88c348d57ccb8b7a4bba94c25911f815e78a8eeaf4f307c6",
+          "expectedSha256": "d8baa4a8de62837e88c348d57ccb8b7a4bba94c25911f815e78a8eeaf4f307c6"
+        },
+        {
+          "path": "receipt.json",
+          "sha256": "d20f8d83573e0d307dc7a2dcea342c9cd53122c68be3af284ea936b6497e7acf",
+          "expectedSha256": "d20f8d83573e0d307dc7a2dcea342c9cd53122c68be3af284ea936b6497e7acf"
+        }
+      ]
+    },
+    "cold": {
+      "files": 56,
+      "manifestSha256": "dd60145c61fa38aab4dc7d37d3cc610c0eb9ceca451917fd1157b7d036cba35b",
+      "filesVerified": [
+        {
+          "path": "diagnostic-1-HYPERRAFT.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-1-HYPERRAFT/20261113-133433-normal-single-36686e50-ce85-44f9-a746-c1e8f5486ac0/environment.json",
+          "sha256": "0b4d390e9457211f5c3725e7c65c470a320483b982024557b8b65259ed07511e",
+          "expectedSha256": "0b4d390e9457211f5c3725e7c65c470a320483b982024557b8b65259ed07511e"
+        },
+        {
+          "path": "diagnostic-1-HYPERRAFT/20261113-133433-normal-single-36686e50-ce85-44f9-a746-c1e8f5486ac0/single.json",
+          "sha256": "14a5c26a63a6f50d1b90c0f841771aafbca55537751ea0dc0725c4f3b45adcad",
+          "expectedSha256": "14a5c26a63a6f50d1b90c0f841771aafbca55537751ea0dc0725c4f3b45adcad"
+        },
+        {
+          "path": "diagnostic-1-HYPERRAFT/20261113-133433-normal-single-36686e50-ce85-44f9-a746-c1e8f5486ac0/stages.jfr",
+          "sha256": "284f91952356ebbcd23351296f116b1a746aa299302621924441f11b532205d9",
+          "expectedSha256": "284f91952356ebbcd23351296f116b1a746aa299302621924441f11b532205d9"
+        },
+        {
+          "path": "diagnostic-1-HYPERRAFT/20261113-133433-normal-single-36686e50-ce85-44f9-a746-c1e8f5486ac0/stages.jfr.jsonl",
+          "sha256": "be9bb63d974f7e73e793f7bb8aa8695685b827eecd5d69ea96450640bfc7f37a",
+          "expectedSha256": "be9bb63d974f7e73e793f7bb8aa8695685b827eecd5d69ea96450640bfc7f37a"
+        },
+        {
+          "path": "diagnostic-1-HYPERRAFT/20261113-133433-normal-single-36686e50-ce85-44f9-a746-c1e8f5486ac0/stages.jfr.metadata.json",
+          "sha256": "b8cb8c70de2a194dee8ce9cd08eca4c7a3f1cd536dfbfc797dd8ddfa5f49cde3",
+          "expectedSha256": "b8cb8c70de2a194dee8ce9cd08eca4c7a3f1cd536dfbfc797dd8ddfa5f49cde3"
+        },
+        {
+          "path": "diagnostic-1-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-1-JRAFT/20261113-133455-normal-single-ce25d31e-85b5-4916-ab90-c0c79147bb1b/environment.json",
+          "sha256": "77fadbb535031d7d3a19352622c5e61c0a50eb6870df36df5049048143c69e20",
+          "expectedSha256": "77fadbb535031d7d3a19352622c5e61c0a50eb6870df36df5049048143c69e20"
+        },
+        {
+          "path": "diagnostic-1-JRAFT/20261113-133455-normal-single-ce25d31e-85b5-4916-ab90-c0c79147bb1b/single.json",
+          "sha256": "c7f133872b7eabf1585e1bb872c2094f3124355dd6e5747b046b21cc02ab9c27",
+          "expectedSha256": "c7f133872b7eabf1585e1bb872c2094f3124355dd6e5747b046b21cc02ab9c27"
+        },
+        {
+          "path": "diagnostic-1-JRAFT/20261113-133455-normal-single-ce25d31e-85b5-4916-ab90-c0c79147bb1b/stages.jfr",
+          "sha256": "0c08b3cda39048ae7aab638c65cfae9da8f00f9ac7ceee869dd98cc937e27eb5",
+          "expectedSha256": "0c08b3cda39048ae7aab638c65cfae9da8f00f9ac7ceee869dd98cc937e27eb5"
+        },
+        {
+          "path": "diagnostic-1-JRAFT/20261113-133455-normal-single-ce25d31e-85b5-4916-ab90-c0c79147bb1b/stages.jfr.jsonl",
+          "sha256": "350464e3e5d465cda758d1493e2f7475cb089650bed3dc8716306b9de03669f2",
+          "expectedSha256": "350464e3e5d465cda758d1493e2f7475cb089650bed3dc8716306b9de03669f2"
+        },
+        {
+          "path": "diagnostic-1-JRAFT/20261113-133455-normal-single-ce25d31e-85b5-4916-ab90-c0c79147bb1b/stages.jfr.metadata.json",
+          "sha256": "e4d2e55a462ce9064622353272b2bc26927f45018054c012dc10076fd5b7ba1b",
+          "expectedSha256": "e4d2e55a462ce9064622353272b2bc26927f45018054c012dc10076fd5b7ba1b"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/environment.json",
+          "sha256": "974b273f8f159665f071a00044e9a391308ef6f7d084b4013b9c99c202264b26",
+          "expectedSha256": "974b273f8f159665f071a00044e9a391308ef6f7d084b4013b9c99c202264b26"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/single.json",
+          "sha256": "61ba645225a644f56494ee148db68111da4e79bc92cbe12c9fd41a4f9eb4abe5",
+          "expectedSha256": "61ba645225a644f56494ee148db68111da4e79bc92cbe12c9fd41a4f9eb4abe5"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/stages.jfr",
+          "sha256": "2ccbd5148941db44a2c25dd2a33901a26d516d347671ca99630aba6c17a91691",
+          "expectedSha256": "2ccbd5148941db44a2c25dd2a33901a26d516d347671ca99630aba6c17a91691"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/stages.jfr.jsonl",
+          "sha256": "30a65fd802f60dff181b8f7877465ce93b6dc751e2ba2a5d94e29ba209a34e87",
+          "expectedSha256": "30a65fd802f60dff181b8f7877465ce93b6dc751e2ba2a5d94e29ba209a34e87"
+        },
+        {
+          "path": "diagnostic-2-HYPERRAFT/20261113-133517-normal-single-353e42b5-9d1c-4b1b-8c1d-b5294af0805c/stages.jfr.metadata.json",
+          "sha256": "d645015d67db2d1f8b9c1fe63becf581a75d4bee77bef474596cfe84543a10ec",
+          "expectedSha256": "d645015d67db2d1f8b9c1fe63becf581a75d4bee77bef474596cfe84543a10ec"
+        },
+        {
+          "path": "diagnostic-2-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-2-JRAFT/20261113-133505-normal-single-6cae9435-2825-4b09-be08-1e8d376aeead/environment.json",
+          "sha256": "487dcac5c283fa4cec92123d4c145ac7bba6117342509fcf09084a7e51b25735",
+          "expectedSha256": "487dcac5c283fa4cec92123d4c145ac7bba6117342509fcf09084a7e51b25735"
+        },
+        {
+          "path": "diagnostic-2-JRAFT/20261113-133505-normal-single-6cae9435-2825-4b09-be08-1e8d376aeead/single.json",
+          "sha256": "cee490fd8d3d31d35aeb8ccd71f6990623f6c1b1b2ed6cb9a74b99ed0971a5e3",
+          "expectedSha256": "cee490fd8d3d31d35aeb8ccd71f6990623f6c1b1b2ed6cb9a74b99ed0971a5e3"
+        },
+        {
+          "path": "diagnostic-2-JRAFT/20261113-133505-normal-single-6cae9435-2825-4b09-be08-1e8d376aeead/stages.jfr",
+          "sha256": "da9b094372d1ecfb9278f5e2a0400bf21fa39ebcd309a3a821bd5b8c484ef998",
+          "expectedSha256": "da9b094372d1ecfb9278f5e2a0400bf21fa39ebcd309a3a821bd5b8c484ef998"
+        },
+        {
+          "path": "diagnostic-2-JRAFT/20261113-133505-normal-single-6cae9435-2825-4b09-be08-1e8d376aeead/stages.jfr.jsonl",
+          "sha256": "b68903a878a0ae8db183827b0aa638265f62470445a399d5ec16c2366b498dc5",
+          "expectedSha256": "b68903a878a0ae8db183827b0aa638265f62470445a399d5ec16c2366b498dc5"
+        },
+        {
+          "path": "diagnostic-2-JRAFT/20261113-133505-normal-single-6cae9435-2825-4b09-be08-1e8d376aeead/stages.jfr.metadata.json",
+          "sha256": "8931d9dabec59a8ae2ea6c4274d024f8b7929d433ca24bd677b884f664d7e0b6",
+          "expectedSha256": "8931d9dabec59a8ae2ea6c4274d024f8b7929d433ca24bd677b884f664d7e0b6"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT.log",
+          "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+          "expectedSha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT/20261113-133546-normal-single-847629c0-4bd3-48a8-95b0-b45d7a40abbe/environment.json",
+          "sha256": "8cd681fa157ed060715eb222a58a32225cb5a0e072126d6cc1f88e7f7ddbeade",
+          "expectedSha256": "8cd681fa157ed060715eb222a58a32225cb5a0e072126d6cc1f88e7f7ddbeade"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT/20261113-133546-normal-single-847629c0-4bd3-48a8-95b0-b45d7a40abbe/single.json",
+          "sha256": "17857ebb932d3bf3426ded8cb265f3dc21300d272e0664349c95a7806a8a85be",
+          "expectedSha256": "17857ebb932d3bf3426ded8cb265f3dc21300d272e0664349c95a7806a8a85be"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT/20261113-133546-normal-single-847629c0-4bd3-48a8-95b0-b45d7a40abbe/stages.jfr",
+          "sha256": "f4fd268d57daa2d6a0d586bb35a6fcddabe77182bd793ad7d16d82493582fdf7",
+          "expectedSha256": "f4fd268d57daa2d6a0d586bb35a6fcddabe77182bd793ad7d16d82493582fdf7"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT/20261113-133546-normal-single-847629c0-4bd3-48a8-95b0-b45d7a40abbe/stages.jfr.jsonl",
+          "sha256": "d752ce6491c676649b53b7140173665cadf3e1d1bec5a4127de7bf245defc47a",
+          "expectedSha256": "d752ce6491c676649b53b7140173665cadf3e1d1bec5a4127de7bf245defc47a"
+        },
+        {
+          "path": "diagnostic-3-HYPERRAFT/20261113-133546-normal-single-847629c0-4bd3-48a8-95b0-b45d7a40abbe/stages.jfr.metadata.json",
+          "sha256": "87448b1964cd52111424bb67df0193ba8820788d54934711dcc9be3909cdf28a",
+          "expectedSha256": "87448b1964cd52111424bb67df0193ba8820788d54934711dcc9be3909cdf28a"
+        },
+        {
+          "path": "diagnostic-3-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "diagnostic-3-JRAFT/20261113-133609-normal-single-fa3ebd42-7936-414f-8c83-1f46ea43e1ae/environment.json",
+          "sha256": "77428392cf91e997b4ba8d9f6e26162e70fb5c0eb84b0f78f3160e8419abd93b",
+          "expectedSha256": "77428392cf91e997b4ba8d9f6e26162e70fb5c0eb84b0f78f3160e8419abd93b"
+        },
+        {
+          "path": "diagnostic-3-JRAFT/20261113-133609-normal-single-fa3ebd42-7936-414f-8c83-1f46ea43e1ae/single.json",
+          "sha256": "4d09cd612727bba6ab02e3e1489899255897e5cc2eeece74f5c434ec483a8c73",
+          "expectedSha256": "4d09cd612727bba6ab02e3e1489899255897e5cc2eeece74f5c434ec483a8c73"
+        },
+        {
+          "path": "diagnostic-3-JRAFT/20261113-133609-normal-single-fa3ebd42-7936-414f-8c83-1f46ea43e1ae/stages.jfr",
+          "sha256": "e5228b62f23f3f263e66ba6e4066a112e5be09795fddafe0095b14a56d73cae2",
+          "expectedSha256": "e5228b62f23f3f263e66ba6e4066a112e5be09795fddafe0095b14a56d73cae2"
+        },
+        {
+          "path": "diagnostic-3-JRAFT/20261113-133609-normal-single-fa3ebd42-7936-414f-8c83-1f46ea43e1ae/stages.jfr.jsonl",
+          "sha256": "4a1409ba7e91351e57cab29d8c35f1577d48a6143b02fda3f71e8f5a4126f55c",
+          "expectedSha256": "4a1409ba7e91351e57cab29d8c35f1577d48a6143b02fda3f71e8f5a4126f55c"
+        },
+        {
+          "path": "diagnostic-3-JRAFT/20261113-133609-normal-single-fa3ebd42-7936-414f-8c83-1f46ea43e1ae/stages.jfr.metadata.json",
+          "sha256": "06054ef9420d79fac40abbb8d032d59f400dd02fd508f00d51af1c0c023b74b6",
+          "expectedSha256": "06054ef9420d79fac40abbb8d032d59f400dd02fd508f00d51af1c0c023b74b6"
+        },
+        {
+          "path": "preflight.json",
+          "sha256": "56755199906e1254214468e7e39f7e36b4ccf9446c160e14f18f07e008f1bdc1",
+          "expectedSha256": "56755199906e1254214468e7e39f7e36b4ccf9446c160e14f18f07e008f1bdc1"
+        },
+        {
+          "path": "probe-free-1-HYPERRAFT.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "probe-free-1-HYPERRAFT/20261113-133349-normal-single-815b5607-ae01-40b8-892f-4e86090234b5/environment.json",
+          "sha256": "6190266e9782ab5922bd06071d41e43269cc52481ed44cc109f225b3e70eb177",
+          "expectedSha256": "6190266e9782ab5922bd06071d41e43269cc52481ed44cc109f225b3e70eb177"
+        },
+        {
+          "path": "probe-free-1-HYPERRAFT/20261113-133349-normal-single-815b5607-ae01-40b8-892f-4e86090234b5/single.json",
+          "sha256": "1248882a7f8409c438979f42795b10fd98a70f7b9bef0e8db40ef2ae53dc7657",
+          "expectedSha256": "1248882a7f8409c438979f42795b10fd98a70f7b9bef0e8db40ef2ae53dc7657"
+        },
+        {
+          "path": "probe-free-1-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "probe-free-1-JRAFT/20261113-133355-normal-single-471571d6-5890-45bd-89b8-b9ed35e62017/environment.json",
+          "sha256": "10d11f1416ef16798f49d59cc04b8db42decbe41b92629a1e22bdd7f00d5a70f",
+          "expectedSha256": "10d11f1416ef16798f49d59cc04b8db42decbe41b92629a1e22bdd7f00d5a70f"
+        },
+        {
+          "path": "probe-free-1-JRAFT/20261113-133355-normal-single-471571d6-5890-45bd-89b8-b9ed35e62017/single.json",
+          "sha256": "f23f09df0db755c3f68e33de4e1178d207b3a544f2d2ecb43d22e312b365325b",
+          "expectedSha256": "f23f09df0db755c3f68e33de4e1178d207b3a544f2d2ecb43d22e312b365325b"
+        },
+        {
+          "path": "probe-free-2-HYPERRAFT.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "probe-free-2-HYPERRAFT/20261113-133412-normal-single-ea193d44-13ec-4f96-8870-f50b6be72426/environment.json",
+          "sha256": "cb230f6e22a4864add7f2cfae055c8815dd5973cd56336575fcee4e4ae6d1bfe",
+          "expectedSha256": "cb230f6e22a4864add7f2cfae055c8815dd5973cd56336575fcee4e4ae6d1bfe"
+        },
+        {
+          "path": "probe-free-2-HYPERRAFT/20261113-133412-normal-single-ea193d44-13ec-4f96-8870-f50b6be72426/single.json",
+          "sha256": "93f63f6aa0020b5a78cd7a699d2b5e56419dd12b3f33cb3e9203d030b8a9a2e0",
+          "expectedSha256": "93f63f6aa0020b5a78cd7a699d2b5e56419dd12b3f33cb3e9203d030b8a9a2e0"
+        },
+        {
+          "path": "probe-free-2-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "probe-free-2-JRAFT/20261113-133403-normal-single-ac2d3e98-ee29-4304-9d93-4b9f42346abe/environment.json",
+          "sha256": "98b1394224b243d60f446e7270aefb78f27a5c18f3590fbbe5604f7aaa39d13f",
+          "expectedSha256": "98b1394224b243d60f446e7270aefb78f27a5c18f3590fbbe5604f7aaa39d13f"
+        },
+        {
+          "path": "probe-free-2-JRAFT/20261113-133403-normal-single-ac2d3e98-ee29-4304-9d93-4b9f42346abe/single.json",
+          "sha256": "1867d97fd1ea40fcaa4654aba608de2ff0dfcbaee430e2166b6019524d0eec99",
+          "expectedSha256": "1867d97fd1ea40fcaa4654aba608de2ff0dfcbaee430e2166b6019524d0eec99"
+        },
+        {
+          "path": "probe-free-3-HYPERRAFT.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "probe-free-3-HYPERRAFT/20261113-133418-normal-single-8621675e-28df-48b0-ab12-2d806a95fd7a/environment.json",
+          "sha256": "492df4c2b4a3c13658ed245afc7bcf25ff127632b6aae64cc7192a4dfdb7d0a7",
+          "expectedSha256": "492df4c2b4a3c13658ed245afc7bcf25ff127632b6aae64cc7192a4dfdb7d0a7"
+        },
+        {
+          "path": "probe-free-3-HYPERRAFT/20261113-133418-normal-single-8621675e-28df-48b0-ab12-2d806a95fd7a/single.json",
+          "sha256": "76f180164b05c2eb259ae23394b48d7046e8f43d11465fcc17063adb73223bb5",
+          "expectedSha256": "76f180164b05c2eb259ae23394b48d7046e8f43d11465fcc17063adb73223bb5"
+        },
+        {
+          "path": "probe-free-3-JRAFT.log",
+          "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+          "expectedSha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c"
+        },
+        {
+          "path": "probe-free-3-JRAFT/20261113-133424-normal-single-f69c3a5c-176e-49e9-82f6-4bf4cea6b056/environment.json",
+          "sha256": "298c48c0d0ac8d7f46a68725bf8ad5cbdee0f7afea61da779ef9afbc816bae8a",
+          "expectedSha256": "298c48c0d0ac8d7f46a68725bf8ad5cbdee0f7afea61da779ef9afbc816bae8a"
+        },
+        {
+          "path": "probe-free-3-JRAFT/20261113-133424-normal-single-f69c3a5c-176e-49e9-82f6-4bf4cea6b056/single.json",
+          "sha256": "ff8e064c6b58d1b6ef03ff71075c4b2c1667c966c5943ac5749c4c5b9130b0e7",
+          "expectedSha256": "ff8e064c6b58d1b6ef03ff71075c4b2c1667c966c5943ac5749c4c5b9130b0e7"
+        },
+        {
+          "path": "receipt.json",
+          "sha256": "f14c46e41111d92d6965790903191308600d060c241a0f60b1b69c35caa8985b",
+          "expectedSha256": "f14c46e41111d92d6965790903191308600d060c241a0f60b1b69c35caa8985b"
+        }
+      ]
+    }
+  },
+  "sourceBinding": {
+    "steadySources": {
+      "before": {
+        "commit": "cbbb09838134b5d508fc12a475762b887f079e60",
+        "dirty": false,
+        "treeSha256": "a2c94e64e644e03e01c6fc9056dc58e9688a543f7dbef1e30d332ddc0a58a33c"
+      },
+      "r5": {
+        "commit": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+        "dirty": false,
+        "treeSha256": "29da2dfc5cae9b95229e8fe19b6c24a7e694c8253ed4b3f1f611e414e1f4ad1c"
+      },
+      "s1": {
+        "commit": "19d09954f5926dfcf3f90356bce0cbe443f2ff7f",
+        "dirty": false,
+        "treeSha256": "f64b1c4ab26557f41da5fd88731373b7ab2021bdf8386fac3452b439953dc577"
+      }
+    },
+    "coldSource": {
+      "commit": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+      "dirty": false,
+      "treeSha256": "29da2dfc5cae9b95229e8fe19b6c24a7e694c8253ed4b3f1f611e414e1f4ad1c"
+    },
+    "workflow": {
+      "attempt": "1",
+      "runId": "43429919913"
+    },
+    "commonHarness": "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+    "commonHarnessSha256": "0bb5eed17238646fd0cd9a703c55593591682e908278d3a90b8e5dcaab10366b"
+  },
+  "cohortCounts": {
+    "probe-free/HYPERRAFT": 3,
+    "probe-free/JRAFT": 3,
+    "diagnostic/HYPERRAFT": 3,
+    "diagnostic/JRAFT": 3
+  },
+  "status": "PASS",
+  "checksPassed": 1648,
+  "failures": [],
+  "exitCode": 0
+}

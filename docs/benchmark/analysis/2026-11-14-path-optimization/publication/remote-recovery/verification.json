@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "kind": "RAW_EVIDENCE_TRANSPORT_AND_IDENTITY",
+  "runId": 43479903307,
+  "source": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+  "checkedUtc": "2026-11-13T19:01:12.471253+00:00",
+  "provenance": {
+    "runId": "43479903307",
+    "attempt": "1",
+    "source": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+    "event": "workflow_dispatch",
+    "artifactRequested": false,
+    "logBackupRequired": true
+  },
+  "requestSha256": "616ccbad495e64bb0870e3c4fa491a8180ae16ab9879f102a60ab39354f3bdda",
+  "checkpoints": {
+    "before": "e4fd19f9a910aa8bb8e9c46ddece76ac027d596e",
+    "s1": "b7862af67b9952d76e94bd0d42f85a6285d3476e",
+    "r5": "711a1a799b8a726dd10f7061b4d51ab0ad0708dd"
+  },
+  "download": {
+    "bytes": 257963487,
+    "sha256": "9ae45283d48e3de374549e2c45894a9e1a39f0aee2b31f2b272a1d0e27eb9434",
+    "etag": "\"0x8DF41B7803E8B3F\"",
+    "parts": 31,
+    "rangeIdentityChecks": "PASS",
+    "seconds": 49.758092642063275,
+    "downloadRetries": 0,
+    "checks": "206, Content-Range, Content-Length, If-Match and ETag on each range; exact joined length and SHA-256."
+  },
+  "restore": {
+    "status": "RESTORED_AND_HASH_VERIFIED",
+    "archiveBytes": 191481168,
+    "archiveSha256": "f8b74eb5471d5467f2a2a234a7402baa9a5dafd5917cd11d97d76ca6d34e1245",
+    "chunkBytes": 12288,
+    "chunks": 15583,
+    "codec": "ustar.xz",
+    "files": 482,
+    "manifestSha256": "f73be6ff17059b0a757312d53b90b5f9cbce864048197dce43286338611ddde4",
+    "rawBytes": 2155411794,
+    "session": "actions-43479903307-1",
+    "frames": {
+      "BEGIN": 1,
+      "FILE": 482,
+      "CHUNK": 15583,
+      "END": 1
+    },
+    "allChunkArchiveAndFileDigests": "PASS",
+    "restoreReceiptSha256": "c338c923aa4225a57dcd996a20e985b38fa229f8acb58fa3c16bd3f364d119e3"
+  },
+  "originalManifests": [
+    {
+      "path": "measurement/manifest.json",
+      "entries": 206,
+      "sha256": "b8ec8573ab9bc65ac7cfbb248640e9f0535cd4666768726f173f435eb69797f9",
+      "allOriginalEntryHashes": "PASS"
+    },
+    {
+      "path": "cold/manifest.json",
+      "entries": 56,
+      "sha256": "b1c74a3ca4a57ba6d786dabb7fa98f4f84ccb4245a9a32122b7049334bd024ea",
+      "allOriginalEntryHashes": "PASS"
+    }
+  ],
+  "populations": [
+    {
+      "population": "measurement",
+      "cases": 36,
+      "caseExitCodes": [
+        0
+      ],
+      "budgetSeconds": 3600,
+      "wallSeconds": 618.194572098
+    },
+    {
+      "population": "cold",
+      "cases": 12,
+      "caseExitCodes": [
+        0
+      ],
+      "budgetSeconds": 600,
+      "wallSeconds": 159.5380513319999
+    }
+  ],
+  "combinedCaseWallSeconds": 777.7326234299999,
+  "decoder": {
+    "path": "scripts/benchmark/evidence_log_archive.py",
+    "sha256": "25b27939ce16fc17a007570de70cd7f82c6a41a378c049c8f46cbab087ba1554"
+  },
+  "correctnessSummarySha256": "0e495239db3bb29f7ac9702d460f04b4353eba9ad922e8849fc0f05218cdd360",
+  "scope": "Raw transport, original manifests, selected delivery mode, identities and execution only. Numerical validators and target acceptance are separate."
+}

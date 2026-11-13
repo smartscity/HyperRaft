@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "sourceHashesMatched": 28,
+  "files": [
+    {
+      "file": "exports/flow.en.png",
+      "bytes": 202756,
+      "sha256": "709fb7e765784f96ee8b524923c53cfaedee1bce9320b76f5cf21efdf3d13b8d"
+    },
+    {
+      "file": "exports/flow.en.svg",
+      "bytes": 68800,
+      "sha256": "33b6a3441514e36dd7ef0d5c3703a2e08512689216fbefe2ee47230d255f377c"
+    },
+    {
+      "file": "exports/flow.zh-CN.png",
+      "bytes": 196452,
+      "sha256": "3925b3849cd203d85187d681df421341cfa8ec239d61813a4b62d29efd7d86ad"
+    },
+    {
+      "file": "exports/flow.zh-CN.svg",
+      "bytes": 63639,
+      "sha256": "cafbbc10d2562d8a7018eaad47e56c2d09b152d5e549dec31d3ffae90b651002"
+    },
+    {
+      "file": "exports/mechanism.en.png",
+      "bytes": 78764,
+      "sha256": "ab4602a661f448ce9975e4a021f23e0c712bf0d980a893989f4812ccaeae0296"
+    },
+    {
+      "file": "exports/mechanism.en.svg",
+      "bytes": 34720,
+      "sha256": "b50d493f24939814329624662a85b94f8432cb9d98b247fb55787828f998b050"
+    },
+    {
+      "file": "exports/mechanism.zh-CN.png",
+      "bytes": 76794,
+      "sha256": "60b22731a7208463ca49f5ccc6b1fc80fef5af4a455a55d6b26976e94786030d"
+    },
+    {
+      "file": "exports/mechanism.zh-CN.svg",
+      "bytes": 31820,
+      "sha256": "f913f4f9877feb9f7c127c9a58989503e26a2181ba4634b9772faf11901de713"
+    },
+    {
+      "file": "exports/overview.en.png",
+      "bytes": 156492,
+      "sha256": "771147ba4aa202c6a5c1fa7a21875ad74eb94c877539dd44be18d4ec18b95e02"
+    },
+    {
+      "file": "exports/overview.en.svg",
+      "bytes": 11208,
+      "sha256": "b2c93083d541939b80597b5f3084f7fca7932b19d5e409d24cbb251e3a6dfde4"
+    },
+    {
+      "file": "exports/overview.zh-CN.png",
+      "bytes": 157063,
+      "sha256": "69ed744c830cd2cbcfa535a8e708287c3592897b74f15cafdcbc60b34926cbcd"
+    },
+    {
+      "file": "exports/overview.zh-CN.svg",
+      "bytes": 11090,
+      "sha256": "9f235dfa3d059d28de8d2d546b4668b4c8fd9d8061d97cda78198ce541edf3d4"
+    }
+  ]
+}

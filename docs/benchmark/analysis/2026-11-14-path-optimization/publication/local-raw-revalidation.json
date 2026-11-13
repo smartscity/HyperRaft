@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "runId": "43479903307",
+  "source": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+  "scope": "Original steady/cold validators rerun locally; all five derived JSON files byte-identical to preserved remote originals. Performance target is separate.",
+  "commands": [
+    {
+      "command": "python3 -B scripts/benchmark/normal_path_optimization.py validate --output /tmp/hyperraft-path-recovery-43479903307/raw/measurement --report /tmp/hyperraft-path-revalidated-43479903307",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 -B scripts/benchmark/normal_path_optimization.py validate-cold --output /tmp/hyperraft-path-recovery-43479903307/raw/cold --report /tmp/hyperraft-path-revalidated-43479903307",
+      "exitCode": 0
+    }
+  ],
+  "derivedFiles": [
+    {
+      "file": "delivery-barriers.json",
+      "sha256": "70cc59c875bce86b5238618ac3d2f79c4dc29e9f2971bbb0324e95beac95611a",
+      "byteIdenticalToRemote": true
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "69b43aa47344b0c948884a79d252d580271d31f3d389bdba6051fecb36d9963c",
+      "byteIdenticalToRemote": true
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "a952ff252dc9d549f71211e73e68afc62ef5a344e902a9a40b0f9c787e51104a",
+      "byteIdenticalToRemote": true
+    },
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "a7f92a4693b2bd390efa78f5feef0bf1ec65b8cf6939ad7c3c5c42ac0d12e46e",
+      "byteIdenticalToRemote": true
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "6ef60d7c159d62f8ec110b8f708bc2aa82692cd671f5b0e6fd32fd73c1f940a9",
+      "byteIdenticalToRemote": true
+    }
+  ]
+}

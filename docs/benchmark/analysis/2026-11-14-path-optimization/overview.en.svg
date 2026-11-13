@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1150" viewBox="0 0 1500 1150">
+<rect width="1500" height="1150" fill="#f5f7fb"/><g font-family="Arial,PingFang SC,sans-serif">
+<text x="30" y="40" font-size="26" fill="#24364b">Core resource-position latency</text>
+<text x="30" y="73" font-size="15" fill="#24364b">Milliseconds; solid = mean, line = P99. Shared linear scale; overlapping containers are not additive.</text>
+<text x="450" y="112" font-size="22" fill="#24364b">HyperRaft · current</text>
+<text x="970" y="112" font-size="22" fill="#24364b">JRaft</text>
+<rect x="20" y="134" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="158" font-size="14" fill="#24364b">1. Submission / admission queue</text>
+<g transform="translate(34,167)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="60" y="184" font-size="12" fill="#24364b">THREAD / MEMORY</text>
+<text x="450" y="158" font-size="16" fill="#2678c0">3.620 / 22.027</text>
+<rect x="450" y="170" width="5.34" height="16" fill="#2678c0"/>
+<path d="M450 178H482.51m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="158" font-size="16" fill="#bf7a28">0.847 / 8.259</text>
+<rect x="970" y="170" width="1.25" height="16" fill="#bf7a28"/>
+<path d="M970 178H982.19m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="214" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="238" font-size="14" fill="#24364b">6. Storage setup / queue</text>
+<g transform="translate(34,247)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="60" y="264" font-size="12" fill="#24364b">QUEUE</text>
+<text x="450" y="238" font-size="16" fill="#2678c0">10.630 / 239.573</text>
+<rect x="450" y="250" width="15.69" height="16" fill="#2678c0"/>
+<path d="M450 258H803.60m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="238" font-size="16" fill="#bf7a28">1.294 / 28.880</text>
+<rect x="970" y="250" width="1.91" height="16" fill="#bf7a28"/>
+<path d="M970 258H1012.62m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="294" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="318" font-size="14" fill="#24364b">7. Leader synchronous log persistence</text>
+<g transform="translate(34,327)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="60" y="344" font-size="12" fill="#24364b">DISK</text>
+<text x="450" y="318" font-size="16" fill="#2678c0">6.709 / 94.317</text>
+<rect x="450" y="330" width="9.90" height="16" fill="#2678c0"/>
+<path d="M450 338H589.21m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="318" font-size="16" fill="#bf7a28">1.567 / 13.357</text>
+<rect x="970" y="330" width="2.31" height="16" fill="#bf7a28"/>
+<path d="M970 338H989.71m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="374" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="398" font-size="14" fill="#24364b">8. First send to first successful ACK</text>
+<g transform="translate(34,407)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="60" y="424" font-size="12" fill="#24364b">NETWORK + PEER DISK</text>
+<text x="450" y="398" font-size="16" fill="#2678c0">15.990 / 131.745</text>
+<rect x="450" y="410" width="23.60" height="16" fill="#2678c0"/>
+<path d="M450 418H644.45m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="398" font-size="16" fill="#bf7a28">9.529 / 30.905</text>
+<rect x="970" y="410" width="14.07" height="16" fill="#bf7a28"/>
+<path d="M970 418H1015.61m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="454" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="478" font-size="14" fill="#24364b">9. Accepted to commit dispatch</text>
+<g transform="translate(34,487)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M3 3l10 5-10 6"/><circle cx="3" cy="3" r="2.3"/><circle cx="13" cy="8" r="2.3"/><circle cx="3" cy="14" r="2.3"/></g>
+<text x="60" y="504" font-size="12" fill="#24364b">THREAD + NETWORK + DISK</text>
+<text x="450" y="478" font-size="16" fill="#2678c0">38.048 / 304.887</text>
+<rect x="450" y="490" width="56.16" height="16" fill="#2678c0"/>
+<path d="M450 498H900.00m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="478" font-size="16" fill="#bf7a28">12.289 / 43.164</text>
+<rect x="970" y="490" width="18.14" height="16" fill="#bf7a28"/>
+<path d="M970 498H1033.71m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="534" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="558" font-size="14" fill="#24364b">10. Commit storage queue</text>
+<g transform="translate(34,567)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="60" y="584" font-size="12" fill="#24364b">QUEUE</text>
+<text x="450" y="558" font-size="16" fill="#2678c0">4.889 / 92.774</text>
+<rect x="450" y="570" width="7.22" height="16" fill="#2678c0"/>
+<path d="M450 578H586.93m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="558" font-size="15" fill="#24364b">N/A</text>
+<rect x="20" y="614" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="638" font-size="14" fill="#24364b">11. Commit metadata persistence</text>
+<g transform="translate(34,647)" stroke="#65758a" fill="none" stroke-width="1.2"><path d="M0 3v10c0 4 16 4 16 0V3"/><ellipse cx="8" cy="3" rx="8" ry="3"/><path d="M0 9c0 4 16 4 16 0"/></g>
+<text x="60" y="664" font-size="12" fill="#24364b">DISK</text>
+<text x="450" y="638" font-size="16" fill="#2678c0">3.271 / 36.360</text>
+<rect x="450" y="650" width="4.83" height="16" fill="#2678c0"/>
+<path d="M450 658H503.67m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="638" font-size="15" fill="#24364b">N/A</text>
+<rect x="20" y="694" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="718" font-size="14" fill="#24364b">12. Commit dispatch to business Apply</text>
+<g transform="translate(34,727)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="60" y="744" font-size="12" fill="#24364b">DISK + THREAD</text>
+<text x="450" y="718" font-size="16" fill="#2678c0">16.041 / 132.405</text>
+<rect x="450" y="730" width="23.68" height="16" fill="#2678c0"/>
+<path d="M450 738H645.42m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="718" font-size="16" fill="#bf7a28">7.069 / 43.685</text>
+<rect x="970" y="730" width="10.43" height="16" fill="#bf7a28"/>
+<path d="M970 738H1034.48m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="774" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="798" font-size="14" fill="#24364b">3. Business computation</text>
+<g transform="translate(34,807)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="60" y="824" font-size="12" fill="#24364b">CPU / MEMORY</text>
+<text x="450" y="798" font-size="16" fill="#2678c0">0.049 / 0.980</text>
+<rect x="450" y="810" width="0.50" height="16" fill="#2678c0"/>
+<path d="M450 818H451.45m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="798" font-size="16" fill="#bf7a28">0.047 / 1.145</text>
+<rect x="970" y="810" width="0.50" height="16" fill="#bf7a28"/>
+<path d="M970 818H971.69m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="854" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="878" font-size="14" fill="#24364b">4. Immutable state installation</text>
+<g transform="translate(34,887)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 0v3m4-3v3M6 13v3m4-3v3M0 6h3m-3 4h3m10-4h3m-3 4h3"/></g>
+<text x="60" y="904" font-size="12" fill="#24364b">MEMORY</text>
+<text x="450" y="878" font-size="16" fill="#2678c0">0.032 / 0.654</text>
+<rect x="450" y="890" width="0.50" height="16" fill="#2678c0"/>
+<path d="M450 898H450.97m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="878" font-size="16" fill="#bf7a28">0.040 / 0.854</text>
+<rect x="970" y="890" width="0.50" height="16" fill="#bf7a28"/>
+<path d="M970 898H971.26m0 -9v18" stroke="#bf7a28" fill="none"/>
+<rect x="20" y="934" width="1460" height="73" rx="8" fill="white"/>
+<text x="34" y="958" font-size="14" fill="#24364b">5. Applied result to observed completion</text>
+<g transform="translate(34,967)" stroke="#65758a" fill="none" stroke-width="1.2"><rect x="0" y="1" width="16" height="4" rx="1"/><rect x="0" y="7" width="16" height="4" rx="1"/><rect x="0" y="13" width="16" height="4" rx="1"/></g>
+<text x="60" y="984" font-size="12" fill="#24364b">THREAD / MEMORY</text>
+<text x="450" y="958" font-size="16" fill="#2678c0">5.370 / 34.566</text>
+<rect x="450" y="970" width="7.93" height="16" fill="#2678c0"/>
+<path d="M450 978H501.02m0 -9v18" stroke="#2678c0" fill="none"/>
+<text x="970" y="958" font-size="16" fill="#bf7a28">0.068 / 1.739</text>
+<rect x="970" y="970" width="0.50" height="16" fill="#bf7a28"/>
+<path d="M970 978H972.57m0 -9v18" stroke="#bf7a28" fill="none"/>
+<text x="30" y="1080" font-size="15" fill="#24364b">2 = 9 + 12; only the request-wait portion of 10/11 belongs to 12. Full 11 may extend past Apply; late markers stay separate.</text>
+<text x="30" y="1110" font-size="15" fill="#24364b">Existing fused work may overlap positions 7 and 11; never add them as total disk time.</text><text x="30" y="1135" font-size="14" fill="#24364b">Position 11 also includes memory validation and worker execution/pauses; it is not pure disk service.</text></g></svg>

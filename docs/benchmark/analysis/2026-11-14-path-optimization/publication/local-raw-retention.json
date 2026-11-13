@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "runId": "43479903307",
+  "file": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/benchmark-results/2026-11-14-path-optimization-43479903307/job-ranged.log",
+  "bytes": 257963487,
+  "sha256": "9ae45283d48e3de374549e2c45894a9e1a39f0aee2b31f2b272a1d0e27eb9434",
+  "scope": "Complete unmodified GitHub job log, containing recoverable raw archive. Local ignored evidence outside /tmp; not committed and not an uploaded artifact.",
+  "restore": "python3 -B scripts/benchmark/evidence_log_archive.py restore --log benchmark-results/2026-11-14-path-optimization-43479903307/job-ranged.log --output /absolute/new/empty-output-path"
+}

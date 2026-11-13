@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "workflowRunId": "43479903307",
+  "benchmarkRun": false,
+  "reviewedUtc": "2026-11-13T19:15:51.834046+00:00",
+  "reviewer": "Codex view_image inspection of all six rendered PNGs",
+  "renderReceiptSha256": "2ae9e2efec3654f2bf6027579081fe4a8f8520a5d93c9ee37a7555a585285ced",
+  "sourceHashesStillMatch": true,
+  "images": [
+    {
+      "file": "flow.en.png",
+      "sha256": "709fb7e765784f96ee8b524923c53cfaedee1bce9320b76f5cf21efdf3d13b8d",
+      "inspected": true,
+      "status": "PASS",
+      "width": 1905.96875,
+      "height": 1074.3125
+    },
+    {
+      "file": "flow.zh-CN.png",
+      "sha256": "3925b3849cd203d85187d681df421341cfa8ec239d61813a4b62d29efd7d86ad",
+      "inspected": true,
+      "status": "PASS",
+      "width": 1902.078125,
+      "height": 1003
+    },
+    {
+      "file": "mechanism.en.png",
+      "sha256": "ab4602a661f448ce9975e4a021f23e0c712bf0d980a893989f4812ccaeae0296",
+      "inspected": true,
+      "status": "PASS",
+      "width": 654.109375,
+      "height": 835.296875
+    },
+    {
+      "file": "mechanism.zh-CN.png",
+      "sha256": "60b22731a7208463ca49f5ccc6b1fc80fef5af4a455a55d6b26976e94786030d",
+      "inspected": true,
+      "status": "PASS",
+      "width": 645.8125,
+      "height": 816.796875
+    },
+    {
+      "file": "overview.en.png",
+      "sha256": "771147ba4aa202c6a5c1fa7a21875ad74eb94c877539dd44be18d4ec18b95e02",
+      "inspected": true,
+      "status": "PASS",
+      "width": 1500,
+      "height": 1150
+    },
+    {
+      "file": "overview.zh-CN.png",
+      "sha256": "69ed744c830cd2cbcfa535a8e708287c3592897b74f15cafdcbc60b34926cbcd",
+      "inspected": true,
+      "status": "PASS",
+      "width": 1500,
+      "height": 1150
+    }
+  ],
+  "findings": [
+    "Both resource overviews show HyperRaft and JRaft side by side, including positions 1, 8, 9 and 12; text and numeric bars stay within columns.",
+    "Both measured flows show containment versus overlap and structural JRaft N/A for 10/11. All labels and Mean/P99 values are readable without clipping; full SVG zoom is useful for the approximately 1900px-wide flows.",
+    "Both mechanism diagrams fit compact side-by-side columns, distinguish per-peer W1 and durable quorum, and contain no invented durations.",
+    "All six PNGs were viewed; no text/node overlap or clipped labels requiring a layout change was found."
+  ]
+}

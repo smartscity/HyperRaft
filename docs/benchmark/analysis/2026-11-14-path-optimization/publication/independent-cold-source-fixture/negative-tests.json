@@ -1,0 +1,33 @@
+{
+  "evidenceClass": "OLD_FIXTURE_ONLY",
+  "scriptSha256": "2c77a0be74087c16f8c0ffe83a18c7e888ea1be58ed9ddf8f81c0513a8de66c8",
+  "tests": [
+    {
+      "name": "wrong-source",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "status": "PASS",
+      "resultStatus": "FAIL",
+      "evidenceFile": "wrong-source.json",
+      "sha256": "0f73c72fd77b24e61f8dc2affc4df67c0cf521e5a65e411025566b0b244373c3"
+    },
+    {
+      "name": "wrong-run",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "status": "PASS",
+      "resultStatus": "FAIL",
+      "evidenceFile": "wrong-run.json",
+      "sha256": "19b6a3e8afb52158a785b611af86745b2dc167bea8751dc08419678a1ce27bc6"
+    },
+    {
+      "name": "missing-cold",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "status": "PASS",
+      "resultStatus": "ERROR",
+      "evidenceFile": "missing-cold.json",
+      "sha256": "fbc5d655763a7b6b06edc66a47df029b3e7650a900fe2b61e82f81b3e17fedc9"
+    }
+  ]
+}

@@ -1,0 +1,2427 @@
+{
+  "status": "RESTORED_AND_HASH_VERIFIED",
+  "transport": {
+    "archiveBytes": 191481168,
+    "archiveSha256": "f8b74eb5471d5467f2a2a234a7402baa9a5dafd5917cd11d97d76ca6d34e1245",
+    "chunkBytes": 12288,
+    "chunks": 15583,
+    "codec": "ustar.xz",
+    "files": 482,
+    "manifestSha256": "f73be6ff17059b0a757312d53b90b5f9cbce864048197dce43286338611ddde4",
+    "rawBytes": 2155411794,
+    "session": "actions-43479903307-1"
+  },
+  "files": [
+    {
+      "path": "analysis/delivery-barriers.json",
+      "sha256": "70cc59c875bce86b5238618ac3d2f79c4dc29e9f2971bbb0324e95beac95611a",
+      "size": 10285608
+    },
+    {
+      "path": "analysis/pipeline-deep-summary.json",
+      "sha256": "69b43aa47344b0c948884a79d252d580271d31f3d389bdba6051fecb36d9963c",
+      "size": 24775
+    },
+    {
+      "path": "analysis/pipeline-paths.json",
+      "sha256": "a952ff252dc9d549f71211e73e68afc62ef5a344e902a9a40b0f9c787e51104a",
+      "size": 19013
+    },
+    {
+      "path": "analysis/pipeline-summary.json",
+      "sha256": "a7f92a4693b2bd390efa78f5feef0bf1ec65b8cf6939ad7c3c5c42ac0d12e46e",
+      "size": 264153
+    },
+    {
+      "path": "analysis/single-summary.json",
+      "sha256": "6ef60d7c159d62f8ec110b8f708bc2aa82692cd671f5b0e6fd32fd73c1f940a9",
+      "size": 30979717
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT/20261113-184332-normal-single-01e07076-fd31-43dd-9466-366c7d98d5c4/environment.json",
+      "sha256": "54d06dba60a73571e552f39c50008f4b1566d06c77f0684c292b8b5a9d281552",
+      "size": 2741
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT/20261113-184332-normal-single-01e07076-fd31-43dd-9466-366c7d98d5c4/single.json",
+      "sha256": "43f3a554d28a6f29939ea81efa118a6426749e721cdeea764420048f916889a0",
+      "size": 1866
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT/20261113-184332-normal-single-01e07076-fd31-43dd-9466-366c7d98d5c4/stages.jfr",
+      "sha256": "f6306696abdeecd0dad4bbd38471ae11bfb375e8b6760a8c6bd62c26121592ea",
+      "size": 39798509
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT/20261113-184332-normal-single-01e07076-fd31-43dd-9466-366c7d98d5c4/stages.jfr.jsonl",
+      "sha256": "20c3b4cd2f695752b3dcd3343777de31157e6859ac59f9cab4c879bf2cf464dc",
+      "size": 352043867
+    },
+    {
+      "path": "cold/diagnostic-1-HYPERRAFT/20261113-184332-normal-single-01e07076-fd31-43dd-9466-366c7d98d5c4/stages.jfr.metadata.json",
+      "sha256": "ce41a38e88f8f01a6ab79b33e1fe27df9e74ded59d10a16dbc253c8c0d01909c",
+      "size": 558
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT/20261113-184355-normal-single-782f1211-0e74-445f-9ebf-fd1fca6c1622/environment.json",
+      "sha256": "faf93da38321af45cbe2302c89d2d179f37fbb0bcd089c439af0d6eeb3def8f4",
+      "size": 2740
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT/20261113-184355-normal-single-782f1211-0e74-445f-9ebf-fd1fca6c1622/single.json",
+      "sha256": "7d5e38981459e8b458a81573b3c0a096e9d1d70bbdc9bfbbf435748f86e05ed7",
+      "size": 2135
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT/20261113-184355-normal-single-782f1211-0e74-445f-9ebf-fd1fca6c1622/stages.jfr",
+      "sha256": "49039766435023f3ab25401b6b9018c744bc2e3dadf8fd098e5fe6ff7671ceca",
+      "size": 557161
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT/20261113-184355-normal-single-782f1211-0e74-445f-9ebf-fd1fca6c1622/stages.jfr.jsonl",
+      "sha256": "69be9d891bee124648b2c812cab12e6abd0cead51aa49fb930973b15ca6072dc",
+      "size": 2357047
+    },
+    {
+      "path": "cold/diagnostic-1-JRAFT/20261113-184355-normal-single-782f1211-0e74-445f-9ebf-fd1fca6c1622/stages.jfr.metadata.json",
+      "sha256": "fe0067196d1f43f69dc896bb646fde0c96bb726094e7be23ab27b2b4e7a22131",
+      "size": 428
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT/20261113-184419-normal-single-35058758-d68f-4095-8718-4f1d44546e0a/environment.json",
+      "sha256": "a7a3f4ec25198fe04bbc318846e4d48284e7927a9c70e2812b7c648bc0e49411",
+      "size": 2741
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT/20261113-184419-normal-single-35058758-d68f-4095-8718-4f1d44546e0a/single.json",
+      "sha256": "a2b76e08da91fb25d8e0489aa40681d098bedbbeed7f12db93265a0ca8a8d1c9",
+      "size": 1871
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT/20261113-184419-normal-single-35058758-d68f-4095-8718-4f1d44546e0a/stages.jfr",
+      "sha256": "16e69df95d9c36e495e43eebf68ea93521437f5205cf79bbbdc91f7f9f5418df",
+      "size": 53831325
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT/20261113-184419-normal-single-35058758-d68f-4095-8718-4f1d44546e0a/stages.jfr.jsonl",
+      "sha256": "2fa9428ab30df43bfa0a9b0276f22c80d8c53e17e28aef1e879fd45b30d347dd",
+      "size": 431279289
+    },
+    {
+      "path": "cold/diagnostic-2-HYPERRAFT/20261113-184419-normal-single-35058758-d68f-4095-8718-4f1d44546e0a/stages.jfr.metadata.json",
+      "sha256": "6fe7c7f68a4dda09c66f8a2946937f4482d0f62154e90222ce0c672c2200ac39",
+      "size": 577
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT/20261113-184406-normal-single-3c480f5a-a57f-4d5b-8777-b967f82eab71/environment.json",
+      "sha256": "d869f01225ea062921dcfc83af143f997901f8ec1c1564312ca8ae5e41630301",
+      "size": 2740
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT/20261113-184406-normal-single-3c480f5a-a57f-4d5b-8777-b967f82eab71/single.json",
+      "sha256": "37dc001a3598827b83b908c172f0b7131093965a98832030bacd41eb6768896c",
+      "size": 2138
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT/20261113-184406-normal-single-3c480f5a-a57f-4d5b-8777-b967f82eab71/stages.jfr",
+      "sha256": "a2849e0ac0a6b1cf7d4e0e377abf8d3d45ab4ffd8f15a41fc060ec9c36fc5663",
+      "size": 857379
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT/20261113-184406-normal-single-3c480f5a-a57f-4d5b-8777-b967f82eab71/stages.jfr.jsonl",
+      "sha256": "76eaff628813e6e68ab49c499742a7cf1ee12f52258496a625d1f370004ef63f",
+      "size": 4076366
+    },
+    {
+      "path": "cold/diagnostic-2-JRAFT/20261113-184406-normal-single-3c480f5a-a57f-4d5b-8777-b967f82eab71/stages.jfr.metadata.json",
+      "sha256": "6709a4da5a1335f4e22eb37469a323afc377a109cba681907f84d3fc0e9b67e4",
+      "size": 413
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT/20261113-184445-normal-single-31121f8a-63d0-46fd-b79c-32aa766aa8a4/environment.json",
+      "sha256": "efe48015077402459f58383dcb263250506c926734eb97ab8a14156c81aef832",
+      "size": 2741
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT/20261113-184445-normal-single-31121f8a-63d0-46fd-b79c-32aa766aa8a4/single.json",
+      "sha256": "e78ff64250e0a6fd9d3c8a8984f6bc6294b51cd32b57829eb716f25380cda37b",
+      "size": 1866
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT/20261113-184445-normal-single-31121f8a-63d0-46fd-b79c-32aa766aa8a4/stages.jfr",
+      "sha256": "9fed6fcb3149cee80e34817b0209ffe377dc18e2e97240fb6c294b11e4e10a4a",
+      "size": 48438369
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT/20261113-184445-normal-single-31121f8a-63d0-46fd-b79c-32aa766aa8a4/stages.jfr.jsonl",
+      "sha256": "9631a400a15e3b13052e1d7edc268e3393af316f7113033f3b957e53ac5f4f90",
+      "size": 425138342
+    },
+    {
+      "path": "cold/diagnostic-3-HYPERRAFT/20261113-184445-normal-single-31121f8a-63d0-46fd-b79c-32aa766aa8a4/stages.jfr.metadata.json",
+      "sha256": "611d2c2b6b6aaf1edeab2c708590c4edee172da186d8380321b89d962372f019",
+      "size": 559
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT/20261113-184511-normal-single-3d396ba3-9bc8-4189-93f1-7bb3bfa367d9/environment.json",
+      "sha256": "25abcedf13988a08dd7366fcf43c626c6f1777799d54c171ed3650bad70f7539",
+      "size": 2740
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT/20261113-184511-normal-single-3d396ba3-9bc8-4189-93f1-7bb3bfa367d9/single.json",
+      "sha256": "c04b52e3ad89bf074513e40086e8a081d4448c914342ccbceccb7182d7ed46c4",
+      "size": 2136
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT/20261113-184511-normal-single-3d396ba3-9bc8-4189-93f1-7bb3bfa367d9/stages.jfr",
+      "sha256": "50346a9e65be0b69884c8d678baf883eb19b7f2a824acc0d1b1325f3c5043d3a",
+      "size": 670814
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT/20261113-184511-normal-single-3d396ba3-9bc8-4189-93f1-7bb3bfa367d9/stages.jfr.jsonl",
+      "sha256": "02576b329009607f43bb7b9ab09d0dc22b44a88fa9867d9dabd4d5700922f265",
+      "size": 4379018
+    },
+    {
+      "path": "cold/diagnostic-3-JRAFT/20261113-184511-normal-single-3d396ba3-9bc8-4189-93f1-7bb3bfa367d9/stages.jfr.metadata.json",
+      "sha256": "353f7e30f1a30e28085a66647152de4e9f005897c84cd35ac3134badf655f2bc",
+      "size": 412
+    },
+    {
+      "path": "cold/manifest.json",
+      "sha256": "b1c74a3ca4a57ba6d786dabb7fa98f4f84ccb4245a9a32122b7049334bd024ea",
+      "size": 8781
+    },
+    {
+      "path": "cold/preflight.json",
+      "sha256": "e5aad15c8fde59210f906def7a1fc7f3aee63380049bb33477260cfa2050b760",
+      "size": 279
+    },
+    {
+      "path": "cold/probe-free-1-HYPERRAFT.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "cold/probe-free-1-HYPERRAFT/20261113-184246-normal-single-39244c27-9b03-4250-ae7d-a5a8a845c49c/environment.json",
+      "sha256": "b6c884254390d9d5e0b2716e0be98db92f1309d1aeafe30d2ce3f61d651327fb",
+      "size": 2366
+    },
+    {
+      "path": "cold/probe-free-1-HYPERRAFT/20261113-184246-normal-single-39244c27-9b03-4250-ae7d-a5a8a845c49c/single.json",
+      "sha256": "ced463780a67be5d8b309856a7216be1b8a5f1fe0e3211b260adf2512c7a13ca",
+      "size": 1868
+    },
+    {
+      "path": "cold/probe-free-1-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/probe-free-1-JRAFT/20261113-184253-normal-single-fbfcc78d-83ae-41c5-88c3-012e2ede0c49/environment.json",
+      "sha256": "edf944c5cab0d4b85378ed370ab7928164270061bf023c3533c10dbffb1db79f",
+      "size": 2365
+    },
+    {
+      "path": "cold/probe-free-1-JRAFT/20261113-184253-normal-single-fbfcc78d-83ae-41c5-88c3-012e2ede0c49/single.json",
+      "sha256": "d79c809e42c0d1d01547870308044500b07898da1a2732d378145d55b0ba04ed",
+      "size": 2137
+    },
+    {
+      "path": "cold/probe-free-2-HYPERRAFT.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "cold/probe-free-2-HYPERRAFT/20261113-184310-normal-single-df102ba8-ae30-42a8-b5ee-3ca78b0ee074/environment.json",
+      "sha256": "ae2bd84326100fd1f9faa004589fe1b1b8f552ddfea39a5f918fec873e954be9",
+      "size": 2366
+    },
+    {
+      "path": "cold/probe-free-2-HYPERRAFT/20261113-184310-normal-single-df102ba8-ae30-42a8-b5ee-3ca78b0ee074/single.json",
+      "sha256": "ccd1dd0b58b394c8131a923c81ba6e73b9b94bb3296f3dfc7e8711e967e47e73",
+      "size": 1868
+    },
+    {
+      "path": "cold/probe-free-2-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/probe-free-2-JRAFT/20261113-184301-normal-single-68b5a078-d97c-4bda-beb7-8275e2552f3c/environment.json",
+      "sha256": "3f6b1153d1e12feca8d6019e3471d88f0e161e6d322d0feb94c8bb77cf9a284f",
+      "size": 2365
+    },
+    {
+      "path": "cold/probe-free-2-JRAFT/20261113-184301-normal-single-68b5a078-d97c-4bda-beb7-8275e2552f3c/single.json",
+      "sha256": "1633c21cf0b15e82b1db5357cc88a7418998885574b6c8715f4125c57d1462fd",
+      "size": 2137
+    },
+    {
+      "path": "cold/probe-free-3-HYPERRAFT.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "cold/probe-free-3-HYPERRAFT/20261113-184316-normal-single-0d923984-e4cb-4a6c-9f0d-5832747966b8/environment.json",
+      "sha256": "6a5add8c754235386c3302f17ddd912be93b58d4dcfebb28ed23fc2b6a2c94f6",
+      "size": 2366
+    },
+    {
+      "path": "cold/probe-free-3-HYPERRAFT/20261113-184316-normal-single-0d923984-e4cb-4a6c-9f0d-5832747966b8/single.json",
+      "sha256": "e83f9f4a0fe997cc30a7108a01e41a57945fb036ec7dbfda32cea4ca09daf01d",
+      "size": 1868
+    },
+    {
+      "path": "cold/probe-free-3-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "cold/probe-free-3-JRAFT/20261113-184322-normal-single-bbaeb0d5-e7a0-4d4b-81be-d42b24c80fe7/environment.json",
+      "sha256": "0db217ad3cfb2197d9015f4ad51a39d8dbfb7763101d0bed435b8da7515ea89c",
+      "size": 2365
+    },
+    {
+      "path": "cold/probe-free-3-JRAFT/20261113-184322-normal-single-bbaeb0d5-e7a0-4d4b-81be-d42b24c80fe7/single.json",
+      "sha256": "3c86a20c066e539c5e4db4c613939babe9b1514b34d80ee02ec60f808aab411d",
+      "size": 2137
+    },
+    {
+      "path": "cold/receipt.json",
+      "sha256": "6141223a20c13827bd1b82fc303caf26cb85695ecfd6e24b4eb71b7133163674",
+      "size": 139767
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE-lifecycle.txt",
+      "sha256": "a5522a0a5a8f0c346a98ad86d5d3c78b29e3c62326de2f90ad243514d0e11dda",
+      "size": 10682
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/account.json",
+      "sha256": "1c7f61569d752f34c76e579bb9fd78a4f504850df14a0fc5b9907c39bced7c97",
+      "size": 330271
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/environment.json",
+      "sha256": "276740b38f42e4bc52999f41b52fef49ad809b28011facf5ea874251d38029d5",
+      "size": 2800
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/request-stages.jsonl",
+      "sha256": "5c220a24de09f9a923f292beb9111695257dc2cf9bacd153974308a2e7d0a534",
+      "size": 706427
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/stage-summary.json",
+      "sha256": "709637c8f4e03d213c59928ea7fbbd613f1a8c64dd7b35ac29c7fb5e8d34b466",
+      "size": 3393
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/stages.jfr",
+      "sha256": "450ab013d37f4143a6f227295334b06252b3a217e47736fb2fd37039e69a90b2",
+      "size": 7105456
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/stages.jfr.jsonl",
+      "sha256": "dab6c07152dec8c8b6e7ff054e329fd7981e8c0c9f9b3ef5e06b0f77f3831491",
+      "size": 55869505
+    },
+    {
+      "path": "measurement/diagnostic-1-1-H_BEFORE/20261113-183622-normal-stages-32a9cd58-3417-4e2a-8e18-5a6cad6e828d/stages.jfr.metadata.json",
+      "sha256": "12db517a5a426c195e51436ef9656da95ee6d943fbb11f99610df4c6984441c6",
+      "size": 463
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1-lifecycle.txt",
+      "sha256": "30b12240c67f748bb23ab28761b16cb2bf202672de1f33fa7934f775641ba14c",
+      "size": 10438
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/account.json",
+      "sha256": "a960561477aa9dd88b9189f7c2a04331ac40f63e9660076eaf90140e50d348d4",
+      "size": 330204
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/environment.json",
+      "sha256": "cdd379629c8926c64aa8b87e67bcffe6a126ce07e22a60c5cb9ad899f67eeb98",
+      "size": 2796
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/request-stages.jsonl",
+      "sha256": "2adcad8a413c18cf3e9855571462a4b86256b68aeacc0c02de8b793cd5fee769",
+      "size": 705499
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/stage-summary.json",
+      "sha256": "3499c1863d0292d076c80ba50ee57d598977d7715e4b33ec39839f9fb17dccb8",
+      "size": 3390
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/stages.jfr",
+      "sha256": "6c2800d27ea23d2ab05d338df81df1b542618b98783a7902dd6986b8063e9c7f",
+      "size": 7959195
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/stages.jfr.jsonl",
+      "sha256": "15fb2743d4ccaa72eae475d966e55985d49921b8f364eb97bc23c52e451c20c2",
+      "size": 64641395
+    },
+    {
+      "path": "measurement/diagnostic-1-2-H_S1/20261113-183646-normal-stages-f08ceb59-5c7e-4224-a2b9-e564990d6ae8/stages.jfr.metadata.json",
+      "sha256": "5c9c7da2fa695af41ee1d9eab839b71c5d52db0030acf68555501f07ea8f66fa",
+      "size": 462
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER-lifecycle.txt",
+      "sha256": "4685e27e488bfd5ce430ea4bc66247cc76490f022b9dcad8ae6c10baa69fd65f",
+      "size": 9323
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/account.json",
+      "sha256": "27d1356fb3dad3597a0dd8134a45ff43b0c44931089bb25f2e27b85ae927d8ba",
+      "size": 329989
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/environment.json",
+      "sha256": "4e63d6f6346480f5304d5b54e394d732de44f3bd026c60b28411aa62a2bb931b",
+      "size": 2799
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/request-stages.jsonl",
+      "sha256": "80b705afc7b0f9e119ac770b16ab65c10abecb3d5e3e6aa004d1f50da4831c01",
+      "size": 706719
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/stage-summary.json",
+      "sha256": "620d2db3dc1361c2ee6ab72dbbe69ae9b331950e688975816a160f32579a57cb",
+      "size": 3378
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/stages.jfr",
+      "sha256": "555dd0e24d3a6e3407b022b6882e031ed9c16e412e9986644141c7faf1b71f31",
+      "size": 7593428
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/stages.jfr.jsonl",
+      "sha256": "fe3165d8009d2458524a37109a481afc061a8f2c6aa36e8cc6470dbc8ece2da3",
+      "size": 60817508
+    },
+    {
+      "path": "measurement/diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3/stages.jfr.metadata.json",
+      "sha256": "c90ea26b453fe0b32d6460f34084635383202019a3c154cd38a1ab49dbae9991",
+      "size": 463
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT-lifecycle.txt",
+      "sha256": "5244c1798cede41a217373f58d05ff4da2d9992f664640ca3a06422253231369",
+      "size": 9309
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT.log",
+      "sha256": "8b402aef5ddbca91e989355fabbe6d670b903b423d1a8320c8a2c4fa57b2a313",
+      "size": 1863
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/account.json",
+      "sha256": "1eb2167c405e573b5173051e76367ba354408f38cd8198d061bb9954a4adee6a",
+      "size": 325790
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/environment.json",
+      "sha256": "32e7384411df6492c0a63ee5b234351dff98b2f0aba4118abfea6c51f0c487da",
+      "size": 2762
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/request-stages.jsonl",
+      "sha256": "aa854e29d600d447d9aff702a6d0dbcb455bc386602e3ea418804ad1fc3f5a24",
+      "size": 600803
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/stage-summary.json",
+      "sha256": "ba7af8b552610bec7ffd2a216e0f42d86ad17f59da6c47ccce68693154a1f562",
+      "size": 3137
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/stages.jfr",
+      "sha256": "6ea51162db0401d59472cb4fe7420cd9fea516a8223a9ab5e3875cdf5d039682",
+      "size": 2120362
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/stages.jfr.jsonl",
+      "sha256": "866d455cbab96b1b605a0b981297e30dd18a6eb96d98918f3eddc7e2472ff3ad",
+      "size": 16037462
+    },
+    {
+      "path": "measurement/diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0/stages.jfr.metadata.json",
+      "sha256": "167dfb3ae4a8a45439df1728daf7041d1c0a9c46d3499f65f552a38625dbf7b9",
+      "size": 299
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER-lifecycle.txt",
+      "sha256": "9ea8de2ae1deb55f8183a7cd15b48f4fa22f395d5e15c55f8f37bd8fec7c68eb",
+      "size": 9323
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/account.json",
+      "sha256": "7a860d9bcfa89174e0ea18657ad929c8b3454590f32c2590de2c93fff08cc675",
+      "size": 329714
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/environment.json",
+      "sha256": "184e21f9ac3efe894ce45afe671bcd738b0b41566ce478140c6211034ecd3f5d",
+      "size": 2799
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/request-stages.jsonl",
+      "sha256": "00b058b80009fa81e806c12c325e27fa8941c3a80ca48cafa613eca3019381fb",
+      "size": 704629
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/stage-summary.json",
+      "sha256": "df62f649b58ce2213ac44e07b9f0cca7f3e5ef1ef4d29a3ba115e0c651e274ed",
+      "size": 3404
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/stages.jfr",
+      "sha256": "c4cef82ebbb50bea1365ed6e8a6cbeeb433cbb6b156715f862c3b32cf0a11dee",
+      "size": 11483408
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/stages.jfr.jsonl",
+      "sha256": "97ddf00204c43e9e81b0499edbb19802c6a02f434bf21c727fcf781f26cfa2d0",
+      "size": 100959754
+    },
+    {
+      "path": "measurement/diagnostic-2-1-H_AFTER/20261113-183749-normal-stages-e0473547-aa19-4ad5-8c43-5dd7a27cbfb6/stages.jfr.metadata.json",
+      "sha256": "9aaf8c41ca2b76a93ed0e76978903da1ac7b27c9d6a44cdb5bb149a2b055bd93",
+      "size": 464
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT-lifecycle.txt",
+      "sha256": "c3004ad2e7e2d49123d4b7c2bb49ab85dfdf0181e67b0c5eee1e8a7c2349d0bb",
+      "size": 9308
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/account.json",
+      "sha256": "9a672e201175a4babea2d97ec82118414101efb454deee89c98bdaca19e4e8c4",
+      "size": 325757
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/environment.json",
+      "sha256": "8a32c96dcd3061506b28da4f4522e29968b9c41662145dde755b893966af3a20",
+      "size": 2762
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/request-stages.jsonl",
+      "sha256": "1800bf9a76ffb0c06cbd071ce27526094f9a7245e90a62f04e39c9db9773d82c",
+      "size": 599064
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/stage-summary.json",
+      "sha256": "250c87d5ddbe34be9fe90f45f405fdafb789dbbb76e1717f9760e0fc93292391",
+      "size": 3128
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/stages.jfr",
+      "sha256": "1e204938d86eac3a1115d06648181a0c2c42c1a0a69f0a3fec72ceb3bcda7d68",
+      "size": 2093186
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/stages.jfr.jsonl",
+      "sha256": "128e4fb0edde84e524ed7a43b4edb221b8b4490e07bcb0b025075b8167e2b734",
+      "size": 15769170
+    },
+    {
+      "path": "measurement/diagnostic-2-2-JRAFT/20261113-183815-normal-stages-f053d6b7-e52c-48b9-b938-99304919d0f6/stages.jfr.metadata.json",
+      "sha256": "4a19ef74b6fdfd6f9a8d08809c53740adda3b2b3cd980fbdfae0d5899d961875",
+      "size": 299
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE-lifecycle.txt",
+      "sha256": "d733bacd1bafe32434a1cfba7ced9089e5378b9b8d008e043ae636de19bf8131",
+      "size": 10682
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/account.json",
+      "sha256": "438923abf050b9abfa089b180e061ee52794849d880f9d5616a404acda550cc7",
+      "size": 331005
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/environment.json",
+      "sha256": "0d8c48209397bfe028d31095d0ba8a26be4b36041bb3bef747642a27d555ac92",
+      "size": 2800
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/request-stages.jsonl",
+      "sha256": "e70039c8e77b409a794e6acc99cec7ec31d42c37ef6031aae9f717761e04ff84",
+      "size": 703811
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/stage-summary.json",
+      "sha256": "c29e8d93055a8e00ef69b35d86f73dc16904e59b2665b485f756307bccaa2fcf",
+      "size": 3403
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/stages.jfr",
+      "sha256": "0681713de30ed5274fba00f72f10fac2b6dd505aff9a1b7897114e0d03199fcc",
+      "size": 9015394
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/stages.jfr.jsonl",
+      "sha256": "bfa48f260a7cfc1f4a5f716201b1eec5d5eef0238e2e3a8a7e7029434baa2b8c",
+      "size": 75060948
+    },
+    {
+      "path": "measurement/diagnostic-2-3-H_BEFORE/20261113-183831-normal-stages-a21fc9e2-6d20-4f83-ac10-7c288e2a5454/stages.jfr.metadata.json",
+      "sha256": "2b9b9684baf8e4220a954c3cd637caabb7fd154071c8020ce4ab06e77152c30a",
+      "size": 463
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1-lifecycle.txt",
+      "sha256": "ca29858d71ccac6fc3e6dbe26b8497ed7941a1bd0b5f82fe7a3413d582c8ef3e",
+      "size": 10438
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/account.json",
+      "sha256": "091f9352ef9fc7bef1f281e1b3d0a7fcf7fe88fdebc5e767ebf4cfee925b6d37",
+      "size": 329635
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/environment.json",
+      "sha256": "29a804030f20793fec17fa1c37091dfff354b6ee69096591e1603e417bc133a4",
+      "size": 2796
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/request-stages.jsonl",
+      "sha256": "b90f962c2723868bb40b45d475d5bf818e7fc241db6f8b687fd00a2b81e11ff6",
+      "size": 705253
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/stage-summary.json",
+      "sha256": "6e4bb4ecc32414433bf21450098fb14efb5c038a7d5b42805c4a3fed63a47722",
+      "size": 3394
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/stages.jfr",
+      "sha256": "71942c31ecc75d2b242b292deb0e5170da461bca57d536b66d4351010ddc06c4",
+      "size": 7159758
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/stages.jfr.jsonl",
+      "sha256": "0d45c3a479e37df04623a18eb546a4a4e7718556498cfc6980348961a19b936e",
+      "size": 56348991
+    },
+    {
+      "path": "measurement/diagnostic-2-4-H_S1/20261113-183854-normal-stages-4feae301-5e63-41ff-a2ef-1c0f69ee2725/stages.jfr.metadata.json",
+      "sha256": "b00b98452aa85ca4e89659f870d00ea012dde3f5b5e42b5a5ef5306fe0c6599e",
+      "size": 462
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT-lifecycle.txt",
+      "sha256": "4418fb615dff0c3fc64dcf5d5fce76684a0e3769216c4405d341a5d2276394f9",
+      "size": 9308
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT.log",
+      "sha256": "63e32c5bea9ec953eb930b711824e6e4537e0d58949f0b54d154705fc637923c",
+      "size": 414
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/account.json",
+      "sha256": "9ea9e0d2b1c1e1bf10a5a22b4cced463ca08be5b535dec6427a5ed2cc5950cd3",
+      "size": 325804
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/environment.json",
+      "sha256": "ac92d91054bd00b69736ac456bd9c90dde79263f252ed00736d064f8f7e62ca6",
+      "size": 2762
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/request-stages.jsonl",
+      "sha256": "303838e0fa655825ed0c6fcc0b3599f4f660f3ff5dbafd50cbe0015b2b9f9ad7",
+      "size": 598425
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/stage-summary.json",
+      "sha256": "0393587a910c08c34730539a9fb482767877465f24e6810891612a6741ca31d8",
+      "size": 3129
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/stages.jfr",
+      "sha256": "726cfbf25cbd0a927cdbf55eb9f575084134b0f569403c73875152fb11304c73",
+      "size": 2098872
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/stages.jfr.jsonl",
+      "sha256": "64ea936faea601a76a92f3388ad5e1bcdffa0bac6ac791141d5f074fde2b55e3",
+      "size": 15801986
+    },
+    {
+      "path": "measurement/diagnostic-3-1-JRAFT/20261113-183920-normal-stages-1f0ef69d-b44d-4d0f-b616-df3c15c06220/stages.jfr.metadata.json",
+      "sha256": "610926080d514adfbae8e06d3d060c8bb1927d45ae50bf020a6ee13082099cbf",
+      "size": 274
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1-lifecycle.txt",
+      "sha256": "b3cdf8a1f9e482fda647c4100e06081d964f7e9af1b330274953dd34eb208f06",
+      "size": 10438
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/account.json",
+      "sha256": "c9e332771dde7353b7058392e34391b370f0020c4449daa7019c2e814f014edf",
+      "size": 329614
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/environment.json",
+      "sha256": "4b149eb861d56296f4b991c0797654e5393797bb5e35a27d887916e0251c0aae",
+      "size": 2796
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/request-stages.jsonl",
+      "sha256": "dfa6c7bbb13bce9e3d15cc1818b1cbdc5d51de34395ecacdf3636e85ab7da3ca",
+      "size": 705887
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/stage-summary.json",
+      "sha256": "de2c44d287be0ebb4a4d5c885bab69e282256fe2e635b161b08ea00d800f42a9",
+      "size": 3388
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/stages.jfr",
+      "sha256": "3db6695e1e519e0d67206d84e33b4431b18fcc7d932c9f09d9ff27a368c960c3",
+      "size": 6757465
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/stages.jfr.jsonl",
+      "sha256": "9b5a874124fb8b555b827b03f49758c6afa9b1533f8e235d42e69a0e71fb37ce",
+      "size": 52203857
+    },
+    {
+      "path": "measurement/diagnostic-3-2-H_S1/20261113-183935-normal-stages-74c7942b-de3c-42fe-b93e-40988306903c/stages.jfr.metadata.json",
+      "sha256": "cddecd5468e44c95fc7ae32b549c8fd740584b31c97902a2940cfca11f712640",
+      "size": 462
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER-lifecycle.txt",
+      "sha256": "21cf1a73876c64df866b757c07bd16752a2fea1c97de5d9624d576b98e178b68",
+      "size": 9323
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/account.json",
+      "sha256": "960a408a3f9a15edec54080cabacd51ae29be05cb212ee4fa1d37f916a16e94f",
+      "size": 329052
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/environment.json",
+      "sha256": "80b31947c5358c4f946e1e60430e882e3d590ce6a999ae1a6e75e203840b32a9",
+      "size": 2798
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/request-stages.jsonl",
+      "sha256": "aecdf889247547c8572b67a624e014b2ab2ae86c85e3af7a41f98fc4244642a0",
+      "size": 704354
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/stage-summary.json",
+      "sha256": "abcf10f267537964e266cd5b3b64bb31ff16412e79b0d7980d8a9b2025f20d60",
+      "size": 3382
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/stages.jfr",
+      "sha256": "18bcf289dcd365a3add3863141648961f83e527cebc0eae3a8e9c01ffb6ca030",
+      "size": 7024870
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/stages.jfr.jsonl",
+      "sha256": "004f7aa0b3d6d86e73430deec84f4c8d081c376cbcf1ff44f19166e151e4ea1d",
+      "size": 54514837
+    },
+    {
+      "path": "measurement/diagnostic-3-3-H_AFTER/20261113-184000-normal-stages-b6abfe23-ac4c-419a-9175-af1578056a13/stages.jfr.metadata.json",
+      "sha256": "0a2011e74d20f751be3faf696a963c5c4dafb64511a600b254bc9d99d48a4255",
+      "size": 463
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE-lifecycle.txt",
+      "sha256": "645b1178113ba0203fa6a110190b7c208d14f931f2b7009cd7f162bd61440bc3",
+      "size": 10682
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE.log",
+      "sha256": "9ddf3781b5e43a87b1d67caac2bc4b251f9ce8d77c509c8369129f4b0359fd55",
+      "size": 210
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/account.json",
+      "sha256": "e671a653a337f7db13eb1c74df991aa6d4c2faca1b20447a8fe214719391e7c9",
+      "size": 329911
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/environment.json",
+      "sha256": "dda09db31092c0f5014d4791e4300574059f377b5ab7ceb1cab5601a1419cf49",
+      "size": 2799
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/request-stages.jsonl",
+      "sha256": "334a6701e9a9b371ae580d843c93ede0197ce89d060bf477a7f3324a0badd8d6",
+      "size": 705637
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/stage-summary.json",
+      "sha256": "6246eee9d0f2feab76c7ac1f54b98e94ec09a689ea5ecef3f768889b318bb223",
+      "size": 3395
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/stages.jfr",
+      "sha256": "4d88c0f3d60a6c61a66848e3f94593d5e8e756fc7fc842da141258b63cc2520b",
+      "size": 7450478
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/stages.jfr.jsonl",
+      "sha256": "42e3cdbaf030c0cacff3eb528fbd02883dd4e9b85cae1e0839a61bf791bf2621",
+      "size": 59038050
+    },
+    {
+      "path": "measurement/diagnostic-3-4-H_BEFORE/20261113-184023-normal-stages-b466fa05-cf8e-4669-8284-8f989acc2344/stages.jfr.metadata.json",
+      "sha256": "7accbd23ff52c497e906f14d00e3b0e1eb24bc71476f1698dd2fa1879df04759",
+      "size": 463
+    },
+    {
+      "path": "measurement/fixed-default-1-1-H_BEFORE-lifecycle.txt",
+      "sha256": "a02c6271dc05bb8852dd3cac8974d756e9340d6dea9f503dc6a3119342b93ad6",
+      "size": 10385
+    },
+    {
+      "path": "measurement/fixed-default-1-1-H_BEFORE.log",
+      "sha256": "750f749ce8890af2f9c627282e87817fe503ff9217ee1dee7fa5816f5ea4b118",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-default-1-1-H_BEFORE/20261113-183031-normal-matrix-112eccca-42c2-4a39-a305-8ff3331f2d3a/environment.json",
+      "sha256": "be607f05d1d158a930cc69ebae2926e39320ed9100ab7e3d38fcaf72a1360a54",
+      "size": 2491
+    },
+    {
+      "path": "measurement/fixed-default-1-1-H_BEFORE/20261113-183031-normal-matrix-112eccca-42c2-4a39-a305-8ff3331f2d3a/matrix.json",
+      "sha256": "85c0492497fed1a1b91dd485ea14967f5fb45786e613c2e524453222cebab97b",
+      "size": 1539484
+    },
+    {
+      "path": "measurement/fixed-default-1-2-H_S1-lifecycle.txt",
+      "sha256": "66825399369d76537c2923fe1196a8e5a10cf4229887f100e3b9ba41d5a17419",
+      "size": 10141
+    },
+    {
+      "path": "measurement/fixed-default-1-2-H_S1.log",
+      "sha256": "01a41cb1674574e6a1c9c084b3e1c5b088f42fa99393ea332255aa39702970ad",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-default-1-2-H_S1/20261113-183045-normal-matrix-035334ad-8d6a-4824-b50d-7ae473425a64/environment.json",
+      "sha256": "decc8d101f1f26be65d703717896466fc1ae5729e89bfde45709e05cc931e4a0",
+      "size": 2487
+    },
+    {
+      "path": "measurement/fixed-default-1-2-H_S1/20261113-183045-normal-matrix-035334ad-8d6a-4824-b50d-7ae473425a64/matrix.json",
+      "sha256": "61fdc1b57ee9da09b615cdcb09b3c23979071df7aa21a198399b62055e161db6",
+      "size": 1539484
+    },
+    {
+      "path": "measurement/fixed-default-1-3-H_AFTER-lifecycle.txt",
+      "sha256": "c3ccf2290f204285aba9ed9ff6ddd6df4775620a15fcc1035d2eb9fd9c862964",
+      "size": 9026
+    },
+    {
+      "path": "measurement/fixed-default-1-3-H_AFTER.log",
+      "sha256": "e85a298324d8fb9fd2ad9d9fda8b7cde861dc61c6aa0fd4089e3b535e26fbcb8",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-default-1-3-H_AFTER/20261113-183058-normal-matrix-9037b9d7-e1b2-4ae8-8473-24c053642930/environment.json",
+      "sha256": "29dbd0614d2c953d235b00a3194fb7e3e9fe9286dc9938c00ce4d90a8f9ce0d4",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-default-1-3-H_AFTER/20261113-183058-normal-matrix-9037b9d7-e1b2-4ae8-8473-24c053642930/matrix.json",
+      "sha256": "d0d54c95f1eeb01df1702062b159bed3a62f7dc4f5b9754952e90d17dec09729",
+      "size": 1541690
+    },
+    {
+      "path": "measurement/fixed-default-1-4-JRAFT-lifecycle.txt",
+      "sha256": "fce7648b7371eb5f5801b2462aa2637dd47cfcc8240ff567441c25320b2c32c2",
+      "size": 9015
+    },
+    {
+      "path": "measurement/fixed-default-1-4-JRAFT.log",
+      "sha256": "4e5c56241737d502e103355b465daa82b2face7227bc0ac2a45d02a148f5a85a",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-default-1-4-JRAFT/20261113-183112-normal-matrix-9ca4df07-f158-4059-b25e-77bccdc03932/environment.json",
+      "sha256": "f32a3ef82b04effc3c4ec3dfe1476af060660f7c31d5f3f9478b54bbadbef917",
+      "size": 2453
+    },
+    {
+      "path": "measurement/fixed-default-1-4-JRAFT/20261113-183112-normal-matrix-9ca4df07-f158-4059-b25e-77bccdc03932/matrix.json",
+      "sha256": "72229f94cb441ac7244bb68ed79e3b133ad980dc48b7ec66f9129e471a888f75",
+      "size": 652823
+    },
+    {
+      "path": "measurement/fixed-default-2-1-H_AFTER-lifecycle.txt",
+      "sha256": "e9438b6d5f4d0534b13ce0a264354698581708049cd9fff8633b88da4073b0c6",
+      "size": 9026
+    },
+    {
+      "path": "measurement/fixed-default-2-1-H_AFTER.log",
+      "sha256": "68b36837328aa4ff74f47a0f978d29ce54b9e803707ee1fc615c2a4b36154fef",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-default-2-1-H_AFTER/20261113-183125-normal-matrix-7af5c080-7188-4f0c-b0e8-d619787a2e4d/environment.json",
+      "sha256": "1751c9a7ca1bf097979d25b7b068f45e7aa04f719b129d6443adaec9d0c554b8",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-default-2-1-H_AFTER/20261113-183125-normal-matrix-7af5c080-7188-4f0c-b0e8-d619787a2e4d/matrix.json",
+      "sha256": "e273761e2d4142187c53408ad556ea7aa1576f6596da430ae113b4ebfbba71ec",
+      "size": 1542403
+    },
+    {
+      "path": "measurement/fixed-default-2-2-JRAFT-lifecycle.txt",
+      "sha256": "a4aad79115741273a90bcfbd2d505c176b4dba052ff5655f894c14bed2eb882d",
+      "size": 9015
+    },
+    {
+      "path": "measurement/fixed-default-2-2-JRAFT.log",
+      "sha256": "9722b033b8b24d14221d0cb2e7a7fc2cb3b17e1cdc66015b064f038be3fbd443",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-default-2-2-JRAFT/20261113-183140-normal-matrix-fa87477f-3d91-4427-b5b7-686d4e87987d/environment.json",
+      "sha256": "3c6d54b6b154bc5874ec1edcdd2e8c3ca2d4137cfd9b6d33475a35bf41ca3890",
+      "size": 2453
+    },
+    {
+      "path": "measurement/fixed-default-2-2-JRAFT/20261113-183140-normal-matrix-fa87477f-3d91-4427-b5b7-686d4e87987d/matrix.json",
+      "sha256": "589f7a92e14b3e1c98e7172cfac9e96b37807c1d9e31b01efd2aefaa6378ffa0",
+      "size": 653193
+    },
+    {
+      "path": "measurement/fixed-default-2-3-H_BEFORE-lifecycle.txt",
+      "sha256": "d42ab47086473d1134cf67d6f942911ef5d7e8c4047466f213620492aa8c33b9",
+      "size": 10385
+    },
+    {
+      "path": "measurement/fixed-default-2-3-H_BEFORE.log",
+      "sha256": "1f429c36f54111bafb7de6b5cfb1f51ee7848710d47742417cdeeeff7ca4da7c",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-default-2-3-H_BEFORE/20261113-183153-normal-matrix-61e3ed08-eac9-4ef5-a837-9ce246c95950/environment.json",
+      "sha256": "f99a943c53a6edd1d539316c7f17109bc3630289a6534e342e19f7b284e4afd7",
+      "size": 2491
+    },
+    {
+      "path": "measurement/fixed-default-2-3-H_BEFORE/20261113-183153-normal-matrix-61e3ed08-eac9-4ef5-a837-9ce246c95950/matrix.json",
+      "sha256": "d9bdcf664bf601c683c0d764678123b0486665bb71599a2aa4b01038e10d0b71",
+      "size": 1536993
+    },
+    {
+      "path": "measurement/fixed-default-2-4-H_S1-lifecycle.txt",
+      "sha256": "828fd191e6033e077fac4c3fbeb3543559112f051f7c9c37b8bf7435d4a683df",
+      "size": 10141
+    },
+    {
+      "path": "measurement/fixed-default-2-4-H_S1.log",
+      "sha256": "e75afc1ccb3cba40f3f06bb7bc066fd590a838c77bef3be27bd024333280be49",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-default-2-4-H_S1/20261113-183207-normal-matrix-3e518acf-b6de-4f53-b91a-b8b7597235c5/environment.json",
+      "sha256": "e3d7efc70f6ab7b37e6eeb05f0e919e4a794bf37a3b9f623a86139ff63d88142",
+      "size": 2487
+    },
+    {
+      "path": "measurement/fixed-default-2-4-H_S1/20261113-183207-normal-matrix-3e518acf-b6de-4f53-b91a-b8b7597235c5/matrix.json",
+      "sha256": "4e77df2c648183af5e2da074c4c389b1ed5fa22718ce58b8c067317ead6050a2",
+      "size": 1538211
+    },
+    {
+      "path": "measurement/fixed-default-3-1-JRAFT-lifecycle.txt",
+      "sha256": "04c0098c5f062b77febf6795f75c8061cd304e3a79ad067c39c3fe77a8cb17b7",
+      "size": 9015
+    },
+    {
+      "path": "measurement/fixed-default-3-1-JRAFT.log",
+      "sha256": "9b16c4bbc50ce52debcd68216ef27eddfa8bf7cebc4a1a4cef0aa0119901ea35",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-default-3-1-JRAFT/20261113-183222-normal-matrix-dd9f6a1a-b73f-414b-8838-5f5906f8c7fc/environment.json",
+      "sha256": "627a21b18d5bb73773b85c24258d91fdd60ab3a2d2e2c190d7cb70f5c15a13c6",
+      "size": 2453
+    },
+    {
+      "path": "measurement/fixed-default-3-1-JRAFT/20261113-183222-normal-matrix-dd9f6a1a-b73f-414b-8838-5f5906f8c7fc/matrix.json",
+      "sha256": "9861944f1a65743eb55e21f95228e85569a32a26bc4911cb74b91cb2e6e9f07d",
+      "size": 654599
+    },
+    {
+      "path": "measurement/fixed-default-3-2-H_S1-lifecycle.txt",
+      "sha256": "70ffae7da53cc3965761e5d101724bfa0e7b649c171f1a26f5bb6d694caa62f6",
+      "size": 10141
+    },
+    {
+      "path": "measurement/fixed-default-3-2-H_S1.log",
+      "sha256": "31a24c70825865ae686974c41faa8c06d4d023ef3f38b615dc4a018fef310dcd",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-default-3-2-H_S1/20261113-183236-normal-matrix-7ac57e6e-1b8f-4049-b8df-a38a405e76b6/environment.json",
+      "sha256": "24436f80b7cda0634e4d19fe46f8f8296dca5c5ebf5afaff21020e2893e68ff5",
+      "size": 2487
+    },
+    {
+      "path": "measurement/fixed-default-3-2-H_S1/20261113-183236-normal-matrix-7ac57e6e-1b8f-4049-b8df-a38a405e76b6/matrix.json",
+      "sha256": "86b011ed80caca2daf1b5018b54e84710dccad6508bc0ab86f5e2d146f8682ba",
+      "size": 1537880
+    },
+    {
+      "path": "measurement/fixed-default-3-3-H_AFTER-lifecycle.txt",
+      "sha256": "3af974d17486da1998cfc62de6e37aa62056b6f638575e0e9d36f19ca54dfac2",
+      "size": 9026
+    },
+    {
+      "path": "measurement/fixed-default-3-3-H_AFTER.log",
+      "sha256": "8f6c3edd0b1981d7ec36af11da64ad64c371b9e13d142c855fe06da269d23225",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-default-3-3-H_AFTER/20261113-183249-normal-matrix-8e6769d3-8390-47be-b5dd-25b93f4d2415/environment.json",
+      "sha256": "04a45fb639d4061ff2e594a3a5b1048a16f0282630504b69e094e613e6f528b5",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-default-3-3-H_AFTER/20261113-183249-normal-matrix-8e6769d3-8390-47be-b5dd-25b93f4d2415/matrix.json",
+      "sha256": "6080e8a271543a52ca7dcdcecf30a6f488d2388c62bd449d7ec171e232f1d137",
+      "size": 1540548
+    },
+    {
+      "path": "measurement/fixed-default-3-4-H_BEFORE-lifecycle.txt",
+      "sha256": "7414409efe6eeaa8f83d74bb1c9d98af35b3993b23e7ac067bf3a10d6474a78a",
+      "size": 10385
+    },
+    {
+      "path": "measurement/fixed-default-3-4-H_BEFORE.log",
+      "sha256": "0afd604e70aa131d15ee8da5f93346fee0df2c3279867a0063dcef8eaaf8ac01",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-default-3-4-H_BEFORE/20261113-183304-normal-matrix-061eef48-e91c-4bb6-b920-4bffb197d6bd/environment.json",
+      "sha256": "81d00d45394505c91b96ffaa9b2c964e5aa297772e2b8bf5f3df7c3da2d72b01",
+      "size": 2491
+    },
+    {
+      "path": "measurement/fixed-default-3-4-H_BEFORE/20261113-183304-normal-matrix-061eef48-e91c-4bb6-b920-4bffb197d6bd/matrix.json",
+      "sha256": "51a1150947ab0991ed6e80a498e91d4488ce179e74a05cf5d3030413fb2cb591",
+      "size": 1539199
+    },
+    {
+      "path": "measurement/fixed-history-1-1-H_BEFORE-lifecycle.txt",
+      "sha256": "b07291ebb327fba4fc91cf86306612a907b2e5647cb468c034a2184e62701c56",
+      "size": 10389
+    },
+    {
+      "path": "measurement/fixed-history-1-1-H_BEFORE.log",
+      "sha256": "37d8300aebb537d47653b02e407e56c0919d3c87ea9bf54ad0687e391ee5a664",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-history-1-1-H_BEFORE/20261113-183317-normal-matrix-ea37db98-b1b1-48ac-af7e-40ec6b388163/environment.json",
+      "sha256": "161d31882e2faed103c7fd5675df935e0bc6b0e59dec7ffa3ea1a3f7a109d071",
+      "size": 2494
+    },
+    {
+      "path": "measurement/fixed-history-1-1-H_BEFORE/20261113-183317-normal-matrix-ea37db98-b1b1-48ac-af7e-40ec6b388163/matrix.json",
+      "sha256": "cf039d7f865a577279546d93b8b6f22e93a49a7c5e5ea9c8d2e4ee438ac0e325",
+      "size": 1536919
+    },
+    {
+      "path": "measurement/fixed-history-1-2-H_S1-lifecycle.txt",
+      "sha256": "8146752ae54d4948a352c9880e91ecf4b5205408f0935942f97f48a2df68c638",
+      "size": 10145
+    },
+    {
+      "path": "measurement/fixed-history-1-2-H_S1.log",
+      "sha256": "c6d48cf738b9b0e47180e82c9ecdd6854bb806d4e0d5125b117e916f5b294565",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-history-1-2-H_S1/20261113-183335-normal-matrix-dfca60f5-20e0-4841-9b4b-30ca8c2c1f86/environment.json",
+      "sha256": "f359d35bf28136d317c4240f897c7172302f360459c4fe30868279979b1c2fbc",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-history-1-2-H_S1/20261113-183335-normal-matrix-dfca60f5-20e0-4841-9b4b-30ca8c2c1f86/matrix.json",
+      "sha256": "3382d5acf683fc7d184cfae86213bf3b059bbc5335d57c9deef682cc4273bc67",
+      "size": 1540594
+    },
+    {
+      "path": "measurement/fixed-history-1-3-H_AFTER-lifecycle.txt",
+      "sha256": "39eed2b9fba82219fe421f284450be7076383e172cf920534a5b2df37e633eaf",
+      "size": 9030
+    },
+    {
+      "path": "measurement/fixed-history-1-3-H_AFTER.log",
+      "sha256": "e3cd6ff211a694d87340da335b23d84d09fc935fc4d0ed6c554e0b87e23caf5c",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-history-1-3-H_AFTER/20261113-183353-normal-matrix-e5dd9b80-98a3-4322-8b1c-4994cbe4c621/environment.json",
+      "sha256": "164a6c24a224a0dcbf587b3069869fc3fbb86a8d5743a1db3aefd649ad9880ab",
+      "size": 2493
+    },
+    {
+      "path": "measurement/fixed-history-1-3-H_AFTER/20261113-183353-normal-matrix-e5dd9b80-98a3-4322-8b1c-4994cbe4c621/matrix.json",
+      "sha256": "7bd886dc8fa74c32a0ed2187195c36f162089354bd2436e9480c505b95b5ca24",
+      "size": 1542434
+    },
+    {
+      "path": "measurement/fixed-history-1-4-JRAFT-lifecycle.txt",
+      "sha256": "9ed09e89c654a8cdf1e92574a2c540489d0db3996e1bbb86fb8ca12d30ce7698",
+      "size": 9018
+    },
+    {
+      "path": "measurement/fixed-history-1-4-JRAFT.log",
+      "sha256": "808f0355bcbdf8b5d3e9253ea3b5360db518cd8bb82acd44321ee1cd4afeeba0",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-history-1-4-JRAFT/20261113-183410-normal-matrix-bfc3778a-dd19-44d0-a3c7-2f7e8c43a614/environment.json",
+      "sha256": "b9c9469872760526ccf47e37e76b92c56eea8ad2458a0fb8acff420e6145580d",
+      "size": 2456
+    },
+    {
+      "path": "measurement/fixed-history-1-4-JRAFT/20261113-183410-normal-matrix-bfc3778a-dd19-44d0-a3c7-2f7e8c43a614/matrix.json",
+      "sha256": "4b7e6346951deb7e98f4baf6e9d3cca0cce94ea8141be05ac8362217ac6f16f7",
+      "size": 654903
+    },
+    {
+      "path": "measurement/fixed-history-2-1-H_AFTER-lifecycle.txt",
+      "sha256": "34df87b81f91eab66f88bcf94189882c279fb9240e5c0bd552d414ff60a9228d",
+      "size": 9030
+    },
+    {
+      "path": "measurement/fixed-history-2-1-H_AFTER.log",
+      "sha256": "6a49c1660ee594b29b7dff2f4c5b93d9fac0bde81671b15fda50bb15f2b05c39",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-history-2-1-H_AFTER/20261113-183424-normal-matrix-89d7343f-329b-4217-b006-4f56b707b2cb/environment.json",
+      "sha256": "ef71bad0b17817d23418dc7499d1185a7b01cfaf552949974417cc152e454bf5",
+      "size": 2493
+    },
+    {
+      "path": "measurement/fixed-history-2-1-H_AFTER/20261113-183424-normal-matrix-89d7343f-329b-4217-b006-4f56b707b2cb/matrix.json",
+      "sha256": "8a5a1f188c6fb622147e5f3c1bdb5d46c9b1d6d1f7d0953adf5718f54209cdfe",
+      "size": 1535530
+    },
+    {
+      "path": "measurement/fixed-history-2-2-JRAFT-lifecycle.txt",
+      "sha256": "bd3c1e2672a0ca5a4ba93473ac132339732f7b9ed0371ca2c3a3dee220b59ea7",
+      "size": 9018
+    },
+    {
+      "path": "measurement/fixed-history-2-2-JRAFT.log",
+      "sha256": "d394da127cbc941d0952bab84cf59557e9134703edd29d767141826238b7d373",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-history-2-2-JRAFT/20261113-183439-normal-matrix-9a34c7a9-bb3e-4f63-a6fd-de6333177744/environment.json",
+      "sha256": "738a72c644cb0c907b2059780cdfec92b233c807f1a76edf2155be3b0bd42c41",
+      "size": 2456
+    },
+    {
+      "path": "measurement/fixed-history-2-2-JRAFT/20261113-183439-normal-matrix-9a34c7a9-bb3e-4f63-a6fd-de6333177744/matrix.json",
+      "sha256": "be5005b6497ee110a2dac6361737ecb110be2ba37d2d625bc857b499ca53f9a3",
+      "size": 653184
+    },
+    {
+      "path": "measurement/fixed-history-2-3-H_BEFORE-lifecycle.txt",
+      "sha256": "0cddc70a6007e090fa4aa36c1447cb3df5cb6035c06b197e2c6ea702e22afbaf",
+      "size": 10389
+    },
+    {
+      "path": "measurement/fixed-history-2-3-H_BEFORE.log",
+      "sha256": "7afb310e3bdd12af9d4019dface856d52fcb5c4a9591728e666543c4c14b41e4",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-history-2-3-H_BEFORE/20261113-183452-normal-matrix-24a2f2f2-2f00-40db-ae6f-1a9e534a0684/environment.json",
+      "sha256": "0026e9078e873a6027f592fed63bf688dcd9525f83c5ff429471a7b14af89f13",
+      "size": 2494
+    },
+    {
+      "path": "measurement/fixed-history-2-3-H_BEFORE/20261113-183452-normal-matrix-24a2f2f2-2f00-40db-ae6f-1a9e534a0684/matrix.json",
+      "sha256": "d57542218def5c2010713862144be8edf0a40d0df2b6a7f28a86b832b9ffa4f1",
+      "size": 1535277
+    },
+    {
+      "path": "measurement/fixed-history-2-4-H_S1-lifecycle.txt",
+      "sha256": "3fc37d6207118d0e229cb5211c75c3d3e3451b03519bc2eb9f5a705efc51918d",
+      "size": 10144
+    },
+    {
+      "path": "measurement/fixed-history-2-4-H_S1.log",
+      "sha256": "42b6fe8a1b39218a7376fccabff49a5e86266f2e0808342f358521552e1a3a8d",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-history-2-4-H_S1/20261113-183507-normal-matrix-32c3bf97-ce83-4f73-9dc7-7a5b2ca5092f/environment.json",
+      "sha256": "ee016c53a31c941d7a9b05db057062194a56e065ba813451edef989f1627b620",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-history-2-4-H_S1/20261113-183507-normal-matrix-32c3bf97-ce83-4f73-9dc7-7a5b2ca5092f/matrix.json",
+      "sha256": "bf709618af89dcff2e7029fdf52fc3526b5b9dda83d8b511fb49cec4f0d1f348",
+      "size": 1534935
+    },
+    {
+      "path": "measurement/fixed-history-3-1-JRAFT-lifecycle.txt",
+      "sha256": "6794da17780d13fad93aef19dfde0d162de4502a7563f383090b655ae030af6c",
+      "size": 9018
+    },
+    {
+      "path": "measurement/fixed-history-3-1-JRAFT.log",
+      "sha256": "45261a980acbac06df373440dac3e651d9e6a363517ddc8a1c4d06de751157d4",
+      "size": 583
+    },
+    {
+      "path": "measurement/fixed-history-3-1-JRAFT/20261113-183521-normal-matrix-7e7aa161-1a9d-49ac-a796-6292e979763d/environment.json",
+      "sha256": "b6b3e7e361b5b6286725947186fcea2b4d7bd2c46b720f77d65dbf9b8dc78d84",
+      "size": 2456
+    },
+    {
+      "path": "measurement/fixed-history-3-1-JRAFT/20261113-183521-normal-matrix-7e7aa161-1a9d-49ac-a796-6292e979763d/matrix.json",
+      "sha256": "36b5521ae03411d125761fe69a908f6e0eea73bf7f4cfab8a609ff7651bb804d",
+      "size": 652625
+    },
+    {
+      "path": "measurement/fixed-history-3-2-H_S1-lifecycle.txt",
+      "sha256": "e842e7005128af97c134f1d1ba404ee493aefa2de105c9fd84f8534678c28445",
+      "size": 10145
+    },
+    {
+      "path": "measurement/fixed-history-3-2-H_S1.log",
+      "sha256": "d6ffdba39232264b0719e138af76021f7835ff2eb789f07d5ca17f5a4512b2b4",
+      "size": 378
+    },
+    {
+      "path": "measurement/fixed-history-3-2-H_S1/20261113-183534-normal-matrix-431ea9cf-5681-46f3-8b2d-9c3037dea8f0/environment.json",
+      "sha256": "9e523171c64b0f57a1bc357338b10d6e6d11fe13f80446506ef3e8c4728aa300",
+      "size": 2490
+    },
+    {
+      "path": "measurement/fixed-history-3-2-H_S1/20261113-183534-normal-matrix-431ea9cf-5681-46f3-8b2d-9c3037dea8f0/matrix.json",
+      "sha256": "b7a05c3cb0ae875776caa336a47196979679c7e16dc9448613c2adc737d35205",
+      "size": 1535248
+    },
+    {
+      "path": "measurement/fixed-history-3-3-H_AFTER-lifecycle.txt",
+      "sha256": "c9ef463aa909d3d563e58fdc960c4ada36f90832d6b4dad14df52f809d08753e",
+      "size": 9030
+    },
+    {
+      "path": "measurement/fixed-history-3-3-H_AFTER.log",
+      "sha256": "a52c47cb4ac921d1b3dcab971747384a83bc33c130304852e6f68c249bc4c30a",
+      "size": 381
+    },
+    {
+      "path": "measurement/fixed-history-3-3-H_AFTER/20261113-183551-normal-matrix-c1cfdf53-44a6-4ac0-b82e-9db445bb67a9/environment.json",
+      "sha256": "27116e3bf83273cce7749a6b95e89e0d4322962b58f6c12c383caa2d22bcdb43",
+      "size": 2493
+    },
+    {
+      "path": "measurement/fixed-history-3-3-H_AFTER/20261113-183551-normal-matrix-c1cfdf53-44a6-4ac0-b82e-9db445bb67a9/matrix.json",
+      "sha256": "341f72c0c8a02e1026c7200dd4a89d04dbfc27648343506b354ea61dd94c931d",
+      "size": 1539249
+    },
+    {
+      "path": "measurement/fixed-history-3-4-H_BEFORE-lifecycle.txt",
+      "sha256": "da079f30f9a56bb0f89271fe47dc441979a8036eaae69680384c77c52c8ff708",
+      "size": 10390
+    },
+    {
+      "path": "measurement/fixed-history-3-4-H_BEFORE.log",
+      "sha256": "7f5cc82d9ab21655b9f08ba47f0062e44cc83c4495e604c72061e44c72498d2f",
+      "size": 382
+    },
+    {
+      "path": "measurement/fixed-history-3-4-H_BEFORE/20261113-183608-normal-matrix-4462f38b-7a2b-405c-a4bd-63e79b23fd9d/environment.json",
+      "sha256": "7e3b5f1681595e34b1d460c765afbefb5928790c151501ff23237fea8bec69a9",
+      "size": 2494
+    },
+    {
+      "path": "measurement/fixed-history-3-4-H_BEFORE/20261113-183608-normal-matrix-4462f38b-7a2b-405c-a4bd-63e79b23fd9d/matrix.json",
+      "sha256": "4f4ba9796ab04b1cbfdd8debbe8ef8ee1ce7089d5e805ef7d708c78e2bf6581e",
+      "size": 1539171
+    },
+    {
+      "path": "measurement/manifest.json",
+      "sha256": "b8ec8573ab9bc65ac7cfbb248640e9f0535cd4666768726f173f435eb69797f9",
+      "size": 31509
+    },
+    {
+      "path": "measurement/preflight.json",
+      "sha256": "9345c9f3f52b0e3d64531136cf37fe9730e8b02bb52f22319197e570c3afcbe1",
+      "size": 267
+    },
+    {
+      "path": "measurement/receipt.json",
+      "sha256": "29f13f3177a050134ddae5e4375ebfe9aaf8eff5c2fc5bdfd0b0df5b1e167bec",
+      "size": 444418
+    },
+    {
+      "path": "measurement/summary.json",
+      "sha256": "a7f92a4693b2bd390efa78f5feef0bf1ec65b8cf6939ad7c3c5c42ac0d12e46e",
+      "size": 264153
+    },
+    {
+      "path": "provenance/checkpoint-qualification.json",
+      "sha256": "af31a7ded72ff6d2c52b513dabfb9d670e898af04b9536f03c5316efaa924f14",
+      "size": 5408
+    },
+    {
+      "path": "provenance/cpu.txt",
+      "sha256": "2b5168f6f1516ad847211f92cd7af54953d05d474662b6caf1be8ff34acc3375",
+      "size": 3336
+    },
+    {
+      "path": "provenance/dirty.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "provenance/filesystem.txt",
+      "sha256": "2a71a7f6dcd1ca2193f609e961d658339f76c7385fe3bf01e081548d493a16e8",
+      "size": 121
+    },
+    {
+      "path": "provenance/gate-results.md",
+      "sha256": "e22fc90b56b41d0b0dc6ceaedf46fe66af0f5a3ab095c2f6baaecf211ddab512",
+      "size": 43156
+    },
+    {
+      "path": "provenance/gradle-bootstrap.json",
+      "sha256": "8179d03d1cfc6660658aff2105784ee6a65097394a5ebb6de4caf056dd24ec8d",
+      "size": 166
+    },
+    {
+      "path": "provenance/memory.txt",
+      "sha256": "46e83eb12d0ce838587a296e3f5715c5c98417a48b7d9e74d8f5596d927df2dc",
+      "size": 207
+    },
+    {
+      "path": "provenance/request.json",
+      "sha256": "616ccbad495e64bb0870e3c4fa491a8180ae16ab9879f102a60ab39354f3bdda",
+      "size": 458
+    },
+    {
+      "path": "provenance/roots.json",
+      "sha256": "bddd32984e4f4d18b2f7fc64d87efbe27180c9cd4f6faee8b681a4966bc33864",
+      "size": 196
+    },
+    {
+      "path": "provenance/run.json",
+      "sha256": "09e47e051bfd08b424b55f7b03868bfdce735086fd2369f90898644443952583",
+      "size": 194
+    },
+    {
+      "path": "provenance/source.txt",
+      "sha256": "6b63eac929531989a46d740920db01537f487be46eed425eab2c5f4a1553e3bf",
+      "size": 41
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/normalStageTest/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "sha256": "05478dde344c12413e652e9fd654e9b6cdab2db344ca1bd50d1cc03c2c384a37",
+      "size": 1280
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/normalStageTest/TEST-io.hyperraft.benchmark.StorageReadProbeTest.xml",
+      "sha256": "6c9e3093581af29c9798491c1879d49b2e4efabd04fdc5d4b440c47e680cd6fd",
+      "size": 478
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/singleWriteTest/TEST-io.hyperraft.benchmark.AtomicWriteProbeTest.xml",
+      "sha256": "54a2d53aa8e45bdffd1c4fcccda3cd3595e865debd78f844da5a9681e7c70629",
+      "size": 477
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/singleWriteTest/TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+      "sha256": "6a41183909db467e1921b1cc466fcb880175d5d79af2c234df72be67a81bdf0a",
+      "size": 1186
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/singleWriteTest/TEST-io.hyperraft.benchmark.SingleWriteReadinessTest.xml",
+      "sha256": "dd9bb2c3e9b0bb0003a91bb00d18368f50a27ff76388348dbf59673ff953a5d9",
+      "size": 634
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.AccountFourWayTest.xml",
+      "sha256": "358179632d1fbaf5569169c25a53890e3ea0bb018149f63d1d7317c7569bad53",
+      "size": 1629
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.AtomicWriteProbeTest.xml",
+      "sha256": "f16e4ea4556895607bca5b0ff649e52493ea99582cf2436790ecc83a43bdfe3c",
+      "size": 477
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkFrameworkTest.xml",
+      "sha256": "4a373f228ce774e95a4c7d7087191362b4fbf02f4c68ece86d6a4aa9d55da286",
+      "size": 2462
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkPlatformTest.xml",
+      "sha256": "7ab9783d6479b2329d7519e07fd849372e5fc1856c813593d67e5ef8680acd3a",
+      "size": 1351
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkRecordingTest.xml",
+      "sha256": "9d6d55c317293fbbf4fc6bf8000e4440e97dcb37ce63b9b4c068635c3a07d4fe",
+      "size": 1047
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.BenchmarkTcpPortsTest.xml",
+      "sha256": "9f0e34f419b36d230b63f7ac3c77cf288e18a86b017c550732a712f9b723a56d",
+      "size": 482
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.CounterEncodingTest.xml",
+      "sha256": "de12bb2f435ffafc3d20063a422c3cdacb7ed672c492d144cdc78691880323e2",
+      "size": 784
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.HyperRaftNormalLaneTest.xml",
+      "sha256": "93ddf06b34b1a2846c81f5135cce2fa5dfc1246b2837c22ecec8572b9000ae68",
+      "size": 484
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.JraftBenchmarkTest.xml",
+      "sha256": "3a899e2db9d3f0ef5d5657c914c8cda43bc5444525cbf018215c32cbe2c8d2dc",
+      "size": 2500
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.JraftClientAdmissionTest.xml",
+      "sha256": "cf91d16fd27884c1cc4db831cb5686fbff84a0698d749e5af2f2da1a7bbcc621",
+      "size": 490
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.JraftCounterRequestTest.xml",
+      "sha256": "a150dfca7b13ae8850fb4da039e062aa7710d2080613c6eeb7bd6fbfb49e188f",
+      "size": 640
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.JraftCounterRpcTest.xml",
+      "sha256": "e68cf50c884735fe8a4e341f2cd0c39ba43ebd6bf8c209107190683ee20abf66",
+      "size": 614
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.JraftMultiGroupTest.xml",
+      "sha256": "dd53df27213351585a0d79cfe91c2c5cc0bfe3a41258701f86c39792d1a4083f",
+      "size": 824
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalMatrixTest.xml",
+      "sha256": "b507d55982d5e6bdf25b53ea9e9f6872f4ef1cff5c0e2341bea4866cb51164a6",
+      "size": 2716
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+      "sha256": "120235f1fbd0c725d80bd9cb9663b58211e51a2bbde2de32bbbb3cac1dd9ae89",
+      "size": 510
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+      "sha256": "1c42f1c6fa14ca935843d4444cde6e2070dbdc66e85edf625c52003d179df96b",
+      "size": 829
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.SingleWriteReadinessTest.xml",
+      "sha256": "fed4f23cc638133ea9f47fd9622eb81fa80a4e9e8fd378446b7685c3693c4661",
+      "size": 634
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.StorageReadProbeTest.xml",
+      "sha256": "3fec8c2aa7109e0b662c11482fdbea3c41c3da3dd229b7b3fa2770211d61bbaa",
+      "size": 1229
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.account.AccountComputationTest.xml",
+      "sha256": "b359456d6ea47d1a5fb3b6dcea5094f29bf0cd11ab77e9a1eb612c50a8397763",
+      "size": 640
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.account.AccountHistoryTest.xml",
+      "sha256": "2508717a6f5e7eb35931598e1e002ecd0a61f2a7ba9a71d21f03b17512274101",
+      "size": 813
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.account.AccountReplicationTest.xml",
+      "sha256": "9b1d1f08c7c7645338f47c8de89307adb5d916b578534e8bc3d3aab126597c4a",
+      "size": 676
+    },
+    {
+      "path": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest.xml",
+      "sha256": "a937d5e7c43ed7dfef1e0eb2434e8cbc034777547ae07d347ad303a6eb07c3fc",
+      "size": 694
+    },
+    {
+      "path": "provenance/tests/hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.CodecConfigurationTest.xml",
+      "sha256": "26ae7051692cecde13fe62566cd0308237107e71f6d0752432bd418fd1b61436",
+      "size": 609
+    },
+    {
+      "path": "provenance/tests/hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.request.ClientRequestsTest.xml",
+      "sha256": "7fdf7816d4c929521d5c07460eafab441537690f663515a8e067ef98ad92e9e9",
+      "size": 484
+    },
+    {
+      "path": "provenance/tests/hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.request.WriteExchangeTest.xml",
+      "sha256": "fd98623bc258ff8a911df323f3747abbbfbf6727814a9c5f3048da68b450e3df",
+      "size": 1386
+    },
+    {
+      "path": "provenance/tests/hyperraft-client/build/test-results/test/TEST-io.hyperraft.client.routing.ClientRouterTest.xml",
+      "sha256": "08af65f01d98cf17384cf0c1d838000eb7d10f67f0f354c3b40d2802c9d58149",
+      "size": 635
+    },
+    {
+      "path": "provenance/tests/hyperraft-consensus/build/test-results/test/TEST-io.hyperraft.consensus.commit.QuorumTest.xml",
+      "sha256": "0751178790960b946526bb2b4637e2a20f979b4ad6894e9035e0be739550b784",
+      "size": 467
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-app/build/test-results/test/TEST-io.hyperraft.control.app.ControlLaunchConfigurationTest.xml",
+      "sha256": "0de0705975a01667c00e62b3c9566ddb43b3a9f86bbeb1bfddf33a185758e863",
+      "size": 639
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.ControlArchitectureTest.xml",
+      "sha256": "a62b1b85c1780832ec757db1c343e64bc00bd8e0ce71ae232da1b4047febaab8",
+      "size": 619
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.api.AdminApiHandlerTest.xml",
+      "sha256": "15e08d2853056fba3ef2a8e0b3e168628fd250e2016eb68c8f3fe4078df0db49",
+      "size": 1216
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.api.AdminRequestBodyTest.xml",
+      "sha256": "dc32b7127141abde419faf081bedb115759818858cae9e61c52dc0741bd5d65e",
+      "size": 907
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.api.OperationCatalogTest.xml",
+      "sha256": "2fb50f4c376330a1c8dba2ab93b2c4e89b2ee30d6dbbeef10b1ff1e8d11d9745",
+      "size": 478
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.cli.HyperRaftCliTest.xml",
+      "sha256": "aff848d23f1105396404cd1b6c68ebe888ac900a8957f16978913c709aded634",
+      "size": 1067
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.cluster.PlacementControlTest.xml",
+      "sha256": "071898d3c42b1b08b8ba40c54a4e3209b263cf9ff8ae545815c0789133d8acf7",
+      "size": 502
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.group.GroupControlTest.xml",
+      "sha256": "da4d9bae5307268e3d6ad30d371925fcb78f49a1458107ee4170562c812cf862",
+      "size": 777
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipControlTest.xml",
+      "sha256": "14390ece049f6bcda9b4e5b95b7dc6693fc2f462862d909d95fee0d73e57883f",
+      "size": 1508
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipTransferJournalTest.xml",
+      "sha256": "636bf0e98b45f3b3a1a724d02821fe9c452820a2cadc192afca7e207ad79e4b5",
+      "size": 1216
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.leadership.LeadershipWorkTest.xml",
+      "sha256": "a368144c802aa0f7d9c95b399eb50ab8900100251e488de17d7db777df680001",
+      "size": 497
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.node.FileNodeIntentStoreTest.xml",
+      "sha256": "60193b635879f2cc267f675c7efd112ee70927c787ca0a384ef612fd2ea60491",
+      "size": 764
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.GroupReplicaStateTest.xml",
+      "sha256": "39a514ac08c9661201ae0c9a8ffced6b7e9a3616eb08277defb8a1cf0900b05f",
+      "size": 1159
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.InventorySnapshotTest.xml",
+      "sha256": "44c99ae77b75227f3e4badf4f29740c8ab6e42ae3021af4c2c92999eafd85fd8",
+      "size": 1149
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.observation.NodeTelemetryTest.xml",
+      "sha256": "a643185f63ffe7c23bac3d191846e96d691ac02f84403b07729a15c905b91c9f",
+      "size": 1112
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.FileControlAuditSinkTest.xml",
+      "sha256": "32f463ef9b612e6ab9e20b8727d043d07eddd82eff64a287545d9679ac684d49",
+      "size": 493
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.FileOperationAdmissionStoreTest.xml",
+      "sha256": "fd46d12d83d70e93d10139726483252f1a810453eb946a0b0520e9b790277341",
+      "size": 680
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.GovernanceReservationsTest.xml",
+      "sha256": "c5bde7f197c4dc45e1f8efecb252bb57f78e3d41d0d46eca441e286a95a43f77",
+      "size": 841
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.OperationCoordinatorTest.xml",
+      "sha256": "c5f98bb212dc9f58a63dea8f1bc28068645fa5ba01f24d6a5510e5b30efa0c86",
+      "size": 812
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.operation.OperationTimelineTest.xml",
+      "sha256": "7509c2e39109caf44e4e0af2d9d4b15071df1e1ddb0805ef76873b724d54b833",
+      "size": 804
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementArchitectureTest.xml",
+      "sha256": "a622104a75654eea03efcbba1bcb095d25742e5ea3a2961162744730952649b5",
+      "size": 643
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementPlannerTest.xml",
+      "sha256": "4fcd501d155d93357c7d1bccf7e8c417e055fd754573b1647595d27ae7f44755",
+      "size": 2718
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.placement.PlacementScaleTest.xml",
+      "sha256": "9c4d0e427f30081600af4ccb3effffd8738652c7941de73e3ee89a15a1c19d1e",
+      "size": 491
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.ActiveRebalancesTest.xml",
+      "sha256": "042e4a27dc58fa1c6532a021ede91b8ea4f25c02f8deb6b75c994625cb9870b4",
+      "size": 1127
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.GroupRebalanceOperationTest.xml",
+      "sha256": "b08f09a84e3ae4c6bd39cfe94a37b73e8f8264eef88df4628bdf5d8feba11d72",
+      "size": 1017
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.RebalanceExecutorTest.xml",
+      "sha256": "323f0d208f430759e9a38acf5aabb2e3f3d895b6685fb3b4a5d3ac0b7fd2d021",
+      "size": 2231
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.RebalancePlannerTest.xml",
+      "sha256": "6532a259679a158776b6fcaa569b8382f311e1083dddc02790f24f7dcca7eca7",
+      "size": 1567
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.plan.RebalanceObserverTest.xml",
+      "sha256": "8991ee07c2201fbf14c2cb618934b18e3a33e9ac6415ae548a9d39f242b4b410",
+      "size": 692
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.plan.RebalancePlanStoreTest.xml",
+      "sha256": "497810763f411b1fb30d5e35f2fb99e6c1dcf09a0be17c5812ff5533c684d3d5",
+      "size": 1689
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.rebalance.plan.RebalanceSafetyBoundaryTest.xml",
+      "sha256": "59e921856b403be632773a39d77164078e1da6be1a23e55da58b7a5c0ea1c392",
+      "size": 700
+    },
+    {
+      "path": "provenance/tests/hyperraft-control-plane/build/test-results/test/TEST-io.hyperraft.control.security.AuthorizationPolicyTest.xml",
+      "sha256": "91e694471b7708304bfc45b21780cfeb1018e8d5eb3cabbdb787cd2e8b2a08bb",
+      "size": 764
+    },
+    {
+      "path": "provenance/tests/hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.governance.GovernanceIdentityTest.xml",
+      "sha256": "19a9a909316b51acc53463215f7d55d2f77c97fdbad332ed0710a6e9497ceeac",
+      "size": 790
+    },
+    {
+      "path": "provenance/tests/hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.membership.model.GroupMembershipTest.xml",
+      "sha256": "eeec51247e5c40817ce32e0000ba3f779c7d000d0333cca17b38a2c06241cc6b",
+      "size": 981
+    },
+    {
+      "path": "provenance/tests/hyperraft-core/build/test-results/test/TEST-io.hyperraft.core.membership.model.MembershipDigestTest.xml",
+      "sha256": "c8e2b5c6ba6b198a271e17457ec56c31554a778105499f20d207297e4ead3ae3",
+      "size": 651
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.AdminHttpRejectionAcceptanceTest.xml",
+      "sha256": "abd826dbd12d5a570665016ebe5a56ef38ce8509fea697e84fd5165bdce42f04",
+      "size": 1611
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.AeronDisciplineAcceptanceTest.xml",
+      "sha256": "bbdafc17b3c0cd3c6fe9f056cea35dc3900fb4a8ff883d232a4c6c87f9c0bd35",
+      "size": 868
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ApplyPipelineIntegrationTest.xml",
+      "sha256": "e056d0e502a6185c23cb14a88861a2525f341270e47634e6a4c9b778f5696a39",
+      "size": 3192
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ControlAdminAeronAcceptanceTest.xml",
+      "sha256": "d1510575e089a4354701ce8ec1ce36026cf978603c4843bd0e7a3ae2cb81ab55",
+      "size": 496
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.CounterHistoryTest.xml",
+      "sha256": "dde8582d750da9accbc6412a16337f56d0bde22beea037159df3302fd1160bbb",
+      "size": 760
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.DynamicReplicaLifecycleAcceptanceTest.xml",
+      "sha256": "e24cf4cdaef8032a734db84666a77139363fbc454ac3601b0b688afdff1b1110",
+      "size": 526
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ElectionSafetyIntegrationTest.xml",
+      "sha256": "31be881e221c905446aa20c6eb27fd7c45b4f547719dea34149a465f213e51f7",
+      "size": 503
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.FaultNetworkTest.xml",
+      "sha256": "30a80e1eca13ccda8c2d13a9d10475792f8611ec04a8f899d5845a9aebeb6aff",
+      "size": 615
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.FaultRaftAcceptanceTest.xml",
+      "sha256": "17cb24cc9362c0d105c0f420cdcf2b832bfeaf20c37f43c7f07d0a6b7b955055",
+      "size": 1118
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.GovernedStepAeronTest.xml",
+      "sha256": "1ac4587e82ba5ac80ec356ddef0a30f402854caad007643fcd3d0afb19baf93a",
+      "size": 953
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LeadershipControlAeronTest.xml",
+      "sha256": "d2af6b1e5a1ce95869e8c451496bc7afa18bc896a31396be205882b55daebda4",
+      "size": 555
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LeadershipControlProcessAcceptanceTest.xml",
+      "sha256": "8c38ff0898276d1be3e80c1fc6827618ff398aea23b59a211b328d117043630f",
+      "size": 546
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LinearizableHistoryAcceptanceTest.xml",
+      "sha256": "950f3c901d2fbf859bcb41ab63b1d63191b89d531eca9807bbeda6c1da505443",
+      "size": 514
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.LogReplicationIntegrationTest.xml",
+      "sha256": "46ffc07c16ece121f65e731c59926d511f3af2114b5ec2ec91eb1057a2547450",
+      "size": 1560
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipAcceptanceTest.xml",
+      "sha256": "50e062dde885cfcd16196fcdaa66ef59cc50cac5219686d7f92c2a01136300a2",
+      "size": 1839
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipFaultAcceptanceTest.xml",
+      "sha256": "24a614ce839b5184f06a7300df5745c77271c8580944aefcbce7fdf18d6b068e",
+      "size": 652
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MembershipSnapshotAcceptanceTest.xml",
+      "sha256": "b2cee7468a807cc020b19523f05bef2ebc56f0e3c3aae6f9c128f9026012bd1b",
+      "size": 658
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.MultiGroupIntegrationTest.xml",
+      "sha256": "4a1ea7dbd613737d0942285a0ee0e6d89617681dd5fd01a0dc03e3b2f1f9de6b",
+      "size": 1230
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ObservabilityAeronAcceptanceTest.xml",
+      "sha256": "614a12a5bbc962212fec8d1ce8f9c246907b8c0d0efc77442ee64bb09561809a",
+      "size": 654
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.PeerTransportIntegrationTest.xml",
+      "sha256": "4d2186c7449cd8aae4ed509844ad4d6f8fe5443e765b465e1feb3348ac5e4249",
+      "size": 973
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ProcessThreadDumpTest.xml",
+      "sha256": "3c3224ddbcf1e25a58926b1b827474c2d1c5579e3d9bf062fd9873aa55da3271",
+      "size": 904
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.QueryIntegrationTest.xml",
+      "sha256": "f5e57b0288f347c79c1b40c861d97a12bd53cdcb411c280431cb8f159081b8c9",
+      "size": 4445
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RaftElectionIntegrationTest.xml",
+      "sha256": "37d5e1c3445b5f26085eca6bfa94d760a54d132e8cff61e6deb1659719db6990",
+      "size": 1834
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RaftSemanticAcceptanceTest.xml",
+      "sha256": "57319513151ab7fa5988355c5ccfb10ab89f1796e368dcdb439ad6a98b677cb9",
+      "size": 1124
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalanceAeronAcceptanceTest.xml",
+      "sha256": "5d255af82e3142b2dc2daa7f87476989d57ead0ed21761738079e31fd598a514",
+      "size": 1131
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalanceControlProcessAcceptanceTest.xml",
+      "sha256": "a062ef0e572315fd3534e3ed37174c4a3c502b464427c3c8df8641f3dbef772d",
+      "size": 832
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanExecutionAeronTest.xml",
+      "sha256": "377585baebcd0bfad1c775084ca3687475c80f1801c9efee5a7f9635501c8e79",
+      "size": 519
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanPreviewAeronTest.xml",
+      "sha256": "f90ed1db00914eba5bc1cd1c65a1e0fdab1fd08a913fb444d3c14bff96ae567c",
+      "size": 502
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RebalancePlanRecoveryAeronTest.xml",
+      "sha256": "7b2e2b1beee894a9fb262fcd94379a915bce797b2f68ad1eb719a969c08817bf",
+      "size": 513
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.RecoveryAcceptanceTest.xml",
+      "sha256": "2c8f11e8983fbe964ec7f7abe5ccb8439137d09a6509206b8e4c08dcf4656202",
+      "size": 1359
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ReplicaStateProcessAcceptanceTest.xml",
+      "sha256": "d5641b9441505b75a3767f7368234ad6c852ccbc037c443ef490b552a103a285",
+      "size": 1157
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.ResourceOwnershipAcceptanceTest.xml",
+      "sha256": "3c7627b076f354cd75a9d009d6f294040009806e8294a8b6d8ea17280f4f9622",
+      "size": 505
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SbeCodecIntegrationTest.xml",
+      "sha256": "906ed6b65ccee64c672b223ff4eabdcbfe74e2748180025766bb2146259976be",
+      "size": 755
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotAcceptanceTest.xml",
+      "sha256": "c5340bdb7a9cfba86753d7b5beb31073000df7e6db706a34315371adb90d8066",
+      "size": 1413
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotFaultAcceptanceTest.xml",
+      "sha256": "dcd137f0dbc767ef6440ad9ad1a6d9ad1fc708c9340cb58178aa3e5623fe6840",
+      "size": 1416
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.SnapshotReadIndexIntegrationTest.xml",
+      "sha256": "1eedc232e1da63ec680c709b03351bfdcdac0238541587ab49f880553ec47ce0",
+      "size": 504
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TicketedLeadershipTransferTest.xml",
+      "sha256": "05da30bae08a4ebfd8c9cdd73ee8166239d79d4d7f306d3ee235dfe21e86a9be",
+      "size": 1019
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TransferAdminAeronTest.xml",
+      "sha256": "357d2c50bac6be3f5dad70bbb6735b1e70d099f7fc7945ea0c9b4f436742da7a",
+      "size": 493
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TypedBusinessResultIntegrationTest.xml",
+      "sha256": "33bc2434ecf297fade692f27640bc3bf469b52c42ff2abf7a7ba5f120b45624c",
+      "size": 1025
+    },
+    {
+      "path": "provenance/tests/hyperraft-integration-test/build/test-results/test/TEST-io.hyperraft.integration.TypedWriteIntegrationTest.xml",
+      "sha256": "697f90212f3295515452487e42e9a48b9962ce71dba4c5599af048b5b409874e",
+      "size": 6325
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.diagnostic.DiagnosticRegistryTest.xml",
+      "sha256": "fc0835fe55af0cee533d812fe1b82cd947dc663fdbb76bbf6ece6c3075418349",
+      "size": 666
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.export.PrometheusHttpServerTest.xml",
+      "sha256": "c2e0f0c5ab2d15432fe6c112c1a75272c13945ed3fdd5b028356e7c387479ccc",
+      "size": 484
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.AeronCounterPublisherTest.xml",
+      "sha256": "d5feda61aa02422ef5d904e5409a0937a647af14011e6ce8d9ee7cea48d3365b",
+      "size": 677
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.AgentObservationTest.xml",
+      "sha256": "00c109346f1bbe44fe45d664ab78773e92bfd64b5d881bcb51e89462f6f51932",
+      "size": 486
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ClientObservationTest.xml",
+      "sha256": "e83e6c42dda7ae7e268a7f27f63093b8709ef7e2974e0a1542b60346c13d382c",
+      "size": 500
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ExecutorQueueObservationTest.xml",
+      "sha256": "c4d4980597efe1a86c08fd104b0315680f5df6222723f185afeea9e384e27cae",
+      "size": 508
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.NodeQueueObservationTest.xml",
+      "sha256": "f6ae8d966ea02565fbbf7c2968ca0ab3a6474715992c4259f404c08de5b563b6",
+      "size": 974
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.ObservationConcurrencyTest.xml",
+      "sha256": "55932562cd243d984c06ef33e87f0059877a99071ad3a89eb21d92abe53903ba",
+      "size": 1484
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.PrometheusObservationRegistryTest.xml",
+      "sha256": "f615eb74011faa2b3311c3885cd69a36e012826d873d067325426d498f8fef26",
+      "size": 849
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.SnapshotObservationTest.xml",
+      "sha256": "63ef91ee154aa118852e926ef20d3a1d9f00d62e082048964958c41413e8a298",
+      "size": 642
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StateObservationTest.xml",
+      "sha256": "165292335725a6c18828afd006c3e55bb1cc1b22c8d24c85d49816074cd0c2f7",
+      "size": 503
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StorageQueueObservationTest.xml",
+      "sha256": "aba3ba70ded8056e1e6fad95dcf3de9333f68d0e6e7c17f1617c1e960266522d",
+      "size": 659
+    },
+    {
+      "path": "provenance/tests/hyperraft-observability/build/test-results/test/TEST-io.hyperraft.observability.metric.StorageSegmentObservationTest.xml",
+      "sha256": "02c319328601b6e8bffe3a6ecf41a8197c1361d55cb0c0256d4f758d3a52ea55",
+      "size": 523
+    },
+    {
+      "path": "provenance/tests/hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.CommitSearchTest.xml",
+      "sha256": "b1ac885a88abfa0f2fc339e3d56b503314b49e1bc2556c28c5528c69923b7d8e",
+      "size": 622
+    },
+    {
+      "path": "provenance/tests/hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.MembershipCommitTest.xml",
+      "sha256": "e389e1f9b960332fb3b599496295794079b10519585e56809677079f80a04303",
+      "size": 768
+    },
+    {
+      "path": "provenance/tests/hyperraft-replication/build/test-results/test/TEST-io.hyperraft.replication.ReplicationSafetyTest.xml",
+      "sha256": "38d213b463408922745f9480107d7a3fae32272adcefc1cd51acc8e2da9f195e",
+      "size": 1081
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml",
+      "sha256": "999e385bd713ed1d41af0ce138320eb66942f2dd487b6bbf6801ef147b9f2f72",
+      "size": 994
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml",
+      "sha256": "7d79b7e1596650d2aacbfefe0275eb0c8c91a0767b7116ae3ddadb04b7f43a56",
+      "size": 508
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml",
+      "sha256": "8ff62c4ba7ae5bcd93f8da8c97941313464d166d3fd756953cdb1fd5955678be",
+      "size": 1140
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml",
+      "sha256": "292e435a20b1affcf2f5796ad654387d10f0ed616c0f7e91c23c43d7b45e0f92",
+      "size": 1284
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml",
+      "sha256": "9e5e0ec0d7b87b96feda61c5eb0578a6de9786ed6db9bc929867633e3b2ec5dd",
+      "size": 494
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml",
+      "sha256": "e6ab43aad30c9bf5580b518724f32c7d7066dda46157dd2c4b38e429af8f1af4",
+      "size": 757
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml",
+      "sha256": "2d779bb6fa662412ddd8e00c2d9eb672b1383349bec37a1be249b57d5b56b22f",
+      "size": 496
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.precompute.PrecomputationQueueTest.xml",
+      "sha256": "853e94d996385b76c49936c2cd687dff6477cb79939bf8762fcfd1188a7fc31c",
+      "size": 819
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml",
+      "sha256": "add892a8e6f2b28236f5138eb0a05c268842757bdb5d2c25f4568c2bafe045ee",
+      "size": 1875
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.AcceptedLeaderLogTest.xml",
+      "sha256": "57e7a4c3a4155348d45c12dfac3e5caf500ffb62e3bac9313345286f56ba919b",
+      "size": 786
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.AppendMailboxTest.xml",
+      "sha256": "b51bbbe16ded37c214f5b5b4503b4feca2f204019db0d366eb707a653f41bf92",
+      "size": 1065
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml",
+      "sha256": "b049385ed69a76a35463fef3973cf5d2f028d82c6adac1c994beb2ae53de140a",
+      "size": 3592
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml",
+      "sha256": "f3cd4becc5ea1b25a0c3050ce5d17f484f236e12f90064916c1f6e50d4c6221c",
+      "size": 643
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.CommitPublicationTest.xml",
+      "sha256": "5e9ead19c392a31120d29021540ae97d573df8b0c42a3c9792bcc97a326ef8ff",
+      "size": 2560
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml",
+      "sha256": "491288457cc697a6573403d27ad3a60bc3e314292c011d6052801c4d6f904a12",
+      "size": 2191
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderLogReservationsTest.xml",
+      "sha256": "80d40f05b589a0d77c684e17dd2768e84e868ff4a6c1fa597ccc6dc11ae5a193",
+      "size": 654
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml",
+      "sha256": "acdc939222ee1e81c7c5fd7ed624b1a4e7e5020786fa06a198791ee454f96f33",
+      "size": 666
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml",
+      "sha256": "f926285e95014ffc5ba692148bd73ccc886a5ede05b7dda0073874a27e0da95f",
+      "size": 1467
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderReplicationTurnTest.xml",
+      "sha256": "7d5e9c1cb945bb9a3a9f8b1d6a9c63da94f6bc32825c2fd87a592924793d10c8",
+      "size": 985
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml",
+      "sha256": "c6039c9a648f385a9fab50296ef397f71e7e289c7397c90a8871c88081953c59",
+      "size": 974
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml",
+      "sha256": "83e6996ad3fb3923e28aa07f01be1c8255196102abdf43b25b4b66b2065c68a1",
+      "size": 524
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.PeerReplicationWindowTest.xml",
+      "sha256": "ce8ba5f58c28afeeec1bd84c43ba535db794f4ed2b672979006774bfc1a4165f",
+      "size": 1087
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml",
+      "sha256": "41d98728f97aa6d73e1e680a1a14a6679366cef570584e21b6316916b1b3340f",
+      "size": 626
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml",
+      "sha256": "74671329eb262e335484b8be8c5a9a56b130e4a87a8ef288334f012f3565a151",
+      "size": 655
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "sha256": "c0963d9f5a7d99434cb46adf66464ebf12c47206641d1b30e3f77997c5b9ade9",
+      "size": 4234
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml",
+      "sha256": "5feada9a1593f9997c280052f4ffecad30632711c4c08f7de43caebdbaead0e5",
+      "size": 1650
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaReadySignalTest.xml",
+      "sha256": "37bac944b5b2524d693141d82abc509619eb8e375d8273425d485a9728d9378d",
+      "size": 772
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml",
+      "sha256": "b9b3a6e2eae9cc675872a864aaf480c8eea239462f959b5700a275b80d467895",
+      "size": 1030
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.ReplicaTurnBudgetTest.xml",
+      "sha256": "99dae71fbf28b30db897f259065fc2fbd508bb3c2e04bab2d0595e2ea897efad",
+      "size": 919
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml",
+      "sha256": "ea39c05065883b21c16c90a9afa4c5bcb9b60a2c1b1033790356064a8d208682",
+      "size": 2951
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml",
+      "sha256": "024fedc8580985ab71a23db3a48a9ed5602033f02ef24377b18096a11df24e5b",
+      "size": 1618
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml",
+      "sha256": "2deb0936655e8ddcb8419fecd41986300fe6c25aad27736d93b877b31010a39e",
+      "size": 1640
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml",
+      "sha256": "d427062f3654ed3c2fa51d681f820b92734c9254123425e97b3bc85ccd94e7a3",
+      "size": 497
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml",
+      "sha256": "2f86f1679bf0b9356f4a0578ff28fdedc31ff630ddf167b7cd0ff03e50357170",
+      "size": 1059
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.ApplyProgressPublicationTest.xml",
+      "sha256": "1f543178baa4fe03dacb620b6da9ebaaca7a34ffe363376b8a759d587f90f223",
+      "size": 1024
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.MultiGroupIsolationTest.xml",
+      "sha256": "e1456059c368a97284cd9c0eadf9594361e28ec49dec86a3c0ba4a819ef1f770",
+      "size": 678
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml",
+      "sha256": "7bf2adbdf5ac8930bda54171d498652929fc663edb48d7f20dcfcb65619b6d8c",
+      "size": 1713
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml",
+      "sha256": "4a6bc596ebd43267e7bfc450a9087c2d0b70660a8e8736eac885be53403922c4",
+      "size": 498
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml",
+      "sha256": "0adb4d0afba03759924927e20efaf193aae2e78a4290d782fd02ae3c8ce4a626",
+      "size": 799
+    },
+    {
+      "path": "provenance/tests/hyperraft-runtime/build/test-results/test/TEST-io.hyperraft.runtime.state.StateStripeTest.xml",
+      "sha256": "5995b6db6d120c75e423c36f5e8f81e90482161c43f49c181f94726a8d920b83",
+      "size": 1368
+    },
+    {
+      "path": "provenance/tests/hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.ObservedLogStorageTest.xml",
+      "sha256": "424e32628abd7b44cdf0b376f9bee3c7045641db4bdc0e7c8852fefd79e83e1b",
+      "size": 473
+    },
+    {
+      "path": "provenance/tests/hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.ServerReplicaFactoryTest.xml",
+      "sha256": "e845294a928513c0bf504fd2c27e84a0121fb405230a8cefe8b4a16060c5859e",
+      "size": 808
+    },
+    {
+      "path": "provenance/tests/hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.query.QueryExecutionTest.xml",
+      "sha256": "b3aa9830bcf05ca3a442be54e77771b3a15d3b74d803965eaa4416889f0bf488",
+      "size": 776
+    },
+    {
+      "path": "provenance/tests/hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.write.ReadyWriteGroupsTest.xml",
+      "sha256": "cfdfe7a8953ad95146fcca46ebc2314176cd254716ca1d2490d9f704c0471b84",
+      "size": 641
+    },
+    {
+      "path": "provenance/tests/hyperraft-server/build/test-results/test/TEST-io.hyperraft.server.write.WriteDeadlinesTest.xml",
+      "sha256": "cbf98e2d0cd0f55ad23134cd87f71b1a1e290bd524502cbfb48ca74c81dc2140",
+      "size": 781
+    },
+    {
+      "path": "provenance/tests/hyperraft-spring-boot-starter/build/test-results/test/TEST-io.hyperraft.spring.boot.CodecConfigurationTest.xml",
+      "sha256": "4b85b6fcf36f3b51284924070c62ab55b202d748d786e2cb170b53c6578d62f1",
+      "size": 55286
+    },
+    {
+      "path": "provenance/tests/hyperraft-spring-boot-starter/build/test-results/test/TEST-io.hyperraft.spring.boot.HyperRaftStarterSmokeTest.xml",
+      "sha256": "51d3de4e11da4216025b003974d4566e1b9d08f1ddff6a31f1d41cb92941a355",
+      "size": 3603
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.election.ElectionMetadataCodecTest.xml",
+      "sha256": "55633b0329ee8d9e6453afc9b05941e9710036680f74e3dd10b2495888642a90",
+      "size": 635
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.file.FileReplicaHostingCatalogTest.xml",
+      "sha256": "fefdbce26e8d1031951a62bca025d2e984a0d7bdeb64512c6bcfb054e6c32d08",
+      "size": 989
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.file.GovernedHostingCatalogTest.xml",
+      "sha256": "27e1da793007b825ef70486fca13ade152c9e5104ea50da8797d736999879e38",
+      "size": 1347
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.AppendCommitPublicationTest.xml",
+      "sha256": "58ea6941f76e70b63e1480a2965a99b041418aa9e5e2b8943dcaa1b4a4664471",
+      "size": 827
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.BatchDurabilityTest.xml",
+      "sha256": "cd3d782c8b8ac74eca34164a21db05d3290557d49060f7648dc2c2e5023a26c8",
+      "size": 659
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.ConfigurationCodecTest.xml",
+      "sha256": "3c6ba427bbc2ed6f0a941aca2b2bf7de3367d9a8bc67568b02a28cfb5378bf11",
+      "size": 764
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.FileLogStorageTest.xml",
+      "sha256": "0835adf6cc2d005aa698f45171b47006e39db36e33f6058a32d860ae6ae255fc",
+      "size": 758
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.LogMetadataJournalTest.xml",
+      "sha256": "f96f4557cc8a29ec4f0c868a0279a2efdd6786fd3f018fb24e2963fd4661873b",
+      "size": 2218
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.LogPublicationCrashTest.xml",
+      "sha256": "69b2d5cb43697d7a61f4652ac745d1c07fdebc7cfa38e594d7c402758931a3b2",
+      "size": 832
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.RecentLogEntriesTest.xml",
+      "sha256": "e18830dcfcd14c10fce99a9dcfd2c4ac7187f39e5b70c7c353ba3e056cc523ab",
+      "size": 799
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.RecentLogStorageConcurrencyTest.xml",
+      "sha256": "c97f034866a6c8c233c6590671aee57cf955df6e208125a50cc595ca381ca80d",
+      "size": 1539
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.SegmentedLogStorageTest.xml",
+      "sha256": "c2d7b067ef569f4165df4290508bb13e4c17bc3b1daff94799f0caf0496ce449",
+      "size": 2899
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.log.SnapshotLogBoundaryTest.xml",
+      "sha256": "a99f568915b159230911f4da90b24521ab855d657732a2f88402dbe7e6b57c74",
+      "size": 946
+    },
+    {
+      "path": "provenance/tests/hyperraft-storage/build/test-results/test/TEST-io.hyperraft.storage.snapshot.FileSnapshotStorageTest.xml",
+      "sha256": "49c0b2ad4ed3ca64ca49bd831102202e067daf8a198027f5757511a20c5c511c",
+      "size": 1414
+    },
+    {
+      "path": "provenance/tests/hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.binary.BinaryFramingTest.xml",
+      "sha256": "860660dad53c8ca6386f97926277e27e846096ba553c3ef58d065f7e8fc773ce",
+      "size": 606
+    },
+    {
+      "path": "provenance/tests/hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.concurrent.ExecutorFactoryTest.xml",
+      "sha256": "210a6c0b6eed38f4bf518b8065a528ddbe1146f5162eedcfb7b879e6af81f1d3",
+      "size": 758
+    },
+    {
+      "path": "provenance/tests/hyperraft-tools/build/test-results/test/TEST-io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxTest.xml",
+      "sha256": "75448afebd2f489e92edaaf6b0bf83364613ed3de03f8d22af06943b28208fec",
+      "size": 1161
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.AeronFramePublicationTest.xml",
+      "sha256": "0ccbe90e9116ad04f3a53aa76cca5093bc3f297278b590ad18602816fb5fb156",
+      "size": 854
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest.xml",
+      "sha256": "418c41e3a8c7cf2ae9613dd215e4f26afebf7e62abf67896993300ddd91d1696",
+      "size": 2031
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.DirectFramePoolTest.xml",
+      "sha256": "14727cfb4ace7385c3407635d4079708a5ebfbbc8cdb9104171230a76716487c",
+      "size": 793
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.rpc.RpcOutboundTest.xml",
+      "sha256": "c274e4969815bfeac02eed800dce6dc912fc1bcfde2dfb2e7e8f5885ec052dbb",
+      "size": 1089
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.ApplicationCodecsTest.xml",
+      "sha256": "6c39876fe2438f24dec492df3bcbd2435d79fc247c55d52d901408d94c8163fa",
+      "size": 1212
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.DefaultQueryCodecTest.xml",
+      "sha256": "7ef8ffab7e3e00c928b0adbc4b15cc7d618155540c486ff9669b39436f53dd3a",
+      "size": 637
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.EnvelopeCodecCompatibilityTest.xml",
+      "sha256": "067681e8e28f07f50d7b64950c6c81d2bcfceaea0430c115d9e691b787ce56d8",
+      "size": 1046
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.RecordCodecCompatibilityTest.xml",
+      "sha256": "081b4587eee0a15def86fe5cbdd040a0a26a13bd477e6fe23918542a890fe2c4",
+      "size": 943
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.codec.sbe.SbeCodecsTest.xml",
+      "sha256": "86f135a234f3e8a7aa0190282357194764913f54efe2c2663181c9b2a5cda382",
+      "size": 2620
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.peer.PeerEncodingTest.xml",
+      "sha256": "6810cf288e3a68390ee1e30d78e1db75d8593f71382991318ef9807210370775",
+      "size": 801
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminGovernanceCodecTest.xml",
+      "sha256": "16b712dd2ea2513279e835e17ad5f3cc25003fff373cb407a0622861a5e051f2",
+      "size": 676
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminRpcCodecTest.xml",
+      "sha256": "2e27642179103602f8f9d6f32a521bf9929cad79f44cf4f91c51639427bc938e",
+      "size": 885
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.AdminTransferCodecTest.xml",
+      "sha256": "8008f88ecf0f9693418d19e1994e2ced5a3aaf359296495e58b774d32c21fd1c",
+      "size": 812
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.QueryRpcCodecTest.xml",
+      "sha256": "db151b198b10f364c625975b56c1866ca151a30dd3bc36cc90070e9ed4bfb50e",
+      "size": 599
+    },
+    {
+      "path": "provenance/tests/hyperraft-transport/build/test-results/test/TEST-io.hyperraft.transport.rpc.ReplicaStateCodecTest.xml",
+      "sha256": "51a8094995fc249838fad04a58f571c8f1fe9a654967ca3bf45fe551d49d1075",
+      "size": 786
+    }
+  ],
+  "scope": "Transport integrity only; original benchmark validators must still run."
+}

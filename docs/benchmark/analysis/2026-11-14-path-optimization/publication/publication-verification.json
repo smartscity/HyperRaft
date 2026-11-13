@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "runId": "43479903307",
+  "measuredSource": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+  "currentProductionAndBuildMatch": true,
+  "postMeasurementScope": "Documentation, read-side report presentation and independent verification only; no production, benchmark Java/probe, numerical reducer, workflow or persistence changes.",
+  "python": {
+    "command": "python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py'",
+    "tests": 236,
+    "failures": 0,
+    "exitCode": 0,
+    "logSha256": "fa4e00d6776082f503f21ede4309cb8c392b4d72c70d2cc1d70a0adaf4ab7c7a"
+  },
+  "reportScriptSha256": "4d094bf994833e47f6debf1c28660cc16df90eac665ff07ef5d3df6d3df2370d",
+  "localLinksChecked": 143,
+  "renderedSourceHashesMatched": 28,
+  "figures": {
+    "rendered": 6,
+    "visuallyReviewed": 6,
+    "status": "PASS"
+  },
+  "markdown": {
+    "zh-CN": {
+      "tableBlocks": 50,
+      "positions": 12
+    },
+    "en": {
+      "tableBlocks": 50,
+      "positions": 12
+    }
+  },
+  "independentChecks": {
+    "steady": 175850,
+    "coldSource": 1648,
+    "status": "PASS"
+  },
+  "target": "NOT_MET: both workloads fail Mean <= J/2 and P99 <= J; correctness success is not performance adoption",
+  "review": "Read-only bilingual causal-scope review PASS after fixing separate table headers and precise UNKNOWN/N/A labels; full source review at r5-owner-turn-source-review.md."
+}

@@ -1,0 +1,32 @@
+{
+  "recordedAtUtc": "2026-11-13T19:05:30.684657+00:00",
+  "evidenceClass": "ACTIONS_RAW_INDEPENDENT_AUDIT",
+  "command": [
+    "python3",
+    "-B",
+    "docs/benchmark/analysis/2026-11-14-path-optimization/publication/independent-cold-source-check.py",
+    "--raw",
+    "/tmp/hyperraft-path-recovery-43479903307/raw",
+    "--report",
+    "/tmp/hyperraft-path-recovery-43479903307/raw/analysis",
+    "--run-id",
+    "43479903307",
+    "--source",
+    "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+    "--output",
+    "docs/benchmark/analysis/2026-11-14-path-optimization/publication/independent-cold-source.json"
+  ],
+  "rawDirectory": "/tmp/hyperraft-path-recovery-43479903307/raw",
+  "comparedReportDirectory": "/tmp/hyperraft-path-recovery-43479903307/raw/analysis",
+  "note": "Compared original remote analysis JSON; the parent main reducer separately reproduces and byte-compares report JSON. This audit executes no Java or Benchmark.",
+  "status": "PASS",
+  "exitCode": 0,
+  "checksPassed": 1648,
+  "failures": 0,
+  "checkerSha256": "2c77a0be74087c16f8c0ffe83a18c7e888ea1be58ed9ddf8f81c0513a8de66c8",
+  "auditSha256": "d77d1e1876f2a6333ef65de014229251c13cd64408fa0f9567b3a9057aa54c81",
+  "comparedReportSha256": {
+    "pipeline-summary.json": "a7f92a4693b2bd390efa78f5feef0bf1ec65b8cf6939ad7c3c5c42ac0d12e46e",
+    "single-summary.json": "6ef60d7c159d62f8ec110b8f708bc2aa82692cd671f5b0e6fd32fd73c1f940a9"
+  }
+}

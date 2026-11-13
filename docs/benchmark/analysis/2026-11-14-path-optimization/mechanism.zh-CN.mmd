@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H1["🧵 接纳：与 ACK/回执共享协议线程"]
+    H2["🧠 轮末取一批已接纳日志；每个对端窗口 1"]
+    H3["🌐💾 Follower 落盘并回 ACK"]
+    H4["💾 确认本地已持久化 + 多数派 → 提交位置持久化"]
+    H5["🧮🧠 顺序 Apply；原始进度快照；精确查找"]
+    H6["🧵 通知结果线程 → 清理 → 回业务结果"]
+    H1 --> H2 --> H3 --> H4 --> H5 --> H6
+  end
+  subgraph J["JRaft 1.4.1"]
+    direction TB
+    J1["🧵 Apply 消费者攒批 → 日志管理器入口"]
+    J2["🧠 内存日志供复制器；磁盘消费者独立推进"]
+    J3["🌐💾 Follower 落盘并回 ACK"]
+    J4["🧠 持久化多数派 → 通知 FSM"]
+    J5["🧮 顺序 Apply → 当前适配器完成 Future"]
+    J1 --> J2 --> J3 --> J4 --> J5
+  end
+  H ~~~ J

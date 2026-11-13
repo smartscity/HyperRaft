@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "command": "python3 -B docs/benchmark/analysis/2026-11-14-path-optimization/publication/independent-check.py /tmp/hyperraft-path-recovery-43479903307/raw/measurement docs/benchmark/analysis/2026-11-14-path-optimization docs/benchmark/analysis/2026-11-14-path-optimization/publication/independent-steady.json --run-id 43479903307",
+  "exitCode": 0,
+  "scriptSha256": "9e77f054c73f7a0edcb94238d1c8a5411213b999b654da58b54543cfe37b1dec",
+  "outputSha256": "06c74ac548a49af7e96b3be4c28ed56b652b86b202521532de8880075a14f5dc",
+  "checksPassed": 175850,
+  "scope": "Independent steady raw-timestamp/counter recomputation. Performance FAIL is retained separately from evidence PASS. Six NOT_APPLICABLE entries are JRaft commit queue/I/O over three diagnostic repetitions."
+}

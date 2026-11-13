@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "evidenceClass": "OLD_FIXTURE_ONLY",
+  "scope": "Offline verifier development using historical run 43429919913; no new benchmark acceptance",
+  "scriptSha256": "2c77a0be74087c16f8c0ffe83a18c7e888ea1be58ed9ddf8f81c0513a8de66c8",
+  "fixtureRunId": "43429919913",
+  "fixtureSource": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+  "checksPassed": 1648,
+  "hashFiles": {
+    "measurement": 206,
+    "cold": 56
+  },
+  "coldCases": 12,
+  "diagnosticCases": 6,
+  "negativeTests": 3,
+  "files": {
+    "positive.json": "b6998b3efd66b3cef02a6376a4f5a7602c6aafa2c9e0947e9f5e90075512c390",
+    "negative-tests.json": "023593ac53f8dad1e1a31f6368016cf15deac273f4339169a412b1448b532ce4",
+    "wrong-source.json": "0f73c72fd77b24e61f8dc2affc4df67c0cf521e5a65e411025566b0b244373c3",
+    "wrong-run.json": "19b6a3e8afb52158a785b611af86745b2dc167bea8751dc08419678a1ce27bc6",
+    "missing-cold.json": "fbc5d655763a7b6b06edc66a47df029b3e7650a900fe2b61e82f81b3e17fedc9"
+  },
+  "newRunAcceptance": "NOT_RUN; raw for 43479903307 has not been provided"
+}

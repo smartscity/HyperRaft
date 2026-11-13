@@ -1,0 +1,232 @@
+{
+  "status": "PASS",
+  "sourceRoot": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/docs/benchmark/analysis/2026-11-14-path-optimization",
+  "outputRoot": "/tmp/hyperraft-path-render-43479903307-r2",
+  "benchmarkRun": false,
+  "visualInspection": "NOT_RUN: PNG files require a person or image-viewer review",
+  "mermaid": "11.17.2",
+  "playwright": "1.63.0",
+  "scriptSha256": "201aef95675a26010e30d586311c7dbfaa1347fb84261c6c3e175855652aa99f",
+  "inputOrder": [
+    "flow.en.mmd",
+    "flow.zh-CN.mmd",
+    "mechanism.en.mmd",
+    "mechanism.zh-CN.mmd",
+    "overview.en.svg",
+    "overview.zh-CN.svg"
+  ],
+  "sourceHashes": {
+    "README.en.md": "a984c36f40f20757b1c712da7aadffa719cc69791c969e178dbc98e60ae0b4dd",
+    "README.zh-CN.md": "ecc295b8b19061afd2f955d0f300a19b8fa7861fc05ddf8bd0af715a7b8ab5e1",
+    "acceptance.json": "400357cf30d0d48395248c87a6122308f2f84edc55e9463078388b2b777d8594",
+    "cold-manifest.json": "b1c74a3ca4a57ba6d786dabb7fa98f4f84ccb4245a9a32122b7049334bd024ea",
+    "cold-receipt.json": "6141223a20c13827bd1b82fc303caf26cb85695ecfd6e24b4eb71b7133163674",
+    "delivery-barriers.json": "70cc59c875bce86b5238618ac3d2f79c4dc29e9f2971bbb0324e95beac95611a",
+    "delivery-wait-detail.json": "44a9e26cc8b93605f9f753b5426a81b1c38a2159efad020e775adfdc8582b96a",
+    "evidence.md": "f7df1727bf2132257f415e57d435652cb2f66197236eaa8ef1dd3363487f314b",
+    "flow.en.mmd": "f5fa73f900926dfff6a8febb7ab58cdd2ab83195dfe74f22869673d69c5c0f66",
+    "flow.zh-CN.mmd": "6c936b9f76f47e9fc6599fe89d93f6f2bd6bc633be29a48d11abc38b177a5d13",
+    "measurement-manifest.json": "b8ec8573ab9bc65ac7cfbb248640e9f0535cd4666768726f173f435eb69797f9",
+    "measurement-receipt.json": "29f13f3177a050134ddae5e4375ebfe9aaf8eff5c2fc5bdfd0b0df5b1e167bec",
+    "mechanism.en.mmd": "0a79dfa6e1e62c4b98fa52447a3469875e25e27cc3756dc27e0ec907dab51f4b",
+    "mechanism.zh-CN.mmd": "c3bb11b7984b966287f24f4c8bc6586474f6b8d5b9f9d2882e54aef2091085fc",
+    "overview.en.svg": "c6c33423ac85d1a1a259ce7ea786f99b46373178751d81227352bc3070939a8b",
+    "overview.zh-CN.svg": "4c9449c95110276ccd641e8a28290854c07ec8c71bcdb88e903e4b4672193df6",
+    "physical-counters.json": "665f9f4dfdfb9c389e64765e5ba147b1fa741d5fefa1a8f6a8e52476afb8ff7d",
+    "pipeline-deep-summary.json": "69b43aa47344b0c948884a79d252d580271d31f3d389bdba6051fecb36d9963c",
+    "pipeline-paths.json": "a952ff252dc9d549f71211e73e68afc62ef5a344e902a9a40b0f9c787e51104a",
+    "pipeline-summary.json": "a7f92a4693b2bd390efa78f5feef0bf1ec65b8cf6939ad7c3c5c42ac0d12e46e",
+    "pooled-children.json": "7b878ed818b01b849ec9d509a1f127000161f2dd13a9e031285e7eb75434512b",
+    "pooled-delivery.json": "78db9799bbe9584716addb57b26d02340ceca3d3827c7ab74c99515e1378eaeb",
+    "pooled-fixed.json": "7914892407d1f14489fe500c80074fd72915cea69dca473b295fe0308fa0fc06",
+    "pooled-stages.json": "dac6da4c68c9a61773ab7d4adcf9331fa18e6ac1b70bf648c1d34ea8681f79a6",
+    "report-inputs.json": "4a0cc683fc7b7cd3c5bd19e4f9a595b69b34bbdd789ed34a31a318618c5bc4e1",
+    "report-source.json": "50341a0a7432d73af21eea4948604bb242b893a832f149c87287978d741a1f2e",
+    "single-summary.json": "6ef60d7c159d62f8ec110b8f708bc2aa82692cd671f5b0e6fd32fd73c1f940a9",
+    "stage-increments.json": "3287c616ba75f0a9bdae5fc193a37466dd8e34a8b73ecd03707ea97484d0f6b8"
+  },
+  "total": 6,
+  "passed": 6,
+  "results": [
+    {
+      "file": "flow.en.svg",
+      "source": "flow.en.mmd",
+      "status": "PASS",
+      "width": 1905.96875,
+      "height": 1074.3125,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1905.96875,
+        "height": 1074.3140869140625
+      },
+      "textCount": 30,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": null,
+      "sequentialCheck": null,
+      "sourceSha256": "f5fa73f900926dfff6a8febb7ab58cdd2ab83195dfe74f22869673d69c5c0f66",
+      "svgSha256": "33b6a3441514e36dd7ef0d5c3703a2e08512689216fbefe2ee47230d255f377c",
+      "pngSha256": "709fb7e765784f96ee8b524923c53cfaedee1bce9320b76f5cf21efdf3d13b8d",
+      "deterministicRepeat": "PASS: identical serialized SVG in a fresh page"
+    },
+    {
+      "file": "flow.zh-CN.svg",
+      "source": "flow.zh-CN.mmd",
+      "status": "PASS",
+      "width": 1902.078125,
+      "height": 1003,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1902.08203125,
+        "height": 1003
+      },
+      "textCount": 30,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": null,
+      "sequentialCheck": null,
+      "sourceSha256": "6c936b9f76f47e9fc6599fe89d93f6f2bd6bc633be29a48d11abc38b177a5d13",
+      "svgSha256": "cafbbc10d2562d8a7018eaad47e56c2d09b152d5e549dec31d3ffae90b651002",
+      "pngSha256": "3925b3849cd203d85187d681df421341cfa8ec239d61813a4b62d29efd7d86ad",
+      "deterministicRepeat": "PASS: identical serialized SVG in a fresh page"
+    },
+    {
+      "file": "mechanism.en.svg",
+      "source": "mechanism.en.mmd",
+      "status": "PASS",
+      "width": 654.109375,
+      "height": 835.296875,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 654.109375,
+        "height": 835.3062133789062
+      },
+      "textCount": 13,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": null,
+      "sequentialCheck": null,
+      "sourceSha256": "0a79dfa6e1e62c4b98fa52447a3469875e25e27cc3756dc27e0ec907dab51f4b",
+      "svgSha256": "b50d493f24939814329624662a85b94f8432cb9d98b247fb55787828f998b050",
+      "pngSha256": "ab4602a661f448ce9975e4a021f23e0c712bf0d980a893989f4812ccaeae0296",
+      "deterministicRepeat": "PASS: identical serialized SVG in a fresh page"
+    },
+    {
+      "file": "mechanism.zh-CN.svg",
+      "source": "mechanism.zh-CN.mmd",
+      "status": "PASS",
+      "width": 645.8125,
+      "height": 816.796875,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 645.8125,
+        "height": 816.7999877929688
+      },
+      "textCount": 13,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": null,
+      "sequentialCheck": null,
+      "sourceSha256": "c3bb11b7984b966287f24f4c8bc6586474f6b8d5b9f9d2882e54aef2091085fc",
+      "svgSha256": "f913f4f9877feb9f7c127c9a58989503e26a2181ba4634b9772faf11901de713",
+      "pngSha256": "60b22731a7208463ca49f5ccc6b1fc80fef5af4a455a55d6b26976e94786030d",
+      "deterministicRepeat": "PASS: identical serialized SVG in a fresh page"
+    },
+    {
+      "file": "overview.en.svg",
+      "source": "overview.en.svg",
+      "status": "PASS",
+      "width": 1500,
+      "height": 1150,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1500,
+        "height": 1150
+      },
+      "textCount": 51,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": {
+        "status": "PASS",
+        "rows": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "textColumns": "PASS",
+        "bars": 20
+      },
+      "sequentialCheck": null,
+      "sourceSha256": "c6c33423ac85d1a1a259ce7ea786f99b46373178751d81227352bc3070939a8b",
+      "svgSha256": "b2c93083d541939b80597b5f3084f7fca7932b19d5e409d24cbb251e3a6dfde4",
+      "pngSha256": "771147ba4aa202c6a5c1fa7a21875ad74eb94c877539dd44be18d4ec18b95e02",
+      "deterministicRepeat": "N/A: static SVG"
+    },
+    {
+      "file": "overview.zh-CN.svg",
+      "source": "overview.zh-CN.svg",
+      "status": "PASS",
+      "width": 1500,
+      "height": 1150,
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1500,
+        "height": 1150
+      },
+      "textCount": 51,
+      "textBounds": "PASS: transformed coordinates",
+      "noForeignObject": true,
+      "resourceCheck": {
+        "status": "PASS",
+        "rows": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "textColumns": "PASS",
+        "bars": 20
+      },
+      "sequentialCheck": null,
+      "sourceSha256": "4c9449c95110276ccd641e8a28290854c07ec8c71bcdb88e903e4b4672193df6",
+      "svgSha256": "9f235dfa3d059d28de8d2d546b4668b4c8fd9d8061d97cda78198ce541edf3d4",
+      "pngSha256": "69ed744c830cd2cbcfa535a8e708287c3592897b74f15cafdcbc60b34926cbcd",
+      "deterministicRepeat": "N/A: static SVG"
+    }
+  ],
+  "browser": "157.0.8103.51",
+  "xmlCheck": {
+    "status": "PASS",
+    "parser": "Python ElementTree",
+    "files": [
+      "flow.en.svg",
+      "flow.zh-CN.svg",
+      "mechanism.en.svg",
+      "mechanism.zh-CN.svg",
+      "overview.en.svg",
+      "overview.zh-CN.svg"
+    ]
+  },
+  "sourceUnchanged": true
+}

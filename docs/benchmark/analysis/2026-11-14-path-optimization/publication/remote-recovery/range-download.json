@@ -1,0 +1,260 @@
+{
+  "status": "DOWNLOADED_LENGTH_AND_ETAG_VERIFIED",
+  "api": "https://api.github.com/repos/smartscity/HyperRaft/actions/jobs/132073387290/logs",
+  "etag": "\"0x8DF41B7803E8B3F\"",
+  "bytes": 257963487,
+  "sha256": "9ae45283d48e3de374549e2c45894a9e1a39f0aee2b31f2b272a1d0e27eb9434",
+  "parts": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 8388607,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "7559cb0cd7f5d4e87985278b43cfb855986bd27bc21ac4000543e032a7aff6ae"
+    },
+    {
+      "index": 1,
+      "start": 8388608,
+      "end": 16777215,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "01eeb8d9e92a747765de8987cde2a286426da714a764b20d74775188c3beefdb"
+    },
+    {
+      "index": 2,
+      "start": 16777216,
+      "end": 25165823,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "8e6d105dee8b12973c10bb436bddb601fc1ec16a9b90e71969ef1f1502e78e8b"
+    },
+    {
+      "index": 3,
+      "start": 25165824,
+      "end": 33554431,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "31abd7e2b7969e4d5b5a722e90d06e1068fa3562dd305cc2cd5632f67bc3ab85"
+    },
+    {
+      "index": 4,
+      "start": 33554432,
+      "end": 41943039,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "3dce106afc3db72fcc517b6eda61327d69b820dadc7a4e4521b7b38b609ccf1b"
+    },
+    {
+      "index": 5,
+      "start": 41943040,
+      "end": 50331647,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "321382b7370e5a0052bc5864d8adb5797e0076809a54aeb8b9f183db0d1c196d"
+    },
+    {
+      "index": 6,
+      "start": 50331648,
+      "end": 58720255,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "10d143bb6d66e5078bdf9c80d3838999c37627f9bc63127116524121f4039ad0"
+    },
+    {
+      "index": 7,
+      "start": 58720256,
+      "end": 67108863,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "c9a5207b265f338eef94c1102edb25992cffec7a000db4f72724676dc5410050"
+    },
+    {
+      "index": 8,
+      "start": 67108864,
+      "end": 75497471,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "254cbd8475e3231f2c33097b201f6a8d697c14cd17da6a5b2c02a739f773b9a5"
+    },
+    {
+      "index": 9,
+      "start": 75497472,
+      "end": 83886079,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "cc5f6b03b321311cdbc6008f84478385c00631a13c1e64aa704449220e430bd3"
+    },
+    {
+      "index": 10,
+      "start": 83886080,
+      "end": 92274687,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "bb8351bd43c4f1b16f9dcc73480b30733b15f368393e69ec725f6772e0920793"
+    },
+    {
+      "index": 11,
+      "start": 92274688,
+      "end": 100663295,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "7ecc3c486f313a215afb34deaf0f3e5f08f5cb72764f87821304addd7f44c2f7"
+    },
+    {
+      "index": 12,
+      "start": 100663296,
+      "end": 109051903,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "8825cb32882a5d9afe9cbf6503a23abfb84f8ff57001fb576e7ccf6075265b5f"
+    },
+    {
+      "index": 13,
+      "start": 109051904,
+      "end": 117440511,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "c6edf41afbdde2c26ba727fd5f62e0ed2c91152b76a3fdca8d826c1557216d5d"
+    },
+    {
+      "index": 14,
+      "start": 117440512,
+      "end": 125829119,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "8a6848929a9e9983d419bb2f6d45ad7932c5ba12873fe63680586526ffa8f00f"
+    },
+    {
+      "index": 15,
+      "start": 125829120,
+      "end": 134217727,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "9f09210fd84a01ea87dd832061acb10218a71bd5416d52af33ee832942291b49"
+    },
+    {
+      "index": 16,
+      "start": 134217728,
+      "end": 142606335,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "a68a781978b6c2e72a3d424872040d7996f7d11b12c56edbdb9555490d9cb7e0"
+    },
+    {
+      "index": 17,
+      "start": 142606336,
+      "end": 150994943,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "3bd8b206c4cb6957747babf297ede653af343e2e39acaa79884b610b0ebb1421"
+    },
+    {
+      "index": 18,
+      "start": 150994944,
+      "end": 159383551,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "6168c71f6e6c978cf33642df65a535842151881c16dc218bf1f6d4547b2e5c8b"
+    },
+    {
+      "index": 19,
+      "start": 159383552,
+      "end": 167772159,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "a4e1a6b55293d2328eb907e9b65d4daa5d6d56b4c523af4c5a3a145a58fc1dbb"
+    },
+    {
+      "index": 20,
+      "start": 167772160,
+      "end": 176160767,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "9277a7c0537ab5ae96e290d76eeae05a673ba1b581b7689aba533c6405bf00e8"
+    },
+    {
+      "index": 21,
+      "start": 176160768,
+      "end": 184549375,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "cae92e8362c78ed57a69f3765922ff8bd19749a3e307a6710de5b2d5487eaa13"
+    },
+    {
+      "index": 22,
+      "start": 184549376,
+      "end": 192937983,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "a71cee3108edab70ca487c6c463d895315c27841865c62cd3ea746602730217d"
+    },
+    {
+      "index": 23,
+      "start": 192937984,
+      "end": 201326591,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "dd4820d07479244ff4890df4cd4c30df701feb1c0a3b99e6b1295c1624ed4165"
+    },
+    {
+      "index": 24,
+      "start": 201326592,
+      "end": 209715199,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "f8e0cb81b23d989cb086e8305b0706d55f2bea7bd05d601b0d634beb3d7131e2"
+    },
+    {
+      "index": 25,
+      "start": 209715200,
+      "end": 218103807,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "0d4c734776eee8155feb617a20803381924cbaec5182ab03d79ef806a1ded982"
+    },
+    {
+      "index": 26,
+      "start": 218103808,
+      "end": 226492415,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "801dbc2f4a1978f8920bd2765aebf8480e63ec1c1fa7959c6974003633274fff"
+    },
+    {
+      "index": 27,
+      "start": 226492416,
+      "end": 234881023,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "2b6df4bbb2b544f950a3f3f4c5f2498cc49f3ce41ac31a0ad27c124395131c2f"
+    },
+    {
+      "index": 28,
+      "start": 234881024,
+      "end": 243269631,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "550df984802482cf78a4589e0e7ad73e6edb62a57995230de19f5ee3ea551b43"
+    },
+    {
+      "index": 29,
+      "start": 243269632,
+      "end": 251658239,
+      "bytes": 8388608,
+      "attempts": 1,
+      "sha256": "6690439903f95e945ef92ace7591c8edb3829b540410c97b3b52fcdb653eb8af"
+    },
+    {
+      "index": 30,
+      "start": 251658240,
+      "end": 257963486,
+      "bytes": 6305247,
+      "attempts": 1,
+      "sha256": "3f1418b572f673d9b57e6d026bb277cdb446c7d915713bdb831192da9086bc19"
+    }
+  ],
+  "seconds": 49.758092642063275,
+  "signedUrlFetches": 1,
+  "scope": "Download identity only; transport frames, END, archive and payload still require validation."
+}
