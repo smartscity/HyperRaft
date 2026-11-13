@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from normal_repeated_analysis import distribution
+from normal_write_attribution import Intervals
 
 PARTS = ('installedToVisible', 'visibleToNotification', 'notificationToDecision',
          'decisionToRetired', 'retiredToDelivery', 'deliveryToCaller')
@@ -13,6 +14,18 @@ def partition(points):
     if len(points) != 7 or points != sorted(points):
         raise ValueError('unordered delivery milestones')
     return dict(zip(PARTS, (b - a for a, b in zip(points, points[1:]))))
+
+
+def union(spans):
+    merged = []
+    for start, end in sorted(spans):
+        if start > end:
+            raise ValueError('negative observed span')
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return Intervals(merged)
 
 
 def analyze(folder):
@@ -35,12 +48,31 @@ def analyze(folder):
         if len(values) != 1:
             raise ValueError('missing or ambiguous ' + label)
         return values[0]
+    observed = defaultdict(list)
+    for event in events:
+        key = None
+        if event['type'] == 'io.hyperraft.AccountStage' and event.get('stage') in ('COMPUTE', 'INSTALL'):
+            key = 'otherBusiness'
+        elif event['type'] == 'io.hyperraft.DiagnosticSpan':
+            if event.get('stage', '').startswith('WRITE_RETIRE_'):
+                key = 'otherRetirement'
+            elif event.get('stage') == 'WRITE_RESULT_DELIVER':
+                key = 'precedingCallbacks'
+        if key:
+            observed[(event['threadId'], key)].append((event['startNanos'], event['endNanos']))
+    observed = {key: union(spans) for key, spans in observed.items()}
     rows = []
     values = defaultdict(list)
+    overlays = defaultdict(list)
     for request in requests:
         rid, index = request['requestId'], request['index']
         installed = one(installs[rid], 'install')
-        group = installed['group']
+        decision = one([event for event in spans['SERVER_RESPONSE']
+                        if event['requestId'] == rid and event['firstIndex'] == index],
+                       'response identity')
+        group = decision['group']
+        if not group:
+            raise ValueError('missing response Group identity')
         def span(stage, by_index=False):
             return one([event for event in spans[stage] if event['group'] == group and
                         event['firstIndex' if by_index else 'requestId'] == (index if by_index else rid)], stage)
@@ -61,8 +93,18 @@ def analyze(folder):
             raise ValueError('position 5 does not close')
         for key, value in parts.items():
             values[key].append(value)
-        rows.append(dict(requestId=rid, index=index, group=group, partsNanos=parts))
+        overlaps = {}
+        for key, thread, start, finish in (
+                ('otherBusiness', installed['threadId'], visible['startNanos'], notified['startNanos']),
+                ('otherRetirement', delivery['threadId'], retired['endNanos'], delivery['startNanos']),
+                ('precedingCallbacks', delivery['threadId'], retired['endNanos'], delivery['startNanos'])):
+            intervals = observed.get((thread, key))
+            overlaps[key] = intervals.overlap(start, finish) if intervals else 0
+            overlays[key].append(overlaps[key])
+        rows.append(dict(requestId=rid, index=index, group=group, partsNanos=parts,
+                         overlappingObservedWorkNanos=overlaps))
     if len(rows) != metadata['correlated'] or len({r['requestId'] for r in rows}) != len(rows):
         raise ValueError('incomplete delivery cohort')
     return dict(status='PASS', count=len(rows), rows=rows,
-                parts={key: distribution(data) for key, data in values.items()})
+                parts={key: distribution(data) for key, data in values.items()},
+                overlappingObservedWork={key: distribution(data) for key, data in overlays.items()})

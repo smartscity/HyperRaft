@@ -2,7 +2,7 @@ import unittest
 import json
 import tempfile
 from pathlib import Path
-from normal_delivery_barriers import partition, PARTS, analyze
+from normal_delivery_barriers import partition, PARTS, analyze, union
 
 
 class DeliveryBarriersTest(unittest.TestCase):
@@ -24,7 +24,7 @@ class DeliveryBarriersTest(unittest.TestCase):
             folder = Path(temporary)
             (folder / 'stage-summary.json').write_text(json.dumps(dict(engine='HYPERRAFT', leader='n1', correlated=1)))
             (folder / 'request-stages.jsonl').write_text(json.dumps(dict(requestId=7, index=2, stages=dict(delivery=21)))+'\n')
-            installed = dict(type='io.hyperraft.AccountStage', stage='INSTALL', node='n1', group='g', requestId=7, threadId=1, startNanos=9, endNanos=10)
+            installed = dict(type='io.hyperraft.AccountStage', stage='INSTALL', node='n1', requestId=7, threadId=1, startNanos=9, endNanos=10)
             events = [installed]
             for stage, rid, index, start, end, thread in [
                 ('WRITE_APPLY_ENTRY_VISIBLE',0,2,12,13,1),
@@ -42,3 +42,9 @@ class DeliveryBarriersTest(unittest.TestCase):
             path.write_text(''.join(json.dumps(event)+'\n' for event in events))
             with self.assertRaisesRegex(ValueError, 'ambiguous'):
                 analyze(folder)
+
+    def test_overlay_union_does_not_double_count_nested_or_adjacent_work(self):
+        observed = union([(4, 9), (5, 7), (9, 11), (14, 18)])
+        self.assertEqual(9, observed.overlap(6, 18))
+        self.assertEqual(0, observed.overlap(11, 14))
+        self.assertEqual(2, observed.overlap(15, 17))

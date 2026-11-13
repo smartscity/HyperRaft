@@ -1,0 +1,14 @@
+{
+  "pythonTests": 197,
+  "status": "PASS",
+  "workflowYaml": "PASS",
+  "embeddedPythonPrograms": 4,
+  "nativePartitionRequests": 128,
+  "sha256": {
+    "scripts/benchmark/normal_delivery_stages.py": "f054ee35e7edee9375ee17d8eb161bb828c8d5321c80e29ba8a2946162d7c994",
+    "scripts/benchmark/normal_delivery_review.py": "e8ee3d8508dfd985c7e0642188bdeeb05d8dbb80337bea45be849ca133e19140",
+    "scripts/benchmark/normal_delivery_barriers.py": "94d418dcb72df81408fa8415bf2de03adec7fe7fa6413bdd2f9a6265f433aad9",
+    "scripts/benchmark/normal_structural_review.py": "716afc0b2b2ffcf555fb55f41fe0696bbf0d120415bc892d4a24128de5a8047e"
+  },
+  "benchmark": "NOT_RUN"
+}

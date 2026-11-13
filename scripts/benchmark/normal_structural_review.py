@@ -92,13 +92,13 @@ def choose(zh, chinese, english):
     return chinese if zh else english
 
 
-def check_matrix(summary):
-    expected = {(kind, variant, trial) for kind in KINDS for variant in VARIANTS
+def check_matrix(summary, variants=VARIANTS, checkpoints=('before', 's1', 's2', 's3', 's4', 'r5')):
+    expected = {(kind, variant, trial) for kind in KINDS for variant in variants
                 for trial in (1, 2, 3)}
     actual = [(s['kind'], s['variant'], s['repetition']) for s in summary['samples']]
-    if summary['status'] != 'COMPLETE' or len(actual) != 63 or set(actual) != expected:
+    if summary['status'] != 'COMPLETE' or len(actual) != len(expected) or set(actual) != expected:
         raise ValueError('complete 63-case structural-stage matrix required')
-    if set(summary['sources']) != {'before', 's1', 's2', 's3', 's4', 'r5'}:
+    if set(summary['sources']) != set(checkpoints):
         raise ValueError('all six source checkpoints required')
 
 
@@ -244,10 +244,10 @@ def child_values(folder, requests, leader, hyperraft):
     return values
 
 
-def populations(root, summary):
-    check_matrix(summary)
+def populations(root, summary, variants=VARIANTS, checkpoints=('before', 's1', 's2', 's3', 's4', 'r5')):
+    check_matrix(summary, variants, checkpoints)
     stages, fixed, children = {}, {kind: {} for kind in KINDS[:2]}, {}
-    for variant in VARIANTS:
+    for variant in variants:
         rows, values = [], defaultdict(list)
         for sample in summary['samples']:
             if sample['variant'] != variant or sample['kind'] != 'diagnostic':
@@ -586,7 +586,7 @@ def child_table(title, keys, cohorts, zh):
     return lines + ['']
 
 
-def children_lines(children, paths, deep, zh):
+def children_lines(children, paths, deep, zh, variants=VARIANTS):
     keys = [('admission.driverToRuntime', '1.1 驱动→运行时入口 🧵', '1.1 Driver → runtime 🧵'),
             ('admission.serverToOffer', '1.2 入口→入队观察 🧠', '1.2 Entry → offer marker 🧠'),
             ('admission.offerToBatchDrain', '1.3v2 入队→整批共同出队 🧵', '1.3v2 Offer → common batch drain 🧵'),
@@ -602,7 +602,7 @@ def children_lines(children, paths, deep, zh):
         choose(zh, '下面按 Leader DURABLE 的真实批次计数，覆盖每个版本全部 6144 条诊断请求。批次数不等于 fsync 次数，不能把这个表和无 agent 物理指标混算；J 没有同口径批次标记，保留 UNKNOWN。',
                    'Count actual leader DURABLE batches covering all 6144 diagnostic entries per variant. Batch count is not fsync count and is separate from agent-free physical counters. J lacks the same batch marker: UNKNOWN.'), '',
         '| Variant | Entries | Durable append batches | Mean entries/batch |', '|---|---:|---:|---:|']
-    for variant in VARIANTS:
+    for variant in variants:
         batch = children[variant].get('appendBatchEntries')
         lines.append(f'| {variant} | {batch["entries"]} | {batch["batches"]} | {batch["meanEntries"]:.3f} |' if batch
                      else f'| {variant} | UNKNOWN | UNKNOWN | UNKNOWN |')
@@ -615,7 +615,7 @@ def children_lines(children, paths, deep, zh):
     lines += [choose(zh, 'schema 2 明确保留三种实际顺序。回执在 Apply 前：沿用原四段。持久化标记≤Apply<回执：12.3 为 0，12.4 是持久化标记到 Apply，晚到回执单独记录，不能说请求还在等它。若 Apply 甚至早于持久化完成标记：12.2 只表示执行开始到 Apply 的观察窗口，真实 force/发布分界 UNKNOWN。标记在持久化发布之后记录，晚标记不代表提前 Apply。原始时刻、带正负号的偏移与旧交集视图均保留；父 10/11 的完整服务区间不变，父 12 精确闭合。',
                         'Schema 2 preserves three observed orders. Callback before Apply retains the original four parts. Durable marker ≤ Apply < callback assigns zero to 12.3 and marker-to-Apply to 12.4; the late callback is separate, not a prerequisite wait. Apply before the durable marker makes 12.2 an execution-start-to-Apply observation window with the actual force/publication split UNKNOWN. The marker follows durable publication: late observation does not imply premature Apply. Raw clocks, signed offsets and legacy intersections remain; full parent 10/11 service spans remain unchanged and parent 12 closes exactly.'), '',
               '| Variant | Apply before owner callback / requests | Apply before durable marker / requests |', '|---|---:|---:|']
-    for variant in VARIANTS:
+    for variant in variants:
         observation=children[variant].get('commitApplyObservation')
         if observation:
             lines.append(f'| {variant} | {observation["ownerCallbackAfterApplyCount"]} / {observation["requests"]} | {observation["durableMarkerAfterApplyCount"]} / {observation["requests"]} |')
@@ -640,19 +640,19 @@ def children_lines(children, paths, deep, zh):
                  ('phase12.other', '12 其余等待', '12 Remaining wait')]
     qualified = {variant: {key: value for key, value in paths[variant].items()
                           if key != 'coverage' and complete_path_mean(paths, variant, key) is not None}
-                 for variant in VARIANTS}
+                 for variant in variants}
     lines += child_table('### ' + choose(zh, '第 8/9 项：发前、对端与回执', 'Positions 8/9: before send, peer and acknowledgement'), path_keys, qualified, zh)
     lines += [choose(zh, '9A+9B+9C 按同一请求等于 9；9C 仍可能包含等待本地持久化，不全是提交派发调度。所有对端样本不能加入首 ACK 路径。重发后若不能识别具体尝试，相关全量子项为 UNKNOWN，保留父项和已知子集，不能删掉慢请求。',
                         '9A+9B+9C equal 9 per request. 9C can still include local durability, not solely dispatch scheduling. All-follower samples cannot be added to the first-ACK path. If retries prevent attempt identity, affected full-cohort children remain UNKNOWN while parents/known subsets remain; slow requests are not dropped.'), '',
               '| Variant | Unknown first-ACK attempt / requests |', '|---|---:|']
-    for variant in VARIANTS:
+    for variant in variants:
         c = paths[variant]['coverage']
         lines.append(f'| {variant} | {len(c["unknownFirstAckAttemptRequests"])} / {c["totalRequests"]} |')
     lines += ['', '### ' + choose(zh, '9A：本地持久化标记之后，还在做什么', '9A: what remains after the local durability marker'), '',
         choose(zh, '这里只分解 max(首次发送−本地持久化标记, 0)，不是整个 9A；提前发送的请求贡献 0，全部保留。窗口占用与协议线程工作可能同时发生，按既定优先级分配成互斥区间；分类是观察到的工作，不是独占根因。标记晚于持久化发布，所以“早于标记发送”不能直接证明早于物理 force。',
                    'This partitions max(first send − local durability marker, 0), not all of 9A. Early sends contribute zero; all requests remain. Window blocking and owner work can coincide; declared priority makes an exclusive accounting view, not exclusive causation. Markers follow durability publication, so pre-marker sends do not directly prove pre-force sends.'), '',
         '| Variant | Sent before marker / requests | Post-marker Mean / P99 ms |', '|---|---:|---:|']
-    for variant in VARIANTS:
+    for variant in variants:
         value = deep[variant]
         lines.append(f'| {variant} | {value["sentBeforeDurable"]} / {value["count"]} | {pair(value["postDurable"])} |')
     lines += ['', '| Variant | Observed partition | Mean / P99 ms |', '|---|---|---:|']
@@ -764,10 +764,10 @@ def cold_lines(cold, zh):
                                  'Complete calls, CPU values and JVM overlaps remain in single-summary.json. Temporal JVM overlap is correlation, not additive time or automatic causation.'), '']
 
 
-def evidence_bundle(root, cold_file, output, summary, cold):
+def evidence_bundle(root, cold_file, output, summary, cold, stamp=validation_stamp):
     """Copy every linked analysis/provenance sidecar into a portable report folder."""
     receipt=read(root/'receipt.json')
-    if (summary.get('structuralQualification') != validation_stamp(root)
+    if (summary.get('structuralQualification') != stamp(root)
             or receipt.get('status') != 'COMPLETE' or receipt.get('sources') != summary['sources']
             or receipt.get('workflow') != summary['workflow']
             or cold.get('status') != 'COMPLETE' or cold.get('source') != summary['sources']['r5']
