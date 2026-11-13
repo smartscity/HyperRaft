@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "steadyCases": 36,
+  "coldCases": 12,
+  "exactOriginalAnalysisMatches": [
+    {
+      "file": "delivery-barriers.json",
+      "sha256": "507d4963d8fc26c8a6788ed7324c2d16a1e64b2a2b27b92016bb9a42e5df927a"
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "585bfb9a5639fbeeebeeb49580ac8a198bb63c4e86c3612bc625d871cb4d5882"
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "80c079a64ccf75ea271a0bb57ab585c42af09918a1fc2674ea669bacb3aafabc"
+    },
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "5ef9f61edd913f193da96625270a95a42e71cf9c99a384ca3ab83a1a22bba560"
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "f7c1e940da805b6f938b6509ce35f7f80e09fcd1bda0886484fe28d56168b11d"
+    }
+  ],
+  "commands": [
+    "normal_delivery_stages.py validate",
+    "normal_delivery_stages.py validate-cold"
+  ]
+}

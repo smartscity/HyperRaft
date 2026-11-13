@@ -1,0 +1,971 @@
+{
+  "H_AFTER": {
+    "count": 6144,
+    "overlaps": {
+      "allPeerWindowsBlocked": {
+        "count": 6144,
+        "maxMs": 55.739295,
+        "meanMs": 2.8856191608072916,
+        "p50Ms": 1.490279,
+        "p99Ms": 15.924595
+      },
+      "otherPeerHasCapacity": {
+        "count": 6144,
+        "maxMs": 10.370419,
+        "meanMs": 0.13877394580078126,
+        "p50Ms": 0.0,
+        "p99Ms": 3.229744
+      },
+      "ownerActive": {
+        "count": 6144,
+        "maxMs": 43.25268,
+        "meanMs": 4.026617027994791,
+        "p50Ms": 2.928269,
+        "p99Ms": 18.277058
+      },
+      "sendQueued": {
+        "count": 6144,
+        "maxMs": 23.304148,
+        "meanMs": 1.8960558689778646,
+        "p50Ms": 0.964786,
+        "p99Ms": 12.179219
+      },
+      "windowBlocked": {
+        "count": 6144,
+        "maxMs": 55.739295,
+        "meanMs": 2.980615530436198,
+        "p50Ms": 1.515416,
+        "p99Ms": 16.001712
+      }
+    },
+    "parts": {
+      "COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 6.236106,
+        "meanMs": 0.2698664130859375,
+        "p50Ms": 0.053501,
+        "p99Ms": 2.75512
+      },
+      "CURRENT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 4.613116,
+        "meanMs": 0.196280474609375,
+        "p50Ms": 0.056135,
+        "p99Ms": 2.14563
+      },
+      "CURRENT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 18.346035,
+        "meanMs": 0.158060517578125,
+        "p50Ms": 0.042745,
+        "p99Ms": 1.303767
+      },
+      "HEARTBEAT": {
+        "count": 6144,
+        "maxMs": 0.023396,
+        "meanMs": 3.8079427083333336e-06,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 12.748098,
+        "meanMs": 0.15164833919270834,
+        "p50Ms": 0.011579,
+        "p99Ms": 1.812144
+      },
+      "INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 9.634839,
+        "meanMs": 0.435250349609375,
+        "p50Ms": 0.001211,
+        "p99Ms": 4.537817
+      },
+      "INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 1.539554,
+        "meanMs": 0.013799924641927084,
+        "p50Ms": 0.0,
+        "p99Ms": 0.075464
+      },
+      "OTHER_PREPARATION": {
+        "count": 6144,
+        "maxMs": 1.434946,
+        "meanMs": 0.035546695638020834,
+        "p50Ms": 0.007671,
+        "p99Ms": 0.997294
+      },
+      "OTHER_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 0.057287,
+        "meanMs": 0.00021349153645833336,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OUTSIDE_OWNER_QUEUED": {
+        "count": 6144,
+        "maxMs": 0.002574,
+        "meanMs": 1.3941243489583333e-05,
+        "p50Ms": 0.0,
+        "p99Ms": 0.000931
+      },
+      "OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.002503,
+        "meanMs": 1.3902018229166666e-05,
+        "p50Ms": 0.0,
+        "p99Ms": 0.000971
+      },
+      "OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 1.126098,
+        "meanMs": 0.0284311943359375,
+        "p50Ms": 0.004717,
+        "p99Ms": 0.735081
+      },
+      "PREVIOUS_ACK_ADMISSION_WAIT": {
+        "count": 6144,
+        "maxMs": 4.16805,
+        "meanMs": 0.044341684733072914,
+        "p50Ms": 0.0,
+        "p99Ms": 1.178209
+      },
+      "PREVIOUS_ACK_ADMISSION_WORK": {
+        "count": 6144,
+        "maxMs": 0.658864,
+        "meanMs": 0.010140181315104167,
+        "p50Ms": 0.0,
+        "p99Ms": 0.059219
+      },
+      "PREVIOUS_ACK_BEFORE_RECEIVE": {
+        "count": 6144,
+        "maxMs": 21.104287,
+        "meanMs": 1.1094348100585938,
+        "p50Ms": 0.0,
+        "p99Ms": 7.030199
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 10.924457,
+        "meanMs": 0.1615145576171875,
+        "p50Ms": 0.0,
+        "p99Ms": 2.27918
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_HEARTBEAT": {
+        "count": 6144,
+        "maxMs": 0.160282,
+        "meanMs": 0.00031061962890625,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 4.4502,
+        "meanMs": 0.0814767734375,
+        "p50Ms": 0.0,
+        "p99Ms": 1.762392
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 14.295574,
+        "meanMs": 0.15463488248697915,
+        "p50Ms": 0.0,
+        "p99Ms": 2.749371
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 2.281633,
+        "meanMs": 0.0209691376953125,
+        "p50Ms": 0.0,
+        "p99Ms": 0.582079
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER": {
+        "count": 6144,
+        "maxMs": 7.189035,
+        "meanMs": 0.09160778889973958,
+        "p50Ms": 0.0,
+        "p99Ms": 1.976132
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.052539,
+        "meanMs": 0.0006015084635416666,
+        "p50Ms": 0.0,
+        "p99Ms": 0.010957
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 5.403739,
+        "meanMs": 0.14214697916666666,
+        "p50Ms": 0.004837,
+        "p99Ms": 2.110877
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 0.805295,
+        "meanMs": 0.00315430908203125,
+        "p50Ms": 0.0,
+        "p99Ms": 0.091839
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 0.607828,
+        "meanMs": 0.0025780791015625,
+        "p50Ms": 0.0,
+        "p99Ms": 0.054512
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 3.716912,
+        "meanMs": 0.07187986344401043,
+        "p50Ms": 0.0,
+        "p99Ms": 1.658833
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 5.220262,
+        "meanMs": 0.14444465234375,
+        "p50Ms": 0.0,
+        "p99Ms": 2.206732
+      },
+      "PREVIOUS_ACK_PROCESSING": {
+        "count": 6144,
+        "maxMs": 11.118368,
+        "meanMs": 0.11561392236328125,
+        "p50Ms": 0.031578,
+        "p99Ms": 1.642329
+      },
+      "PREVIOUS_FOLLOWER_COMPLETION": {
+        "count": 6144,
+        "maxMs": 5.670122,
+        "meanMs": 0.048865998860677086,
+        "p50Ms": 0.0,
+        "p99Ms": 0.799527
+      },
+      "PREVIOUS_FOLLOWER_FORCE_DATA": {
+        "count": 6144,
+        "maxMs": 3.338568,
+        "meanMs": 0.11344561344401043,
+        "p50Ms": 0.0,
+        "p99Ms": 2.520183
+      },
+      "PREVIOUS_FOLLOWER_FORCE_METADATA": {
+        "count": 6144,
+        "maxMs": 47.56371,
+        "meanMs": 0.2406168095703125,
+        "p50Ms": 0.0,
+        "p99Ms": 1.689659
+      },
+      "PREVIOUS_FOLLOWER_IO_OTHER": {
+        "count": 6144,
+        "maxMs": 3.163777,
+        "meanMs": 0.10983176025390624,
+        "p50Ms": 0.0,
+        "p99Ms": 1.914422
+      },
+      "PREVIOUS_FOLLOWER_QUEUE": {
+        "count": 6144,
+        "maxMs": 1.834479,
+        "meanMs": 0.034608708821614584,
+        "p50Ms": 0.0,
+        "p99Ms": 0.732977
+      },
+      "PREVIOUS_OUTBOUND": {
+        "count": 6144,
+        "maxMs": 7.913018,
+        "meanMs": 0.19227886669921876,
+        "p50Ms": 0.0,
+        "p99Ms": 4.869398
+      },
+      "PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 6.452354,
+        "meanMs": 0.3701317291666667,
+        "p50Ms": 0.085929,
+        "p99Ms": 3.33176
+      },
+      "STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 0.409588,
+        "meanMs": 0.0017683089192708332,
+        "p50Ms": 0.0,
+        "p99Ms": 0.091498
+      },
+      "WINDOW_TRANSITION": {
+        "count": 6144,
+        "maxMs": 6.270002,
+        "meanMs": 0.08611802294921875,
+        "p50Ms": 0.01323,
+        "p99Ms": 1.622939
+      }
+    },
+    "postDurable": {
+      "count": 6144,
+      "maxMs": 56.134531,
+      "meanMs": 4.641644619954427,
+      "p50Ms": 3.443159,
+      "p99Ms": 22.049022
+    },
+    "preSend": {
+      "count": 6144,
+      "maxMs": 195.219336,
+      "meanMs": 18.166395567871092,
+      "p50Ms": 8.312352,
+      "p99Ms": 179.835376
+    },
+    "sentBeforeDurable": 1210
+  },
+  "H_BEFORE": {
+    "count": 6144,
+    "overlaps": {
+      "allPeerWindowsBlocked": {
+        "count": 6144,
+        "maxMs": 28.259559,
+        "meanMs": 2.324516968261719,
+        "p50Ms": 1.330668,
+        "p99Ms": 13.091007
+      },
+      "otherPeerHasCapacity": {
+        "count": 6144,
+        "maxMs": 13.246807,
+        "meanMs": 0.12665131103515626,
+        "p50Ms": 0.0,
+        "p99Ms": 2.499393
+      },
+      "ownerActive": {
+        "count": 6144,
+        "maxMs": 31.397246,
+        "meanMs": 2.6898483098958335,
+        "p50Ms": 1.678232,
+        "p99Ms": 14.044381
+      },
+      "sendQueued": {
+        "count": 6144,
+        "maxMs": 20.650442,
+        "meanMs": 1.1170612350260418,
+        "p50Ms": 0.342828,
+        "p99Ms": 9.869385
+      },
+      "windowBlocked": {
+        "count": 6144,
+        "maxMs": 28.517468,
+        "meanMs": 2.4160329568684897,
+        "p50Ms": 1.333151,
+        "p99Ms": 13.627116
+      }
+    },
+    "parts": {
+      "COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 2.541967,
+        "meanMs": 0.17069807259114583,
+        "p50Ms": 0.000481,
+        "p99Ms": 2.052908
+      },
+      "CURRENT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 4.624659,
+        "meanMs": 0.13574428971354166,
+        "p50Ms": 0.048704,
+        "p99Ms": 1.534106
+      },
+      "CURRENT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 2.224749,
+        "meanMs": 0.0785231572265625,
+        "p50Ms": 0.03312,
+        "p99Ms": 0.985918
+      },
+      "INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 3.231768,
+        "meanMs": 0.060092918131510416,
+        "p50Ms": 0.0,
+        "p99Ms": 1.257318
+      },
+      "INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 9.769476,
+        "meanMs": 0.2021009822591146,
+        "p50Ms": 0.0,
+        "p99Ms": 3.08766
+      },
+      "INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 0.92043,
+        "meanMs": 0.009974948079427084,
+        "p50Ms": 0.0,
+        "p99Ms": 0.232781
+      },
+      "OTHER_PREPARATION": {
+        "count": 6144,
+        "maxMs": 0.486775,
+        "meanMs": 0.0129893701171875,
+        "p50Ms": 0.005188,
+        "p99Ms": 0.251279
+      },
+      "OTHER_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 0.043846,
+        "meanMs": 5.7583658854166666e-05,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OUTSIDE_OWNER_QUEUED": {
+        "count": 6144,
+        "maxMs": 0.001833,
+        "meanMs": 1.0393229166666667e-05,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.001082,
+        "meanMs": 6.708170572916667e-06,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 0.647948,
+        "meanMs": 0.010390962890625,
+        "p50Ms": 0.001623,
+        "p99Ms": 0.213452
+      },
+      "PREVIOUS_ACK_ADMISSION_WAIT": {
+        "count": 6144,
+        "maxMs": 7.70414,
+        "meanMs": 0.01719508642578125,
+        "p50Ms": 0.000301,
+        "p99Ms": 0.377319
+      },
+      "PREVIOUS_ACK_ADMISSION_WORK": {
+        "count": 6144,
+        "maxMs": 0.330388,
+        "meanMs": 0.00832177099609375,
+        "p50Ms": 0.004327,
+        "p99Ms": 0.058689
+      },
+      "PREVIOUS_ACK_BEFORE_RECEIVE": {
+        "count": 6144,
+        "maxMs": 15.364458,
+        "meanMs": 0.8294401066080729,
+        "p50Ms": 0.080851,
+        "p99Ms": 4.945832
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 1.839187,
+        "meanMs": 0.10181803743489583,
+        "p50Ms": 0.0,
+        "p99Ms": 1.780307
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_HEARTBEAT": {
+        "count": 6144,
+        "maxMs": 0.276408,
+        "meanMs": 0.0007712135416666666,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 2.277588,
+        "meanMs": 0.042832292643229165,
+        "p50Ms": 0.0,
+        "p99Ms": 1.222965
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 6.854957,
+        "meanMs": 0.08126599593098958,
+        "p50Ms": 0.0,
+        "p99Ms": 1.615558
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 3.371768,
+        "meanMs": 0.011616965006510415,
+        "p50Ms": 0.0,
+        "p99Ms": 0.293924
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER": {
+        "count": 6144,
+        "maxMs": 3.343266,
+        "meanMs": 0.07637476708984375,
+        "p50Ms": 0.0,
+        "p99Ms": 1.195234
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.285201,
+        "meanMs": 0.0023972041015625,
+        "p50Ms": 0.0,
+        "p99Ms": 0.134013
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 5.299789,
+        "meanMs": 0.11141512239583333,
+        "p50Ms": 0.002603,
+        "p99Ms": 1.566546
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 2.620314,
+        "meanMs": 0.0052321015625,
+        "p50Ms": 0.0,
+        "p99Ms": 0.117537
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 3.049641,
+        "meanMs": 0.004127356608072917,
+        "p50Ms": 0.0,
+        "p99Ms": 0.084938
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 1.899597,
+        "meanMs": 0.0590884951171875,
+        "p50Ms": 0.0,
+        "p99Ms": 0.865206
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 3.917462,
+        "meanMs": 0.15480141015625,
+        "p50Ms": 0.0,
+        "p99Ms": 2.436607
+      },
+      "PREVIOUS_ACK_PROCESSING": {
+        "count": 6144,
+        "maxMs": 4.498989,
+        "meanMs": 0.079835005859375,
+        "p50Ms": 0.028653,
+        "p99Ms": 0.776382
+      },
+      "PREVIOUS_FOLLOWER_COMPLETION": {
+        "count": 6144,
+        "maxMs": 2.175894,
+        "meanMs": 0.030234067057291668,
+        "p50Ms": 0.0,
+        "p99Ms": 0.298881
+      },
+      "PREVIOUS_FOLLOWER_FORCE_DATA": {
+        "count": 6144,
+        "maxMs": 23.257077,
+        "meanMs": 0.1853257355143229,
+        "p50Ms": 0.0,
+        "p99Ms": 1.922171
+      },
+      "PREVIOUS_FOLLOWER_FORCE_METADATA": {
+        "count": 6144,
+        "maxMs": 13.521587,
+        "meanMs": 0.18916703580729166,
+        "p50Ms": 0.0,
+        "p99Ms": 1.792685
+      },
+      "PREVIOUS_FOLLOWER_IO_OTHER": {
+        "count": 6144,
+        "maxMs": 2.86936,
+        "meanMs": 0.110105123046875,
+        "p50Ms": 0.0,
+        "p99Ms": 1.602179
+      },
+      "PREVIOUS_FOLLOWER_QUEUE": {
+        "count": 6144,
+        "maxMs": 1.867338,
+        "meanMs": 0.035499069986979166,
+        "p50Ms": 0.0,
+        "p99Ms": 0.551322
+      },
+      "PREVIOUS_OUTBOUND": {
+        "count": 6144,
+        "maxMs": 5.730256,
+        "meanMs": 0.23018528092447915,
+        "p50Ms": 0.0,
+        "p99Ms": 3.976763
+      },
+      "PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 10.504978,
+        "meanMs": 0.23131134765625,
+        "p50Ms": 0.069444,
+        "p99Ms": 2.255575
+      },
+      "STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 1.450919,
+        "meanMs": 0.0017016075846354168,
+        "p50Ms": 0.0,
+        "p99Ms": 0.00021
+      },
+      "WINDOW_TRANSITION": {
+        "count": 6144,
+        "maxMs": 4.104275,
+        "meanMs": 0.04898371305338541,
+        "p50Ms": 0.011637,
+        "p99Ms": 0.779987
+      }
+    },
+    "postDurable": {
+      "count": 6144,
+      "maxMs": 31.429865,
+      "meanMs": 3.3296352981770836,
+      "p50Ms": 2.522787,
+      "p99Ms": 17.874372
+    },
+    "preSend": {
+      "count": 6144,
+      "maxMs": 299.846558,
+      "meanMs": 12.885491694986978,
+      "p50Ms": 6.228759,
+      "p99Ms": 232.298833
+    },
+    "sentBeforeDurable": 1698
+  },
+  "H_S1": {
+    "count": 6144,
+    "overlaps": {
+      "allPeerWindowsBlocked": {
+        "count": 6144,
+        "maxMs": 21.747438,
+        "meanMs": 2.5591192272135417,
+        "p50Ms": 1.824513,
+        "p99Ms": 12.415064
+      },
+      "otherPeerHasCapacity": {
+        "count": 6144,
+        "maxMs": 6.976477,
+        "meanMs": 0.15752855517578124,
+        "p50Ms": 0.0,
+        "p99Ms": 3.541776
+      },
+      "ownerActive": {
+        "count": 6144,
+        "maxMs": 30.281315,
+        "meanMs": 3.5673749029947914,
+        "p50Ms": 3.060126,
+        "p99Ms": 15.487261
+      },
+      "sendQueued": {
+        "count": 6144,
+        "maxMs": 13.923701,
+        "meanMs": 1.5914276376953125,
+        "p50Ms": 0.938849,
+        "p99Ms": 8.508493
+      },
+      "windowBlocked": {
+        "count": 6144,
+        "maxMs": 25.814876,
+        "meanMs": 2.653581966634115,
+        "p50Ms": 1.833772,
+        "p99Ms": 12.712704
+      }
+    },
+    "parts": {
+      "COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 3.964434,
+        "meanMs": 0.26297447998046874,
+        "p50Ms": 0.062084,
+        "p99Ms": 2.207321
+      },
+      "CURRENT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 4.563827,
+        "meanMs": 0.18399033642578125,
+        "p50Ms": 0.051698,
+        "p99Ms": 2.313982
+      },
+      "CURRENT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 3.945084,
+        "meanMs": 0.13742633740234375,
+        "p50Ms": 0.040191,
+        "p99Ms": 1.565153
+      },
+      "INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 2.547063,
+        "meanMs": 0.05401329069010417,
+        "p50Ms": 0.01283,
+        "p99Ms": 0.971956
+      },
+      "INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 7.538298,
+        "meanMs": 0.35140232552083334,
+        "p50Ms": 0.000951,
+        "p99Ms": 3.848939
+      },
+      "INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 1.435335,
+        "meanMs": 0.015789847005208333,
+        "p50Ms": 0.0,
+        "p99Ms": 0.592595
+      },
+      "OTHER_PREPARATION": {
+        "count": 6144,
+        "maxMs": 6.121284,
+        "meanMs": 0.04800421598307292,
+        "p50Ms": 0.007271,
+        "p99Ms": 0.735722
+      },
+      "OTHER_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 0.230288,
+        "meanMs": 0.00050469140625,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OUTSIDE_OWNER_QUEUED": {
+        "count": 6144,
+        "maxMs": 0.004297,
+        "meanMs": 7.947428385416667e-06,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.116075,
+        "meanMs": 0.00018946712239583334,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 2.803748,
+        "meanMs": 0.026708793782552084,
+        "p50Ms": 0.004906,
+        "p99Ms": 0.572925
+      },
+      "PREVIOUS_ACK_ADMISSION_WAIT": {
+        "count": 6144,
+        "maxMs": 2.880358,
+        "meanMs": 0.02551657405598958,
+        "p50Ms": 0.0,
+        "p99Ms": 0.628561
+      },
+      "PREVIOUS_ACK_ADMISSION_WORK": {
+        "count": 6144,
+        "maxMs": 1.11994,
+        "meanMs": 0.010581856282552085,
+        "p50Ms": 0.0,
+        "p99Ms": 0.049866
+      },
+      "PREVIOUS_ACK_BEFORE_RECEIVE": {
+        "count": 6144,
+        "maxMs": 14.313209,
+        "meanMs": 1.0199424261067709,
+        "p50Ms": 0.0,
+        "p99Ms": 6.151996
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_COMMIT_CHECK": {
+        "count": 6144,
+        "maxMs": 2.729799,
+        "meanMs": 0.1357993330078125,
+        "p50Ms": 0.0,
+        "p99Ms": 1.64003
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_HEARTBEAT": {
+        "count": 6144,
+        "maxMs": 0.35092,
+        "meanMs": 0.0020501251627604166,
+        "p50Ms": 0.0,
+        "p99Ms": 0.038868
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_ACK": {
+        "count": 6144,
+        "maxMs": 2.075812,
+        "meanMs": 0.051596424153645834,
+        "p50Ms": 0.0,
+        "p99Ms": 1.187165
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_APPEND": {
+        "count": 6144,
+        "maxMs": 5.274078,
+        "meanMs": 0.09852689322916668,
+        "p50Ms": 0.0,
+        "p99Ms": 1.495948
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_INBOX_BATCH": {
+        "count": 6144,
+        "maxMs": 2.730171,
+        "meanMs": 0.0386472646484375,
+        "p50Ms": 0.0,
+        "p99Ms": 1.252441
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OUTSIDE_OWNER": {
+        "count": 6144,
+        "maxMs": 3.819254,
+        "meanMs": 0.09844676220703125,
+        "p50Ms": 0.0,
+        "p99Ms": 1.691592
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_ENTRY": {
+        "count": 6144,
+        "maxMs": 0.040883,
+        "meanMs": 0.0007520447591145834,
+        "p50Ms": 0.0,
+        "p99Ms": 0.011517
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_OWNER_OTHER": {
+        "count": 6144,
+        "maxMs": 3.954376,
+        "meanMs": 0.16753869986979167,
+        "p50Ms": 0.008193,
+        "p99Ms": 2.533084
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PREPARATION": {
+        "count": 6144,
+        "maxMs": 1.904225,
+        "meanMs": 0.01008030224609375,
+        "p50Ms": 0.0,
+        "p99Ms": 0.485273
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUBLICATION": {
+        "count": 6144,
+        "maxMs": 0.482348,
+        "meanMs": 0.004872824055989583,
+        "p50Ms": 0.0,
+        "p99Ms": 0.256417
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 2.677291,
+        "meanMs": 0.10094292252604167,
+        "p50Ms": 0.0,
+        "p99Ms": 1.689671
+      },
+      "PREVIOUS_ACK_INBOX_WAIT_STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 12.26215,
+        "meanMs": 0.2162885616861979,
+        "p50Ms": 0.0,
+        "p99Ms": 2.463077
+      },
+      "PREVIOUS_ACK_PROCESSING": {
+        "count": 6144,
+        "maxMs": 3.085406,
+        "meanMs": 0.11742442024739583,
+        "p50Ms": 0.031017,
+        "p99Ms": 2.050921
+      },
+      "PREVIOUS_FOLLOWER_COMPLETION": {
+        "count": 6144,
+        "maxMs": 3.171808,
+        "meanMs": 0.058511882486979166,
+        "p50Ms": 0.0,
+        "p99Ms": 0.867671
+      },
+      "PREVIOUS_FOLLOWER_FORCE_DATA": {
+        "count": 6144,
+        "maxMs": 2.69894,
+        "meanMs": 0.06953971891276042,
+        "p50Ms": 0.0,
+        "p99Ms": 1.223276
+      },
+      "PREVIOUS_FOLLOWER_FORCE_METADATA": {
+        "count": 6144,
+        "maxMs": 2.490258,
+        "meanMs": 0.08167496321614583,
+        "p50Ms": 0.0,
+        "p99Ms": 1.139914
+      },
+      "PREVIOUS_FOLLOWER_IO_OTHER": {
+        "count": 6144,
+        "maxMs": 3.590258,
+        "meanMs": 0.0811423837890625,
+        "p50Ms": 0.0,
+        "p99Ms": 1.655954
+      },
+      "PREVIOUS_FOLLOWER_QUEUE": {
+        "count": 6144,
+        "maxMs": 2.79616,
+        "meanMs": 0.035382881998697914,
+        "p50Ms": 0.0,
+        "p99Ms": 0.804307
+      },
+      "PREVIOUS_OUTBOUND": {
+        "count": 6144,
+        "maxMs": 8.039715,
+        "meanMs": 0.154695916015625,
+        "p50Ms": 0.0,
+        "p99Ms": 3.52512
+      },
+      "PUMP_OTHER": {
+        "count": 6144,
+        "maxMs": 4.429737,
+        "meanMs": 0.32379970279947917,
+        "p50Ms": 0.07286,
+        "p99Ms": 3.261541
+      },
+      "STORAGE_COMPLETION": {
+        "count": 6144,
+        "maxMs": 0.115544,
+        "meanMs": 0.00022870149739583333,
+        "p50Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "WINDOW_TRANSITION": {
+        "count": 6144,
+        "maxMs": 3.755519,
+        "meanMs": 0.07362678597005208,
+        "p50Ms": 0.012839,
+        "p99Ms": 1.116166
+      }
+    },
+    "postDurable": {
+      "count": 6144,
+      "maxMs": 31.513264,
+      "meanMs": 4.058622103678386,
+      "p50Ms": 3.621815,
+      "p99Ms": 15.783452
+    },
+    "preSend": {
+      "count": 6144,
+      "maxMs": 186.439389,
+      "meanMs": 11.500786069986978,
+      "p50Ms": 7.440962,
+      "p99Ms": 151.202204
+    },
+    "sentBeforeDurable": 1146
+  },
+  "JRAFT": {
+    "count": 6144,
+    "overlaps": {},
+    "parts": {
+      "J_BEFORE_PREPARATION": {
+        "count": 6144,
+        "maxMs": 9.731656,
+        "meanMs": 0.6472954873046874,
+        "p50Ms": 0.0,
+        "p99Ms": 5.42651
+      },
+      "J_SEND_PREPARATION": {
+        "count": 6144,
+        "maxMs": 5.617469,
+        "meanMs": 0.2701416051432292,
+        "p50Ms": 0.0,
+        "p99Ms": 3.885744
+      }
+    },
+    "postDurable": {
+      "count": 6144,
+      "maxMs": 11.787227,
+      "meanMs": 0.9174370924479166,
+      "p50Ms": 0.0,
+      "p99Ms": 7.335
+    },
+    "preSend": {
+      "count": 6144,
+      "maxMs": 86.651063,
+      "meanMs": 3.1656133014322916,
+      "p50Ms": 1.616129,
+      "p99Ms": 35.8295
+    },
+    "sentBeforeDurable": 3075
+  }
+}

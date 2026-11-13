@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "file": "physical-counters.json",
+      "sha256": "9fca130b6e1d71a008133b50d8a2fbc3bf53ecb184c111ae190cd55a5c60e3c9"
+    },
+    {
+      "file": "README.en.md",
+      "sha256": "4d1aad8f70166c01ea91a729f8b31d02295f8a500b5339e834f1ab3a145e922e"
+    },
+    {
+      "file": "measurement-manifest.json",
+      "sha256": "d9181476e24339d225275e4093a01d4e35ef1f37fd94cbf51071ba2aa2693f30"
+    },
+    {
+      "file": "cold-manifest.json",
+      "sha256": "dd60145c61fa38aab4dc7d37d3cc610c0eb9ceca451917fd1157b7d036cba35b"
+    },
+    {
+      "file": "barriers.zh-CN.svg",
+      "sha256": "ff82d261686cc48be036e1b2a1b5352bfbbf9897b9248839b002cd34d2d2cfc1"
+    },
+    {
+      "file": "barriers.en.svg",
+      "sha256": "5e29b8fca5590fae42ee953afae9d618534f354fa4293090717ea57a33d3de9a"
+    },
+    {
+      "file": "pooled-children.json",
+      "sha256": "a1bc317e8206e59696d7aca7082c38ee2ababf1c42a6eec290a93546a47e8e7d"
+    },
+    {
+      "file": "overview.en.svg",
+      "sha256": "cfb281cc847e21ea0a81c4a29a57739cd135682a7ac29b32a19f074058004737"
+    },
+    {
+      "file": "evidence.md",
+      "sha256": "fc4212e4cd4e7f82ed87f7072b535225282b307030b8821d71ccf470e87b9add"
+    },
+    {
+      "file": "delivery-wait-detail.json",
+      "sha256": "1ec862661bcb875c764665601a4cc47946e8cddcd1e8c07ef073d1341ec8bcc0"
+    },
+    {
+      "file": "delivery.en.mmd",
+      "sha256": "f4bc931a2f09bcf3e8d2a7f61bd94860e4cebf9b0e2543d1ecefbec553b1ecc1"
+    },
+    {
+      "file": "delivery-barriers.json",
+      "sha256": "507d4963d8fc26c8a6788ed7324c2d16a1e64b2a2b27b92016bb9a42e5df927a"
+    },
+    {
+      "file": "delivery.zh-CN.mmd",
+      "sha256": "b19669e37604222f3992a4aaf24120ffe3ae40d81e766905b5177820b712d75a"
+    },
+    {
+      "file": "stage-increments.json",
+      "sha256": "b5df40dec239625c2d3b058c27daa24626dd4b87fe858ba09887c3b9d558855b"
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "80c079a64ccf75ea271a0bb57ab585c42af09918a1fc2674ea669bacb3aafabc"
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "585bfb9a5639fbeeebeeb49580ac8a198bb63c4e86c3612bc625d871cb4d5882"
+    },
+    {
+      "file": "pooled-delivery.json",
+      "sha256": "1d83d66004ee25faded27bac9070aec4f371b589dfdd73270873713d172e2f2c"
+    },
+    {
+      "file": "pooled-fixed.json",
+      "sha256": "d379bb6049c4d9c945a067f9e3e0293635e31e625e6694a0b8b36eac241682cd"
+    },
+    {
+      "file": "flow.zh-CN.mmd",
+      "sha256": "b2d4cfe910f4864e4e29b6689f6f4182a7942529d6f9714b15393db5adb98386"
+    },
+    {
+      "file": "measurement-receipt.json",
+      "sha256": "d20f8d83573e0d307dc7a2dcea342c9cd53122c68be3af284ea936b6497e7acf"
+    },
+    {
+      "file": "README.zh-CN.md",
+      "sha256": "2920d9c9d8d9a5a6a067f514a0164d49b278794c5f45b1d23946b66e83223ba1"
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "f7c1e940da805b6f938b6509ce35f7f80e09fcd1bda0886484fe28d56168b11d"
+    },
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "5ef9f61edd913f193da96625270a95a42e71cf9c99a384ca3ab83a1a22bba560"
+    },
+    {
+      "file": "cold-receipt.json",
+      "sha256": "f14c46e41111d92d6965790903191308600d060c241a0f60b1b69c35caa8985b"
+    },
+    {
+      "file": "report-inputs.json",
+      "sha256": "9688b7db3f6c6e562869a8c4963a469eb9661cfc5764c50e11a01d05cf613032"
+    },
+    {
+      "file": "overview.zh-CN.svg",
+      "sha256": "ab576ba6eda7aff538a14dd2162dfcfbd26370eca48ce568f0b0b140ee02593e"
+    },
+    {
+      "file": "pooled-stages.json",
+      "sha256": "f034a8ef65c3c45b12ef91b5467b417f0591822b8da93df8f0f534adeea2caff"
+    },
+    {
+      "file": "flow.en.mmd",
+      "sha256": "1312e6bc8430177b73558cf6fcac867a5efe52a0b454d3230bc8ed48c9987700"
+    }
+  ],
+  "generatorFiles": {
+    "scripts/benchmark/normal_delivery_barriers.py": "94d418dcb72df81408fa8415bf2de03adec7fe7fa6413bdd2f9a6265f433aad9",
+    "scripts/benchmark/normal_delivery_review.py": "3972c17276d8d70742e23db2d31210f3af4182dc4302465e682e2b7ab8cc16b4",
+    "scripts/benchmark/normal_delivery_wait_analysis.py": "dbcaf3a3aad0aacdd7da0ea50ef1c974648f20bc80e0e505152ceb5a01c25d1a",
+    "scripts/benchmark/normal_delivery_matrix.py": "847b99c5503101fdd1895d51aa10a24e10d1bdb201cfcf920298a64abac2210a",
+    "scripts/benchmark/normal_delivery_findings.py": "56b1a3ee35710928f1c774c66e04c17f3081f6f42d0b29067ddc1001bb80ac47",
+    "scripts/benchmark/normal_delivery_analysis.py": "775b4a0fce0719938e4a3ce1cb89d1b8518d61e7ea47e215f6e7784176748997",
+    "scripts/benchmark/normal_delivery_physical.py": "5d4c961d6dbc84dad7fe78497142973acb668b0a0e82655c73e20483820faaa0",
+    "scripts/benchmark/normal_delivery_stages.py": "f054ee35e7edee9375ee17d8eb161bb828c8d5321c80e29ba8a2946162d7c994"
+  }
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "before": "H_BEFORE",
+    "after": "H_S1",
+    "workload": "fixed-default",
+    "repetitions": [
+      {
+        "repetition": 1,
+        "meanDeltaMs": -3.4855257124023424,
+        "p99DeltaMs": -41.61586199999999
+      },
+      {
+        "repetition": 2,
+        "meanDeltaMs": 3.4329761523437483,
+        "p99DeltaMs": 47.345488
+      },
+      {
+        "repetition": 3,
+        "meanDeltaMs": -5.155115013671875,
+        "p99DeltaMs": -267.36440100000004
+      }
+    ],
+    "directions": {
+      "meanDeltaMs": {
+        "lower": 2,
+        "higher": 1,
+        "equal": 0
+      },
+      "p99DeltaMs": {
+        "lower": 2,
+        "higher": 1,
+        "equal": 0
+      }
+    },
+    "inference": "Descriptive paired-by-repetition directions only; no significance or independent-request inference"
+  },
+  {
+    "before": "H_BEFORE",
+    "after": "H_S1",
+    "workload": "fixed-history",
+    "repetitions": [
+      {
+        "repetition": 1,
+        "meanDeltaMs": 5.529665908203125,
+        "p99DeltaMs": 63.07603900000001
+      },
+      {
+        "repetition": 2,
+        "meanDeltaMs": 4.564548529296877,
+        "p99DeltaMs": 61.404954000000004
+      },
+      {
+        "repetition": 3,
+        "meanDeltaMs": 2.621496763427734,
+        "p99DeltaMs": 34.286769
+      }
+    ],
+    "directions": {
+      "meanDeltaMs": {
+        "lower": 0,
+        "higher": 3,
+        "equal": 0
+      },
+      "p99DeltaMs": {
+        "lower": 0,
+        "higher": 3,
+        "equal": 0
+      }
+    },
+    "inference": "Descriptive paired-by-repetition directions only; no significance or independent-request inference"
+  },
+  {
+    "before": "H_S1",
+    "after": "H_AFTER",
+    "workload": "fixed-default",
+    "repetitions": [
+      {
+        "repetition": 1,
+        "meanDeltaMs": 18.940747369873048,
+        "p99DeltaMs": 103.44150299999998
+      },
+      {
+        "repetition": 2,
+        "meanDeltaMs": 2.728023051025392,
+        "p99DeltaMs": 116.00348399999999
+      },
+      {
+        "repetition": 3,
+        "meanDeltaMs": -1.515454318847656,
+        "p99DeltaMs": -5.415326999999991
+      }
+    ],
+    "directions": {
+      "meanDeltaMs": {
+        "lower": 1,
+        "higher": 2,
+        "equal": 0
+      },
+      "p99DeltaMs": {
+        "lower": 1,
+        "higher": 2,
+        "equal": 0
+      }
+    },
+    "inference": "Descriptive paired-by-repetition directions only; no significance or independent-request inference"
+  },
+  {
+    "before": "H_S1",
+    "after": "H_AFTER",
+    "workload": "fixed-history",
+    "repetitions": [
+      {
+        "repetition": 1,
+        "meanDeltaMs": 1.8608396499023439,
+        "p99DeltaMs": 29.724158999999986
+      },
+      {
+        "repetition": 2,
+        "meanDeltaMs": -3.952549587158204,
+        "p99DeltaMs": -157.691222
+      },
+      {
+        "repetition": 3,
+        "meanDeltaMs": 5.0522914934082035,
+        "p99DeltaMs": 234.97860300000002
+      }
+    ],
+    "directions": {
+      "meanDeltaMs": {
+        "lower": 1,
+        "higher": 2,
+        "equal": 0
+      },
+      "p99DeltaMs": {
+        "lower": 1,
+        "higher": 2,
+        "equal": 0
+      }
+    },
+    "inference": "Descriptive paired-by-repetition directions only; no significance or independent-request inference"
+  }
+]

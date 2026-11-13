@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "bytes": 339806211,
+  "sha256": "9ccff77e0b246bb341b74e79c58cfa04215b40ab94d5513bcae6227e572c1ffe",
+  "zipCrc": "PASS",
+  "entries": 568,
+  "artifactId": 14042313418,
+  "runId": 43429919913,
+  "localRaw": "/tmp/hyperraft-delivery-43429919913-ranged.zip",
+  "retention": "GitHub artifact expires 2027-02-11; complete local archive retained in /tmp, not committed"
+}

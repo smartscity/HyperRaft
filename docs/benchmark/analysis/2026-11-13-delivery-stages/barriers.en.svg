@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<rect width="1400" height="900" fill="#f8fafc"/>
+<g font-family="Arial, PingFang SC, sans-serif" fill="#1e293b">
+<text x="35" y="45" font-size="26" font-weight="bold">Position 5: six exclusive child intervals</text>
+<text x="430" y="95" font-size="20" font-weight="bold">D Before</text>
+<text x="740" y="95" font-size="20" font-weight="bold">A Per-entry notice</text>
+<text x="1050" y="95" font-size="20" font-weight="bold">B Chunked delivery</text>
+<path d="M30 115 H1370" stroke="#dbe3eb"/>
+<text x="35" y="140" font-size="17">🧠 Installed → visible applied index</text>
+<rect x="430" y="130" width="4.501" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="182" font-size="17">0.090 / 1.198 ms</text>
+<rect x="740" y="130" width="8.264" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="182" font-size="17">0.165 / 2.481 ms</text>
+<rect x="1050" y="130" width="9.170" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="182" font-size="17">0.183 / 2.677 ms</text>
+<path d="M30 225 H1370" stroke="#dbe3eb"/>
+<text x="35" y="250" font-size="17">🧵 Visible → notification (batch</text>
+<text x="35" y="272" font-size="17">tail/progress publication)</text>
+<rect x="430" y="240" width="260.000" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="292" font-size="17">5.184 / 52.072 ms</text>
+<rect x="740" y="240" width="14.144" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="292" font-size="17">0.282 / 2.737 ms</text>
+<rect x="1050" y="240" width="14.432" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="292" font-size="17">0.288 / 2.767 ms</text>
+<path d="M30 335 H1370" stroke="#dbe3eb"/>
+<text x="35" y="360" font-size="17">🧵 Notification → response decision</text>
+<rect x="430" y="350" width="169.069" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="402" font-size="17">3.371 / 28.651 ms</text>
+<rect x="740" y="350" width="58.637" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="402" font-size="17">1.169 / 6.016 ms</text>
+<rect x="1050" y="350" width="118.288" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="402" font-size="17">2.358 / 29.983 ms</text>
+<path d="M30 445 H1370" stroke="#dbe3eb"/>
+<text x="35" y="470" font-size="17">🧠 Decision → this receipt</text>
+<text x="35" y="492" font-size="17">retired/enqueued</text>
+<rect x="430" y="460" width="6.647" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="512" font-size="17">0.133 / 1.427 ms</text>
+<rect x="740" y="460" width="7.237" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="512" font-size="17">0.144 / 1.539 ms</text>
+<rect x="1050" y="460" width="8.409" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="512" font-size="17">0.168 / 2.078 ms</text>
+<path d="M30 555 H1370" stroke="#dbe3eb"/>
+<text x="35" y="580" font-size="17">🧵 Retired/enqueued → actual delivery</text>
+<rect x="430" y="570" width="248.389" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="622" font-size="17">4.952 / 28.816 ms</text>
+<rect x="740" y="570" width="47.202" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="622" font-size="17">0.941 / 10.693 ms</text>
+<rect x="1050" y="570" width="26.834" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="622" font-size="17">0.535 / 6.650 ms</text>
+<path d="M30 665 H1370" stroke="#dbe3eb"/>
+<text x="35" y="690" font-size="17">🧵 Delivery → caller completion</text>
+<rect x="430" y="680" width="1.714" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="732" font-size="17">0.034 / 0.663 ms</text>
+<rect x="740" y="680" width="3.020" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="732" font-size="17">0.060 / 1.048 ms</text>
+<rect x="1050" y="680" width="2.731" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="732" font-size="17">0.054 / 0.906 ms</text>
+<text x="35" y="835" font-size="17">Bars = Mean on one shared scale; labels = Mean / P99. Never add child percentiles.</text>
+<text x="35" y="870" font-size="17">JRaft has no matching H barriers: children are N/A; compare full position 5 and E2E.</text>
+</g></svg>

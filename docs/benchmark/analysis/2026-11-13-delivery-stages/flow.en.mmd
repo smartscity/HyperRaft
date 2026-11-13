@@ -1,0 +1,38 @@
+flowchart LR
+  subgraph H[HyperRaft]
+    direction TB
+    H1["1. 🧵 Admission / queue<br/>4.621 ms Mean / 34.245 ms P99"]
+    H3["3. 🧮 Business computation<br/>0.069 ms Mean / 1.031 ms P99"]
+    H4["4. 🧠 Install state<br/>0.042 ms Mean / 0.781 ms P99"]
+    H5["5. 🧵 Return business result<br/>3.586 ms Mean / 35.501 ms P99"]
+    H6["6. 🧵 Append storage queue<br/>10.036 ms Mean / 160.041 ms P99"]
+    H7["7. 💾 Log persistence<br/>4.973 ms Mean / 135.780 ms P99"]
+    H8["8. 🌐 Follower queue, disk and ACK<br/>16.907 ms Mean / 156.803 ms P99"]
+    H9["9. 🧵 Send and durable quorum<br/>35.826 ms Mean / 198.058 ms P99"]
+    H10["10. 🧵 Commit storage queue<br/>3.033 ms Mean / 57.420 ms P99"]
+    H11["11. 💾 Commit persistence<br/>3.380 ms Mean / 131.593 ms P99<br/>Full 11; a late marker tail may extend beyond 12"]
+    H12["12. 🧵 Commit dispatch to business start<br/>23.892 ms Mean / 168.787 ms P99"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+    H9 -. "includes" .-> H8
+    H9 -. "overlaps" .-> H6 --> H7
+    H12 -. "request-wait portion only" .-> H10 --> H11
+    H7 -. "fused work may overlap; do not add" .-> H11
+  end
+  subgraph J[JRaft]
+    direction TB
+    J1["1. 🧵 Admission / queue<br/>0.801 ms Mean / 8.451 ms P99"]
+    J3["3. 🧮 Business computation<br/>0.050 ms Mean / 1.326 ms P99"]
+    J4["4. 🧠 Install state<br/>0.040 ms Mean / 1.173 ms P99"]
+    J5["5. 🧵 Return business result<br/>0.067 ms Mean / 1.641 ms P99"]
+    J6["6. 🧵 Append storage queue<br/>1.995 ms Mean / 32.540 ms P99"]
+    J7["7. 💾 Log persistence<br/>2.008 ms Mean / 27.850 ms P99"]
+    J8["8. 🌐 Follower queue, disk and ACK<br/>10.341 ms Mean / 79.451 ms P99"]
+    J9["9. 🧵 Send and durable quorum<br/>13.754 ms Mean / 96.884 ms P99"]
+    J10["10. 🧵 Commit storage queue<br/>N/A"]
+    J11["11. 💾 Commit persistence<br/>N/A"]
+    J12["12. 🧵 Commit dispatch to business start<br/>6.713 ms Mean / 36.942 ms P99"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+    J9 -. "includes" .-> J8
+    J9 -. "overlaps" .-> J6 --> J7
+  end
+  H ~~~ J

@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "generatorCommit": "044d6ce9412a59d603031fadb1d6715c646f6bd3",
+  "files": [
+    {
+      "file": "README.en.md",
+      "sha256": "33a902424431f4f73733044fc13dd7a7326d0b91c8f37780aa616d68007c4de7"
+    },
+    {
+      "file": "measurement-manifest.json",
+      "sha256": "d9181476e24339d225275e4093a01d4e35ef1f37fd94cbf51071ba2aa2693f30"
+    },
+    {
+      "file": "cold-manifest.json",
+      "sha256": "dd60145c61fa38aab4dc7d37d3cc610c0eb9ceca451917fd1157b7d036cba35b"
+    },
+    {
+      "file": "pooled-children.json",
+      "sha256": "a1bc317e8206e59696d7aca7082c38ee2ababf1c42a6eec290a93546a47e8e7d"
+    },
+    {
+      "file": "overview.en.svg",
+      "sha256": "4cb354880400d540b5b0452efd57fc3d2d74523e74969e48c8dbb0fc6f2615e5"
+    },
+    {
+      "file": "evidence.md",
+      "sha256": "fc4212e4cd4e7f82ed87f7072b535225282b307030b8821d71ccf470e87b9add"
+    },
+    {
+      "file": "delivery.en.mmd",
+      "sha256": "b1eb2d274fc636eae487e0f663d59e2b66d9f183978a272d4b162856d339a9a1"
+    },
+    {
+      "file": "delivery-barriers.json",
+      "sha256": "507d4963d8fc26c8a6788ed7324c2d16a1e64b2a2b27b92016bb9a42e5df927a"
+    },
+    {
+      "file": "delivery.zh-CN.mmd",
+      "sha256": "76f3ed8470598405a2b259893386e0759d5513e103c5a86530a88180f6e09cd4"
+    },
+    {
+      "file": "stage-increments.json",
+      "sha256": "b5df40dec239625c2d3b058c27daa24626dd4b87fe858ba09887c3b9d558855b"
+    },
+    {
+      "file": "pipeline-paths.json",
+      "sha256": "80c079a64ccf75ea271a0bb57ab585c42af09918a1fc2674ea669bacb3aafabc"
+    },
+    {
+      "file": "pipeline-deep-summary.json",
+      "sha256": "585bfb9a5639fbeeebeeb49580ac8a198bb63c4e86c3612bc625d871cb4d5882"
+    },
+    {
+      "file": "pooled-delivery.json",
+      "sha256": "1d83d66004ee25faded27bac9070aec4f371b589dfdd73270873713d172e2f2c"
+    },
+    {
+      "file": "pooled-fixed.json",
+      "sha256": "d379bb6049c4d9c945a067f9e3e0293635e31e625e6694a0b8b36eac241682cd"
+    },
+    {
+      "file": "flow.zh-CN.mmd",
+      "sha256": "b2d4cfe910f4864e4e29b6689f6f4182a7942529d6f9714b15393db5adb98386"
+    },
+    {
+      "file": "measurement-receipt.json",
+      "sha256": "d20f8d83573e0d307dc7a2dcea342c9cd53122c68be3af284ea936b6497e7acf"
+    },
+    {
+      "file": "README.zh-CN.md",
+      "sha256": "1eb3f108857a5029f5c9d74b2da7da70062d7a4e6c4d2741d628791a170bd9f9"
+    },
+    {
+      "file": "single-summary.json",
+      "sha256": "f7c1e940da805b6f938b6509ce35f7f80e09fcd1bda0886484fe28d56168b11d"
+    },
+    {
+      "file": "pipeline-summary.json",
+      "sha256": "5ef9f61edd913f193da96625270a95a42e71cf9c99a384ca3ab83a1a22bba560"
+    },
+    {
+      "file": "cold-receipt.json",
+      "sha256": "f14c46e41111d92d6965790903191308600d060c241a0f60b1b69c35caa8985b"
+    },
+    {
+      "file": "report-inputs.json",
+      "sha256": "9688b7db3f6c6e562869a8c4963a469eb9661cfc5764c50e11a01d05cf613032"
+    },
+    {
+      "file": "overview.zh-CN.svg",
+      "sha256": "f120cf0757fee83416a9ec13e9026adfd2917ca8e74cfed86d8f3ef6fbd04257"
+    },
+    {
+      "file": "pooled-stages.json",
+      "sha256": "f034a8ef65c3c45b12ef91b5467b417f0591822b8da93df8f0f534adeea2caff"
+    },
+    {
+      "file": "flow.en.mmd",
+      "sha256": "1312e6bc8430177b73558cf6fcac867a5efe52a0b454d3230bc8ed48c9987700"
+    }
+  ]
+}

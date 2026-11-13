@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph D["D: Before"]
+    direction TB
+    D1["🧠 Installed → visible applied index<br/>0.090 / 1.198 ms Mean / P99"]
+    D2["🧵 Visible → notification (batch tail/progress publication)<br/>5.184 / 52.072 ms Mean / P99"]
+    D3["🧵 Notification → response decision<br/>3.371 / 28.651 ms Mean / P99"]
+    D4["🧠 Decision → this receipt retired/enqueued<br/>0.133 / 1.427 ms Mean / P99"]
+    D5["🧵 Retired/enqueued → actual delivery<br/>4.952 / 28.816 ms Mean / P99"]
+    D6["🧵 Delivery → caller completion<br/>0.034 / 0.663 ms Mean / P99"]
+    D1 --> D2 --> D3 --> D4 --> D5 --> D6
+  end
+  subgraph A["A: Per-entry Apply notice"]
+    direction TB
+    A1["🧠 Installed → visible applied index<br/>0.165 / 2.481 ms Mean / P99"]
+    A2["🧵 Visible → notification (batch tail/progress publication)<br/>0.282 / 2.737 ms Mean / P99"]
+    A3["🧵 Notification → response decision<br/>1.169 / 6.016 ms Mean / P99"]
+    A4["🧠 Decision → this receipt retired/enqueued<br/>0.144 / 1.539 ms Mean / P99"]
+    A5["🧵 Retired/enqueued → actual delivery<br/>0.941 / 10.693 ms Mean / P99"]
+    A6["🧵 Delivery → caller completion<br/>0.060 / 1.048 ms Mean / P99"]
+    A1 --> A2 --> A3 --> A4 --> A5 --> A6
+  end
+  subgraph B["B: Plus chunked delivery"]
+    direction TB
+    B1["🧠 Installed → visible applied index<br/>0.183 / 2.677 ms Mean / P99"]
+    B2["🧵 Visible → notification (batch tail/progress publication)<br/>0.288 / 2.767 ms Mean / P99"]
+    B3["🧵 Notification → response decision<br/>2.358 / 29.983 ms Mean / P99"]
+    B4["🧠 Decision → this receipt retired/enqueued<br/>0.168 / 2.078 ms Mean / P99"]
+    B5["🧵 Retired/enqueued → actual delivery<br/>0.535 / 6.650 ms Mean / P99"]
+    B6["🧵 Delivery → caller completion<br/>0.054 / 0.906 ms Mean / P99"]
+    B1 --> B2 --> B3 --> B4 --> B5 --> B6
+  end
+  D ~~~ A ~~~ B

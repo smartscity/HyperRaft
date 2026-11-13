@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "cases": 9,
+  "requests": 18432,
+  "comparisons": 110628,
+  "files": [
+    {
+      "folder": "diagnostic-1-1-H_BEFORE/20261113-132732-normal-stages-3ea0a4e7-be85-4b1a-8fd5-628d3f4dc3a0",
+      "requests": 2048,
+      "rawSha256": "e61058b1b74f6779a87070ebdff516f3b3f9dcf1fdc408bb712e7b0ea26783b1"
+    },
+    {
+      "folder": "diagnostic-1-2-H_S1/20261113-132754-normal-stages-b19ab241-d1e3-4c80-90b6-e8d954137615",
+      "requests": 2048,
+      "rawSha256": "6b2cd214ddb834c03296e6f54bd367966a49553da63dfb14209e7a1064670527"
+    },
+    {
+      "folder": "diagnostic-1-3-H_AFTER/20261113-132818-normal-stages-daa9116a-96e9-4287-9b5f-6311d84f0ff1",
+      "requests": 2048,
+      "rawSha256": "283621c635ff0a225d5d5c71a407ea46ae3bb067c06f756babdbb9522f34ba3d"
+    },
+    {
+      "folder": "diagnostic-2-1-H_AFTER/20261113-132858-normal-stages-6433d88a-3cd6-42de-8919-4357615662ba",
+      "requests": 2048,
+      "rawSha256": "cfb47d0edc255c86fe941dbbbe4e463626478291b68a9d76ba88841fab6be606"
+    },
+    {
+      "folder": "diagnostic-2-3-H_BEFORE/20261113-132937-normal-stages-3f853772-9450-425d-86cf-c02731a182f0",
+      "requests": 2048,
+      "rawSha256": "4677d4880be7455785a25f5896821c50a702ec4bf38dfd943eca5b92c71c4412"
+    },
+    {
+      "folder": "diagnostic-2-4-H_S1/20261113-133002-normal-stages-31879b6b-ce35-4c56-9a72-2c5a85e6ee51",
+      "requests": 2048,
+      "rawSha256": "92e992611b00181d4201f2706e66a771ac186f8e0103be46c0952e1c666bdbfa"
+    },
+    {
+      "folder": "diagnostic-3-2-H_S1/20261113-133042-normal-stages-8d5caa0c-0a9a-4402-b280-2e5d641ea073",
+      "requests": 2048,
+      "rawSha256": "4b01c73ad44c3df1068537463a4eceaf79f787b42e73918e2130609f7980f3c6"
+    },
+    {
+      "folder": "diagnostic-3-3-H_AFTER/20261113-133104-normal-stages-5708f834-031d-4a56-b90f-c9413cc583a4",
+      "requests": 2048,
+      "rawSha256": "e0bfaeb590e29756220336d75092aeb734474b3bc1813dfe068b625d05af1aaa"
+    },
+    {
+      "folder": "diagnostic-3-4-H_BEFORE/20261113-133130-normal-stages-005be93a-a719-4665-85ca-0887921e9162",
+      "requests": 2048,
+      "rawSha256": "e6dcd4a3d64db4951f3bb1e65438360b31e1f29e7172db6dac60568d46bf1d45"
+    }
+  ],
+  "scope": "Raw JFR request completion and per-request exclusive six-part stage-5 closure; mean/P99 independently pooled. No repository reducer imported.",
+  "limits": "Overlapping work overlays are not independently recomputed by this check; they remain alternative observational views, never additive attribution."
+}

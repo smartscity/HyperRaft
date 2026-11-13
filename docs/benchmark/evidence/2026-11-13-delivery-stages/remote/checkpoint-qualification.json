@@ -1,0 +1,20 @@
+{
+  "pins": {
+    "before": "cbbb09838134b5d508fc12a475762b887f079e60",
+    "s1": "19d09954f5926dfcf3f90356bce0cbe443f2ff7f",
+    "r5": "89c171ec6c92a31142f6a4ca12d71f3ca4ae0bed"
+  },
+  "finalProductionUnchanged": true,
+  "allowedFinalChanges": [
+    ".github/workflows/benchmark-write-delivery-stages.yml",
+    "docs/benchmark/dispatch/2026-11-13-delivery-stages.json",
+    "docs/benchmark/evidence/2026-11-13-delivery-stages/local/harness-gate.json",
+    "docs/benchmark/evidence/2026-11-13-delivery-stages/local/python-tests.log",
+    "scripts/benchmark/normal_delivery_barriers.py",
+    "scripts/benchmark/normal_delivery_review.py",
+    "scripts/benchmark/normal_delivery_stages.py",
+    "scripts/benchmark/normal_structural_review.py",
+    "scripts/benchmark/test_normal_delivery_barriers.py",
+    "scripts/benchmark/test_normal_delivery_stages.py"
+  ]
+}

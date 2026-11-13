@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<rect width="1400" height="900" fill="#f8fafc"/>
+<g font-family="Arial, PingFang SC, sans-serif" fill="#1e293b">
+<text x="35" y="45" font-size="26" font-weight="bold">第 5 项：六个互斥子区间</text>
+<text x="430" y="95" font-size="20" font-weight="bold">D 改造前</text>
+<text x="740" y="95" font-size="20" font-weight="bold">A 逐条通知</text>
+<text x="1050" y="95" font-size="20" font-weight="bold">B 分块派发</text>
+<path d="M30 115 H1370" stroke="#dbe3eb"/>
+<text x="35" y="140" font-size="17">🧠 状态安装结束→索引可见</text>
+<rect x="430" y="130" width="4.501" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="182" font-size="17">0.090 / 1.198 ms</text>
+<rect x="740" y="130" width="8.264" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="182" font-size="17">0.165 / 2.481 ms</text>
+<rect x="1050" y="130" width="9.170" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="182" font-size="17">0.183 / 2.677 ms</text>
+<path d="M30 225 H1370" stroke="#dbe3eb"/>
+<text x="35" y="250" font-size="17">🧵 索引可见→通知开始（含后续</text>
+<text x="35" y="272" font-size="17">Apply/进度发布）</text>
+<rect x="430" y="240" width="260.000" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="292" font-size="17">5.184 / 52.072 ms</text>
+<rect x="740" y="240" width="14.144" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="292" font-size="17">0.282 / 2.737 ms</text>
+<rect x="1050" y="240" width="14.432" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="292" font-size="17">0.288 / 2.767 ms</text>
+<path d="M30 335 H1370" stroke="#dbe3eb"/>
+<text x="35" y="360" font-size="17">🧵 通知开始→响应决定</text>
+<rect x="430" y="350" width="169.069" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="402" font-size="17">3.371 / 28.651 ms</text>
+<rect x="740" y="350" width="58.637" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="402" font-size="17">1.169 / 6.016 ms</text>
+<rect x="1050" y="350" width="118.288" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="402" font-size="17">2.358 / 29.983 ms</text>
+<path d="M30 445 H1370" stroke="#dbe3eb"/>
+<text x="35" y="470" font-size="17">🧠 响应决定→本收条清理入队完成</text>
+<rect x="430" y="460" width="6.647" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="512" font-size="17">0.133 / 1.427 ms</text>
+<rect x="740" y="460" width="7.237" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="512" font-size="17">0.144 / 1.539 ms</text>
+<rect x="1050" y="460" width="8.409" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="512" font-size="17">0.168 / 2.078 ms</text>
+<path d="M30 555 H1370" stroke="#dbe3eb"/>
+<text x="35" y="580" font-size="17">🧵 清理入队完成→实际派发</text>
+<rect x="430" y="570" width="248.389" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="622" font-size="17">4.952 / 28.816 ms</text>
+<rect x="740" y="570" width="47.202" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="622" font-size="17">0.941 / 10.693 ms</text>
+<rect x="1050" y="570" width="26.834" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="622" font-size="17">0.535 / 6.650 ms</text>
+<path d="M30 665 H1370" stroke="#dbe3eb"/>
+<text x="35" y="690" font-size="17">🧵 派发开始→调用方收到结果</text>
+<rect x="430" y="680" width="1.714" height="24" rx="3" fill="#64748b"/>
+<text x="430" y="732" font-size="17">0.034 / 0.663 ms</text>
+<rect x="740" y="680" width="3.020" height="24" rx="3" fill="#2778b4"/>
+<text x="740" y="732" font-size="17">0.060 / 1.048 ms</text>
+<rect x="1050" y="680" width="2.731" height="24" rx="3" fill="#15917f"/>
+<text x="1050" y="732" font-size="17">0.054 / 0.906 ms</text>
+<text x="35" y="835" font-size="17">条长=Mean，所有行共用刻度；数字=Mean / P99。子段分位数不可相加。</text>
+<text x="35" y="870" font-size="17">JRaft 无这两道 H 门槛，对应子段 N/A；完整第 5 项与全程见总表。</text>
+</g></svg>

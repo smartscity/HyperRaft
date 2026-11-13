@@ -1,0 +1,12 @@
+{
+  "experiment": "normal-write-two-delivery-stages",
+  "cases": 48,
+  "budgetSeconds": 4200,
+  "automaticRetry": false,
+  "revision": 1,
+  "checkpoints": {
+    "before": "cbbb09838134b5d508fc12a475762b887f079e60",
+    "s1": "19d09954f5926dfcf3f90356bce0cbe443f2ff7f",
+    "r5": "89c171ec6c92a31142f6a4ca12d71f3ca4ae0bed"
+  }
+}
