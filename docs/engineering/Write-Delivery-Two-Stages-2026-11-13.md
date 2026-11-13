@@ -68,3 +68,5 @@ and focused tests. Independently qualify new probe identity and sequential closu
 Architecture/pattern review and per-checkpoint gate evidence precede completion.
 
 Checkpoint D: Runtime incremental test task PASS (3m04s), {'tests': 213, 'failures': 0, 'errors': 0, 'skipped': 0}. Three offline partition checks PASS. Native coverage/full build/timing NOT_RUN. No mutable fields, threading or completion changes; observation-port reuse reviewed.
+
+Checkpoint A: focused State and typed-business integration PASS (2m41s). hyperraft-runtime: {'tests': 25, 'failures': 0, 'errors': 0, 'skipped': 0}; hyperraft-integration-test: {'tests': 4, 'failures': 0, 'errors': 0, 'skipped': 0}. First-entry notification before later business/failure is deterministic; notification observes published applied/admin progress. No result callbacks move onto State. Full gate/native/timing remain NOT_RUN.

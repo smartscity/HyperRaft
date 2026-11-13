@@ -122,6 +122,37 @@ final class ApplyGroupTest {
         }
     }
 
+    @Test
+    void firstResultIsPublishedBeforeLaterBusinessAndFailureDoesNotUndoItsProgress() {
+        var log = new CommittedAheadLog();
+        var notified = new AtomicInteger();
+        ApplyGroup group = new ApplyGroup(new GroupId("early-result"), log, entry -> {
+            if (entry.index() == 2) {
+                assertEquals(1, notified.get(), "first result must not wait for batch tail");
+                throw new IllegalStateException("later business fails");
+            }
+        }, 0);
+        try (var first = group.reserveWrite(Long.MAX_VALUE, () -> true);
+             var second = group.reserveWrite(Long.MAX_VALUE, () -> true)) {
+            first.bind(log.entry(1).orElseThrow());
+            second.bind(log.entry(2).orElseThrow());
+            first.onCompletion(() -> {
+                assertEquals(1, group.view(false).appliedIndex());
+                assertEquals(1, group.progress().appliedIndex());
+                assertEquals(ApplyStatus.RUNNING, group.view(false).status());
+                notified.incrementAndGet();
+            });
+            var invalidated = new AtomicInteger();
+            second.onCompletion(invalidated::incrementAndGet);
+            group.applyCommitted(() -> true, 2);
+            assertEquals(1, notified.get());
+            assertEquals(1, invalidated.get());
+            assertEquals(1, group.view(false).appliedIndex());
+            assertEquals(2, group.view(false).failedIndex());
+            assertEquals(ApplyStatus.APPLY_FAILED, group.view(false).status());
+        }
+    }
+
     private static class MissingCommittedEntryLog implements LogStorage {
         @Override
         public Optional<LogEntry> entry(long index) {

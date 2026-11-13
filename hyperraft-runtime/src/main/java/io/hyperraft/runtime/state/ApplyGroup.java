@@ -151,7 +151,6 @@ final class ApplyGroup {
 
     void applyCommitted(BooleanSupplier accepting, int maxEntries) {
         int processed = 0;
-        java.util.List<LogEntry> completed = null;
         for (; processed < maxEntries && accepting.getAsBoolean()
                 && status == ApplyStatus.RUNNING; processed++) {
             LogEntry entry = nextCommittedEntry();
@@ -163,24 +162,17 @@ final class ApplyGroup {
             if (result != null) {
                 try (var span = io.hyperraft.observability.DiagnosticSpan.start(
                         "WRITE_APPLY_ENTRY_VISIBLE", "", groupId.value(), 0, entry.index())) {
-                    // This local result's applied index is visible before batch-tail notification.
+                    // This local result's applied index is visible before its completion notification.
                 }
-                if (completed == null) {
-                    completed = new java.util.ArrayList<>();
-                }
-                completed.add(entry);
-            }
-        }
-        observation.batchApplied(processed);
-        progress.publish(appliedIndex, status);
-        if (completed != null) {
-            for (LogEntry entry : completed) {
+                progress.publish(appliedIndex, status);
                 try (var span = io.hyperraft.observability.DiagnosticSpan.start(
                         "WRITE_RESULT_PUBLISHED", "", groupId.value(), 0, entry.index())) {
                     results.published(entry);
                 }
             }
         }
+        observation.batchApplied(processed);
+        progress.publish(appliedIndex, status);
     }
 
     private LogEntry nextCommittedEntry() {
