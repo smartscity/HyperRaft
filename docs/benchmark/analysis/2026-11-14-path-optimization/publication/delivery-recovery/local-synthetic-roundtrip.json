@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "Synthetic local transport roundtrip, not Benchmark evidence",
+  "xzPreset": 1,
+  "transport": {
+    "archiveBytes": 1135508,
+    "archiveSha256": "a2dc84fb3defbca0757de9e4c0e2bb4259c0625c760c743f09072611ede899ab",
+    "chunkBytes": 12288,
+    "chunks": 93,
+    "codec": "ustar.xz",
+    "files": 4,
+    "manifestSha256": "795ee6be5cb947f067e3bec978ca81a99a45df8a7d7ab867fbe8c82d58df3a65",
+    "rawBytes": 1398670,
+    "session": "local-preflight-preset1"
+  },
+  "fixtureRoot": "/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/hyperraft-log-preflight-local-fthcvq1g",
+  "originalManifestPreserved": true
+}

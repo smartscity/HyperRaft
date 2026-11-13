@@ -1,0 +1,296 @@
+{
+  "runId": 43465110984,
+  "attempt": 1,
+  "source": "d684e0a3819a838223ee9e2ef4897a5b9954cd0a",
+  "workflowStatus": "FAIL",
+  "failedStep": 12,
+  "failureReason": "GitHub Actions artifact storage quota exhausted",
+  "upload": {
+    "status": "FAIL",
+    "artifactsObserved": 0,
+    "filesOffered": 551,
+    "reasonEvidence": [
+      {
+        "line": 998,
+        "text": "2026-11-13T17:18:46.1558011Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours."
+      }
+    ]
+  },
+  "python": {
+    "status": "PASS",
+    "tests": 222,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": [
+      {
+        "line": 485,
+        "text": "2026-11-13T16:40:58.7752475Z Ran 222 tests in 1.118s"
+      },
+      {
+        "line": 487,
+        "text": "2026-11-13T16:40:58.7753021Z OK"
+      }
+    ]
+  },
+  "cleanBuild": {
+    "status": "PASS",
+    "duration": "17m 35s",
+    "evidence": [
+      {
+        "line": 710,
+        "text": "2026-11-13T16:58:34.8011431Z BUILD SUCCESSFUL in 17m 35s"
+      }
+    ]
+  },
+  "gates": {
+    "status": "PASS_FROM_SUCCESSFUL_STEP",
+    "activeGatePassed": "UNKNOWN",
+    "activeGateTotal": "UNKNOWN",
+    "architectureGatePassed": "UNKNOWN",
+    "architectureGateTotal": "UNKNOWN",
+    "missingTest": "UNKNOWN",
+    "limit": "Step 6 invoked require_pass and succeeded, but gate-results.md was not printed or exported."
+  },
+  "junit": {
+    "status": "UNKNOWN",
+    "tests": "UNKNOWN",
+    "passed": "UNKNOWN",
+    "failed": "UNKNOWN",
+    "skipped": "UNKNOWN",
+    "integrationTests": "UNKNOWN",
+    "nativeTests": "UNKNOWN",
+    "reason": "JUnit XML and inventory report were not uploaded; console logs show task success without per-suite counts."
+  },
+  "sustained": {
+    "status": "PASS_FROM_REMOTE_LOG_AND_STEP",
+    "cases": 36,
+    "caseEvidence": [
+      {
+        "line": 885,
+        "text": "2026-11-13T17:01:17.6442998Z fixed-default-1-1-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 886,
+        "text": "2026-11-13T17:01:29.9062931Z fixed-default-1-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 887,
+        "text": "2026-11-13T17:01:42.1696725Z fixed-default-1-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 888,
+        "text": "2026-11-13T17:01:55.2818132Z fixed-default-1-4-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 889,
+        "text": "2026-11-13T17:02:07.7463812Z fixed-default-2-1-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 890,
+        "text": "2026-11-13T17:02:20.1587381Z fixed-default-2-2-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 891,
+        "text": "2026-11-13T17:02:35.6873309Z fixed-default-2-3-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 892,
+        "text": "2026-11-13T17:02:49.0093087Z fixed-default-2-4-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 893,
+        "text": "2026-11-13T17:03:01.2724761Z fixed-default-3-1-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 894,
+        "text": "2026-11-13T17:03:14.0522135Z fixed-default-3-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 895,
+        "text": "2026-11-13T17:03:26.3217939Z fixed-default-3-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 896,
+        "text": "2026-11-13T17:03:39.8907607Z fixed-default-3-4-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 897,
+        "text": "2026-11-13T17:03:57.2692365Z fixed-history-1-1-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 898,
+        "text": "2026-11-13T17:04:12.8468398Z fixed-history-1-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 899,
+        "text": "2026-11-13T17:04:27.2189145Z fixed-history-1-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 900,
+        "text": "2026-11-13T17:04:40.0286888Z fixed-history-1-4-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 901,
+        "text": "2026-11-13T17:04:54.4032511Z fixed-history-2-1-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 902,
+        "text": "2026-11-13T17:05:07.8138751Z fixed-history-2-2-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 903,
+        "text": "2026-11-13T17:05:22.0850793Z fixed-history-2-3-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 904,
+        "text": "2026-11-13T17:05:35.5013444Z fixed-history-2-4-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 905,
+        "text": "2026-11-13T17:05:48.4381037Z fixed-history-3-1-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 906,
+        "text": "2026-11-13T17:06:01.8727298Z fixed-history-3-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 907,
+        "text": "2026-11-13T17:06:14.1429669Z fixed-history-3-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 908,
+        "text": "2026-11-13T17:06:29.7193126Z fixed-history-3-4-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 909,
+        "text": "2026-11-13T17:06:49.6705023Z diagnostic-1-1-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 910,
+        "text": "2026-11-13T17:07:13.0065315Z diagnostic-1-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 911,
+        "text": "2026-11-13T17:07:37.9004335Z diagnostic-1-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 912,
+        "text": "2026-11-13T17:07:55.9012785Z diagnostic-1-4-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 913,
+        "text": "2026-11-13T17:08:16.7935181Z diagnostic-2-1-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 914,
+        "text": "2026-11-13T17:08:36.9953169Z diagnostic-2-2-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 915,
+        "text": "2026-11-13T17:08:55.9399077Z diagnostic-2-3-H_BEFORE: exit=0, error=None"
+      },
+      {
+        "line": 916,
+        "text": "2026-11-13T17:09:18.4258138Z diagnostic-2-4-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 917,
+        "text": "2026-11-13T17:09:37.6523558Z diagnostic-3-1-JRAFT: exit=0, error=None"
+      },
+      {
+        "line": 918,
+        "text": "2026-11-13T17:09:58.8925345Z diagnostic-3-2-H_S1: exit=0, error=None"
+      },
+      {
+        "line": 919,
+        "text": "2026-11-13T17:10:22.3513943Z diagnostic-3-3-H_AFTER: exit=0, error=None"
+      },
+      {
+        "line": 920,
+        "text": "2026-11-13T17:10:45.3041950Z diagnostic-3-4-H_BEFORE: exit=0, error=None"
+      }
+    ]
+  },
+  "cold": {
+    "status": "PASS_FROM_REMOTE_LOG_AND_STEP",
+    "cases": 12,
+    "caseEvidence": [
+      {
+        "line": 930,
+        "text": "2026-11-13T17:12:33.9437917Z probe-free-1-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 931,
+        "text": "2026-11-13T17:12:42.6290788Z probe-free-1-JRAFT: exit=0 error=None"
+      },
+      {
+        "line": 932,
+        "text": "2026-11-13T17:12:50.9681119Z probe-free-2-JRAFT: exit=0 error=None"
+      },
+      {
+        "line": 933,
+        "text": "2026-11-13T17:12:57.9054726Z probe-free-2-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 934,
+        "text": "2026-11-13T17:13:04.9407374Z probe-free-3-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 935,
+        "text": "2026-11-13T17:13:13.4753790Z probe-free-3-JRAFT: exit=0 error=None"
+      },
+      {
+        "line": 936,
+        "text": "2026-11-13T17:13:25.3447064Z diagnostic-1-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 937,
+        "text": "2026-11-13T17:13:42.2562510Z diagnostic-1-JRAFT: exit=0 error=None"
+      },
+      {
+        "line": 938,
+        "text": "2026-11-13T17:13:53.0864647Z diagnostic-2-JRAFT: exit=0 error=None"
+      },
+      {
+        "line": 939,
+        "text": "2026-11-13T17:14:07.8586621Z diagnostic-2-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 940,
+        "text": "2026-11-13T17:14:31.0122133Z diagnostic-3-HYPERRAFT: exit=0 error=None"
+      },
+      {
+        "line": 941,
+        "text": "2026-11-13T17:14:51.8467462Z diagnostic-3-JRAFT: exit=0 error=None"
+      }
+    ]
+  },
+  "independentValidation": {
+    "status": "PASS_FROM_STEP_10",
+    "coldLogEvidence": [
+      {
+        "line": 942,
+        "text": "2026-11-13T17:15:35.6472457Z PASS: 12/12 independent first-write samples; 6/6 complete traces"
+      },
+      {
+        "line": 953,
+        "text": "2026-11-13T17:18:19.3478652Z PASS: 12/12 independent first-write samples; 6/6 complete traces"
+      }
+    ]
+  },
+  "benchmarkStatistics": "UNKNOWN",
+  "twoTimesAcceptance": "NOT_VERIFIED",
+  "rawEvidenceExport": "FAILED",
+  "log": {
+    "format": "complete connector-decoded UTF-8 job log; not the original download ZIP",
+    "lines": 1014,
+    "bytes": 108255,
+    "sha256": "67f12a907e26051b9394ec6c2069ba862690ccff8ecb4f0aee41455658bc87a6",
+    "gzipSha256": "c66891461bc2df9f531614de571e0f4b8dff6dcc19cbf23565ab0bf4ba9032f9"
+  },
+  "boundaries": [
+    "Remote execution success is not a locally revalidated raw artifact.",
+    "No Mean/P99/CPU/allocation values can be recovered from this console log.",
+    "No retry, artifact deletion or workflow mutation was performed."
+  ]
+}

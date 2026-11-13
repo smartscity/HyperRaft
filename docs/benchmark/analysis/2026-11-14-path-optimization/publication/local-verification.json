@@ -1,0 +1,33 @@
+{
+  "status": "LOCAL_TARGETED_RECOVERY_PASS",
+  "fullCleanStatus": "FAIL",
+  "firstClean": {
+    "junitEntries": 901,
+    "passed": 895,
+    "failed": 1,
+    "skipped": 5,
+    "seconds": 1832,
+    "failure": "JRaft PRECOMPUTED TCP listener startup: Address already in use",
+    "source": "uncommitted combined candidate before final empty-peer pump guard; not exact final snapshot"
+  },
+  "recovery": {
+    "seconds": 125,
+    "runtime": 17,
+    "accountAdmissionShutdown": 4,
+    "nativeNormalStage": 6,
+    "nativeSingleWrite": 7,
+    "failures": 0,
+    "productionCheckpoint": "711a1a799b8a726dd10f7061b4d51ab0ad0708dd"
+  },
+  "pythonTests": 222,
+  "benchmark": "NOT RUN locally",
+  "evidence": {
+    "local-first-gate-results.md": "8ea239aad90314c0f4dc95b6097271140f62ae7e2dce2c4068ac88ba5010fac4",
+    "local-first-junit-summary.json": "6c431249298a17f9c45e66a98926f2daaa658004aafd84854fae2a27f741beb1",
+    "local-recovery-build.log.gz": "a7d26e7f8af2cee1e85bc30d9b4364e3eaad57bb11fd000f6d2feef5deb6ff6b",
+    "local-first-build.log.gz": "3e42e07944c04fd3ad806816133d56becc380f110e88f865a6f8c35ce4d16b0e",
+    "local-recovery-junit-summary.json": "1277a96ce63a7d67e481367b8bf7d8274fc95de6fa88803b9b0a18b5f7a0e992",
+    "local-python.log.gz": "6a1106da657d5109bf7877c408af9e4d5247edc35dab92c29f0217ebbd559753",
+    "local-first-account-test.xml.gz": "67bc8f268e98c524a48c56a0b6b425d8bc858e369b9f4c7382cc1035d1054366"
+  }
+}

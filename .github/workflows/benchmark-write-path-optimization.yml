@@ -9,6 +9,14 @@ on:
         description: 'Run the bounded 48-case stage-by-stage and cold comparison after correctness'
         type: boolean
         default: false
+      delivery_only:
+        description: 'Only verify synthetic evidence delivery; no Java build or timed work'
+        type: boolean
+        default: false
+      upload_artifact:
+        description: 'Also export an artifact; disable only for a timed run with the required log backup'
+        type: boolean
+        default: true
 permissions:
   contents: read
   actions: read
@@ -17,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-and-measure:
+    if: ${{ !inputs.delivery_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -31,7 +40,16 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Verify explicit bounded request
-        run: python3 -B scripts/benchmark/normal_path_optimization.py request
+        env:
+          TIMED_REQUEST: ${{ inputs.run_benchmark }}
+          ARTIFACT_REQUEST: ${{ inputs.upload_artifact }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          if [ "$TRIGGER" = workflow_dispatch ] && [ "$ARTIFACT_REQUEST" = false ] && [ "$TIMED_REQUEST" != true ]; then
+            echo 'Disabling artifact export requires a timed run and its mandatory log backup.' >&2
+            exit 1
+          fi
+          python3 -B scripts/benchmark/normal_path_optimization.py request
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
         run: |
@@ -69,7 +87,7 @@ jobs:
           from generate_gate_results import render,require_pass
           report=render('PASS; State and replication path optimization clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')
           output=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance/gate-results.md'
-          output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);require_pass(report)
+          output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);print(report);require_pass(report)
           PYCODE
           python3 -B scripts/benchmark/normal_pipeline_validation.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
       - name: Build complete pinned stage checkpoints and qualify common harness
@@ -112,6 +130,17 @@ jobs:
         run: |
           python3 -B scripts/benchmark/normal_path_optimization.py validate --output "$RUNNER_TEMP/path-optimization/measurement" --report "$RUNNER_TEMP/path-optimization/analysis"
           python3 -B scripts/benchmark/normal_path_optimization.py validate-cold --output "$RUNNER_TEMP/path-optimization/cold" --report "$RUNNER_TEMP/path-optimization/analysis"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/measurement/summary.json'
+          value=json.loads(path.read_text())
+          print('QUALIFIED_SUMMARY_SHA256 '+hashlib.sha256(path.read_bytes()).hexdigest())
+          for sample in value['samples']:
+              if sample['kind'] != 'diagnostic':
+                  fields=('name','kind','variant','repetition','successful','elapsedNanos','issueLatency','tps','resourcesDelta')
+                  print('QUALIFIED_FIXED_CASE '+json.dumps({key:sample[key] for key in fields},sort_keys=True))
+          print('Per-case statistics only. Pooled percentiles and causal reports require the complete raw archive.')
+          PY
       - name: Preserve evidence on success or failure
         if: always()
         run: |
@@ -131,10 +160,46 @@ jobs:
           git rev-parse HEAD > "$RUNNER_TEMP/path-optimization/provenance/source.txt"
           git status --porcelain > "$RUNNER_TEMP/path-optimization/provenance/dirty.txt"
           cp docs/benchmark/dispatch/2026-11-13-path-optimization.json "$RUNNER_TEMP/path-optimization/provenance/request.json"
+      - name: Preserve a recoverable raw evidence copy in the job log
+        if: ${{ always() && (inputs.run_benchmark || github.event_name == 'push') }}
+        timeout-minutes: 10
+        run: |
+          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/path-optimization" --session "actions-${{ github.run_id }}-${{ github.run_attempt }}"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && (github.event_name == 'push' || inputs.upload_artifact) }}
         with:
           name: normal-write-path-optimization-${{ github.run_attempt }}
           path: ${{ runner.temp }}/path-optimization/
           retention-days: 90
           if-no-files-found: warn
+  verify-evidence-delivery:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.delivery_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Reject a timed request in delivery-only mode
+        env:
+          TIMED_REQUEST: ${{ inputs.run_benchmark }}
+        run: test "$TIMED_REQUEST" = false
+      - name: Verify archive regression tests
+        run: python3 -B -m unittest discover -s scripts/benchmark -p 'test_evidence_log_archive.py' -v
+      - name: Emit a bounded synthetic 192-MiB log delivery fixture
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'evidence-delivery-preflight'
+          measurement=root/'measurement'
+          case=measurement/'fixed-default-1-1-H_AFTER'/'synthetic-log-preflight'
+          case.mkdir(parents=True)
+          payload=b''.join(hashlib.sha256(f'LOG-DELIVERY-ONLY-{i}'.encode()).digest() for i in range(192*32768))
+          (case/'matrix.json').write_text(json.dumps(dict(kind='SYNTHETIC_NOT_BENCHMARK',payload=base64.b64encode(payload).decode()))+'\n')
+          (measurement/'receipt.json').write_text(json.dumps(dict(kind='SYNTHETIC_DELIVERY_PREFLIGHT_NOT_BENCHMARK',runId=os.environ['GITHUB_RUN_ID'],source=os.environ['GITHUB_SHA'],payloadSha256=hashlib.sha256(payload).hexdigest()))+'\n')
+          manifest={str(p.relative_to(measurement)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(measurement.rglob('*')) if p.is_file()}
+          (measurement/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          provenance=root/'provenance';provenance.mkdir()
+          (provenance/'request.json').write_text(json.dumps(dict(kind='SYNTHETIC_DELIVERY_PREFLIGHT_NOT_BENCHMARK',timedCases=0,payloadBytes=len(payload)))+'\n')
+          PY
+          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/evidence-delivery-preflight" --session "preflight-${{ github.run_id }}-${{ github.run_attempt }}"

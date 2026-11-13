@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "files": {
+    "README.md": {
+      "bytes": 2920,
+      "sha256": "bbe841410a7240ebaaab02f67fc24ef4e5233b1782ff8c46812a0cec5f51ed24"
+    },
+    "artifact-list.json": {
+      "bytes": 22,
+      "sha256": "fb09a9699b26ad536855bb4263ff01baa31a107d9af48b348e96cb4a9eb2b8d9"
+    },
+    "execution-evidence.json": {
+      "bytes": 9208,
+      "sha256": "e4da7199ce14eee6d4c1e2f4e7a25a19fa64da7cf8c5c69a94df079edf09a359"
+    },
+    "job-132022042492.log.gz": {
+      "bytes": 22001,
+      "sha256": "c66891461bc2df9f531614de571e0f4b8dff6dcc19cbf23565ab0bf4ba9032f9"
+    },
+    "jobs.json": {
+      "bytes": 2768,
+      "sha256": "1054fb2cbc493c460673059a714662f6747a7ac9249c74fbf80f0f5c12357d31"
+    },
+    "run.json": {
+      "bytes": 790,
+      "sha256": "729df6ac453d6fa8666fea7689270e1ca6b71b106a08fb3a842f9490660d930b"
+    },
+    "steps.json": {
+      "bytes": 2197,
+      "sha256": "ce10978ed9621e2697b0162fbb562fe196040f133b4c315142354067f68cb3ab"
+    }
+  },
+  "logRoundTrip": "PASS"
+}

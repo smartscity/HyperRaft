@@ -1,0 +1,26 @@
+{
+  "hyperraft-runtime/build/test-results/test": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-benchmark/build/test-results/test": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-benchmark/build/test-results/normalStageTest": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-benchmark/build/test-results/singleWriteTest": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

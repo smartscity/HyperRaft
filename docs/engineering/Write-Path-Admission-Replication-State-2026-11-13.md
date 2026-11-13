@@ -1,6 +1,7 @@
 # Admission, replication and State path follow-up
 
-Status: IMPLEMENTING; no new performance claim. Baseline report remains immutable:
+Status: IMPLEMENTED; remote correctness passed; performance evidence export failed.
+No new performance claim. Baseline report remains immutable:
 [2026-11-13 delivery stages](../benchmark/analysis/2026-11-13-delivery-stages/README.zh-CN.md).
 User acceptance: at the same concurrency, business and durable success contract,
 E2E Mean <= 50% of matched JRaft and P99 <= matched JRaft. CPU/heap allocation
@@ -110,3 +111,42 @@ syntax, diff checks and independent architecture/pattern review passed. Temporar
 historical-data format fixtures rendered all six localized figures successfully;
 they are not new measurements or final report figures. Final measured publication
 will record its own source, run, raw hashes, gate results and render evidence.
+
+## Remote attempt 1 and evidence delivery recovery
+
+[Actions 43465110984](https://github.com/smartscity/HyperRaft/actions/runs/43465110984)
+ran the qualified harness `d684e0a3819a838223ee9e2ef4897a5b9954cd0a`.
+The clean build, native prerequisites, 222 Python tests, all 36 sustained cases,
+all 12 cold cases and the final validation steps succeeded. Artifact creation
+then failed because GitHub's artifact storage quota was exhausted. The workflow
+is **FAILURE**, the returned artifact list is empty, and no numerical performance
+results were printed. The 2x acceptance remains **NOT_VERIFIED**. Actual remote
+JUnit and gate counts are **UNKNOWN** because their files were not exported.
+The complete console and API evidence are preserved in
+[remote-attempt-1](../benchmark/analysis/2026-11-14-path-optimization/publication/remote-attempt-1/README.md).
+This execution record does not replace a locally reproducible measurement.
+
+The export repair owns only post-measurement evidence transport. A separate,
+bounded archive adapter packages the files named by the original measurement
+and cold manifests, including native recordings and process logs required by the
+existing validators. It also preserves analysis JSON and provenance. A framed,
+checksummed log copy is emitted before the normal artifact upload; restoration
+must reject truncation, reordering, corruption, unsafe paths and size excesses.
+Neither the original manifests nor the numerical validators are weakened.
+Compression and export run after timing and cannot improve measured latency.
+The adapter has no production state, executor, public API or protocol role.
+No Strategy or new lifecycle abstraction is needed for this single transport.
+
+The normal artifact export remains enabled by default. A manually dispatched
+timed run may explicitly select log export alone while artifact quota is
+exhausted. In that mode log backup is a required step, and failure is not ignored;
+correctness-only runs cannot disable their artifact export. This does not turn
+the failed first upload into success. The selected delivery mode, remote step
+states and local recovery proof must accompany any subsequent report.
+
+Before another timed run, verify the archive locally against historical raw
+files and verify actual GitHub log delivery using synthetic data only. A small
+delivery probe is not evidence that an arbitrarily large log will be retained;
+the final restored archive must pass its own complete hashes and both original
+validators. Keep the failed run and all historical reports/artifacts. No
+automatic timed retry or artifact deletion is part of this repair.
