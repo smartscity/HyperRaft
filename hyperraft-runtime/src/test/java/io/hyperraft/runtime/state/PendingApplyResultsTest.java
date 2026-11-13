@@ -2,6 +2,7 @@ package io.hyperraft.runtime.state;
 
 import io.hyperraft.core.command.Command;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.transport.codec.DefaultCommandCodec;
@@ -28,6 +29,56 @@ class PendingApplyResultsTest {
         slot.applied(new Add(), 1L, new DefaultCommandCodec());
         assertEquals(WriteApplication.State.CLOSED, slot.state());
         assertNull(ledger.find(entry));
+    }
+
+    @Test
+    void sameIndexCandidatesStillRequireTheCompleteEntryIdentity() {
+        var ledger = new PendingApplyResults();
+        var original = new LogEntry(1, 2, new byte[] {1});
+        var nextTerm = new LogEntry(1, 3, new byte[] {1});
+        var otherPayload = new LogEntry(1, 2, new byte[] {2});
+        var otherKind = new LogEntry(1, 2, LogEntryKind.CONFIGURATION, new byte[] {1});
+        try (var first = ledger.reserve(Long.MAX_VALUE, () -> true);
+             var replacement = ledger.reserve(Long.MAX_VALUE, () -> true);
+             var payloadCandidate = ledger.reserve(Long.MAX_VALUE, () -> true);
+             var kindCandidate = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            first.bind(original);
+            assertNull(ledger.find(nextTerm));
+            assertNull(ledger.find(otherPayload));
+            assertNull(ledger.find(otherKind));
+
+            replacement.bind(nextTerm);
+            payloadCandidate.bind(otherPayload);
+            kindCandidate.bind(otherKind);
+            assertSame(first, ledger.find(new LogEntry(1, 2, new byte[] {1})));
+            assertSame(replacement, ledger.find(new LogEntry(1, 3, new byte[] {1})));
+            assertSame(payloadCandidate, ledger.find(new LogEntry(1, 2, new byte[] {2})));
+            assertSame(kindCandidate, ledger.find(otherKind));
+
+            first.close();
+            assertNull(ledger.find(original));
+            assertSame(replacement, ledger.find(nextTerm));
+            assertSame(payloadCandidate, ledger.find(otherPayload));
+            assertSame(kindCandidate, ledger.find(otherKind));
+        }
+        assertNull(ledger.find(nextTerm));
+        assertNull(ledger.find(otherPayload));
+        assertNull(ledger.find(otherKind));
+    }
+
+    @Test
+    void duplicateExactBindingCannotReplaceOrReleaseTheOriginalWaiter() {
+        var ledger = new PendingApplyResults();
+        var original = new LogEntry(7, 2, new byte[] {1, 2, 3});
+        try (var first = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            first.bind(original);
+            var duplicate = ledger.reserve(Long.MAX_VALUE, () -> true);
+            assertThrows(IllegalStateException.class,
+                    () -> duplicate.bind(new LogEntry(7, 2, new byte[] {1, 2, 3})));
+            duplicate.close();
+            assertSame(first, ledger.find(original));
+        }
+        assertNull(ledger.find(original));
     }
 
     @Test

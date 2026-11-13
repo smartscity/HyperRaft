@@ -12,7 +12,7 @@ import java.util.function.BooleanSupplier;
 final class PendingApplyResults {
     private final java.util.Set<WriteApplication> reserved = ConcurrentHashMap.newKeySet();
     private final Semaphore credits = new Semaphore(4096);
-    private final ConcurrentHashMap<LogEntry, WriteApplication> bound = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<EntryIdentity, WriteApplication> bound = new ConcurrentHashMap<>();
 
     PendingApplyResults() {
         WriteApplication.initialize();
@@ -28,13 +28,13 @@ final class PendingApplyResults {
     }
 
     void bind(LogEntry entry, WriteApplication result) {
-        if (bound.putIfAbsent(entry, result) != null) {
+        if (bound.putIfAbsent(new EntryIdentity(entry), result) != null) {
             throw new IllegalStateException("duplicate local write binding");
         }
     }
 
     WriteApplication find(LogEntry entry) {
-        return bound.get(entry);
+        return bound.get(new EntryIdentity(entry));
     }
 
     void published(LogEntry entry) {
@@ -50,9 +50,32 @@ final class PendingApplyResults {
 
     void release(LogEntry entry, WriteApplication result) {
         if (entry != null) {
-            bound.remove(entry, result);
+            bound.remove(new EntryIdentity(entry), result);
         }
         reserved.remove(result);
         credits.release();
+    }
+
+    /**
+     * Selects a local binding by scalar hash while retaining full entry equality.
+     *
+     * <p>Hashing never copies or scans the payload and does not box scalar values.
+     * A candidate still has to match index, term, kind and every payload byte;
+     * sharing an index never makes a different entry eligible for a local result.
+     * Distinct old/new identities may coexist until their waiters are retired.
+     */
+    private record EntryIdentity(LogEntry entry) {
+        @Override
+        public int hashCode() {
+            int hash = Long.hashCode(entry.index());
+            hash = 31 * hash + Long.hashCode(entry.term());
+            return 31 * hash + entry.kind().hashCode();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof EntryIdentity identity
+                    && (entry == identity.entry || entry.equals(identity.entry));
+        }
     }
 }

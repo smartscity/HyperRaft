@@ -96,3 +96,12 @@ the next entry. The signal only queues result work; it never invokes client code
 invalidate reserved waiters, including unbound ones. Signals only enqueue into a
 Server-owned bounded notice mailbox. No future or client continuation runs on the
 State stripe or Replica owner. Closing a result never cancels committed Apply.
+
+`ApplyProgressPublication` keeps one immutable raw publication containing its
+original wall-clock instant, monotonic age origin, revision, applied index and
+status. Each local completion still publishes before its notification. Reading
+captures that one publication and projects the administrative DTO, including ISO
+timestamp formatting and DTO validation, on the sampling caller. Repeated reads
+do not advance its revision or refresh either clock. This removes string
+formatting/parsing and administrative DTO construction from each serial Apply
+publication without changing the observed progress or failure/stop states.
