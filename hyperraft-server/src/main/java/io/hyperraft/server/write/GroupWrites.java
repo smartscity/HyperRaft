@@ -94,8 +94,12 @@ final class GroupWrites implements AutoCloseable {
         }
     }
 
-    long drain(long now, java.util.List<Runnable> deliveries, int budget) {
+    int drain(long now, java.util.List<Runnable> deliveries, int budget) {
         return pending.drain(replica::view, () -> apply.view(groupId), now, deliveries, budget);
+    }
+
+    GroupId groupId() {
+        return groupId;
     }
 
     void unhost() {

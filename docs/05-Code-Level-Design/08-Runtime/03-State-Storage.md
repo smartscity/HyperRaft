@@ -90,8 +90,9 @@ new business state and applied index before queued committed tail work resumes.
 `PendingApplyResults` owns a bounded set of all reserved local results and their
 exact-entry bindings. `WriteApplication` retains encoding state;
 `ApplyResultNotification` remembers a publication across late-subscription races.
-After ordered business Apply, `ApplyGroup` publishes its progress and signals
-completed entries. Apply failure/stop and Replica role/term/running publication
+After each ordered business Apply with a local result, `ApplyGroup` publishes
+its applied and administrative progress and signals that entry before executing
+the next entry. The signal only queues result work; it never invokes client code. Apply failure/stop and Replica role/term/running publication
 invalidate reserved waiters, including unbound ones. Signals only enqueue into a
 Server-owned bounded notice mailbox. No future or client continuation runs on the
 State stripe or Replica owner. Closing a result never cancels committed Apply.

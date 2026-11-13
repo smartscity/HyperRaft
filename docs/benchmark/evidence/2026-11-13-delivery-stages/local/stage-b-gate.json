@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "build": "incremental 4m36s",
+  "records": {
+    "hyperraft-server:test": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-integration-test:test": {
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-benchmark:normalStageTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hyperraft-benchmark:singleWriteTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "nativeDeliveryRequests": 128,
+  "fullClean": "NOT_RUN",
+  "benchmark": "NOT_RUN"
+}

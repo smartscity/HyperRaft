@@ -55,7 +55,7 @@ final class PendingWrites implements AutoCloseable {
         return true;
     }
 
-    long drain(Supplier<ReplicaView> replica, Supplier<ApplyView> state,
+    int drain(Supplier<ReplicaView> replica, Supplier<ApplyView> state,
                long now, List<Runnable> deliveries, int budget) {
         WriteReceipt receipt;
         int handled = 0;
@@ -74,7 +74,7 @@ final class PendingWrites implements AutoCloseable {
         if (!ready.isEmpty()) {
             wake.run();
         }
-        return deadlines.nextDeadline();
+        return handled;
     }
 
     private void finish(WriteReceipt receipt, WriteResponse response, long now,

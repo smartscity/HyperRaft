@@ -27,6 +27,7 @@ import java.util.function.IntFunction;
 final class WriteResultStripe {
     private static final int GROUPS_PER_TURN = 16;
     private static final int RECEIPTS_PER_GROUP = 64;
+    private static final int RECEIPTS_PER_DELIVERY = 8;
 
     private final Map<GroupId, GroupWrites> groups = new HashMap<>();
     private final ReadyWriteGroups ready;
@@ -143,30 +144,55 @@ final class WriteResultStripe {
     }
 
     private long drain() {
-        var deliveries = new ArrayList<Runnable>();
-        long next;
-        synchronized (this) {
-            int handled = 0;
-            boolean preferExpired = true;
-            while (handled < GROUPS_PER_TURN) {
+        var deliveries = new ArrayList<Runnable>(RECEIPTS_PER_DELIVERY);
+        boolean preferExpired = true;
+        for (int handled = 0; handled < GROUPS_PER_TURN; handled++) {
+            GroupWrites group;
+            synchronized (this) {
                 long now = System.nanoTime();
-                GroupWrites group = preferExpired && deadlines.nextDeadline() <= now
+                group = preferExpired && deadlines.nextDeadline() <= now
                         ? deadlines.first() : ready.poll();
                 if (group == null && deadlines.nextDeadline() <= now) {
                     group = deadlines.first();
                 }
-                if (group == null) {
+            }
+            if (group == null) {
+                break;
+            }
+            preferExpired = !preferExpired;
+            retireAndDeliver(group, deliveries);
+        }
+        synchronized (this) {
+            return ready.isEmpty() ? deadlines.nextDeadline() : System.nanoTime();
+        }
+    }
+
+    /**
+     * Retires bounded chunks before delivering outside the admission monitor.
+     *
+     * <p>Reentrant callbacks may stop or unregister a drained Group. Each next
+     * chunk checks its identity again; accepted work still has one terminal owner.
+     * The original per-Group and per-turn work bounds remain unchanged.
+     */
+    private void retireAndDeliver(GroupWrites group, List<Runnable> deliveries) {
+        int remaining = RECEIPTS_PER_GROUP;
+        while (remaining > 0) {
+            int consumed;
+            synchronized (this) {
+                if (groups.get(group.groupId()) != group) {
                     break;
                 }
-                handled++;
-                preferExpired = !preferExpired;
-                group.drain(now, deliveries, RECEIPTS_PER_GROUP);
+                consumed = group.drain(System.nanoTime(), deliveries,
+                        Math.min(remaining, RECEIPTS_PER_DELIVERY));
                 schedule(group);
             }
-            next = ready.isEmpty() ? deadlines.nextDeadline() : System.nanoTime();
+            deliver(deliveries);
+            deliveries.clear();
+            if (consumed == 0) {
+                break;
+            }
+            remaining -= consumed;
         }
-        deliver(deliveries);
-        return next;
     }
 
     private void schedule(GroupWrites group) {
