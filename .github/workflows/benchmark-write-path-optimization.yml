@@ -1,0 +1,140 @@
+name: State and replication path optimization and matched JRaft comparison
+on:
+  push:
+    branches: ['codex/autonomous-storage-20261107']
+    paths: ['docs/benchmark/dispatch/2026-11-13-path-optimization.json']
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run the bounded 48-case stage-by-stage and cold comparison after correctness'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: normal-write-path-optimization-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BENCHMARK_RUNNER_CLASS: github-hosted
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify explicit bounded request
+        run: python3 -B scripts/benchmark/normal_path_optimization.py request
+      - name: Bootstrap exact Gradle distribution through release API
+        timeout-minutes: 7
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          p=pathlib.Path('gradle/wrapper/gradle-wrapper.properties');original=p.read_bytes()
+          url='https://services.gradle.org/distributions/gradle-8.14.5-bin.zip'
+          expected='6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854'
+          assert b'gradle-8.14.5-bin.zip' in original
+          n=int.from_bytes(hashlib.md5(url.encode()).digest(),'big');encoded=''
+          while n:
+              n,r=divmod(n,36);encoded='0123456789abcdefghijklmnopqrstuvwxyz'[r]+encoded
+          cache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))
+          dst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'
+          dst.parent.mkdir(parents=True,exist_ok=True)
+          subprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',
+              '-H','Accept: application/octet-stream',
+              'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',
+              '-o',str(dst)],check=True,timeout=310)
+          assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'
+          subprocess.run(['./gradlew','--version'],check=True,timeout=90)
+          assert p.read_bytes()==original,'wrapper properties changed'
+          receipt=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance/gradle-bootstrap.json'
+          receipt.parent.mkdir(parents=True,exist_ok=True)
+          receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
+              'propertiesUnchanged':True},indent=2)+'\n')
+          PY
+      - name: Fresh full correctness, native and reducer gates
+        run: |
+          python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          python3 - <<'PYCODE'
+          import os,pathlib,sys
+          sys.path.insert(0,'scripts')
+          from generate_gate_results import render,require_pass
+          report=render('PASS; State and replication path optimization clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance/gate-results.md'
+          output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);require_pass(report)
+          PYCODE
+          python3 -B scripts/benchmark/normal_pipeline_validation.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+      - name: Build complete pinned stage checkpoints and qualify common harness
+        timeout-minutes: 25
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,pathlib,subprocess,sys
+          sys.path.insert(0,'scripts/benchmark')
+          from normal_path_optimization import request,qualify_final_source
+          repository=pathlib.Path.cwd();pins=request()['checkpoints']
+          destination=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization-checkpoints'
+          destination.mkdir()
+          changed=qualify_final_source(pins['r5'])
+          assert not subprocess.check_output(['git','status','--porcelain']).strip(), 'dirty qualified checkout'
+          roots={'r5':str(repository)}
+          for key in ('before','s1'):
+              root=destination/key
+              subprocess.run(['git','worktree','add','--detach',str(root),pins[key]],check=True)
+              subprocess.run(['./gradlew','-PincludeBenchmark=true',':hyperraft-benchmark:installDist',
+                              '--no-daemon','--console=plain'],cwd=root,check=True,timeout=300)
+              roots[key]=str(root)
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance'
+          (output/'roots.json').write_text(json.dumps(roots,indent=2)+'\n')
+          (output/'checkpoint-qualification.json').write_text(json.dumps(dict(
+              pins=pins,finalProductionUnchanged=True,allowedFinalChanges=changed),indent=2)+'\n')
+          PYCODE
+          python3 -B scripts/benchmark/normal_path_optimization.py compatibility --roots "$RUNNER_TEMP/path-optimization/provenance/roots.json" --output "$RUNNER_TEMP/path-optimization/compatibility" --data-root "$RUNNER_TEMP/path-optimization-fixture-data"
+      - name: Measure matched steady workloads without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 62
+        run: |
+          python3 -B scripts/benchmark/normal_path_optimization.py run --roots "$RUNNER_TEMP/path-optimization/provenance/roots.json" --output "$RUNNER_TEMP/path-optimization/measurement" --data-root "$RUNNER_TEMP/path-optimization-data" --report "$RUNNER_TEMP/path-optimization/analysis"
+      - name: Measure independent cold first writes without retries
+        if: inputs.run_benchmark || github.event_name == 'push'
+        timeout-minutes: 12
+        run: |
+          python3 -B scripts/benchmark/normal_path_optimization.py cold --output "$RUNNER_TEMP/path-optimization/cold" --data-root "$RUNNER_TEMP/path-optimization-cold-data" --report "$RUNNER_TEMP/path-optimization/analysis"
+      - name: Independently qualify both populations
+        if: inputs.run_benchmark || github.event_name == 'push'
+        run: |
+          python3 -B scripts/benchmark/normal_path_optimization.py validate --output "$RUNNER_TEMP/path-optimization/measurement" --report "$RUNNER_TEMP/path-optimization/analysis"
+          python3 -B scripts/benchmark/normal_path_optimization.py validate-cold --output "$RUNNER_TEMP/path-optimization/cold" --report "$RUNNER_TEMP/path-optimization/analysis"
+      - name: Preserve evidence on success or failure
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/path-optimization/provenance"
+          python3 - <<'PY'
+          import os,pathlib,shutil
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'path-optimization/provenance'
+          for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+          for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs','fixed-stage-case-fixtures','fixed-stage-case-native-logs']:
+              p=pathlib.Path('hyperraft-benchmark/build')/name
+              if p.exists():shutil.copytree(p,dst/name)
+          PY
+          lscpu > "$RUNNER_TEMP/path-optimization/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/path-optimization/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/path-optimization/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/path-optimization/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/path-optimization/provenance/dirty.txt"
+          cp docs/benchmark/dispatch/2026-11-13-path-optimization.json "$RUNNER_TEMP/path-optimization/provenance/request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-write-path-optimization-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/path-optimization/
+          retention-days: 90
+          if-no-files-found: warn

@@ -1,0 +1,18 @@
+{
+  "experiment": "normal-write-path-optimization",
+  "cases": 48,
+  "budgetSeconds": 4200,
+  "automaticRetry": false,
+  "revision": 1,
+  "acceptance": {
+    "metric": "probe-free E2E",
+    "concurrency": 64,
+    "meanRatioAtMost": 0.5,
+    "p99RatioAtMost": 1.0
+  },
+  "checkpoints": {
+    "before": "e4fd19f9a910aa8bb8e9c46ddece76ac027d596e",
+    "s1": "b7862af67b9952d76e94bd0d42f85a6285d3476e",
+    "r5": "711a1a799b8a726dd10f7061b4d51ab0ad0708dd"
+  }
+}
