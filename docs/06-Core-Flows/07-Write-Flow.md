@@ -71,6 +71,15 @@ are not cancelled. Callbacks remain outside State/protocol workers and the Serve
 admission monitor. Term/deadline checks apply at the terminal decision; this adds
 no later sink-execution deadline guarantee.
 
+For normal completion the result owner retires one terminal receipt, returns its
+credit, leaves the admission monitor and delivers its response before retiring the
+next receipt. Both ready and expired receipts obey this rule. Remaining ready
+receipts are signalled through the existing coalesced Group mailbox; the 64-receipt
+examination and 16-Group turn budgets still bound each turn. After every callback
+the owner checks that the same Group remains registered. A callback-triggered stop
+preserves the already decided result and completes other undecided waiters under
+the existing shutdown rule; it does not cancel their committed Apply.
+
 ## Batching and optional result replication
 
 Ordinary commands share storage batches without requiring business changes. The

@@ -27,7 +27,6 @@ import java.util.function.IntFunction;
 final class WriteResultStripe {
     private static final int GROUPS_PER_TURN = 16;
     private static final int RECEIPTS_PER_GROUP = 64;
-    private static final int RECEIPTS_PER_DELIVERY = 8;
 
     private final Map<GroupId, GroupWrites> groups = new HashMap<>();
     private final ReadyWriteGroups ready;
@@ -144,7 +143,7 @@ final class WriteResultStripe {
     }
 
     private long drain() {
-        var deliveries = new ArrayList<Runnable>(RECEIPTS_PER_DELIVERY);
+        var deliveries = new ArrayList<Runnable>(1);
         boolean preferExpired = true;
         for (int handled = 0; handled < GROUPS_PER_TURN; handled++) {
             GroupWrites group;
@@ -168,10 +167,10 @@ final class WriteResultStripe {
     }
 
     /**
-     * Retires bounded chunks before delivering outside the admission monitor.
+     * Delivers each terminal receipt outside the admission monitor before retiring another.
      *
      * <p>Reentrant callbacks may stop or unregister a drained Group. Each next
-     * chunk checks its identity again; accepted work still has one terminal owner.
+     * examination checks its identity again; accepted work still has one terminal owner.
      * The original per-Group and per-turn work bounds remain unchanged.
      */
     private void retireAndDeliver(GroupWrites group, List<Runnable> deliveries) {
@@ -182,8 +181,7 @@ final class WriteResultStripe {
                 if (groups.get(group.groupId()) != group) {
                     break;
                 }
-                consumed = group.drain(System.nanoTime(), deliveries,
-                        Math.min(remaining, RECEIPTS_PER_DELIVERY));
+                consumed = group.drain(System.nanoTime(), deliveries, remaining);
                 schedule(group);
             }
             deliver(deliveries);

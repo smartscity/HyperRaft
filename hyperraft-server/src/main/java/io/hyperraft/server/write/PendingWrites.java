@@ -99,21 +99,31 @@ final class PendingWrites implements AutoCloseable {
         }
     }
 
+    /**
+     * Examines bounded work and collects at most one terminal delivery.
+     *
+     * <p>Nonterminal notices consume the same budget. Every normal exit preserves
+     * the remaining-ready signal, including after the first terminal removal.
+     */
     int drain(Supplier<ReplicaView> replica, Supplier<ApplyView> state,
                long now, List<Runnable> deliveries, int budget) {
         WriteReceipt receipt;
         int handled = 0;
+        boolean terminal = false;
         while (handled < budget && (receipt = ready.poll()) != null) {
             handled++;
             receipt.consumed();
             WriteResponse response = receipt.outcome(replica.get(), state.get(), System.nanoTime());
-            if (response != null) {
-                finish(receipt, response, now, deliveries);
+            if (response != null && finish(receipt, response, now, deliveries)) {
+                terminal = true;
+                break;
             }
         }
-        while (handled < budget && (receipt = deadlines.first()) != null && receipt.deadline() <= now) {
+        while (!terminal && handled < budget && (receipt = deadlines.first()) != null
+                && receipt.deadline() <= now) {
             handled++;
-            finish(receipt, receipt.outcome(replica.get(), state.get(), System.nanoTime()), now, deliveries);
+            terminal = finish(receipt,
+                    receipt.outcome(replica.get(), state.get(), System.nanoTime()), now, deliveries);
         }
         if (!ready.isEmpty()) {
             wake.run();
@@ -121,11 +131,11 @@ final class PendingWrites implements AutoCloseable {
         return handled;
     }
 
-    private void finish(WriteReceipt receipt, WriteResponse response, long now,
-                        List<Runnable> deliveries) {
+    private boolean finish(WriteReceipt receipt, WriteResponse response, long now,
+                           List<Runnable> deliveries) {
         try (var span = receipt.observe("WRITE_RETIRE_DEADLINE")) {
             if (!deadlines.remove(receipt)) {
-                return;
+                return false;
             }
         }
         try (var span = receipt.observe("WRITE_RETIRE_CLOSE")) {
@@ -147,6 +157,7 @@ final class PendingWrites implements AutoCloseable {
         try (var span = receipt.observe("WRITE_RETIRE_DELIVERY_ENQUEUE")) {
             deliveries.add(delivery);
         }
+        return true;
     }
 
     void stop(List<Runnable> deliveries) {

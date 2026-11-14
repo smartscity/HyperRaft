@@ -27,6 +27,88 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PendingWritesTest {
     @Test
+    void firstReadyTerminalDoesNotAlsoRetireExpiredReceipts(@TempDir Path directory) {
+        try (var fixture = new WriteReceiptFixture(directory)) {
+            var pending = new PendingWrites(3, QueueSlot.DISABLED, ClientObservation.disabled(), () -> {});
+            var first = fixture.reserve();
+            assertTrue(pending.admit(() -> fixture.receipt(first, CompletableFuture.failedFuture(
+                            new RuntimeFailure(RuntimeFailure.Reason.BACKPRESSURE))),
+                    WriteReceiptFixture::leader, WriteReceiptFixture::state));
+            for (int index = 0; index < 2; index++) {
+                var application = fixture.reserve();
+                assertTrue(pending.admit(() -> new WriteReceipt(WriteReceiptFixture.request(), 1,
+                                System.nanoTime(), 0, application, CompletableFuture::new,
+                                (endpoint, response, elapsed) -> {}),
+                        WriteReceiptFixture::leader, WriteReceiptFixture::state));
+            }
+            var deliveries = new ArrayList<Runnable>();
+            for (int remaining = 2; remaining >= 0; remaining--) {
+                assertEquals(1, pending.drain(WriteReceiptFixture::leader, WriteReceiptFixture::state,
+                        1, deliveries, 64));
+                assertEquals(1, deliveries.size());
+                assertEquals(remaining, pending.size());
+                deliveries.clear();
+            }
+            assertEmpty(pending);
+        }
+    }
+
+    @Test
+    void firstTerminalKeepsTheCommonRemainingReadyWake(@TempDir Path directory) {
+        try (var fixture = new WriteReceiptFixture(directory)) {
+            var wakes = new AtomicInteger();
+            var pending = new PendingWrites(2, QueueSlot.DISABLED,
+                    ClientObservation.disabled(), wakes::incrementAndGet);
+            for (int index = 0; index < 2; index++) {
+                var application = fixture.reserve();
+                assertTrue(pending.admit(() -> fixture.receipt(application,
+                                CompletableFuture.failedFuture(new IllegalStateException("append rejected"))),
+                        WriteReceiptFixture::leader, WriteReceiptFixture::state));
+            }
+            int before = wakes.get();
+            var deliveries = new ArrayList<Runnable>();
+            assertEquals(1, pending.drain(WriteReceiptFixture::leader, WriteReceiptFixture::state,
+                    System.nanoTime(), deliveries, 64));
+            assertEquals(before + 1, wakes.get(), "stopping after one terminal must still resignal the tail");
+            assertEquals(1, pending.size());
+            assertEquals(1, deliveries.size());
+            deliveries.clear();
+            assertEquals(1, pending.drain(WriteReceiptFixture::leader, WriteReceiptFixture::state,
+                    System.nanoTime(), deliveries, 64));
+            assertEquals(before + 1, wakes.get(), "empty tail needs no extra wake");
+            assertEmpty(pending);
+        }
+    }
+
+    @Test
+    void nonterminalNoticesConsumeTheBudgetAndStillResignalTheRemainder(@TempDir Path directory) {
+        try (var fixture = new WriteReceiptFixture(directory)) {
+            var wakes = new AtomicInteger();
+            var pending = new PendingWrites(10, QueueSlot.DISABLED,
+                    ClientObservation.disabled(), wakes::incrementAndGet);
+            for (int index = 0; index < 10; index++) {
+                var application = fixture.reserve();
+                assertTrue(pending.admit(() -> fixture.receipt(application, new CompletableFuture<>()),
+                        WriteReceiptFixture::leader, WriteReceiptFixture::state));
+            }
+            fixture.publishInvalidation();
+            int before = wakes.get();
+            var deliveries = new ArrayList<Runnable>();
+            assertEquals(4, pending.drain(WriteReceiptFixture::leader, WriteReceiptFixture::state,
+                    System.nanoTime(), deliveries, 4));
+            assertEquals(before + 1, wakes.get());
+            assertTrue(deliveries.isEmpty());
+            assertEquals(10, pending.size());
+            assertEquals(6, pending.drain(WriteReceiptFixture::leader, WriteReceiptFixture::state,
+                    System.nanoTime(), deliveries, 64));
+            assertEquals(before + 1, wakes.get());
+            pending.stop(deliveries);
+            assertEquals(10, deliveries.size(), "shutdown retains its bounded terminal collection");
+            assertEmpty(pending);
+        }
+    }
+
+    @Test
     void oldInvalidationAfterNewTermReservationCannotConsumeTheLaterApplyNotification(
             @TempDir Path directory) throws Exception {
         Command<Long> command = new Command<>() {};

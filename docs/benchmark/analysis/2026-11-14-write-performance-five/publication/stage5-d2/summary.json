@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "D2 scoped correctness; independent H_AFTER checkpoint",
+  "baselineCommit": "fed249f4909690f3ff77d1a797f792cde2fd53eb",
+  "javaHome": "/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem",
+  "finalCounts": {
+    "server": {
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "finalExecutions": 104,
+  "fullCleanBuild": "NOT_RUN",
+  "benchmark": "NOT_RUN",
+  "failedRunsPreserved": [
+    {
+      "path": "before/first-delivery.log",
+      "tests": 1,
+      "failures": 1,
+      "reason": "Expected old chunk-of-eight behavior: first callback pending 24 instead of 31"
+    },
+    {
+      "path": "server/tests-1.log",
+      "tests": 60,
+      "failures": 6,
+      "reason": "New fixture started State before Replica recovery construction; fixed startup order without production changes"
+    }
+  ],
+  "readOnlyReviews": {
+    "root": "PASS",
+    "implementationSelfReview": "PASS",
+    "executionEvidence": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "baselineCommit": "fed249f4909690f3ff77d1a797f792cde2fd53eb",
+  "algorithm": "SHA-256",
+  "files": {
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java": "c273b83007dce4cd48dc7004a2fd46575e4a20e69b33ee1b8d8a2ef9b28f5cfa",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteResultStripe.java": "484b5094609dd7c3c3406110e277ddf5412799ced1d6c51ad4ce8aea734fc165",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/PendingWritesTest.java": "774d025a2c6fca6bcf5f88f1fbb8b587d7cf7462cb17bb221503f98347ced771",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/WriteResultStripeTest.java": "3e515b3bd94d4db369077672740fda9444930aa57f6d7ea26de39cbea5684521",
+    "hyperraft-integration-test/src/test/java/io/hyperraft/integration/TypedWriteIntegrationTest.java": "abd93ec12cfa4a98f7484c2f817260eba40b2f80c4338afd83236f7bc3a9d49f"
+  }
+}

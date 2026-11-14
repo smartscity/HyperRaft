@@ -1,0 +1,82 @@
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes UP-TO-DATE
+> Task :hyperraft-consensus:jar UP-TO-DATE
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+> Task :hyperraft-discovery:compileJava UP-TO-DATE
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes UP-TO-DATE
+> Task :hyperraft-discovery:jar UP-TO-DATE
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-observability:compileJava UP-TO-DATE
+> Task :hyperraft-observability:processResources UP-TO-DATE
+> Task :hyperraft-observability:classes UP-TO-DATE
+> Task :hyperraft-observability:jar UP-TO-DATE
+> Task :hyperraft-storage:compileJava UP-TO-DATE
+> Task :hyperraft-replication:compileJava UP-TO-DATE
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes UP-TO-DATE
+> Task :hyperraft-replication:jar UP-TO-DATE
+> Task :hyperraft-transport:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes UP-TO-DATE
+> Task :hyperraft-runtime:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:compileJava UP-TO-DATE
+> Task :hyperraft-server:compileJava
+> Task :hyperraft-server:processResources NO-SOURCE
+> Task :hyperraft-server:classes
+> Task :hyperraft-server:compileTestJava
+> Task :hyperraft-server:processTestResources NO-SOURCE
+> Task :hyperraft-server:testClasses
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes UP-TO-DATE
+> Task :hyperraft-storage:jar UP-TO-DATE
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes UP-TO-DATE
+> Task :hyperraft-tools:jar UP-TO-DATE
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes UP-TO-DATE
+> Task :hyperraft-transport:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:processResources UP-TO-DATE
+> Task :hyperraft-transport-aeron:classes UP-TO-DATE
+> Task :hyperraft-transport-aeron:jar UP-TO-DATE
+
+> Task :hyperraft-server:test
+
+WriteResultStripeTest > callbackMayUnregisterAndReplaceTheDrainedGroup(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:149
+
+WriteResultStripeTest > callbackRunsOutsideMonitorAndCanReuseReturnedAdmissionCredit(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:106
+
+WriteResultStripeTest > hotGroupYieldsAfter64AndReadyTailSurvivesTheSixteenSelectionTurn(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:58
+
+WriteResultStripeTest > throwingCallbackDoesNotPreventTheFollowingDelivery(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:128
+
+WriteResultStripeTest > callbackStopRetiresLaterUndecidedReceiptsUnknownExactlyOnce(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:172
+
+WriteResultStripeTest > aTurnSelectsAtMostSixteenDistinctReadyGroups(Path) FAILED
+    java.lang.IllegalStateException at WriteResultStripeTest.java:84
+
+60 tests completed, 6 failed
+
+> Task :hyperraft-server:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-server:test'.
+> There were failing tests. See the report at: file:///Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-server/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 15s
+25 actionable tasks: 3 executed, 22 up-to-date

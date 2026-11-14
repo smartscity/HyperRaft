@@ -138,6 +138,18 @@ wake preserves the earliest deadline. A repeated application publication can sig
 again after a previous notice was consumed; the notice mailbox coalesces queued
 duplicates, while deadline membership owns exactly-once terminal removal.
 
+Normal draining examines at most 64 receipts per selected Group and selects at
+most 16 Groups per turn. Nonterminal notices count against that examination
+budget. `PendingWrites` stops after the first successful terminal removal,
+including on the expired-deadline path; it preserves the common remaining-ready
+wake before returning. The stripe then releases its monitor and delivers that
+one result before retiring another receipt. Its next iteration rechecks the
+registered Group identity, so callbacks may reenter admission, unregister a
+drained Group or stop the tracker. Credits return before the callback. A callback
+exception does not prevent following deliveries; a blocking callback still blocks
+its result lane. Shutdown may collect the bounded pending set for delivery outside
+the monitor. No new callback queue, pool or public completion state is introduced.
+
 If local registration fails after the receipt has attempted append, `PendingWrites`
 closes the local application/notice, withdraws its deadline and returns its credit.
 It retains the original failure and any suppressed cleanup failures. A package-private

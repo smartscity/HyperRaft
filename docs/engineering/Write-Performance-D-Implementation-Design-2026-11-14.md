@@ -1,6 +1,6 @@
 # Useful write notifications and immediate receipt delivery
 
-Status: **D1 IMPLEMENTED, SCOPED CORRECTNESS PASS; D2 NOT STARTED**.
+Status: **D1 AND D2 IMPLEMENTED; INDEPENDENT SCOPED CORRECTNESS PASS**.
 
 This is the implementation design for stage S5 of the approved
 [five-stage work](Write-Performance-Five-Implementation-2026-11-14.md), following
@@ -10,7 +10,9 @@ S4 completed combined validation and commit
 from the S4 commit and belongs to S5.
 D1 Server, affected Runtime and real typed-write integration validation passed;
 the full clean build and timed comparison remain **NOT RUN** at this checkpoint.
-D2 implementation and validation remain **NOT RUN**.
+D1 is committed as `fed249f4909690f3ff77d1a797f792cde2fd53eb` (`H_NOTICE`).
+D2 Server and real typed-write/business-result validation passed independently;
+D2 timing remains **NOT RUN**.
 
 ## Scope and existing behavior
 
@@ -19,10 +21,11 @@ before retiring later receipts. They are separate production checkpoints with
 separate correctness evidence and timed comparisons: **H_NOTICE** after D1,
 **H_AFTER** after D2.
 
-The current implementation already has per-entry Apply publication, remembered
+The S5 entry baseline already had per-entry Apply publication, remembered
 completion notifications, indexed deadline heaps, coalesced ready receipts and
 Groups, and eight-receipt retirement/delivery chunks. S5 preserves these owners
-and improves the work they perform. It does not introduce an INSTALL queue, a
+and improves the work they perform; D2 changes normal delivery to one terminal
+receipt at a time. It does not introduce an INSTALL queue, a
 new callback pool, per-Group workers, a public status, a wire/storage format, or
 an alternative commit/Apply contract.
 
@@ -254,9 +257,10 @@ execution off State. Strengthen the existing 32-ready-receipt test to observe
 31 remaining receipts at the first delivery; merely asserting more than zero
 also passes the old eight-receipt implementation.
 
-Run targeted failure/ordering tests, the full Server suite, relevant Runtime
-Apply/result suites and real typed-write/business-result integration for each
-checkpoint. Preserve failure logs and exact source identity. The final combined
+Run targeted failure/ordering tests, the full Server suite and real
+typed-write/business-result integration for each checkpoint. D1 also runs the
+affected Runtime Apply/result suites; D2 changes only Server retirement and
+delivery, so its affected scope does not add a Runtime rerun. Preserve failure logs and exact source identity. The final combined
 build, probe qualification and Actions matrix remain separate gates.
 
 D2 increases monitor acquisition frequency for terminal receipts. Adopt it as a
@@ -277,5 +281,33 @@ the retained earlier failed runs and are not a full repository build.
 
 [Verification, raw logs/XML and source hashes](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d1/verification.md)
 and [architecture/source review](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d1/source-review.md)
-separate actual tests from the two read-only reviews. D1 is ready for its own
-commit and H_NOTICE comparison; D2 has not been implemented or measured.
+separate actual tests from the two read-only reviews. D1 is committed as
+`fed249f4909690f3ff77d1a797f792cde2fd53eb` and awaits the H_NOTICE comparison.
+D2 has an independent implementation and evidence checkpoint below.
+
+
+## D2 checkpoint evidence
+
+The stricter real-entry first-delivery test first failed on H_NOTICE: the first
+callback saw 24 of 32 receipts pending, exposing the old eight-receipt cleanup
+chunk. The D2 implementation now delivers after the first terminal cleanup, and
+the same test observes exactly 31 pending. Both ready and expired receipts stop
+at one successful terminal removal; neither path skips the remaining-ready wake.
+
+Final D2 scoped runs passed: **60 Server + 44 typed-write/business-result
+integration = 104 executions**, zero failures/errors/skips. The initial six
+failures in the new deterministic fixture came from starting State before Replica
+recovery construction; correcting fixture startup ordering required no production
+change. All failed runs remain alongside the final evidence.
+
+The deterministic real-State/storage fixture verifies 64 examined receipts per
+Group, 16 Group selections per turn, quiet-Group fairness and a 340-receipt tail
+that completes next turn. A real three-node 129-receipt backlog completes through
+notifications well before its 2-minute deadlines. Reentry, returned credit,
+throwing callbacks, unregister/replacement and callback-triggered stop also pass.
+
+[Verification, raw logs/XML and source hashes](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d2/verification.md)
+and [architecture/source review](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d2/source-review.md)
+separate execution evidence from review. Root's read-only review and implementation
+self-review passed. D2 is ready for its own H_AFTER checkpoint; the final combined
+build and independent timed comparison remain **NOT RUN**, and no speedup is claimed.

@@ -1,0 +1,5 @@
+{
+  "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java": "904f93f86d5f6c083afdfd70780851ce3b1381914e493702f05903ddd029f869",
+  "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteResultStripe.java": "0c077563c3b540f035ece773f681c79e2b603f2a4974ef068b98b26b6da4ca15",
+  "hyperraft-integration-test/src/test/java/io/hyperraft/integration/TypedWriteIntegrationTest.java": "a970fe3196368d434d1f6d0b1f21f93362f0f37b792806ed2b64c571f20287be"
+}

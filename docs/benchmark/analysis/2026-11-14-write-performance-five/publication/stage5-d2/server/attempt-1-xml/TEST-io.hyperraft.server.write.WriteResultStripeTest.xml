@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.write.WriteResultStripeTest" tests="6" skipped="0" failures="6" errors="0" timestamp="2026-11-14T13:27:36.599Z" hostname="LideMacBook-Pro-2.local" time="2.709">
+  <properties/>
+  <testcase name="callbackMayUnregisterAndReplaceTheDrainedGroup(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="0.06">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.callbackMayUnregisterAndReplaceTheDrainedGroup(WriteResultStripeTest.java:149)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="callbackRunsOutsideMonitorAndCanReuseReturnedAdmissionCredit(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="0.06">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.callbackRunsOutsideMonitorAndCanReuseReturnedAdmissionCredit(WriteResultStripeTest.java:106)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="hotGroupYieldsAfter64AndReadyTailSurvivesTheSixteenSelectionTurn(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="0.298">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.hotGroupYieldsAfter64AndReadyTailSurvivesTheSixteenSelectionTurn(WriteResultStripeTest.java:58)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="throwingCallbackDoesNotPreventTheFollowingDelivery(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="0.061">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.throwingCallbackDoesNotPreventTheFollowingDelivery(WriteResultStripeTest.java:128)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="callbackStopRetiresLaterUndecidedReceiptsUnknownExactlyOnce(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="0.055">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.callbackStopRetiresLaterUndecidedReceiptsUnknownExactlyOnce(WriteResultStripeTest.java:172)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="aTurnSelectsAtMostSixteenDistinctReadyGroups(Path)" classname="io.hyperraft.server.write.WriteResultStripeTest" time="2.17">
+    <failure message="java.lang.IllegalStateException: recovery after State stripes started" type="java.lang.IllegalStateException">java.lang.IllegalStateException: recovery after State stripes started
+	at io.hyperraft.runtime.state.ApplyCoordinator.recoveryApplier(ApplyCoordinator.java:196)
+	at io.hyperraft.runtime.replica.ReplicaAssembler.assemble(ReplicaAssembler.java:55)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:154)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:136)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:119)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:96)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:75)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.&lt;init&gt;(ReplicaRuntime.java:49)
+	at io.hyperraft.server.write.WriteResultStripeTest$Fixture.&lt;init&gt;(WriteResultStripeTest.java:234)
+	at io.hyperraft.server.write.WriteResultStripeTest.aTurnSelectsAtMostSixteenDistinctReadyGroups(WriteResultStripeTest.java:84)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

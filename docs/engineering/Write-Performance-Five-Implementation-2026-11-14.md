@@ -13,7 +13,10 @@ claim that either performance target is achievable or achieved.
 
 Baseline is `c61ec77c4c78f4c81acca74680f715533ad7de3d` (production equivalent to
 `6739eb622fac7f9d0dcf5053389494b4eb43dacb`). Commit, Apply, term, failure and durable
-publication semantics, per-peer window and batch limits remain unchanged.
+publication semantics and production-default per-peer window/batch limits remain
+unchanged. The new common measurement matrix aligns effective peer windows and
+the actual JRaft body-size limit across all checkpoints. This harness fairness
+correction is separate from S5-D2 and cannot be attributed to its production change.
 Unified WAL remains a separate [DESIGN_CHANGE_REQUIRED review](Unified-WAL-Independent-Review-2026-11-14.md), not implementation
 in these five changes. Pooled log-payload ownership is also outside the compatible
 copy-to-target work. No merge, tag, release or deployment is authorized.
@@ -27,8 +30,8 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 | S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | 1fbfea2 | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
 | S3 | Bounded batch staging and metadata scratch with original bytes/force order | b33988e | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
 | S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | 7cb2363 | PASS: Runtime 256 + Server 32 + integration 203; Transport/Aeron 89 | NOT RUN |
-| S5-D1 / H_NOTICE | Useful terminal notices; repeat publication after consumed invalidation; registration-failure cleanup | This checkpoint commit | PASS: Server 51 + affected Runtime 14 + typed integration 43 | NOT RUN |
-| S5-D2 / H_AFTER | First-terminal receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
+| S5-D1 / H_NOTICE | Useful terminal notices; repeat publication after consumed invalidation; registration-failure cleanup | fed249f | PASS: Server 51 + affected Runtime 14 + typed integration 43 | NOT RUN |
+| S5-D2 / H_AFTER | First-terminal receipt delivery on existing result lanes | This checkpoint commit | PASS: Server 60 + typed integration 44 | NOT RUN |
 
 Each production checkpoint is built and validated before the next stage. Common
 benchmark/probe code is frozen separately and used for all runtime checkpoints.
@@ -235,7 +238,19 @@ invalidation. Mailbox coalescing and unique terminal removal remain separate.
 The [D implementation design](Write-Performance-D-Implementation-Design-2026-11-14.md)
 and [checkpoint evidence](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d1/verification.md)
 record 108 final scoped passing executions, retained prior failures and two
-read-only reviews. D2, combined full build and timed adoption remain pending.
+read-only reviews.
+
+D2 preserves these owners and delivers each successfully retired receipt outside
+the monitor before examining the next. Ready and deadline paths share the terminal
+limit and common tail wake; 64 examinations per selected Group and 16 selections
+per turn remain unchanged. The old first-response regression failed with 24 pending
+instead of 31, then passed after D2. Final scoped validation passed independently:
+60 Server + 44 real typed integration executions, zero failures/errors/skips.
+[Its evidence](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d2/verification.md)
+includes the prior failure, fixture correction, exact source hashes and root's
+read-only review. D2 adds no worker or queue; slow callbacks may still block their
+result lane, and per-receipt monitor frequency may cost CPU. The combined full
+build and timed adoption remain pending.
 
 Each stage must update its owning API/flow document, review owner/lifecycle,
 bounds and dependency direction, and run relevant normal/boundary/failure tests.

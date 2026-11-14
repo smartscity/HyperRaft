@@ -1023,10 +1023,58 @@ final class TypedWriteIntegrationTest {
                 release.countDown();
                 blocker.get(20, TimeUnit.SECONDS);
                 CompletableFuture.allOf(responses.toArray(CompletableFuture[]::new)).get(20, TimeUnit.SECONDS);
-                assertTrue(pendingAtFirstDelivery.get() > 0,
-                        "first ready response must not wait for all 32 retirements");
+                assertEquals(31, pendingAtFirstDelivery.get(),
+                        "the first ready response must precede every later receipt retirement");
                 assertEquals(0, server.pendingWrites(GROUP));
                 assertEquals(33, machine.value());
+            } finally {
+                machine.release();
+                release.countDown();
+            }
+        }
+    }
+
+    @Test
+    void resultReadyBacklogCrossesReceiptTurnsWithoutWaitingForDeadlines(@TempDir Path temporary)
+            throws Exception {
+        Map<NodeId, Counter> counters = new ConcurrentHashMap<>();
+        try (ClusterHarness cluster = cluster(temporary, counters)) {
+            cluster.startAll();
+            int leader = leader(cluster);
+            var server = cluster.server(leader);
+            var machine = counters.get(cluster.id(leader));
+            var codec = new DefaultCommandCodec();
+            long term = server.view(GROUP).currentTerm();
+            var entered = new CountDownLatch(1);
+            var release = new CountDownLatch(1);
+            machine.blockNext();
+            var initial = server.writeLocally(GROUP, 1, codec.encode(new Increment(1)), term, WAIT);
+            var blocker = initial.thenRun(() -> {
+                entered.countDown();
+                try {
+                    assertTrue(release.await(30, TimeUnit.SECONDS));
+                } catch (InterruptedException failure) {
+                    throw new AssertionError(failure);
+                }
+            });
+            try {
+                assertTrue(machine.awaitEntered());
+                machine.release();
+                assertTrue(entered.await(20, TimeUnit.SECONDS));
+                var responses = new ArrayList<CompletableFuture<?>>();
+                for (int request = 2; request <= 130; request++) {
+                    responses.add(server.writeLocally(GROUP, request,
+                            codec.encode(new Increment(1)), term, Duration.ofMinutes(2))
+                            .thenAccept(response -> assertEquals(WriteStatus.SUCCESS, response.status())));
+                }
+                cluster.await(() -> server.applyView(GROUP).appliedIndex() >= 131, WAIT);
+                assertEquals(129, server.pendingWrites(GROUP));
+                release.countDown();
+                blocker.get(20, TimeUnit.SECONDS);
+                CompletableFuture.allOf(responses.toArray(CompletableFuture[]::new))
+                        .get(20, TimeUnit.SECONDS);
+                assertEquals(0, server.pendingWrites(GROUP));
+                assertEquals(130, machine.value());
             } finally {
                 machine.release();
                 release.countDown();
