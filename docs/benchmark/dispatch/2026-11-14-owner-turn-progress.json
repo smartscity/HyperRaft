@@ -1,0 +1,17 @@
+{
+  "experiment": "normal-write-owner-turn-progress",
+  "cases": 39,
+  "budgetSeconds": 3300,
+  "automaticRetry": false,
+  "revision": 1,
+  "acceptance": {
+    "metric": "probe-free E2E",
+    "concurrency": 64,
+    "meanRatioAtMost": 0.5,
+    "p99RatioAtMost": 1.0
+  },
+  "checkpoints": {
+    "before": "def7971754b065af7724c43d8d5b6aa6120ac85b",
+    "r5": "9259590bd818c899b218687e4e76368071274e44"
+  }
+}

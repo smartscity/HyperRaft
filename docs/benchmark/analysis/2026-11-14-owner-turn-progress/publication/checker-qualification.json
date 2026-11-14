@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "evidenceClass": "CHECKER_NEGATIVE_FIXTURE_ONLY",
+  "newRunVerification": "NOT_RUN",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/benchmark/analysis/2026-11-14-owner-turn-progress/publication/independent-check.py",
+        "/tmp/hyperraft-path-recovery-43479903307/raw/measurement",
+        "docs/benchmark/analysis/2026-11-14-path-optimization",
+        "/tmp/hyperraft-owner-turn-checker-negative/old-four-way-steady.json",
+        "--fixture"
+      ],
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "stdout": "{\"status\": \"FAIL\", \"evidenceClass\": \"FIXTURE_OLD_DATA_NOT_NEW_EVIDENCE\", \"runId\": \"43479903307\", \"checksPassed\": 175695, \"hashes\": 49, \"failures\": 12, \"unknowns\": 6, \"performanceTarget\": {\"fixed-default\": \"FAIL\", \"fixed-history\": \"FAIL\"}, \"output\": \"/tmp/hyperraft-owner-turn-checker-negative/old-four-way-steady.json\", \"exitCode\": 1}",
+      "meaning": "Old four-variant matrix/source-key set rejected by three-variant audit; not current measurement evidence."
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/benchmark/analysis/2026-11-14-owner-turn-progress/publication/independent-cold-source-check.py",
+        "--raw",
+        "/tmp/hyperraft-path-recovery-43479903307/raw",
+        "--report",
+        "docs/benchmark/analysis/2026-11-14-path-optimization",
+        "--run-id",
+        "43479903307",
+        "--source",
+        "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+        "--before-source",
+        "e4fd19f9a910aa8bb8e9c46ddece76ac027d596e",
+        "--fixture",
+        "--output",
+        "/tmp/hyperraft-owner-turn-checker-negative/old-four-way-source.json"
+      ],
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "stdout": "{\"status\": \"FAIL\", \"evidenceClass\": \"OLD_FIXTURE_ONLY\", \"checksPassed\": 32, \"failures\": 1, \"coldCases\": 0, \"output\": \"/tmp/hyperraft-owner-turn-checker-negative/old-four-way-source.json\", \"exitCode\": 1}",
+      "meaning": "Old four-variant matrix/source-key set rejected by three-variant audit; not current measurement evidence."
+    }
+  ],
+  "scripts": {
+    "independent-cold-source-check.py": "ce72bcb0a7544ff952b1124dc1fb9c475055ea02d6af72dc9a6bedfea1b64f68",
+    "independent-check.py": "28fa406e149f3fe3e9904feff01fda5150dccc31433b1dc507011c41f9d3a4e0"
+  }
+}
