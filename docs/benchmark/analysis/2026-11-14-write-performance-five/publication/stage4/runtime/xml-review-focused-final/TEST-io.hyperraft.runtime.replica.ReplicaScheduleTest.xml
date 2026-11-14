@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaScheduleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:33:17.526Z" hostname="LideMacBook-Pro-2.local" time="0.724">
+  <properties/>
+  <testcase name="wakeCallbackRunsOutsideScheduleMonitor(Path)" classname="io.hyperraft.runtime.replica.ReplicaScheduleTest" time="0.129"/>
+  <testcase name="duplicateSignalsAndSignalDuringTurnRetainOneFairTicket(Path)" classname="io.hyperraft.runtime.replica.ReplicaScheduleTest" time="0.264"/>
+  <testcase name="indexedTimersUpdateRemoveAndDetachWithoutStaleIdentities(Path)" classname="io.hyperraft.runtime.replica.ReplicaScheduleTest" time="0.33"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

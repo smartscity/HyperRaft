@@ -26,6 +26,7 @@ import java.util.concurrent.ExecutorService;
  */
 final class ReplicaAgent {
     private final ReplicaLifecycle lifecycle;
+    private final ReplicaReadySignal readySignal;
     private final ReplicaInbox inbox;
     private final ReplicaStorage storage;
     private final ReplicaProtocol protocol;
@@ -46,8 +47,9 @@ final class ReplicaAgent {
      */
     ReplicaAgent(ReplicaLifecycle lifecycle, ReplicaInbox inbox, ReplicaStorage storage,
                  ReplicaProtocol protocol, ReplicaReadFlow reads, ReplicaDiagnostics diagnostics,
-                 ReplicaStateSampler stateSampler, AgentObservation observation) {
+                 ReplicaStateSampler stateSampler, AgentObservation observation, ReplicaReadySignal readySignal) {
         this.lifecycle = lifecycle;
+        this.readySignal = readySignal;
         this.inbox = inbox;
         this.storage = storage;
         this.protocol = protocol;
@@ -85,6 +87,25 @@ final class ReplicaAgent {
         inbox.start();
         diagnostics.run();
         stateSampler.publish(true);
+    }
+
+    void bindReady(Runnable ready) {
+        readySignal.bind(ready);
+    }
+
+    void unbindReady(Runnable ready) {
+        readySignal.unbind(ready);
+    }
+
+    /**
+     * Aggregates eligible owner deadlines while holding only the protocol owner lock.
+     */
+    synchronized long nextDeadlineNanos() {
+        if (!lifecycle.running()) {
+            return Long.MAX_VALUE;
+        }
+        return Math.min(stateSampler.nextDeadlineNanos(),
+                Math.min(reads.nextDeadlineNanos(), protocol.nextDeadlineNanos(storage.busy())));
     }
 
     synchronized boolean step() {
@@ -308,6 +329,7 @@ final class ReplicaAgent {
 
     void snapshotBaseline(GroupMembership membership, long index) {
         protocol.snapshotBaseline(membership, index);
+        readySignal.signal();
     }
 
     CompletableFuture<Long> readIndex(long deadline) {

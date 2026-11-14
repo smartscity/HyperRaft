@@ -29,6 +29,7 @@ final class ReplicaReads {
     private final Semaphore credits;
     private final ReadIndexObservation observation;
     private final QueueSlot queue;
+    private final Runnable ready;
 
     ReplicaReads(
             ReadIndexCoordinator index,
@@ -54,6 +55,13 @@ final class ReplicaReads {
             ReplicaLifecycle lifecycle,
             ReadIndexObservation observation,
             QueueSlot queue) {
+        this(index, capacity, diagnostics, lifecycle, observation, queue, () -> {});
+    }
+
+    ReplicaReads(ReadIndexCoordinator index, int capacity, ReplicaDiagnostics diagnostics,
+                 ReplicaLifecycle lifecycle, ReadIndexObservation observation,
+                 QueueSlot queue, Runnable ready) {
+        this.ready = java.util.Objects.requireNonNull(ready, "ready");
         this.index = index;
         this.diagnostics = diagnostics;
         this.lifecycle = lifecycle;
@@ -86,10 +94,16 @@ final class ReplicaReads {
                 result.whenComplete((ignored, failure) -> {
                     credits.release();
                     observation.completed(outcome(result, failure));
+                    ready.run();
                 });
+                ready.run();
             }
         }
         return result;
+    }
+
+    long nextDeadlineNanos() {
+        return requests.isEmpty() ? index.nextDeadlineNanos() : System.nanoTime();
     }
 
     boolean tick(long now, ReplicaElection election, LogStorage log) {

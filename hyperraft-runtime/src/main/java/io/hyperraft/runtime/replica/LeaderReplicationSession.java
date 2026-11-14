@@ -63,6 +63,26 @@ final class LeaderReplicationSession {
         snapshot = Map.of();
     }
 
+    long heartbeatDeadlineNanos() {
+        return nextHeartbeat;
+    }
+
+    /**
+     * Reports only flights whose owner can currently execute an Append retry.
+     *
+     * <p>Snapshot transfer may temporarily own a peer. Its old Append flights
+     * remain retained until the existing ACK, installation or epoch cleanup.
+     */
+    long retryDeadlineNanos(java.util.function.Predicate<NodeId> eligible) {
+        long next = Long.MAX_VALUE;
+        for (var entry : windows.entrySet()) {
+            if (eligible.test(entry.getKey())) {
+                next = Math.min(next, entry.getValue().nextDeadlineNanos());
+            }
+        }
+        return next;
+    }
+
     boolean heartbeatDue(long now) {
         return now >= nextHeartbeat;
     }

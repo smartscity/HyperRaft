@@ -32,6 +32,7 @@ final class SnapshotTransferSession implements AutoCloseable {
     private InstallSnapshotChunk pending;
     private long requestId;
     private long deadline;
+    private long failureRetryAt;
     private final AtomicReference<SendFailure> sendFailure = new AtomicReference<>();
 
     SnapshotTransferSession(NodeId peer, long term) {
@@ -71,6 +72,25 @@ final class SnapshotTransferSession implements AutoCloseable {
         return requestId;
     }
 
+    /**
+     * Keeps publication failure retry bounded by the existing heartbeat interval.
+     *
+     * <p>The interval starts at each attempt; it is not the global heartbeat's
+     * phase. Completion readiness cannot make a rejected send immediately retry.
+     * Successful publication retains the original chunk acknowledgement timeout.
+     */
+    long nextDeadlineNanos(long now) {
+        if (phase == Phase.READY) {
+            return now;
+        }
+        if (phase != Phase.WAITING) {
+            return Long.MAX_VALUE;
+        }
+        SendFailure failure = sendFailure.get();
+        return failure != null && failure.id() == requestId
+                ? Math.min(failureRetryAt, deadline) : deadline;
+    }
+
     boolean timedOut(long now) {
         return phase == Phase.WAITING && now >= deadline;
     }
@@ -79,7 +99,10 @@ final class SnapshotTransferSession implements AutoCloseable {
         sendFailure.set(new SendFailure(id, failure));
     }
 
-    boolean retryAfterFailure() {
+    boolean retryAfterFailure(long now) {
+        if (now < failureRetryAt) {
+            return false;
+        }
         SendFailure failure = sendFailure.getAndSet(null);
         return phase == Phase.WAITING && failure != null && failure.id() == requestId;
     }
@@ -103,13 +126,14 @@ final class SnapshotTransferSession implements AutoCloseable {
         phase = Phase.READING;
     }
 
-    void sending(InstallSnapshotChunk chunk, long id, long now, long timeout) {
+    void sending(InstallSnapshotChunk chunk, long id, long now, long timeout, long retryInterval) {
         if (phase != Phase.READING && phase != Phase.WAITING) {
             throw new IllegalStateException("Snapshot chunk not ready");
         }
         pending = chunk;
         requestId = id;
         deadline = now + timeout;
+        failureRetryAt = now + retryInterval;
         sendFailure.set(null);
         phase = Phase.WAITING;
     }

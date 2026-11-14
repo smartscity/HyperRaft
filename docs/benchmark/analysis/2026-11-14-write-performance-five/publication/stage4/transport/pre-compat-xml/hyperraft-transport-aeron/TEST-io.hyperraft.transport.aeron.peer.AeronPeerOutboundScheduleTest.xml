@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronPeerOutboundScheduleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:06:33.323Z" hostname="LideMacBook-Pro-2.local" time="0.458">
+  <properties/>
+  <testcase name="callbackFailureFailsItsAcceptedSendAndReturnsExactlyOneCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronPeerOutboundScheduleTest" time="0.087"/>
+  <testcase name="newlyAdmittedWorkWakesBeforeRetryAndCannotStarveAnExpiredSend(Path)" classname="io.hyperraft.transport.aeron.peer.AeronPeerOutboundScheduleTest" time="0.238"/>
+  <testcase name="boundedAttemptsServeFreshTargetsAndExpireWithoutRenewingTheDeadline(Path)" classname="io.hyperraft.transport.aeron.peer.AeronPeerOutboundScheduleTest" time="0.132"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

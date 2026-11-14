@@ -27,6 +27,15 @@ public final class ReplicaTransfers {
     private final ArrayBlockingQueue<Command<?>> queue = new ArrayBlockingQueue<>(32);
     private final Semaphore credits = new Semaphore(32);
     private boolean running;
+    private final Runnable ready;
+
+    public ReplicaTransfers() {
+        this(() -> {});
+    }
+
+    ReplicaTransfers(Runnable ready) {
+        this.ready = Objects.requireNonNull(ready, "ready");
+    }
 
     /**
      * Prepares one immutable intent after a fresh local quorum confirmation.
@@ -137,6 +146,8 @@ public final class ReplicaTransfers {
             command.result().whenComplete((result, failure) -> credits.release());
             if (!queue.offer(command)) {
                 command.result().completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            } else {
+                ready.run();
             }
         }
         return command.result();

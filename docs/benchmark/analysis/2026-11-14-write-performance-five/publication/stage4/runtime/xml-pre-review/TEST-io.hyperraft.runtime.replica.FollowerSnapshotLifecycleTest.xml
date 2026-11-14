@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:21:59.205Z" hostname="LideMacBook-Pro-2.local" time="3.654">
+  <properties/>
+  <testcase name="shutdownDuringCancellationDrainsCleanupExactlyOnce(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.408"/>
+  <testcase name="higherTermVoteCancelsPartialTransferWithoutAnotherSnapshot(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.203"/>
+  <testcase name="publishedActivationSurvivesHigherTermsDuringFreezeAndRestore(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.58"/>
+  <testcase name="shutdownDuringRestoreWaitsBeforeClosingTheImage(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.287"/>
+  <testcase name="stateFreezeAndRestoreCompletionMakeTheReplicaReadyWithoutPolling(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.296"/>
+  <testcase name="higherTermReplacementClosesTemporaryReceiverOnStorageWorker(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.267"/>
+  <testcase name="rejectedCancellationFailsReplicaAndStillReleasesReceiver(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.224"/>
+  <testcase name="preparationFailureAfterReadingClosesImageAndFailsReplica(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.298"/>
+  <testcase name="shutdownWhilePublishingRecoversJointAndRetainedStableSuffix(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.456"/>
+  <testcase name="shutdownAfterPreparationButBeforeOwnerCallbackClosesExactlyOnce(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.289"/>
+  <testcase name="failedStagingAndSuccessfulActivationReleaseOnStorageWorker(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.228"/>
+  <testcase name="shutdownBeforePreparationRunsClosesTheLateImage(Path)" classname="io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest" time="0.108"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

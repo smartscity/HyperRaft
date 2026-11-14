@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RebalanceAeronAcceptanceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:43:57.386Z" hostname="LideMacBook-Pro-2.local" time="140.379">
+  <properties/>
+  <testcase name="peerPartitionDuringCatchUpKeepsSourceVoterUntilHeal()" classname="io.hyperraft.integration.RebalanceAeronAcceptanceTest" time="24.375"/>
+  <testcase name="newVoterMigratesThroughSnapshotLearnerJointAndSafeCleanup()" classname="io.hyperraft.integration.RebalanceAeronAcceptanceTest" time="17.399"/>
+  <testcase name="unavailableTargetBlocksWithoutRemovingVoterThenResumesAfterRestart()" classname="io.hyperraft.integration.RebalanceAeronAcceptanceTest" time="48.011"/>
+  <testcase name="unavailableSourceBlocksCleanupThenResumesAfterRestart()" classname="io.hyperraft.integration.RebalanceAeronAcceptanceTest" time="50.59"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+]]></system-err>
+</testsuite>

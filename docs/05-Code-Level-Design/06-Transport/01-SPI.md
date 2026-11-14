@@ -27,6 +27,30 @@ immutable owned data, never borrowed caller buffers. A plan may be written again
 after backpressure. Cancellation does not revoke accepted publication work.
 No inbound API, wire version, new queue, worker or pooled payload is introduced.
 
+## Caller-driven peer work (2026-11-14)
+
+`DrivenPeerTransport` is an additive capability: `openDuty(PeerInbound, Runnable)`
+opens one lifetime and returns `PeerTransportDuty` without submitting a worker.
+The existing PeerTransport SPI and alternate providers remain compatible.
+The caller supplies one nonblocking readiness callback and one owner for
+`poll(fragmentLimit)` and `drain(attemptLimit)`. Bounds must be positive; concurrent
+or recursive duty calls fail before entering another native operation. Counts
+mean actual receive progress or terminal publication outcomes, not retry intentions.
+`nextDeadlineNanos()` returns the earliest eligible output retry/expiry in the
+System.nanoTime domain, or Long.MAX_VALUE when none exists. Unattempted accepted
+output remains immediately eligible. This deadline does not predict UDP arrivals.
+
+The transport owns native resources; the duty does not close them separately.
+Server stops and joins its shared execution owner before closing the transport.
+Close stops admission and terminally fails remaining accepted output. A close
+reentered from a completion callback defers native-resource release until the
+active duty call has exited. The new driven opening is single-use and cannot switch
+modes. The compatible `start(inbound, executor)` drives the same duty on the supplied
+executor; it preserves a later legacy start only after the previous generation's
+native resources have successfully closed. A queued old task retains its closed
+generation and cannot touch a replacement. Close before the first opening retains
+the old no-op behavior. No executor or per-Group thread is introduced.
+
 ## Retained earlier design text
 
 The material below is preserved for traceability. Where it differs from the

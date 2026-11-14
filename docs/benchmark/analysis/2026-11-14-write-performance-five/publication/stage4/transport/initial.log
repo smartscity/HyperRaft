@@ -1,0 +1,35 @@
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-transport:compileJava
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes
+> Task :hyperraft-transport:jar
+> Task :hyperraft-transport:generateSbeFixtures UP-TO-DATE
+> Task :hyperraft-transport:compileTestFixturesJava UP-TO-DATE
+> Task :hyperraft-transport:processTestFixturesResources UP-TO-DATE
+> Task :hyperraft-transport:testFixturesClasses UP-TO-DATE
+> Task :hyperraft-transport:testFixturesJar UP-TO-DATE
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes UP-TO-DATE
+> Task :hyperraft-tools:jar UP-TO-DATE
+> Task :hyperraft-transport:compileTestJava UP-TO-DATE
+> Task :hyperraft-transport:processTestResources NO-SOURCE
+> Task :hyperraft-transport:testClasses UP-TO-DATE
+> Task :hyperraft-transport:test
+> Task :hyperraft-observability:compileJava UP-TO-DATE
+> Task :hyperraft-observability:processResources UP-TO-DATE
+> Task :hyperraft-observability:classes UP-TO-DATE
+> Task :hyperraft-observability:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:compileJava
+> Task :hyperraft-transport-aeron:processResources UP-TO-DATE
+> Task :hyperraft-transport-aeron:classes
+> Task :hyperraft-transport-aeron:compileTestJava
+> Task :hyperraft-transport-aeron:processTestResources NO-SOURCE
+> Task :hyperraft-transport-aeron:testClasses
+> Task :hyperraft-transport-aeron:test
+
+BUILD SUCCESSFUL in 11s
+19 actionable tasks: 6 executed, 13 up-to-date

@@ -45,6 +45,10 @@ final class ReplicaTransferFlow {
         return source.blocked() || quorum.active();
     }
 
+    long nextDeadlineNanos() {
+        return Math.min(source.nextDeadlineNanos(), quorum.nextDeadlineNanos());
+    }
+
     boolean tick(long now) {
         source.expire(now);
         boolean worked = quorum.tick(now);

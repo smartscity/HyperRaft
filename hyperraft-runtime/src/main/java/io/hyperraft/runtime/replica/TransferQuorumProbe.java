@@ -32,6 +32,10 @@ final class TransferQuorumProbe {
                 reads.admit(deadline), result, completion);
     }
 
+    long nextDeadlineNanos() {
+        return pending == null ? Long.MAX_VALUE : pending.deadline();
+    }
+
     boolean active() {
         return pending != null;
     }

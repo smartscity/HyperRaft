@@ -274,6 +274,14 @@ public final class ReplicaElection {
         deadline.reset();
     }
 
+    /**
+     * Returns only an election timeout eligible under the existing role/voter rule.
+     */
+    public long nextDeadlineNanos() {
+        return role == ReplicaRole.FOLLOWER && isVoter(localNode)
+                ? deadline.expiresAt() : Long.MAX_VALUE;
+    }
+
     public boolean expired(long now) {
         return role == ReplicaRole.FOLLOWER && isVoter(localNode) && deadline.expired(now);
     }

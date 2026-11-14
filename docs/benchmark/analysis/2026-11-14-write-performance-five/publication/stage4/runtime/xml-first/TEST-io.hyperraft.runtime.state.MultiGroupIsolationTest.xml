@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.MultiGroupIsolationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:15:54.974Z" hostname="LideMacBook-Pro-2.local" time="130.122">
+  <properties/>
+  <testcase name="eightyPercentHotBacklogYieldsToColdGroupsThroughFiveHundredGroups(Path)" classname="io.hyperraft.runtime.state.MultiGroupIsolationTest" time="129.492"/>
+  <testcase name="blockedCallbackDelaysItsStripeButOtherStripeProgressesThenRecovers(Path)" classname="io.hyperraft.runtime.state.MultiGroupIsolationTest" time="0.629"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

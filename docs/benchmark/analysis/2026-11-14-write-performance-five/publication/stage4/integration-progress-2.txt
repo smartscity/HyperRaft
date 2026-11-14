@@ -1,0 +1,739 @@
+37864:
+2026-11-14 20:49:49
+Full thread dump OpenJDK 64-Bit Server VM (21.0.12.1+1-LTS mixed mode):
+
+Threads class SMR info:
+_java_thread_list=0x00007ff149ce7630, length=42, elements={
+0x00007ff143808600, 0x00007ff14301e000, 0x00007ff14301e800, 0x00007ff145812a00,
+0x00007ff14383da00, 0x00007ff14383e200, 0x00007ff14383ea00, 0x00007ff14383f200,
+0x00007ff14301f000, 0x00007ff145810800, 0x00007ff145860a00, 0x00007ff143107c00,
+0x00007ff145855800, 0x00007ff14d128600, 0x00007ff14d19d200, 0x00007ff1467b4800,
+0x00007ff149010200, 0x00007ff14a0b2000, 0x00007ff14352fc00, 0x00007ff14d03b200,
+0x00007ff14c188200, 0x00007ff14c374800, 0x00007ff1459f7a00, 0x00007ff14c372a00,
+0x00007ff14d03ec00, 0x00007ff14c3c4e00, 0x00007ff14c190000, 0x00007ff14c3c3600,
+0x00007ff14346cc00, 0x00007ff14c060c00, 0x00007ff149011200, 0x00007ff146f08200,
+0x00007ff14cac2000, 0x00007ff1460e5c00, 0x00007ff145da3400, 0x00007ff1430c7800,
+0x00007ff14c225e00, 0x00007ff14c196a00, 0x00007ff143311000, 0x00007ff143528600,
+0x00007ff146753000, 0x00007ff14c197a00
+}
+
+"Test worker" #1 [10243] prio=5 os_prio=31 cpu=32015.70ms elapsed=742.79s tid=0x00007ff143808600 nid=10243 waiting on condition  [0x00007000090ae000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007ffe00a50> (a java.util.concurrent.CompletableFuture$Signaller)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+	at java.util.concurrent.CompletableFuture$Signaller.block(java.base@21.0.12.1/CompletableFuture.java:1866)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.CompletableFuture.timedGet(java.base@21.0.12.1/CompletableFuture.java:1939)
+	at java.util.concurrent.CompletableFuture.get(java.base@21.0.12.1/CompletableFuture.java:2095)
+	at io.hyperraft.integration.TypedWriteIntegrationTest.hotGroupYieldsStripeToOtherGroupAfterBoundedDrain(TypedWriteIntegrationTest.java:737)
+	at java.lang.invoke.LambdaForm$DMH/0x00000008000d6000.invokeSpecial(java.base@21.0.12.1/LambdaForm$DMH)
+	at java.lang.invoke.LambdaForm$MH/0x0000000800782c00.invoke(java.base@21.0.12.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.invokeExact_MT(java.base@21.0.12.1/Invokers$Holder)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(java.base@21.0.12.1/DirectMethodHandleAccessor.java:154)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invoke(java.base@21.0.12.1/DirectMethodHandleAccessor.java:103)
+	at java.lang.reflect.Method.invoke(java.base@21.0.12.1/Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:786)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:514)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor$$Lambda/0x000000080020ba68.apply(Unknown Source)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$$Lambda/0x0000000800209000.apply(Unknown Source)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$$Lambda/0x000000080024c798.apply(Unknown Source)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$4(TestMethodTestDescriptor.java:221)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor$$Lambda/0x000000080024a518.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:217)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:159)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:157)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234428.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234200.invoke(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x000000080022fc38.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService$$Lambda/0x0000000800234f40.accept(Unknown Source)
+	at java.util.ArrayList.forEach(java.base@21.0.12.1/ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234428.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234200.invoke(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x000000080022fc38.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService$$Lambda/0x0000000800234f40.accept(Unknown Source)
+	at java.util.ArrayList.forEach(java.base@21.0.12.1/ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234428.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x0000000800234200.invoke(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask$$Lambda/0x000000080022fc38.execute(Unknown Source)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:230)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:204)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:172)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:101)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:64)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator$$Lambda/0x000000080021b9d8.accept(Unknown Source)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:150)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:63)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:109)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:91)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.InterceptingLauncher$$Lambda/0x000000080019cfd0.proceed(Unknown Source)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor$CollectAllTestClassesExecutor.processAllTestClasses(JUnitPlatformTestClassProcessor.java:124)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor$CollectAllTestClassesExecutor.access$000(JUnitPlatformTestClassProcessor.java:99)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor.stop(JUnitPlatformTestClassProcessor.java:94)
+	at org.gradle.api.internal.tasks.testing.SuiteTestClassProcessor.stop(SuiteTestClassProcessor.java:63)
+	at java.lang.invoke.LambdaForm$DMH/0x0000000800138000.invokeInterface(java.base@21.0.12.1/LambdaForm$DMH)
+	at java.lang.invoke.LambdaForm$MH/0x0000000800138800.invoke(java.base@21.0.12.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.invokeExact_MT(java.base@21.0.12.1/Invokers$Holder)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(java.base@21.0.12.1/DirectMethodHandleAccessor.java:153)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invoke(java.base@21.0.12.1/DirectMethodHandleAccessor.java:103)
+	at java.lang.reflect.Method.invoke(java.base@21.0.12.1/Method.java:580)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:36)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:24)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:92)
+	at jdk.proxy1.$Proxy4.stop(jdk.proxy1/Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$3.run(TestWorker.java:200)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:132)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+"Reference Handler" #9 [29955] daemon prio=10 os_prio=31 cpu=22.05ms elapsed=742.75s tid=0x00007ff14301e000 nid=29955 waiting on condition  [0x00007000099cf000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@21.0.12.1/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@21.0.12.1/Reference.java:246)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@21.0.12.1/Reference.java:208)
+
+"Finalizer" #10 [25347] daemon prio=8 os_prio=31 cpu=0.20ms elapsed=742.75s tid=0x00007ff14301e800 nid=25347 in Object.wait()  [0x0000700009ad2000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@21.0.12.1/Native Method)
+	- waiting on <0x00000007e0205d70> (a java.lang.ref.NativeReferenceQueue$Lock)
+	at java.lang.Object.wait(java.base@21.0.12.1/Object.java:366)
+	at java.lang.Object.wait(java.base@21.0.12.1/Object.java:339)
+	at java.lang.ref.NativeReferenceQueue.await(java.base@21.0.12.1/NativeReferenceQueue.java:48)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.12.1/ReferenceQueue.java:158)
+	at java.lang.ref.NativeReferenceQueue.remove(java.base@21.0.12.1/NativeReferenceQueue.java:89)
+	- locked <0x00000007e0205d70> (a java.lang.ref.NativeReferenceQueue$Lock)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@21.0.12.1/Finalizer.java:173)
+
+"Signal Dispatcher" #11 [25603] daemon prio=9 os_prio=31 cpu=0.81ms elapsed=742.75s tid=0x00007ff145812a00 nid=25603 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #12 [26115] daemon prio=9 os_prio=31 cpu=219.43ms elapsed=742.75s tid=0x00007ff14383da00 nid=26115 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Monitor Deflation Thread" #13 [29443] daemon prio=9 os_prio=31 cpu=38.71ms elapsed=742.75s tid=0x00007ff14383e200 nid=29443 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #14 [26627] daemon prio=9 os_prio=31 cpu=40896.86ms elapsed=742.75s tid=0x00007ff14383ea00 nid=26627 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #17 [27139] daemon prio=9 os_prio=31 cpu=5479.75ms elapsed=742.75s tid=0x00007ff14383f200 nid=27139 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Notification Thread" #18 [27395] daemon prio=9 os_prio=31 cpu=51.83ms elapsed=742.71s tid=0x00007ff14301f000 nid=27395 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #19 [28675] daemon prio=8 os_prio=31 cpu=5.24ms elapsed=742.71s tid=0x00007ff145810800 nid=28675 waiting on condition  [0x000070000a1e7000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e020d7c0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1886)
+	at java.lang.ref.ReferenceQueue.await(java.base@21.0.12.1/ReferenceQueue.java:71)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.12.1/ReferenceQueue.java:143)
+	at java.lang.ref.ReferenceQueue.remove(java.base@21.0.12.1/ReferenceQueue.java:218)
+	at jdk.internal.ref.CleanerImpl.run(java.base@21.0.12.1/CleanerImpl.java:140)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.12.1/InnocuousThread.java:186)
+
+"/127.0.0.1:64523 to /127.0.0.1:64521 workers" #21 [32771] prio=5 os_prio=31 cpu=7.06ms elapsed=742.37s tid=0x00007ff145860a00 nid=32771 waiting on condition  [0x000070000a3ed000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e020dcd8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at org.gradle.internal.remote.internal.hub.queue.EndPointQueue.take(EndPointQueue.java:49)
+	at org.gradle.internal.remote.internal.hub.MessageHub$Handler.run(MessageHub.java:403)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"/127.0.0.1:64523 to /127.0.0.1:64521 workers Thread 2" #22 [43011] prio=5 os_prio=31 cpu=53.50ms elapsed=742.35s tid=0x00007ff143107c00 nid=43011 waiting on condition  [0x000070000a4f0000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e02066a8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at org.gradle.internal.remote.internal.hub.queue.EndPointQueue.take(EndPointQueue.java:49)
+	at org.gradle.internal.remote.internal.hub.MessageHub$ConnectionDispatch.run(MessageHub.java:322)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"/127.0.0.1:64523 to /127.0.0.1:64521 workers Thread 3" #23 [33283] prio=5 os_prio=31 cpu=6.17ms elapsed=742.35s tid=0x00007ff145855800 nid=33283 runnable  [0x000070000a5f3000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.KQueue.poll(java.base@21.0.12.1/Native Method)
+	at sun.nio.ch.KQueueSelectorImpl.doSelect(java.base@21.0.12.1/KQueueSelectorImpl.java:125)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@21.0.12.1/SelectorImpl.java:130)
+	- locked <0x00000007e020e2b0> (a sun.nio.ch.Util$2)
+	- locked <0x00000007e020e258> (a sun.nio.ch.KQueueSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@21.0.12.1/SelectorImpl.java:147)
+	at org.gradle.internal.remote.internal.inet.SocketConnection$SocketInputStream.read(SocketConnection.java:187)
+	at com.esotericsoftware.kryo.io.Input.fill(Input.java:146)
+	at com.esotericsoftware.kryo.io.Input.require(Input.java:178)
+	at com.esotericsoftware.kryo.io.Input.readByte(Input.java:295)
+	at org.gradle.internal.serialize.kryo.KryoBackedDecoder.readByte(KryoBackedDecoder.java:88)
+	at org.gradle.internal.remote.internal.hub.InterHubMessageSerializer$MessageReader.read(InterHubMessageSerializer.java:64)
+	at org.gradle.internal.remote.internal.hub.InterHubMessageSerializer$MessageReader.read(InterHubMessageSerializer.java:52)
+	at org.gradle.internal.remote.internal.inet.SocketConnection.receive(SocketConnection.java:83)
+	at org.gradle.internal.remote.internal.hub.MessageHub$ConnectionReceive.run(MessageHub.java:270)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"junit-jupiter-timeout-watcher" #1846 [67667] prio=10 os_prio=31 cpu=0.34ms elapsed=480.79s tid=0x00007ff14d128600 nid=67667 waiting on condition  [0x000070000a2ea000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e0fcd0b8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@21.0.12.1/ScheduledThreadPoolExecutor.java:1170)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@21.0.12.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"Attach Listener" #4359 [127299] daemon prio=9 os_prio=31 cpu=5.08ms elapsed=288.84s tid=0x00007ff14d19d200 nid=127299 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"ForkJoinPool.commonPool-worker-7" #6744 [39747] daemon prio=5 os_prio=31 cpu=1.04ms elapsed=19.29s tid=0x00007ff1467b4800 nid=39747 waiting on condition  [0x000070000d47d000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e04be2e8> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@21.0.12.1/LockSupport.java:449)
+	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@21.0.12.1/ForkJoinPool.java:1891)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@21.0.12.1/ForkJoinPool.java:1809)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@21.0.12.1/ForkJoinWorkerThread.java:188)
+
+"aeron-executor" #6779 [74235] prio=5 os_prio=31 cpu=199.57ms elapsed=17.83s tid=0x00007ff149010200 nid=74235 waiting on condition  [0x000070000af0e000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+	at org.agrona.concurrent.SleepingIdleStrategy.idle(SleepingIdleStrategy.java:81)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"/var/folders/5z/3rn3wkms6mzdfwd7cvnwlx6w0000gn/T/junit-18184543612245796377/aeron [sender,receiver,driver-conductor]" #6780 [71227] prio=5 os_prio=31 cpu=1163.18ms elapsed=17.83s tid=0x00007ff14a0b2000 nid=71227 runnable  [0x000070000b31a000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+	at org.agrona.concurrent.BackoffIdleStrategy.idle(BackoffIdleStrategy.java:223)
+	at org.agrona.concurrent.BackoffIdleStrategy.idle(BackoffIdleStrategy.java:185)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-1-state-1" #6781 [85223] prio=5 os_prio=31 cpu=0.30ms elapsed=17.53s tid=0x00007ff14352fc00 nid=85223 waiting on condition  [0x000070000b41c000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e5800098> (a java.util.concurrent.CountDownLatch$Sync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1133)
+	at java.util.concurrent.CountDownLatch.await(java.base@21.0.12.1/CountDownLatch.java:230)
+	at io.hyperraft.integration.TypedWriteIntegrationTest$Counter.apply(TypedWriteIntegrationTest.java:1262)
+	at io.hyperraft.runtime.state.TypedStateMachineApplier.applyCommand(TypedStateMachineApplier.java:40)
+	at io.hyperraft.runtime.state.TypedStateMachineApplier.apply(TypedStateMachineApplier.java:36)
+	at io.hyperraft.server.TracedCommittedEntryApplier.apply(TracedCommittedEntryApplier.java:22)
+	at io.hyperraft.runtime.state.ApplyGroup.apply(ApplyGroup.java:203)
+	at io.hyperraft.runtime.state.ApplyGroup.applyCommitted(ApplyGroup.java:157)
+	at io.hyperraft.runtime.state.CommittedApply.execute(CommittedApply.java:44)
+	at io.hyperraft.runtime.state.StateStripe.execute(StateStripe.java:269)
+	at io.hyperraft.runtime.state.StateStripe$$Lambda/0x00000008003d0cf8.accept(Unknown Source)
+	at io.hyperraft.tools.concurrent.mailbox.DisruptorMailbox.drain(DisruptorMailbox.java:94)
+	at io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:233)
+	at io.hyperraft.runtime.state.StateStripe$$Lambda/0x00000008003d0670.run(Unknown Source)
+	at java.util.concurrent.Executors$RunnableAdapter.call(java.base@21.0.12.1/Executors.java:572)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.12.1/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6782 [80451] prio=5 os_prio=31 cpu=17.87ms elapsed=17.53s tid=0x00007ff14d03b200 nid=80451 waiting on condition  [0x000070000b520000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-1-1" #6783 [78271] prio=5 os_prio=31 cpu=1361.34ms elapsed=17.52s tid=0x00007ff14c188200 nid=78271 runnable  [0x000070000b623000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e4200168> (a io.hyperraft.server.ProtocolShard)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+	at io.hyperraft.server.ProtocolShard.run(ProtocolShard.java:119)
+	at io.hyperraft.server.ProtocolShard$$Lambda/0x000000080040aa80.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-write-results-1" #6784 [51831] prio=5 os_prio=31 cpu=0.09ms elapsed=17.52s tid=0x00007ff14c374800 nid=51831 waiting on condition  [0x000070000b726000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e587ebb8> (a java.util.concurrent.Semaphore$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1133)
+	at java.util.concurrent.Semaphore.acquire(java.base@21.0.12.1/Semaphore.java:318)
+	at io.hyperraft.server.write.WriteResultDispatch.run(WriteResultDispatch.java:58)
+	at io.hyperraft.server.write.WriteResultDispatch$$Lambda/0x000000080040aca8.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6785 [75187] prio=5 os_prio=31 cpu=17.95ms elapsed=17.52s tid=0x00007ff1459f7a00 nid=75187 waiting on condition  [0x000070000b829000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-1-2" #6786 [90467] prio=5 os_prio=31 cpu=1206.53ms elapsed=17.52s tid=0x00007ff14c372a00 nid=90467 runnable  [0x000070000b92c000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x000000080040f380.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-2-state-1" #6787 [53851] prio=5 os_prio=31 cpu=14.88ms elapsed=17.21s tid=0x00007ff14d03ec00 nid=53851 waiting on condition  [0x000070000ba2f000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007ea811d70> (a io.hyperraft.runtime.state.StateWorkSignal)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at io.hyperraft.runtime.state.StateWorkSignal.awaitWork(StateWorkSignal.java:36)
+	at io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:235)
+	at io.hyperraft.runtime.state.StateStripe$$Lambda/0x00000008003d0670.run(Unknown Source)
+	at java.util.concurrent.Executors$RunnableAdapter.call(java.base@21.0.12.1/Executors.java:572)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.12.1/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6788 [128207] prio=5 os_prio=31 cpu=17.22ms elapsed=17.21s tid=0x00007ff14c3c4e00 nid=128207 waiting on condition  [0x000070000bb32000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-2-1" #6789 [58787] prio=5 os_prio=31 cpu=1244.58ms elapsed=17.21s tid=0x00007ff14c190000 nid=58787 runnable  [0x000070000bc35000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e42002b8> (a io.hyperraft.server.ProtocolShard)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+	at io.hyperraft.server.ProtocolShard.run(ProtocolShard.java:119)
+	at io.hyperraft.server.ProtocolShard$$Lambda/0x000000080040aa80.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-write-results-1" #6790 [35591] prio=5 os_prio=31 cpu=0.07ms elapsed=17.21s tid=0x00007ff14c3c3600 nid=35591 waiting on condition  [0x000070000bd38000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e587eec0> (a java.util.concurrent.Semaphore$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1133)
+	at java.util.concurrent.Semaphore.acquire(java.base@21.0.12.1/Semaphore.java:318)
+	at io.hyperraft.server.write.WriteResultDispatch.run(WriteResultDispatch.java:58)
+	at io.hyperraft.server.write.WriteResultDispatch$$Lambda/0x000000080040aca8.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6791 [69147] prio=5 os_prio=31 cpu=17.14ms elapsed=17.21s tid=0x00007ff14346cc00 nid=69147 waiting on condition  [0x000070000be3b000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-2-2" #6792 [50467] prio=5 os_prio=31 cpu=1181.26ms elapsed=17.20s tid=0x00007ff14c060c00 nid=50467 runnable  [0x000070000bf3e000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x000000080040f380.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-1-3" #6793 [65211] prio=5 os_prio=31 cpu=61.47ms elapsed=17.03s tid=0x00007ff149011200 nid=65211 runnable  [0x000070000c041000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.FileDispatcherImpl.force0(java.base@21.0.12.1/Native Method)
+	at sun.nio.ch.FileDispatcherImpl.force(java.base@21.0.12.1/FileDispatcherImpl.java:37)
+	at sun.nio.ch.FileChannelImpl.force(java.base@21.0.12.1/FileChannelImpl.java:525)
+	at io.hyperraft.storage.file.DurableFileIo$1.force(DurableFileIo.java:25)
+	at io.hyperraft.storage.log.LogSegment.force(LogSegment.java:102)
+	at io.hyperraft.storage.log.LogSegment.force(LogSegment.java:95)
+	at io.hyperraft.storage.log.ActiveSegmentWriter.append(ActiveSegmentWriter.java:51)
+	at io.hyperraft.storage.log.LogSegment.append(LogSegment.java:182)
+	at io.hyperraft.storage.log.SegmentCatalog.append(SegmentCatalog.java:218)
+	at io.hyperraft.storage.log.FileLogStorage.replaceSuffix(FileLogStorage.java:423)
+	- locked <0x00000007e5800428> (a io.hyperraft.storage.log.FileLogStorage)
+	at io.hyperraft.runtime.replica.StorageWrite$AppendCommit.execute(StorageWrite.java:274)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue.consume(OrderedStorageQueue.java:260)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue$$Lambda/0x00000008004b6fe8.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-1-4" #6794 [82627] prio=5 os_prio=31 cpu=57.86ms elapsed=17.03s tid=0x00007ff146f08200 nid=82627 waiting on condition  [0x000070000c144000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e587f060> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-2-3" #6795 [68395] prio=5 os_prio=31 cpu=49.14ms elapsed=16.93s tid=0x00007ff14cac2000 nid=68395 waiting on condition  [0x000070000c247000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e58fd870> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-2-4" #6796 [63015] prio=5 os_prio=31 cpu=48.94ms elapsed=16.90s tid=0x00007ff1460e5c00 nid=63015 runnable  [0x000070000c34a000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.FileDispatcherImpl.force0(java.base@21.0.12.1/Native Method)
+	at sun.nio.ch.FileDispatcherImpl.force(java.base@21.0.12.1/FileDispatcherImpl.java:37)
+	at sun.nio.ch.FileChannelImpl.force(java.base@21.0.12.1/FileChannelImpl.java:525)
+	at io.hyperraft.storage.file.DurableFileIo$1.force(DurableFileIo.java:25)
+	at io.hyperraft.storage.log.LogSegment.force(LogSegment.java:102)
+	at io.hyperraft.storage.log.LogSegment.force(LogSegment.java:95)
+	at io.hyperraft.storage.log.ActiveSegmentWriter.append(ActiveSegmentWriter.java:51)
+	at io.hyperraft.storage.log.LogSegment.append(LogSegment.java:182)
+	at io.hyperraft.storage.log.SegmentCatalog.append(SegmentCatalog.java:218)
+	at io.hyperraft.storage.log.FileLogStorage.replaceSuffix(FileLogStorage.java:423)
+	- locked <0x00000007e587f1c8> (a io.hyperraft.storage.log.FileLogStorage)
+	at io.hyperraft.runtime.replica.FollowerAppendFlow.lambda$accept$3(FollowerAppendFlow.java:72)
+	at io.hyperraft.runtime.replica.FollowerAppendFlow$$Lambda/0x000000080044f3f8.run(Unknown Source)
+	at io.hyperraft.runtime.replica.StorageWrite$Action.execute(StorageWrite.java:37)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue.consume(OrderedStorageQueue.java:260)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue$$Lambda/0x0000000800443628.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-3-state-1" #6797 [67975] prio=5 os_prio=31 cpu=14.22ms elapsed=16.65s tid=0x00007ff145da3400 nid=67975 waiting on condition  [0x000070000c44d000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e896f440> (a io.hyperraft.runtime.state.StateWorkSignal)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at io.hyperraft.runtime.state.StateWorkSignal.awaitWork(StateWorkSignal.java:36)
+	at io.hyperraft.runtime.state.StateStripe.run(StateStripe.java:235)
+	at io.hyperraft.runtime.state.StateStripe$$Lambda/0x00000008003d0670.run(Unknown Source)
+	at java.util.concurrent.Executors$RunnableAdapter.call(java.base@21.0.12.1/Executors.java:572)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.12.1/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6798 [62215] prio=5 os_prio=31 cpu=16.21ms elapsed=16.65s tid=0x00007ff1430c7800 nid=62215 waiting on condition  [0x000070000c550000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-3-1" #6799 [87491] prio=5 os_prio=31 cpu=1189.49ms elapsed=16.64s tid=0x00007ff14c225e00 nid=87491 runnable  [0x000070000c653000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e58fdab8> (a io.hyperraft.server.ProtocolShard)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:269)
+	at io.hyperraft.server.ProtocolShard.run(ProtocolShard.java:119)
+	at io.hyperraft.server.ProtocolShard$$Lambda/0x000000080040aa80.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-write-results-1" #6800 [91063] prio=5 os_prio=31 cpu=0.13ms elapsed=16.64s tid=0x00007ff14c196a00 nid=91063 waiting on condition  [0x000070000c756000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e4200548> (a java.util.concurrent.Semaphore$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1133)
+	at java.util.concurrent.Semaphore.acquire(java.base@21.0.12.1/Semaphore.java:318)
+	at io.hyperraft.server.write.WriteResultDispatch.run(WriteResultDispatch.java:58)
+	at io.hyperraft.server.write.WriteResultDispatch$$Lambda/0x000000080040aca8.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"aeron-client" #6801 [71103] prio=5 os_prio=31 cpu=16.27ms elapsed=16.63s tid=0x00007ff143311000 nid=71103 waiting on condition  [0x000070000c859000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.12.1/Native Method)
+	at java.lang.Thread.sleep(java.base@21.0.12.1/Thread.java:509)
+	at org.agrona.concurrent.SleepingMillisIdleStrategy.idle(SleepingMillisIdleStrategy.java:67)
+	at org.agrona.concurrent.AgentRunner.doWork(AgentRunner.java:313)
+	at org.agrona.concurrent.AgentRunner.workLoop(AgentRunner.java:304)
+	at org.agrona.concurrent.AgentRunner.run(AgentRunner.java:162)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-3-2" #6802 [47151] prio=5 os_prio=31 cpu=1128.67ms elapsed=16.62s tid=0x00007ff143528600 nid=47151 runnable  [0x000070000c95c000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.12.1/LockSupport.java:410)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.poll(AeronWriteServer.java:150)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer.lambda$start$2(AeronWriteServer.java:94)
+	at io.hyperraft.transport.aeron.rpc.AeronWriteServer$$Lambda/0x000000080040f380.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-3-3" #6803 [129227] prio=5 os_prio=31 cpu=50.13ms elapsed=16.60s tid=0x00007ff146753000 nid=129227 waiting on condition  [0x000070000ca5f000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.12.1/Native Method)
+	- parking to wait for  <0x00000007e587f348> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.12.1/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.12.1/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.12.1/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.12.1/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.ArrayBlockingQueue.take(java.base@21.0.12.1/ArrayBlockingQueue.java:420)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.12.1/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"hyperraft-node-3-4" #6804 [126611] prio=5 os_prio=31 cpu=48.71ms elapsed=16.58s tid=0x00007ff14c197a00 nid=126611 runnable  [0x000070000cb62000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.UnixFileDispatcherImpl.write0(java.base@21.0.12.1/Native Method)
+	at sun.nio.ch.UnixFileDispatcherImpl.write(java.base@21.0.12.1/UnixFileDispatcherImpl.java:65)
+	at sun.nio.ch.IOUtil.writeFromNativeBuffer(java.base@21.0.12.1/IOUtil.java:137)
+	at sun.nio.ch.IOUtil.write(java.base@21.0.12.1/IOUtil.java:102)
+	at sun.nio.ch.IOUtil.write(java.base@21.0.12.1/IOUtil.java:72)
+	at sun.nio.ch.FileChannelImpl.write(java.base@21.0.12.1/FileChannelImpl.java:300)
+	- locked <0x00000007e5c02878> (a java.lang.Object)
+	at io.hyperraft.storage.file.DurableFileIo$1.write(DurableFileIo.java:19)
+	at io.hyperraft.storage.log.ActiveSegmentWriter.writeChunk(ActiveSegmentWriter.java:62)
+	at io.hyperraft.storage.log.ActiveSegmentWriter.append(ActiveSegmentWriter.java:48)
+	at io.hyperraft.storage.log.LogSegment.append(LogSegment.java:182)
+	at io.hyperraft.storage.log.SegmentCatalog.append(SegmentCatalog.java:218)
+	at io.hyperraft.storage.log.FileLogStorage.replaceSuffix(FileLogStorage.java:423)
+	- locked <0x00000007e4200750> (a io.hyperraft.storage.log.FileLogStorage)
+	at io.hyperraft.runtime.replica.FollowerAppendFlow.lambda$accept$3(FollowerAppendFlow.java:72)
+	at io.hyperraft.runtime.replica.FollowerAppendFlow$$Lambda/0x000000080044f3f8.run(Unknown Source)
+	at io.hyperraft.runtime.replica.StorageWrite$Action.execute(StorageWrite.java:37)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue.consume(OrderedStorageQueue.java:260)
+	at io.hyperraft.runtime.replica.OrderedStorageQueue$$Lambda/0x0000000800443628.run(Unknown Source)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.12.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.12.1/ThreadPoolExecutor.java:642)
+	at io.hyperraft.tools.concurrent.ExecutorFactory.lambda$create$0(ExecutorFactory.java:34)
+	at io.hyperraft.tools.concurrent.ExecutorFactory$$Lambda/0x00000008003d0898.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.12.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.12.1/Thread.java:1583)
+
+"G1 Conc#2" os_prio=31 cpu=14323.16ms elapsed=741.83s tid=0x00007ff145605340 nid=36611 runnable  
+
+"G1 Conc#1" os_prio=31 cpu=14314.25ms elapsed=741.83s tid=0x00007ff14990a330 nid=40195 runnable  
+
+"GC Thread#9" os_prio=31 cpu=6422.26ms elapsed=741.83s tid=0x00007ff1453c3f80 nid=35843 runnable  
+
+"GC Thread#8" os_prio=31 cpu=6433.44ms elapsed=742.22s tid=0x00007ff14248c1e0 nid=40707 runnable  
+
+"GC Thread#7" os_prio=31 cpu=6410.23ms elapsed=742.22s tid=0x00007ff148005380 nid=40963 runnable  
+
+"GC Thread#6" os_prio=31 cpu=6461.89ms elapsed=742.22s tid=0x00007ff148004fe0 nid=41219 runnable  
+
+"GC Thread#5" os_prio=31 cpu=6388.99ms elapsed=742.22s tid=0x00007ff14538cae0 nid=34563 runnable  
+
+"GC Thread#4" os_prio=31 cpu=6429.01ms elapsed=742.22s tid=0x00007ff14248a240 nid=41987 runnable  
+
+"GC Thread#3" os_prio=31 cpu=6395.39ms elapsed=742.22s tid=0x00007ff142489820 nid=34307 runnable  
+
+"GC Thread#2" os_prio=31 cpu=6381.63ms elapsed=742.22s tid=0x00007ff14538c150 nid=34051 runnable  
+
+"GC Thread#1" os_prio=31 cpu=6419.14ms elapsed=742.22s tid=0x00007ff142488e00 nid=33795 runnable  
+
+"VM Thread" os_prio=31 cpu=369.22ms elapsed=742.77s tid=0x00007ff142384ad0 nid=18179 runnable  
+
+"VM Periodic Task Thread" os_prio=31 cpu=225.25ms elapsed=742.78s tid=0x00007ff142375520 nid=20995 waiting on condition  
+
+"G1 Service" os_prio=31 cpu=111.22ms elapsed=742.79s tid=0x00007ff14236faf0 nid=21507 runnable  
+
+"G1 Refine#0" os_prio=31 cpu=312.67ms elapsed=742.79s tid=0x00007ff1428f4a00 nid=16387 runnable  
+
+"G1 Conc#0" os_prio=31 cpu=14333.21ms elapsed=742.79s tid=0x00007ff142325940 nid=12035 runnable  
+
+"G1 Main Marker" os_prio=31 cpu=53.54ms elapsed=742.79s tid=0x00007ff142407380 nid=11779 runnable  
+
+"GC Thread#0" os_prio=31 cpu=6389.13ms elapsed=742.79s tid=0x00007ff142212ec0 nid=13315 runnable  
+
+JNI global refs: 35, weak refs: 0
+

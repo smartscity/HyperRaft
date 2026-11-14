@@ -194,3 +194,65 @@ The [pipeline revision](../../engineering/Write-Pipeline-Replica-2026-11-11.md)
 is implementation-only, with all validation NOT RUN at the user's request.
 [Historical autonomous-consumer validation](../../engineering/Normal-Write-Autonomous-Storage-2026-11-07.md)
 does not validate the new revision.
+
+## Ready and timer scheduling (A2, 2026-11-14)
+
+`ReplicaDispatcher` has a caller-driven duty for composition by Server and retains
+its shared-executor `start` entry. `ReplicaDispatchGeneration` owns each execution
+lifetime; `ReplicaSchedule` owns one deduplicated ready ticket and one indexed
+heap timer per registered Replica. An idle Group runs only after a signal or an
+eligible owner deadline. There is no fixed full-roster polling fallback.
+
+Tickets transition through IDLE, QUEUED, RUNNING, RESIGNALLED and STOPPED. A signal
+while RUNNING survives the turn's deadline calculation and places that ticket at
+the ready tail. Ready/timer changes hold a short scheduler monitor; protocol steps,
+owner deadline calculation, lifecycle methods and wake callbacks run outside it.
+The consumer uses the existing `ReplicaRuntime.step` / `ReplicaAgent.step` path,
+including its current turn, completion, ACK and append bounds. A hot Group cannot
+replace another Group's ready position. Timer updates/removal retain one identity
+and do not accumulate stale entries.
+
+`ReplicaReadySignal` connects successful inbox/read/typed-transfer/governance
+admission and storage completion to that ticket. Accepted ReadIndex completion
+also signals the owner for cleanup and transfer/governance continuations. Snapshot
+freeze/restore completion and Leader Snapshot publication failure publish ready
+work; callbacks do not advance the protocol themselves. Governed membership
+result completion and external snapshot-baseline handoff also signal readiness.
+Late signals after detach cannot revive an old registration.
+
+Deadline authority stays with the existing owners: election eligibility,
+heartbeat/request retry, open ReadIndex batch sealing and every pending read
+expiry, source-transfer attempts, quorum probes, prepared governance slots, and
+Snapshot chunk retry. ReplicaAgent aggregates these deadlines under its own
+serialization boundary. An exclusive storage barrier suppresses only actions
+which cannot currently run; its completion signal restores their opportunity.
+Read expiry and legal heartbeat work remain eligible. State sampling has its own
+100 ms maintenance deadline; a failed sample retains publication age but schedules
+its next attempt rather than spinning on an expired timestamp. Sampling does not
+control Raft eligibility.
+
+Snapshot publication failures notify the owner once per completed send. The next
+attempt is eligible no earlier than that send's start plus the configured
+heartbeat interval; this is bounded failure backoff, not the global heartbeat's
+phase. Both retry execution and timer publication use that same eligibility.
+The original chunk ACK timeout, correlation and term checks remain unchanged.
+Append retry timers exclude peers requiring or already transferring a Snapshot;
+their existing flights remain owned until normal ACK, installation or epoch
+cleanup. An expired flight which cannot run must not keep the ready queue hot.
+
+`open(wakeup)`, `doWork(maxTurns, deadlineNanos)`,
+`nextDeadlineNanos(nowNanos)`, `onOwnerThread()` and `termination()` form the
+caller-driven facade. `close()` stops claims and wakes execution without waiting
+for owner work or storage. The read-only termination stage proves that this
+generation's duty has exited; it does not prove transport or storage exit.
+Server separately waits for its execution and Replica-retirement proofs.
+If a caller-supplied wake callback throws during close, its failure propagates,
+but the actual no-duty/no-task exit proof still completes in the cleanup path.
+
+Legacy `start` retains close-before-start and restart after a prior independent
+generation actually exits. Restart during termination is rejected, instead of
+allowing two owners after Future cancellation. Every generation has fresh tickets
+and a distinct proof. New driven mode has one ownership lifetime and cannot reopen
+or switch to legacy mode, so an old caller cannot drive a replacement generation.
+The approved composition, lifecycle and validation matrix are recorded in the
+[A2 implementation design](../../engineering/Write-Performance-A2-Implementation-Design-2026-11-14.md).

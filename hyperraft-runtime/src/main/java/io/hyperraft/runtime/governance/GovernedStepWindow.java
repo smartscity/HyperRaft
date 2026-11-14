@@ -98,6 +98,17 @@ public final class GovernedStepWindow {
         identity(ticket.authorityId(), ticket.clusterId(), ticket.issuerNodeId(), ticket.issuerIncarnation());
     }
 
+    /**
+     * Returns the next eligible prepared-step expiry without changing effect state.
+     */
+    public long nextDeadlineNanos() {
+        long next = Long.MAX_VALUE;
+        for (GovernedStepSlot slot : slots.values()) {
+            next = Math.min(next, slot.nextDeadlineNanos());
+        }
+        return next;
+    }
+
     public void expire(long now) {
         slots.values().forEach(slot -> slot.expire(now));
     }

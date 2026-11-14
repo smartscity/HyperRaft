@@ -110,6 +110,20 @@ class GovernedStepSlotTest {
                 assertThrows(AdminStepFailure.class, () -> restarted.require(third.ticket())).reason());
     }
 
+    @Test
+    void onlyPreparedStepsContributeExpiryToTheWindow() {
+        var window = new GovernedStepWindow(authority, cluster, node, incarnation, 2);
+        var first = window.prepare(intent("g"), 0, 100);
+        var second = window.prepare(intent("other"), 10, 200);
+        assertEquals(100, window.nextDeadlineNanos());
+        first.claim(1);
+        assertEquals(210, window.nextDeadlineNanos());
+        window.expire(210);
+        assertEquals(Long.MAX_VALUE, window.nextDeadlineNanos());
+        assertTrue(first.blocksNewStep(), "an accepted effect has no timer but still blocks replacement");
+        assertFalse(second.blocksNewStep());
+    }
+
     private GovernedStepSlot slot(String group) {
         var intent = intent(group);
         return new GovernedStepSlot(intent, AdminStepTicket.issued(intent, 1), 0, 100);

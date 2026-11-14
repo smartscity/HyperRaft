@@ -24,9 +24,15 @@ public final class ReplicaGovernance {
     private final ArrayBlockingQueue<Command<?>> queue = new ArrayBlockingQueue<>(32);
     private final Semaphore credits = new Semaphore(32);
     private boolean running;
+    private final Runnable ready;
 
     ReplicaGovernance(UUID authority) {
+        this(authority, () -> {});
+    }
+
+    ReplicaGovernance(UUID authority, Runnable ready) {
         this.authority = authority;
+        this.ready = Objects.requireNonNull(ready, "ready");
     }
 
     public CompletableFuture<AdminStepTicket> prepare(AdminStepIntent intent, long budgetNanos) {
@@ -87,6 +93,8 @@ public final class ReplicaGovernance {
             if (!queue.offer(request)) {
                 request.result().completeExceptionally(
                         new AdminStepFailure(AdminStepFailure.Reason.BACKPRESSURE));
+            } else {
+                ready.run();
             }
         }
         return request.result();

@@ -29,6 +29,7 @@ final class LeaderReplicationFlow {
     private final ReplicationObservation observation;
     private final PeerSendQueue queuedPeers;
     private final ReplicaWriteTimeline timeline;
+    private final java.util.function.Predicate<NodeId> appendRetryEligible;
     private final AcceptedLeaderLog accepted = new AcceptedLeaderLog();
     private final LeaderProgressBatch progressBatch = new LeaderProgressBatch();
 
@@ -42,6 +43,7 @@ final class LeaderReplicationFlow {
         this.peers = peers;
         this.session = session;
         this.snapshots = snapshots;
+        appendRetryEligible = peer -> !snapshots.transferring(peer) && !session.needsSnapshot(peer);
         this.committed = committed;
         this.observation = observation;
         this.queuedPeers = new PeerSendQueue(1024, peerOutbound);
@@ -118,6 +120,20 @@ final class LeaderReplicationFlow {
         }
     }
 
+    long nextDeadlineNanos() {
+        if (!isLeader()) {
+            return Long.MAX_VALUE;
+        }
+        long next = session.heartbeatDeadlineNanos();
+        if (!storage.busy() || storage.permitsMemoryReplication()) {
+            next = Math.min(next, session.retryDeadlineNanos(appendRetryEligible));
+        }
+        if (!storage.busy()) {
+            next = Math.min(next, snapshots.nextDeadlineNanos(System.nanoTime()));
+        }
+        return next;
+    }
+
     boolean tick(long now) {
         if (!isLeader()) {
             return false;
@@ -125,6 +141,11 @@ final class LeaderReplicationFlow {
         if (session.heartbeatDue(now)) {
             heartbeat(now);
             return true;
+        }
+        if (((!storage.busy() || storage.permitsMemoryReplication())
+                && session.retryDeadlineNanos(appendRetryEligible) <= now)
+                || (!storage.busy() && snapshots.nextDeadlineNanos(now) <= now)) {
+            sendAll();
         }
         return false;
     }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.MembershipSnapshotAcceptanceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:42:36.823Z" hostname="LideMacBook-Pro-2.local" time="5.416">
+  <properties/>
+  <testcase name="learnerInstallsSnapshotWithMembershipAndResumesTail()" classname="io.hyperraft.integration.MembershipSnapshotAcceptanceTest" time="3.726"/>
+  <testcase name="snapshotAtCommittedJointBoundaryCarriesJointRule()" classname="io.hyperraft.integration.MembershipSnapshotAcceptanceTest" time="1.69"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

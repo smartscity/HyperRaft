@@ -1,0 +1,67 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes UP-TO-DATE
+> Task :hyperraft-consensus:jar UP-TO-DATE
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+> Task :hyperraft-discovery:compileJava UP-TO-DATE
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes UP-TO-DATE
+> Task :hyperraft-discovery:jar UP-TO-DATE
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-observability:compileJava UP-TO-DATE
+> Task :hyperraft-observability:processResources UP-TO-DATE
+> Task :hyperraft-observability:classes UP-TO-DATE
+> Task :hyperraft-observability:jar UP-TO-DATE
+> Task :hyperraft-storage:compileJava UP-TO-DATE
+> Task :hyperraft-replication:compileJava UP-TO-DATE
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes UP-TO-DATE
+> Task :hyperraft-replication:jar UP-TO-DATE
+> Task :hyperraft-transport:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes UP-TO-DATE
+> Task :hyperraft-runtime:jar
+> Task :hyperraft-transport-aeron:compileJava UP-TO-DATE
+> Task :hyperraft-server:compileJava
+> Task :hyperraft-server:processResources NO-SOURCE
+> Task :hyperraft-server:classes
+> Task :hyperraft-server:compileTestJava
+> Task :hyperraft-server:processTestResources NO-SOURCE
+> Task :hyperraft-server:testClasses
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes UP-TO-DATE
+> Task :hyperraft-storage:jar UP-TO-DATE
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes UP-TO-DATE
+> Task :hyperraft-tools:jar UP-TO-DATE
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes UP-TO-DATE
+> Task :hyperraft-transport:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:processResources UP-TO-DATE
+> Task :hyperraft-transport-aeron:classes UP-TO-DATE
+> Task :hyperraft-transport-aeron:jar
+> Task :hyperraft-server:test
+> Task :hyperraft-server:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':hyperraft-server:test'.
+> Process 'Gradle Test Executor 1' finished with non-zero exit value 143
+  This problem might be caused by incorrect test process configuration.
+  For more on test execution, please refer to https://docs.gradle.org/8.14.5/userguide/java_testing.html#sec:test_execution in the Gradle documentation.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 9s
+25 actionable tasks: 5 executed, 20 up-to-date

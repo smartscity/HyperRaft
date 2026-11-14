@@ -49,6 +49,36 @@ their corresponding collaborators. Only verified local removal may withdraw a
 Replica. Startup failure closes already assembled resources, and shutdown
 must finish or reject accepted bounded work according to its owner.
 
+`PeerService` selects an execution Strategy. An endpoint whose Transport implements
+`DrivenPeerTransport` uses one `ProtocolShard` task shared by every Group:
+bounded input polling, ready/due Replica turns, then bounded publication attempts.
+It uses the existing four-worker protocol/I/O executor; it creates no new pool or
+per-Group thread. Disk, State and client-result workers remain separate. Providers
+without that additive capability retain independent Transport and Dispatcher
+execution. An unexpectedly exited independent Dispatcher closes peer admission
+and initiates Replica retirement; its exit proof does not expose the original
+worker cause, so this strategy reports an unexpected-exit failure explicitly.
+
+`ProtocolShard` owns execution entry, stop and actual-exit proof. A queued task
+that loses the entry gate cannot later call a duty. `PeerTransportRelease` owns
+one native close attempt only after execution exit; a failed close is not release
+proof. Both proofs are separate from `HostedReplicas` storage retirement. No
+resource, log handle or hosting lease is released until all required proofs hold.
+
+`ServerLifetime` owns single-use startup and close transitions; `ServerLifecycle`
+composes resource actions outside lifecycle monitors. Public start/stop/close do
+not hold the facade monitor across joins. Existing serial dynamic-hosting calls
+enter a lifetime operation before doing work; stop closes new admission and
+waits for those entered operations before releasing their resources. A close
+requested inside startup is finalized after initialization. A close on the peer
+owner or inside an entered hosting callback requests stop and submits at most
+one finalizer to the existing bounded administration executor. It cannot
+synchronously await itself. An external close awaits the same completion; an
+administration finalizer that loses the close claim returns without waiting for
+an external closer that may itself be draining that executor. Failed finalizer
+submission is reported and retains resources for an external close. Reentrant
+callbacks from the active close claimant do not join their own result.
+
 `ServerReplicaFactory` reserves the Group's bounded State registration before
 binding storage and Replica observations. State apply reads the same underlying
 log whose mutations the Server storage decorator observes. A preparation or

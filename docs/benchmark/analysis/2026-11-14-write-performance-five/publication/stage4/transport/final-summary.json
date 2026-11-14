@@ -1,0 +1,19 @@
+{
+  "hyperraft-transport": {
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-transport-aeron": {
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "evidence": {
+    "Transport": "initial.log: all53executed; unchanged since",
+    "Aeron": "generation.log: finalfullsuiteexecuted",
+    "Benchmark": "NOT_RUN"
+  }
+}

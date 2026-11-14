@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaDispatcherTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:15:42.259Z" hostname="LideMacBook-Pro-2.local" time="1.105">
+  <properties/>
+  <testcase name="openThenDynamicAddAndRemoveKeepTheActualIngressBinding(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.128"/>
+  <testcase name="governedPrepareStartCompletionInspectAndRetireUseTheReadyPath(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.364"/>
+  <testcase name="legacyCloseBeforeStartAndRestartRequireTheOldOwnersActualExit(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.128"/>
+  <testcase name="closeAndDetachDoNotAcquireTheProtocolOwnerMonitor(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.125"/>
+  <testcase name="rejectedLegacySubmissionHasARealNoTaskProofAndCanRetry()" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.002"/>
+  <testcase name="realElectionAppendReadAndTransferProgressOnlyFromReadyOrDue(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.358"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

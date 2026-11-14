@@ -30,6 +30,28 @@ final class ReadIndexCoordinatorTest {
     private static final NodeId E = new NodeId("e");
 
     @Test
+    void deadlineTracksOpenSealingQueuedExpiryAndActiveExpiry() {
+        var index = new ReadIndexCoordinator(A,
+                GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A, B))),
+                new ReadSettings(2, Duration.ofNanos(10), 10, Duration.ofSeconds(1), Duration.ofSeconds(1)),
+                new AtomicLong()::incrementAndGet, (peer, id, term, commit) -> {});
+        assertEquals(Long.MAX_VALUE, index.nextDeadlineNanos());
+        index.admit(1, true, 100, new CompletableFuture<>(), 0);
+        assertEquals(10, index.nextDeadlineNanos());
+        index.tick(10, 1, true, false, 0);
+        assertEquals(100, index.nextDeadlineNanos(), "sealed but barrier-blocked work keeps its expiry");
+        index.tick(11, 1, true, true, 1);
+        index.admit(1, true, 80, new CompletableFuture<>(), 20);
+        assertEquals(30, index.nextDeadlineNanos());
+        index.tick(30, 1, true, true, 1);
+        assertEquals(80, index.nextDeadlineNanos(), "queued expiry precedes active expiry");
+        index.tick(80, 1, true, true, 1);
+        assertEquals(100, index.nextDeadlineNanos());
+        index.tick(100, 1, true, true, 1);
+        assertEquals(Long.MAX_VALUE, index.nextDeadlineNanos());
+    }
+
+    @Test
     void oneRoundCompletesHundredReadsAtCapturedBarrier() {
         List<Sent> sent = new ArrayList<>();
         ReadIndexCoordinator index = coordinator(3, 100, sent);

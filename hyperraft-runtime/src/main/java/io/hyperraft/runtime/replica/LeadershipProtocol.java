@@ -24,6 +24,10 @@ final class LeadershipProtocol {
         transfers.start();
     }
 
+    long nextDeadlineNanos() {
+        return Math.min(elections.nextDeadlineNanos(), transfers.nextDeadlineNanos());
+    }
+
     boolean tick(long now) {
         return elections.tick(now);
     }

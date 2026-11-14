@@ -21,6 +21,14 @@ final class PeerReplicationWindow {
         this.limits = limits;
     }
 
+    long nextDeadlineNanos() {
+        long next = Long.MAX_VALUE;
+        for (var request : requests.values()) {
+            next = Math.min(next, request.deadline());
+        }
+        return next;
+    }
+
     boolean canSend() {
         return probeOnly() || requests.size() < limits.maxRequests()
                 && bytes + BATCH_BYTES <= limits.maxBytes();

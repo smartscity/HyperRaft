@@ -92,6 +92,13 @@ public final class ReadIndexCoordinator {
     }
 
     /**
+     * Returns the next owner-controlled read expiry or open-batch sealing deadline.
+     */
+    public long nextDeadlineNanos() {
+        return batches.nextDeadlineNanos();
+    }
+
+    /**
      * Admit a leader-only read into the current term's bounded batch collection.
      * @param currentTerm the replica's current term
      * @param leader whether the replica currently holds leadership

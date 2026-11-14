@@ -52,17 +52,25 @@ final class ArchitectureBoundaryTest {
                         root.resolve(
                                 "hyperraft-runtime/src/main/java/"
                                         + "io/hyperraft/runtime/replica/ReplicaDispatcher.java"));
+        String generation = Files.readString(root.resolve(
+                "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaDispatchGeneration.java"));
+        String schedule = Files.readString(root.resolve(
+                "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaSchedule.java"));
         String aeron =
                 Files.readString(
                         root.resolve(
                                 "hyperraft-transport-aeron/src/main/java/"
-                                    + "io/hyperraft/transport/aeron/peer/AeronPeerTransport.java"));
+                                    + "io/hyperraft/transport/aeron/peer/AeronPeerDuty.java"));
 
         assertTrue(runtime.contains("return agent.receive(message)"));
         assertFalse(runtime.contains("ArrayBlockingQueue<PeerMessage>"));
         assertTrue(agent.contains("return inbox.receive(message)"));
-        assertTrue(dispatcher.contains("resources.submit(this::run)"));
-        assertTrue(dispatcher.contains("replica.step()"));
+        assertTrue(dispatcher.contains("generation.start(resources)"));
+        assertTrue(generation.contains("executor.submit(this::run)"));
+        assertTrue(generation.contains("replica.step()"));
+        assertFalse(generation.contains("Executors."));
+        assertFalse(schedule.contains("replica.step()"), "scheduler never acquires the protocol owner lock");
+        assertFalse(schedule.contains("replica.nextDeadlineNanos()"));
         int decode = aeron.indexOf("PeerProtocolCodec.decode(bytes)");
         int admit = aeron.indexOf("inbound.admit(message)");
         assertTrue(decode >= 0 && admit > decode,

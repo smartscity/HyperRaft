@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.PendingApplyResultsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:18:05.097Z" hostname="LideMacBook-Pro-2.local" time="0.024">
+  <properties/>
+  <testcase name="duplicateExactBindingCannotReplaceOrReleaseTheOriginalWaiter()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.002"/>
+  <testcase name="identityIncludesTermAndPayloadAndClosingPreventsLateResult()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.008"/>
+  <testcase name="sameIndexCandidatesStillRequireTheCompleteEntryIdentity()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.002"/>
+  <testcase name="expiredAndIneligibleWritesDoNotInvokeResultEncoder()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.002"/>
+  <testcase name="sizeLimitAndEncodingFailureDoNotEscapeIntoApply()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.001"/>
+  <testcase name="encodingAloneDoesNotPublishAndClosureDetachesNotification()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.001"/>
+  <testcase name="capacityIsReleasedExactlyOnceEvenWhenClosedBeforeBinding()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.005"/>
+  <testcase name="publicationSurvivesLateSubscriptionAndDoesNotNotifyTwice()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.002"/>
+  <testcase name="invalidationIncludesUnboundReservations()" classname="io.hyperraft.runtime.state.PendingApplyResultsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

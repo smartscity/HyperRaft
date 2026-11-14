@@ -43,6 +43,11 @@ final class SourceTransferAttempt {
         return state.barrier();
     }
 
+    long nextDeadlineNanos() {
+        Long deadline = state.deadline();
+        return deadline == null ? Long.MAX_VALUE : deadline;
+    }
+
     void expire(long now) {
         if (state.deadline() != null && now - state.deadline() >= 0) {
             state = state.retire();

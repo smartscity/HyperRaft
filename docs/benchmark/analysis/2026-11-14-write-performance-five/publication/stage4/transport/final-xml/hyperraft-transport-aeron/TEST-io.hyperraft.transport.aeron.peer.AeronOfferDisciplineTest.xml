@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:19:11.292Z" hostname="LideMacBook-Pro-2.local" time="1.198">
+  <properties/>
+  <testcase name="closeWaitsForTheActiveOfferBeforeReleasingItsFrame(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.096"/>
+  <testcase name="adminActionRetainsAcceptedMessageUntilOfferSucceeds(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.097"/>
+  <testcase name="closedAndMaxPositionFailExplicitlyAndReleaseCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.098"/>
+  <testcase name="throwingQueueObservationFailsTheFutureWithoutDuplicatingAdmissionCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.102"/>
+  <testcase name="throwingDrainDuringCloseStillSettlesEveryAcceptedSend(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.104"/>
+  <testcase name="sustainedPressureEndsInExplicitTimeoutAndCreditReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.29"/>
+  <testcase name="cancellationKeepsAcceptedFrameAndCreditUntilPublicationOrClose(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.095"/>
+  <testcase name="backPressuredOfferIsNotSuccessAndRetriesAfterCapacityReturns(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.103"/>
+  <testcase name="publicationFailureDoesNotDropQueuedSendOrItsCredit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.104"/>
+  <testcase name="successCallbackCanReenterSendThenCloseWithoutLosingAcceptedWork(Path)" classname="io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

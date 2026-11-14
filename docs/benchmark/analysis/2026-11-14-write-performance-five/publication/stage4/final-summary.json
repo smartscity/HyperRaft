@@ -1,0 +1,23 @@
+{
+  "hyperraft-runtime": {
+    "suites": 45,
+    "tests": 256,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-server": {
+    "suites": 8,
+    "tests": 32,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-integration-test": {
+    "suites": 40,
+    "tests": 203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

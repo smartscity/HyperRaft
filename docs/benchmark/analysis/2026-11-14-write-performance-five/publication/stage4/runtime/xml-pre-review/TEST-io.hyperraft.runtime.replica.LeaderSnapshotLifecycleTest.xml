@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:22:23.342Z" hostname="LideMacBook-Pro-2.local" time="1.825">
+  <properties/>
+  <testcase name="shutdownBeforeSelectionClosesTheLateReader(Path)" classname="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" time="0.373"/>
+  <testcase name="shutdownAfterSelectionBeforeCallbackClosesReaderOnce(Path)" classname="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" time="0.386"/>
+  <testcase name="failedPublicationSignalsRetryAndTheSessionOwnsItsDeadline(Path)" classname="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" time="0.37"/>
+  <testcase name="shutdownWaitsForAcceptedReadAndSuppressesItsSend(Path)" classname="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" time="0.346"/>
+  <testcase name="higherTermRetiresReaderAndIgnoresOldTerminalAck(Path)" classname="io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest" time="0.346"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

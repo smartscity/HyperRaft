@@ -1,12 +1,7 @@
 package io.hyperraft.transport.aeron.peer;
 
 import io.aeron.Aeron;
-import io.aeron.ControlledFragmentAssembler;
 import io.aeron.Publication;
-import io.aeron.Subscription;
-import io.aeron.driver.MediaDriver;
-import io.aeron.driver.ThreadingMode;
-import io.aeron.logbuffer.ControlledFragmentHandler.Action;
 import io.hyperraft.observability.metric.AeronCounterSource;
 import io.hyperraft.observability.metric.TransportObservation;
 import io.hyperraft.observability.metric.TransportObservationTarget;
@@ -14,36 +9,30 @@ import io.hyperraft.observability.metric.QueueSlot;
 import io.hyperraft.observability.metric.OutboundQueueObservationTarget;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
-import io.hyperraft.transport.peer.PeerAdmission;
+import io.hyperraft.transport.peer.DrivenPeerTransport;
 import io.hyperraft.transport.peer.PeerInbound;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerProtocolCodec;
-import io.hyperraft.transport.peer.PeerTransport;
+import io.hyperraft.transport.peer.PeerTransportDuty;
 
-import org.agrona.concurrent.SleepingIdleStrategy;
 import org.agrona.concurrent.UnsafeBuffer;
-import org.agrona.CloseHelper;
 
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public final class AeronPeerTransport implements PeerTransport, AeronCounterSource,
+public final class AeronPeerTransport implements DrivenPeerTransport, AeronCounterSource,
         TransportObservationTarget, OutboundQueueObservationTarget {
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
     private final Endpoint localEndpoint;
     private final AeronTransportConfig config;
     private final AeronPeerOutbound outbound;
-    private final AtomicBoolean running = new AtomicBoolean();
-    private volatile Aeron aeron;
+    private volatile AeronPeerGeneration generation;
     private volatile TransportObservation observation = TransportObservation.disabled();
     private QueueSlot outboundObservation = QueueSlot.DISABLED;
-    private MediaDriver driver;
-    private Subscription subscription;
 
     /**
      * Attaches an inert or enabled observer before transport startup.
@@ -51,7 +40,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     @Override
     public void attachObservation(TransportObservation observation) {
         synchronized (outbound) {
-            if (running.get()) {
+            if (generation != null && !generation.released()) {
                 throw new IllegalStateException("transport observation attached after startup");
             }
             this.observation = Objects.requireNonNull(observation, "observation");
@@ -65,7 +54,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     public void attachOutboundQueue(
             java.util.function.IntFunction<QueueSlot> observationFactory) {
         synchronized (outbound) {
-            if (running.get()) {
+            if (generation != null && !generation.released()) {
                 throw new IllegalStateException("transport queue observation attached after startup");
             }
             outboundObservation = Objects.requireNonNull(observationFactory, "observationFactory")
@@ -80,7 +69,8 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
      */
     @Override
     public void sample(SampleConsumer consumer) {
-        Aeron connected = aeron;
+        AeronPeerGeneration observed = generation;
+        Aeron connected = observed == null ? null : observed.connected();
         if (connected != null && !connected.isClosed()) {
             AeronSystemCounterAdapter.sample(connected.countersReader(), consumer);
         }
@@ -104,30 +94,37 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
 
     @Override
     public void start(PeerInbound inbound, Executor executor) {
-        Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(executor, "executor");
+        var wakeup = new AeronPeerWakeup();
+        AeronPeerGeneration opened = open(inbound, wakeup::signal, AeronPeerGeneration.Mode.LEGACY);
+        try {
+            executor.execute(() -> poll(opened, wakeup));
+        } catch (RuntimeException | Error failure) {
+            opened.closeAfterFailure(failure);
+            throw failure;
+        }
+    }
+
+    /**
+     * Opens resources for one external caller without submitting a polling task.
+     */
+    @Override
+    public PeerTransportDuty openDuty(PeerInbound inbound, Runnable ready) {
+        return open(inbound, ready, AeronPeerGeneration.Mode.DRIVEN).duty();
+    }
+
+    private AeronPeerGeneration open(PeerInbound inbound, Runnable ready, AeronPeerGeneration.Mode mode) {
+        Objects.requireNonNull(inbound, "inbound");
+        Objects.requireNonNull(ready, "ready");
         synchronized (outbound) {
-            if (!running.compareAndSet(false, true)) {
-                throw new IllegalStateException("transport already running");
+            if (generation != null && (mode != AeronPeerGeneration.Mode.LEGACY
+                    || !generation.legacyRestartable())) {
+                throw new IllegalStateException("transport already active or generation not restartable");
             }
-            try {
-                if (config.embeddedDriver()) {
-                    driver =
-                            MediaDriver.launchEmbedded(
-                                    new MediaDriver.Context()
-                                            .aeronDirectoryName(config.directory())
-                                            .threadingMode(ThreadingMode.SHARED)
-                                            .dirDeleteOnStart(false)
-                                            .dirDeleteOnShutdown(true));
-                }
-                aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
-                subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
-                outbound.open(aeron, observation, outboundObservation);
-                executor.execute(() -> poll(inbound));
-            } catch (RuntimeException | Error exception) {
-                close();
-                throw exception;
-            }
+            AeronPeerGeneration opened = new AeronPeerGeneration(outbound, mode, outboundObservation);
+            generation = opened;
+            opened.open(localEndpoint, config, inbound, ready, observation);
+            return opened;
         }
     }
 
@@ -144,55 +141,25 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         return outbound.sendEncoded(target, encoding);
     }
 
-    private void poll(PeerInbound inbound) {
-        SleepingIdleStrategy idle = new SleepingIdleStrategy(100_000);
-        boolean[] aborted = {false};
-        ControlledFragmentAssembler assembler =
-                new ControlledFragmentAssembler(
-                        (buffer, offset, length, header) -> {
-                            byte[] bytes = new byte[length];
-                            buffer.getBytes(offset, bytes);
-                            PeerMessage message;
-                            try {
-                                message = PeerProtocolCodec.decode(bytes);
-                            } catch (IllegalArgumentException exception) {
-                                observation.decodeFailed();
-                                return Action.CONTINUE;
-                            }
-                            try {
-                                PeerAdmission admission = inbound.admit(message);
-                                return switch (admission) {
-                                    case ACCEPTED, REJECTED -> {
-                                        observation.inbound(kind(message.type()), length);
-                                        yield Action.CONTINUE;
-                                    }
-                                    case STOPPED -> {
-                                        observation.inbound(kind(message.type()), length);
-                                        yield Action.BREAK;
-                                    }
-                                    case BACKPRESSURED -> {
-                                        observation.inboundBackpressured();
-                                        aborted[0] = true;
-                                        yield Action.ABORT;
-                                    }
-                                };
-                            } catch (IllegalArgumentException exception) {
-                                // A malformed datagram is rejected before Runtime sees it.
-                            }
-                            return Action.CONTINUE;
-                        });
+    private void poll(AeronPeerGeneration generation, AeronPeerWakeup wakeup) {
+        AeronPeerDuty opened = generation.duty();
+        wakeup.bind();
         try {
-            while (running.get()) {
-                aborted[0] = false;
-                int fragments = subscription.controlledPoll(assembler, 100);
-                int settled = outbound.drain();
-                idle.idle(aborted[0] ? 0 : fragments + settled);
+            while (opened.running()) {
+                int fragments = opened.poll(100);
+                int settled = opened.drain(100);
+                if (fragments + settled == 0) {
+                    long deadline = opened.nextDeadlineNanos();
+                    long wait = deadline == Long.MAX_VALUE ? 100_000
+                            : Math.min(100_000, Math.max(0, deadline - System.nanoTime()));
+                    wakeup.await(wait);
+                }
             }
         } catch (RuntimeException | Error exception) {
-            if (running.get()) {
-                LOG.log(Level.SEVERE, "Aeron peer polling failed", exception);
-                close();
-            }
+            LOG.log(Level.SEVERE, "Aeron peer polling failed", exception);
+            generation.closeAfterFailure(exception);
+        } finally {
+            wakeup.clear();
         }
     }
 
@@ -211,13 +178,8 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     @Override
     public void close() {
         synchronized (outbound) {
-            if (!running.getAndSet(false)) {
-                return;
-            }
-            try {
-                outbound.close();
-            } finally {
-                CloseHelper.closeAll(outboundObservation, subscription, aeron, driver);
+            if (generation != null) {
+                generation.close();
             }
         }
     }

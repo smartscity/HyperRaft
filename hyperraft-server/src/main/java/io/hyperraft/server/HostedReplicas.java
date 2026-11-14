@@ -46,8 +46,38 @@ final class HostedReplicas {
         dispatcher.start(resources);
     }
 
+    /**
+     * Supplies the single roster dispatcher to Server's endpoint execution strategy.
+     */
+    ReplicaDispatcher dispatcher() {
+        return dispatcher;
+    }
+
     void quiesce() {
         dispatcher.close();
+    }
+
+    /**
+     * Stops new hosting and initiates existing retirement stages without awaiting I/O.
+     *
+     * <p>The failed peer owner may call this method. Every later shutdown/unhost
+     * retains the same retirement identities; storage is not safe to close merely
+     * because these stages have been requested. No roster monitor covers stop calls.
+     */
+    void beginRetirement() {
+        List<ReplicaRetirement> pending = requestRetirement();
+        try {
+            dispatcher.close();
+        } finally {
+            pending.forEach(ReplicaRetirement::start);
+        }
+    }
+
+    private List<ReplicaRetirement> requestRetirement() {
+        synchronized (this) {
+            resources = null;
+            return retirements.beginStop(replicas.values());
+        }
     }
 
     /**
@@ -59,11 +89,7 @@ final class HostedReplicas {
      * never authorizes closing the underlying logs.
      */
     void stop() {
-        List<ReplicaRetirement> pending;
-        synchronized (this) {
-            resources = null;
-            pending = retirements.beginStop(replicas.values());
-        }
+        List<ReplicaRetirement> pending = requestRetirement();
         RuntimeException failure = null;
         try {
             dispatcher.close();

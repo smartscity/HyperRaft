@@ -30,6 +30,10 @@ final class ElectionFlow {
         peers.reset();
     }
 
+    long nextDeadlineNanos() {
+        return election.nextDeadlineNanos();
+    }
+
     boolean tick(long now) {
         if (!election.expired(now)) {
             return false;

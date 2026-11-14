@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" tests="2" skipped="0" failures="2" errors="0" timestamp="2026-11-14T12:32:13.771Z" hostname="LideMacBook-Pro-2.local" time="3.285">
+  <properties/>
+  <testcase name="persistentPublicationRejectionDoesNotResendOnEveryReadyTurn(Path)" classname="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" time="1.672">
+    <failure message="java.lang.IllegalStateException: membership boundary outside retained log" type="java.lang.IllegalStateException">java.lang.IllegalStateException: membership boundary outside retained log
+	at io.hyperraft.runtime.membership.MembershipLog.at(MembershipLog.java:85)
+	at io.hyperraft.runtime.membership.MembershipLog.snapshotBaseline(MembershipLog.java:167)
+	at io.hyperraft.runtime.replica.ReplicaProtocol.snapshotBaseline(ReplicaProtocol.java:156)
+	at io.hyperraft.runtime.replica.ReplicaAgent.snapshotBaseline(ReplicaAgent.java:331)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.snapshotBaseline(ReplicaRuntime.java:269)
+	at io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest$Fixture.compact(SnapshotDispatchScheduleTest.java:171)
+	at io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest.persistentPublicationRejectionDoesNotResendOnEveryReadyTurn(SnapshotDispatchScheduleTest.java:56)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="expiredAppendFlightCannotKeepASnapshotOwnedPeerContinuouslyDue(Path)" classname="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" time="1.613">
+    <failure message="java.lang.IllegalStateException: membership boundary outside retained log" type="java.lang.IllegalStateException">java.lang.IllegalStateException: membership boundary outside retained log
+	at io.hyperraft.runtime.membership.MembershipLog.at(MembershipLog.java:85)
+	at io.hyperraft.runtime.membership.MembershipLog.snapshotBaseline(MembershipLog.java:167)
+	at io.hyperraft.runtime.replica.ReplicaProtocol.snapshotBaseline(ReplicaProtocol.java:156)
+	at io.hyperraft.runtime.replica.ReplicaAgent.snapshotBaseline(ReplicaAgent.java:331)
+	at io.hyperraft.runtime.replica.ReplicaRuntime.snapshotBaseline(ReplicaRuntime.java:269)
+	at io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest$Fixture.compact(SnapshotDispatchScheduleTest.java:171)
+	at io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest.expiredAppendFlightCannotKeepASnapshotOwnedPeerContinuouslyDue(SnapshotDispatchScheduleTest.java:83)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

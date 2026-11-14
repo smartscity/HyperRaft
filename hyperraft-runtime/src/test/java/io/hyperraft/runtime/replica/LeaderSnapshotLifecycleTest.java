@@ -54,6 +54,30 @@ class LeaderSnapshotLifecycleTest {
     private static final NodeId B = new NodeId("b");
 
     @Test
+    void failedPublicationSignalsRetryAndTheSessionOwnsItsDeadline(@TempDir Path root) throws Exception {
+        try (Fixture fixture = new Fixture(root)) {
+            fixture.flow.send(B, System.nanoTime());
+            fixture.io.completeNext();
+            fixture.storage.complete();
+            fixture.io.completeNext();
+            fixture.storage.complete();
+            assertEquals(1, fixture.sent.size());
+            long now = System.nanoTime();
+            assertTrue(fixture.flow.nextDeadlineNanos(now) > now);
+            fixture.sendCompletion.completeExceptionally(new IllegalStateException("publication failed"));
+            assertEquals(1, fixture.wakeups.get());
+            long retryAt = fixture.flow.nextDeadlineNanos(now);
+            assertTrue(retryAt > now, "publication failure must not create an immediately due retry");
+            fixture.sendCompletion = new CompletableFuture<>();
+            fixture.flow.send(B, now);
+            assertEquals(1, fixture.sent.size(), "completion readiness cannot bypass retry eligibility");
+            fixture.flow.send(B, retryAt);
+            assertEquals(2, fixture.sent.size());
+            assertTrue(fixture.flow.nextDeadlineNanos(retryAt) > retryAt);
+        }
+    }
+
+    @Test
     void shutdownBeforeSelectionClosesTheLateReader(@TempDir Path root) throws Exception {
         try (Fixture fixture = new Fixture(root)) {
             fixture.flow.send(B, System.nanoTime());
@@ -123,6 +147,8 @@ class LeaderSnapshotLifecycleTest {
         private final ReplicaElection election;
         private final ReaderStore store;
         private final LeaderSnapshotFlow flow;
+        private final java.util.concurrent.atomic.AtomicInteger wakeups = new java.util.concurrent.atomic.AtomicInteger();
+        private CompletableFuture<Void> sendCompletion = new CompletableFuture<>();
 
         private Fixture(Path root) {
             var bootstrap = GroupMembership.bootstrap(new GroupMembershipConfig(Set.of(A), Set.of(B)));
@@ -151,14 +177,14 @@ class LeaderSnapshotLifecycleTest {
                 @Override
                 public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
                     sent.add(message);
-                    return CompletableFuture.completedFuture(null);
+                    return sendCompletion;
                 }
 
                 @Override
                 public void close() {}
             };
             flow = new LeaderSnapshotFlow(election, storage,
-                    new ReplicaPeerChannel(topology, transport, membership), store, timing);
+                    new ReplicaPeerChannel(topology, transport, membership), store, timing, wakeups::incrementAndGet);
         }
 
         private CompletableFuture<Void> stop() {

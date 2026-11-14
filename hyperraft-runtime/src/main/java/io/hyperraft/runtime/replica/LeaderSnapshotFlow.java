@@ -27,16 +27,26 @@ final class LeaderSnapshotFlow {
     private final ReplicaPeerChannel peers;
     private final SnapshotStorage snapshots;
     private final long timeout;
+    private final long retryInterval;
+    private final Runnable ready;
     private final Map<NodeId, SnapshotTransferSession> sessions = new HashMap<>();
 
     LeaderSnapshotFlow(ReplicaElection election, ReplicaStorage storage,
                        ReplicaPeerChannel peers, SnapshotStorage snapshots,
                        ElectionConfig config) {
+        this(election, storage, peers, snapshots, config, () -> {});
+    }
+
+    LeaderSnapshotFlow(ReplicaElection election, ReplicaStorage storage,
+                       ReplicaPeerChannel peers, SnapshotStorage snapshots,
+                       ElectionConfig config, Runnable ready) {
+        this.ready = ready;
         this.election = election;
         this.storage = storage;
         this.peers = peers;
         this.snapshots = snapshots;
         timeout = Math.max(250_000_000L, config.heartbeatInterval().toNanos() * 3);
+        retryInterval = config.heartbeatInterval().toNanos();
     }
 
     void send(NodeId peer, long now) {
@@ -55,7 +65,7 @@ final class LeaderSnapshotFlow {
             select(session);
             return;
         }
-        if (session.timedOut(now) || session.retryAfterFailure()) {
+        if (session.timedOut(now) || session.retryAfterFailure(now)) {
             transmit(session, session.pending(), now);
         } else if (session.phase() == SnapshotTransferSession.Phase.READY) {
             read(session);
@@ -106,11 +116,12 @@ final class LeaderSnapshotFlow {
     private void transmit(SnapshotTransferSession session,
                           InstallSnapshotChunk chunk, long now) {
         long id = peers.nextRequestId();
-        session.sending(chunk, id, now, timeout);
+        session.sending(chunk, id, now, timeout, retryInterval);
         peers.installSnapshot(session.peer(), id, chunk)
                 .whenComplete((ignored, failure) -> {
                     if (failure != null) {
                         session.sendFailed(id, failure);
+                        ready.run();
                     }
                 });
     }
@@ -142,6 +153,16 @@ final class LeaderSnapshotFlow {
             discard(reply.source());
         }
         return 0;
+    }
+
+    long nextDeadlineNanos(long now) {
+        long next = Long.MAX_VALUE;
+        for (SnapshotTransferSession session : sessions.values()) {
+            if (current(session)) {
+                next = Math.min(next, session.nextDeadlineNanos(now));
+            }
+        }
+        return next;
     }
 
     boolean transferring(NodeId peer) {

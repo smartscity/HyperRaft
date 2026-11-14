@@ -25,8 +25,8 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 | BEFORE | Unchanged production baseline | c61ec77 | Prior evidence only | NOT RUN in this task |
 | S1 | Seal turn intentions; start idle storage; final peer pump | c36cac6 | PASS: focused 42; Runtime 237 | NOT RUN |
 | S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | 1fbfea2 | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
-| S3 | Bounded batch staging and metadata scratch with original bytes/force order | This stage commit | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
-| S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | PENDING | NOT RUN | NOT RUN |
+| S3 | Bounded batch staging and metadata scratch with original bytes/force order | b33988e | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
+| S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | This stage commit | PASS: Runtime 256 + Server 32 + integration 203; Transport/Aeron 89 | NOT RUN |
 | S5 | Useful terminal notices and one-receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
 
 Each production checkpoint is built and validated before the next stage. Common
@@ -183,6 +183,46 @@ allocates leases, CRC objects and immutable publication values; no zero-GC or
 latency/CPU/allocation improvement is asserted without the hosted measurement.
 The [A2 execution design](Write-Performance-A2-Implementation-Design-2026-11-14.md)
 is ready for the next stage; no A2 production code is included in S3.
+
+## S4 ownership, compatibility and evidence
+
+One `ProtocolShard` now composes bounded Aeron input, ready/due Replica turns and
+bounded publication for a Server endpoint on the existing node executor. Storage,
+State Apply and client-result lanes remain separate. `ReplicaSchedule` owns one
+ready ticket and indexed timer per registered Replica; protocol owners retain
+their authoritative eligibility/deadlines. `ReplicaDispatchGeneration` and
+`AeronPeerGeneration` isolate old tasks and callbacks from replacement lifetimes.
+Legacy provider/start compatibility remains; new driven ownership is single-use.
+
+`PeerTransportRelease` separates successful native close from execution exit.
+`ServerLifetime` owns startup, close and entered-hosting transitions, while
+`ServerLifecycle` composes resource operations outside monitors. Owner/reentrant
+close cannot wait for itself; one finalizer uses the existing bounded admin lane.
+Execution exit and accepted storage drain are independently required before
+resources, logs or the hosting lease are released. No executor, per-Group thread,
+wire/persistent format or new success rule was introduced.
+
+Independent reviews corrected two possible Snapshot busy loops and three lifecycle
+failure edges before acceptance: repeated synchronous failed sends, ineligible old
+Append timers during Snapshot, monitor-held shutdown waits, unexpected legacy
+Dispatcher death and a throwing wake callback skipping the exit check. Snapshot
+failure retry uses the existing heartbeat interval from each attempt; chunk ACK
+timeout, request qualification, term and flight cleanup remain unchanged.
+
+[Stage 4 evidence](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage4/final-summary.json)
+contains the final combined Runtime 256 + Server 32 + integration 203 tests:
+491 PASS, zero failures/errors/skips, BUILD SUCCESSFUL in 18m21s. Transport/Aeron
+separately passed 89 unique tests against unchanged final bytecode, giving 580
+unique stage tests. Repeated/pre-review suites are not added. All four architecture
+boundary tests passed. The two independent source reviews and the root combined
+ownership review found no remaining blocker in the reviewed scope.
+
+The original sandbox NOT RUN, fixture failures and corrected runs remain in the
+publication directory. The legacy close fixture initially waited before allowing
+its queued task to exit; it now proves that close waits for actual task exit.
+No cancellation-based shortcut was introduced. Full clean build/catalog gates and
+final common-harness/native qualification remain separate Actions obligations.
+Timed Benchmark remains NOT RUN; no latency, CPU or allocation gain is asserted.
 
 ## Architecture and design-pattern completion
 

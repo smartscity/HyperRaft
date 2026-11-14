@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.ApplyPipelineIntegrationTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:37:58.494Z" hostname="LideMacBook-Pro-2.local" time="141.506">
+  <properties/>
+  <testcase name="slowFollowerApplyDoesNotBlockReplicationOrCommit(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.915"/>
+  <testcase name="shutdownStopsApplySchedulingAndStateThreads(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.155"/>
+  <testcase name="commitAdvancementDuringBlockedApplyIsNotLost(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.752"/>
+  <testcase name="multipleStripesAllowParallelGroupsWhileKeepingEachOrdered(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="5.576"/>
+  <testcase name="conflictingUncommittedSuffixIsRepairedBeforeApply(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="3.295"/>
+  <testcase name="opaquePayloadBytesReachEveryApplierUnchanged(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.674"/>
+  <testcase name="noQuorumKeepsLocalAppendUnapplied(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.575"/>
+  <testcase name="survivingReplicasKeepApplyOrderThroughLeaderFailover(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.513"/>
+  <testcase name="groupsApplyOnlyTheirOwnPayloads(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.209"/>
+  <testcase name="leaderAppliesOnlyAfterCommit(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.116"/>
+  <testcase name="commitJumpDrainsAllUnappliedIndices(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.854"/>
+  <testcase name="repeatedHeartbeatsDoNotReapplyCommittedEntries(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.311"/>
+  <testcase name="followersApplySameEntryAndPayload(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.288"/>
+  <testcase name="applyFailureStopsAtFailedIndexWhileRaftContinues(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.712"/>
+  <testcase name="everyReplicaAppliesEntriesInStrictIndexOrder(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="1.604"/>
+  <testcase name="emptyHeartbeatPropagatesCommitAndSchedulesApply(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="0.416"/>
+  <testcase name="uncommittedOrphanIsNeverAppliedBeforeReplacement(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.488"/>
+  <testcase name="oneGroupApplyFailureDoesNotStopAnotherGroup(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="2.36"/>
+  <testcase name="thousandEntryCommitBurstCoalescesOneGroupTask(Path)" classname="io.hyperraft.integration.ApplyPipelineIntegrationTest" time="103.688"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

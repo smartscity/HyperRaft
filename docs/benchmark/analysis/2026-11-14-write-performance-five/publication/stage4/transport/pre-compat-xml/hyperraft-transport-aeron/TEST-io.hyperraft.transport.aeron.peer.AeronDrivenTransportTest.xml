@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:06:30.825Z" hostname="LideMacBook-Pro-2.local" time="0.943">
+  <properties/>
+  <testcase name="rejectedAndNotYetStartedLegacyTasksCannotReopenClosedResources(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.509"/>
+  <testcase name="realDrivenClaimAndFragmentedOfferRetainBackpressuredInbound(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.193"/>
+  <testcase name="closeInsideDrivenCompletionSettlesQueuedWorkWithoutReenteringNativeCalls(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.124"/>
+  <testcase name="openDutySubmitsNoWorkAndRejectsASecondExecutionMode(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.111"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

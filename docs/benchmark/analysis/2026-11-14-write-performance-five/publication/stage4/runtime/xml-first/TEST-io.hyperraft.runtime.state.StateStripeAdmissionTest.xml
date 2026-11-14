@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.StateStripeAdmissionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:18:05.121Z" hostname="LideMacBook-Pro-2.local" time="0.224">
+  <properties/>
+  <testcase name="auxiliarySaturationPreservesApplyAndQueryReservations(Path)" classname="io.hyperraft.runtime.state.StateStripeAdmissionTest" time="0.224"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

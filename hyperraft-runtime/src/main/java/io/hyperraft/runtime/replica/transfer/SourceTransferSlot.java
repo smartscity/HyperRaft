@@ -151,6 +151,14 @@ public final class SourceTransferSlot {
     }
 
     /**
+     * Returns only a live attempt's expiry, excluding retained historical states.
+     */
+    public long nextDeadlineNanos() {
+        return Math.min(parent == null ? Long.MAX_VALUE : parent.nextDeadlineNanos(),
+                recovery == null ? Long.MAX_VALUE : recovery.nextDeadlineNanos());
+    }
+
+    /**
      * Releases expired work without erasing a possibly dispatched trigger.
      */
     public void expire(long now) {

@@ -43,6 +43,40 @@ The codec plan is infrastructure-neutral. Public PeerMessage construction and
 payload access keep defensive copies. No wire bytes, public PeerTransport methods,
 configuration fields, Core dependencies or durability/Apply semantics change.
 
+## Shared receive/publication duty (2026-11-14)
+
+`AeronPeerDuty` owns the ControlledFragmentAssembler and the single-caller native
+work gate. `AeronPeerTransport.openDuty` opens resources but submits no task;
+legacy start runs the identical duty in its supplied shared executor. A new
+accepted send publishes readiness before the caller may park. The legacy loop
+retains a 100 microsecond maximum requested idle wait; Server's shared shard owns
+its own wait policy. Receive ABORT retains the existing fragment admission rules
+and does not count a backpressured attempt as progress.
+
+`AeronPeerOutbound` retains one bounded scheduling queue, ordered by each original
+PendingSend's next eligible attempt and stable admission order. Drain performs at
+most its positive allowance; a retry moves the same pending identity to a deadline
+100 microseconds later, capped by its original absolute expiry. Only a dequeued
+item's scheduling key may change. The queue head supplies the next deadline
+without scanning all blocked sends. Fresh/unattempted output remains eligible;
+blocked peers cannot prevent another eligible target or expired send from running.
+Queue credits, admitted/drained observation counts, cancellation, native frame
+leases and local-publication success semantics remain unchanged.
+
+Transport close first closes admission and settles queued work. The duty gate
+prevents new native calls and delays native resource release until any active call
+leaves. In the normal Server lifecycle the shard has already exited, so release
+is synchronous. Legacy completion callbacks may reenter close without joining
+their own worker or freeing a frame/native subscription during active use.
+
+`AeronPeerGeneration` owns one mode, native handles and the actual release outcome.
+Each legacy task captures its generation. Legacy start may open a replacement only
+after all prior native calls have exited and resource release succeeded; a failed
+release retains the failure and cannot authorize restart. New driven opening is
+single-use and cannot switch to legacy mode. A stale queued task has no path to a
+later generation's handles. Close before the first opening remains the existing
+no-op. Observation binding may be replaced after successful generation release.
+
 ## Retained earlier type sketches
 
 ```java

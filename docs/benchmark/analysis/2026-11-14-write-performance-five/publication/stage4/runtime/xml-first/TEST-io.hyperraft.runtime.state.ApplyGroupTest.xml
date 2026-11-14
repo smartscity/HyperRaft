@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.ApplyGroupTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:15:54.872Z" hostname="LideMacBook-Pro-2.local" time="0.013">
+  <properties/>
+  <testcase name="applyFailureNotifiesUnboundWaitersWithoutAdvancingFailedIndex()" classname="io.hyperraft.runtime.state.ApplyGroupTest" time="0.004"/>
+  <testcase name="firstResultIsPublishedBeforeLaterBusinessAndFailureDoesNotUndoItsProgress()" classname="io.hyperraft.runtime.state.ApplyGroupTest" time="0.001"/>
+  <testcase name="completionObservesPublishedApplyAndAdministrativeProgress()" classname="io.hyperraft.runtime.state.ApplyGroupTest" time="0.001"/>
+  <testcase name="missingCommittedEntryStopsAtTheMissingIndex()" classname="io.hyperraft.runtime.state.ApplyGroupTest" time="0.001"/>
+  <testcase name="captureUsesAppliedIndexWhenCommitIsAhead()" classname="io.hyperraft.runtime.state.ApplyGroupTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

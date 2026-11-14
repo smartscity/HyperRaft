@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaDispatcherTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:33:16.395Z" hostname="LideMacBook-Pro-2.local" time="1.13">
+  <properties/>
+  <testcase name="openThenDynamicAddAndRemoveKeepTheActualIngressBinding(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.129"/>
+  <testcase name="governedPrepareStartCompletionInspectAndRetireUseTheReadyPath(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.416"/>
+  <testcase name="throwingWakeCallbackCannotPreventTheNoTaskExitProof()" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.002"/>
+  <testcase name="legacyCloseBeforeStartAndRestartRequireTheOldOwnersActualExit(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.121"/>
+  <testcase name="closeAndDetachDoNotAcquireTheProtocolOwnerMonitor(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.123"/>
+  <testcase name="rejectedLegacySubmissionHasARealNoTaskProofAndCanRetry()" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.002"/>
+  <testcase name="realElectionAppendReadAndTransferProgressOnlyFromReadyOrDue(Path)" classname="io.hyperraft.runtime.replica.ReplicaDispatcherTest" time="0.337"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

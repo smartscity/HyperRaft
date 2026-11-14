@@ -364,6 +364,18 @@ public final class ReplicaRuntime implements AutoCloseable {
         return agent.readIndex(deadlineNanos);
     }
 
+    void bindReady(Runnable ready) {
+        agent.bindReady(ready);
+    }
+
+    void unbindReady(Runnable ready) {
+        agent.unbindReady(ready);
+    }
+
+    long nextDeadlineNanos() {
+        return agent.nextDeadlineNanos();
+    }
+
     boolean step() {
         return agent.step();
     }

@@ -56,6 +56,13 @@ public final class GovernedStepSlot {
         return stage != previous;
     }
 
+    /**
+     * Returns the next eligible prepared-step expiry without changing effect state.
+     */
+    public long nextDeadlineNanos() {
+        return stage.nextDeadlineNanos();
+    }
+
     public void expire(long now) {
         stage = stage.expire(now);
     }
@@ -154,6 +161,10 @@ public final class GovernedStepSlot {
             return null;
         }
 
+        default long nextDeadlineNanos() {
+            return Long.MAX_VALUE;
+        }
+
         default Stage expire(long now) {
             return this;
         }
@@ -184,6 +195,11 @@ public final class GovernedStepSlot {
     }
 
     private record Prepared(long deadline) implements Stage {
+        @Override
+        public long nextDeadlineNanos() {
+            return deadline;
+        }
+
         @Override
         public AdminStepObservation.EffectState effectState() {
             return AdminStepObservation.EffectState.NOT_STARTED;

@@ -163,6 +163,21 @@ class TransferGatesTest {
                 original, recoveryIntent(original), confirmation(42), 19, 100));
     }
 
+    @Test
+    void expiredAndRetiredSourceStatesDoNotRetainADueTimer() {
+        var slot = new SourceTransferSlot(source);
+        assertEquals(Long.MAX_VALUE, slot.nextDeadlineNanos());
+        var ticket = slot.prepare(intent(), confirmation(42), 10, 100);
+        assertEquals(110, slot.nextDeadlineNanos());
+        slot.start(ticket, 20, 10, 30);
+        assertEquals(50, slot.nextDeadlineNanos());
+        slot.claimTrigger(ticket, 21);
+        assertEquals(50, slot.nextDeadlineNanos());
+        slot.expire(50);
+        assertEquals(Long.MAX_VALUE, slot.nextDeadlineNanos());
+        assertTrue(slot.blocked(), "timer retirement does not erase trigger ambiguity");
+    }
+
     private TransferIntent recoveryIntent(TransferTicket original) {
         return new TransferIntent(original.operationId(), source.nodeId(), source.incarnation(),
                 TransferIntent.digest(source.clusterId(), source.groupId(), source.nodeId(),

@@ -44,6 +44,18 @@ final class ReadIndexBatch {
         return reads.isEmpty();
     }
 
+    long nextDeadlineNanos() {
+        long next = Long.MAX_VALUE;
+        for (Read read : reads) {
+            next = Math.min(next, read.deadline());
+        }
+        return next;
+    }
+
+    long sealDeadlineNanos(long maxDelay) {
+        return createdNanos + maxDelay;
+    }
+
     boolean due(long now, long maxDelay) {
         return now - createdNanos >= maxDelay;
     }

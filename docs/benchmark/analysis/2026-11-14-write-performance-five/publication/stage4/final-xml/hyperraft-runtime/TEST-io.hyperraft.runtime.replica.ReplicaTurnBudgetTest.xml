@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaTurnBudgetTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:34:56.186Z" hostname="LideMacBook-Pro-2.local" time="0.003">
+  <properties/>
+  <testcase name="skippedOpportunitiesDoNotAccumulateIntoLargerBatches()" classname="io.hyperraft.runtime.replica.ReplicaTurnBudgetTest" time="0.001"/>
+  <testcase name="reusedBudgetResetsCountsAndHandlesNanoTimeWrap()" classname="io.hyperraft.runtime.replica.ReplicaTurnBudgetTest" time="0.001"/>
+  <testcase name="expiredDeadlineStillAllowsEveryFirstRoundCategory()" classname="io.hyperraft.runtime.replica.ReplicaTurnBudgetTest" time="0.0"/>
+  <testcase name="aTurnCannotExceedExistingCategoryLimits()" classname="io.hyperraft.runtime.replica.ReplicaTurnBudgetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,6 +1,12 @@
 # A2 implementation design: endpoint-owned network and Raft duty
 
-Status: **DESIGN_READY_FOR_REVIEW**. This document refines Stage 4 of the approved sequential performance work. Stage 2 is committed as `1fbfea2`; Stage 3 is being implemented separately. A2 production/test implementation, Gradle, build and Benchmark are **NOT RUN** for this design task. No performance gain is asserted.
+Status: **IMPLEMENTED_AND_COMPONENT_INTEGRATION_VERIFIED**. Stage 3 is
+`b33988ef6bbee84b1995e94e61802071916162c0`. Final Stage 4 verification passed
+Runtime 256, Server 32 and real integration 203 tests, plus the separately
+qualified unchanged Transport/Aeron 89 tests (580 unique, no failure/skip).
+See the [implementation record](Write-Performance-Five-Implementation-2026-11-14.md).
+Full clean/catalog and final hosted Benchmark remain separate; no performance
+gain is asserted.
 
 Parent proposal: [write performance plan](Write-Path-Performance-Plan-2026-11-14.md). Owning contracts remain [Runtime Replica](../05-Code-Level-Design/08-Runtime/02-Replica.md), [Transport SPI](../05-Code-Level-Design/06-Transport/01-SPI.md), [Aeron types](../05-Code-Level-Design/07-Transport-Aeron/01-Aeron-Types.md), [write flow](../06-Core-Flows/07-Write-Flow.md), and [package direction](../04-Module-Architecture/13-Package-Map.md). Implementation must update those owners rather than treating this plan as a replacement source of truth.
 
@@ -62,7 +68,7 @@ public interface PeerTransportDuty {
 }
 ```
 
-These are proposed signatures, not already implemented APIs. Returned counts mean observed progress, not an intention to retry. `Long.MAX_VALUE` means no pending transport deadline. Native handles remain owned and closed by `PeerTransport`; a duty does not independently close another owner's resources. Public SPI Javadoc must state single-caller ownership, positive bounds, failure behavior and lifetime.
+These signatures are implemented; execution evidence remains separately recorded. Returned counts mean observed progress, not an intention to retry. `Long.MAX_VALUE` means no pending transport deadline. Native handles remain owned and closed by `PeerTransport`; a duty does not independently close another owner's resources. Public SPI Javadoc must state single-caller ownership, positive bounds, failure behavior and lifetime.
 
 `AeronPeerTransport.start(inbound, executor)` uses the same extracted duty inside the legacy polling loop. Caller-driven opening prepares the transport but submits no task. Starting both modes on one active transport is rejected before creating a second poll owner. Other `PeerTransport` implementations remain source/binary compatible and continue through independent execution.
 
@@ -70,13 +76,14 @@ These are proposed signatures, not already implemented APIs. Returned counts mea
 
 ### Locked Runtime-to-Server implementation contract
 
-Stage 4 uses these additive `ReplicaDispatcher` methods. This is the agreed implementation boundary, still **NOT IMPLEMENTED** at this design revision:
+Stage 4 uses these additive `ReplicaDispatcher` methods. This is the agreed implementation boundary:
 
 ```java
 public void open(Runnable wakeup);
 public int doWork(int maxTurns, long deadlineNanos);
 public long nextDeadlineNanos(long nowNanos);
 public CompletionStage<Void> termination();
+public boolean onOwnerThread();
 ```
 
 The existing constructor, `add(ReplicaRuntime)`, `remove(ReplicaRuntime)`, `start(ExecutorService)` and `close()` remain compatible. No `ReplicaSchedule`, scheduling ticket, protocol timer owner or Aeron type crosses this boundary.
@@ -87,6 +94,7 @@ The existing constructor, `add(ReplicaRuntime)`, `remove(ReplicaRuntime)`, `star
 | `doWork(maxTurns, deadlineNanos)` | Exactly one caller, the endpoint shard. Positive turn limit; absolute `System.nanoTime()` deadline in the same clock domain. | Promote due tickets and run at most the turn allowance. Check the deadline before starting another turn; never interrupt an already-started owner transition. Return the number of turns reporting actual progress, not claims or unsuccessful retries. Remaining ready work is visible through `nextDeadlineNanos`. Concurrent callers are rejected before a second owner step. After close, return zero and start no new claim. |
 | `nextDeadlineNanos(nowNanos)` | Read after the cycle and again as needed by the wake/park protocol. Pass a fresh monotonic timestamp. | Return `nowNanos` if a ready ticket exists or a registered timer is due, otherwise the earliest registered due time, otherwise `Long.MAX_VALUE`. Read only scheduler-owned state; never call a Replica or owner while holding the scheduler lock. |
 | Existing `add/remove` | Host after Replica startup and before route publication; detach before retirement. The lifecycle owner still owns Replica stop and storage drain. | Add binds one new lifetime ticket and initial readiness. Remove is idempotent, prevents new claims and makes late signals harmless. A turn already claimed may finish. Do not call Replica lifecycle/owner methods under the scheduler lock. |
+| `onOwnerThread()` | Detect self-close before any wait; do not infer owner identity from thread names. | Report whether the current thread is this generation's independent worker or active duty caller, without exposing Thread or mutating lifecycle. |
 | Existing `close()` | Request dispatcher quiescence before awaiting its proof. Safe from the shard itself; do not wait under a roster lock. | Idempotently stop new claims, detach tickets and wake the owner. Do not wait, join, stop Replica storage or close transport. A currently executing `doWork` may finish its claimed turn. |
 | `termination()` | May be obtained before close for the current generation. Await off the shard and outside monitors; do not treat cancellation as exit. Resource teardown captures the applicable generation's proof after requesting its close. | Return a read-only view such as `minimalCompletionStage()` of the current generation's terminal completion; cancellation of a derived future cannot mutate the internal proof. It stays incomplete while that generation is open. After close, complete only when its active `doWork` has exited; in independent `start` mode also wait for that generation's dispatch task to exit. Before any generation exists, return a completed no-task proof. A captured proof never becomes the proof of a future generation. |
 
@@ -206,6 +214,17 @@ Each owner exposes its next *eligible* maintenance time or `Long.MAX_VALUE`. `Re
 | `AeronPeerOutbound` | Original pending-send expiry plus bounded next retry opportunity |
 
 The existing owner `tick` remains authoritative and must consume or advance a due condition. Returning a due timestamp without scheduling its corresponding retry/action would create a timer busy loop. Conversely, hiding all deadlines while storage is busy would lose read expiry and other work that remains legal during that barrier.
+
+The implemented Snapshot failure path uses one existing heartbeat interval from
+each send as bounded failure backoff; it is not aligned to the global heartbeat
+phase. Failure completion only records the failure and signals readiness. Both
+`retryAfterFailure(now)` and the published retry deadline enforce that backoff,
+so continuous outbound rejection cannot create a self-signalling retry loop.
+The original chunk acknowledgement timeout remains unchanged. Append deadline
+aggregation excludes both peers requiring Snapshot selection and peers already
+owned by a Snapshot transfer. It retains their flights until the original ACK,
+installation or epoch cleanup rather than clearing accepted ownership to hide
+an expired timer.
 
 If an expired action cannot progress until an exclusive I/O barrier leaves, omit that blocked action from immediate readiness and rely on its guaranteed storage completion signal. Continue exposing unrelated eligible deadlines. Membership advancement without a time trigger is woken by its existing commit/ACK/storage/input causes; it must not become a permanently polled pseudo-timer.
 
@@ -342,4 +361,31 @@ No gain is preassigned to A2. The adoption gate remains H Mean/P99 no worse than
 
 ## 13. Design-task delivery
 
-Only this design document was written for this task. Production/test code and runtime configuration were not changed. Tests, build, Benchmark and implementation acceptance: **NOT RUN**. Detailed implementation awaits the root task's Stage 4 start after Stage 3 verification. Remaining review emphasis is complete owner-timer coverage, stop/admission ordering and bounded diagnostic correlation; no contract change is concealed as a scheduler optimization.
+The initial design-only task changed no production/test code and ran no tests. Stage 4 has since been authorized after Stage 3 verification and is being implemented in parallel by the assigned Runtime, Transport and Server owners. Tests, build, Benchmark and implementation acceptance remain **NOT RUN** at this document update. Final review must reconcile complete owner-timer coverage, stop/admission ordering and diagnostic correlation against the tested code snapshot.
+
+## Server lifecycle refinement during implementation review
+
+Independent review identified that joining the dispatcher while holding either
+the execution-strategy monitor or the public Server monitor could deadlock an
+owner callback that reenters close. The implementation therefore uses short
+lifecycle state claims and waits outside monitors. `PeerTransportRelease` owns
+one native release attempt, while `ServerLifetime` owns initialization, close
+claim/completion and entered dynamic-hosting operations. `ServerLifecycle`
+remains the composition orchestrator, rather than accumulating implicit booleans.
+
+Public lifecycle methods no longer hold the facade monitor across shutdown.
+Existing ensure/destroy operations stay serial and acquire an explicit lifetime
+admission before changing hosting; stop refuses later admission and drains
+entered operations before resource release. Protocol-owner and hosting-callback
+close requests are finalized on the existing bounded administration executor;
+a queued finalizer that loses the close claim must not wait for the external
+closer, because that closer may be draining the same executor. A startup callback
+close is finalized after initialization. No new thread/pool is introduced.
+
+Direct execution-strategy close during its own initialization requests stop and
+returns; the external lifecycle owner completes actual release. Provider-close
+reentry cannot join its own release result. Independent Dispatcher termination
+is observed: unexpected exit stops admission and begins retirement, with an
+explicit generic failure because the existing exit-proof port intentionally
+does not expose the original worker exception. These changes do not move Raft,
+commit/Apply decisions or storage ownership into the lifecycle objects.

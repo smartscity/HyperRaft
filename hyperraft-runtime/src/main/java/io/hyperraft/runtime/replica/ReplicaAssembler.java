@@ -90,9 +90,9 @@ final class ReplicaAssembler {
                         observation.reads(), observation.queues().readBatch());
         var reads =
                 new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics,
-                        lifecycle, observation.reads(), observation.queues().readIngress());
+                        lifecycle, observation.reads(), observation.queues().readIngress(), readySignal::signal);
         Runnable committed = () -> apply.request(topology.groupId());
-        var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
+        var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config, readySignal::signal);
         var timeline = new ReplicaWriteTimeline(topology.nodeId().value(), topology.groupId().value());
         var leader = new LeaderReplicationFlow(
                 election, storage, peers, session, transfer, committed,
@@ -103,7 +103,7 @@ final class ReplicaAssembler {
                 observation.raft(), lifecycle);
         var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
                 peers, transitions, apply, snapshots, snapshotMachine, membership,
-                observation.snapshots());
+                observation.snapshots(), readySignal::signal);
         var follower = new FollowerAppendFlow(
                 election, storage, peers, transitions, committed, install::installing,
                 membership, observation.replication(), timeline, observation.queues().inbox().bytes());
@@ -122,8 +122,8 @@ final class ReplicaAssembler {
         var sourceTransfers = new io.hyperraft.runtime.replica.transfer.SourceTransferSlot(identity);
         var quorum = new TransferQuorumProbe(reads, preconditions);
         var governed = new GovernedMembershipStep(governanceAuthority, identity, preconditions, quorum,
-                changes, membership, sourceTransfers::blocked);
-        var transfers = new ReplicaTransferFlow(new ReplicaTransfers(), sourceTransfers,
+                changes, membership, sourceTransfers::blocked, readySignal::signal);
+        var transfers = new ReplicaTransferFlow(new ReplicaTransfers(readySignal::signal), sourceTransfers,
                 new io.hyperraft.runtime.replica.transfer.TargetTransferGate(identity),
                 preconditions, quorum, leader, peers, votes, election, governed::blocked);
         var leadership = new LeadershipProtocol(votes, transfers);
@@ -158,6 +158,6 @@ final class ReplicaAssembler {
                 diagnostics,
                 new ReplicaStateSampler(topology, election, protocol, lifecycle, log, apply,
                         diagnostics, identity.incarnation()),
-                observation.agent());
+                observation.agent(), readySignal);
     }
 }

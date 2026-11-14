@@ -36,6 +36,18 @@ final class ReadIndexBatches {
         this.observation = observation;
     }
 
+    long nextDeadlineNanos() {
+        long next = active == null ? Long.MAX_VALUE : active.nextDeadlineNanos();
+        if (open != null) {
+            next = Math.min(next, Math.min(open.nextDeadlineNanos(),
+                    open.sealDeadlineNanos(settings.maxBatchDelay().toNanos())));
+        }
+        for (ReadIndexBatch batch : queued) {
+            next = Math.min(next, batch.nextDeadlineNanos());
+        }
+        return next;
+    }
+
     boolean empty() {
         return pending == 0;
     }

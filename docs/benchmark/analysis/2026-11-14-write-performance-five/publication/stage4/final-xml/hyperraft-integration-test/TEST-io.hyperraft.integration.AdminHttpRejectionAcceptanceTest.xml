@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:37:27.979Z" hostname="LideMacBook-Pro-2.local" time="29.154">
+  <properties/>
+  <testcase name="repetition 1 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="4.486"/>
+  <testcase name="repetition 2 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.431"/>
+  <testcase name="repetition 3 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.535"/>
+  <testcase name="repetition 4 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.444"/>
+  <testcase name="repetition 5 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.519"/>
+  <testcase name="repetition 6 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.52"/>
+  <testcase name="repetition 7 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.595"/>
+  <testcase name="repetition 8 of 8" classname="io.hyperraft.integration.AdminHttpRejectionAcceptanceTest" time="3.614"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+Control process 0 diagnostic tail:
+
+]]></system-err>
+</testsuite>

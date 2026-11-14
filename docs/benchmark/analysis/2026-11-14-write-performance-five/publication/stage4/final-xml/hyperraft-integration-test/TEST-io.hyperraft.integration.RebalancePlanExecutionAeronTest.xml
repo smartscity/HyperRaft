@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RebalancePlanExecutionAeronTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:46:50.627Z" hostname="LideMacBook-Pro-2.local" time="10.889">
+  <properties/>
+  <testcase name="executesStoredPreviewOnceWithOneSharedWorkerAndPreservesBusinessData()" classname="io.hyperraft.integration.RebalancePlanExecutionAeronTest" time="10.889"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

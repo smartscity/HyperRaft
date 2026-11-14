@@ -20,15 +20,6 @@ import java.net.InetSocketAddress;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ServerLifecycle {
-    private enum State {
-        NEW,
-        STARTING,
-        RUNNING,
-        STOPPING,
-        STOPPED,
-        FAILED
-    }
-
     private final Supplier<ServerResources> resourcesFactory;
     private final ApplyCoordinator apply;
     private final SnapshotService snapshots;
@@ -38,14 +29,12 @@ final class ServerLifecycle {
     private final GovernedHostingStep governance;
     private final io.hyperraft.storage.file.FileReplicaHostingCatalog catalog;
     private final HostedLogs logs;
-    private volatile State state = State.NEW;
-    private ServerResources resources;
+    private final ServerLifetime lifetime = new ServerLifetime();
+    private volatile ServerResources resources;
 
-    synchronized void start() {
-        if (state != State.NEW) {
-            throw new IllegalStateException("server closed or already started");
-        }
-        state = State.STARTING;
+    void start() {
+        lifetime.beginStart();
+        Throwable startupFailure = null;
         try {
             resources = resourcesFactory.get();
             observability.attachExecutorQueueSource(consumer -> {
@@ -59,29 +48,85 @@ final class ServerLifecycle {
             governance.open();
             clients.start(resources.executor(), resources.administrationExecutor());
             observability.start();
-            state = State.RUNNING;
-        } catch (RuntimeException failure) {
+            lifetime.started();
+        } catch (RuntimeException | Error failure) {
+            startupFailure = failure;
+            lifetime.requestStop();
+        } finally {
+            lifetime.finishInitialization();
+        }
+        if (startupFailure != null) {
             try {
-                shutdown();
-            } catch (RuntimeException cleanup) {
-                failure.addSuppressed(cleanup);
+                finishStop(true);
+            } catch (RuntimeException | Error cleanup) {
+                if (cleanup != startupFailure) {
+                    startupFailure.addSuppressed(cleanup);
+                }
             }
-            state = State.FAILED;
-            throw failure;
+            if (startupFailure instanceof Error error) {
+                throw error;
+            }
+            throw (RuntimeException) startupFailure;
+        }
+        if (lifetime.stopRequested()) {
+            finishStop(true);
         }
     }
 
-    synchronized void stop() {
-        if (state == State.STOPPED || state == State.FAILED) {
+    void stop() {
+        boolean firstRequest = lifetime.requestStop();
+        if (lifetime.onStartingThread()) {
+            // The startup caller will finalize after its initialization barrier.
             return;
         }
-        state = State.STOPPING;
+        if (peers.onOwnerThread()) {
+            if (firstRequest) {
+                peers.requestOwnerStop();
+                // Reuse the existing bounded lifecycle lane; never join the peer owner.
+                resources.administrationExecutor().execute(() -> finishStop(false));
+            }
+            return;
+        }
+        if (lifetime.onHostingThread()) {
+            if (firstRequest) {
+                resources.administrationExecutor().execute(() -> finishStop(false));
+            }
+            return;
+        }
+        finishStop(true);
+    }
+
+    private void finishStop(boolean awaitAnotherCloser) {
+        lifetime.awaitInitialization();
+        if (!lifetime.claimClose()) {
+            // An administration task must not wait for an external closer that
+            // may itself be draining the administration executor.
+            if (awaitAnotherCloser) {
+                lifetime.awaitClose();
+            }
+            return;
+        }
+        Throwable failure = null;
         try {
+            lifetime.awaitHosting();
             shutdown();
-            state = State.STOPPED;
-        } catch (RuntimeException | Error failure) {
-            state = State.FAILED;
-            throw failure;
+        } catch (RuntimeException | Error cause) {
+            failure = cause;
+            throw cause;
+        } finally {
+            lifetime.completeClose(failure);
+        }
+    }
+
+    <T> T hosting(Supplier<T> operation) {
+        lifetime.enterHosting();
+        try {
+            if (!peers.running()) {
+                throw new IllegalStateException("Server is not running");
+            }
+            return operation.get();
+        } finally {
+            lifetime.leaveHosting();
         }
     }
 
@@ -96,18 +141,18 @@ final class ServerLifecycle {
                         peers::close,
                         peers::finishShutdown,
                         () -> {
-                            requireStorageDrained();
+                            requirePeerRetirement();
                             if (resources != null) {
                                 resources.close();
                             }
                         },
                         () -> {
-                            requireStorageDrained();
+                            requirePeerRetirement();
                             logs.close();
                         },
                         observability::close,
                         () -> {
-                            requireStorageDrained();
+                            requirePeerRetirement();
                             catalog.close();
                         })) {
             try {
@@ -120,7 +165,7 @@ final class ServerLifecycle {
                 }
             }
         }
-        if (peers.storageDrained()) {
+        if (peers.storageDrained() && peers.executionTerminated()) {
             resources = null;
         }
         if (failure != null) {
@@ -131,14 +176,17 @@ final class ServerLifecycle {
     /**
      * Retains log handles and the hosting lease if accepted I/O may still run.
      */
-    private void requireStorageDrained() {
+    private void requirePeerRetirement() {
+        if (!peers.executionTerminated()) {
+            throw new IllegalStateException("Peer execution exit and transport close are not established");
+        }
         if (!peers.storageDrained()) {
             throw new IllegalStateException("Replica storage retirement is not established");
         }
     }
 
     boolean running() {
-        return state == State.RUNNING && peers.running();
+        return lifetime.running() && peers.running();
     }
 
     InetSocketAddress metricsAddress() {

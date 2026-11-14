@@ -100,6 +100,16 @@ for the final network handoff; it adds no fixed batching delay.
 The implementation is NOT_VERIFIED: no build, tests or new Benchmark were run
 for the [2026-11-11 revision](../engineering/Write-Pipeline-Implementation-2026-11-11.md).
 
+The Server peer endpoint now composes bounded Aeron receive, ready/due Replica
+turns and bounded publication attempts in one shared protocol task. Received
+messages are admitted first; the Replica owner executes after native polling
+returns. Producers publish readiness before waking that task. Storage workers
+and State Apply remain asynchronous and independent. This removes the separate
+peer-to-dispatcher worker handoff without bypassing queues, durable ACK rules,
+commit qualification or business-result eligibility. The owning execution and
+shutdown contracts are in the [Server design](../05-Code-Level-Design/10-Server/01-Server.md)
+and [Runtime Replica design](../05-Code-Level-Design/08-Runtime/02-Replica.md).
+
 Replication timeouts retransmit the same immutable request and correlation ID.
 A configured bounded window of pending batches is retained per effective peer until ACK, conflict response,
 snapshot progress or leadership loss. A retry cannot discard a delayed durable

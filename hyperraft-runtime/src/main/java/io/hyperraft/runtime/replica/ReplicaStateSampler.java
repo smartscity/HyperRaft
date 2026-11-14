@@ -36,6 +36,7 @@ final class ReplicaStateSampler {
     private volatile Publication publication;
     private long revision;
     private boolean participated;
+    private long attemptedAt;
 
     ReplicaStateSampler(ReplicaTopology topology, ReplicaElection election,
                         ReplicaProtocol protocol, ReplicaLifecycle lifecycle,
@@ -55,16 +56,19 @@ final class ReplicaStateSampler {
 
     void publish(boolean force) {
         long now = System.nanoTime();
-        Publication previous = publication;
-        if (!force && previous != null
-                && now - previous.atNanos() < TimeUnit.MILLISECONDS.toNanos(100)) {
+        if (!force && now - attemptedAt < TimeUnit.MILLISECONDS.toNanos(100)) {
             return;
         }
+        attemptedAt = now;
         try {
             publication = new Publication(capture(), now);
         } catch (RuntimeException unavailable) {
             // Retain its original age; observation failure never fails the Replica.
         }
+    }
+
+    long nextDeadlineNanos() {
+        return attemptedAt + TimeUnit.MILLISECONDS.toNanos(100);
     }
 
     AdminReplicaState sample() {

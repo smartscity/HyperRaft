@@ -53,6 +53,14 @@ final class ReplicaProtocol {
         leader.cancelTurn();
     }
 
+    long nextDeadlineNanos(boolean storageBusy) {
+        long next = leader.nextDeadlineNanos();
+        if (!storageBusy) {
+            next = Math.min(next, Math.min(leadership.nextDeadlineNanos(), governed.nextDeadlineNanos()));
+        }
+        return next;
+    }
+
     boolean heartbeat(long now) {
         return leader.tick(now);
     }

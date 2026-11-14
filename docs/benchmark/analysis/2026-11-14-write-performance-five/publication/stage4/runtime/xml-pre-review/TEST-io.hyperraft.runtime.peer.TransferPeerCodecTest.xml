@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.peer.TransferPeerCodecTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:22:05.726Z" hostname="LideMacBook-Pro-2.local" time="0.007">
+  <properties/>
+  <testcase name="bindsEveryTicketFieldAndRejectsLegacyTruncationAndTrailingBytes()" classname="io.hyperraft.runtime.peer.TransferPeerCodecTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

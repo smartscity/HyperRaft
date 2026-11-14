@@ -24,6 +24,10 @@ final class ReplicaReadFlow {
         return new Progress(worked || admitted, admitted);
     }
 
+    long nextDeadlineNanos() {
+        return reads.nextDeadlineNanos();
+    }
+
     ReplicaReads requests() {
         return reads;
     }

@@ -39,12 +39,23 @@ final class FollowerSnapshotFlow {
     private final MembershipLog membership;
     private final SnapshotObservation observation;
     private SnapshotInstallSession session;
+    private final Runnable ready;
 
     FollowerSnapshotFlow(GroupId groupId, ReplicaElection election,
                          ReplicaStorage storage, ReplicaPeerChannel peers,
                          RoleTransitionFlow transitions, ApplyCoordinator apply,
                          SnapshotStorage snapshots, SnapshotStateMachine machine,
                          MembershipLog membership, SnapshotObservation observation) {
+        this(groupId, election, storage, peers, transitions, apply, snapshots, machine,
+                membership, observation, () -> {});
+    }
+
+    FollowerSnapshotFlow(GroupId groupId, ReplicaElection election,
+                         ReplicaStorage storage, ReplicaPeerChannel peers,
+                         RoleTransitionFlow transitions, ApplyCoordinator apply,
+                         SnapshotStorage snapshots, SnapshotStateMachine machine,
+                         MembershipLog membership, SnapshotObservation observation, Runnable ready) {
+        this.ready = ready;
         this.groupId = groupId;
         this.election = election;
         this.storage = storage;
@@ -129,6 +140,7 @@ final class FollowerSnapshotFlow {
                         reply(request, Status.CONTINUE, offset.get(), 0);
                     } else {
                         active.freezing(request, apply.beginInstall(groupId, index));
+                        active.operation().whenComplete((ignored, failure) -> ready.run());
                     }
                 },
                 ignored -> {
@@ -206,6 +218,7 @@ final class FollowerSnapshotFlow {
                         active.restoring(
                                 apply.completeInstall(groupId, machine, active.image(),
                                         descriptor.snapshot().lastIncludedIndex()));
+                        active.operation().whenComplete((ignored, failure) -> ready.run());
                     }
                 },
                 ignored -> {

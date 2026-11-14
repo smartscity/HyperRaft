@@ -11,13 +11,19 @@ import io.hyperraft.transport.peer.PeerProtocolCodec;
 
 import org.agrona.CloseHelper;
 
-import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.PriorityQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.LongSupplier;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * Owns bounded accepted sends, native frame leases and publication completion.
@@ -28,19 +34,29 @@ import java.util.concurrent.RejectedExecutionException;
  * accepted frame or return its lease before publication becomes terminal.
  */
 final class AeronPeerOutbound implements AutoCloseable {
+    private static final long RETRY_NANOS = 100_000;
     private final AeronTransportConfig config;
     private final AeronFrameSender sender;
-    private final ArrayDeque<PendingSend> queue = new ArrayDeque<>();
+    private final LongSupplier clock;
+    private final PriorityQueue<PendingSend> queue = new PriorityQueue<>(Comparator
+            .comparingLong(PendingSend::nextAttemptNanos).thenComparingLong(PendingSend::order));
     private final Map<Endpoint, Publication> publications = new HashMap<>();
     private int remainingCapacity;
     private Aeron aeron;
     private DirectFramePool pool;
     private TransportObservation observation = TransportObservation.disabled();
     private QueueSlot queueObservation = QueueSlot.DISABLED;
+    private Runnable ready = () -> {};
+    private long nextOrder;
 
     AeronPeerOutbound(AeronTransportConfig config, AeronFrameSender sender) {
+        this(config, sender, System::nanoTime);
+    }
+
+    AeronPeerOutbound(AeronTransportConfig config, AeronFrameSender sender, LongSupplier clock) {
         this.config = Objects.requireNonNull(config, "config");
         this.sender = Objects.requireNonNull(sender, "sender");
+        this.clock = Objects.requireNonNull(clock, "clock");
         remainingCapacity = config.outboundCapacity();
     }
 
@@ -48,13 +64,14 @@ final class AeronPeerOutbound implements AutoCloseable {
      * Prepares bounded native storage before the transport accepts sends.
      */
     synchronized void open(Aeron connected, TransportObservation observation,
-            QueueSlot queueObservation) {
+            QueueSlot queueObservation, Runnable ready) {
         if (aeron != null) {
             throw new IllegalStateException("outbound already open");
         }
         pool = new DirectFramePool(config.outboundCapacity());
         this.observation = observation;
         this.queueObservation = queueObservation;
+        this.ready = Objects.requireNonNull(ready, "ready");
         aeron = Objects.requireNonNull(connected, "connected");
     }
 
@@ -86,42 +103,69 @@ final class AeronPeerOutbound implements AutoCloseable {
                     new RejectedExecutionException("Aeron outbound queue is full"));
         }
         CompletableFuture<Void> result = new CompletableFuture<>();
+        long now = clock.getAsLong();
         PendingSend pending = new PendingSend(target, new AeronFrameSender.Frame(encoding),
                 AeronPeerTransport.kind(encoding.header().type()), result,
-                System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L);
-        queue.addLast(pending);
+                now + config.sendTimeoutMillis() * 1_000_000L, now, nextOrder++);
+        queue.add(pending);
         remainingCapacity--;
         queueObservation.admitted();
+        try {
+            ready.run();
+        } catch (RuntimeException | Error failure) {
+            if (queue.remove(pending)) {
+                finish(pending, failure);
+            } else if (failure instanceof Error error) {
+                throw error;
+            }
+        }
         return result;
     }
 
     /**
-     * Tries each send present at entry once, preserving retry fairness and bounds.
+     * Tries eligible sends within a positive allowance, retaining original deadlines.
+     *
+     * <p>The single queue orders fresh work and retries by eligibility and stable
+     * admission order. Only a removed item's key changes. A retryable result owns
+     * no progress credit and waits until its next opportunity, capped by expiry.
      */
-    int drain() {
+    int drain(int attemptLimit) {
+        if (attemptLimit < 1) {
+            throw new IllegalArgumentException("publication attempt limit must be positive");
+        }
         int attempted;
         synchronized (this) {
-            attempted = queue.size();
+            attempted = Math.min(attemptLimit, queue.size());
         }
         int settled = 0;
         for (int index = 0; index < attempted; index++) {
             synchronized (this) {
-                PendingSend pending = queue.pollFirst();
-                if (pending == null) {
+                PendingSend pending = queue.peek();
+                if (pending == null || pending.nextAttemptNanos() > clock.getAsLong()) {
                     break;
                 }
+                queue.remove();
                 if (attempt(pending)) {
                     settled++;
                 } else {
-                    queue.addLast(pending);
+                    pending.retryAt(clock.getAsLong() + RETRY_NANOS);
+                    queue.add(pending);
                 }
             }
         }
         return settled;
     }
 
+    /**
+     * Reads the earliest queued opportunity without scanning blocked publications.
+     */
+    synchronized long nextDeadlineNanos() {
+        PendingSend pending = queue.peek();
+        return pending == null ? Long.MAX_VALUE : pending.nextAttemptNanos();
+    }
+
     private boolean attempt(PendingSend pending) {
-        if (aeron == null || System.nanoTime() >= pending.deadlineNanos()) {
+        if (aeron == null || clock.getAsLong() >= pending.deadlineNanos()) {
             finish(pending, new IllegalStateException(
                     aeron == null ? "transport stopped" : "Aeron send timed out"));
             return true;
@@ -176,9 +220,10 @@ final class AeronPeerOutbound implements AutoCloseable {
     @Override
     public synchronized void close() {
         aeron = null;
+        ready = () -> {};
         Throwable failure = null;
         PendingSend pending;
-        while ((pending = queue.pollFirst()) != null) {
+        while ((pending = queue.poll()) != null) {
             try {
                 finish(pending, new IllegalStateException("transport stopped"));
             } catch (RuntimeException | Error exception) {
@@ -216,10 +261,26 @@ final class AeronPeerOutbound implements AutoCloseable {
         return first;
     }
 
-    private record PendingSend(
-            Endpoint target,
-            AeronFrameSender.Frame frame,
-            TransportObservation.Kind kind,
-            CompletableFuture<Void> result,
-            long deadlineNanos) {}
+    /**
+     * Retains one accepted send identity across all bounded publication retries.
+     *
+     * <p>Only retry eligibility mutates, and only while outside the scheduling queue.
+     * The frame, completion, admission order and absolute expiry never change.
+     */
+    @Getter
+    @Accessors(fluent = true)
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    private static final class PendingSend {
+        private final Endpoint target;
+        private final AeronFrameSender.Frame frame;
+        private final TransportObservation.Kind kind;
+        private final CompletableFuture<Void> result;
+        private final long deadlineNanos;
+        private long nextAttemptNanos;
+        private final long order;
+
+        private void retryAt(long next) {
+            nextAttemptNanos = Math.min(deadlineNanos, next);
+        }
+    }
 }

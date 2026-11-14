@@ -89,6 +89,67 @@ class FollowerSnapshotLifecycleTest {
             GroupMembershipConfig.voters(Set.of(B, C))), 1);
 
     @Test
+    void stateFreezeAndRestoreCompletionMakeTheReplicaReadyWithoutPolling(@TempDir Path root)
+            throws Exception {
+        try (Fixture fixture = new Fixture(root, false);
+                var dispatcher = new ReplicaDispatcher(List.of(fixture.replica))) {
+            var wakeups = new java.util.concurrent.atomic.AtomicInteger();
+            dispatcher.open(wakeups::incrementAndGet);
+            CountDownLatch stateEntered = new CountDownLatch(1);
+            CountDownLatch freezeRelease = new CountDownLatch(1);
+            fixture.releases.add(freezeRelease);
+            fixture.apply.query(GROUP, () -> {
+                stateEntered.countDown();
+                try {
+                    freezeRelease.await();
+                } catch (InterruptedException failure) {
+                    Thread.currentThread().interrupt();
+                }
+                return true;
+            }, Long.MAX_VALUE);
+            assertTrue(stateEntered.await(2, TimeUnit.SECONDS));
+            var restoreRelease = new CountDownLatch(1);
+            fixture.machine.restoreRelease = restoreRelease;
+            fixture.releases.add(restoreRelease);
+            var chunk = new InstallSnapshotChunk(1, B, fixture.descriptor.snapshot(), PAYLOAD.length,
+                    0, PAYLOAD, true, fixture.descriptor.membership());
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.INSTALL_SNAPSHOT, 11,
+                    CLUSTER, GROUP, B, SnapshotPeerCodec.encode(chunk)));
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            fixture.io.completeNext();
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            int beforeFreeze = wakeups.get();
+            freezeRelease.countDown();
+            awaitReadyCount(wakeups, beforeFreeze);
+            long now = System.nanoTime();
+            assertEquals(now, dispatcher.nextDeadlineNanos(now));
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            assertNotNull(fixture.io.pending, "freeze completion schedules image preparation");
+            fixture.io.completeNext();
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            assertTrue(fixture.machine.restoreEntered.await(2, TimeUnit.SECONDS));
+            int beforeRestore = wakeups.get();
+            restoreRelease.countDown();
+            awaitReadyCount(wakeups, beforeRestore);
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            assertNotNull(fixture.io.pending, "restore completion schedules cleanup");
+            fixture.io.completeNext();
+            dispatcher.doWork(16, Long.MAX_VALUE);
+            assertTrue(fixture.results().stream().anyMatch(result ->
+                    result.status() == InstallSnapshotResult.Status.INSTALLED));
+        }
+    }
+
+    private static void awaitReadyCount(java.util.concurrent.atomic.AtomicInteger count, int previous)
+            throws Exception {
+        long limit = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        while (count.get() == previous && System.nanoTime() < limit) {
+            Thread.sleep(1);
+        }
+        assertTrue(count.get() > previous, "State completion must publish readiness itself");
+    }
+
+    @Test
     void shutdownBeforePreparationRunsClosesTheLateImage(@TempDir Path root) throws Exception {
         try (Fixture fixture = new Fixture(root, false)) {
             fixture.prepareQueued();

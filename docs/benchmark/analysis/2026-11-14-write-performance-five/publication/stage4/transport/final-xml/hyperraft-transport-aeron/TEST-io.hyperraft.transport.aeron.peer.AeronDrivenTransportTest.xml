@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:19:09.736Z" hostname="LideMacBook-Pro-2.local" time="1.2">
+  <properties/>
+  <testcase name="realDrivenClaimAndFragmentedOfferRetainBackpressuredInbound(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.359"/>
+  <testcase name="failedNativeReleaseNeverAuthorizesAnotherLegacyGeneration(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.099"/>
+  <testcase name="closeInsideDrivenCompletionSettlesQueuedWorkWithoutReenteringNativeCalls(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.101"/>
+  <testcase name="legacyRestartWaitsForTheActualNativePollExit(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.138"/>
+  <testcase name="rejectedAndOldQueuedTasksCannotTouchAReplacementLegacyGeneration(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.403"/>
+  <testcase name="openDutySubmitsNoWorkAndRejectsASecondExecutionMode(Path)" classname="io.hyperraft.transport.aeron.peer.AeronDrivenTransportTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:22:28.147Z" hostname="LideMacBook-Pro-2.local" time="8.04">
+  <properties/>
+  <testcase name="localControlQueuedDuringTheFirstBatchRemainsAnAdmissionBarrier(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.501"/>
+  <testcase name="idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.476"/>
+  <testcase name="readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="1.974"/>
+  <testcase name="[1] false" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.472"/>
+  <testcase name="[2] true" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.476"/>
+  <testcase name="existingStorageWorkStillAllowsAnUnusedFirstAppendOpportunity(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.47"/>
+  <testcase name="expiredOriginDoesNotTurnPriorAdmissionIntoAnotherRound(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.469"/>
+  <testcase name="idleStorageCanCompleteBeforeTheFirstTransportHandoffReturns(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.529"/>
+  <testcase name="failedFinalSendDoesNotRollBackCompletedIoOrPublishSuccess(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.512"/>
+  <testcase name="eligibleAckAndAdmissionProgressDoNotBypassLocalDurability(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.528"/>
+  <testcase name="aHigherTermMessageAfterTheFirstBatchBlocksFurtherAdmission(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.549"/>
+  <testcase name="normalClockEntryMakesProgressWithoutRequiringASubMillisecondTestHost(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.571"/>
+  <testcase name="storageRejectionFailsEveryAcceptedAndQueuedRequest(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.5"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

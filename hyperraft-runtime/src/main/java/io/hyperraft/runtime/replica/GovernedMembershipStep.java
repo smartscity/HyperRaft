@@ -32,14 +32,23 @@ final class GovernedMembershipStep {
     private final MembershipLog membership;
     private final BooleanSupplier transferBlocked;
     private Accepted accepted;
+    private final Runnable ready;
 
     GovernedMembershipStep(UUID authority, ReplicaIdentity identity,
                           TransferPreconditions preconditions, TransferQuorumProbe quorum,
                           MembershipChangeFlow changes, MembershipLog membership,
                           BooleanSupplier transferBlocked) {
+        this(authority, identity, preconditions, quorum, changes, membership, transferBlocked, () -> {});
+    }
+
+    GovernedMembershipStep(UUID authority, ReplicaIdentity identity,
+                          TransferPreconditions preconditions, TransferQuorumProbe quorum,
+                          MembershipChangeFlow changes, MembershipLog membership,
+                          BooleanSupplier transferBlocked, Runnable ready) {
+        this.ready = ready;
         this.authority = authority;
         this.identity = identity;
-        this.requests = new ReplicaGovernance(authority);
+        this.requests = new ReplicaGovernance(authority, ready);
         this.window = authority == null ? null : new GovernedStepWindow(authority, identity.clusterId(),
                 identity.nodeId(), identity.incarnation().value(), 1);
         this.preconditions = preconditions;
@@ -59,6 +68,10 @@ final class GovernedMembershipStep {
 
     boolean blocked() {
         return window != null && window.blocked(identity.groupId());
+    }
+
+    long nextDeadlineNanos() {
+        return window == null ? Long.MAX_VALUE : window.nextDeadlineNanos();
     }
 
     boolean tick(long now) {
@@ -163,6 +176,7 @@ final class GovernedMembershipStep {
                 slot.rejectBeforeEffect();
             } else {
                 accepted = new Accepted(slot, result);
+                result.whenComplete((ignored, failure) -> ready.run());
                 complete();
             }
         }

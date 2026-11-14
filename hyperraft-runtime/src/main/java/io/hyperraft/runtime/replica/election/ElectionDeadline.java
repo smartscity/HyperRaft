@@ -23,6 +23,10 @@ final class ElectionDeadline {
                                         config.timeoutMax().toNanos());
     }
 
+    long expiresAt() {
+        return expiresAt;
+    }
+
     boolean expired(long now) {
         return now >= expiresAt;
     }

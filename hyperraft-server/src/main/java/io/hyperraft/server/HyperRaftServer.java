@@ -124,11 +124,11 @@ public final class HyperRaftServer implements AutoCloseable {
                 config, factory, codec, queryCodec, settings, readSettings);
     }
 
-    public synchronized void start() {
+    public void start() {
         lifecycle.start();
     }
 
-    public synchronized void stop() {
+    public void stop() {
         lifecycle.stop();
     }
 
@@ -191,10 +191,7 @@ public final class HyperRaftServer implements AutoCloseable {
      */
     public synchronized ReplicaRuntime ensureReplica(
             GroupId groupId, GroupMembershipConfig seed) {
-        if (!lifecycle.running()) {
-            throw new IllegalStateException("Server is not running");
-        }
-        return replicaLifecycle.ensure(groupId, seed);
+        return lifecycle.hosting(() -> replicaLifecycle.ensure(groupId, seed));
     }
 
     /**
@@ -205,10 +202,10 @@ public final class HyperRaftServer implements AutoCloseable {
      * left after a process or operation interruption.
      */
     public synchronized void destroyReplica(GroupId groupId) {
-        if (!lifecycle.running()) {
-            throw new IllegalStateException("Server is not running");
-        }
-        replicaLifecycle.destroy(groupId);
+        lifecycle.hosting(() -> {
+            replicaLifecycle.destroy(groupId);
+            return null;
+        });
     }
 
     /**
@@ -246,10 +243,10 @@ public final class HyperRaftServer implements AutoCloseable {
      * local Replica that could not receive its own final Stable entry.
      */
     public synchronized void destroyReplica(GroupId groupId, CommittedRemoval removal) {
-        if (!lifecycle.running()) {
-            throw new IllegalStateException("Server is not running");
-        }
-        replicaLifecycle.destroy(groupId, removal);
+        lifecycle.hosting(() -> {
+            replicaLifecycle.destroy(groupId, removal);
+            return null;
+        });
     }
 
     /**
@@ -411,7 +408,7 @@ public final class HyperRaftServer implements AutoCloseable {
     }
 
     @Override
-    public synchronized void close() {
+    public void close() {
         stop();
     }
 }

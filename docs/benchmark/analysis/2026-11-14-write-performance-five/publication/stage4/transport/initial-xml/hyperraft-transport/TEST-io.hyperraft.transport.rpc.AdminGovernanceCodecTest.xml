@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.transport.rpc.AdminGovernanceCodecTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:03:25.035Z" hostname="LideMacBook-Pro-2.local" time="0.535">
+  <properties/>
+  <testcase name="exactInputsTicketsAndClosedEvidenceAlternativesRoundTripWithoutPrecisionLoss()" classname="io.hyperraft.transport.rpc.AdminGovernanceCodecTest" time="0.526"/>
+  <testcase name="rejectsTamperedInputEnvelopeAndUnrecognizedJsonAlternatives()" classname="io.hyperraft.transport.rpc.AdminGovernanceCodecTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

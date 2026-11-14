@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T12:34:56.190Z" hostname="LideMacBook-Pro-2.local" time="8.828">
+  <properties/>
+  <testcase name="persistentPublicationRejectionDoesNotResendOnEveryReadyTurn(Path)" classname="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" time="3.394"/>
+  <testcase name="expiredAppendFlightCannotKeepASnapshotOwnedPeerContinuouslyDue(Path)" classname="io.hyperraft.runtime.replica.SnapshotDispatchScheduleTest" time="5.434"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
