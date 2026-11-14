@@ -3,7 +3,7 @@
   "cases": 39,
   "budgetSeconds": 3300,
   "automaticRetry": false,
-  "revision": 1,
+  "revision": 2,
   "acceptance": {
     "metric": "probe-free E2E",
     "concurrency": 64,
@@ -12,6 +12,6 @@
   },
   "checkpoints": {
     "before": "def7971754b065af7724c43d8d5b6aa6120ac85b",
-    "r5": "9259590bd818c899b218687e4e76368071274e44"
+    "r5": "72a08eb08432acd0b8e33b1ecb585f8a9c32be08"
   }
 }
