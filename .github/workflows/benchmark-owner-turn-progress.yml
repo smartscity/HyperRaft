@@ -70,6 +70,8 @@ jobs:
           python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py request
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import hashlib,json,os,pathlib,subprocess
@@ -83,10 +85,11 @@ jobs:
           cache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))
           dst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'
           dst.parent.mkdir(parents=True,exist_ok=True)
-          subprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',
+          subprocess.run(['curl','--config','-','--fail','--silent','--show-error','--location','--max-time','300',
               '-H','Accept: application/octet-stream',
               'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',
-              '-o',str(dst)],check=True,timeout=310)
+              '-o',str(dst)],input='header = "Authorization: Bearer '+os.environ['GH_TOKEN']+'"\n',
+              text=True,check=True,timeout=310)
           assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'
           subprocess.run(['./gradlew','--version'],check=True,timeout=90)
           assert p.read_bytes()==original,'wrapper properties changed'

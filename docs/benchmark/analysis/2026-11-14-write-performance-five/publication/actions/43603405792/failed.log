@@ -1,0 +1,65 @@
+verify-and-measure	Bootstrap exact Gradle distribution through release API	﻿2026-11-14T14:10:02.5648406Z ##[group]Run python3 - <<'PY'
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5648704Z [36;1mpython3 - <<'PY'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5648940Z [36;1mimport hashlib,json,os,pathlib,subprocess[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5649334Z [36;1mp=pathlib.Path('gradle/wrapper/gradle-wrapper.properties');original=p.read_bytes()[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5649823Z [36;1murl='https://services.gradle.org/distributions/gradle-8.14.5-bin.zip'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5650280Z [36;1mexpected='6f74b601422d6d6fc4e1f9a1ab6522f642c2fdcbc15ae33ebd30ba3d7198e854'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5650674Z [36;1massert b'gradle-8.14.5-bin.zip' in original[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5651008Z [36;1mn=int.from_bytes(hashlib.md5(url.encode()).digest(),'big');encoded=''[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5651299Z [36;1mwhile n:[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5651572Z [36;1m    n,r=divmod(n,36);encoded='0123456789abcdefghijklmnopqrstuvwxyz'[r]+encoded[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5652293Z [36;1mcache=pathlib.Path(os.environ.get('GRADLE_USER_HOME',str(pathlib.Path.home()/'.gradle')))[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5652805Z [36;1mdst=cache/'wrapper/dists/gradle-8.14.5-bin'/encoded/'gradle-8.14.5-bin.zip'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5653159Z [36;1mdst.parent.mkdir(parents=True,exist_ok=True)[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5653533Z [36;1msubprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','300',[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5653900Z [36;1m    '-H','Accept: application/octet-stream',[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5654445Z [36;1m    'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820',[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5654821Z [36;1m    '-o',str(dst)],check=True,timeout=310)[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5655194Z [36;1massert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5655616Z [36;1msubprocess.run(['./gradlew','--version'],check=True,timeout=90)[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5655970Z [36;1massert p.read_bytes()==original,'wrapper properties changed'[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5656457Z [36;1mreceipt=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/provenance/gradle-bootstrap.json')[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5656935Z [36;1mreceipt.parent.mkdir(parents=True,exist_ok=True)[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5657357Z [36;1mreceipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5657754Z [36;1m    'propertiesUnchanged':True},indent=2)+'\n')[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5657998Z [36;1mPY[0m
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5676300Z shell: /usr/bin/bash -e {0}
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5676517Z env:
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5676706Z   BENCHMARK_RUNNER_CLASS: github-hosted
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5676968Z   BENCHMARK_EXPERIMENT: write-performance-stages
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5677248Z   BENCHMARK_SCRIPT: normal_write_performance_stages
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5677574Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5677952Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5678265Z   MAVEN_ARGS: -ntp
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.5678452Z ##[endgroup]
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.6297428Z curl: (22) The requested URL returned error: 403
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7193613Z Traceback (most recent call last):
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7194489Z   File "<stdin>", line 12, in <module>
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7195031Z   File "/usr/lib/python3.12/subprocess.py", line 571, in run
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7237158Z     raise CalledProcessError(retcode, process.args,
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7239304Z subprocess.CalledProcessError: Command '['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '300', '-H', 'Accept: application/octet-stream', 'https://api.github.com/repos/gradle/gradle-distributions/releases/assets/414346820', '-o', '/home/runner/.gradle/wrapper/dists/gradle-8.14.5-bin/690y85m0j9nfaub7xoiayko8a/gradle-8.14.5-bin.zip']' returned non-zero exit status 22.
+verify-and-measure	Bootstrap exact Gradle distribution through release API	2026-11-14T14:10:02.7382678Z ##[error]Process completed with exit code 1.
+verify-and-measure	Run actions/upload-artifact@v4	﻿2026-11-14T14:10:03.0768396Z ##[group]Run actions/upload-artifact@v4
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0768651Z with:
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0768860Z   name: normal-write-write-performance-stages-1
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0769160Z   path: /home/runner/work/_temp/write-performance-stages/
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0769424Z   retention-days: 90
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0769611Z   if-no-files-found: warn
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0769794Z   compression-level: 6
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0769975Z   overwrite: false
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0770154Z   include-hidden-files: false
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0770345Z env:
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0770517Z   BENCHMARK_RUNNER_CLASS: github-hosted
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0770758Z   BENCHMARK_EXPERIMENT: write-performance-stages
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0771027Z   BENCHMARK_SCRIPT: normal_write_performance_stages
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0771364Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0771741Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0772302Z   MAVEN_ARGS: -ntp
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.0772504Z ##[endgroup]
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.2258132Z (node:2144) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.2259252Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.2447602Z With the provided path, there will be 8 files uploaded
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.2448962Z Artifact name is valid!
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.2450115Z Root directory input is valid!
+verify-and-measure	Run actions/upload-artifact@v4	2026-11-14T14:10:03.5070247Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.
+verify-and-measure	Run actions/upload-artifact@v4	More info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending
