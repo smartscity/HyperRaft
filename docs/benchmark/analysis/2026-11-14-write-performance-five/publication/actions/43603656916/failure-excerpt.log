@@ -1,0 +1,25 @@
+2026-11-14T14:36:40.4397267Z a1: common harness and all 128 timelines PASS
+2026-11-14T14:37:08.6541637Z a2: common harness and all 128 timelines PASS
+2026-11-14T14:37:30.9364710Z before: common harness and all 128 timelines PASS
+2026-11-14T14:37:46.9077927Z buffers: common harness and all 128 timelines PASS
+2026-11-14T14:38:01.4644909Z c1: common harness and all 128 timelines PASS
+2026-11-14T14:38:19.2848816Z notice: common harness and all 128 timelines PASS
+2026-11-14T14:38:42.7349723Z r5: common harness and all 128 timelines PASS
+2026-11-14T14:38:58.1024186Z JRaft: aligned options and all 128 timelines PASS
+2026-11-14T14:39:00.8096171Z Traceback (most recent call last):
+2026-11-14T14:39:00.8097294Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_write_performance_stages.py", line 678, in <module>
+2026-11-14T14:39:00.8098407Z     qualify(roots(args.roots), args.output.resolve(), args.data_root.resolve())
+2026-11-14T14:39:00.8099436Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_write_performance_stages.py", line 557, in qualify
+2026-11-14T14:39:00.8100352Z     results = checkpoint_fixture_results(output, sources)
+2026-11-14T14:39:00.8101072Z               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-14T14:39:00.8102041Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_write_performance_stages.py", line 600, in checkpoint_fixture_results
+2026-11-14T14:39:00.8103196Z     if read(folder, require_ack=True, allow_retry_unknown=True, allow_multi_flight=True)['count'] != 128:
+2026-11-14T14:39:00.8103897Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-14T14:39:00.8104649Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_send_path_analysis.py", line 523, in read
+2026-11-14T14:39:00.8105916Z     parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer])
+2026-11-14T14:39:00.8106592Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-14T14:39:00.8107392Z   File "/home/runner/work/HyperRaft/HyperRaft/scripts/benchmark/normal_send_path_analysis.py", line 76, in partition
+2026-11-14T14:39:00.8108248Z     if state is None: raise ValueError('missing window state at request boundary')
+2026-11-14T14:39:00.8108823Z                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-14T14:39:00.8109308Z ValueError: missing window state at request boundary
+2026-11-14T14:39:00.9382879Z ##[error]Process completed with exit code 1.

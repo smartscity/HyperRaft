@@ -355,7 +355,8 @@ def validate(output, report):
     for variant, _, _, _, _ in VARIANTS:
         cases = [case for case in summary['samples']
                  if case['kind'] == 'diagnostic' and case['variant'] == variant]
-        samples = [read(output / case['folder'], require_ack=True, allow_retry_unknown=True, allow_multi_flight=True)
+        samples = [read(output / case['folder'], require_ack=True, allow_retry_unknown=True,
+                        allow_multi_flight=True, allow_initial_unknown=True)
                    for case in cases]
         if len(samples) != 3 or any(sample['count'] != 2048 for sample in samples):
             raise ValueError('incomplete correlated checkpoint cohort: ' + variant)
@@ -366,6 +367,8 @@ def validate(output, report):
             deep[variant]['flightAudit'] = [dict(folder=case['folder'], observations=sample['flightAudit'])
                 for case, sample in zip(cases, samples)]
             deep[variant]['flightAuditScope'] = 'Observed overlapping flights; not additive or exclusive release causation'
+            deep[variant]['observationCoverage'] = [dict(folder=case['folder'], **sample['observationCoverage'])
+                for case, sample in zip(cases, samples)]
         costs, unknown = defaultdict(list), []
         for case in cases:
             detail = path_analysis(output / case['folder'], allow_retry_unknown=True)
@@ -597,7 +600,10 @@ def checkpoint_fixture_results(output, sources):
         require_native_settings(engine, 'diagnostic', read_json(files[0])['nativeSettings'])
         if '[Byte Buddy] ERROR' in (output / (key + '.log')).read_text(errors='replace'):
             raise ValueError('checkpoint probe transform failed: ' + key)
-        if read(folder, require_ack=True, allow_retry_unknown=True, allow_multi_flight=True)['count'] != 128:
+        print(f'{key}: validating complete deep checkpoint fixture', flush=True)
+        send_detail = read(folder, require_ack=True, allow_retry_unknown=True,
+                           allow_multi_flight=True, allow_initial_unknown=True)
+        if send_detail['count'] != 128:
             raise ValueError('send/ACK compatibility failed: ' + key)
         if path_analysis(folder, allow_retry_unknown=True)['count'] != 128:
             raise ValueError('path partition compatibility failed: ' + key)
@@ -612,6 +618,8 @@ def checkpoint_fixture_results(output, sources):
                   if key != 'jraft-aligned' else dict(status='N/A'))
         results[key] = dict(status='PASS', requests=128, actualPublication=publication['status'],
                             deliveryBarriers=barrier['status'], retirementOperations=detail)
+        if key != 'jraft-aligned':
+            results[key]['sendObservationCoverage'] = send_detail['observationCoverage']
     if any(p.is_file() and p.stat().st_size for p in (output / 'native-logs').rglob('*')):
         raise ValueError('checkpoint native-signal diagnostic interference')
     return results

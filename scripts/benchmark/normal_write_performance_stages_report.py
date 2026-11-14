@@ -145,6 +145,8 @@ def position_lines(summary,stages,zh):
 
 def partition_label(key,zh):
     labels={
+        'UNKNOWN_INITIAL_WINDOW_STATE':('⏳ 首次窗口观察前，是否被窗口挡住 UNKNOWN','⏳ Before the first window observation; blocking state UNKNOWN'),
+        'UNKNOWN_INITIAL_QUEUE_STATE':('⏳ 首次发送队列观察前，是否已排队 UNKNOWN','⏳ Before the first send-queue observation; queued state UNKNOWN'),
         'MULTIPLE_EARLIER_FLIGHTS':('⏳ 同一对端多批在途；由哪批释放窗口仍 UNKNOWN','⏳ Multiple flights to this peer; releasing dependency UNKNOWN'),
         'UNKNOWN_CUMULATIVE_ACK':('⏳ 后批 ACK 累计释放本批；本批回执路径 UNKNOWN','⏳ Later cumulative ACK retires this flight; its ACK path UNKNOWN'),
         'UNKNOWN_PARTIAL_ACK_RESET':('⏳ 部分 ACK 清空窗口；本批完整路径 UNKNOWN','⏳ Partial ACK clears the window; complete flight path UNKNOWN'),
@@ -351,6 +353,7 @@ def report(root,cold_file,output):
         lines+=increments_lines(increments,fixed,zh,stages)+persistence_lines(source_proof,zh)+physical_lines(physical,zh)+position_lines(summary,stages,zh)
         lines+=localize_shared_labels(shared.children_lines(children,paths,deep,zh,VARIANTS,partition_label),zh)
         lines+=['',pick(zh,('有效 W2 下，两批可以同时占据同一对端的窗口。两批重叠时仅记一次 MULTIPLE_EARLIER_FLIGHTS，不能挑一批当成独占根因；后一批 ACK 可以累计释放前一批，前一批未出现的回执路径保持 UNKNOWN。各批身份、阶段和相交观察保留在 pipeline-deep-summary.json 的 flightAudit，彼此可能重叠，不能相加。第 9 项及其互斥等待分解仍要求逐请求闭合。','With effective W2, two flights can occupy one peer window simultaneously. Their overlap is counted once as MULTIPLE_EARLIER_FLIGHTS; neither is selected as the exclusive cause. A later ACK can cumulatively retire an earlier flight, whose unobserved ACK path stays UNKNOWN. Per-flight identities, phases and overlap observations remain in pipeline-deep-summary.json flightAudit; these observations can overlap and must not be added. Position 9 and its exclusive wait partition still close for every request.')),'']
+        lines+=['',pick(zh,('记录开始后、首次实际窗口或发送队列观察之前的时间保留 UNKNOWN，不能拿后来的状态倒填，也不能据此称窗口空闲、阻塞或线程空闲。仅在该对端后续存在真实观察时允许这段初始缺口；整项探针缺失仍失败。pipeline-deep-summary.json 的 observationCoverage 保存逐请求等待交集的已观察/未知纳秒数和首次观察时刻；窗口、队列、对端容量是重叠的观察范围，不是三项可相加的耗时。','Time before the first actual window or send-queue observation stays UNKNOWN: later state is never backfilled, and this does not establish free capacity, blocking or thread idleness. This initial gap is accepted only when later real observations exist for that peer; an entirely missing probe still fails. observationCoverage in pipeline-deep-summary.json retains observed/unknown nanoseconds of request-wait intersections and first-observation timestamps. Window, queue and peer-capacity coverage overlap; they are not three additive costs.')),'']
         lines+=['',pick(zh,('共享协议/网络线程的接收、出站发布、就绪调度现已单列。它们只按请求等待区间内的交集参与互斥记账，不能把整个 owner 循环分配给一条请求。OUTSIDE_OWNER 表示未被这些活动探针覆盖，不能直接说线程空闲；网络调用也可能包含解码、排队、观察和 JVM 暂停，不是纯线缆耗时。','Shared protocol/network receive, outbound publication and ready scheduling are separately observed. Only their intersections with a request wait enter exclusive accounting; an entire owner cycle cannot be assigned to one request. OUTSIDE_OWNER means no covered activity, not proven thread idleness. Network calls can include decoding, queueing, observation and JVM pauses, not pure wire time.')),'']
         lines+=outbound_lines(outbound,paths,zh)
         lines+=delivery_lines(pooled,waits,zh)+codec_lines(fixed,codec,codec_summary['accountCodec'],zh)

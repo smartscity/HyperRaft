@@ -1,5 +1,8 @@
 import unittest
-from normal_send_path_analysis import Timeline, activity, partition, earlier_flights, pair_publications, peer_capacity_overlaps
+import json
+from pathlib import Path
+import tempfile
+from normal_send_path_analysis import Timeline, activity, partition, earlier_flights, pair_publications, peer_capacity_overlaps, read
 
 
 class SendPathAnalysisTest(unittest.TestCase):
@@ -184,6 +187,115 @@ class SendPathAnalysisTest(unittest.TestCase):
         self.assertEqual(6,len(plan))
         self.assertEqual({'diagnostic'},{case['kind'] for case in plan})
         self.assertEqual(18,len(schedule(EXPERIMENT)))
+
+
+class InitialObservationAnalysisTest(unittest.TestCase):
+    def test_historical_default_rejects_a_later_first_window_observation(self):
+        with self.assertRaisesRegex(ValueError,'missing window'):
+            partition(0,10,10,'p',Timeline([(4,(False,2,False))]),
+                      Timeline([(0,True)]),Timeline([]))
+
+    def test_initial_window_unknown_does_not_backfill_future_blocking_or_hide_owner_work(self):
+        parts,overlaps=partition(0,10,10,'p',Timeline([(4,(False,2,False))]),
+            Timeline([(0,True)]),Timeline([(0,('OWNER_OTHER','',0,0))]),allow_initial_unknown=True)
+        self.assertEqual({'UNKNOWN_INITIAL_WINDOW_STATE':4,'EARLIER_FLIGHT':6},parts)
+        self.assertEqual(10,sum(parts.values()))
+        self.assertEqual(6,overlaps['windowBlocked'])
+        self.assertEqual(10,overlaps['ownerActive'])
+        self.assertEqual(4,overlaps['initialWindowStateUnknown'])
+        self.assertEqual(6,overlaps['windowStateObserved'])
+
+    def test_unknown_initial_queue_is_not_reported_as_not_queued(self):
+        parts,overlaps=partition(0,10,10,'p',Timeline([(0,(True,2,False))]),
+            Timeline([(4,False)]),Timeline([]),allow_initial_unknown=True)
+        self.assertEqual({'UNKNOWN_INITIAL_QUEUE_STATE':4,'OUTSIDE_OWNER_NOT_QUEUED':6},parts)
+        self.assertEqual(4,overlaps['initialQueueStateUnknown'])
+        self.assertEqual(6,overlaps['queueStateObserved'])
+
+    def test_owner_activity_can_be_observed_while_queue_coverage_remains_unknown(self):
+        parts,overlaps=partition(0,10,10,'p',Timeline([(0,(True,2,False))]),
+            Timeline([(4,False)]),Timeline([(0,('OWNER_OTHER','',0,0))]),allow_initial_unknown=True)
+        self.assertEqual({'OWNER_OTHER':10},parts)
+        self.assertEqual(4,overlaps['initialQueueStateUnknown'])
+        self.assertNotIn('sendQueued',overlaps)
+
+    def test_missing_alternative_peer_prefix_is_neither_capacity_nor_all_blocked(self):
+        states={'p':Timeline([(0,(False,2,False))]),'q':Timeline([(4,(True,2,False))])}
+        with self.assertRaisesRegex(ValueError,'alternative-peer'):
+            peer_capacity_overlaps(0,10,10,'p',states)
+        result=peer_capacity_overlaps(0,10,10,'p',states,allow_initial_unknown=True)
+        self.assertEqual({'initialPeerCapacityUnknown':4,'peerCapacityObserved':6,
+                          'otherPeerHasCapacity':6},result)
+
+    def test_entirely_missing_or_interior_missing_states_still_fail(self):
+        known=Timeline([(0,(True,2,False))]);queue=Timeline([(0,True)])
+        for windows,queues in ((Timeline([]),queue),(known,Timeline([])),
+                               (Timeline([(0,(True,2,False)),(4,None)]),queue),
+                               (known,Timeline([(0,True),(4,None)]))):
+            with self.subTest(windows=windows.values,queues=queues.values):
+                with self.assertRaisesRegex(ValueError,'missing'):
+                    partition(0,10,10,'p',windows,queues,
+                              Timeline([(0,('OWNER_OTHER','',0,0))]),allow_initial_unknown=True)
+        with self.assertRaisesRegex(ValueError,'alternative-peer'):
+            peer_capacity_overlaps(0,10,10,'p',{'p':known,'q':Timeline([])},allow_initial_unknown=True)
+
+    def test_zero_wait_does_not_invent_initial_unknown_time(self):
+        parts,overlaps=partition(10,10,10,'p',Timeline([]),Timeline([]),Timeline([]),
+                                 allow_initial_unknown=True)
+        self.assertEqual(({},{}),(parts,overlaps))
+
+    @staticmethod
+    def trace():
+        events=[dict(type='io.hyperraft.AccountStage',stage='BIND',node='L',requestId=1,
+                     firstIndex=1,lastIndex=1,thread=1,startNanos=0,endNanos=0)]
+        for stage,at in [('RESERVED',0),('DURABLE',0),('SENT',10)]:
+            events.append(dict(type='io.hyperraft.WriteStage',stage=stage,node='L',thread=1,
+                               firstIndex=1,lastIndex=1,atNanos=at))
+        def probe(stage,a,b,**extra):
+            events.append(dict(type='io.hyperraft.SendPathProbe',stage=stage,node='L',
+                               thread=1,startNanos=a,endNanos=b,**extra))
+        probe('io.hyperraft.runtime.replica.ReplicaRuntime.step',0,1)
+        for peer,at in [('p',4),('q',6)]:
+            probe('WINDOW',at,at,peer=peer,allowed=True,nextIndex=1,deferred=False)
+            probe('QUEUE_STATE',at+3,at+3,peer=peer,allowed=True)
+        probe('GATE_APPEND',4,4,peer='p',allowed=True)
+        probe('H_PUBLICATION',9,10,peer='p',firstIndex=1,lastIndex=1)
+        return events
+
+    @staticmethod
+    def reduce(events,**kwargs):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder=Path(temporary)
+            (folder/'stage-summary.json').write_text(json.dumps(dict(engine='HYPERRAFT',leader='L',correlated=1)))
+            (folder/'stages.jfr.metadata.json').write_text(json.dumps(dict(exportTruncated=False)))
+            (folder/'stages.jfr.jsonl').write_text(''.join(json.dumps(event)+'\n' for event in events))
+            return read(folder,allow_multi_flight=True,**kwargs)
+
+    def test_read_preserves_request_and_exact_observation_coverage_instead_of_filling_gap(self):
+        with self.assertRaisesRegex(ValueError,'missing window'):
+            self.reduce(self.trace())
+        result=self.reduce(self.trace(),allow_initial_unknown=True)
+        self.assertEqual(1,result['count'])
+        self.assertEqual({'UNKNOWN_INITIAL_WINDOW_STATE':4,'UNKNOWN_INITIAL_QUEUE_STATE':3,
+                          'OUTSIDE_OWNER_QUEUED':2,'CURRENT_PUBLICATION':1},result['rows'][0]['parts'])
+        coverage=result['observationCoverage']
+        self.assertEqual(10,coverage['requestWindowNanos'])
+        for observed,unknown,expected in (('windowStateObserved','initialWindowStateUnknown',4),
+                                         ('queueStateObserved','initialQueueStateUnknown',7),
+                                         ('peerCapacityObserved','initialPeerCapacityUnknown',6)):
+            self.assertEqual(expected,coverage[unknown+'Nanos'])
+            self.assertEqual(10,coverage[observed+'Nanos']+coverage[unknown+'Nanos'])
+        self.assertEqual({'p':4,'q':6},coverage['firstWindowObservationNanos'])
+        self.assertEqual({'p':7,'q':9},coverage['firstQueueObservationNanos'])
+
+    def test_read_still_requires_every_peer_queue_window_and_independent_gate(self):
+        for stage,peer,error in [('QUEUE_STATE','q','missing send queue observations'),
+                                 ('WINDOW','q','missing effective peers'),
+                                 ('GATE_APPEND','p','no independent window gate')]:
+            events=[e for e in self.trace() if not (e['stage']==stage and e.get('peer')==peer)]
+            with self.subTest(stage=stage):
+                with self.assertRaisesRegex(ValueError,error):
+                    self.reduce(events,allow_initial_unknown=True)
 
 
 class MultiFlightAnalysisTest(unittest.TestCase):

@@ -1,0 +1,219 @@
+{
+  "status": "PASS",
+  "scope": "Recovered remote correctness fixtures; no timed cases",
+  "runId": "43603656916",
+  "results": {
+    "before": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 0,
+        "windowStateObservedNanos": 0,
+        "initialWindowStateUnknownNanos": 0,
+        "queueStateObservedNanos": 0,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 0,
+        "initialPeerCapacityUnknownNanos": 0,
+        "firstWindowObservationNanos": {
+          "node-1": 1510874958849,
+          "node-3": 1510874938920
+        },
+        "firstQueueObservationNanos": {
+          "node-1": 1510874833655,
+          "node-3": 1510874848537
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "a1": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 95296635,
+        "windowStateObservedNanos": 95296635,
+        "initialWindowStateUnknownNanos": 0,
+        "queueStateObservedNanos": 95296635,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 95296635,
+        "initialPeerCapacityUnknownNanos": 0,
+        "firstWindowObservationNanos": {
+          "node-1": 1462685441604,
+          "node-3": 1462685464768
+        },
+        "firstQueueObservationNanos": {
+          "node-1": 1462685496445,
+          "node-3": 1462685525467
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "buffers": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 134617103,
+        "windowStateObservedNanos": 134617103,
+        "initialWindowStateUnknownNanos": 0,
+        "queueStateObservedNanos": 134617103,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 134617103,
+        "initialPeerCapacityUnknownNanos": 0,
+        "firstWindowObservationNanos": {
+          "node-1": 1532521714194,
+          "node-2": 1532521696037
+        },
+        "firstQueueObservationNanos": {
+          "node-1": 1532522678273,
+          "node-2": 1532522694677
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "c1": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 16054593,
+        "windowStateObservedNanos": 16054593,
+        "initialWindowStateUnknownNanos": 0,
+        "queueStateObservedNanos": 16054593,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 16054593,
+        "initialPeerCapacityUnknownNanos": 0,
+        "firstWindowObservationNanos": {
+          "node-2": 1546123559248,
+          "node-3": 1546124082528
+        },
+        "firstQueueObservationNanos": {
+          "node-2": 1546123672805,
+          "node-3": 1546123655960
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "a2": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 161064016,
+        "windowStateObservedNanos": 151625560,
+        "initialWindowStateUnknownNanos": 9438456,
+        "queueStateObservedNanos": 161064016,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 151525210,
+        "initialPeerCapacityUnknownNanos": 9538806,
+        "firstWindowObservationNanos": {
+          "node-2": 1488810512850,
+          "node-3": 1488810546300
+        },
+        "firstQueueObservationNanos": {
+          "node-2": 1488802520964,
+          "node-3": 1488802537629
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "notice": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 175347052,
+        "windowStateObservedNanos": 167775664,
+        "initialWindowStateUnknownNanos": 7571388,
+        "queueStateObservedNanos": 175347052,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 167775664,
+        "initialPeerCapacityUnknownNanos": 7571388,
+        "firstWindowObservationNanos": {
+          "node-1": 1563710115247,
+          "node-3": 1563710087717
+        },
+        "firstQueueObservationNanos": {
+          "node-1": 1563706570409,
+          "node-3": 1563706585401
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "r5": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "PASS",
+      "deliveryBarriers": "PASS",
+      "retirementOperations": {
+        "status": "PASS",
+        "requests": 128,
+        "operationsPerRequest": 7
+      },
+      "sendObservationCoverage": {
+        "requestWindowNanos": 457842382,
+        "windowStateObservedNanos": 457842382,
+        "initialWindowStateUnknownNanos": 0,
+        "queueStateObservedNanos": 457842382,
+        "initialQueueStateUnknownNanos": 0,
+        "peerCapacityObservedNanos": 457842382,
+        "initialPeerCapacityUnknownNanos": 0,
+        "firstWindowObservationNanos": {
+          "node-1": 1582656637610,
+          "node-3": 1582656618933
+        },
+        "firstQueueObservationNanos": {
+          "node-1": 1582656675266,
+          "node-3": 1582656661555
+        },
+        "scope": "Sum of per-request wait intersections; observation domains overlap and are not additive"
+      }
+    },
+    "jraft-aligned": {
+      "status": "PASS",
+      "requests": 128,
+      "actualPublication": "N/A",
+      "deliveryBarriers": "N/A",
+      "retirementOperations": {
+        "status": "N/A"
+      }
+    }
+  }
+}

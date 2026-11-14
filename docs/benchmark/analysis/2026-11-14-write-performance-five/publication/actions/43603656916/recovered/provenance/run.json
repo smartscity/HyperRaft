@@ -1,0 +1,9 @@
+{
+  "runId": "43603656916",
+  "attempt": "1",
+  "source": "fa8b267c1626a66b82797247d13a9113df4c5f7f",
+  "event": "workflow_dispatch",
+  "jobStatus": "failure",
+  "artifactRequested": false,
+  "logBackupRequired": true
+}

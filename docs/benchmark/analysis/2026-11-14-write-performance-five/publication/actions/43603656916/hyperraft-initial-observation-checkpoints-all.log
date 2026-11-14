@@ -1,0 +1,9 @@
+before: validating complete deep checkpoint fixture
+a1: validating complete deep checkpoint fixture
+buffers: validating complete deep checkpoint fixture
+c1: validating complete deep checkpoint fixture
+a2: validating complete deep checkpoint fixture
+notice: validating complete deep checkpoint fixture
+r5: validating complete deep checkpoint fixture
+jraft-aligned: validating complete deep checkpoint fixture
+All eight complete checkpoint fixtures: PASS

@@ -1,0 +1,15 @@
+{
+  "status": "RECOVERED_GATE_FAILURE",
+  "runId": "43603656916",
+  "jobId": 132473541520,
+  "source": "fa8b267c1626a66b82797247d13a9113df4c5f7f",
+  "runConclusion": "failure",
+  "jobConclusion": "failure",
+  "benchmarkStatus": "NOT_RUN",
+  "restoreStatus": "RESTORED_GATE_FAILURE_NOT_RUN",
+  "purpose": "GATE_FAILURE",
+  "downloadedLogBytes": 218539632,
+  "downloadedLogSha256": "2a11cc80720ab8453109561771ada28553988dfede0905e4df96a115d7996232",
+  "restoredFiles": 361,
+  "scope": "Transport and run identity only; no numeric acceptance or new timed execution."
+}

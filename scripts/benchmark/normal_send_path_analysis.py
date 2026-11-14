@@ -66,21 +66,33 @@ def activity(events):
     return Timeline(output)
 
 
-def partition(a,b,index,peer,windows,queues,work,blockers=None):
+def initial_unknown(timeline, at):
+    """Only the prefix before a later real observation is an initial unknown."""
+    return bool(timeline.times and timeline.values[0] is not None and at < timeline.times[0])
+
+
+def partition(a,b,index,peer,windows,queues,work,blockers=None,allow_initial_unknown=False):
     if a>b: raise ValueError('negative first-send window')
     cuts=sorted({a,b,*windows.cuts(a,b),*queues.cuts(a,b),*work.cuts(a,b),
                  *(blockers.cuts(a,b) if blockers else [])})
     totals=Counter(); overlaps=Counter()
     for lo,hi in zip(cuts,cuts[1:]):
         state=windows.at(lo);queued=queues.at(lo);doing=work.at(lo);dt=hi-lo
-        if state is None: raise ValueError('missing window state at request boundary')
-        allowed,next_index,deferred=state
-        blocked=not allowed and next_index<=index
+        if state is None and not (allow_initial_unknown and initial_unknown(windows,lo)):
+            raise ValueError('missing window state at request boundary')
+        if allow_initial_unknown:
+            if queued is None and not initial_unknown(queues,lo):
+                raise ValueError('missing send queue state at request boundary')
+            overlaps['initialWindowStateUnknown' if state is None else 'windowStateObserved']+=dt
+            overlaps['initialQueueStateUnknown' if queued is None else 'queueStateObserved']+=dt
+        blocked=state is not None and not state[0] and state[1]<=index
         if blocked: overlaps['windowBlocked']+=dt
         if doing: overlaps['ownerActive']+=dt
         if queued: overlaps['sendQueued']+=dt
-        if blocked:
-            label = ('DEFERRED_ACK' if deferred else
+        if state is None:
+            label='UNKNOWN_INITIAL_WINDOW_STATE'
+        elif blocked:
+            label = ('DEFERRED_ACK' if state[2] else
                      ((blockers.at(lo) or 'WINDOW_TRANSITION') if blockers else 'EARLIER_FLIGHT'))
             if label=='PREVIOUS_ACK_INBOX_WAIT':
                 label += '_'+(doing[0] if doing else 'OUTSIDE_OWNER')
@@ -89,20 +101,29 @@ def partition(a,b,index,peer,windows,queues,work,blockers=None):
             if label in ('PREPARATION','PUBLICATION'):
                 label=('CURRENT_' if active_peer==peer and first<=index<=last else 'OTHER_')+label
         else:
-            if queued is None: raise ValueError('missing send queue state at request boundary')
-            label='OUTSIDE_OWNER_QUEUED' if queued else 'OUTSIDE_OWNER_NOT_QUEUED'
+            if queued is None:
+                if not allow_initial_unknown: raise ValueError('missing send queue state at request boundary')
+                label='UNKNOWN_INITIAL_QUEUE_STATE'
+            else:
+                label='OUTSIDE_OWNER_QUEUED' if queued else 'OUTSIDE_OWNER_NOT_QUEUED'
         totals[label]+=dt
     if sum(totals.values())!=b-a: raise ValueError('non-exhaustive first-send partition')
     return dict(totals),dict(overlaps)
 
 
-def peer_capacity_overlaps(a,b,index,selected,windows):
+def peer_capacity_overlaps(a,b,index,selected,windows,allow_initial_unknown=False):
     """Distinguish a blocked selected peer from both peers lacking capacity."""
     cuts=sorted({a,b,*(t for timeline in windows.values() for t in timeline.cuts(a,b))})
     totals=Counter()
     for lo,hi in zip(cuts,cuts[1:]):
         states={peer:timeline.at(lo) for peer,timeline in windows.items()}
-        if any(state is None for state in states.values()):raise ValueError('missing alternative-peer window state')
+        missing=[peer for peer,state in states.items() if state is None]
+        if missing:
+            if not allow_initial_unknown or any(not initial_unknown(windows[peer],lo) for peer in missing):
+                raise ValueError('missing alternative-peer window state')
+            totals['initialPeerCapacityUnknown']+=hi-lo
+            continue
+        if allow_initial_unknown:totals['peerCapacityObserved']+=hi-lo
         if all(not state[0] and state[1]<=index for state in states.values()):
             totals['allPeerWindowsBlocked']+=hi-lo
         if any(peer!=selected and state[0] and state[1]<=index for peer,state in states.items()):
@@ -453,12 +474,14 @@ def pair_publications(markers, publications):
     return result
 
 
-def read(folder, require_ack=False, allow_retry_unknown=False, allow_multi_flight=False):
+def read(folder, require_ack=False, allow_retry_unknown=False, allow_multi_flight=False,
+         allow_initial_unknown=False):
     folder=Path(folder)
     metadata=json.loads((folder/'stages.jfr.metadata.json').read_text())
     if metadata.get('exportTruncated') is not False: raise ValueError('truncated deep recording')
     stage=json.loads((folder/'stage-summary.json').read_text());engine=stage['engine'];leader=stage['leader']
-    events=[json.loads(line) for line in (folder/'stages.jfr.jsonl').open()]
+    with (folder/'stages.jfr.jsonl').open() as source:
+        events=[json.loads(line) for line in source]
     if allow_multi_flight:
         groups={event.get('group') for event in events
                 if event['type']=='io.hyperraft.WriteStage' and event.get('group')}
@@ -490,6 +513,8 @@ def read(folder, require_ack=False, allow_retry_unknown=False, allow_multi_fligh
             for e in own if e['stage']=='WINDOW' and e['peer']==p]) for p in peers}
         queues={p:Timeline([(e['endNanos'],e['allowed']) for e in own
             if e['stage']=='QUEUE_STATE' and e['peer']==p]) for p in peers}
+        if allow_initial_unknown and any(not timeline.times for timeline in queues.values()):
+            raise ValueError('missing send queue observations for effective peer')
         # Actual readyForAppend results independently check snapshot logic.
         gate_checks=0
         for e in own:
@@ -520,14 +545,32 @@ def read(folder, require_ack=False, allow_retry_unknown=False, allow_multi_fligh
             required_windows=required_windows,allow_retry_unknown=allow_retry_unknown,
             allow_multi_flight=allow_multi_flight)
         for rid,i,a,d,s,peer,start in observations:
-            parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer])
-            overlaps.update(peer_capacity_overlaps(start,s,i,peer,windows))
+            parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer],
+                                    allow_initial_unknown=allow_initial_unknown)
+            overlaps.update(peer_capacity_overlaps(start,s,i,peer,windows,
+                                                   allow_initial_unknown=allow_initial_unknown))
             rows.append(dict(requestId=rid,index=i,peer=peer,accepted=a,durable=d,sent=s,
                 preSend=s-a,postDurable=s-start,sentBeforeDurable=s<d,parts=parts,overlaps=overlaps))
         result=dict(engine=engine,count=len(rows),rows=rows,gateChecks=gate_checks,
                     observedEvents=len(deep),owner=owner)
         if allow_multi_flight:
             result['flightAudit']=flight_audit
+        if allow_initial_unknown:
+            coverage=Counter()
+            for row in rows:
+                coverage['requestWindowNanos']+=row['postDurable']
+                for key in ('windowStateObserved','initialWindowStateUnknown','queueStateObserved',
+                            'initialQueueStateUnknown','peerCapacityObserved','initialPeerCapacityUnknown'):
+                    coverage[key+'Nanos']+=row['overlaps'].get(key,0)
+            for observed,unknown in (('windowStateObserved','initialWindowStateUnknown'),
+                                     ('queueStateObserved','initialQueueStateUnknown'),
+                                     ('peerCapacityObserved','initialPeerCapacityUnknown')):
+                if coverage[observed+'Nanos']+coverage[unknown+'Nanos']!=coverage['requestWindowNanos']:
+                    raise ValueError('non-exhaustive initial observation coverage')
+            result['observationCoverage']=dict(coverage,
+                firstWindowObservationNanos={p:windows[p].times[0] for p in sorted(peers)},
+                firstQueueObservationNanos={p:queues[p].times[0] for p in sorted(peers)},
+                scope='Sum of per-request wait intersections; observation domains overlap and are not additive')
         return result
     # JRaft has no protocol-owner loop equivalent. Decompose the same time window
     # by actual send-preparation/read spans on the first publisher's thread.
