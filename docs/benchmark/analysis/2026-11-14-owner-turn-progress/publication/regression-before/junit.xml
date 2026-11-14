@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" tests="11" skipped="0" failures="2" errors="0" timestamp="2026-11-14T02:08:42.099Z" hostname="LideMacBook-Pro-2.local" time="7.628">
+  <properties/>
+  <testcase name="localControlQueuedDuringTheFirstBatchRemainsAnAdmissionBarrier(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="1.032"/>
+  <testcase name="idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.529">
+    <failure message="org.opentest4j.AssertionFailedError: the outer 32-entry batch and three more batches share the four opportunities ==&gt; expected: &lt;128&gt; but was: &lt;32&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: the outer 32-entry batch and three more batches share the four opportunities ==&gt; expected: &lt;128&gt; but was: &lt;32&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at app//io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(ReplicaAgentTurnProgressTest.java:83)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="1.952">
+    <failure message="org.opentest4j.AssertionFailedError: eight outer receipts must count as progress, not consume then hide round zero ==&gt; expected: &lt;32&gt; but was: &lt;8&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: eight outer receipts must count as progress, not consume then hide round zero ==&gt; expected: &lt;32&gt; but was: &lt;8&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:664)
+	at app//io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(ReplicaAgentTurnProgressTest.java:140)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="[1] false" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.488"/>
+  <testcase name="[2] true" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.499"/>
+  <testcase name="existingStorageWorkStillAllowsAnUnusedFirstAppendOpportunity(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.483"/>
+  <testcase name="expiredOriginDoesNotTurnPriorAdmissionIntoAnotherRound(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.477"/>
+  <testcase name="eligibleAckAndAdmissionProgressDoNotBypassLocalDurability(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.479"/>
+  <testcase name="aHigherTermMessageAfterTheFirstBatchBlocksFurtherAdmission(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.561"/>
+  <testcase name="normalClockEntryMakesProgressWithoutRequiringASubMillisecondTestHost(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.547"/>
+  <testcase name="storageRejectionFailsEveryAcceptedAndQueuedRequest(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.513"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

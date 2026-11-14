@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.FaultRaftAcceptanceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:19:27.463Z" hostname="LideMacBook-Pro-2.local" time="33.312">
+  <properties/>
+  <testcase name="delayedOldTermAndRestartDoNotCrossGroupDurableHistories(Path)" classname="io.hyperraft.integration.FaultRaftAcceptanceTest" time="4.795"/>
+  <testcase name="delayedOldTermReplicationCannotOverwriteNewLeaderHistory(Path)" classname="io.hyperraft.integration.FaultRaftAcceptanceTest" time="2.448"/>
+  <testcase name="minorityLeaderCannotCommitAndMajorityConvergesAfterHeal(Path)" classname="io.hyperraft.integration.FaultRaftAcceptanceTest" time="2.559"/>
+  <testcase name="duplicateReplicationAndAckApplyBusinessCommandOnce(Path)" classname="io.hyperraft.integration.FaultRaftAcceptanceTest" time="1.349"/>
+  <testcase name="distinctGroupLeadersAndGroupScopedFailoverStayIsolated(Path)" classname="io.hyperraft.integration.FaultRaftAcceptanceTest" time="22.158"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

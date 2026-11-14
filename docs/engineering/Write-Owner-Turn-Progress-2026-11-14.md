@@ -1,0 +1,142 @@
+# Owner-turn first-round progress correction
+
+Status: IMPLEMENTED; local correctness and architecture review PASS;
+remote clean build and isolated Benchmark NOT RUN at this checkpoint.
+
+The user authorizes fixing lost first-round progress, real Agent-entry tests,
+an isolated Actions comparison against the immediately preceding implementation
+and matched JRaft, and bilingual twelve-position/child reports. Acceptance remains
+Mean <= matched JRaft / 2 and P99 <= matched JRaft at concurrency 64, separately
+for default and retained-history workloads. Previous reports remain immutable.
+No performance outcome is inferred from this design.
+
+## Problem and ownership
+
+The outer `ReplicaAgent.stepOwner` may collect ready storage receipts or admit a
+normal batch before entering `progressWhileStoring`. Those actions consume round
+zero's existing opportunities. The inner loop checks only newly observed work,
+so it can decide the round was idle and exit even though the outer work should
+justify attempting the next bounded round. Both entrances have the same progress
+accounting defect; the fix must cover them together.
+
+`ReplicaAgent` continues to own execution ordering and lifecycle orchestration.
+`ReplicaTurnBudget` remains the sole owner of completion/ACK/append opportunities,
+round count and deadline. `OrderedStorageQueue` retains FIFO commands, credits,
+physical consumption and receipts; protocol owners retain term, commit and
+replication eligibility. No state moves between these objects.
+
+Carry outer progress into the inner loop's first round exactly once. A busy-entry
+completion carries its actual completion result; the ordinary-drain entrance
+carries its actual drain result. Subsequent rounds require actual new work. Do
+not manufacture progress from a pending queue or blocked network window, reuse
+spent reservations, or remove the no-work exit. Preserve four rounds, 32 completion
+receipts, 32 eligible ACKs, four append opportunities and the existing 250-us
+continuation deadline. Control/exclusive barriers and capacity checks still win.
+
+| Problem | Pattern decision | Reason |
+|---|---|---|
+| Bounded-turn continuation | Reuse existing Policy Object (`ReplicaTurnBudget`) | Same quota/deadline invariant; no new policy family |
+| First-round work already performed | One-use local progress in existing orchestration | No long-lived state, queue, lifecycle or protocol concept is introduced |
+| Deterministic real-entry testing | Shared private turn execution with package-private explicit-origin entry | Exercise begin/finish/cancel and the real assembled collaborators without racing a 250-us wall clock |
+| State / Strategy / new Factory | Not introduced | Roles, algorithms, assembly and resource ownership do not gain a new variation axis |
+
+The normal synchronized `step()` retains its actual `System.nanoTime()` read
+inside the original monitor. Both entries delegate to the same private execution
+body. The explicit-origin overload is package-private, not runtime configuration;
+it adds no clock supplier, mutable field, public API or extra production monitor.
+Synthetic origins establish quota/exhaustion conditions in an already established
+Leader fixture, not a measurement of real execution speed. A no-argument entry
+test also retains ordinary delegation/liveness coverage.
+
+## Correctness and implementation gates
+
+First reproduce the accounting failure with the shared-entry seam but unchanged
+accounting, then apply the fix. Drive the real assembler, Agent lifecycle, inbox,
+durable election/log and transport interfaces; hold the storage executor to make
+receipt readiness deterministic. Do not substitute two manual protocol admissions
+for evidence that Agent scheduling admits the next batch.
+
+Cover idle initial admission, busy initial consumption, outer ready receipts,
+eligible ACK progression, empty ingress, deadline/round exhaustion, entry/byte
+capacity, queued control/higher-term barriers, storage failure and stop. A remote
+ACK must not certify local durability or premature commit/Apply. Existing Runtime,
+integration and native-observer gates remain mandatory. Tests passing do not
+prove every possible Raft failure schedule.
+
+This change does not alter commit, Apply, term, persistent formats, wire types,
+batch/window limits or success semantics. A full first 32-entry RPC cannot become
+a 64-entry RPC; admitting another batch only prepares later bounded work. Faster
+admission can increase storage queue residence, so position 1 alone is not an
+acceptance criterion.
+
+## Isolated experiment
+
+Baseline: `def7971754b065af7724c43d8d5b6aa6120ac85b` (the previous R5 candidate,
+not the earlier S1 checkpoint). Candidate: the separately committed first-round
+accounting correction. The common harness must qualify both complete runtime
+builds and matched JRaft 1.4.1 before measuring.
+
+- Three variants: H_BEFORE, H_AFTER, JRAFT.
+- Three rotated repetitions of default fixed work, retained-history fixed work,
+  and diagnostic work: 27 steady cases.
+- Twelve independent cold first writes: final H/J, probe-free/diagnostic, three
+  fresh JVMs per cell. No cold P99 or capacity inference from three requests.
+- Same account business/results, three replicas in one JVM, concurrency 64,
+  per-peer W1, at most 32 entries / 49,152 bytes per RPC and original durability.
+- Steady budget 2,700 seconds plus cold budget 600 seconds; no automatic timed
+  retry. Full correctness/compatibility gates precede timing. CPU, heap allocation,
+  physical work counts, observer limits and all 1–12 boundaries remain visible.
+- New workflow push registration is non-timed; timing requires the explicit
+  manual dispatch. Use the already validated mandatory complete-log export while
+  artifact quota is unavailable; preserve original manifests and raw evidence.
+
+Report before/after/J results from this run, including regressions and the target
+status. Do not import old runner numbers as a causal baseline. Verify restored raw
+hashes, regenerate statistics, independently audit request closure and E2E/resources,
+then render and inspect both languages' figures. Source and current-code drift
+must be explicit. Hosted evidence is not a production capacity/SLA claim.
+
+## System-level question
+
+The companion [systemic review](Write-Path-Systemic-Review-2026-11-14.md) examines
+positions 1, 6, 9 and 12 as one dependency chain. The present experiment corrects
+one shared progress-accounting rule; it does not bundle additional storage,
+network, notification or buffer changes and then claim an isolated benefit.
+Reaching the 2x target remains unproven. The implementation should not be adopted
+as a latency improvement merely because its correctness tests pass.
+
+## Verification record
+
+The real-entry test fixture first reproduced exactly two expected failures among
+11 cases with unchanged accounting: 32 rather than 128 admissions, and 8 rather
+than 32 collected receipts. After the correction, five focused classes passed
+61 cases. These counts establish work accounting and safety boundaries, not speed.
+The exact before snapshot, log and XML are preserved in the dated publication
+directory alongside the after receipt.
+
+The final local command was:
+
+```sh
+JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew -PincludeBenchmark=true :hyperraft-runtime:test :hyperraft-integration-test:test :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest --continue --no-daemon --console=plain
+```
+
+Result: BUILD SUCCESSFUL in 20m 33s; 451 test executions, zero failures/errors/
+skips: Runtime 235, integration 203, native normal-stage 6, native single-write 7.
+This was a targeted incremental build, not a fresh full clean build. An earlier
+invocation misspelled the integration project name and stopped before executing
+tests; its NOT RUN log is retained rather than reported as a code failure.
+Native probes passed on the changed method shape, without changing timing
+boundaries or Java probe code.
+
+Architecture and independent source review: PASS. No new protocol state, queues,
+workers, public API, wire format or persistent format. Existing budget ownership,
+capacity/control barriers and durable success conditions remain. Pattern review:
+reuse the budget Policy Object and local one-use progress; no new State/Strategy
+family is justified. `git diff --check`: PASS.
+
+Evidence: [local suite receipt](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/local-gates/receipt.json),
+[before regression](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/regression-before/receipt.json),
+[focused after regression](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/regression-after/receipt.json).
+Remote clean build, timed Actions comparison, raw reconstruction and performance
+target are NOT RUN at this production checkpoint. No latency improvement is
+claimed before that independent comparison completes.

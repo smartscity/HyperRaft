@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:09:34.440Z" hostname="LideMacBook-Pro-2.local" time="7.339">
+  <properties/>
+  <testcase name="localControlQueuedDuringTheFirstBatchRemainsAnAdmissionBarrier(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.902"/>
+  <testcase name="idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.48"/>
+  <testcase name="readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="1.959"/>
+  <testcase name="[1] false" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.482"/>
+  <testcase name="[2] true" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.475"/>
+  <testcase name="existingStorageWorkStillAllowsAnUnusedFirstAppendOpportunity(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.472"/>
+  <testcase name="expiredOriginDoesNotTurnPriorAdmissionIntoAnotherRound(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.472"/>
+  <testcase name="eligibleAckAndAdmissionProgressDoNotBypassLocalDurability(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.477"/>
+  <testcase name="aHigherTermMessageAfterTheFirstBatchBlocksFurtherAdmission(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.552"/>
+  <testcase name="normalClockEntryMakesProgressWithoutRequiringASubMillisecondTestHost(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.546"/>
+  <testcase name="storageRejectionFailsEveryAcceptedAndQueuedRequest(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.476"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

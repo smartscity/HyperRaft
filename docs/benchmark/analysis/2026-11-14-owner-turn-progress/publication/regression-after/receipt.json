@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "tests": 61,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "file": "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.xml",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.hyperraft.runtime.replica.LeaderReplicationTurnTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.hyperraft.runtime.replica.ReplicaTurnBudgetTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "productionFileSha256": "31aaf53eb1cc9dd7f7299fff25e2ad1cc68bc4968a550c0aa44fc24d22a368ac",
+  "scope": "Targeted Runtime verification only; no full build or Benchmark."
+}

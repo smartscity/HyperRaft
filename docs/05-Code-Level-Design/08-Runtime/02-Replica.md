@@ -59,7 +59,11 @@ flush, one append opportunity, then replication scheduling. The initial completi
 drain uses round one's allowance. Overall limits remain 32 completions, 32 ACKs,
 four append opportunities and 250 microseconds; unused per-round reservations are
 not carried forward. An ordinary mixed inbox drain reserves one possible append
-opportunity. Control ticks retain precedence when storage is idle. Every category
+opportunity. Successful outer completion collection or ordinary ingress belongs
+to that same first round: the inner storage-progress loop consumes this prior
+work once when deciding whether another round is useful. Crossing into the inner
+loop does not discard progress, reset a quota, or extend the deadline. Empty later
+rounds still stop immediately. Control ticks retain precedence when storage is idle. Every category
 gets its first-round opportunity even after a preceding pause; later rounds must
 start before the deadline. An opportunity is an attempt, not a guaranteed completed
 request; eligibility, queue capacity and control barriers may prevent work. No

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:13:18.345Z" hostname="LideMacBook-Pro-2.local" time="0.5">
+  <properties/>
+  <testcase name="failedCommitAllowsOnlyMemoryProgressAndNeverInvokesApply(Path)" classname="io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest" time="0.126"/>
+  <testcase name="temporaryReceiveFailureDoesNotPoisonNextDurableOperation(Path)" classname="io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest" time="0.124"/>
+  <testcase name="ioCompletionWakesParkedOwnerWithoutRunningContinuationOnIoThread(Path)" classname="io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest" time="0.126"/>
+  <testcase name="secondStorageOperationIsRejectedWhileTheSharedWorkerOwnsOne(Path)" classname="io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest" time="0.122"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

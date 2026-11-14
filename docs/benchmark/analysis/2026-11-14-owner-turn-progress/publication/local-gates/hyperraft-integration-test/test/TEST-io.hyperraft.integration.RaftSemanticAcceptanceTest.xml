@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.RaftSemanticAcceptanceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:22:39.750Z" hostname="LideMacBook-Pro-2.local" time="11.114">
+  <properties/>
+  <testcase name="loneReachableVoter_cannotElectLeader(Path)" classname="io.hyperraft.integration.RaftSemanticAcceptanceTest" time="1.668"/>
+  <testcase name="leaderFailure_withSurvivingMajorityElectsHigherTermLeader(Path)" classname="io.hyperraft.integration.RaftSemanticAcceptanceTest" time="1.482"/>
+  <testcase name="committedWrites_areOrderedAndVisibleToLinearizableRead(Path)" classname="io.hyperraft.integration.RaftSemanticAcceptanceTest" time="1.7"/>
+  <testcase name="isolatedVoter_writeCannotReturnCommittedSuccess(Path)" classname="io.hyperraft.integration.RaftSemanticAcceptanceTest" time="3.817"/>
+  <testcase name="leaderFailure_preservesCommittedBusinessHistoryAndContinuesWrites(Path)" classname="io.hyperraft.integration.RaftSemanticAcceptanceTest" time="2.445"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

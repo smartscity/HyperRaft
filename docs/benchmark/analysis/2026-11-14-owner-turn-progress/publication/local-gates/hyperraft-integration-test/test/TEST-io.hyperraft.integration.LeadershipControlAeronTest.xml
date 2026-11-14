@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.LeadershipControlAeronTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:20:12.089Z" hostname="LideMacBook-Pro-2.local" time="4.278">
+  <properties/>
+  <testcase name="[1] false" classname="io.hyperraft.integration.LeadershipControlAeronTest" time="2.104"/>
+  <testcase name="[2] true" classname="io.hyperraft.integration.LeadershipControlAeronTest" time="2.172"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

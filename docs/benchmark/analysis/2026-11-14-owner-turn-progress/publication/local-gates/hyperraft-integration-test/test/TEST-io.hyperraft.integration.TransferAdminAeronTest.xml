@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.TransferAdminAeronTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:28:15.417Z" hostname="LideMacBook-Pro-2.local" time="1.428">
+  <properties/>
+  <testcase name="carriesTicketAndQuorumEvidenceAndRejectsTheOldEntryOverAeron()" classname="io.hyperraft.integration.TransferAdminAeronTest" time="1.428"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.state.ApplyProgressPublicationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:13:19.649Z" hostname="LideMacBook-Pro-2.local" time="0.091">
+  <properties/>
+  <testcase name="concurrentReadersNeverCombineFieldsFromDifferentPublications()" classname="io.hyperraft.runtime.state.ApplyProgressPublicationTest" time="0.077"/>
+  <testcase name="lifecyclePublicationsRetainTheLastAppliedIndexAndDoNotMutateOldViews()" classname="io.hyperraft.runtime.state.ApplyProgressPublicationTest" time="0.0"/>
+  <testcase name="invalidPublicationDoesNotReplaceTheLastValidSnapshotOrConsumeItsRevision()" classname="io.hyperraft.runtime.state.ApplyProgressPublicationTest" time="0.001"/>
+  <testcase name="repeatedReadsRetainPublicationIdentityAndTimeWhileAgeIncreases()" classname="io.hyperraft.runtime.state.ApplyProgressPublicationTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

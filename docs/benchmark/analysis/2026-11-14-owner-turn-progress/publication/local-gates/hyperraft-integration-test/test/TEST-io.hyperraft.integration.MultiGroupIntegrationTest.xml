@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.MultiGroupIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T02:21:34.870Z" hostname="LideMacBook-Pro-2.local" time="12.146">
+  <properties/>
+  <testcase name="electionMetadataRecoversIndependentlyAfterRestart(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="0.667"/>
+  <testcase name="shutdownStopsAllGroupsAndReleasesServerThreads(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="3.122"/>
+  <testcase name="higherTermInOneGroupLeavesOtherGroupUntouched(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="1.766"/>
+  <testcase name="threeNodesElectOneLeaderPerGroup(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="1.616"/>
+  <testcase name="unknownGroupDoesNotCreateReplicaOrInstallItsHighTerm(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="1.806"/>
+  <testcase name="reelectionInOneGroupDoesNotDisturbOtherLeader(Path)" classname="io.hyperraft.integration.MultiGroupIntegrationTest" time="3.165"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

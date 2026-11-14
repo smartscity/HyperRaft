@@ -1,0 +1,22 @@
+{
+  "status": "EXPECTED_REGRESSION_FAILURE",
+  "exitCode": 1,
+  "tests": 11,
+  "failures": [
+    {
+      "test": "idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(Path)",
+      "message": "org.opentest4j.AssertionFailedError: the outer 32-entry batch and three more batches share the four opportunities ==> expected: <128> but was: <32>"
+    },
+    {
+      "test": "readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(Path)",
+      "message": "org.opentest4j.AssertionFailedError: eight outer receipts must count as progress, not consume then hide round zero ==> expected: <32> but was: <8>"
+    }
+  ],
+  "scope": "Only deterministic entry seam and tests added; work-accounting production logic unchanged. Earlier two invalid-capacity fixture failures preserved separately.",
+  "files": {
+    "test.log": "7c69e52a5b3955fb1cdc50c3d9c2960dd5dd2ac41af0bac3ce0e1e49c0f6aba0",
+    "junit.xml": "d962d44c455e423ab617bdd61d095f36709f10dbd0ac3a7bff19af198a80a26a",
+    "ReplicaAgent.java": "9369242732f71ad52cb0a308b6cb9320b6d8f92585e1a4ead5427eb6ae3fc85a",
+    "ReplicaAgentTurnProgressTest.java": "e17466f30f4c5df818c7a1db39cabf35f633d9cdc47383e59ed87d5be047a500"
+  }
+}

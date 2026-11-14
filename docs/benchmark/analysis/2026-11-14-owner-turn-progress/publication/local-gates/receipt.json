@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "buildKind": "targeted incremental build and full applicable suites; no clean build",
+  "java": "21.0.12+1.1-tem",
+  "command": "./gradlew -PincludeBenchmark=true :hyperraft-runtime:test :hyperraft-integration-test:test :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest --continue --no-daemon --console=plain",
+  "suites": [
+    {
+      "module": "hyperraft-runtime",
+      "task": "test",
+      "tests": 235,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-integration-test",
+      "task": "test",
+      "tests": 203,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-benchmark",
+      "task": "normalStageTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-benchmark",
+      "task": "singleWriteTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total": {
+    "tests": 451,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sourceSha256": {
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaAgent.java": "0646c4c51d8ba0c9049c46e2c31ce83f8f7b0c986c12545e59e597424c65210d",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/replica/ReplicaAgentTurnProgressTest.java": "cdc325ddb6392141b458a99f0d05ca010bb69a12d4ff7992d6c6d07fd361e35d"
+  },
+  "logSha256": "c193c8c8c50e63f671d023e25ed88b9ada1225766d15eeca5bb3b48e18409267",
+  "earlierInvocation": "NOT_RUN: misspelled integration project was rejected before test execution; corrected command retained separately",
+  "benchmark": "NOT_RUN",
+  "architectureReview": "PASS: no new owned protocol state, queue, worker, public API, wire or persistence change; quota owner unchanged",
+  "patternReview": "PASS: existing budget policy and one-use local progress; no new variation axis"
+}

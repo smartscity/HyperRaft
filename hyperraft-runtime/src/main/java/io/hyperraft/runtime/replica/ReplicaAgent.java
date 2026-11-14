@@ -88,10 +88,25 @@ final class ReplicaAgent {
     }
 
     synchronized boolean step() {
+        return executeTurn(System.nanoTime());
+    }
+
+    /**
+     * Runs the same owner turn with an explicitly supplied monotonic origin.
+     *
+     * <p>Package peers can exercise count and expired-deadline boundaries without
+     * relying on the speed of a cold JVM. Production dispatch uses {@link #step()}.
+     * The origin does not change configured limits or interrupt an operation;
+     * deterministic tests isolate unrelated heartbeat and election deadlines.
+     */
+    synchronized boolean step(long started) {
+        return executeTurn(started);
+    }
+
+    private boolean executeTurn(long started) {
         if (!lifecycle.running()) {
             return false;
         }
-        long started = System.nanoTime();
         boolean turnOpen = false;
         try {
             storage.beginTurn();
@@ -130,7 +145,8 @@ final class ReplicaAgent {
             completionProgress = storage.completeBatch(budget.completionLimit(), deadline);
             protocol.flushProgress();
             if (storage.busy()) {
-                return progressWhileStoring(deadline) || completionProgress || heartbeatProgress || readProgress;
+                return progressWhileStoring(deadline, completionProgress)
+                        || completionProgress || heartbeatProgress || readProgress;
             }
         }
         boolean transferProgress = protocol.transferTick(now);
@@ -152,7 +168,7 @@ final class ReplicaAgent {
         boolean inboundProgress = budget.appendOpportunity()
                 && inbox.drainBatch(peerHandler, appendHandler, changeHandler, transferHandler);
         if (storage.busy()) {
-            progressWhileStoring(deadline);
+            progressWhileStoring(deadline, inboundProgress);
             return true;
         }
         boolean electionProgress = protocol.elect(System.nanoTime());
@@ -168,13 +184,15 @@ final class ReplicaAgent {
     /**
      * Alternates small ready-completion, eligible-ACK and append opportunities.
      *
-     * <p>The initial completion drain already spends round one's allowance. Each
-     * category still gets its first opportunity after an earlier pause. Later
-     * rounds are bounded by the shared turn deadline and remaining quotas. A
+     * <p>The outer completion or inbox drain already spends round one's allowance.
+     * Its successful work is carried into this round's continuation decision once,
+     * without reserving that allowance again. Each category still gets its first
+     * opportunity after an earlier pause. Later rounds are bounded by the shared
+     * turn deadline and remaining quotas. A
      * blocking head message remains a barrier; an idle queue returns to control
      * ticks on the next owner turn before more local appends are admitted.
      */
-    private boolean progressWhileStoring(long deadline) {
+    private boolean progressWhileStoring(long deadline, boolean initialRoundWork) {
         if (!storage.permitsMemoryReplication()) {
             return false;
         }
@@ -182,6 +200,8 @@ final class ReplicaAgent {
         do {
             int completions = budget.completionLimit();
             boolean roundWork = completions > 0 && storage.completeBatch(completions, deadline);
+            roundWork = initialRoundWork || roundWork;
+            initialRoundWork = false;
             if (!storage.permitsMemoryReplication()) {
                 protocol.flushProgress();
                 return roundWork || worked;
