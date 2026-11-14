@@ -27,13 +27,14 @@ final class JraftAccountTarget implements AccountComparisonTarget {
     private final JraftAccountLane lane;
 
     JraftAccountTarget(Path root, Mode mode, long balance) {
+        var codec = AccountBenchmarkCodecs.forMode(mode);
         try (var ports = new BenchmarkTcpPorts(3)) {
             var peers = ports.ports().stream().map(port -> new PeerId("127.0.0.1", port)).toList();
             for (int i = 0; i < peers.size(); i++) {
                 Path directory = Files.createDirectories(root.resolve("node-" + i));
                 ports.release(i);
                 nodes.add(new JraftAccountNode(directory,
-                        peers.get(i), peers, balance));
+                        peers.get(i), peers, List.of(GROUP), balance, codec));
             }
             leader = awaitLeader();
             awaitAppliedBarrier();

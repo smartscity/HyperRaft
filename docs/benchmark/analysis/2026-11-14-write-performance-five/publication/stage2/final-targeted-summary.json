@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "log": "final-targeted.log",
+  "modules": [
+    {
+      "module": "hyperraft-runtime",
+      "suites": 3,
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-transport-aeron",
+      "suites": 4,
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-benchmark",
+      "suites": 2,
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total": {
+    "tests": 48,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "schemaSha256": "8280aa1e99526e8547e529736bbd9876611c7ad554ae359a47aa45de97bbf089",
+  "benchmark": "NOT_RUN",
+  "note": "Final rerun after compatibility ordering, shared wire constants and metadata-padding assertions. Unchanged Core/Transport/Storage results retained in targeted-2-summary.json."
+}

@@ -1,6 +1,6 @@
 package io.hyperraft.benchmark;
 
-import io.hyperraft.benchmark.account.AccountCodec;
+import io.hyperraft.transport.codec.CommandCodec;
 import io.hyperraft.benchmark.account.AccountModel.Request;
 import io.hyperraft.benchmark.account.AccountModel.Result;
 import io.hyperraft.benchmark.account.AccountModel.State;
@@ -26,7 +26,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class HyperRaftAccountTarget implements AccountComparisonTarget {
     private final List<AccountStateMachine> machines = new ArrayList<>();
-    private final AccountCodec codec = new AccountCodec();
+    private final CommandCodec codec;
     private final BenchmarkNodeFleet fleet;
     private final HyperRaftServer leader;
     private final AccountStateMachine machine;
@@ -35,6 +35,7 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
     private boolean closed;
 
     HyperRaftAccountTarget(Path root, Mode mode, long balance) {
+        codec = AccountBenchmarkCodecs.forMode(mode);
         fleet = new BenchmarkNodeFleet(root, 3, 1, 2, (node, group) -> {
             var state = new AccountStateMachine(balance, node.value());
             machines.add(state);

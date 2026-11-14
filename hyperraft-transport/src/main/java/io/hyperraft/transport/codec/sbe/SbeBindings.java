@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.nio.ByteBuffer;
 
 /**
  * Owns a finite immutable catalog of request identities and their result mappings.
@@ -41,6 +42,23 @@ final class SbeBindings {
 
     byte[] encodeRequest(Object request, Class<?> contract, int maxBytes) {
         return exchange(request, contract).request().encode(request, maxBytes);
+    }
+
+    int requestLength(Object request, Class<?> contract, int maxBytes) {
+        return exchange(request, contract).request().encodedLength(request, maxBytes);
+    }
+
+    void encodeRequestTo(Object request, Class<?> contract, int maxBytes, ByteBuffer destination) {
+        exchange(request, contract).request().encodeTo(request, maxBytes, destination);
+    }
+
+    int resultLength(Object request, Object result, Class<?> contract, int maxBytes) {
+        return exchange(request, contract).result().encodedLength(result, maxBytes);
+    }
+
+    void encodeResultTo(Object request, Object result, Class<?> contract, int maxBytes,
+                        ByteBuffer destination) {
+        exchange(request, contract).result().encodeTo(result, maxBytes, destination);
     }
 
     Object decodeRequest(byte[] payload, Class<?> contract, int maxBytes) {

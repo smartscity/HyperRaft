@@ -16,6 +16,7 @@ import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
+import io.hyperraft.transport.peer.PeerProtocolCodec;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,7 +69,7 @@ final class AeronOfferDisciplineTest {
                                 })) {
             transport.start(ignored -> PeerAdmission.ACCEPTED, workers);
             CompletableFuture<Void> send =
-                    transport.send(endpoint(), message()).toCompletableFuture();
+                    transport.sendEncoded(endpoint(), PeerProtocolCodec.prepare(message())).toCompletableFuture();
             awaitAttempts(attempts);
             assertFalse(send.isDone(), "a retryable offer code must not complete the send");
             result.set(1);
@@ -240,7 +241,7 @@ final class AeronOfferDisciplineTest {
                             return 1;
                         })) {
             transport.start(ignored -> PeerAdmission.ACCEPTED, workers);
-            CompletableFuture<Void> send = transport.send(endpoint(), message()).toCompletableFuture();
+            CompletableFuture<Void> send = transport.sendEncoded(endpoint(), PeerProtocolCodec.prepare(message())).toCompletableFuture();
             assertTrue(offering.await(3, TimeUnit.SECONDS));
             var close = closer.submit(() -> {
                 closing.countDown();

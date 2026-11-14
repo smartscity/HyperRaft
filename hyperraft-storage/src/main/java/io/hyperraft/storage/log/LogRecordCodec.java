@@ -39,15 +39,15 @@ final class LogRecordCodec {
     }
 
     ByteBuffer encode(LogEntry entry) {
-        byte[] payload = entry.payload();
-        if (payload.length > MAX_ENTRY_BYTES) {
+        int payloadLength = entry.payloadLength();
+        if (payloadLength > MAX_ENTRY_BYTES) {
             throw new IllegalArgumentException("oversized LogEntry");
         }
-        ByteBuffer bytes = ByteBuffer.allocate(RECORD_OVERHEAD + payload.length)
+        ByteBuffer bytes = ByteBuffer.allocate(RECORD_OVERHEAD + payloadLength)
                 .order(ByteOrder.BIG_ENDIAN);
         bytes.putInt(RECORD_MAGIC).putInt(VERSION).putLong(entry.index())
-                .putLong(entry.term()).put(kindCode(entry.kind())).putInt(payload.length)
-                .put(payload);
+                .putLong(entry.term()).put(kindCode(entry.kind())).putInt(payloadLength);
+        entry.copyPayloadTo(bytes);
         bytes.putInt(checksum(bytes.array(), 0, bytes.position()));
         bytes.flip();
         return bytes;

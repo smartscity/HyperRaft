@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.LeaderReplicationTurnTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:15:32.528Z" hostname="LideMacBook-Pro-2.local" time="1.335">
+  <properties/>
+  <testcase name="fullWindowResumesAfterAckWithoutWaitingForAnotherAppend(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationTurnTest" time="0.498"/>
+  <testcase name="firstSendUsesAllEntriesAlreadyAdmittedInTheSameTurn(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationTurnTest" time="0.299"/>
+  <testcase name="queuedSecondBatchUsesNextTurnWithoutNewInboxWork(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationTurnTest" time="0.284"/>
+  <testcase name="higherTermBeforeTurnEndPreventsSendingOldAcceptedEntries(Path)" classname="io.hyperraft.runtime.replica.LeaderReplicationTurnTest" time="0.248"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

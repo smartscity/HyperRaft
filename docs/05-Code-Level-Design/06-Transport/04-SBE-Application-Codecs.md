@@ -43,6 +43,24 @@ Command/Query and result limits reuse existing RPC limits. Typed
 `SbeCodecException.Reason` distinguishes unsupported type, schema mismatch,
 malformed payload, size, value type and adapter failures.
 
+## Compatible caller-target command encoding (2026-11-14)
+
+SBE command strategies additionally implement `TargetCommandCodec`: exact request
+and result lengths plus writes into a caller-owned ByteBuffer. Original
+CommandCodec byte-array methods and selection remain available. The target path
+uses identical SBE header/body bytes, checks size and writable capacity before
+mutation, advances exactly the encoded length and preserves byte order. Body
+views and generated flyweights are invocation-local; adapters cannot retain them.
+An adapter failure may change destination bytes but does not advance the caller
+position or publish success. No retained scratch, pool or worker is introduced.
+
+The normal-account Benchmark supplies generated schema 4201/v1, shared by both
+engines through explicit `benchmark.accountCodec=LEGACY|SBE` selection. LEGACY
+remains the default primary control. SBE Request/Result comparisons use separate
+directories and reports; old payloads and unsupported precomputed commands fail
+explicitly. Schema SHA-256 and actual encoded sizes are comparison metadata.
+This does not migrate stored commands or change Raft wire/disk formats.
+
 ## Lifecycle and patterns
 
 Reuse Strategy through existing Codec interfaces, Adapter for generated code,

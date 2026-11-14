@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "log": "targeted-2.log",
+  "modules": [
+    {
+      "module": "hyperraft-core",
+      "suites": 1,
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-transport",
+      "suites": 2,
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-storage",
+      "suites": 14,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-runtime",
+      "suites": 3,
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-transport-aeron",
+      "suites": 4,
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-benchmark",
+      "suites": 2,
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total": {
+    "tests": 148,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "benchmark": "NOT_RUN",
+  "build": "targeted task dependency compilation PASS",
+  "initial_attempt": "targeted.log: missing includeBenchmark opt-in; no tasks executed"
+}

@@ -10,6 +10,17 @@ public interface PeerTransport extends AutoCloseable {
 
     CompletionStage<Void> send(Endpoint target, PeerMessage message);
 
+    /**
+     * Accepts an immutable prepared frame with the same completion semantics as {@link #send}.
+     *
+     * <p>Existing providers retain source compatibility through this materializing
+     * adapter. Providers with caller-target storage may override it without changing
+     * admission bounds, retry ownership or local-publication completion semantics.
+     */
+    default CompletionStage<Void> sendEncoded(Endpoint target, PeerProtocolCodec.Encoding encoding) {
+        return send(target, encoding.toMessage());
+    }
+
     @Override
     void close();
 }

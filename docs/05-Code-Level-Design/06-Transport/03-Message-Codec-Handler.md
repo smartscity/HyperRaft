@@ -13,6 +13,17 @@ Writing rejects insufficient destination space before mutation, advances only th
 frame region and restores the destination's byte order. Peer v1 and bound-ticket
 v2 framing and payload limits remain unchanged.
 
+The 2026-11-14 compatible extension also prepares a `PeerHeader` and immutable
+`PayloadEncoding` without first materializing a `PeerMessage` payload. Runtime's
+replication plan retains existing immutable Replication/LogEntry values;
+LogEntry copies its bytes into a caller's ByteBuffer without exposing its array.
+Existing constructors and payload getters remain defensive. The envelope checks
+length before admission, confines writes to the payload region and checks exact
+consumption. Legacy encoding and transport fallback use the same plan. Aeron
+owns the existing claim/direct-frame lifetime; plans own no native resources.
+Actual payload encoding can now occur on the outbound owner: the Runtime SENT
+marker remains a handoff marker, not proof of publication or eliminated work.
+
 An optional [SBE application codec](04-SBE-Application-Codecs.md) supplies the
 same Command/Query interfaces using application-owned generated message adapters.
 Selection is explicit at assembly; default record codecs remain the default.

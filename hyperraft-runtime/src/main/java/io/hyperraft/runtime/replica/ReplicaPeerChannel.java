@@ -13,6 +13,8 @@ import io.hyperraft.runtime.peer.SnapshotPeerCodec;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
+import io.hyperraft.transport.peer.PeerHeader;
+import io.hyperraft.transport.peer.PeerProtocolCodec;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -59,7 +61,14 @@ final class ReplicaPeerChannel {
     }
 
     void replicate(NodeId peer, long id, Replication request) {
-        send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
+        var endpoint = topology.endpoints().get(peer);
+        if (endpoint == null) {
+            return;
+        }
+        var header = new PeerHeader(MessageType.REPLICATION, id, topology.clusterId(),
+                topology.groupId(), localNode());
+        transport.sendEncoded(endpoint,
+                PeerProtocolCodec.prepare(header, RaftPeerCodec.prepareReplication(request)));
     }
 
     void replicationResult(PeerRequest<?> request, ReplicationResult result) {

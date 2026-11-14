@@ -136,6 +136,14 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         return outbound.send(target, message);
     }
 
+    /**
+     * Retains immutable payload plans in the existing bounded publication owner.
+     */
+    @Override
+    public CompletionStage<Void> sendEncoded(Endpoint target, PeerProtocolCodec.Encoding encoding) {
+        return outbound.sendEncoded(target, encoding);
+    }
+
     private void poll(PeerInbound inbound) {
         SleepingIdleStrategy idle = new SleepingIdleStrategy(100_000);
         boolean[] aborted = {false};

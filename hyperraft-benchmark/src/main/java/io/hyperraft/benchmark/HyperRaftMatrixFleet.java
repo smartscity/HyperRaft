@@ -29,7 +29,7 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
 
     HyperRaftMatrixFleet(Path root, int count, int payload) {
         var machines = new LinkedHashMap<GroupId, List<AccountStateMachine>>();
-        var codec = new AccountPayloadCodec(payload);
+        var codec = AccountBenchmarkCodecs.forPayload(payload);
         fleet = new BenchmarkNodeFleet(root, 3, count, 2, (node, group) -> {
             var machine = new AccountStateMachine(BALANCE, node.value());
             machines.computeIfAbsent(group, key -> new ArrayList<>()).add(machine);

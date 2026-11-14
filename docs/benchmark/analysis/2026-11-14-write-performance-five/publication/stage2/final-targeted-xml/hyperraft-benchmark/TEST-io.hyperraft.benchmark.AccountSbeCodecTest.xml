@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.AccountSbeCodecTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:15:51.997Z" hostname="LideMacBook-Pro-2.local" time="0.144">
+  <properties/>
+  <testcase name="rejectsWrongIdentityVersionLengthValuesAndLegacyPayloads()" classname="io.hyperraft.benchmark.AccountSbeCodecTest" time="0.073"/>
+  <testcase name="explicitSelectionPreservesDefaultAndReportsSchemaIdentity()" classname="io.hyperraft.benchmark.AccountSbeCodecTest" time="0.033"/>
+  <testcase name="generatedRequestAndResultMatchIndependentGoldenFixtures()" classname="io.hyperraft.benchmark.AccountSbeCodecTest" time="0.012"/>
+  <testcase name="callerTargetWritesSameBytesAndPreservesBoundsPositionAndOrder()" classname="io.hyperraft.benchmark.AccountSbeCodecTest" time="0.003"/>
+  <testcase name="sharedBindingsRemainIndependentAcrossConcurrentCalls()" classname="io.hyperraft.benchmark.AccountSbeCodecTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

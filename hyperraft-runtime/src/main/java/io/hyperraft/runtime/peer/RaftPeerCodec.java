@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class RaftPeerCodec {
-    private static final byte REPLICATION_VERSION = 3;
-    private static final int MAX_ENTRY_BYTES = 32 * 1024;
+    static final byte REPLICATION_VERSION = 3;
+    static final int MAX_ENTRY_BYTES = 32 * 1024;
 
     private RaftPeerCodec() {}
 
@@ -75,37 +75,20 @@ public final class RaftPeerCodec {
     }
 
     public static byte[] encode(Replication replication) {
-        byte[] leader = idBytes(replication.leaderId());
-        int size = 1 + 8 * 4 + 4 * 2 + leader.length;
-        for (LogEntry entry : replication.entries()) {
-            int length = entry.payloadLength();
-            if (length > MAX_ENTRY_BYTES) {
-                throw new IllegalArgumentException("LogEntry payload too large");
-            }
-            size = Math.addExact(size, 8 * 2 + 1 + 4 + length);
-        }
-        if (size > PeerProtocolCodec.MAX_PAYLOAD_BYTES) {
-            throw new IllegalArgumentException("Replication payload too large");
-        }
-        ByteBuffer bytes = BinaryWriter.allocate(size);
-        bytes.put(REPLICATION_VERSION)
-                .putLong(replication.term())
-                .putLong(replication.prevLogIndex());
-        bytes.putLong(replication.prevLogTerm()).putLong(replication.leaderCommit());
-        bytes.putInt(leader.length).put(leader);
-        bytes.putInt(replication.entries().size());
-        for (LogEntry entry : replication.entries()) {
-            byte[] payload = entry.payload();
-            bytes.putLong(entry.index())
-                    .putLong(entry.term())
-                    .put((byte) switch (entry.kind()) {
-                        case DATA -> 1;
-                        case NO_OP -> 2;
-                        case CONFIGURATION -> 3;
-                    });
-            bytes.putInt(payload.length).put(payload);
-        }
+        var encoding = prepareReplication(replication);
+        ByteBuffer bytes = BinaryWriter.allocate(encoding.length());
+        encoding.writeTo(bytes);
         return bytes.array();
+    }
+
+    /**
+     * Captures a bounded immutable replication payload for deferred target encoding.
+     *
+     * <p>The plan retains the existing defensively owned entries and is safe across
+     * asynchronous publication retries. It grants no commit or durability progress.
+     */
+    public static io.hyperraft.transport.peer.PayloadEncoding prepareReplication(Replication replication) {
+        return new ReplicationEncoding(replication);
     }
 
     public static Replication replication(byte[] payload) {

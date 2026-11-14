@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.peer.ReplicationEncodingTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:12:35.867Z" hostname="LideMacBook-Pro-2.local" time="0.067">
+  <properties/>
+  <testcase name="rejectsOversizeAndShortTargetsAndRetainsHeartbeatRepresentation()" classname="io.hyperraft.runtime.peer.ReplicationEncodingTest" time="0.06"/>
+  <testcase name="existingV3GoldenBytesSurviveDirectEncodingAndCallerMutation()" classname="io.hyperraft.runtime.peer.ReplicationEncodingTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

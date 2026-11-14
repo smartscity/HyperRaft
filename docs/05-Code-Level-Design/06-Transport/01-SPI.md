@@ -15,6 +15,18 @@ Aeron provider and an actual alternate transport boundary, not a generic
 service locator. Client Write/Query RPC is a separate current Aeron adapter,
 not an implementation of this peer SPI.
 
+## Compatible prepared sends (2026-11-14)
+
+`sendEncoded(Endpoint, PeerProtocolCodec.Encoding)` is an additive default method.
+Existing providers materialize a defensive `PeerMessage` and call their existing
+`send`; Aeron retains the immutable encoding directly in its existing bounded
+outbound queue. Completion still means local publication, not a remote ACK.
+`PeerHeader` owns the five required envelope values. `PayloadEncoding` supplies
+an exact bounded length and deterministic target writes; it must retain only
+immutable owned data, never borrowed caller buffers. A plan may be written again
+after backpressure. Cancellation does not revoke accepted publication work.
+No inbound API, wire version, new queue, worker or pooled payload is introduced.
+
 ## Retained earlier design text
 
 The material below is preserved for traceability. Where it differs from the

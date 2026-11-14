@@ -30,7 +30,7 @@ final class JraftMatrixFleet implements MatrixAccountFleet {
     JraftMatrixFleet(Path root, int count, int payload) {
         ids = java.util.stream.IntStream.rangeClosed(1, count)
                 .mapToObj(index -> new GroupId("group-" + index)).toList();
-        var codec = new AccountPayloadCodec(payload);
+        var codec = AccountBenchmarkCodecs.forPayload(payload);
         try (var ports = new BenchmarkTcpPorts(3)) {
             var peers = ports.ports().stream().map(port -> new PeerId("127.0.0.1", port)).toList();
             for (int i = 0; i < peers.size(); i++) {

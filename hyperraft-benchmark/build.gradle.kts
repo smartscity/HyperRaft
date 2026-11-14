@@ -111,9 +111,10 @@ val generateCounterSbe by tasks.registering(JavaExec::class) {
         languageVersion.set(JavaLanguageVersion.of(21))
     })
     val schema = layout.projectDirectory.file("src/main/sbe/counter.xml")
-    inputs.file(schema)
+    val accountSchema = layout.projectDirectory.file("src/main/sbe/account-normal.xml")
+    inputs.files(schema, accountSchema)
     outputs.dir(generatedCounterSbe)
-    args(schema.asFile.absolutePath)
+    args(schema.asFile.absolutePath, accountSchema.asFile.absolutePath)
     systemProperty("sbe.output.dir", generatedCounterSbe.get().asFile.absolutePath)
     systemProperty("sbe.validation.stop.on.error", "true")
     systemProperty("sbe.validation.warnings.fatal", "true")
@@ -125,6 +126,7 @@ val generateCounterSbe by tasks.registering(JavaExec::class) {
 }
 sourceSets.main {
     java.srcDir(generatedCounterSbe)
+    resources.srcDir("src/main/sbe")
 }
 tasks.compileJava {
     dependsOn(generateCounterSbe)

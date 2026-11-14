@@ -14,7 +14,7 @@ claim that either performance target is achievable or achieved.
 Baseline is `c61ec77c4c78f4c81acca74680f715533ad7de3d` (production equivalent to
 `6739eb622fac7f9d0dcf5053389494b4eb43dacb`). Commit, Apply, term, failure and durable
 publication semantics, per-peer window and batch limits remain unchanged.
-Unified WAL remains a separate DESIGN_CHANGE_REQUIRED review, not implementation
+Unified WAL remains a separate [DESIGN_CHANGE_REQUIRED review](Unified-WAL-Independent-Review-2026-11-14.md), not implementation
 in these five changes. Pooled log-payload ownership is also outside the compatible
 copy-to-target work. No merge, tag, release or deployment is authorized.
 
@@ -23,8 +23,8 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 | Stage | Implemented responsibility | Checkpoint | Verification | Timed comparison |
 |---|---|---|---|---|
 | BEFORE | Unchanged production baseline | c61ec77 | Prior evidence only | NOT RUN in this task |
-| S1 | Seal turn intentions; start idle storage; final peer pump | This stage commit | PASS: focused 42; Runtime 237 | NOT RUN |
-| S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | PENDING | NOT RUN | NOT RUN |
+| S1 | Seal turn intentions; start idle storage; final peer pump | c36cac6 | PASS: focused 42; Runtime 237 | NOT RUN |
+| S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | This stage commit | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
 | S3 | Bounded batch staging and metadata scratch with original bytes/force order | PENDING | NOT RUN | NOT RUN |
 | S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | PENDING | NOT RUN | NOT RUN |
 | S5 | Useful terminal notices and one-receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
@@ -90,13 +90,61 @@ Do not add overlapping intervals or percentiles. Compare each cumulative stage
 to its predecessor and to the unchanged baseline, then compare final H to J.
 A stage that improves one marker while worsening E2E/P99/CPU is not adopted as a
 performance success. Preserve fixture failures, partial runs and regressions.
-The primary matrix is seven variants × three profiles × three rotated repetitions
-(63 steady cases), plus 12 cold requests. A separate same-schema SBE pair uses two
-engines × two agent-free workloads × three repetitions (12 cases). Total: 87 cases;
-steady/cold/SBE budgets are 6,300 / 600 / 1,260 seconds, total 8,160 seconds.
-There are no automatic timed retries. Export has an explicit seven-variant
-allowlist and bounded 8 GiB raw / 512 MiB compressed / 768 MiB log limits; a
-non-timed round-trip preflight must pass before measurement.
+The primary matrix is eight variants × three profiles × three rotated repetitions
+(72 steady cases), plus 12 cold requests. D1 and D2 have separate checkpoints,
+so useful notices and immediate receipt delivery can be assessed independently.
+A separate same-schema SBE pair uses two engines × two agent-free workloads ×
+three repetitions (12 cases). Total: 96 cases; steady/cold/SBE budgets are
+7,200 / 600 / 1,260 seconds, total 9,060 seconds. Three rotations of eight versions
+cannot exactly balance positions: position sums are 13 or 14, the minimum
+possible imbalance, and must be disclosed in the report. There are no automatic
+timed retries. Export has an explicit version allowlist and bounded 8 GiB raw /
+512 MiB compressed / 768 MiB log limits; a non-timed round-trip preflight must
+pass before measurement.
+
+## S2 ownership, compatibility and evidence
+
+`LogEntry` retains its private payload and defensive constructor/getter copies;
+`copyPayloadTo` copies directly into a caller-owned JDK buffer. An immutable
+`ReplicationEncoding` captures immutable log entries and request identity.
+Transport's `PayloadEncoding` Strategy and `PeerHeader` value object allow Aeron
+to encode directly into its existing claim or frame lease. The old `PeerMessage`
+API and `PeerTransport.send` remain; the default `sendEncoded` Adapter materializes
+a legacy message for providers without the prepared capability. Outbound credits,
+retry/deadline, shutdown and claim commit/abort ownership remain unchanged.
+
+The optional `TargetCommandCodec` extends the byte-array API rather than replacing
+it. Account request/result SBE mappings use invocation-local generated flyweights;
+both benchmark engines choose the same explicit codec factory. LEGACY is the
+primary comparison default. Schema 4201/version 1 has SHA-256
+`8280aa1e99526e8547e529736bbd9876611c7ad554ae359a47aa45de97bbf089`.
+SBE requests/results are 32/41 bytes versus the normal legacy 29/41 bytes;
+legacy padding is reported at its actual size. SBE precomputed requests and
+incompatible stored data fail explicitly. Ordinary business APIs still exchange
+the final byte array; this stage does not implement pooled payload ownership or
+claim whole-path offheap/zero-GC behavior.
+
+[Focused evidence](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage2/manifest.json)
+contains logs, XML and summaries: 148 unique tests passed, zero failures/errors/skips,
+including original bytes, heap/direct offset bounds, legacy SPI, real Aeron and
+both engines reopening the original logs with a new account state machine.
+The final affected Runtime/Aeron/account suites reran 48 tests successfully; those
+48 are a subset, not 196 unique tests. The first configured Gradle attempt omitted
+`-PincludeBenchmark=true` and stopped before tasks; its NOT RUN log is retained.
+The successful tasks compiled their dependency graph. Full clean build, full
+Runtime/Server regression and timed Benchmark remain NOT RUN at this checkpoint.
+
+Independent static review found no blocking compatibility or ownership issue.
+Caller-target business encoding remains an optional capability; the real business
+API still returns its final byte array. Custom payload/adapter failure injection
+would strengthen direct new-interface coverage; existing lifecycle finally paths
+remain in place. SBE timing is agent-free because the old per-request association
+understands LEGACY headers only; common diagnostic entrypoints must reject an
+unsupported SBE trace rather than emit an incomplete 1–12 comparison.
+
+The old SENT event remains unchanged. Because encoding now executes on the
+transport worker, common diagnostics must separately correlate actual encoding
+and successful local publication, without calling outbound admission a wire send.
 
 ## Architecture and design-pattern completion
 

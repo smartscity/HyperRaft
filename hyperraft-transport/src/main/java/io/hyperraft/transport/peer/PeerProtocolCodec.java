@@ -35,28 +35,62 @@ public final class PeerProtocolCodec {
      * It exposes no payload array and is safe to retain across publication retries.
      */
     public static Encoding prepare(PeerMessage message) {
-        return new Encoding(Objects.requireNonNull(message, "message"));
+        Objects.requireNonNull(message, "message");
+        return prepare(new PeerHeader(message.type(), message.requestId(), message.clusterId(),
+                message.groupId(), message.sourceNodeId()), new MessagePayload(message));
+    }
+
+    /**
+     * Prepares the unchanged envelope around an immutable caller-target payload.
+     *
+     * <p>The caller must honor {@link PayloadEncoding}'s immutable ownership contract
+     * until the accepted send becomes terminal. This method allocates no payload array.
+     */
+    public static Encoding prepare(PeerHeader header, PayloadEncoding payload) {
+        return new Encoding(Objects.requireNonNull(header, "header"),
+                Objects.requireNonNull(payload, "payload"));
     }
 
     /**
      * An immutable encoding plan shared by heap encoding and direct publication.
      */
     public static final class Encoding {
-        private final PeerMessage message;
+        private final PeerHeader header;
+        private final PayloadEncoding payload;
         private final byte[] cluster;
         private final byte[] group;
         private final byte[] source;
         private final int length;
+        private final int payloadLength;
 
-        private Encoding(PeerMessage message) {
-            this.message = message;
-            cluster = ProtocolText.encode(message.clusterId().value());
-            group = ProtocolText.encode(message.groupId().value());
-            source = ProtocolText.encode(message.sourceNodeId().value());
-            if (message.payloadLength() > MAX_PAYLOAD_BYTES) {
+        private Encoding(PeerHeader header, PayloadEncoding payload) {
+            this.header = header;
+            this.payload = payload;
+            cluster = ProtocolText.encode(header.clusterId().value());
+            group = ProtocolText.encode(header.groupId().value());
+            source = ProtocolText.encode(header.sourceNodeId().value());
+            payloadLength = payload.length();
+            if (payloadLength < 0 || payloadLength > MAX_PAYLOAD_BYTES) {
                 throw new IllegalArgumentException("peer payload too large");
             }
-            length = 26 + cluster.length + group.length + source.length + message.payloadLength();
+            length = 26 + cluster.length + group.length + source.length + payloadLength;
+        }
+
+        /**
+         * Returns immutable correlation fields without materializing payload bytes.
+         */
+        public PeerHeader header() {
+            return header;
+        }
+
+        /**
+         * Materializes the original defensive message for a legacy provider.
+         */
+        public PeerMessage toMessage() {
+            ByteBuffer bytes = ByteBuffer.allocate(payloadLength);
+            writePayload(bytes);
+            return new PeerMessage(header.type(), header.requestId(), header.clusterId(),
+                    header.groupId(), header.sourceNodeId(), bytes.array());
         }
 
         /**
@@ -79,16 +113,41 @@ public final class PeerProtocolCodec {
             ByteOrder order = destination.order();
             try {
                 destination.order(ByteOrder.BIG_ENDIAN);
-                destination.put(message.type() == MessageType.TIMEOUT_NOW ? TICKET_VERSION : VERSION)
-                        .put((byte) message.type().code()).putLong(message.requestId());
+                destination.put(header.type() == MessageType.TIMEOUT_NOW ? TICKET_VERSION : VERSION)
+                        .put((byte) header.type().code()).putLong(header.requestId());
                 BinaryWriter.putBytes(destination, cluster);
                 BinaryWriter.putBytes(destination, group);
                 BinaryWriter.putBytes(destination, source);
-                destination.putInt(message.payloadLength());
-                message.writePayloadTo(destination);
+                destination.putInt(payloadLength);
+                writePayload(destination);
             } finally {
                 destination.order(order);
             }
+        }
+
+        private void writePayload(ByteBuffer destination) {
+            ByteBuffer region = destination.slice(destination.position(), payloadLength)
+                    .order(ByteOrder.BIG_ENDIAN);
+            payload.writeTo(region);
+            if (region.position() != payloadLength || region.limit() != payloadLength) {
+                throw new IllegalArgumentException("peer payload encoded length mismatch");
+            }
+            destination.position(destination.position() + payloadLength);
+        }
+    }
+
+    /**
+     * Adapts the original message's already-owned immutable payload.
+     */
+    private record MessagePayload(PeerMessage message) implements PayloadEncoding {
+        @Override
+        public int length() {
+            return message.payloadLength();
+        }
+
+        @Override
+        public void writeTo(ByteBuffer destination) {
+            message.writePayloadTo(destination);
         }
     }
 

@@ -13,6 +13,10 @@ import org.junit.jupiter.api.Test;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.HexFormat;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
+import io.hyperraft.core.endpoint.Endpoint;
 
 final class PeerEncodingTest {
     @Test
@@ -75,6 +79,68 @@ final class PeerEncodingTest {
         assertThrows(IllegalArgumentException.class, () -> PeerProtocolCodec.prepare(
                 new PeerMessage(MessageType.VOTE, 1, new ClusterId(id + "x"),
                         new GroupId("g"), new NodeId("n"), new byte[0])));
+    }
+
+    @Test
+    void preparedPayloadMatchesOldEnvelopeAndLegacyTransportFallback() {
+        PeerMessage old = message(MessageType.REPLICATION, new byte[] {7, 8});
+        var encoding = PeerProtocolCodec.prepare(new PeerHeader(old.type(), old.requestId(),
+                old.clusterId(), old.groupId(), old.sourceNodeId()), new PayloadEncoding() {
+                    @Override
+                    public int length() {
+                        return 2;
+                    }
+
+                    @Override
+                    public void writeTo(ByteBuffer destination) {
+                        destination.put((byte) 7).put((byte) 8);
+                    }
+                });
+        ByteBuffer target = ByteBuffer.allocateDirect(encoding.length());
+        encoding.writeTo(target);
+        byte[] actual = new byte[target.position()];
+        target.flip().get(actual);
+        assertArrayEquals(PeerProtocolCodec.encode(old), actual);
+        PeerTransport legacy = new PeerTransport() {
+            @Override
+            public void start(PeerInbound inbound, Executor executor) {}
+
+            @Override
+            public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
+                assertArrayEquals(PeerProtocolCodec.encode(old), PeerProtocolCodec.encode(message));
+                return CompletableFuture.completedFuture(null);
+            }
+
+            @Override
+            public void close() {}
+        };
+        legacy.sendEncoded(new Endpoint("localhost", 1000), encoding).toCompletableFuture().join();
+    }
+
+    @Test
+    void confinesPayloadWritesAndRejectsIncorrectDeclaredLengths() {
+        for (int written : new int[] {0, 2}) {
+            var header = new PeerHeader(MessageType.REPLICATION, 1,
+                    new ClusterId("c"), new GroupId("g"), new NodeId("n"));
+            var encoding = PeerProtocolCodec.prepare(header, new PayloadEncoding() {
+                @Override
+                public int length() {
+                    return 1;
+                }
+
+                @Override
+                public void writeTo(ByteBuffer destination) {
+                    assertEquals(1, destination.capacity(), "even clear() cannot escape the payload region");
+                    destination.clear();
+                    for (int i = 0; i < written; i++) {
+                        destination.put((byte) 9);
+                    }
+                }
+            });
+            ByteBuffer target = ByteBuffer.allocate(encoding.length() + 4);
+            assertThrows(RuntimeException.class, () -> encoding.writeTo(target));
+            assertEquals(0, target.get(encoding.length()), "payload cannot overwrite the next frame");
+        }
     }
 
     private static PeerMessage message(MessageType type, byte[] payload) {

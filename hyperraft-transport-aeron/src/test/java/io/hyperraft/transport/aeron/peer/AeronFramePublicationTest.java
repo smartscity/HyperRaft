@@ -58,7 +58,7 @@ final class AeronFramePublicationTest {
             }
             return position;
         }, Integer.MAX_VALUE);
-        ArrayBlockingQueue<PeerMessage> received = new ArrayBlockingQueue<>(4);
+        ArrayBlockingQueue<PeerMessage> received = new ArrayBlockingQueue<>(8);
         Endpoint destination = endpoint();
         try (MediaDriver driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
                         .aeronDirectoryName(directory).threadingMode(ThreadingMode.SHARED)
@@ -72,15 +72,18 @@ final class AeronFramePublicationTest {
             }, workers);
             source.start(ignored -> PeerAdmission.ACCEPTED, workers);
             for (int size : new int[] {29, PeerProtocolCodec.MAX_PAYLOAD_BYTES}) {
-                byte[] payload = new byte[size];
-                Arrays.fill(payload, (byte) (size % 127));
-                PeerMessage message = message(payload);
-                source.send(destination, message).toCompletableFuture().get(5, TimeUnit.SECONDS);
-                PeerMessage actual = received.poll(5, TimeUnit.SECONDS);
-                assertArrayEquals(PeerProtocolCodec.encode(message), PeerProtocolCodec.encode(actual));
+                for (boolean prepared : new boolean[] {false, true}) {
+                    byte[] payload = new byte[size];
+                    Arrays.fill(payload, (byte) (size % 127));
+                    PeerMessage message = message(payload);
+                    (prepared ? source.sendEncoded(destination, PeerProtocolCodec.prepare(message))
+                            : source.send(destination, message)).toCompletableFuture().get(5, TimeUnit.SECONDS);
+                    PeerMessage actual = received.poll(5, TimeUnit.SECONDS);
+                    assertArrayEquals(PeerProtocolCodec.encode(message), PeerProtocolCodec.encode(actual));
+                }
             }
-            assertEquals(1, claims.get());
-            assertEquals(1, offers.get());
+            assertEquals(2, claims.get());
+            assertEquals(2, offers.get());
         }
     }
 

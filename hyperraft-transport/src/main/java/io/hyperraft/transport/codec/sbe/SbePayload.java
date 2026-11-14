@@ -3,6 +3,7 @@ package io.hyperraft.transport.codec.sbe;
 import static io.hyperraft.transport.codec.sbe.SbeCodecException.Reason.*;
 
 import java.nio.ByteOrder;
+import java.nio.ByteBuffer;
 import java.util.Objects;
 import org.agrona.DirectBuffer;
 import org.agrona.MutableDirectBuffer;
@@ -37,20 +38,46 @@ final class SbePayload<T> {
     }
 
     byte[] encode(Object value, int maxBytes) {
+        byte[] bytes = new byte[encodedLength(value, maxBytes)];
+        encodeSized(cast(value), ByteBuffer.wrap(bytes), bytes.length);
+        return bytes;
+    }
+
+    int encodedLength(Object value, int maxBytes) {
         T typed = cast(value);
         try {
             int length = adapter.encodedLength(typed);
             if (length < type.blockLength() || length > maxBytes - HEADER_BYTES) {
                 throw new SbeCodecException(SIZE_LIMIT, "SBE body exceeds its encoding bounds");
             }
-            byte[] bytes = new byte[HEADER_BYTES + length];
-            adapter.encode(typed, new UnsafeBuffer(bytes, HEADER_BYTES, length));
-            MutableDirectBuffer header = new UnsafeBuffer(bytes);
+            return HEADER_BYTES + length;
+        } catch (SbeCodecException failure) {
+            throw failure;
+        } catch (RuntimeException failure) {
+            throw new SbeCodecException(ADAPTER_FAILURE, "SBE adapter could not size", failure);
+        }
+    }
+
+    void encodeTo(Object value, int maxBytes, ByteBuffer destination) {
+        int total = encodedLength(value, maxBytes);
+        encodeSized(cast(value), destination, total);
+    }
+
+    private void encodeSized(T typed, ByteBuffer destination, int total) {
+        Objects.requireNonNull(destination, "destination");
+        if (destination.isReadOnly() || destination.remaining() < total) {
+            throw new IllegalArgumentException("SBE destination is read-only or too small");
+        }
+        try {
+            int position = destination.position();
+            adapter.encode(typed, new UnsafeBuffer(destination, position + HEADER_BYTES,
+                    total - HEADER_BYTES));
+            MutableDirectBuffer header = new UnsafeBuffer(destination, position, HEADER_BYTES);
             header.putShort(0, (short) type.blockLength(), ORDER);
             header.putShort(2, (short) type.templateId(), ORDER);
             header.putShort(4, (short) type.schemaId(), ORDER);
             header.putShort(6, (short) type.version(), ORDER);
-            return bytes;
+            destination.position(position + total);
         } catch (SbeCodecException failure) {
             throw failure;
         } catch (RuntimeException failure) {

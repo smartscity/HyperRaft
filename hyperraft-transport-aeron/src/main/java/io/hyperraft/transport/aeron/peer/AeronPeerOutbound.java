@@ -67,7 +67,18 @@ final class AeronPeerOutbound implements AutoCloseable {
         if (aeron == null) {
             return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
         }
-        PeerProtocolCodec.Encoding encoding = PeerProtocolCodec.prepare(message);
+        return sendEncoded(target, PeerProtocolCodec.prepare(message));
+    }
+
+    /**
+     * Accepts one immutable plan using the same credits, deadlines and close lifecycle.
+     */
+    synchronized CompletionStage<Void> sendEncoded(Endpoint target, PeerProtocolCodec.Encoding encoding) {
+        Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(encoding, "encoding");
+        if (aeron == null) {
+            return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
+        }
         if (remainingCapacity == 0) {
             observation.outboundBackpressured();
             queueObservation.rejected();
@@ -76,7 +87,7 @@ final class AeronPeerOutbound implements AutoCloseable {
         }
         CompletableFuture<Void> result = new CompletableFuture<>();
         PendingSend pending = new PendingSend(target, new AeronFrameSender.Frame(encoding),
-                AeronPeerTransport.kind(message.type()), result,
+                AeronPeerTransport.kind(encoding.header().type()), result,
                 System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L);
         queue.addLast(pending);
         remainingCapacity--;

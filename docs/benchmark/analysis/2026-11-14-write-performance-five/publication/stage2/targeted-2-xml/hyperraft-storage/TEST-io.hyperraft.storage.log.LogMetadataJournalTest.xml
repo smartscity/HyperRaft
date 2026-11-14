@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.LogMetadataJournalTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:11:31.289Z" hostname="LideMacBook-Pro-2.local" time="3.519">
+  <properties/>
+  <testcase name="missingOrForeignJournalNeverFallsBackToGuardMetadata(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.424"/>
+  <testcase name="migratesLegacyMetadataAndRejectsTheOldReader(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.185"/>
+  <testcase name="reusesActiveChannelsAndReleasesThemBeforeDestructiveMutationAndClose(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.374"/>
+  <testcase name="closeIsIdempotentAndRetainsOnlyPublishedMetadata(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.199"/>
+  <testcase name="ordinaryAppendAndCommitDoNotReplaceTheGuardOrForceDirectory(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.247"/>
+  <testcase name="incompleteTrailingRecordRecoversThePreviousDurableBoundary(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.228"/>
+  <testcase name="sequenceGapAndCommittedRegressionFailClosed(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.387"/>
+  <testcase name="partialJournalWritePoisonsOwnerAndDoesNotPublishAppendedData(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.295"/>
+  <testcase name="completeCorruptFinalRecordFailsBeforeDataRecovery(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.2"/>
+  <testcase name="failedCheckpointPreservesPreviousPublicationAndPoisonsTheWriter(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.396"/>
+  <testcase name="failedJournalForceHasAnUncertainOutcomeButCannotAdvanceLiveVisibility(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.223"/>
+  <testcase name="boundedCheckpointPreservesLastAndCommitBeforeTheNextAppend(Path)" classname="io.hyperraft.storage.log.LogMetadataJournalTest" time="0.351"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

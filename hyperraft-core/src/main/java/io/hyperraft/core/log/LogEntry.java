@@ -2,6 +2,7 @@ package io.hyperraft.core.log;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.nio.ByteBuffer;
 
 /**
  * A Raft entry whose payload is opaque to the consensus layer.
@@ -36,6 +37,21 @@ public record LogEntry(long index, long term, LogEntryKind kind, byte[] payload)
      */
     public int payloadLength() {
         return payload.length;
+    }
+
+    /**
+     * Copies immutable payload bytes into caller-owned storage without an intermediate array.
+     *
+     * <p>Insufficient remaining space is rejected before mutation. Successful writes
+     * advance the destination position by the payload length and preserve its order.
+     * No reference to either the destination or the owned payload array escapes.
+     */
+    public void copyPayloadTo(ByteBuffer destination) {
+        Objects.requireNonNull(destination, "destination");
+        if (destination.remaining() < payload.length) {
+            throw new IllegalArgumentException("LogEntry payload destination too small");
+        }
+        destination.put(payload);
     }
 
     @Override

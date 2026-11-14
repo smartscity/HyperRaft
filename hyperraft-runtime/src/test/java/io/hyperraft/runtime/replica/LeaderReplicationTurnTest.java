@@ -71,6 +71,7 @@ class LeaderReplicationTurnTest {
             assertTrue(fixture.finishTurn(), "the final send is productive owner work");
 
             assertEquals(1, fixture.transport.sent.size());
+            assertEquals(1, fixture.transport.preparedSends, "real Leader output must use prepared encoding");
             assertEquals(List.of(entry(2), entry(3)), fixture.request(0).entries());
             assertEquals(1, fixture.request(0).prevLogIndex());
             assertEquals(1, fixture.log.lastIndex(), "the local append worker is deliberately held");
@@ -199,6 +200,7 @@ class LeaderReplicationTurnTest {
             flow.configure(new ReplicationWindowSettings(window, window * 48 * 1024));
             flow.start();
             transport.sent.clear();
+            transport.preparedSends = 0;
         }
 
         private void beginTurn() {
@@ -233,6 +235,15 @@ class LeaderReplicationTurnTest {
     }
 
     private static final class RecordingTransport implements PeerTransport {
+        private int preparedSends;
+
+        @Override
+        public CompletionStage<Void> sendEncoded(Endpoint target,
+                io.hyperraft.transport.peer.PeerProtocolCodec.Encoding encoding) {
+            preparedSends++;
+            return PeerTransport.super.sendEncoded(target, encoding);
+        }
+
         private final List<PeerMessage> sent = new ArrayList<>();
 
         @Override
