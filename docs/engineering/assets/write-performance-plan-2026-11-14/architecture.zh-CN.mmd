@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph H["当前 H：空闲存储的启动路径"]
+    direction TB
+    H0["⚙ 请求接纳<br/>交给协议线程"]
+    H1["🧠 复制组包<br/>中间数组与防御性复制"]
+    H2["💾 空闲 APPEND 此时启动<br/>逐条写入，再同步"]
+    H3["🌐 输出入队<br/>另一个线程 poll / drain"]
+    H4["🌐 对端持久化后 ACK<br/>再次交给协议线程"]
+    H5["🧠 本地持久化 + 多数派<br/>💾 提交信息持久化"]
+    H6["⚙ 按序 Apply<br/>结果线程检查、清理、派发"]
+    H0 --> H1
+    H1 --> H2
+    H1 --> H3
+    H3 --> H4
+    H2 --> H5
+    H4 --> H5
+    H5 --> H6
+  end
+  subgraph T["目标 H：共享推进与有界复用"]
+    direction TB
+    T0["⚙ 共享协议执行分片<br/>接收 → 有界推进 → 发送"]
+    T1["🧠 不可变日志 / 编码计划<br/>存储与复制各自持有使用权"]
+    T2["💾 先启动存储<br/>原格式批量连续写入"]
+    T3["🌐 同轮发送、处理 ACK<br/>ACK 仍须等对端持久化"]
+    T4["🧠 本地持久化 + 多数派<br/>💾 提交信息持久化"]
+    T5["⚙ 按序 Apply<br/>结果就绪才通知"]
+    T6["⚙ 现有结果线程<br/>本张收条终结即交付"]
+    T0 --> T1
+    T1 --> T2
+    T1 --> T3
+    T2 --> T4
+    T3 --> T4
+    T4 --> T5
+    T5 --> T6
+  end
+  H ~~~ T
+  classDef wait fill:#fff0df,stroke:#bd6521,color:#603511
+  classDef disk fill:#eef0ff,stroke:#6263a6,color:#252854
+  classDef good fill:#e7f6ee,stroke:#32765c,color:#16452f
+  class H0,H1,H3,H4,H6 wait
+  class H2,H5,T2,T4 disk
+  class T0,T1,T3,T5,T6 good
+  style H fill:#fffaf4,stroke:#d5b18a
+  style T fill:#f5fbf7,stroke:#7caa91

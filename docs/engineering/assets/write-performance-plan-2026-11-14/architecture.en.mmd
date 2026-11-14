@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph H["Current H: idle-storage start path"]
+    direction TB
+    H0["⚙ Admit request<br/>Hand off to protocol owner"]
+    H1["🧠 Encode replication<br/>Temporary arrays and copies"]
+    H2["💾 Kick idle storage afterwards<br/>Per-record writes, then force"]
+    H3["🌐 Queue outbound<br/>Another worker polls / drains"]
+    H4["🌐 Peer durable ACK<br/>Hand off to protocol owner"]
+    H5["🧠 Local durable + quorum<br/>💾 Durable COMMIT"]
+    H6["⚙ Ordered Apply<br/>Result checks, cleanup, delivery"]
+    H0 --> H1
+    H1 --> H2
+    H1 --> H3
+    H3 --> H4
+    H2 --> H5
+    H4 --> H5
+    H5 --> H6
+  end
+  subgraph T["Target H: shared duty and bounded reuse"]
+    direction TB
+    T0["⚙ Shared ProtocolShard<br/>Receive → bounded turn → send"]
+    T1["🧠 Immutable log / encoding plan<br/>Owned by storage and replication"]
+    T2["💾 Start storage first<br/>Contiguous writes, same format"]
+    T3["🌐 Publish and handle ACK in one lane<br/>ACK still requires peer durability"]
+    T4["🧠 Retain local durable + quorum<br/>💾 Retain durable COMMIT"]
+    T5["⚙ Ordered Apply<br/>Notify useful readiness"]
+    T6["⚙ Existing result lane<br/>Deliver each terminal receipt"]
+    T0 --> T1
+    T1 --> T2
+    T1 --> T3
+    T2 --> T4
+    T3 --> T4
+    T4 --> T5
+    T5 --> T6
+  end
+  H ~~~ T
+  classDef wait fill:#fff0df,stroke:#bd6521,color:#603511
+  classDef disk fill:#eef0ff,stroke:#6263a6,color:#252854
+  classDef good fill:#e7f6ee,stroke:#32765c,color:#16452f
+  class H0,H1,H3,H4,H6 wait
+  class H2,H5,T2,T4 disk
+  class T0,T1,T3,T5,T6 good
+  style H fill:#fffaf4,stroke:#d5b18a
+  style T fill:#f5fbf7,stroke:#7caa91

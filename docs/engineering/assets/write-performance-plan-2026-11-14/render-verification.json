@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "Diagram rendering only; no performance measurement",
+  "browser": "157.0.8103.51",
+  "mermaid": "11.17.2",
+  "playwright": "1.63.0",
+  "results": [
+    {
+      "language": "zh-CN",
+      "status": "PASS",
+      "width": 1120,
+      "height": 826,
+      "nodeCount": 14,
+      "labelBounds": "PASS",
+      "mmdSha256": "864d2b631daa622e6384328700c69eedf32f13c4546ab9f5f266e9ab32fd8963",
+      "svgSha256": "060b60f4b5eb5816939d7504b915cdbd12447d9f340db041c3e5942df5e6404f",
+      "pngSha256": "4877232c76220535d22ad1e576b9e7171e152197a4c4ba8c1401b62e6fdf0c71"
+    },
+    {
+      "language": "en",
+      "status": "PASS",
+      "width": 1218,
+      "height": 994,
+      "nodeCount": 14,
+      "labelBounds": "PASS",
+      "mmdSha256": "2811cf32dc147c79062e3cffb6d9fb4dd98ee232ede217dcd1b8942a8eaa89a5",
+      "svgSha256": "6770b7609d700b2edd3ee8246c525248d6b944802bebad64a61e5e6a6ecb8605",
+      "pngSha256": "5acf41cc90c8a7d8847133f01b9ba3e29cca23c7d7459b37d1288e80b1c405c5"
+    }
+  ]
+}

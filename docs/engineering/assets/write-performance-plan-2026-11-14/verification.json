@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "scope": "Documentation verification only; no runtime or performance claim",
+  "sourceBaseline": "f334377f2ce449ef7ee131d7c77b1fff4273f6b5",
+  "referencedBenchmarkRun": "43551596129",
+  "newBenchmarkRun": false,
+  "implementation": "NOT IMPLEMENTED",
+  "javaTests": "NOT RUN",
+  "build": "NOT RUN",
+  "activeGate": "NOT RUN",
+  "architectureGate": "NOT RUN",
+  "proposalArchitectureReview": "Reviewed; ownership, bounded resources and contract-change gates retained",
+  "proposalPatternReview": "Reviewed; Composite, State, Strategy/Adapter, Observer and bounded lease ownership",
+  "quotedNumberChecks": 54,
+  "localLinks": 23,
+  "pinnedSourceLinks": 9,
+  "svgXml": "PASS: ElementTree",
+  "renderEvidence": {
+    "status": "PASS",
+    "scope": "Diagram rendering only; no performance measurement",
+    "browser": "157.0.8103.51",
+    "mermaid": "11.17.2",
+    "playwright": "1.63.0",
+    "results": [
+      {
+        "language": "zh-CN",
+        "status": "PASS",
+        "width": 1120,
+        "height": 826,
+        "nodeCount": 14,
+        "labelBounds": "PASS",
+        "mmdSha256": "864d2b631daa622e6384328700c69eedf32f13c4546ab9f5f266e9ab32fd8963",
+        "svgSha256": "060b60f4b5eb5816939d7504b915cdbd12447d9f340db041c3e5942df5e6404f",
+        "pngSha256": "4877232c76220535d22ad1e576b9e7171e152197a4c4ba8c1401b62e6fdf0c71"
+      },
+      {
+        "language": "en",
+        "status": "PASS",
+        "width": 1218,
+        "height": 994,
+        "nodeCount": 14,
+        "labelBounds": "PASS",
+        "mmdSha256": "2811cf32dc147c79062e3cffb6d9fb4dd98ee232ede217dcd1b8942a8eaa89a5",
+        "svgSha256": "6770b7609d700b2edd3ee8246c525248d6b944802bebad64a61e5e6a6ecb8605",
+        "pngSha256": "5acf41cc90c8a7d8847133f01b9ba3e29cca23c7d7459b37d1288e80b1c405c5"
+      }
+    ]
+  },
+  "visualInspection": "PASS: both final PNGs manually inspected, no clipped labels or overlapping boxes",
+  "oldReportTrackedFiles": "UNCHANGED",
+  "productionJava": "UNCHANGED",
+  "documents": {
+    "Write-Path-Performance-Plan-2026-11-14.md": "64563b277430ecf8faa5acaf4e666e6422269c876c99d5b6249e520717712074",
+    "Write-Path-Performance-Plan-2026-11-14.en.md": "543c74e2ba6d75ceeeb1ac9507570d4bc45037ee176b6d2bd15f89cc7c5ce61c"
+  },
+  "baselineInputs": {
+    "pooled-fixed.json": "5d5a71642805f3ddf8bb384f8ff5fc1a706049f5d0c69bc389e9a4445e40b98e",
+    "pooled-stages.json": "071effe985104d9bd6e4c3e948762043151e6fe945ce0f86d1b8bf04b1488f2f",
+    "publication/measured-review.json": "6bae696509fda00e54001543f391f70d8fc4ee8376a4134b3e121385a9270947"
+  },
+  "scripts": {
+    "render.mjs": "e875b61dce474ae67e762fcf4a94605df5c7b84820365c5f0d860c65d4279983",
+    "verify.py": "685ebff9dc0d597b489330a4abf2a314f8e87eaca7dffd65950fb2b027e4de5e"
+  }
+}
