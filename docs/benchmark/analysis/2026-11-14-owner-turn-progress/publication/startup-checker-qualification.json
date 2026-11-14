@@ -1,0 +1,98 @@
+{
+  "auditorSha256": "76b8a2b997f739282d58a9e9d838f4cdc49b835399abeff57571cfa00fd0b9d9",
+  "fixtureScriptSha256": "4edc5e20c03442b99c2d4b4dc7daef93289e214f6a3bd3e954ddd12c2741c07b",
+  "status": "PASS",
+  "scope": "SYNTHETIC_CHECKER_QUALIFICATION_ONLY; not Actions or measured startup evidence",
+  "cases": [
+    {
+      "case": "fast-loads-visible",
+      "status": "PASS",
+      "expectedRejection": false,
+      "checks": 17,
+      "errors": []
+    },
+    {
+      "case": "missing-type",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 15,
+      "errors": [
+        {
+          "location": "missing-type/required-startup-type/io.hyperraft.runtime.state.ApplyResultNotification",
+          "actual": null,
+          "expected": null
+        }
+      ]
+    },
+    {
+      "case": "late-type",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 16,
+      "errors": [
+        {
+          "location": "late-type/startup-before-stable/io.hyperraft.runtime.state.ApplyResultNotification",
+          "actual": -1000,
+          "expected": "> 0"
+        }
+      ]
+    },
+    {
+      "case": "filtered-profile",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 15,
+      "errors": [
+        {
+          "location": "filtered-profile/startup-profile-threshold",
+          "actual": "100000 ns",
+          "expected": "0 ns"
+        },
+        {
+          "location": "filtered-profile/actual-classload-threshold",
+          "actual": "100000 ns",
+          "expected": "0 ns"
+        }
+      ]
+    },
+    {
+      "case": "claimed-vs-actual-settings",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 16,
+      "errors": [
+        {
+          "location": "claimed-vs-actual-settings/actual-classload-threshold",
+          "actual": "100000 ns",
+          "expected": "0 ns"
+        }
+      ]
+    },
+    {
+      "case": "bad-process",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 16,
+      "errors": [
+        {
+          "location": "bad-process/recording-process-identity",
+          "actual": null,
+          "expected": null
+        }
+      ]
+    },
+    {
+      "case": "wrong-reported-clock",
+      "status": "PASS",
+      "expectedRejection": true,
+      "checks": 16,
+      "errors": [
+        {
+          "location": "wrong-reported-clock/raw-startup-clock-offset",
+          "actual": 1767225600000000000,
+          "expected": 1767225600000000001
+        }
+      ]
+    }
+  ]
+}

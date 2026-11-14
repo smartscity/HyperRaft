@@ -1,0 +1,20 @@
+{
+  "status": "DOWNLOADED_LENGTH_AND_ETAG_VERIFIED",
+  "api": "https://api.github.com/repos/smartscity/HyperRaft/actions/jobs/132301350696/logs",
+  "etag": "\"0x8DF41FA88231EB7\"",
+  "bytes": 147703,
+  "sha256": "c025870f30844b1e54deb537ab5056677dbef872902825c15c01374e8971f70b",
+  "parts": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 147702,
+      "bytes": 147703,
+      "attempts": 1,
+      "sha256": "c025870f30844b1e54deb537ab5056677dbef872902825c15c01374e8971f70b"
+    }
+  ],
+  "seconds": 1.8894415069371462,
+  "signedUrlFetches": 1,
+  "scope": "Download identity only; transport frames, END, archive and payload still require validation."
+}

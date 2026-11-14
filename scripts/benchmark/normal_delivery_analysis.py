@@ -16,10 +16,40 @@ OPTIONAL_STARTUP_TYPES=('java.util.function.LongUnaryOperator',)
 
 def qualify_startup(loads,tolerance):
     """Require owned types; JDK types may predate recording, but cannot load late."""
+    if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance < 0:
+        raise ValueError('invalid startup clock-alignment tolerance')
     for name in STARTUP_TYPES+OPTIONAL_STARTUP_TYPES:
         found=[e for e in loads if e['name']==name]
-        if (name in STARTUP_TYPES and not found) or any(e['marginBeforeReady']<=tolerance for e in found):
-            raise ValueError('type not loaded before readiness: '+name)
+        if name in STARTUP_TYPES and not found:
+            raise ValueError('MISSING startup class-load evidence: '+name+
+                             '; strict qualification requires a fresh JVM recording, not assumed prior loading')
+        for event in found:
+            if event['marginBeforeReady']<=tolerance:
+                raise ValueError('LATE startup class-load evidence: '+name+
+                                 '; marginToStableStartNanos='+str(event['marginBeforeReady'])+
+                                 '; clockAlignmentP95DeviationNanos='+str(tolerance))
+
+
+def qualify_startup_profile(metadata):
+    """A presence gate needs unfiltered class-load recording and complete export."""
+    profile=metadata.get('startupClassLoadObservation',{})
+    settings=metadata.get('observedSettings',{})
+    if (metadata.get('exportTruncated') is not False or profile.get('schema')!=1
+            or profile.get('enabled') is not True or profile.get('threshold')!='0 ns'
+            or settings.get('jdk.ClassLoad#enabled')!='true'
+            or settings.get('jdk.ClassLoad#threshold')!='0 ns'
+            or type(metadata.get('processId')) is not int or metadata['processId']<=0):
+        raise ValueError('INCOMPLETE startup observation profile: required ClassLoad enabled, '
+                         'zero threshold, process identity and untruncated export')
+
+
+def qualify_startup_coverage(metadata,events):
+    """Every recorded class load must survive the bounded JSONL export."""
+    recorded=metadata.get('eventTypes',{}).get('jdk.ClassLoad')
+    exported=sum(event['type']=='jdk.ClassLoad' for event in events)
+    if type(recorded) is not int or recorded<=0 or exported!=recorded:
+        raise ValueError('INCOMPLETE startup ClassLoad export: recorded='+str(recorded)+
+                         '; exported='+str(exported))
 
 
 def exclusive(intervals,begin,end):
@@ -40,10 +70,16 @@ def exclusive(intervals,begin,end):
 
 
 def analyze(folder,sample,require_detail=True,require_startup=False):
-    folder=Path(folder);rows=trace_rows(folder)
+    folder=Path(folder)
+    if require_startup:
+        startup_metadata=json.loads((folder/'stages.jfr.metadata.json').read_text())
+        qualify_startup_profile(startup_metadata)
+    rows=trace_rows(folder)
     req=next(e for e in rows if e['stage']=='REQUEST');start=req['startNanos']
     ready=next(e for e in rows if e['stage']=='SINGLE_READY')['startNanos']
     events=[json.loads(line) for line in (folder/'stages.jfr.jsonl').open()]
+    if require_startup:
+        qualify_startup_coverage(startup_metadata,events)
     for e in events:e['thread']=(e.get('thread') or '')+'#'+str(e.get('threadId',-1))
     atomic=sample['atomic'];offset=atomic['epochOffsetNanos']
     focused=[]
@@ -96,4 +132,5 @@ def analyze(folder,sample,require_detail=True,require_startup=False):
     if require_startup and sample['engine']=='HYPERRAFT':
         qualify_startup(loads,atomic['clockAlignmentP95DeviationNanos'])
     return dict(status='COMPLETE',regions=focused,startupLoads=loads,
+                startupEvidenceScope='Class loading before stableStart; not proof of all initialization',
                 cpuInstructionAtomic=False,overlappingViewsMustNotBeAdded=True)

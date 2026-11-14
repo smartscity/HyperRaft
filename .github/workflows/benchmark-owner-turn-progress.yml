@@ -151,17 +151,22 @@ jobs:
         env:
           EXPORT_ARTIFACT: ${{ inputs.upload_artifact }}
           EXPORT_LOG: ${{ inputs.run_benchmark }}
+          GATE_JOB_STATUS: ${{ job.status }}
         run: |
           mkdir -p "$RUNNER_TEMP/owner-turn-progress/provenance"
           python3 - <<'PY'
-          import json,os,pathlib,shutil
+          import json,os,pathlib,shutil,sys
+          sys.path.insert(0,'scripts/benchmark')
+          from evidence_log_archive import regular
           dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/provenance'
-          (dst/'run.json').write_text(json.dumps(dict(runId=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],source=os.environ['GITHUB_SHA'],event=os.environ['GITHUB_EVENT_NAME'],artifactRequested=os.environ['EXPORT_ARTIFACT']=='true',logBackupRequired=os.environ['EXPORT_LOG']=='true'),indent=2)+'\n')
+          (dst/'run.json').write_text(json.dumps(dict(runId=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],source=os.environ['GITHUB_SHA'],event=os.environ['GITHUB_EVENT_NAME'],jobStatus=os.environ['GATE_JOB_STATUS'],artifactRequested=os.environ['EXPORT_ARTIFACT']=='true',logBackupRequired=os.environ['EXPORT_LOG']=='true'),indent=2)+'\n')
           for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
-              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,target)
+              source=regular(pathlib.Path.cwd(),p.as_posix())
+              target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
           for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs','fixed-stage-case-fixtures','fixed-stage-case-native-logs']:
               p=pathlib.Path('hyperraft-benchmark/build')/name
-              if p.exists():shutil.copytree(p,dst/name)
+              if p.is_symlink():raise ValueError('linked native fixture root')
+              if p.exists():shutil.copytree(p,dst/name,symlinks=True)
           PY
           lscpu > "$RUNNER_TEMP/owner-turn-progress/provenance/cpu.txt"
           free -b > "$RUNNER_TEMP/owner-turn-progress/provenance/memory.txt"
@@ -169,11 +174,18 @@ jobs:
           git rev-parse HEAD > "$RUNNER_TEMP/owner-turn-progress/provenance/source.txt"
           git status --porcelain > "$RUNNER_TEMP/owner-turn-progress/provenance/dirty.txt"
           cp docs/benchmark/dispatch/2026-11-14-owner-turn-progress.json "$RUNNER_TEMP/owner-turn-progress/provenance/request.json"
+          if [ "$GATE_JOB_STATUS" = failure ] && [ ! -e "$RUNNER_TEMP/owner-turn-progress/measurement" ] && [ ! -L "$RUNNER_TEMP/owner-turn-progress/measurement" ] && [ ! -e "$RUNNER_TEMP/owner-turn-progress/cold" ] && [ ! -L "$RUNNER_TEMP/owner-turn-progress/cold" ]; then
+            python3 -B scripts/benchmark/evidence_log_archive.py mark-failure --root "$RUNNER_TEMP/owner-turn-progress" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --source "$GITHUB_SHA" --phase PRE_MEASUREMENT
+          fi
       - name: Preserve a recoverable raw evidence copy in the job log
         if: ${{ always() && (inputs.run_benchmark) }}
         timeout-minutes: 10
         run: |
-          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/owner-turn-progress" --session "actions-${{ github.run_id }}-${{ github.run_attempt }}"
+          purpose=MEASURED
+          if [ -e "$RUNNER_TEMP/owner-turn-progress/gate-failure/manifest.json" ] || [ -L "$RUNNER_TEMP/owner-turn-progress/gate-failure/manifest.json" ]; then
+            purpose=GATE_FAILURE
+          fi
+          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/owner-turn-progress" --session "actions-${{ github.run_id }}-${{ github.run_attempt }}" --purpose "$purpose"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && (inputs.upload_artifact) }}
         with:

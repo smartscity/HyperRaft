@@ -9,6 +9,8 @@ for development. Such results are labelled OLD_FIXTURE_ONLY, never new evidence.
 """
 import argparse
 from collections import Counter
+from datetime import datetime, timezone
+import statistics
 import hashlib
 import json
 from pathlib import Path
@@ -22,6 +24,10 @@ PARENTS = ('admission', 'consensus_apply', 'compute', 'install', 'delivery',
            'storage_queue', 'storage_io', 'replication', 'commit_ready',
            'commit_queue', 'commit_io', 'apply_dispatch')
 PARTITION = ('admission', 'commit_ready', 'apply_dispatch', 'compute', 'install', 'delivery')
+STARTUP_TYPES = ('io.hyperraft.runtime.state.ApplyResultNotification',
+                 'io.hyperraft.runtime.state.WriteApplication$State',
+                 'io.hyperraft.server.write.WriteCompletionTracker$1',
+                 'io.hyperraft.observability.metric.ClientObservation')
 
 
 def load(path):
@@ -107,11 +113,59 @@ def one(events, description):
     return events[0]
 
 
+def epoch_nanos(value):
+    match = re.fullmatch(r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z', value)
+    if not match:
+        raise ValueError('unsupported raw JFR UTC timestamp')
+    seconds = int(datetime.strptime(match[1], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc).timestamp())
+    return seconds * 1_000_000_000 + int((match[2] or '').ljust(9, '0'))
+
+
+def startup_coverage(folder, metadata, raw, reported, ready, begin, end, loads, audit, location):
+    """Recompute startup clock qualification from raw events, without a reducer import."""
+    profile = metadata.get('startupClassLoadObservation', {})
+    settings = metadata.get('observedSettings', {})
+    audit.equal(profile.get('schema'), 1, location + '/startup-profile-schema')
+    audit.equal(profile.get('enabled'), True, location + '/startup-profile-enabled')
+    audit.equal(profile.get('threshold'), '0 ns', location + '/startup-profile-threshold')
+    audit.equal(settings.get('jdk.ClassLoad#enabled'), 'true', location + '/actual-classload-enabled')
+    audit.equal(settings.get('jdk.ClassLoad#threshold'), '0 ns', location + '/actual-classload-threshold')
+    audit.require(type(metadata.get('processId')) is int and metadata['processId'] > 0,
+                  location + '/recording-process-identity')
+    audit.equal(ready['startNanos'], raw['baseline']['stableStartNanos'], location + '/stable-start-marker')
+    offsets = []
+    with (folder / 'stages.jfr.jsonl').open(encoding='utf-8') as stream:
+        for line in stream:
+            event = json.loads(line)
+            if event['type'] == 'io.hyperraft.AtomicWriteProbe' and begin <= event['startNanos'] < end:
+                offsets.append(epoch_nanos(event['time']) - event['startNanos'])
+    if not offsets:
+        raise ValueError('no raw atomic events for startup clock alignment')
+    offset = int(statistics.median(offsets))
+    deviations = sorted(abs(value - offset) for value in offsets)
+    uncertainty = deviations[int((len(deviations) - 1) * .95)]
+    atomic = reported.get('atomic', {})
+    audit.equal(offset, atomic.get('epochOffsetNanos'), location + '/raw-startup-clock-offset')
+    audit.equal(uncertainty, atomic.get('clockAlignmentP95DeviationNanos'), location + '/raw-startup-clock-uncertainty')
+    result = dict(profile=profile, processId=metadata.get('processId'), offsetNanos=offset,
+                  uncertaintyNanos=uncertainty, types={}, scope='Class loading only; not proof of all initialization')
+    if raw['engine'] == 'HYPERRAFT':
+        for name in (*STARTUP_TYPES, 'java.util.function.LongUnaryOperator'):
+            found = [event for event in loads if event.get('loadedClass') == name]
+            if name in STARTUP_TYPES:
+                audit.require(bool(found), location + '/required-startup-type/' + name)
+            margins = [ready['startNanos'] - (epoch_nanos(event['time']) - offset + event['durationNanos']) for event in found]
+            for margin in margins:
+                audit.require(margin > uncertainty, location + '/startup-before-stable/' + name, margin, '> ' + str(uncertainty))
+            result['types'][name] = dict(events=len(found), marginsBeforeStableNanos=margins)
+    return result
+
+
 def trace_parents(folder, raw, reported, leader, index, audit, location):
-    """Stream every exported event; retain only two small boundary event families."""
+    """Stream event coverage and boundaries; independently verify cold startup loads."""
     metadata = load(folder / 'stages.jfr.metadata.json')
     audit.equal(metadata.get('exportTruncated'), False, location + '/trace-not-truncated')
-    types, boundaries = Counter(), []
+    types, boundaries, loads = Counter(), [], []
     failures, sampling, signals = 0, 0, 0
     with (folder / 'stages.jfr.jsonl').open(encoding='utf-8') as source:
         for line in source:
@@ -122,12 +176,15 @@ def trace_parents(folder, raw, reported, leader, index, audit, location):
             signals += event.get('thread') == 'SIGUSR2 handler'
             failures += kind.startswith('io.hyperraft') and (bool(event.get('failed'))
                         or event.get('stage') in ('PROBE_FAILED', 'ADMISSION_PROBE_FAILED', 'IO_FAILED'))
+            if kind == 'jdk.ClassLoad' and event.get('loadedClass') in (*STARTUP_TYPES, 'java.util.function.LongUnaryOperator'):
+                loads.append(event)
             if kind == 'io.hyperraft.AccountStage':
                 boundaries.append(event)
             elif kind == 'io.hyperraft.WriteStage':
                 boundaries.append(dict(event, startNanos=event['atNanos'], endNanos=event['atNanos'], requestId=0))
     audit.equal(dict(types), metadata.get('eventTypes'), location + '/trace-type-coverage')
     audit.equal(sum(types.values()), metadata.get('exportedEvents'), location + '/trace-total-coverage')
+    audit.require(types.get('jdk.ClassLoad', 0) > 0, location + '/positive-classload-coverage')
     for value, label in ((failures, 'probe-failures'), (sampling, 'async-sampling-events'), (signals, 'signal-events')):
         audit.equal(value, 0, location + '/' + label)
     request = one([event for event in boundaries if event['stage'] == 'REQUEST'], 'REQUEST')
@@ -137,6 +194,7 @@ def trace_parents(folder, raw, reported, leader, index, audit, location):
     audit.equal(end - begin, raw['e2eNanos'], location + '/trace-vs-driver-e2e')
     audit.equal(ready['endNanos'], raw['baseline']['readyNanos'], location + '/ready-marker')
     audit.require(begin >= ready['endNanos'], location + '/request-after-ready')
+    startup = startup_coverage(folder, metadata, raw, reported, ready, begin, end, loads, audit, location)
     for event in boundaries:
         rid = event.get('requestId', 0)
         if rid:
@@ -189,7 +247,8 @@ def trace_parents(folder, raw, reported, leader, index, audit, location):
     return dict(exportedEvents=sum(types.values()), retainedBoundaryEvents=len(boundaries),
                 parentsNanos={key: parents.get(key) for key in PARENTS},
                 notApplicable=[] if hyperraft else ['commit_queue', 'commit_io'], milestonesNanos=milestones,
-                atomicChildren='NOT_VERIFIED; this independent audit checks parent boundaries only')
+                startupClassLoading=startup,
+                atomicChildren='NOT_VERIFIED; this independent audit checks parent boundaries and startup class-loading coverage only')
 
 
 def verify_cold_case(root, plan, case, report, source, atomic, audit):

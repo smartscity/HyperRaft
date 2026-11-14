@@ -20,6 +20,65 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class BenchmarkRecordingTest {
     @Test
+    void startupProfileRetainsEveryObservedClassLoadWithoutADurationFilter(@TempDir Path root) throws Exception {
+        String previous = System.getProperty("hyperraft.diagnostics");
+        String atomic = System.getProperty("benchmark.atomicWriteProbes");
+        System.setProperty("hyperraft.diagnostics", "true");
+        System.setProperty("benchmark.atomicWriteProbes", "true");
+        Path file = root.resolve("startup.jfr");
+        var names = List.of(getClass().getName() + "$StartupTypeOne",
+                getClass().getName() + "$StartupTypeTwo", getClass().getName() + "$StartupTypeThree");
+        try {
+            // JUnit discovery may already resolve nested fixture types in its
+            // own loader. A separate loader makes this recording test deterministic.
+            try (var isolated = new java.net.URLClassLoader(
+                    new java.net.URL[] {getClass().getProtectionDomain().getCodeSource().getLocation()}, null);
+                 var ignored = BenchmarkRecording.startStages(file)) {
+                var active = jdk.jfr.FlightRecorder.getFlightRecorder().getRecordings().stream()
+                        .filter(recording -> file.equals(recording.getDestination())).findFirst().orElseThrow();
+                assertEquals("true", active.getSettings().get("jdk.ClassLoad#enabled"));
+                assertEquals("0 ns", active.getSettings().get("jdk.ClassLoad#threshold"));
+                // These are test-only empty types, never business-path preloading.
+                for (String name : names) {
+                    Class.forName(name, true, isolated);
+                }
+            }
+            var loads = RecordingFile.readAllEvents(file).stream()
+                    .filter(event -> event.getEventType().getName().equals("jdk.ClassLoad"))
+                    .filter(event -> names.contains(event.getClass("loadedClass").getName())).toList();
+            assertEquals(names.size(), loads.size(), "even fast loads must reach the raw recording");
+            String exported = Files.readString(file.resolveSibling("startup.jfr.jsonl"));
+            for (var event : loads) {
+                String name = event.getClass("loadedClass").getName();
+                assertTrue(exported.lines().anyMatch(line -> line.contains("\"loadedClass\":\"" + name + "\"")
+                                && line.contains("\"durationNanos\":" + event.getDuration().toNanos())),
+                        "export must retain the actual duration, including sub-100us loads: " + name);
+            }
+            String metadata = Files.readString(file.resolveSibling("startup.jfr.metadata.json"));
+            assertTrue(metadata.contains("\"exportTruncated\":false"));
+            assertTrue(metadata.contains("\"processId\":" + ProcessHandle.current().pid()));
+            assertTrue(metadata.contains("\"jdk.ClassLoad#threshold\":\"0 ns\""));
+            assertTrue(metadata.contains("\"startupClassLoadObservation\":"));
+        } finally {
+            restore(previous);
+            if (atomic == null) {
+                System.clearProperty("benchmark.atomicWriteProbes");
+            } else {
+                System.setProperty("benchmark.atomicWriteProbes", atomic);
+            }
+        }
+    }
+
+    private static final class StartupTypeOne {
+    }
+
+    private static final class StartupTypeTwo {
+    }
+
+    private static final class StartupTypeThree {
+    }
+
+    @Test
     void stageRecordingHasNoAsynchronousSamplingPreset(@TempDir Path root) throws Exception {
         String previous = System.getProperty("hyperraft.diagnostics");
         System.setProperty("hyperraft.diagnostics", "true");

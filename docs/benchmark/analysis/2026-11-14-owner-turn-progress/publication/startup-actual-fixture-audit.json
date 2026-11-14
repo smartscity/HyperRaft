@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "CORRECTNESS_FIXTURE_ONLY",
+  "scope": "Independent raw parent, clock alignment and startup observation audit of two fresh native fixtures. No Java or Benchmark executed by this audit.",
+  "benchmark": "NOT_RUN",
+  "performanceAcceptance": "NOT_EVALUATED",
+  "causalAttribution": "NOT_VERIFIED",
+  "auditor": {
+    "path": "docs/benchmark/analysis/2026-11-14-owner-turn-progress/publication/independent-cold-source-check.py",
+    "sha256": "76b8a2b997f739282d58a9e9d838f4cdc49b835399abeff57571cfa00fd0b9d9"
+  },
+  "fixtureSelectionProofSha256": "70797f22fc6d4ab7619cb04f0ca52f02c0b6cf371bbb708b7ef10bf5b4746ca2",
+  "primarySources": {
+    "normal_single_analysis.py": "d70268efcedd37859e17b2e30bbce3b37eb0d5933ef203bd60f3803f24439f19",
+    "normal_atomic_analysis.py": "ce1c635e29192a8144ccd4181e973c0a5d2e23163d32268415e84b5108d4c2e3",
+    "normal_delivery_analysis.py": "1acbda69e26ce4b51091c0465563d929b15219573df1135352546144190a63dd"
+  },
+  "cases": [
+    {
+      "engine": "HYPERRAFT",
+      "fixture": "hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT/20261114-030840-normal-single-c54d7645-473f-4993-9c68-46a739f52cf4",
+      "status": "PASS",
+      "primaryParentAtomicStartup": "PASS",
+      "checksPassed": 52,
+      "checks": {
+        "HYPERRAFT/trace-not-truncated": "PASS",
+        "HYPERRAFT/trace-type-coverage": "PASS",
+        "HYPERRAFT/trace-total-coverage": "PASS",
+        "HYPERRAFT/positive-classload-coverage": "PASS",
+        "HYPERRAFT/probe-failures": "PASS",
+        "HYPERRAFT/async-sampling-events": "PASS",
+        "HYPERRAFT/signal-events": "PASS",
+        "HYPERRAFT/trace-request-id": "PASS",
+        "HYPERRAFT/trace-vs-driver-e2e": "PASS",
+        "HYPERRAFT/ready-marker": "PASS",
+        "HYPERRAFT/request-after-ready": "PASS",
+        "HYPERRAFT/startup-profile-schema": "PASS",
+        "HYPERRAFT/startup-profile-enabled": "PASS",
+        "HYPERRAFT/startup-profile-threshold": "PASS",
+        "HYPERRAFT/actual-classload-enabled": "PASS",
+        "HYPERRAFT/actual-classload-threshold": "PASS",
+        "HYPERRAFT/recording-process-identity": "PASS",
+        "HYPERRAFT/stable-start-marker": "PASS",
+        "HYPERRAFT/raw-startup-clock-offset": "PASS",
+        "HYPERRAFT/raw-startup-clock-uncertainty": "PASS",
+        "HYPERRAFT/required-startup-type/io.hyperraft.runtime.state.ApplyResultNotification": "PASS",
+        "HYPERRAFT/startup-before-stable/io.hyperraft.runtime.state.ApplyResultNotification": "PASS",
+        "HYPERRAFT/required-startup-type/io.hyperraft.runtime.state.WriteApplication$State": "PASS",
+        "HYPERRAFT/startup-before-stable/io.hyperraft.runtime.state.WriteApplication$State": "PASS",
+        "HYPERRAFT/required-startup-type/io.hyperraft.server.write.WriteCompletionTracker$1": "PASS",
+        "HYPERRAFT/startup-before-stable/io.hyperraft.server.write.WriteCompletionTracker$1": "PASS",
+        "HYPERRAFT/required-startup-type/io.hyperraft.observability.metric.ClientObservation": "PASS",
+        "HYPERRAFT/startup-before-stable/io.hyperraft.observability.metric.ClientObservation": "PASS",
+        "HYPERRAFT/startup-before-stable/java.util.function.LongUnaryOperator": "PASS",
+        "HYPERRAFT/initialization-persistence-before-issue": "PASS",
+        "HYPERRAFT/no-earlier-business-marker": "PASS",
+        "HYPERRAFT/trace-log-index": "PASS",
+        "HYPERRAFT/business-boundary-contiguous": "PASS",
+        "HYPERRAFT/nonoverlapping-chain-order": "PASS",
+        "HYPERRAFT/nonnegative-parents": "PASS",
+        "HYPERRAFT/1+9+12+3+4+5=E2E": "PASS",
+        "HYPERRAFT/2=9+12": "PASS",
+        "HYPERRAFT/reported-twelve-parents": "PASS",
+        "HYPERRAFT/reported-milestones": "PASS"
+      },
+      "failures": [],
+      "files": {
+        "single.json": {
+          "bytes": 1879,
+          "sha256": "a29b18b71fd539ff47954a86d37a2ad5af1833e02c71796b9b01861a87668de5"
+        },
+        "environment.json": {
+          "bytes": 3008,
+          "sha256": "031179ecad927e3fce4433e85613555fbb5b011cec13836fafbd499d632f9366"
+        },
+        "stages.jfr": {
+          "bytes": 32993203,
+          "sha256": "a8d918b7def025af772a4bb40d376a4f106769d63561c2998e922429696891cc"
+        },
+        "stages.jfr.jsonl": {
+          "bytes": 259839736,
+          "sha256": "6554364f91cbb11bdf358dfd6101b6b3ad27437c6d2244234a71cc0711817936"
+        },
+        "stages.jfr.metadata.json": {
+          "bytes": 2791,
+          "sha256": "2bea935f9de7e12187aa9b0119f15c3bceda4ba1a02223e299ddd1e79daa86a6"
+        }
+      },
+      "trace": {
+        "exportedEvents": 683079,
+        "retainedBoundaryEvents": 68,
+        "parentsNanos": {
+          "admission": 26971408,
+          "consensus_apply": 169352467,
+          "compute": 717451,
+          "install": 2032568,
+          "delivery": 4471199,
+          "storage_queue": 14729326,
+          "storage_io": 96551607,
+          "replication": 118500737,
+          "commit_ready": 132404930,
+          "commit_queue": 271247,
+          "commit_io": 34647765,
+          "apply_dispatch": 36947537
+        },
+        "notApplicable": [],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 26971408,
+          "sent": 40541370,
+          "ack": 159042107,
+          "commit": 159376338,
+          "compute": 196323875,
+          "install": 197041326,
+          "installed": 199073894,
+          "result": 203545093
+        },
+        "startupClassLoading": {
+          "profile": {
+            "enabled": true,
+            "schema": 1,
+            "scope": "Class loading only; not proof of all initialization",
+            "threshold": "0 ns"
+          },
+          "processId": 61189,
+          "offsetNanos": 1794039382746874880,
+          "uncertaintyNanos": 294163,
+          "types": {
+            "io.hyperraft.runtime.state.ApplyResultNotification": {
+              "events": 1,
+              "marginsBeforeStableNanos": [
+                4628313003
+              ]
+            },
+            "io.hyperraft.runtime.state.WriteApplication$State": {
+              "events": 1,
+              "marginsBeforeStableNanos": [
+                4627568438
+              ]
+            },
+            "io.hyperraft.server.write.WriteCompletionTracker$1": {
+              "events": 1,
+              "marginsBeforeStableNanos": [
+                3924855813
+              ]
+            },
+            "io.hyperraft.observability.metric.ClientObservation": {
+              "events": 1,
+              "marginsBeforeStableNanos": [
+                5071148394
+              ]
+            },
+            "java.util.function.LongUnaryOperator": {
+              "events": 2,
+              "marginsBeforeStableNanos": [
+                5070510753,
+                5070486871
+              ]
+            }
+          },
+          "scope": "Class loading only; not proof of all initialization"
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries and startup class-loading coverage only"
+      }
+    },
+    {
+      "engine": "JRAFT",
+      "fixture": "hyperraft-benchmark/build/single-write-fixtures/JRAFT/20261114-030902-normal-single-fdb3d3d7-4f45-417c-9609-af014b3a1664",
+      "status": "PASS",
+      "primaryParentAtomicStartup": "PASS",
+      "checksPassed": 44,
+      "checks": {
+        "JRAFT/trace-not-truncated": "PASS",
+        "JRAFT/trace-type-coverage": "PASS",
+        "JRAFT/trace-total-coverage": "PASS",
+        "JRAFT/positive-classload-coverage": "PASS",
+        "JRAFT/probe-failures": "PASS",
+        "JRAFT/async-sampling-events": "PASS",
+        "JRAFT/signal-events": "PASS",
+        "JRAFT/trace-request-id": "PASS",
+        "JRAFT/trace-vs-driver-e2e": "PASS",
+        "JRAFT/ready-marker": "PASS",
+        "JRAFT/request-after-ready": "PASS",
+        "JRAFT/startup-profile-schema": "PASS",
+        "JRAFT/startup-profile-enabled": "PASS",
+        "JRAFT/startup-profile-threshold": "PASS",
+        "JRAFT/actual-classload-enabled": "PASS",
+        "JRAFT/actual-classload-threshold": "PASS",
+        "JRAFT/recording-process-identity": "PASS",
+        "JRAFT/stable-start-marker": "PASS",
+        "JRAFT/raw-startup-clock-offset": "PASS",
+        "JRAFT/raw-startup-clock-uncertainty": "PASS",
+        "JRAFT/no-earlier-business-marker": "PASS",
+        "JRAFT/initialization-persistence-before-issue": "PASS",
+        "JRAFT/trace-log-index": "PASS",
+        "JRAFT/business-boundary-contiguous": "PASS",
+        "JRAFT/nonoverlapping-chain-order": "PASS",
+        "JRAFT/nonnegative-parents": "PASS",
+        "JRAFT/1+9+12+3+4+5=E2E": "PASS",
+        "JRAFT/2=9+12": "PASS",
+        "JRAFT/reported-twelve-parents": "PASS",
+        "JRAFT/reported-milestones": "PASS"
+      },
+      "failures": [],
+      "files": {
+        "single.json": {
+          "bytes": 2148,
+          "sha256": "17d6381714c613b0999f7be82cd98e4547df85e8a5f138734c7229a4dda29ca5"
+        },
+        "environment.json": {
+          "bytes": 3012,
+          "sha256": "71daabc3c7916644a70b5be8bb4a0b77e7ecd8c5ac07f28f69dd34d03fc5468c"
+        },
+        "stages.jfr": {
+          "bytes": 739587,
+          "sha256": "d9bd512a1c64a56f6176f9e20a5f7a4e28846d8a11f88b13f0623105f2c9b96e"
+        },
+        "stages.jfr.jsonl": {
+          "bytes": 2303793,
+          "sha256": "d2fab549e3d4d0d999c1b0069064631f3dc0bf9f69287420da344f41622d6353"
+        },
+        "stages.jfr.metadata.json": {
+          "bytes": 2628,
+          "sha256": "e75a5db9114335af00f07c7ac31b6727ad967aefbcbe35b329a4a6b024c2ecad"
+        }
+      },
+      "trace": {
+        "exportedEvents": 6440,
+        "retainedBoundaryEvents": 34,
+        "parentsNanos": {
+          "admission": 17412861,
+          "consensus_apply": 48443970,
+          "compute": 931989,
+          "install": 2292620,
+          "delivery": 2800825,
+          "storage_queue": 4573709,
+          "storage_io": 20543447,
+          "replication": 38376877,
+          "commit_ready": 45896717,
+          "commit_queue": null,
+          "commit_io": null,
+          "apply_dispatch": 2547253
+        },
+        "notApplicable": [
+          "commit_queue",
+          "commit_io"
+        ],
+        "milestonesNanos": {
+          "issue": 0,
+          "accepted": 17412861,
+          "sent": 24843642,
+          "ack": 63220519,
+          "commit": 63309578,
+          "compute": 65856831,
+          "install": 66788820,
+          "installed": 69081440,
+          "result": 71882265
+        },
+        "startupClassLoading": {
+          "profile": {
+            "enabled": true,
+            "schema": 1,
+            "scope": "Class loading only; not proof of all initialization",
+            "threshold": "0 ns"
+          },
+          "processId": 61219,
+          "offsetNanos": 1794039382717742122,
+          "uncertaintyNanos": 76744,
+          "types": {},
+          "scope": "Class loading only; not proof of all initialization"
+        },
+        "atomicChildren": "NOT_VERIFIED; this independent audit checks parent boundaries and startup class-loading coverage only"
+      }
+    }
+  ],
+  "status": "PASS",
+  "checksPassed": 96
+}

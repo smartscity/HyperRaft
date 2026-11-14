@@ -97,11 +97,12 @@ flowchart LR
     JA --> JD["💾 RocksDB 同步写批次"]
     JA --> JW["🧵 复制窗口与发送"]
     JW --> J8["🌐💾 对端收到、落盘、回 ACK"]
-    JD --> JQ["🧠 持久化多数派授票"]
+    JD --> JQ["🧠 持久化票达到多数派<br/>不强制等待 Leader 本地票"]
     J8 --> JQ
     JQ --> JS["🧵 FSM 队列/合并提交<br/>前面日志先 Apply"]
     JS --> JR["🧠 本笔 Apply → 返回业务结果"]
   end
+  H ~~~ J
 ```
 
 JRaft 图中本地/对端都向多数派提供完成事件，**不是要求本地和每个对端全完成的 AND 门**。多数派与当前任期资格照常成立。H 图中，本地未持久化时可以提前复制，远端 ACK 可以先释放窗口；但远端匹配进度进入提交计算前，仍被 Leader 本地持久化前缀限制。相关证据是 [LeaderReplicationSession:157](https://github.com/smartscity/HyperRaft/blob/def7971754b065af7724c43d8d5b6aa6120ac85b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationSession.java#L157) 与 `PendingDurableAcknowledgements.promote`。这项当前契约不能为跑分删除。
@@ -142,6 +143,8 @@ JRaft [LogManagerImpl.appendEntries](https://github.com/sofastack/sofa-jraft/blo
 | E | 数据真正写入/同步的固定依赖已经主导下界 | 若证实必要同步成本阻止目标，评审统一数据与元数据恢复事务，减少物理持久化边界。当前是两个文件，不能直接删 force 或先发布 metadata | 这是持久化格式/恢复契约设计变更，需 DESIGN_CHANGE_REQUIRED 评审；必须有崩溃点恢复、截断、换任期、同步失败及兼容性证据。不是本轮可偷偷实施的优化 |
 | F | CPU/分配使可运行任务服务变慢或触发 GC | 对真实热点减少重复 payload 复制、codec 中间数组与包装；采用清晰只读访问/生命周期管理。业务 codec 的 SBE 对比单独做，双方业务结果一致 | 分配调用栈、CPU 栈、GC/safepoint 时间与请求关联；对象逃逸/复用与回压失败测试。只减少分配却全程无变化，不算达成两倍目标 |
 
+**F 的具体候选（仅设计建议，NOT RUN）。** 第一步，保持 `LogEntry` 的数据所有权及外部 `payload()` 防御性复制不变，评估增加“受控复制到调用方目标区”的兼容 API，使 `RaftPeerCodec` 不再通过 `payload()` 创建临时数组；该 API 尚不存在，须先设计审阅目标区边界和源数据不可修改的约束。第二步才评审内层 payload 直接编码到 Aeron claim/direct pool，明确发送重试期间谁保留日志和缓冲区、停止或失败时谁归还，禁止仍在使用时复用；接收 Fragment 不能跨 poll 无限借用。业务 SBE 另做独立对照，不改当前已启动的隔离试验。
+
 顺序 B 的结果决定 C/D/E/F 的投入权重，不是要求所有方案盲目做一遍。已有的 accepted-memory replication、存储连续消费、相邻兼容合并、direct frame 发布、每项 Apply 主动通知都必须在新方案里承认已有，不能反复把它们作为“下一次才实现”的承诺。
 
 兼容性边界：A 是现有预算内的实现修复；B 是可关闭、有界的诊断扩展；C 只在现有可合并契约内改进，不能穿过独占操作。D 的唤醒由明确对象持有，实施前要审查线程、停止与丢失唤醒责任，但不授权存储线程决定提交。F 优先使用保持现有公共 API 与 wire 格式的内部只读访问；若需要改变公开缓冲区所有权、编码格式或 wire 契约，同样先走设计变更评审。E 明确需要持久化设计/兼容性评审。这些未来方案都不混入本轮首轮推进修复。
@@ -176,6 +179,7 @@ This is a source review of `def7971754b065af7724c43d8d5b6aa6120ac85b` using the 
 - **Durability paths differ:** HyperRaft qualifies remote progress against its local durable prefix and publishes durable commit metadata before Apply. JRaft's ordinary BallotBox → FSM path has no equivalent independent per-commit commitIndex persistence task. Neither means JRaft omits durable majority or business results. Current HyperRaft semantics must remain intact.
 - **The twofold goal is unproven:** old uninstrumented H_AFTER needs an additional 80.51% / 80.27% Mean reduction in default / history to reach half of the matched JRaft Mean; its P99 must also improve. Diagnostic stage shares cannot be applied to those uninstrumented totals or treated as a lower bound.
 - **Next sequence:** isolate the real-entry fix; inventory per-request last unmet prerequisites, owner turns and actual durable transactions; improve the proven bottleneck while preserving bounded fairness; only then consider a reviewed physical durability redesign or ownership-safe copy removal. Each change needs a falsifiable end-to-end, P99, CPU and allocation comparison. Do not bundle them into an unmeasurable patch.
+- **Allocation candidates — NOT RUN:** first review a new compatible copy-to-target API preserving `LogEntry` ownership and defensive `payload()` behavior, then review direct inner-payload encoding with bounded retry, log/buffer retention and release lifetimes, prohibit unbounded Fragment borrowing across polls, and compare business SBE separately without changing the current isolated experiment.
 
 ## 本文交付边界
 

@@ -61,6 +61,15 @@ class EvidenceLogArchiveTest(unittest.TestCase):
         for name,data in self.files.items(): self.assertEqual(data,(self.root/'restored/measurement'/name).read_bytes())
         self.assertEqual(archive.select(self.source,self.limits),archive.select(self.root/'restored',self.limits))
 
+    def test_exact_legacy_header_without_purpose_remains_measured(self):
+        text, header = self.encoded()
+        header.pop('purpose')
+        lines = text.splitlines()
+        lines[0] = archive.PREFIX + 'BEGIN ' + archive.canonical(header).decode()
+        receipt = self.decode('\n'.join(lines) + '\n')
+        self.assertEqual('RESTORED_AND_HASH_VERIFIED', receipt['status'])
+        self.assertEqual(header, receipt['transport'])
+
     def test_sensitive_unselected_files_are_not_printed_but_manifest_cannot_include_them(self):
         (self.source/'analysis/credentials.json').write_text('DO_NOT_EXPORT')
         (self.source/'provenance/private.key').write_text('DO_NOT_EXPORT')
@@ -194,6 +203,272 @@ class EvidenceLogArchiveTest(unittest.TestCase):
             file.write_bytes(lzma.compress(raw[:content+padding]))
             target=self.root/('missing-end-'+str(padding));target.mkdir()
             with self.assertRaises(ValueError):archive.unpack(file,target,rows,self.limits)
+
+
+class GateFailureEvidenceTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.source = self.root/'source'
+        self.source.mkdir()
+        self.limits = replace(archive.DEFAULT, total=8*1024*1024, file=2*1024*1024,
+                              compressed=4*1024*1024, log=8*1024*1024)
+        self.identity = dict(runId='43547256270', attempt='1', source='a'*40,
+                             phase='PRE_MEASUREMENT')
+        self.run = dict(runId=self.identity['runId'], attempt='1', source='a'*40,
+                        event='workflow_dispatch', jobStatus='failure')
+        case = '20261114-023229-normal-single-6f7e406b-91c6-4418-8d3f-73309dc07a6a'
+        fixed = '20261114-023116-normal-stages-7cb7f8c4-6a79-4808-9426-d757f1405930'
+        # Native fixture directory/file shapes, with synthetic binary bytes. This
+        # test validates transport preservation, not the validity of a JFR recording.
+        import random
+        jfr = b'FLR\0' + random.Random(12).randbytes(80_000)
+        self.files = {
+            'provenance/run.json': archive.canonical(self.run),
+            'provenance/source.txt': b'a'*40 + b'\n',
+            'provenance/gate-results.md': b'Gate failure; Benchmark NOT_RUN\n',
+            'provenance/request.json': b'{"requested":true}\n',
+            'provenance/tests/hyperraft-benchmark/build/test-results/singleWriteTest/TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml': b'<testsuite tests="1"/>\n',
+            f'provenance/single-write-fixtures/HYPERRAFT-preload/{case}/single.json': b'{"status":"INVALID"}',
+            f'provenance/single-write-fixtures/HYPERRAFT-preload/{case}/stages.jfr': jfr,
+            f'provenance/single-write-fixtures/HYPERRAFT-preload/{case}/stages.jfr.jsonl': b'{"event":"fixture"}\n',
+            f'provenance/single-write-fixtures/HYPERRAFT-preload/{case}/stages.jfr.metadata.json': b'{"export":"complete"}',
+            'provenance/normal-stage-fixtures/JRAFT/stages.jfr': b'FLR\0fixture',
+            'provenance/normal-stage-fixtures/JRAFT/fixture.json': b'{"fixture":true}',
+            f'provenance/fixed-stage-case-fixtures/JRAFT/{fixed}/account.json': b'{"status":"INVALID"}',
+            f'provenance/fixed-stage-case-fixtures/JRAFT/{fixed}/stages.jfr': b'FLR\0fixture',
+            'provenance/single-write-native-logs/node_metrics.log.2026-11-14_02-53-18': b'controlled native metrics\n',
+            'provenance/normal-stage-native-logs/node_describe.log': b'controlled native description\n',
+            'provenance/fixed-stage-case-native-logs/thread_pool_metrics.log': b'controlled native pool metrics\n',
+        }
+        for engine in ('HYPERRAFT', 'JRAFT', 'HYPERRAFT-preload', 'JRAFT-preload'):
+            self.files[f'provenance/single-write-fixtures/{engine}/fixture-process.log'] = (
+                f'controlled fresh-child stdout: {engine}\n'.encode())
+        for name, data in self.files.items():
+            path = self.source/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def mark(self):
+        return archive.mark_gate_failure(self.source, self.identity, self.limits)
+
+    def encoded(self, **kwargs):
+        stream = io.StringIO()
+        header = archive.emit(self.source, 'gate-session', stream, limits=self.limits,
+                              purpose=archive.GATE_FAILURE, **kwargs)
+        return stream.getvalue(), header
+
+    def decode(self, text):
+        log = self.root/'job.log'
+        log.write_text(text)
+        return archive.restore(log, self.root/'restored', self.limits)
+
+    def test_default_mode_still_requires_original_population_manifests(self):
+        self.mark()
+        stream = io.StringIO()
+        with self.assertRaisesRegex(ValueError, 'measured population manifest'):
+            archive.emit(self.source, 'default', stream, limits=self.limits)
+        self.assertEqual('', stream.getvalue())
+        self.assertFalse((self.source/'measurement').exists())
+        self.assertFalse((self.source/'cold').exists())
+
+    def test_explicit_failure_round_trip_preserves_fixture_shapes_and_binary_bytes(self):
+        self.mark()
+        marker = (self.source/archive.FAILURE_MANIFEST).read_bytes()
+        text, header = self.encoded()
+        self.assertEqual(archive.GATE_FAILURE, header['purpose'])
+        self.assertEqual('NOT_RUN', header['benchmarkStatus'])
+        self.assertEqual(self.identity, header['failure'])
+        self.assertGreater(header['chunks'], 2)
+        receipt = self.decode(text)
+        restored = self.root/'restored'
+        self.assertEqual('RESTORED_GATE_FAILURE_NOT_RUN', receipt['status'])
+        self.assertIn('Benchmark NOT_RUN', receipt['scope'])
+        self.assertEqual(marker, (restored/archive.FAILURE_MANIFEST).read_bytes())
+        for name, data in self.files.items():
+            self.assertEqual(data, (restored/name).read_bytes())
+        self.assertFalse((restored/'measurement').exists())
+        self.assertFalse((restored/'cold').exists())
+        with self.assertRaises(ValueError):
+            archive.select(restored, self.limits)
+
+    def test_failure_requires_its_own_marker_and_failed_run_identity(self):
+        with self.assertRaises(FileNotFoundError):
+            self.encoded()
+        for change in ({'jobStatus': 'success'}, {'runId': '2'}, {'attempt': '2'}, {'source': 'b'*40}):
+            (self.source/'provenance/run.json').write_bytes(archive.canonical(dict(self.run, **change)))
+            with self.assertRaises(ValueError):
+                self.mark()
+            self.assertFalse((self.source/'gate-failure').exists())
+        (self.source/'provenance/run.json').write_bytes(archive.canonical(self.run))
+        (self.source/'provenance/source.txt').write_text('b'*40)
+        with self.assertRaises(ValueError):
+            self.mark()
+        for change in ({'phase': 'MEASUREMENT'}, {'source': 'invalid'}, {'runId': '0'}, {'attempt': 1}):
+            with self.assertRaises(ValueError):
+                archive.mark_gate_failure(self.source, dict(self.identity, **change), self.limits)
+
+    def test_measurement_or_cold_root_including_broken_link_always_rejects_failure(self):
+        for population in ('measurement', 'cold'):
+            path = self.source/population
+            for mode in ('directory', 'file', 'broken-link'):
+                if mode == 'directory':
+                    path.mkdir()
+                elif mode == 'file':
+                    path.write_text('unexpected population')
+                else:
+                    path.symlink_to(self.root/'absent')
+                with self.assertRaisesRegex(ValueError, 'forbids any measurement/cold'):
+                    self.mark()
+                path.rmdir() if mode == 'directory' else path.unlink()
+        self.mark()
+        for population in ('measurement', 'cold'):
+            path = self.source/population
+            path.mkdir()
+            with self.assertRaises(ValueError):
+                self.encoded()
+            path.rmdir()
+
+    def test_failure_whitelist_excludes_arbitrary_or_sensitive_payloads(self):
+        excluded = (
+            'analysis/summary.json', 'provenance/credentials.json',
+            'provenance/single-write-native-logs/arbitrary.log',
+            'provenance/normal-stage-fixtures/JRAFT/private.json',
+            'provenance/normal-stage-fixtures/OTHER/stages.jfr',
+            'provenance/tests/arbitrary/TEST-secret.xml',
+            'provenance/single-write-fixtures/JRAFT/arbitrary/stages.jfr',
+            'provenance/single-write-fixtures/JRAFT/arbitrary.log',
+            'provenance/single-write-fixtures/OTHER/fixture-process.log',
+            'provenance/fixed-stage-case-fixtures/JRAFT/fixture-process.log',
+        )
+        for name in excluded:
+            path = self.source/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('DO_NOT_EXPORT')
+        marker = self.mark()
+        paths = {row['path'] for row in marker['files']}
+        self.assertEqual(set(self.files), paths)
+        text, _ = self.encoded()
+        receipt = self.decode(text)
+        self.assertFalse(paths.intersection(excluded))
+        self.assertEqual(set(self.files) | {archive.FAILURE_MANIFEST},
+                         {row['path'] for row in receipt['files']})
+
+    def test_failure_limits_preserve_no_frame_and_no_publication_guarantees(self):
+        for limits in (replace(self.limits, files=2), replace(self.limits, total=20)):
+            with self.assertRaises(ValueError):
+                archive.mark_gate_failure(self.source, self.identity, limits)
+            self.assertFalse((self.source/'gate-failure').exists())
+        self.mark()
+        for limits in (replace(self.limits, file=20), replace(self.limits, files=2),
+                       replace(self.limits, compressed=20), replace(self.limits, manifest=20)):
+            stream = io.StringIO()
+            with self.assertRaises(ValueError):
+                archive.emit(self.source, 'failure', stream, limits=limits, purpose=archive.GATE_FAILURE)
+            self.assertEqual('', stream.getvalue())
+        text, _ = self.encoded()
+        log = self.root/'job.log'
+        log.write_text(text)
+        with self.assertRaises(ValueError):
+            archive.restore(log, self.root/'restored', replace(self.limits, total=20))
+        self.assertFalse((self.root/'restored').exists())
+
+    def test_source_tampering_missing_files_and_failure_status_reject_before_begin(self):
+        self.mark()
+        path = self.source/'provenance/gate-results.md'
+        path.write_text('changed')
+        with self.assertRaises(ValueError):
+            self.encoded()
+        path.unlink()
+        with self.assertRaises(ValueError):
+            self.encoded()
+        path.write_bytes(self.files['provenance/gate-results.md'])
+        marker_path = self.source/archive.FAILURE_MANIFEST
+        marker = json.loads(marker_path.read_text())
+        marker['benchmarkStatus'] = 'PASS'
+        marker_path.write_bytes(archive.canonical(marker))
+        with self.assertRaises(ValueError):
+            self.encoded()
+
+    def test_failure_source_symlinks_and_marker_overwrite_are_rejected(self):
+        path = self.source/'provenance/normal-stage-fixtures/JRAFT/stages.jfr'
+        data = path.read_bytes()
+        path.unlink()
+        path.symlink_to(self.root/'absent')
+        with self.assertRaises(ValueError):
+            self.mark()
+        path.unlink()
+        path.write_bytes(data)
+        self.mark()
+        marker = (self.source/archive.FAILURE_MANIFEST).read_bytes()
+        with self.assertRaises(FileExistsError):
+            self.mark()
+        self.assertEqual(marker, (self.source/archive.FAILURE_MANIFEST).read_bytes())
+        path.unlink()
+        path.symlink_to(self.source/'provenance/run.json')
+        with self.assertRaises(ValueError):
+            self.encoded()
+
+    def test_unknown_retyped_or_inconsistent_failure_headers_cannot_publish(self):
+        self.mark()
+        text, header = self.encoded()
+        variants = [dict(header, purpose=value) for value in ('UNKNOWN', None, [], archive.MEASURED)]
+        variants += [dict(header, benchmarkStatus='PASS'),
+                     dict(header, failure=dict(self.identity, source='b'*40))]
+        legacy = dict(header)
+        for key in ('purpose', 'benchmarkStatus', 'failure'):
+            legacy.pop(key)
+        variants.append(legacy)
+        measured = dict(legacy, purpose=archive.MEASURED)
+        variants.append(measured)
+        for altered in variants:
+            lines = text.splitlines()
+            lines[0] = archive.PREFIX + 'BEGIN ' + archive.canonical(altered).decode()
+            with self.assertRaises(ValueError):
+                self.decode('\n'.join(lines) + '\n')
+            self.assertFalse((self.root/'restored').exists())
+        duplicate = text.replace('"purpose":"GATE_FAILURE"',
+                                 '"purpose":"MEASURED","purpose":"GATE_FAILURE"', 1)
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+            self.decode(duplicate)
+
+    def test_failure_malicious_paths_or_measured_rows_are_rejected_with_valid_manifest_digest(self):
+        self.mark()
+        text, header = self.encoded()
+        rows = [json.loads(line.split(' ', 3)[3]) for line in text.splitlines() if ' FILE ' in line]
+        for name in ('gate-failure/../../escape.json', '/tmp/escape.json', 'provenance',
+                     'measurement/manifest.json', 'cold/manifest.json',
+                     'provenance/normal-stage-fixtures/JRAFT/credentials.json'):
+            altered = [dict(row) for row in rows]
+            altered[0]['path'] = name
+            changed = dict(header, manifestSha256=hashlib.sha256(archive.canonical(altered)).hexdigest())
+            with self.assertRaises(ValueError):
+                archive.validate_rows(altered, changed, self.limits)
+
+    def test_failure_missing_frames_corrupted_chunks_and_existing_target_fail_atomically(self):
+        self.mark()
+        text, _ = self.encoded()
+        lines = text.splitlines()
+        first_chunk = next(i for i, line in enumerate(lines) if ' CHUNK ' in line)
+        first_file = next(i for i, line in enumerate(lines) if ' FILE ' in line)
+        corrupted = lines.copy()
+        parts = corrupted[first_chunk].split(' ')
+        parts[-1] = ('A' if parts[-1][0] != 'A' else 'B') + parts[-1][1:]
+        corrupted[first_chunk] = ' '.join(parts)
+        for bad in (lines[:-1], lines[:first_chunk]+lines[first_chunk+1:],
+                    lines[:first_file]+lines[first_file+1:], corrupted):
+            with self.assertRaises(ValueError):
+                self.decode('\n'.join(bad) + '\n')
+            self.assertFalse((self.root/'restored').exists())
+        (self.root/'restored').mkdir()
+        sentinel = self.root/'restored/keep.txt'
+        sentinel.write_text('unchanged')
+        with self.assertRaises(ValueError):
+            self.decode(text)
+        self.assertEqual('unchanged', sentinel.read_text())
 
 
 if __name__=='__main__':unittest.main()

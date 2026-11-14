@@ -1,7 +1,9 @@
 # Owner-turn first-round progress correction
 
-Status: IMPLEMENTED; local correctness and architecture review PASS;
-remote clean build and isolated Benchmark NOT RUN at this checkpoint.
+Status: IMPLEMENTED; local correctness and architecture review PASS. The first
+remote clean build/catalogue passed, but a subsequent observation prerequisite
+failed before timing. Corrected observer verification passed locally; isolated
+Benchmark remains NOT RUN pending the next qualified Actions run.
 
 The user authorizes fixing lost first-round progress, real Agent-entry tests,
 an isolated Actions comparison against the immediately preceding implementation
@@ -140,3 +142,22 @@ Evidence: [local suite receipt](../benchmark/analysis/2026-11-14-owner-turn-prog
 Remote clean build, timed Actions comparison, raw reconstruction and performance
 target are NOT RUN at this production checkpoint. No latency improvement is
 claimed before that independent comparison completes.
+
+### Pre-measurement Actions failure and observer correction
+
+Run [43547256270](https://github.com/smartscity/HyperRaft/actions/runs/43547256270)
+used common source `267d7f37ecfcebc1eca98a08e316354a29fb74c0`. Its clean build
+passed in 16m24s, 153 catalogue gates passed with no missing/misclassified cases,
+and 259 Python tests passed. The later native-fixture startup validator failed;
+compatibility, steady and cold timing were all skipped. The job's old archive
+policy also failed before emitting a backup, so the exact remote JFR cause is
+unavailable. Its full log, run metadata and qualification boundary are preserved.
+
+[Startup coverage and failure-evidence correction](Benchmark-Startup-Coverage-2026-11-14.md)
+fixes the recording/qualification mismatch and explicit failure export. ClassLoad
+is now unfiltered for cold atomic diagnostics; four native fixtures use fresh
+JVMs, and strict stable-start/P95/presence checks remain. This changes the cold
+observer profile, not normal-write stage boundaries or the production algorithm.
+The new complete candidate checkpoint will include the test-classpath setting;
+production source identity against `9259590bd818c899b218687e4e76368071274e44`
+must be checked rather than weakening the post-checkpoint build-drift guard.

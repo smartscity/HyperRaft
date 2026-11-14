@@ -1,0 +1,13 @@
+{
+  "status": "FAIL",
+  "runId": 43547256270,
+  "source": "267d7f37ecfcebc1eca98a08e316354a29fb74c0",
+  "benchmark": "NOT_RUN",
+  "javaCleanBuild": "PASS: 16m24s",
+  "catalogue": "153/153 PASS, no missing or misclassified",
+  "pythonTests": "259 PASS",
+  "failure": "post-build startup ClassLoad qualification",
+  "archive": "FAIL before BEGIN: no measured population manifest",
+  "remoteFailureJfr": "UNAVAILABLE: no raw archive emitted; missing vs late event cannot be distinguished from the message",
+  "knownContractDefect": "ClassLoad recording filters under100us while validator requires owned-class events; missing and late share one error"
+}

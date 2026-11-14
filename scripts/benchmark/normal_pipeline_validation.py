@@ -74,7 +74,7 @@ def validate_cold(output, report):
             sample['deliveryDetail'] = delivery_analysis(
                 output / sample['folder'], sample, require_startup=True)
     write_json(report / 'single-summary.json', summary)
-    print('PASS: focused completion partitions and pre-readiness initialization', flush=True)
+    print('PASS: focused completion partitions and class-load evidence before stableStart', flush=True)
     return summary
 
 
@@ -102,7 +102,7 @@ if __name__ == '__main__':
             sample = analyze(folder)
             sample['atomic'] = atomic_analysis(folder, sample)
             delivery_analysis(folder, sample, require_startup=True)
-            print(engine + ': focused completion partitions and startup qualification PASS', flush=True)
+            print(engine + ': focused completion partitions and class-load qualification PASS', flush=True)
     elif a.action == 'run':
         execute(roots(a.previous), a.output.resolve(), a.data_root.resolve(), EXPERIMENT)
         validate(a.output.resolve(), a.report.resolve())

@@ -46,5 +46,78 @@
   "scripts": {
     "independent-cold-source-check.py": "ce72bcb0a7544ff952b1124dc1fb9c475055ea02d6af72dc9a6bedfea1b64f68",
     "independent-check.py": "28fa406e149f3fe3e9904feff01fda5150dccc31433b1dc507011c41f9d3a4e0"
+  },
+  "postStartupRevisionNegative": {
+    "status": "PASS_EXPECTED_REJECTION",
+    "input": "old four-variant run43479903307; OLD_FIXTURE_ONLY",
+    "exitCode": 1,
+    "auditorSha256": "76b8a2b997f739282d58a9e9d838f4cdc49b835399abeff57571cfa00fd0b9d9",
+    "result": {
+      "schemaVersion": 1,
+      "evidenceClass": "OLD_FIXTURE_ONLY",
+      "expected": {
+        "runId": "43479903307",
+        "source": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+        "before": "e4fd19f9a910aa8bb8e9c46ddece76ac027d596e"
+      },
+      "scope": {
+        "completeSteadyAndColdManifestHashes": true,
+        "coldRawDriverE2E": true,
+        "coldDiagnosticTwelveParents": true,
+        "atomicChildren": "NOT_VERIFIED",
+        "causalAttribution": "NOT_VERIFIED",
+        "performanceAcceptance": "NOT_EVALUATED; use independent-check.py pooled steady samples"
+      },
+      "coldCases": [],
+      "manifests": {},
+      "sourceBinding": {
+        "steadySources": {
+          "before": {
+            "commit": "e4fd19f9a910aa8bb8e9c46ddece76ac027d596e",
+            "dirty": false,
+            "treeSha256": "9a4b39c9b98c8758b69e1cd8e5beaa023801ea91eda00570075fe6c78adc7399"
+          },
+          "r5": {
+            "commit": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+            "dirty": false,
+            "treeSha256": "a3a88ad6ce43d1b11ae9a12a088df1b766d72d08fec84692e9ca68d3bc4c963b"
+          },
+          "s1": {
+            "commit": "b7862af67b9952d76e94bd0d42f85a6285d3476e",
+            "dirty": false,
+            "treeSha256": "8f592c5c0226e4ce50533084b7a1b2ce07b81d9cfaa3855095f0546e003e28d2"
+          }
+        },
+        "coldSource": {
+          "commit": "cc881fb07940fc1566e9311b902b2c4e404bca7a",
+          "dirty": false,
+          "treeSha256": "a3a88ad6ce43d1b11ae9a12a088df1b766d72d08fec84692e9ca68d3bc4c963b"
+        },
+        "workflow": {
+          "attempt": "1",
+          "runId": "43479903307"
+        },
+        "commonHarness": "/home/runner/work/HyperRaft/HyperRaft/hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-benchmark-0.1.0.jar",
+        "commonHarnessSha256": "f424b306df8795b9d5a8476316d9ecd2525d833a12a5907b35e2519a8ffe8f42"
+      },
+      "status": "FAIL",
+      "notRunReason": "source/workflow/harness binding failed; raw statistics not accepted",
+      "checksPassed": 32,
+      "failures": [
+        {
+          "location": "steady/source-keys",
+          "actual": [
+            "before",
+            "r5",
+            "s1"
+          ],
+          "expected": [
+            "before",
+            "r5"
+          ]
+        }
+      ],
+      "exitCode": 1
+    }
   }
 }

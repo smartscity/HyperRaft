@@ -1,0 +1,6 @@
+HYPERRAFT: complete first-write trace and empty baseline PASS
+HYPERRAFT: atomic hierarchy and parent closure PASS
+JRAFT: complete first-write trace and empty baseline PASS
+JRAFT: atomic hierarchy and parent closure PASS
+HYPERRAFT: focused completion partitions and class-load qualification PASS
+JRAFT: focused completion partitions and class-load qualification PASS

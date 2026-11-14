@@ -1,0 +1,65 @@
+{
+  "status": "RESTORED_GATE_FAILURE_NOT_RUN",
+  "transport": {
+    "archiveBytes": 165388,
+    "archiveSha256": "55bbb5bec9a8cf1c31c23b8844e512e600afc06cda11358006abb4c5260e2f38",
+    "benchmarkStatus": "NOT_RUN",
+    "chunkBytes": 12288,
+    "chunks": 14,
+    "codec": "ustar.xz",
+    "failure": {
+      "attempt": "1",
+      "phase": "PRE_MEASUREMENT",
+      "runId": "1",
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "files": 8,
+    "manifestSha256": "12d449af26d7d973e6dbc9373ffd583f13db5bcf713a26b2e4ab87d73ae26e5b",
+    "purpose": "GATE_FAILURE",
+    "rawBytes": 2469096,
+    "session": "offline-real-jfr"
+  },
+  "files": [
+    {
+      "path": "gate-failure/manifest.json",
+      "sha256": "5695137eb5c5a430e231cc95f7bbdfcff8d33c085fcd3fed870ac3179765a4ff",
+      "size": 1587
+    },
+    {
+      "path": "provenance/run.json",
+      "sha256": "21136f093b932d05d8c15b1f1768cabc899727f5b338faf8e547bf2d05500a01",
+      "size": 189
+    },
+    {
+      "path": "provenance/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/environment.json",
+      "sha256": "99c7374e76fb94d14ddfc41d442485037a340e908d74ba6dee8fe1aff6b219ca",
+      "size": 3218
+    },
+    {
+      "path": "provenance/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/single.json",
+      "sha256": "53377ceab7c3aa65a2a8500ff916c046c436ca08d1369308e91e8c578cc42e3d",
+      "size": 5593
+    },
+    {
+      "path": "provenance/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/stages.jfr",
+      "sha256": "906e4f7564c6b1151b0f1c8e2e69ce5023fc89cb93b8c4b52f3e9d7c1c217fff",
+      "size": 305711
+    },
+    {
+      "path": "provenance/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/stages.jfr.jsonl",
+      "sha256": "86b908adb966b5fccdc42ed5cbd0655b2fc25eb0fda8c4c3f9c9a2fb0833081f",
+      "size": 2152368
+    },
+    {
+      "path": "provenance/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/stages.jfr.metadata.json",
+      "sha256": "e66f1ec98e394e17f84ebf77751884a2f7c9c4c78dd537000c4b24e1be942da1",
+      "size": 389
+    },
+    {
+      "path": "provenance/source.txt",
+      "sha256": "5a84b79716842f146f7533d890cc7308cad7b21abdc29c1852c6b3bb8ad66672",
+      "size": 41
+    }
+  ],
+  "scope": "Gate failure evidence only; Benchmark NOT_RUN. Not a measured population."
+}

@@ -1,0 +1,99 @@
+{
+  "scope": "Native fixture correctness only; not timed Benchmark evidence",
+  "benchmark": "NOT_RUN",
+  "distinctChildJvms": 4,
+  "cases": [
+    {
+      "variant": "HYPERRAFT",
+      "fixture": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT/20261114-030840-normal-single-c54d7645-473f-4993-9c68-46a739f52cf4",
+      "processId": 61189,
+      "profile": {
+        "enabled": true,
+        "schema": 1,
+        "scope": "Class loading only; not proof of all initialization",
+        "threshold": "0 ns"
+      },
+      "classLoadCount": 2953,
+      "exportedClassLoadsBelow100us": 787,
+      "requiredObservedDurationsNanos": {
+        "io.hyperraft.runtime.state.ApplyResultNotification": [
+          4389387
+        ],
+        "io.hyperraft.runtime.state.WriteApplication$State": [
+          659160
+        ],
+        "io.hyperraft.server.write.WriteCompletionTracker$1": [
+          431167
+        ],
+        "io.hyperraft.observability.metric.ClientObservation": [
+          16759199
+        ]
+      }
+    },
+    {
+      "variant": "JRAFT",
+      "fixture": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/single-write-fixtures/JRAFT/20261114-030902-normal-single-fdb3d3d7-4f45-417c-9609-af014b3a1664",
+      "processId": 61219,
+      "profile": {
+        "enabled": true,
+        "schema": 1,
+        "scope": "Class loading only; not proof of all initialization",
+        "threshold": "0 ns"
+      },
+      "classLoadCount": 2478,
+      "exportedClassLoadsBelow100us": 372,
+      "requiredObservedDurationsNanos": {
+        "io.hyperraft.runtime.state.ApplyResultNotification": [],
+        "io.hyperraft.runtime.state.WriteApplication$State": [],
+        "io.hyperraft.server.write.WriteCompletionTracker$1": [],
+        "io.hyperraft.observability.metric.ClientObservation": []
+      }
+    },
+    {
+      "variant": "HYPERRAFT-preload",
+      "fixture": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/single-write-fixtures/HYPERRAFT-preload/20261114-030918-normal-single-388af59c-25f1-48dd-a021-b71b12924552",
+      "processId": 61244,
+      "profile": {
+        "schema": 1,
+        "enabled": true,
+        "threshold": "0 ns",
+        "scope": "Class loading only; not proof of all initialization"
+      },
+      "classLoadCount": 2961,
+      "exportedClassLoadsBelow100us": 701,
+      "requiredObservedDurationsNanos": {
+        "io.hyperraft.runtime.state.ApplyResultNotification": [
+          6980870
+        ],
+        "io.hyperraft.runtime.state.WriteApplication$State": [
+          617375
+        ],
+        "io.hyperraft.server.write.WriteCompletionTracker$1": [
+          291119
+        ],
+        "io.hyperraft.observability.metric.ClientObservation": [
+          133599138
+        ]
+      }
+    },
+    {
+      "variant": "JRAFT-preload",
+      "fixture": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/single-write-fixtures/JRAFT-preload/20261114-030944-normal-single-8127ac08-a4c3-46c3-972b-3be5f0fa6e5c",
+      "processId": 61289,
+      "profile": {
+        "schema": 1,
+        "enabled": true,
+        "threshold": "0 ns",
+        "scope": "Class loading only; not proof of all initialization"
+      },
+      "classLoadCount": 2584,
+      "exportedClassLoadsBelow100us": 406,
+      "requiredObservedDurationsNanos": {
+        "io.hyperraft.runtime.state.ApplyResultNotification": [],
+        "io.hyperraft.runtime.state.WriteApplication$State": [],
+        "io.hyperraft.server.write.WriteCompletionTracker$1": [],
+        "io.hyperraft.observability.metric.ClientObservation": []
+      }
+    }
+  ]
+}

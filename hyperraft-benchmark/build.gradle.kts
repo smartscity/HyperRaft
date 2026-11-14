@@ -163,6 +163,7 @@ tasks.register<Test>("singleWriteTest") {
     description = "One native business write after verified empty, converged startup."
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
+    systemProperty("hyperraft.test.classpath", sourceSets.test.get().runtimeClasspath.asPath)
     useJUnitPlatform()
     filter {
         includeTestsMatching("*SingleWriteReadinessTest")

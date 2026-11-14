@@ -57,7 +57,9 @@ final class BenchmarkRecording implements AutoCloseable {
             if (Boolean.getBoolean("benchmark.atomicWriteProbes")) {
                 io.hyperraft.benchmark.diagnostics.AtomicWriteProbe.initialize();
                 recording.enable("io.hyperraft.AtomicWriteProbe").withThreshold(Duration.ZERO).withoutStackTrace();
-                recording.enable("jdk.ClassLoad").withThreshold(Duration.ofNanos(100_000)).withoutStackTrace();
+                // Startup qualification requires presence, including fast class loads.
+                // A positive duration filter cannot distinguish fast from missing work.
+                recording.enable("jdk.ClassLoad").withThreshold(Duration.ZERO).withoutStackTrace();
                 recording.enable("jdk.Compilation").withThreshold(Duration.ofMillis(1)).withoutStackTrace();
             }
             // The profile preset includes process environment/property inventories.
@@ -101,16 +103,17 @@ final class BenchmarkRecording implements AutoCloseable {
             return;
         }
         closed = true;
+        Map<String, String> settings = Map.copyOf(recording.getSettings());
         try {
             // A configured destination is dumped and closed by stop itself.
             recording.stop();
         } finally {
             recording.close();
         }
-        export(file);
+        export(file, settings);
     }
 
-    static void export(Path file) throws IOException {
+    static void export(Path file, Map<String, String> settings) throws IOException {
         long count = 0;
         boolean truncated = false;
         Map<String, Long> types = new LinkedHashMap<>();
@@ -165,6 +168,13 @@ final class BenchmarkRecording implements AutoCloseable {
                 BenchmarkReporter.json(Map.of("exportedEvents", Math.min(count, 2_000_000),
                         "exportTruncated", truncated, "eventTypes", types,
                         "recordingMaxBytes", 256L * 1024 * 1024,
-                        "coverageRequiresRequestAccounting", true)) + "\n");
+                        "coverageRequiresRequestAccounting", true,
+                        "observedSettings", settings,
+                        "processId", ProcessHandle.current().pid(),
+                        "startupClassLoadObservation", Map.of(
+                                "schema", 1,
+                                "enabled", Boolean.parseBoolean(settings.get("jdk.ClassLoad#enabled")),
+                                "threshold", settings.getOrDefault("jdk.ClassLoad#threshold", "UNSET"),
+                                "scope", "Class loading only; not proof of all initialization"))) + "\n");
     }
 }

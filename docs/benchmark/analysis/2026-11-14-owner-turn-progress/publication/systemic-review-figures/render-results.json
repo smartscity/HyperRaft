@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "benchmarkRun": false,
+  "source": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/docs/engineering/Write-Path-Systemic-Review-2026-11-14.md",
+  "sourceSha256": "53928e3866be120a915b28516546b80dcb3d4163d8d8b6d936d4980923fdc1be",
+  "results": [
+    {
+      "name": "payload-copy-chain",
+      "status": "PASS",
+      "width": 1533.9453125,
+      "height": 83.9671859741211,
+      "textCount": 11,
+      "nodeCount": 6,
+      "textBounds": "PASS",
+      "xml": "PASS",
+      "svgSha256": "39dfeaf332d1d986b709d3befd284a8e6ca9fc0dd8ac18e6c3c9a7a84f9e58ce",
+      "xmlIndependentParser": "PASS: Python ElementTree",
+      "mmdSha256": "93a9695c9312c9c803fdc9add9cc9455b77a4d75979a03a1839b4eeab75b4bf2",
+      "pngSha256": "eaa152e21db7ba11625af1ecfdbfd6e5b3f6465df79f7e8f15bc8481731d32c8",
+      "visualInspection": "PASS",
+      "sourceDiagramMatchesFinalMarkdown": true
+    },
+    {
+      "name": "write-critical-dependencies",
+      "status": "PASS",
+      "width": 1152.19140625,
+      "height": 1117.9671630859375,
+      "textCount": 41,
+      "nodeCount": 19,
+      "textBounds": "PASS",
+      "xml": "PASS",
+      "svgSha256": "0f8e97efd4a3bf972dacea35e4f546512fb3a8941de5c2b227fc2127fbaad3e3",
+      "xmlIndependentParser": "PASS: Python ElementTree",
+      "mmdSha256": "397bd08baba2e18f9d2651670972d4bc61ab9a6a6212c83f3a34f6fe67a84368",
+      "pngSha256": "3c5f9d96c1ed725adfb55b2524b3de7a7188f8c339395d5c26fe966fd103ac74",
+      "sourceDiagramMatchesFinalMarkdown": true,
+      "visualInspection": "PASS"
+    }
+  ],
+  "visualInspection": "PASS: copy chain inspected previously and unchanged; clarified second PNG inspected with view_image; HyperRaft left/JRaft right; explicit non-mandatory Leader local vote label legible; no clipped labels or overlaps",
+  "browser": "157.0.8103.51",
+  "sourceUnchanged": true,
+  "sourceBeforeLayoutSha256": "3912ba56a822d88a048b4eed64ff401ba03544e08510d510477c846b3bee0e41",
+  "mermaid": "11.17.2",
+  "playwright": "1.63.0",
+  "sourceFactReview": {
+    "SbePayloadHeapArray": "PASS: encode lines 46-48; header lines 92-99",
+    "pooledFixedHAfterVsJGc": "PASS: default 6/126 ms vs 6/68 ms; history 6/45 ms vs 3/21 ms; whole JVM totals, not request pauses"
+  },
+  "sourceBeforeQuorumLabelSha256": "c08a272f25a9a025115ebc67d3ee2e527174b4b130c4b96baeef5b090ab77275",
+  "presentationChanges": [
+    "Added invisible subgraph layout edge H ~~~ J",
+    "Clarified JRaft quorum node: durable votes form a majority; Leader local vote is not mandatory"
+  ],
+  "figureScope": "Source mechanisms only; no new performance measurements",
+  "renderScriptSha256ByDiagram": {
+    "payload-copy-chain": "5140611d2d33ffdd9b431ba81391f565ca9ec875314184351704b0421dd9e338",
+    "write-critical-dependencies": "a22e3bd06e5191903687111513d39dcc3fcf194d5cc0792aba6575c9eb533df9"
+  },
+  "sourceBeforeAllocationCandidateProseSha256": "c4d865905979f720d491756f9dec7bb63874351db44d4b5f2804dd65cc1bcb8a",
+  "nonFigureProseUpdate": "Added Chinese allocation candidate paragraph and one English summary sentence; design only, NOT RUN; current isolated experiment unchanged",
+  "figureReuseVerification": "PASS: both Mermaid blocks byte-identical to previously rendered sources; all SVG/PNG/MMD SHA-256 values unchanged; no rerender required"
+}

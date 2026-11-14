@@ -1,0 +1,6 @@
+flowchart LR
+  A["🧠 账户命令<br/>AccountCodec → byte[]"] --> B["🧠 LogEntry<br/>构造/读取的防御性复制"]
+  B --> C["🧠 RaftPeerCodec<br/>聚合进堆 ByteBuffer"]
+  C --> D["🌐 Aeron 外层帧<br/>tryClaim 或 direct pool"]
+  D --> E["🧠 接收<br/>new byte[] + getBytes"]
+  E --> F["🧠 解码为独立拥有的日志/命令"]

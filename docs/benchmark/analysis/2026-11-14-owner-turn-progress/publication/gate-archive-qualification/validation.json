@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_TRANSPORT_TEST_NOT_BENCHMARK_NOT_CI_EVIDENCE",
+  "inputJfr": "hyperraft-benchmark/build/single-write-fixtures/JRAFT-preload/20261113-163545-normal-single-909f8494-ef7a-4895-9c1d-08de8ea2e260/stages.jfr",
+  "inputJfrBytes": 305711,
+  "inputJfrSha256": "906e4f7564c6b1151b0f1c8e2e69ce5023fc89cb93b8c4b52f3e9d7c1c217fff",
+  "files": 8,
+  "purpose": "GATE_FAILURE",
+  "restoreStatus": "RESTORED_GATE_FAILURE_NOT_RUN",
+  "output": "/tmp/hyperraft-gate-failure-qualified-837uq124",
+  "toolSourceSha256": "27359e60f241aafb71ce671e0665bb5d5a802e609c44e5dc45e903657283aeb4",
+  "fixtureIdentityIsSynthetic": true,
+  "fixtureOrigin": "Existing 2026-11-13 local native fixture, copied read-only; not run 43547256270 evidence",
+  "toolTests": "26 archive tests passed; includes all four exact fixture-process.log paths and rejects other log shapes",
+  "transportReceiptSha256": "566fbfab4532d85f5baf25e01a51d4e39c1ac0ce0e5154d438f87ed41036a3bf",
+  "publicationContainsRawData": false
+}

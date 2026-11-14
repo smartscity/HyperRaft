@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph H["HyperRaft：当前测量基线"]
+    direction TB
+    H1["1 🧵 请求等协议线程接纳"] --> HA["🧠 已接纳内存日志"]
+    HA --> H6["6 🧵 等本地存储任务开始"]
+    H6 --> HD["7 💾 日志数据同步<br/>恢复元数据同步"]
+    HA --> HW["9A 🧵 等发送推进/窗口"]
+    HW --> H8["8 🌐💾 对端收到、落盘、回 ACK"]
+    H8 --> HQ["🧵 协议线程消费 ACK"]
+    HD --> HJ["9 🧠 本地持久化 + 多数派资格满足"]
+    HQ --> HJ
+    HJ --> HC["12 🧵💾 提交任务排队<br/>提交元数据同步并发布"]
+    HC --> HS["12 🧵 State 获得执行机会<br/>前面日志先 Apply"]
+    HS --> HR["🧠 本笔 Apply → 返回业务结果"]
+  end
+  subgraph J["JRaft 1.4.1：本次适配路径"]
+    direction TB
+    J1["1 🧵 Disruptor 接纳"] --> JA["🧠 内存日志与磁盘队列"]
+    JA --> JD["💾 RocksDB 同步写批次"]
+    JA --> JW["🧵 复制窗口与发送"]
+    JW --> J8["🌐💾 对端收到、落盘、回 ACK"]
+    JD --> JQ["🧠 持久化票达到多数派<br/>不强制等待 Leader 本地票"]
+    J8 --> JQ
+    JQ --> JS["🧵 FSM 队列/合并提交<br/>前面日志先 Apply"]
+    JS --> JR["🧠 本笔 Apply → 返回业务结果"]
+  end
+  H ~~~ J

@@ -3,6 +3,9 @@
 
 Only existing controlled benchmark evidence is archived. Measurement/cold trees
 must exactly match their original manifests, including their case logs and JFR.
+An explicit GATE_FAILURE archive preserves pre-measurement failure evidence only;
+its separate manifest requires both measurement/cold roots to be absent and never
+qualifies a benchmark. The default mode still requires a measured population.
 No original file or manifest is rewritten, and this transport does not qualify
 benchmark results. Restoration validates into a private staging directory before
 publishing a new destination; it never extracts archive paths with extractall.
@@ -37,6 +40,17 @@ ROOT_NAMES = frozenset(('receipt.json', 'manifest.json', 'summary.json', 'prefli
 PROVENANCE_NAMES = frozenset(('request.json', 'roots.json', 'checkpoint-qualification.json',
     'gradle-bootstrap.json', 'gate-results.md', 'cpu.txt', 'memory.txt', 'filesystem.txt',
     'source.txt', 'dirty.txt', 'run.json'))
+MEASURED = 'MEASURED'
+GATE_FAILURE = 'GATE_FAILURE'
+FAILURE_MANIFEST = 'gate-failure/manifest.json'
+SOURCE = re.compile(r'[a-f0-9]{40}\Z')
+RUN_NUMBER = re.compile(r'[1-9][0-9]{0,19}\Z')
+FIXTURE_RUN = re.compile(r'[0-9]{8}-[0-9]{6}-normal-(single|stages)-'
+    r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\Z')
+FIXTURE_RECORDINGS = frozenset(('stages.jfr', 'stages.jfr.jsonl', 'stages.jfr.metadata.json'))
+SINGLE_ENGINES = frozenset(('HYPERRAFT', 'JRAFT', 'HYPERRAFT-preload', 'JRAFT-preload'))
+NATIVE_LOG = re.compile(r'(?:node_metrics|node_describe|thread_pool_metrics)\.log'
+    r'(?:[._-][0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2})?\Z')
 
 
 @dataclass(frozen=True)
@@ -75,7 +89,7 @@ def safe_name(name):
     return path
 
 
-def allowed(name):
+def allowed_measured(name):
     path = safe_name(name)
     parts = path.parts
     if parts[0] in ('measurement', 'cold'):
@@ -97,6 +111,49 @@ def allowed(name):
     return False
 
 
+def allowed_gate_failure(name):
+    """Approve only the fixed pre-measurement provenance and native fixture shapes."""
+    parts = safe_name(name).parts
+    if name == FAILURE_MANIFEST:
+        return True
+    if parts[0] != 'provenance' or len(parts) < 2:
+        return False
+    if len(parts) == 2:
+        return parts[1] in PROVENANCE_NAMES
+    if parts[1] == 'tests':
+        return (len(parts) == 7 and re.fullmatch(r'hyperraft-[a-z0-9-]+', parts[2]) is not None
+                and parts[3:5] == ('build', 'test-results')
+                and re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', parts[5]) is not None
+                and parts[6].startswith('TEST-') and parts[6].endswith('.xml'))
+    if parts[1] in ('single-write-native-logs', 'normal-stage-native-logs',
+                    'fixed-stage-case-native-logs'):
+        return len(parts) == 3 and NATIVE_LOG.fullmatch(parts[2]) is not None
+    if parts[1] == 'normal-stage-fixtures':
+        return (len(parts) == 4 and parts[2] in ('HYPERRAFT', 'JRAFT')
+                and parts[3] in FIXTURE_RECORDINGS | {'fixture.json'})
+    if parts[1] == 'single-write-fixtures' and len(parts) == 4:
+        return parts[2] in SINGLE_ENGINES and parts[3] == 'fixture-process.log'
+    if parts[1] in ('single-write-fixtures', 'fixed-stage-case-fixtures') and len(parts) == 5:
+        single = parts[1] == 'single-write-fixtures'
+        engines = SINGLE_ENGINES if single else ('HYPERRAFT', 'JRAFT')
+        run = FIXTURE_RUN.fullmatch(parts[3])
+        return (parts[2] in engines and run is not None
+                and run.group(1) == ('single' if single else 'stages')
+                and parts[4] in FIXTURE_RECORDINGS | {'environment.json', 'single.json' if single else 'account.json'})
+    return False
+
+
+# The policy selects evidence, never numeric acceptance. The transport and its
+# resource, framing and atomic-publication invariants are shared by both policies.
+POLICIES = {MEASURED: allowed_measured, GATE_FAILURE: allowed_gate_failure}
+
+
+def allowed(name, purpose=MEASURED):
+    if not isinstance(purpose, str) or purpose not in POLICIES:
+        raise ValueError('unknown evidence purpose')
+    return POLICIES[purpose](name)
+
+
 def regular(root, name):
     """Reject links anywhere below the explicitly selected evidence root."""
     parts = safe_name(name).parts
@@ -114,6 +171,11 @@ def regular(root, name):
 def read_json(path, maximum):
     if path.stat().st_size > maximum:
         raise ValueError('manifest exceeds size bound')
+    return parse_json(path.read_text())
+
+
+def parse_json(text):
+    """Reject ambiguous duplicate fields in manifests and typed log frames alike."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -121,17 +183,21 @@ def read_json(path, maximum):
                 raise ValueError('duplicate JSON key: ' + key)
             result[key] = value
         return result
-    return json.loads(path.read_text(), object_pairs_hook=unique)
+    return json.loads(text, object_pairs_hook=unique)
 
 
-def select(root, limits=DEFAULT):
+def select(root, limits=DEFAULT, *, purpose=MEASURED):
     """Select exact manifest populations plus bounded analysis/provenance files."""
+    if purpose == GATE_FAILURE:
+        return select_gate_failure(root, limits)
+    if purpose != MEASURED:
+        raise ValueError('unknown evidence purpose')
     selected = set()
     populations = 0
     measured_bytes = 0
     for population in ('measurement', 'cold'):
         folder = root/population
-        if not folder.exists():
+        if not folder.exists() and not folder.is_symlink():
             continue
         populations += 1
         manifest_path = regular(root, population+'/manifest.json')
@@ -177,6 +243,11 @@ def select(root, limits=DEFAULT):
                 raise ValueError('symlink in evidence subtree')
             if path.is_file() and allowed(name):
                 selected.add(name)
+    return file_rows(root, selected, limits)
+
+
+def file_rows(root, selected, limits):
+    """Hash the bounded selected population without modifying any source file."""
     if len(selected) > limits.files:
         raise ValueError('too many evidence files')
     rows = []
@@ -191,6 +262,91 @@ def select(root, limits=DEFAULT):
     if len(canonical(rows)) > limits.manifest:
         raise ValueError('transport manifest too large')
     return rows
+
+
+def require_unmeasured(root):
+    for name in ('measurement', 'cold'):
+        if (root/name).exists() or (root/name).is_symlink():
+            raise ValueError('GATE_FAILURE forbids any measurement/cold root')
+
+
+def validate_failure_identity(identity):
+    if not isinstance(identity, dict) or set(identity) != {'runId', 'attempt', 'source', 'phase'}:
+        raise ValueError('invalid gate failure identity')
+    for name in ('runId', 'attempt'):
+        if not isinstance(identity[name], str) or not RUN_NUMBER.fullmatch(identity[name]):
+            raise ValueError('invalid gate failure run identity')
+    if (not isinstance(identity['source'], str) or not SOURCE.fullmatch(identity['source'])
+            or identity['phase'] != 'PRE_MEASUREMENT'):
+        raise ValueError('invalid gate failure source or phase')
+
+
+def qualify_failure_source(root, identity, limits):
+    validate_failure_identity(identity)
+    run = read_json(regular(root, 'provenance/run.json'), limits.manifest)
+    source = regular(root, 'provenance/source.txt')
+    if source.stat().st_size > 128:
+        raise ValueError('oversized source provenance')
+    if (not isinstance(run, dict) or run.get('jobStatus') != 'failure'
+            or any(run.get(key) != identity[key] for key in ('runId', 'attempt', 'source'))
+            or source.read_text().strip() != identity['source']):
+        raise ValueError('failure marker does not match failed run/source provenance')
+
+
+def failure_files(root, limits):
+    folder = root/'provenance'
+    if folder.is_symlink():
+        raise ValueError('linked failure provenance')
+    selected = set()
+    for path in folder.rglob('*'):
+        if path.is_symlink():
+            raise ValueError('symlink in failure provenance')
+        name = path.relative_to(root).as_posix()
+        if path.is_file() and allowed(name, GATE_FAILURE):
+            if len(selected) >= limits.files:
+                raise ValueError('too many failure evidence files')
+            selected.add(name)
+    return file_rows(root, selected, limits)
+
+
+def mark_gate_failure(root, identity, limits=DEFAULT):
+    """Create a separate, immutable failure manifest after provenance collection."""
+    root = root.resolve(strict=True)
+    require_unmeasured(root)
+    qualify_failure_source(root, identity, limits)
+    marker = dict(schemaVersion=1, purpose=GATE_FAILURE, benchmarkStatus='NOT_RUN',
+                  identity=identity, files=failure_files(root, limits))
+    payload = canonical(marker)
+    if len(payload) > min(limits.manifest, limits.file):
+        raise ValueError('failure manifest exceeds size bound')
+    if (len(marker['files']) + 1 > limits.files
+            or sum(row['size'] for row in marker['files']) + len(payload) > limits.total):
+        raise ValueError('failure evidence including its manifest exceeds bounds')
+    # Never replace an earlier failure manifest or follow a marker-directory link.
+    path = root/FAILURE_MANIFEST
+    path.parent.mkdir()
+    with path.open('xb') as target:
+        target.write(payload)
+    return marker
+
+
+def select_gate_failure(root, limits):
+    require_unmeasured(root)
+    marker_path = regular(root, FAILURE_MANIFEST)
+    marker = read_json(marker_path, limits.manifest)
+    if (not isinstance(marker, dict)
+            or set(marker) != {'schemaVersion', 'purpose', 'benchmarkStatus', 'identity', 'files'}
+            or type(marker['schemaVersion']) is not int or marker['schemaVersion'] != 1
+            or marker['purpose'] != GATE_FAILURE or marker['benchmarkStatus'] != 'NOT_RUN'):
+        raise ValueError('invalid gate failure manifest')
+    qualify_failure_source(root, marker['identity'], limits)
+    rows = failure_files(root, limits)
+    if marker['files'] != rows:
+        raise ValueError('failure evidence differs from original failure manifest')
+    for path in marker_path.parent.rglob('*'):
+        if path.is_symlink() or path != marker_path:
+            raise ValueError('unexpected failure marker member')
+    return file_rows(root, {row['path'] for row in rows} | {FAILURE_MANIFEST}, limits)
 
 
 class LimitedWriter:
@@ -218,8 +374,8 @@ class HashingReader:
         return data
 
 
-def pack(root, archive, limits=DEFAULT):
-    rows = select(root, limits)
+def pack(root, archive, limits=DEFAULT, *, purpose=MEASURED):
+    rows = select(root, limits, purpose=purpose)
     with archive.open('xb') as target:
         bounded = LimitedWriter(target, limits.compressed)
         with lzma.LZMAFile(bounded, 'w', preset=1) as compressed:
@@ -242,7 +398,7 @@ def pack(root, archive, limits=DEFAULT):
     return rows
 
 
-def emit(root, session, output=sys.stdout, receipt=None, limits=DEFAULT):
+def emit(root, session, output=sys.stdout, receipt=None, limits=DEFAULT, *, purpose=MEASURED):
     if not SESSION.fullmatch(session):
         raise ValueError('invalid session identifier')
     root = root.resolve(strict=True)
@@ -250,12 +406,16 @@ def emit(root, session, output=sys.stdout, receipt=None, limits=DEFAULT):
         raise ValueError('transport receipt must be outside archived source')
     with tempfile.TemporaryDirectory(prefix='hyperraft-evidence-emit-') as temporary:
         archive = Path(temporary)/'evidence.tar.xz'
-        rows = pack(root, archive, limits)
+        rows = pack(root, archive, limits, purpose=purpose)
         size = archive.stat().st_size
-        header = dict(session=session, codec='ustar.xz', files=len(rows),
+        header = dict(session=session, codec='ustar.xz', purpose=purpose, files=len(rows),
             rawBytes=sum(row['size'] for row in rows), archiveBytes=size,
             archiveSha256=sha_file(archive), manifestSha256=hashlib.sha256(canonical(rows)).hexdigest(),
             chunks=math.ceil(size/CHUNK), chunkBytes=CHUNK)
+        if purpose == GATE_FAILURE:
+            marker = read_json(regular(root, FAILURE_MANIFEST), limits.manifest)
+            header.update(benchmarkStatus='NOT_RUN', failure=marker['identity'])
+        validate_header(header, limits)
         output.write(PREFIX+'BEGIN '+canonical(header).decode()+'\n')
         for row in rows:
             output.write(PREFIX+'FILE '+session+' '+canonical(row).decode()+'\n')
@@ -266,8 +426,14 @@ def emit(root, session, output=sys.stdout, receipt=None, limits=DEFAULT):
         output.flush()
         if receipt is not None:
             receipt.write_text(json.dumps(dict(status='EMITTED', transport=header, files=rows,
-                scope='Exact measurement/cold manifests; selected analysis/provenance. Not benchmark acceptance.'), indent=2)+'\n')
+                scope=evidence_scope(purpose)), indent=2)+'\n')
         return header
+
+
+def evidence_scope(purpose):
+    return ('Gate failure evidence only; Benchmark NOT_RUN. Not a measured population.'
+            if purpose == GATE_FAILURE else
+            'Exact measurement/cold manifests; selected analysis/provenance. Not benchmark acceptance.')
 
 
 def validate_rows(rows, header, limits):
@@ -277,7 +443,8 @@ def validate_rows(rows, header, limits):
         raise ValueError('transport manifest checksum mismatch')
     names, total = [], 0
     for row in rows:
-        if set(row) != {'path', 'size', 'sha256'} or not allowed(row['path']):
+        if (not isinstance(row, dict) or set(row) != {'path', 'size', 'sha256'}
+                or not allowed(row['path'], header.get('purpose', MEASURED))):
             raise ValueError('unapproved transport file')
         if type(row['size']) is not int or row['size'] < 0 or row['size'] > limits.file:
             raise ValueError('invalid file size')
@@ -292,6 +459,20 @@ def validate_rows(rows, header, limits):
 def validate_header(header, limits):
     expected = {'session', 'codec', 'files', 'rawBytes', 'archiveBytes', 'archiveSha256',
                 'manifestSha256', 'chunks', 'chunkBytes'}
+    if not isinstance(header, dict):
+        raise ValueError('invalid backup header')
+    # Existing V1 archives predate purpose. Only that exact legacy schema is
+    # interpreted as MEASURED; failure evidence always requires its explicit type.
+    if 'purpose' in header:
+        purpose = header['purpose']
+        if not isinstance(purpose, str) or purpose not in POLICIES:
+            raise ValueError('unknown evidence purpose')
+        expected.add('purpose')
+        if purpose == GATE_FAILURE:
+            expected.update(('benchmarkStatus', 'failure'))
+            if header.get('benchmarkStatus') != 'NOT_RUN':
+                raise ValueError('gate failure cannot contain a measured benchmark status')
+            validate_failure_identity(header.get('failure'))
     if (not isinstance(header, dict) or set(header) != expected or header['codec'] != 'ustar.xz'
             or not isinstance(header['session'], str) or not SESSION.fullmatch(header['session'])):
         raise ValueError('invalid backup header')
@@ -330,7 +511,7 @@ def receive(log, archive, limits=DEFAULT):
                     raise ValueError('multiple evidence sessions')
                 if len(content) > 2048:
                     raise ValueError('oversized evidence header')
-                header = json.loads(content)
+                header = parse_json(content)
                 validate_header(header, limits)
                 continue
             if header is None:
@@ -341,7 +522,7 @@ def receive(log, archive, limits=DEFAULT):
             if kind == 'FILE':
                 if count or len(rows) >= header['files'] or len(body) > 1024:
                     raise ValueError('late or excessive manifest rows')
-                rows.append(json.loads(body))
+                rows.append(parse_json(body))
             elif kind == 'CHUNK':
                 if not count:
                     validate_rows(rows, header, limits)
@@ -472,10 +653,16 @@ def restore(log, output, limits=DEFAULT):
         header, rows = receive(log, archive, limits)
         staged.mkdir()
         unpack(archive, staged, rows, limits)
-        if select(staged, limits) != rows:
+        purpose = header.get('purpose', MEASURED)
+        if select(staged, limits, purpose=purpose) != rows:
             raise ValueError('restored original manifests or selected population differ')
-        receipt = dict(status='RESTORED_AND_HASH_VERIFIED', transport=header, files=rows,
-            scope='Transport integrity only; original benchmark validators must still run.')
+        if purpose == GATE_FAILURE:
+            marker = read_json(regular(staged, FAILURE_MANIFEST), limits.manifest)
+            if marker['identity'] != header['failure']:
+                raise ValueError('restored gate failure identity differs from header')
+        receipt = dict(status=('RESTORED_GATE_FAILURE_NOT_RUN' if purpose == GATE_FAILURE
+                               else 'RESTORED_AND_HASH_VERIFIED'), transport=header, files=rows,
+                       scope=evidence_scope(purpose))
         # Keep this separate from measurement/cold; their original manifests stay exact.
         (staged/'evidence-log-restore.json').write_text(json.dumps(receipt, indent=2)+'\n')
         if output.exists() or output.is_symlink():
@@ -491,13 +678,25 @@ if __name__ == '__main__':
     encode.add_argument('--root', type=Path, required=True)
     encode.add_argument('--session', required=True)
     encode.add_argument('--receipt', type=Path)
+    encode.add_argument('--purpose', choices=tuple(POLICIES), default=MEASURED)
+    failure = actions.add_parser('mark-failure')
+    failure.add_argument('--root', type=Path, required=True)
+    failure.add_argument('--run-id', required=True)
+    failure.add_argument('--attempt', required=True)
+    failure.add_argument('--source', required=True)
+    failure.add_argument('--phase', choices=('PRE_MEASUREMENT',), required=True)
     decode = actions.add_parser('restore')
     decode.add_argument('--log', type=Path, required=True)
     decode.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.action == 'emit':
-        summary = emit(args.root, args.session, receipt=args.receipt)
+        summary = emit(args.root, args.session, receipt=args.receipt, purpose=args.purpose)
         print(json.dumps(dict(status='EMITTED', **summary)), file=sys.stderr)
+    elif args.action == 'mark-failure':
+        value = mark_gate_failure(args.root, dict(runId=args.run_id, attempt=args.attempt,
+                                 source=args.source, phase=args.phase))
+        print(json.dumps(dict(status='GATE_FAILURE', benchmarkStatus=value['benchmarkStatus'],
+                              **value['identity'])))
     else:
         value = restore(args.log, args.output)
         print(json.dumps(dict(status=value['status'], **value['transport'])))

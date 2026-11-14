@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "evidenceClass": "CORRECTNESS_FIXTURE_ONLY",
+  "benchmark": "NOT_RUN",
+  "java": [
+    {
+      "task": "test",
+      "name": "TEST-io.hyperraft.benchmark.BenchmarkRecordingTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "TEST-io.hyperraft.benchmark.AtomicWriteProbeTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "task": "singleWriteTest",
+      "name": "TEST-io.hyperraft.benchmark.SingleWriteReadinessTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "python": {
+    "tests": 274,
+    "failures": 0
+  },
+  "pipeline": "PASS: native recording/export/strict Python qualifier",
+  "productionAlgorithm": "unchanged from9259590bd818c899b218687e4e76368071274e44",
+  "initialTestFixtureFailure": "Nested marker classes were loaded by test discovery; isolated test loader corrected the fixture. Initial failure retained.",
+  "sourceFiles": {
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkRecording.java": "2b3fd031abd3df23c408e2c3fc0de7215d0f53aecd8e6c3ecec0aa543ba61b71",
+    "scripts/benchmark/normal_delivery_analysis.py": "1acbda69e26ce4b51091c0465563d929b15219573df1135352546144190a63dd",
+    "scripts/benchmark/evidence_log_archive.py": "27359e60f241aafb71ce671e0665bb5d5a802e609c44e5dc45e903657283aeb4",
+    "docs/benchmark/analysis/2026-11-14-owner-turn-progress/publication/independent-cold-source-check.py": "76b8a2b997f739282d58a9e9d838f4cdc49b835399abeff57571cfa00fd0b9d9"
+  }
+}
