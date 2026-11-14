@@ -186,4 +186,175 @@ class SendPathAnalysisTest(unittest.TestCase):
         self.assertEqual(18,len(schedule(EXPERIMENT)))
 
 
+class MultiFlightAnalysisTest(unittest.TestCase):
+    @staticmethod
+    def rpc(identity, first, last, start, end, phases, term=1, status='ADVANCED', ack=None):
+        events=[dict(type='io.hyperraft.PeerReplicationProbe',stage='TRACK',thread=1,
+                     peer='p',term=term,requestId=identity,firstIndex=first,lastIndex=last,atNanos=start),
+                dict(type='io.hyperraft.PeerReplicationProbe',stage='ACK',thread=1,
+                     peer='p',term=term,requestId=identity,status=status,
+                     ackMatch=last if ack is None else ack,atNanos=end)]
+        for stage,at in zip(('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT'),phases):
+            events.append(dict(type='io.hyperraft.WriteStage',stage=stage,node='p',thread=2,
+                               firstIndex=first,lastIndex=last,startNanos=at,endNanos=at))
+        for stage,a,b,thread in [
+                ('io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage',end-5,end-2,3),
+                ('io.hyperraft.runtime.replica.ReplicaInbox.receive',end-4,end-3,3),
+                ('H_ACK_HANDLE',end-1,end+1,1)]:
+            events.append(dict(type='io.hyperraft.SendPathProbe',stage=stage,peer='p',
+                               requestId=identity,startNanos=a,endNanos=b,thread=thread,allowed=True))
+        return events
+
+    @classmethod
+    def two(cls):
+        return (cls.rpc(8,2,3,0,40,(5,10,30,35))
+                + cls.rpc(9,4,5,2,90,(8,15,60,70)))
+
+    def analyse(self, events, **kwargs):
+        audit=[]
+        path=earlier_flights(events,1,{'p'},audit=audit,allow_multi_flight=True,**kwargs)['p']
+        return path,audit
+
+    def test_historical_default_still_rejects_multiple_data_flights(self):
+        with self.assertRaisesRegex(ValueError,'W1'):
+            earlier_flights(self.two(),1,{'p'})
+
+    def test_two_different_phases_are_overlap_not_two_additive_causes(self):
+        path,audit=self.analyse(self.two())
+        self.assertEqual('PREVIOUS_OUTBOUND',path.at(1))
+        self.assertEqual('MULTIPLE_EARLIER_FLIGHTS',path.at(12))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(40))
+        self.assertEqual('PREVIOUS_FOLLOWER_COMPLETION',path.at(60))
+        self.assertEqual('PREVIOUS_ACK_RETURN',path.at(70))
+        self.assertIsNone(path.at(90))
+        overlaps=[row for row in audit if row['status']=='MULTIPLE_EARLIER_FLIGHTS']
+        self.assertTrue(any({flight['phase'] for flight in row['active']} == {
+            'PREVIOUS_FOLLOWER_IO_OTHER','PREVIOUS_FOLLOWER_QUEUE'} for row in overlaps))
+        parts,_=partition(0,90,10,'p',Timeline([(0,(False,6,False))]),
+                          Timeline([(0,True)]),Timeline([]),path)
+        self.assertEqual(90,sum(parts.values()))
+        self.assertEqual(38,parts['MULTIPLE_EARLIER_FLIGHTS'])
+
+    def test_later_ack_cumulatively_retires_older_then_late_ignored_ack_leaves_no_ghost(self):
+        events=(self.rpc(8,2,3,0,100,(5,10,30,35),status='IGNORED')
+                + self.rpc(9,4,5,2,90,(8,15,60,70)))
+        path,audit=self.analyse(events,require_ack=True)
+        self.assertEqual('UNKNOWN_CUMULATIVE_ACK',path.at(1))
+        self.assertEqual('MULTIPLE_EARLIER_FLIGHTS',path.at(80))
+        self.assertIsNone(path.at(90))
+        self.assertIsNone(path.at(110))
+        retired=[row for row in audit if row.get('terminal')]
+        self.assertEqual({8,9},{row['requestId'] for row in retired})
+        old=next(row for row in retired if row['requestId']==8)
+        self.assertEqual((90,9,'UNKNOWN_CUMULATIVE_ACK'),
+                         (old['end'],old['retiredByRequestId'],old['status']))
+
+    def test_raw_ack_match_is_capped_by_its_own_request_before_retiring_prefix(self):
+        events=self.two()
+        next(e for e in events if e['stage']=='ACK' and e['requestId']==8)['ackMatch']=5
+        path,audit=self.analyse(events)
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(50))
+        self.assertEqual(90,next(row['end'] for row in audit if row.get('requestId')==9))
+
+    def test_partial_success_clears_all_peer_flights_without_claiming_full_ack_path(self):
+        events=(self.rpc(8,2,3,0,100,(5,10,30,35),status='IGNORED')
+                + self.rpc(9,4,5,2,90,(8,15,60,70),ack=4))
+        path,audit=self.analyse(events,require_ack=True)
+        self.assertIsNone(path.at(90))
+        self.assertEqual({'UNKNOWN_PARTIAL_ACK_RESET'},
+                         {row['status'] for row in audit if row.get('terminal')})
+        self.assertEqual({8,9},{row['requestId'] for row in audit if row.get('terminal')})
+
+    def test_rewind_clears_all_and_reused_indexes_do_not_reuse_old_follower_markers(self):
+        events=(self.rpc(8,2,3,0,40,(5,10,30,35),status='REWOUND',ack=0)
+                + self.rpc(9,4,5,2,90,(8,15,60,70),status='IGNORED')
+                + self.rpc(10,2,3,50,120,(55,60,90,100)))
+        path,audit=self.analyse(events)
+        self.assertIsNone(path.at(45))
+        self.assertEqual('UNKNOWN_REUSED_LOG_RANGE',path.at(75))
+        self.assertIsNone(path.at(120))
+        self.assertEqual(2,len([row for row in audit if row.get('retirementReason')=='UNKNOWN_REWOUND']))
+
+    def test_ignored_ack_does_not_retire_a_still_live_identity(self):
+        events=self.rpc(8,2,3,0,90,(5,10,60,70))
+        events.append(dict(type='io.hyperraft.PeerReplicationProbe',stage='ACK',thread=1,
+                           peer='p',term=1,requestId=8,atNanos=20,status='IGNORED',ackMatch=0))
+        path,audit=self.analyse(events)
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(50))
+        self.assertEqual(1,len([row for row in audit if row.get('terminal')]))
+        self.assertIsNone(path.at(90))
+
+    def test_retry_is_one_identity_and_unknown_stops_when_that_flight_retires(self):
+        events=self.two()+[dict(type='io.hyperraft.PeerReplicationProbe',stage='RETRY',thread=1,
+            peer='p',term=1,requestId=8,atNanos=5,firstIndex=2,lastIndex=3)]
+        with self.assertRaisesRegex(ValueError,'per-attempt'):
+            self.analyse(events)
+        path,audit=self.analyse(events,allow_retry_unknown=True)
+        self.assertEqual('PREVIOUS_RETRY_UNRESOLVED',path.at(1))
+        self.assertEqual('MULTIPLE_EARLIER_FLIGHTS',path.at(10))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(50))
+        self.assertEqual(2,len([row for row in audit if row.get('terminal')]))
+
+    def test_required_windows_are_half_open_and_irrelevant_retry_does_not_poison_them(self):
+        events=self.two()+[dict(type='io.hyperraft.PeerReplicationProbe',stage='RETRY',thread=1,
+            peer='p',term=1,requestId=8,atNanos=5,firstIndex=2,lastIndex=3)]
+        path,audit=self.analyse(events,required_windows={'p':[(40,90)]})
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(50))
+        self.assertEqual({9},{row['requestId'] for row in audit if row.get('terminal')})
+        empty,_=self.analyse(events,required_windows={'p':[(90,100)]})
+        self.assertIsNone(empty.at(95))
+
+    def test_epoch_reuse_cannot_match_old_ack_to_the_new_request(self):
+        old=[e for e in self.rpc(8,2,3,0,40,(5,10,30,35)) if e['stage']!='ACK']
+        events=old+self.rpc(8,2,3,50,120,(55,60,90,100),term=2)
+        # The probe stores the current owner term, even for an old incoming ACK.
+        events.append(dict(type='io.hyperraft.PeerReplicationProbe',stage='ACK',thread=1,
+            peer='p',term=2,requestId=8,atNanos=60,status='IGNORED',ackMatch=3))
+        path,audit=self.analyse(events)
+        self.assertEqual('UNKNOWN_EPOCH_RESET',path.at(20))
+        self.assertEqual('UNKNOWN_REUSED_LOG_RANGE',path.at(75))
+        self.assertIsNone(path.at(120))
+        retired=[row for row in audit if row.get('terminal')]
+        self.assertEqual([(1,50),(2,120)],[(row['term'],row['end']) for row in retired])
+
+    def test_unobserved_reset_is_bounded_by_next_noncontiguous_track(self):
+        events=[e for e in self.rpc(8,2,3,0,40,(5,10,30,35)) if e['stage']!='ACK']
+        events+=self.rpc(9,8,9,50,120,(55,60,90,100))
+        path,audit=self.analyse(events)
+        self.assertEqual('UNKNOWN_UNOBSERVED_WINDOW_RESET',path.at(20))
+        self.assertEqual('PREVIOUS_FOLLOWER_IO_OTHER',path.at(75))
+        self.assertIsNone(path.at(120))
+
+    def test_unfinished_flight_keeps_unknown_coverage_but_is_not_reported_retired(self):
+        events=[e for e in self.rpc(8,2,3,0,40,(5,10,30,35)) if e['stage']!='ACK']
+        path,audit=self.analyse(events,required_windows={'p':[(10,80)]})
+        self.assertEqual('UNKNOWN_UNOBSERVED_RETIREMENT',path.at(70))
+        self.assertIsNone(path.at(80))
+        self.assertFalse(audit[0]['terminal'])
+        self.assertIsNone(audit[0]['retiredByRequestId'])
+
+    def test_multi_flight_mode_rejects_missing_term_and_invented_stale_status(self):
+        events=self.rpc(8,2,3,0,90,(5,10,60,70))
+        events[0].pop('term')
+        with self.assertRaisesRegex(ValueError,'explicit nonnegative term'):
+            self.analyse(events)
+        events[0]['term']=1
+        events[1]['status']='STALE'
+        with self.assertRaisesRegex(ValueError,'unsupported native acknowledgement'):
+            self.analyse(events)
+
+    def test_multi_flight_mode_does_not_relax_exact_ack_observations_for_single_active_flight(self):
+        events=self.rpc(8,2,3,0,90,(5,10,60,70))
+        path,_=self.analyse(events,require_ack=True)
+        self.assertEqual('PREVIOUS_ACK_PROCESSING',path.at(89))
+        with self.assertRaisesRegex(ValueError,'ACK delivery'):
+            self.analyse(events[:-1],require_ack=True)
+
+    def test_failed_probe_is_invalid_evidence_not_a_long_unknown_flight(self):
+        events=self.two()+[dict(type='io.hyperraft.PeerReplicationProbe',stage='PROBE_FAILED',
+                               thread=1,atNanos=5,status='TRACK:reflection failed')]
+        with self.assertRaisesRegex(ValueError,'probe failed'):
+            self.analyse(events)
+
+
 if __name__=='__main__':unittest.main()

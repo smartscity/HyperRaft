@@ -187,16 +187,26 @@ def require_analysis_digests(report, summary):
         raise ValueError('derived analysis differs from qualified sidecar digests')
 
 
-def require_native_settings(engine, kind, native):
-    """Reject configuration drift rather than comparing unequal window/batch limits."""
+def require_native_settings(engine, kind, native, durability=None, replication_window=1):
+    """Reject unequal native settings; retain compatibility with archived labels.
+
+    The historical durability label described an older implementation and is not
+    physical I/O evidence. New experiments can require an exact semantic label
+    and independently qualify the implementation at each pinned source commit.
+    """
     if engine == 'JRAFT':
         expected = dict(maxReplicatorInflightMsgs=1, maxEntriesSize=32,
                         maxByteCountPerRpc=49152, applyBatch=32, pipeline=True,
                         sync=True, syncMeta=True, disruptorBufferSize=4096)
     elif kind != 'diagnostic':
-        expected = dict(replicationWindowRequested=1, appendEntries=32,
+        labels = ((durability,) if durability is not None else (
+            'WAL force; metadata replace and directory force; committed Apply success',
+            'Durable log and recovery metadata before committed Apply success'))
+        if native.get('durability') not in labels:
+            raise ValueError(engine + ' native configuration mismatch: durability contract')
+        expected = dict(replicationWindowRequested=replication_window, appendEntries=32,
                         appendBytes=49152, batchWaitNanos=0, nodes=3, groups=1,
-                        durability='WAL force; metadata replace and directory force; committed Apply success')
+                        durability=native['durability'])
     else:
         # The H diagnostic target has no native-settings projection. Its window,
         # mode and successful Apply history are independently checked by the
@@ -256,9 +266,9 @@ def validate(output, report):
     return summary
 
 
-def validate_cold_population(output, report):
+def validate_cold_population(output, report, replication_window=1):
     from normal_delivery_analysis import analyze as delivery_analysis
-    summary = single_validate(output, report, write_summary=False)
+    summary = single_validate(output, report, write_summary=False, replication_window=replication_window)
     for sample in summary['samples']:
         if sample['diagnostic']:
             sample['deliveryDetail'] = delivery_analysis(

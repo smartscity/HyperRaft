@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.OutboundPublicationProbeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:49:55.158Z" hostname="LideMacBook-Pro-2.local" time="0.132">
+  <properties/>
+  <testcase name="backpressureAbortAndRetainedOfferAreDifferentAttempts(Path)" classname="io.hyperraft.benchmark.OutboundPublicationProbeTest" time="0.069"/>
+  <testcase name="oldAndNewEncodingsRetainTheSameIdentityWithoutLinkingNewApisInObserver(Path)" classname="io.hyperraft.benchmark.OutboundPublicationProbeTest" time="0.031"/>
+  <testcase name="observationFailureIsExplicitAndDoesNotAuthorizePublication(Path)" classname="io.hyperraft.benchmark.OutboundPublicationProbeTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -86,6 +86,12 @@ final class HyperRaftAccountTarget implements AccountComparisonTarget {
     }
 
     @Override
+    public java.util.Map<String, Object> nativeSettings() {
+        return java.util.Map.of("observability", fleet.observationSettings(),
+                "replicationPolicy", fleet.replicationSettings());
+    }
+
+    @Override
     public List<GroupId> groups() {
         return fleet.groups();
     }

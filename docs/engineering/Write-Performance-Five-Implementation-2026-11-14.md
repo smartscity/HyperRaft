@@ -31,7 +31,7 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 | S3 | Bounded batch staging and metadata scratch with original bytes/force order | b33988e | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
 | S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | 7cb2363 | PASS: Runtime 256 + Server 32 + integration 203; Transport/Aeron 89 | NOT RUN |
 | S5-D1 / H_NOTICE | Useful terminal notices; repeat publication after consumed invalidation; registration-failure cleanup | fed249f | PASS: Server 51 + affected Runtime 14 + typed integration 43 | NOT RUN |
-| S5-D2 / H_AFTER | First-terminal receipt delivery on existing result lanes | This checkpoint commit | PASS: Server 60 + typed integration 44 | NOT RUN |
+| S5-D2 / H_AFTER | First-terminal receipt delivery on existing result lanes | 6250c55 | PASS: Server 60 + typed integration 44 | NOT RUN |
 
 Each production checkpoint is built and validated before the next stage. Common
 benchmark/probe code is frozen separately and used for all runtime checkpoints.

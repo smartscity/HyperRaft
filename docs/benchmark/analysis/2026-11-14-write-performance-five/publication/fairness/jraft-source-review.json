@@ -1,0 +1,56 @@
+{
+  "sourceArtifact": "https://repo.maven.apache.org/maven2/com/alipay/sofa/jraft-core/1.4.1/jraft-core-1.4.1-sources.jar",
+  "sourceArtifactSha256": "0aa1a58047ae16befbb2ac545d48f41a3f2028d08f7de9f06cddf555160a1ef3",
+  "version": "1.4.1",
+  "files": {
+    "core/NodeImpl.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/core/NodeImpl.java",
+      "sourceJarSha256": "900b37e09a90cf45528ae6e2fa662b4def72bac1936dc36d1963f8ad31ca0aac",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/NodeImpl.java",
+      "githubTagSha256": "900b37e09a90cf45528ae6e2fa662b4def72bac1936dc36d1963f8ad31ca0aac",
+      "identicalBytes": true,
+      "identicalLines": true
+    },
+    "storage/impl/LogManagerImpl.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/storage/impl/LogManagerImpl.java",
+      "sourceJarSha256": "f26c5669222aecf495998acec0251b2c42594057330c88e282ae3b219472c041",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/storage/impl/LogManagerImpl.java",
+      "githubTagSha256": "f26c5669222aecf495998acec0251b2c42594057330c88e282ae3b219472c041",
+      "identicalBytes": true,
+      "identicalLines": true
+    },
+    "storage/impl/RocksDBLogStorage.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/storage/impl/RocksDBLogStorage.java",
+      "sourceJarSha256": "b392269d99580297004cbff8680eafee131a8ade4117ae3715b29b90817880aa",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/storage/impl/RocksDBLogStorage.java",
+      "githubTagSha256": "b392269d99580297004cbff8680eafee131a8ade4117ae3715b29b90817880aa",
+      "identicalBytes": true,
+      "identicalLines": true
+    },
+    "core/Replicator.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/core/Replicator.java",
+      "sourceJarSha256": "7c082718b8b270b21f20fcb958bfd1eb851cdd6646cd726813abf2cd5fa1a210",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/Replicator.java",
+      "githubTagSha256": "7c082718b8b270b21f20fcb958bfd1eb851cdd6646cd726813abf2cd5fa1a210",
+      "identicalBytes": true,
+      "identicalLines": true
+    },
+    "core/BallotBox.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/core/BallotBox.java",
+      "sourceJarSha256": "927cfcf572d1013421102d71504fb0513d738970d31d2dc4a3e2439bd83f3d92",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/BallotBox.java",
+      "githubTagSha256": "927cfcf572d1013421102d71504fb0513d738970d31d2dc4a3e2439bd83f3d92",
+      "identicalBytes": true,
+      "identicalLines": true
+    },
+    "core/FSMCallerImpl.java": {
+      "sourceJarPath": "/tmp/hyperraft-jraft-source-1.4.1/core/FSMCallerImpl.java",
+      "sourceJarSha256": "708a8f76f4ef2b12b42919726ff032a6dd8aae6b29439178468a825080f08c8e",
+      "githubTagUrl": "https://raw.githubusercontent.com/sofastack/sofa-jraft/v1.4.1/jraft-core/src/main/java/com/alipay/sofa/jraft/core/FSMCallerImpl.java",
+      "githubTagSha256": "708a8f76f4ef2b12b42919726ff032a6dd8aae6b29439178468a825080f08c8e",
+      "identicalBytes": true,
+      "identicalLines": true
+    }
+  },
+  "scope": "Read-only source review. No benchmark executed."
+}

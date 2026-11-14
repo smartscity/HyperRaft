@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalStageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:50:33.095Z" hostname="LideMacBook-Pro-2.local" time="43.827">
+  <properties/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="18.347"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="11.292"/>
+  <testcase name="[1] HYPERRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="9.262"/>
+  <testcase name="[2] JRAFT" classname="io.hyperraft.benchmark.NormalStageTest" time="4.456"/>
+  <testcase name="retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(Path)" classname="io.hyperraft.benchmark.NormalStageTest" time="0.455"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

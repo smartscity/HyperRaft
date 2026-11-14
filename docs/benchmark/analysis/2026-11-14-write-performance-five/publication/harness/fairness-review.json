@@ -1,0 +1,984 @@
+{
+  "status": "PYTHON_AND_STATIC_PASS",
+  "head": "b33988ef6bbee84b1995e94e61802071916162c0",
+  "python": {
+    "tests": 132,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 19.377,
+    "command": "PYTHONPATH=scripts/benchmark python3 -B -m unittest test_normal_write_performance_stages test_normal_write_performance_stages_report test_normal_outbound_publication test_normal_send_path_analysis test_evidence_log_archive test_normal_owner_turn_progress test_normal_five_changes test_normal_single_write test_normal_structural_review test_normal_path_optimization -q"
+  },
+  "workflow": {
+    "yaml": "PASS",
+    "bashSyntaxBlocks": 12,
+    "pythonAstBlocks": 6,
+    "gitDiffCheck": "PASS"
+  },
+  "sourcePersistence": {
+    "before": {
+      "commit": "c61ec77c4c78f4c81acca74680f715533ad7de3d",
+      "status": "SOURCE_QUALIFIED",
+      "files": {
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+      },
+      "evidence": [
+        {
+          "fact": "dataForceFalse",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 37,
+          "snippet": "LogSegment.force(channel, false, observer, io);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "retainedDataChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 48,
+          "snippet": "channel = FileChannel.open(target, StandardOpenOption.WRITE);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "perRecordWrites",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 33,
+          "snippet": "for (ByteBuffer record : records) {\n                io.write(channel, record);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "segmentHeader20",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 14,
+          "snippet": "HEADER_BYTES = 20;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordHeader29",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 15,
+          "snippet": "RECORD_HEADER_BYTES = 29;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordOverhead33",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 16,
+          "snippet": "RECORD_OVERHEAD = RECORD_HEADER_BYTES + Integer.BYTES;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "segmentRecordVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 20,
+          "snippet": "VERSION = 1;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 23,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 8,
+          "snippet": "CRC32C",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "checkpointEvery4096Updates",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 21,
+          "snippet": "MAX_RECORDS = 4096;",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "journalFile",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 24,
+          "snippet": "FILE_NAME = \"log.meta.journal\";",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "boundedCheckpointTrigger",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 87,
+          "snippet": "if (cursor.records() == MAX_RECORDS) {\n            checkpoint();",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "publishAfterMetadataForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 97,
+          "snippet": "force();\n            cursor = new Cursor(",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataForceTrue",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 176,
+          "snippet": "io.force(channel, true);",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "checkpointAtomicReplacement",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 106,
+          "snippet": "checkpointFile().replace(codec.encodeCheckpoint",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "retainedJournalChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 120,
+          "snippet": "FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataEncoding",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 91,
+          "snippet": "byte[] record = codec.encodeUpdate(nextSequence, metadata)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "guard60",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 15,
+          "snippet": "GUARD_BYTES = 60;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpoint68",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 16,
+          "snippet": "HEADER_BYTES = 68;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "update52",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 17,
+          "snippet": "RECORD_BYTES = 52;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "guardVersion2",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 42,
+          "snippet": "allocate(GUARD_BYTES, GUARD_MAGIC, 2)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpointVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 54,
+          "snippet": "allocate(HEADER_BYTES, HEADER_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "updateVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 76,
+          "snippet": "validate(raw, RECORD_BYTES, RECORD_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 32,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 6,
+          "snippet": "CRC32C",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "replacementFileForceRenameDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java",
+          "line": 90,
+          "snippet": "io.force(channel, true);\n                if (forceObserver != null) {\n                    observe(forceObserver, System.nanoTime() - started);\n                }\n            }\n            Files.move(\n                    temporary,\n                    path,\n                    StandardCopyOption.ATOMIC_MOVE,\n                    StandardCopyOption.REPLACE_EXISTING);\n            try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {\n                long started = directoryForceObserver == null ? 0 : System.nanoTime();\n                io.force(channel, true);",
+          "fileSha256": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc"
+        },
+        {
+          "fact": "newSegmentFileAndDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java",
+          "line": 64,
+          "snippet": "force(channel, true, observer, io);\n            }\n            forceDirectory(path.getParent(), observer, io);",
+          "fileSha256": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1"
+        },
+        {
+          "fact": "appendDataBeforeMetadata",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 159,
+          "snippet": "segments.append(entries);\n            publish(new DurableLogMetadata",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        },
+        {
+          "fact": "metadataUsesJournal",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 467,
+          "snippet": "metadataJournal.publish(after);",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        }
+      ],
+      "scope": "normal-write segment and recovery-boundary metadata; not term/vote or snapshot files",
+      "data": {
+        "format": "v1 big-endian CRC32C; 20-byte segment header; 33-byte record overhead",
+        "append": "one DurableFileIo.write invocation per encoded record",
+        "ordinaryForce": "force(false) after segment batch writes"
+      },
+      "metadata": {
+        "format": "v2 60-byte guard; v1 68-byte checkpoint and 52-byte updates; big-endian CRC32C",
+        "ordinaryUpdate": "append to retained log.meta.journal, force(true), then publish metadata",
+        "encoding": "new encoded update byte array",
+        "checkpoint": "at 4096 prior updates: file force(true), atomic replace, directory force(true)"
+      },
+      "segmentCreation": "new segment header force(true), then directory force(true)",
+      "physicalWriteCalls": "UNKNOWN",
+      "physicalForceCounts": "UNKNOWN"
+    },
+    "a1": {
+      "commit": "c36cac67a62c53318c8b45c7a5597d56fec0fcae",
+      "status": "SOURCE_QUALIFIED",
+      "files": {
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+      },
+      "evidence": [
+        {
+          "fact": "dataForceFalse",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 37,
+          "snippet": "LogSegment.force(channel, false, observer, io);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "retainedDataChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 48,
+          "snippet": "channel = FileChannel.open(target, StandardOpenOption.WRITE);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "perRecordWrites",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 33,
+          "snippet": "for (ByteBuffer record : records) {\n                io.write(channel, record);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "segmentHeader20",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 14,
+          "snippet": "HEADER_BYTES = 20;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordHeader29",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 15,
+          "snippet": "RECORD_HEADER_BYTES = 29;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordOverhead33",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 16,
+          "snippet": "RECORD_OVERHEAD = RECORD_HEADER_BYTES + Integer.BYTES;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "segmentRecordVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 20,
+          "snippet": "VERSION = 1;",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 23,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "recordCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 8,
+          "snippet": "CRC32C",
+          "fileSha256": "5be190d02aa515b9b69a1ab05d922f21743bf503c112a8d62679c646bf448806"
+        },
+        {
+          "fact": "checkpointEvery4096Updates",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 21,
+          "snippet": "MAX_RECORDS = 4096;",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "journalFile",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 24,
+          "snippet": "FILE_NAME = \"log.meta.journal\";",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "boundedCheckpointTrigger",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 87,
+          "snippet": "if (cursor.records() == MAX_RECORDS) {\n            checkpoint();",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "publishAfterMetadataForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 97,
+          "snippet": "force();\n            cursor = new Cursor(",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataForceTrue",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 176,
+          "snippet": "io.force(channel, true);",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "checkpointAtomicReplacement",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 106,
+          "snippet": "checkpointFile().replace(codec.encodeCheckpoint",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "retainedJournalChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 120,
+          "snippet": "FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataEncoding",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 91,
+          "snippet": "byte[] record = codec.encodeUpdate(nextSequence, metadata)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "guard60",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 15,
+          "snippet": "GUARD_BYTES = 60;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpoint68",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 16,
+          "snippet": "HEADER_BYTES = 68;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "update52",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 17,
+          "snippet": "RECORD_BYTES = 52;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "guardVersion2",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 42,
+          "snippet": "allocate(GUARD_BYTES, GUARD_MAGIC, 2)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpointVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 54,
+          "snippet": "allocate(HEADER_BYTES, HEADER_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "updateVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 76,
+          "snippet": "validate(raw, RECORD_BYTES, RECORD_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 32,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 6,
+          "snippet": "CRC32C",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "replacementFileForceRenameDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java",
+          "line": 90,
+          "snippet": "io.force(channel, true);\n                if (forceObserver != null) {\n                    observe(forceObserver, System.nanoTime() - started);\n                }\n            }\n            Files.move(\n                    temporary,\n                    path,\n                    StandardCopyOption.ATOMIC_MOVE,\n                    StandardCopyOption.REPLACE_EXISTING);\n            try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {\n                long started = directoryForceObserver == null ? 0 : System.nanoTime();\n                io.force(channel, true);",
+          "fileSha256": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc"
+        },
+        {
+          "fact": "newSegmentFileAndDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java",
+          "line": 64,
+          "snippet": "force(channel, true, observer, io);\n            }\n            forceDirectory(path.getParent(), observer, io);",
+          "fileSha256": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1"
+        },
+        {
+          "fact": "appendDataBeforeMetadata",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 159,
+          "snippet": "segments.append(entries);\n            publish(new DurableLogMetadata",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        },
+        {
+          "fact": "metadataUsesJournal",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 467,
+          "snippet": "metadataJournal.publish(after);",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        }
+      ],
+      "scope": "normal-write segment and recovery-boundary metadata; not term/vote or snapshot files",
+      "data": {
+        "format": "v1 big-endian CRC32C; 20-byte segment header; 33-byte record overhead",
+        "append": "one DurableFileIo.write invocation per encoded record",
+        "ordinaryForce": "force(false) after segment batch writes"
+      },
+      "metadata": {
+        "format": "v2 60-byte guard; v1 68-byte checkpoint and 52-byte updates; big-endian CRC32C",
+        "ordinaryUpdate": "append to retained log.meta.journal, force(true), then publish metadata",
+        "encoding": "new encoded update byte array",
+        "checkpoint": "at 4096 prior updates: file force(true), atomic replace, directory force(true)"
+      },
+      "segmentCreation": "new segment header force(true), then directory force(true)",
+      "physicalWriteCalls": "UNKNOWN",
+      "physicalForceCounts": "UNKNOWN"
+    },
+    "buffers": {
+      "commit": "1fbfea261b6fc159cd171bf791fc6543a2d7e8db",
+      "status": "SOURCE_QUALIFIED",
+      "files": {
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+      },
+      "evidence": [
+        {
+          "fact": "dataForceFalse",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 37,
+          "snippet": "LogSegment.force(channel, false, observer, io);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "retainedDataChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 48,
+          "snippet": "channel = FileChannel.open(target, StandardOpenOption.WRITE);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "perRecordWrites",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 33,
+          "snippet": "for (ByteBuffer record : records) {\n                io.write(channel, record);",
+          "fileSha256": "1ff98f211dc357ebde4a72d859bca2c2eb752c17013fda24d299012ee20ec105"
+        },
+        {
+          "fact": "segmentHeader20",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 14,
+          "snippet": "HEADER_BYTES = 20;",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "recordHeader29",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 15,
+          "snippet": "RECORD_HEADER_BYTES = 29;",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "recordOverhead33",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 16,
+          "snippet": "RECORD_OVERHEAD = RECORD_HEADER_BYTES + Integer.BYTES;",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "segmentRecordVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 20,
+          "snippet": "VERSION = 1;",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "recordBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 23,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "recordCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 8,
+          "snippet": "CRC32C",
+          "fileSha256": "c86227a7bdf4590cb32af6fabed6ba550bbe4f2b4c58ef420937bbe8ca8d1771"
+        },
+        {
+          "fact": "checkpointEvery4096Updates",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 21,
+          "snippet": "MAX_RECORDS = 4096;",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "journalFile",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 24,
+          "snippet": "FILE_NAME = \"log.meta.journal\";",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "boundedCheckpointTrigger",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 87,
+          "snippet": "if (cursor.records() == MAX_RECORDS) {\n            checkpoint();",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "publishAfterMetadataForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 97,
+          "snippet": "force();\n            cursor = new Cursor(",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataForceTrue",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 176,
+          "snippet": "io.force(channel, true);",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "checkpointAtomicReplacement",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 106,
+          "snippet": "checkpointFile().replace(codec.encodeCheckpoint",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "retainedJournalChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 120,
+          "snippet": "FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "metadataEncoding",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 91,
+          "snippet": "byte[] record = codec.encodeUpdate(nextSequence, metadata)",
+          "fileSha256": "22a6c3acbb33ae8a9f62fa910cfd52281424d6e20da73cea064a0983f3c32a42"
+        },
+        {
+          "fact": "guard60",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 15,
+          "snippet": "GUARD_BYTES = 60;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpoint68",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 16,
+          "snippet": "HEADER_BYTES = 68;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "update52",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 17,
+          "snippet": "RECORD_BYTES = 52;",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "guardVersion2",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 42,
+          "snippet": "allocate(GUARD_BYTES, GUARD_MAGIC, 2)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "checkpointVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 54,
+          "snippet": "allocate(HEADER_BYTES, HEADER_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "updateVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 76,
+          "snippet": "validate(raw, RECORD_BYTES, RECORD_MAGIC, 1)",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 32,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "journalCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 6,
+          "snippet": "CRC32C",
+          "fileSha256": "6306b7fd97fa72490b25a44e51a98630a7e904b07a96f2371e8d451bc7013bc7"
+        },
+        {
+          "fact": "replacementFileForceRenameDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java",
+          "line": 90,
+          "snippet": "io.force(channel, true);\n                if (forceObserver != null) {\n                    observe(forceObserver, System.nanoTime() - started);\n                }\n            }\n            Files.move(\n                    temporary,\n                    path,\n                    StandardCopyOption.ATOMIC_MOVE,\n                    StandardCopyOption.REPLACE_EXISTING);\n            try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {\n                long started = directoryForceObserver == null ? 0 : System.nanoTime();\n                io.force(channel, true);",
+          "fileSha256": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc"
+        },
+        {
+          "fact": "newSegmentFileAndDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java",
+          "line": 64,
+          "snippet": "force(channel, true, observer, io);\n            }\n            forceDirectory(path.getParent(), observer, io);",
+          "fileSha256": "51f3c0b7cbb9368bcb386eb3530cff529a797055acc047d41185fe0504fffcb1"
+        },
+        {
+          "fact": "appendDataBeforeMetadata",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 159,
+          "snippet": "segments.append(entries);\n            publish(new DurableLogMetadata",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        },
+        {
+          "fact": "metadataUsesJournal",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 467,
+          "snippet": "metadataJournal.publish(after);",
+          "fileSha256": "33c0fa6f4f64dd2d4f90d40d6044285f30aa0a1ac47360453b89e413c2157c43"
+        }
+      ],
+      "scope": "normal-write segment and recovery-boundary metadata; not term/vote or snapshot files",
+      "data": {
+        "format": "v1 big-endian CRC32C; 20-byte segment header; 33-byte record overhead",
+        "append": "one DurableFileIo.write invocation per encoded record",
+        "ordinaryForce": "force(false) after segment batch writes"
+      },
+      "metadata": {
+        "format": "v2 60-byte guard; v1 68-byte checkpoint and 52-byte updates; big-endian CRC32C",
+        "ordinaryUpdate": "append to retained log.meta.journal, force(true), then publish metadata",
+        "encoding": "new encoded update byte array",
+        "checkpoint": "at 4096 prior updates: file force(true), atomic replace, directory force(true)"
+      },
+      "segmentCreation": "new segment header force(true), then directory force(true)",
+      "physicalWriteCalls": "UNKNOWN",
+      "physicalForceCounts": "UNKNOWN"
+    },
+    "c1": {
+      "commit": "b33988ef6bbee84b1995e94e61802071916162c0",
+      "status": "SOURCE_QUALIFIED",
+      "files": {
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java": "31bdea3c3cef6c1f35834cfd974913b5576915672b5608c4a84fe3642be634c0",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java": "2959c8e6e24bf52b39dfe238ab8b5b963d5f1ba58af551f3d58ad3b0865e6278",
+        "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java": "23591a32677ca11373b31ef2127502a2fdee0793b211639683723335b784d7b7"
+      },
+      "evidence": [
+        {
+          "fact": "dataForceFalse",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 51,
+          "snippet": "LogSegment.force(channel, false, observer, io);",
+          "fileSha256": "31bdea3c3cef6c1f35834cfd974913b5576915672b5608c4a84fe3642be634c0"
+        },
+        {
+          "fact": "retainedDataChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 75,
+          "snippet": "channel = FileChannel.open(target, StandardOpenOption.WRITE);",
+          "fileSha256": "31bdea3c3cef6c1f35834cfd974913b5576915672b5608c4a84fe3642be634c0"
+        },
+        {
+          "fact": "boundedWriteBufferLease",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 38,
+          "snippet": "try (var lease = writeBuffers.acquire()) {",
+          "fileSha256": "31bdea3c3cef6c1f35834cfd974913b5576915672b5608c4a84fe3642be634c0"
+        },
+        {
+          "fact": "completeChunkWrites",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/ActiveSegmentWriter.java",
+          "line": 59,
+          "snippet": "while (bytes.hasRemaining()) {\n            int before = bytes.position();\n            int limit = bytes.limit();\n            io.write(channel, bytes);",
+          "fileSha256": "31bdea3c3cef6c1f35834cfd974913b5576915672b5608c4a84fe3642be634c0"
+        },
+        {
+          "fact": "segmentHeader20",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 14,
+          "snippet": "HEADER_BYTES = 20;",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "recordHeader29",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 15,
+          "snippet": "RECORD_HEADER_BYTES = 29;",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "recordOverhead33",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 16,
+          "snippet": "RECORD_OVERHEAD = RECORD_HEADER_BYTES + Integer.BYTES;",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "segmentRecordVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 20,
+          "snippet": "VERSION = 1;",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "recordBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 23,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "recordCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogRecordCodec.java",
+          "line": 8,
+          "snippet": "CRC32C",
+          "fileSha256": "8c130d488e09be4a34e0ca212d58ac447abb1143c0ceffa37f881de24c6082b3"
+        },
+        {
+          "fact": "checkpointEvery4096Updates",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 21,
+          "snippet": "MAX_RECORDS = 4096;",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "journalFile",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 24,
+          "snippet": "FILE_NAME = \"log.meta.journal\";",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "boundedCheckpointTrigger",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 88,
+          "snippet": "if (cursor.records() == MAX_RECORDS) {\n            checkpoint();",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "publishAfterMetadataForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 107,
+          "snippet": "force();\n            cursor = new Cursor(",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "metadataForceTrue",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 186,
+          "snippet": "io.force(channel, true);",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "checkpointAtomicReplacement",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 116,
+          "snippet": "checkpointFile().replace(codec.encodeCheckpoint",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "retainedJournalChannel",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 130,
+          "snippet": "FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE)",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "metadataEncoding",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournal.java",
+          "line": 93,
+          "snippet": "codec.encodeUpdateInto(nextSequence, metadata, updateScratch)",
+          "fileSha256": "cdf1bf16050b6a5650b701f83928f7edb4c6e46a2e607ce539ae3c41e1e6c02e"
+        },
+        {
+          "fact": "guard60",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 15,
+          "snippet": "GUARD_BYTES = 60;",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "checkpoint68",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 16,
+          "snippet": "HEADER_BYTES = 68;",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "update52",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 17,
+          "snippet": "RECORD_BYTES = 52;",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "guardVersion2",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 42,
+          "snippet": "allocate(GUARD_BYTES, GUARD_MAGIC, 2)",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "checkpointVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 54,
+          "snippet": "allocate(HEADER_BYTES, HEADER_MAGIC, 1)",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "updateVersion1",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 101,
+          "snippet": "validate(raw, RECORD_BYTES, RECORD_MAGIC, 1)",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "journalBigEndian",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 32,
+          "snippet": "ByteOrder.BIG_ENDIAN",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "journalCRC32C",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogMetadataJournalCodec.java",
+          "line": 6,
+          "snippet": "CRC32C",
+          "fileSha256": "281e350b9afaa91c6720d53abf6b7029269a41f806ad36f16a5623e20200ecfe"
+        },
+        {
+          "fact": "replacementFileForceRenameDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/file/AtomicStorageFile.java",
+          "line": 90,
+          "snippet": "io.force(channel, true);\n                if (forceObserver != null) {\n                    observe(forceObserver, System.nanoTime() - started);\n                }\n            }\n            Files.move(\n                    temporary,\n                    path,\n                    StandardCopyOption.ATOMIC_MOVE,\n                    StandardCopyOption.REPLACE_EXISTING);\n            try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {\n                long started = directoryForceObserver == null ? 0 : System.nanoTime();\n                io.force(channel, true);",
+          "fileSha256": "b4266ab876f1e9fc5c147ef9ea82564b58d7981c0591430b512f26fa8895e9cc"
+        },
+        {
+          "fact": "newSegmentFileAndDirectoryForce",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/LogSegment.java",
+          "line": 64,
+          "snippet": "force(channel, true, observer, io);\n            }\n            forceDirectory(path.getParent(), observer, io);",
+          "fileSha256": "2959c8e6e24bf52b39dfe238ab8b5b963d5f1ba58af551f3d58ad3b0865e6278"
+        },
+        {
+          "fact": "appendDataBeforeMetadata",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 187,
+          "snippet": "segments.append(entries);\n            publish(new DurableLogMetadata",
+          "fileSha256": "23591a32677ca11373b31ef2127502a2fdee0793b211639683723335b784d7b7"
+        },
+        {
+          "fact": "metadataUsesJournal",
+          "path": "hyperraft-storage/src/main/java/io/hyperraft/storage/log/FileLogStorage.java",
+          "line": 495,
+          "snippet": "metadataJournal.publish(after);",
+          "fileSha256": "23591a32677ca11373b31ef2127502a2fdee0793b211639683723335b784d7b7"
+        }
+      ],
+      "scope": "normal-write segment and recovery-boundary metadata; not term/vote or snapshot files",
+      "data": {
+        "format": "v1 big-endian CRC32C; 20-byte segment header; 33-byte record overhead",
+        "append": "bounded contiguous chunks; each chunk completes its remaining bytes",
+        "ordinaryForce": "force(false) after segment batch writes"
+      },
+      "metadata": {
+        "format": "v2 60-byte guard; v1 68-byte checkpoint and 52-byte updates; big-endian CRC32C",
+        "ordinaryUpdate": "append to retained log.meta.journal, force(true), then publish metadata",
+        "encoding": "reused journal scratch",
+        "checkpoint": "at 4096 prior updates: file force(true), atomic replace, directory force(true)"
+      },
+      "segmentCreation": "new segment header force(true), then directory force(true)",
+      "physicalWriteCalls": "UNKNOWN",
+      "physicalForceCounts": "UNKNOWN"
+    }
+  },
+  "fullSevenStageChain": "NOT_RUN: A2/D1/D2 pins not yet supplied",
+  "Java": "NOT_RUN_BY_THIS_AGENT",
+  "Benchmark": "NOT_RUN",
+  "files": {
+    ".github/workflows/benchmark-owner-turn-progress.yml": "abe455595ba6c871041e539113042551fe7c5048d8af93bd149a43446df66a5d",
+    "scripts/benchmark/normal_write_source_qualification.py": "9ddcc69bc18169a68b64f307820cd75ec974335d776c8c5ba818ce235f040451",
+    "scripts/benchmark/normal_write_performance_stages.py": "247400de231c25369a59ba69365ca02be6e318fffc4eba565898947a012875cc",
+    "scripts/benchmark/normal_write_performance_stages_report.py": "62d4701e4fb6253e68df369b47eb113beba982c6984e78a834b1e783caea7d93",
+    "scripts/benchmark/normal_five_changes.py": "18fdc2c139e720bce910b98f01d433ab70dd551bc6b48e1f364cb980c5c1e269",
+    "scripts/benchmark/normal_single_write.py": "403c930c4ee54a0e2f12e994712b5eb5fcde09d6a3b13055cc53c8a15809521b",
+    "scripts/benchmark/normal_path_optimization.py": "28389d919cc83510e9196f083d3927a8c6199c5b471228b7e183bafd81c2527f",
+    "scripts/benchmark/evidence_log_archive.py": "a12208114f28d0db02cfa602f1998f9f28ad3f4ad365618c3e68b4eb573f22c5",
+    "scripts/benchmark/test_normal_write_performance_stages.py": "a062787489146504d56ca692eb62bdac6b445fcbfde87873eccffbec0fca26fe",
+    "scripts/benchmark/test_normal_write_performance_stages_report.py": "5632f79811ed2804189af5fc73d0c34c2dea380b73dedcc1b17a3567e208581d",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/BenchmarkNodeFleet.java": "4add36f3951869071d8b349681e2b667654bd8b29ee5c951cfb363988829a871",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/HyperRaftAccountTarget.java": "27c6fe4f274c095e57c70ad309aa1f17630f9ebafcbbfb4f1622cacc3ca81bbc",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/HyperRaftMatrixFleet.java": "1303359f944c1f75fb04110797ed762ae2736ae0b3cd9cba8c517a71b99d21ef",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftAccountTarget.java": "4b33c7bf92343f9fa17f06a4efd4f26b4d1e7a14e4c4409f87e598af494f5fed",
+    "hyperraft-benchmark/src/main/java/io/hyperraft/benchmark/JraftMatrixFleet.java": "d43a63f19e2a37362e2d987a7ed46a25f563dadb7ab82343e6a605dd4618a07b"
+  },
+  "additionalReview": [
+    "Offline final source drift recomputed from exact final checkpoint and measured commit, never current HEAD",
+    "Historical runners accept old archived durability label or new semantic label; this experiment requires only new label",
+    "Final 132-test suite PASS after correcting a test fixture module-name shadow; no production workaround"
+  ],
+  "supersedes": "/tmp/hyperraft-write-performance-harness-fairness-review-20261114.json"
+}

@@ -125,6 +125,31 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
         return List.copyOf(servers);
     }
 
+    /**
+     * Reads effective observation configuration and the running listener for every node.
+     *
+     * <p>This qualification snapshot is outside the measured request interval. It
+     * does not infer an enabled exporter from a requested JVM property.
+     */
+    public List<Map<String, Object>> observationSettings() {
+        return servers.stream().map(server -> {
+            var observation = server.config().observability();
+            return Map.<String, Object>of("enabled", observation.enabled(),
+                    "jvmMetrics", observation.jvmMetrics(),
+                    "listenerBound", server.metricsAddress() != null);
+        }).toList();
+    }
+
+    /**
+     * Records each server's effective configured replication limits outside measurement.
+     */
+    public List<Map<String, Object>> replicationSettings() {
+        return servers.stream().map(server -> {
+            var replication = server.config().replication();
+            return BenchmarkReplicationPolicy.hyperraft(replication.maxRequests(), replication.maxBytes());
+        }).toList();
+    }
+
     public List<NodeId> nodes() {
         return List.copyOf(nodeIds);
     }

@@ -1,0 +1,6 @@
+{
+  "scope": "Local Benchmark component/native qualification; not a clean full build",
+  "path": "/tmp/hyperraft-effective-window-local-final.init.gradle",
+  "sha256": "4b00267e84bd32617db591bad8d83a191d3209410de711ea12351d674291a569",
+  "contents": "// Test-only effective-window qualification; production compilation is unchanged.\ngradle.projectsEvaluated {\n    def benchmark = gradle.rootProject.findProject(':hyperraft-benchmark')\n    if (benchmark == null) {\n        throw new GradleException('The effective-window gate requires includeBenchmark=true')\n    }\n    ['normalStageTest', 'singleWriteTest'].each { name ->\n        benchmark.tasks.named(name, org.gradle.api.tasks.testing.Test).configure {\n            systemProperty('benchmark.alignJraft', 'true')\n            systemProperty('benchmark.replication.requests', '2')\n            systemProperty('benchmark.replication.windowAlignment', 'EFFECTIVE_V1')\n        }\n    }\n}\n"
+}

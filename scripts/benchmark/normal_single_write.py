@@ -21,12 +21,12 @@ def schedule():
             for engine in (('HYPERRAFT','JRAFT') if trial%2 else ('JRAFT','HYPERRAFT'))]
 
 
-def fixtures(root):
+def fixtures(root, replication_window=1):
     for engine in ('HYPERRAFT','JRAFT'):
         files = sorted((root/engine).glob('*/single.json'))
         if not files:
             raise ValueError('missing single-write native fixture')
-        result = analyze(files[-1].parent)
+        result = analyze(files[-1].parent, expected_window=replication_window)
         print(engine+': complete first-write trace and empty baseline PASS', flush=True)
         if not result['diagnostic']:
             raise ValueError('fixture must contain complete stage evidence')
@@ -36,7 +36,7 @@ def fixtures(root):
             print(engine+': atomic hierarchy and parent closure PASS', flush=True)
 
 
-def validate(output, report, write_summary=True):
+def validate(output, report, write_summary=True, replication_window=1):
     receipt = read_json(output/'receipt.json')
     if (receipt['status']!='COMPLETE' or receipt['plan']!=schedule()
             or len(receipt['cases'])!=12 or receipt['source']!=receipt['finalSource']
@@ -68,7 +68,7 @@ def validate(output, report, write_summary=True):
         log=(output/(plan['name']+'.log')).read_text(errors='replace')
         if '[Byte Buddy] ERROR' in log or 'SIGUSR2 handler' in log:
             raise ValueError('instrumentation/signal interference')
-        value=analyze(folder)
+        value=analyze(folder, expected_window=replication_window)
         if read_json(folder/'single.json').get('atomicProbeProfile',False) != bool(receipt.get('atomicProbes') and diagnostic):
             raise ValueError('atomic/control profile mismatch')
         if receipt.get('atomicProbes') and diagnostic:
@@ -91,7 +91,7 @@ def validate(output, report, write_summary=True):
     return summary
 
 
-def run(output, data, report, atomic=False, qualification=None, reduce_results=True):
+def run(output, data, report, atomic=False, qualification=None, reduce_results=True, jvm_options=(), observe_free=None, replication_window=1):
     root=Path(__file__).resolve().parents[2]
     output,data=output.resolve(),data.resolve()
     output.mkdir(parents=True,exist_ok=False)
@@ -125,10 +125,13 @@ def run(output, data, report, atomic=False, qualification=None, reduce_results=T
             diagnostic=sample['profile']=='diagnostic'
             options=['-Xms1g','-Xmx1g','--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
                 '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED','-Dbenchmark.alignJraft=true',
-                '-Dbenchmark.replication.requests=1','-Dbenchmark.append.entries=32',
+                f'-Dbenchmark.replication.requests={replication_window}','-Dbenchmark.append.entries=32',
                 '-Dhyperraft.benchmark.accountHistory=SHARED']
             options += [f'-Djraft.signal.{key}.dir={native}' for key in
                         ('node.describe','node.metrics','thread.pool.metrics')]
+            options += list(jvm_options)
+            if not diagnostic and observe_free is not None:
+                options += ['-Dbenchmark.observe=' + str(observe_free).lower()]
             if diagnostic:
                 options += [f'-D{k}=true' for k in ('hyperraft.diagnostics','benchmark.observe',
                         'benchmark.normalWriteProbes','benchmark.replicationProbes',
@@ -150,7 +153,7 @@ def run(output, data, report, atomic=False, qualification=None, reduce_results=T
             print(f'{name}: exit={code} error={error}',flush=True)
             if code!=0 or error or len(files)!=1:
                 raise ValueError('sample failed; no automatic timed retry')
-            analyze(files[0].parent)
+            analyze(files[0].parent, expected_window=replication_window)
         receipt['finalSource']=source_snapshot(root)
         receipt['finalBinaries']=binaries(root,harness)[1]
         receipt['status']='COMPLETE'
@@ -161,7 +164,7 @@ def run(output, data, report, atomic=False, qualification=None, reduce_results=T
         receipt['wallSeconds']=time.monotonic()-started
         write_json(output/'receipt.json',receipt)
         write_json(output/'manifest.json',manifest(output))
-    return validate(output,report) if reduce_results else None
+    return validate(output,report,replication_window=replication_window) if reduce_results else None
 
 
 if __name__=='__main__':
@@ -171,10 +174,11 @@ if __name__=='__main__':
     parser.add_argument('--data-root',type=Path)
     parser.add_argument('--report',type=Path)
     parser.add_argument('--atomic',action='store_true')
+    parser.add_argument('--replication-window',type=int,choices=(1,2),default=1)
     args=parser.parse_args()
     if args.action=='fixtures':
-        fixtures(args.output)
+        fixtures(args.output,args.replication_window)
     elif args.action=='run':
-        run(args.output,args.data_root,args.report,args.atomic)
+        run(args.output,args.data_root,args.report,args.atomic,replication_window=args.replication_window)
     else:
-        validate(args.output,args.report)
+        validate(args.output,args.report,replication_window=args.replication_window)

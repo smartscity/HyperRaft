@@ -1,0 +1,14 @@
+{
+  "purpose": "LOCAL_CORRECTNESS_ONLY",
+  "rawRoot": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/benchmark-results/write-performance-five-20261114/harness-final/native-publication",
+  "files": {
+    "stages.jfr": {
+      "bytes": 127053,
+      "sha256": "262d14a594627d1287278c4a6788320eae164cbcb8a4522753f8e22b5ceae7b2"
+    },
+    "publication.json": {
+      "bytes": 390,
+      "sha256": "d6ef4824f080837ee7e3e3fe4bb735d5842ed9a4e5dec845ab8adf5e7657a22e"
+    }
+  }
+}

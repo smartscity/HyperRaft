@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.JraftBenchmarkTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:48:09.469Z" hostname="LideMacBook-Pro-2.local" time="13.875">
+  <properties/>
+  <testcase name="nativeTransportFailureRemainsUnknownAndReleasesAdmission()" classname="io.hyperraft.benchmark.JraftBenchmarkTest" time="0.007"/>
+  <testcase name="sharedRunnerProducesValidSampleAndPreservesUnknownMetrics(Path)" classname="io.hyperraft.benchmark.JraftBenchmarkTest" time="5.565"/>
+  <testcase name="nativeCompletionCannotInventSuccessfulApply()" classname="io.hyperraft.benchmark.JraftBenchmarkTest" time="0.001"/>
+  <testcase name="nativeRpcAppliesBeforeReplyAndAllReplicasAgree(Path)" classname="io.hyperraft.benchmark.JraftBenchmarkTest" time="4.516"/>
+  <testcase name="shutdownCompletesAcceptedWritesAndRejectsNewAdmission(Path)" classname="io.hyperraft.benchmark.JraftBenchmarkTest" time="3.784"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderSerializer <init>
+WARNING: unable to set field {} accessible
+Nov 14, 2026 9:48:13 PM com.caucho.hessian.io.AbstractStringBuilderDeserializer <clinit>
+WARNING: coder field not found or not accessible, will skip coder check, error is Unable to make field private final byte java.lang.String.coder accessible: module java.base does not "opens java.lang" to unnamed module @2b175c00
+Sofa-Middleware-Log:WARN [com.alipay.sofa.hessian] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

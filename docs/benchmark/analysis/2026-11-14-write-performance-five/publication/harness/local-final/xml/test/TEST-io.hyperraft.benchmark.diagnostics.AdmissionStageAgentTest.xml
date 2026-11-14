@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:50:09.312Z" hostname="LideMacBook-Pro-2.local" time="0.101">
+  <properties/>
+  <testcase name="batchBoundaryPrecedesPerRequestObservationAndLegacyMarkersRemain(Path)" classname="io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest" time="0.064"/>
+  <testcase name="incompatibleShapeInvalidatesObservationWithoutChangingCaller(Path)" classname="io.hyperraft.benchmark.diagnostics.AdmissionStageAgentTest" time="0.036"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

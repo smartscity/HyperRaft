@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "engine": "HYPERRAFT",
+  "sendCount": 128,
+  "pathCount": 128,
+  "barriers": "PASS",
+  "publication": "PASS"
+}
+{
+  "status": "PASS",
+  "engine": "JRAFT",
+  "sendCount": 128,
+  "pathCount": 128,
+  "barriers": "N/A",
+  "publication": "N/A"
+}

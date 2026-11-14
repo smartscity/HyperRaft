@@ -43,7 +43,21 @@ final class BenchmarkRecording implements AutoCloseable {
         return start(output, false);
     }
 
+    /**
+     * Rejects unsupported account trace layouts before any native workload starts.
+     *
+     * <p>Agent-free SBE uses its separate matched matrix. The current request-ID
+     * parser observes only LEGACY bytes and must never publish partial SBE stages.
+     */
+    static void requireSupportedAccountDiagnostics() {
+        if (Boolean.getBoolean("hyperraft.diagnostics")
+                && AccountBenchmarkCodecs.metadata().get("codec").equals("SBE")) {
+            throw new IllegalArgumentException("SBE account stage diagnostics are unsupported; use the agent-free matched matrix");
+        }
+    }
+
     private static BenchmarkRecording start(Path output, boolean profile) throws Exception {
+        requireSupportedAccountDiagnostics();
         if (!Boolean.getBoolean("hyperraft.diagnostics")) {
             return new BenchmarkRecording(null, null);
         }
@@ -79,6 +93,7 @@ final class BenchmarkRecording implements AutoCloseable {
             }
             if (Boolean.getBoolean("benchmark.sendPathProbes")) {
                 recording.enable("io.hyperraft.SendPathProbe").withThreshold(Duration.ZERO).withoutStackTrace();
+                recording.enable("io.hyperraft.OutboundPublication").withThreshold(Duration.ZERO).withoutStackTrace();
             }
             recording.enable("io.hyperraft.AccountStage").withThreshold(Duration.ZERO).withoutStackTrace();
             recording.enable("io.hyperraft.WriteStage").withThreshold(Duration.ZERO).withoutStackTrace();

@@ -1,6 +1,7 @@
 """Exact observed first-send windows; priority accounting is not exclusive causation."""
 from bisect import bisect_right, bisect_left
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 import heapq
 import json
 from pathlib import Path
@@ -43,6 +44,9 @@ def activity(events):
         elif stage.endswith('.drainBatch'): priority,label=60,'INBOX_BATCH'
         elif stage.endswith('.heartbeat'): priority,label=50,'HEARTBEAT'
         elif stage=='H_PUMP': priority,label=40,'PUMP_OTHER'
+        elif stage.endswith('AeronPeerDuty.poll'): priority,label=20,'NETWORK_INPUT'
+        elif stage.endswith('AeronPeerDuty.drain'): priority,label=20,'NETWORK_OUTPUT'
+        elif '.ReplicaSchedule.' in stage: priority,label=15,'READY_SCHEDULE'
         elif stage.endswith('ReplicaAgent.step'): priority,label=10,'OWNER_OTHER'
         elif stage.endswith('ReplicaRuntime.step'): priority,label=5,'OWNER_ENTRY'
         else: continue
@@ -107,28 +111,27 @@ def peer_capacity_overlaps(a,b,index,selected,windows):
 
 
 def earlier_flights(events, owner, peers, audit=None, require_ack=False,
-                    required_windows=None, allow_retry_unknown=False):
-    """Locate the prior RPC while it prevents a later request from sending.
+                    required_windows=None, allow_retry_unknown=False, allow_multi_flight=False):
+    """Select explicit multi-flight reconstruction without changing historical W1 results."""
+    analyse = _earlier_window_flights if allow_multi_flight else _earlier_single_flights
+    return analyse(events, owner, peers, audit=audit, require_ack=require_ack,
+                   required_windows=required_windows, allow_retry_unknown=allow_retry_unknown)
 
-    W1 only. Peer/request identity is exact; follower markers are associated by
-    the last log index on that peer, checked against the RPC range. Ambiguous
-    retries fail strict callers or retain an explicit UNKNOWN interval when
-    requested; neither path selects a convenient follower attempt.
-    """
+
+def _flight_evidence(events, owner, peers):
+    """Index follower/ACK observations once, independently of the number of flights."""
     per_node = defaultdict(lambda: defaultdict(list))
     for e in events:
         if e['type']=='io.hyperraft.WriteStage' and e.get('node') in peers:
             per_node[e['node']][e['stage']].append(e)
     lookup={peer:{k:indexed(per_node[peer][k],first=True) for k in
         ('FOLLOWER_RECEIVED','IO_BEGIN','DURABLE','ACK_SENT')} for peer in peers}
-    probes=sorted((e for e in events if e['type']=='io.hyperraft.PeerReplicationProbe'
-        and e['thread']==owner),key=lambda e:e['atNanos'])
     forces=defaultdict(list)
     for e in events:
         if e['type']=='io.hyperraft.DiagnosticSpan' and e['stage'] in (
                 'FORCE_DATA','FORCE_METADATA','FORCE_DIRECTORY'):
             forces[(e['node'],e['thread'])].append(e)
-    force_lookup={key:(sorted(vals,key=lambda e:e['startNanos'])) for key,vals in forces.items()}
+    force_lookup={key:sorted(vals,key=lambda e:e['startNanos']) for key,vals in forces.items()}
     force_times={key:[e['startNanos'] for e in vals] for key,vals in force_lookup.items()}
     ack_markers=defaultdict(lambda:defaultdict(list))
     ack_stages=('io.hyperraft.runtime.replica.ReplicaRuntime.onPeerMessage',
@@ -137,6 +140,22 @@ def earlier_flights(events, owner, peers, audit=None, require_ack=False,
         if e['type']=='io.hyperraft.SendPathProbe' and e['stage'] in ack_stages:
             if (e['stage']=='H_ACK_HANDLE' and e['thread']==owner) or (e['stage']!='H_ACK_HANDLE' and e['allowed']):
                 ack_markers[(e['peer'],e['requestId'])][e['stage']].append(e)
+    return lookup,force_lookup,force_times,ack_markers,ack_stages
+
+
+def _earlier_single_flights(events, owner, peers, audit=None, require_ack=False,
+                           required_windows=None, allow_retry_unknown=False, _evidence=None):
+    """Locate the prior RPC while it prevents a later request from sending.
+
+    W1 only. Peer/request identity is exact; follower markers are associated by
+    the last log index on that peer, checked against the RPC range. Ambiguous
+    retries fail strict callers or retain an explicit UNKNOWN interval when
+    requested; neither path selects a convenient follower attempt.
+    """
+    lookup,force_lookup,force_times,ack_markers,ack_stages = (
+        _flight_evidence(events,owner,peers) if _evidence is None else _evidence)
+    probes=sorted((e for e in events if e['type']=='io.hyperraft.PeerReplicationProbe'
+        and e['thread']==owner),key=lambda e:e['atNanos'])
     pending={};retried=set();points=defaultdict(list)
     for e in probes:
         peer=e['peer'];key=(peer,e['requestId']);t=e['atNanos']
@@ -215,6 +234,208 @@ def earlier_flights(events, owner, peers, audit=None, require_ack=False,
     return {peer:Timeline(points[peer]) for peer in peers}
 
 
+@dataclass
+class _TrackedFlight:
+    track: dict
+    retried: bool = False
+    reused_range: bool = False
+
+
+@dataclass(frozen=True)
+class _FlightClosure:
+    flight: _TrackedFlight
+    event: dict
+    reason: str | None = None
+    terminal: bool = True
+
+
+class _WindowFlights:
+    """Reconstruct native per-peer retirement, separate from causal attribution.
+
+    ACK.term is the owner's current term. Its ackMatch is raw, and must be capped
+    at the matched request's last index before cumulative prefix retirement.
+    IGNORED never retires a live request. Reset boundaries without a dedicated
+    probe retain UNKNOWN spans, rather than leaving ghost flights forever.
+    """
+    def __init__(self):
+        self.pending = {}
+        self.closed = []
+        self.term = None
+        self.highest = {}
+
+    def _retire(self, keys, event, reason=None):
+        for key in keys:
+            self.closed.append(_FlightClosure(self.pending.pop(key), event, reason))
+
+    def observe(self, event):
+        stage = event['stage']
+        if stage not in ('TRACK', 'RETRY', 'ACK', 'PREPARE'):
+            return
+        term = event.get('term')
+        if not isinstance(term, int) or term < 0:
+            raise ValueError('multi-flight correlation requires an explicit nonnegative term')
+        if self.term is not None and term < self.term:
+            raise ValueError('owner term moved backwards in multi-flight recording')
+        if self.term is not None and term > self.term:
+            self._retire(list(self.pending), event, 'UNKNOWN_EPOCH_RESET')
+        self.term = term
+        if stage == 'PREPARE':
+            return
+        peer = event['peer']
+        key = (peer, term, event['requestId'])
+        if stage == 'TRACK':
+            if event['lastIndex'] < event['firstIndex']:
+                return  # Empty probes are control traffic, not data occupancy.
+            if key in self.pending:
+                raise ValueError('duplicate live TRACK identity; RETRY must reuse the existing flight')
+            previous = [identity for identity in self.pending if identity[0] == peer]
+            if previous and event['firstIndex'] != max(
+                    self.pending[identity].track['lastIndex'] for identity in previous) + 1:
+                # Native track requires contiguous flights. A new noncontiguous
+                # range proves a reset happened, but supplies no earlier reset time.
+                self._retire(previous, event, 'UNKNOWN_UNOBSERVED_WINDOW_RESET')
+            reused = event['firstIndex'] <= self.highest.get(peer, -1)
+            self.highest[peer] = max(event['lastIndex'], self.highest.get(peer, -1))
+            self.pending[key] = _TrackedFlight(event, reused_range=reused)
+            return
+        if stage == 'RETRY':
+            if key in self.pending:
+                first = self.pending[key].track
+                if (event.get('firstIndex'), event.get('lastIndex')) != (
+                        first['firstIndex'], first['lastIndex']):
+                    raise ValueError('retry changed its immutable request range')
+                self.pending[key].retried = True
+            return
+        status = event.get('status')
+        if status == 'IGNORED':
+            return
+        if status not in ('ADVANCED', 'DEFERRED', 'REWOUND'):
+            raise ValueError('unsupported native acknowledgement status: ' + str(status))
+        peer_keys = [identity for identity in self.pending if identity[0] == peer]
+        if status == 'REWOUND':
+            self._retire(peer_keys, event, 'UNKNOWN_REWOUND')
+            return
+        if key not in self.pending:
+            if peer_keys:
+                raise ValueError('successful ACK lacks its tracked request while peer data is pending')
+            return  # A successful empty probe, or work preceding recording.
+        matched = self.pending[key].track
+        ack = event.get('ackMatch')
+        if not isinstance(ack, int) or ack < matched['firstIndex'] - 1:
+            raise ValueError('successful ACK has no valid match index')
+        through = min(ack, matched['lastIndex'])
+        if through < matched['lastIndex']:
+            self._retire(peer_keys, event, 'UNKNOWN_PARTIAL_ACK_RESET')
+            return
+        for identity in peer_keys:
+            if self.pending[identity].track['lastIndex'] <= through:
+                reason = None if identity == key else 'UNKNOWN_CUMULATIVE_ACK'
+                self._retire([identity], event, reason)
+
+    def finish_observation(self, horizon):
+        for flight in self.pending.values():
+            if flight.track['atNanos'] < horizon:
+                # Observation ends; the actual request is not claimed retired.
+                self.closed.append(_FlightClosure(flight, {'atNanos': horizon},
+                                                  'UNKNOWN_UNOBSERVED_RETIREMENT', False))
+
+
+def _merge_flight_timelines(paths, peers, audit):
+    """Partition wall time once; concurrent flights have no invented sole cause."""
+    changes = {peer: defaultdict(list) for peer in peers}
+    for identity, timeline in paths:
+        for at, value in zip(timeline.times, timeline.values):
+            changes[identity[0]][at].append((identity, value))
+    result = {}
+    for peer in peers:
+        active = {}
+        points = []
+        previous = None
+        for at, values in sorted(changes[peer].items()):
+            if audit is not None and previous is not None and at > previous and len(active) > 1:
+                audit.append(dict(peer=peer, start=previous, end=at,
+                    status='MULTIPLE_EARLIER_FLIGHTS',
+                    active=[dict(term=identity[1], requestId=identity[2], phase=phase)
+                            for identity, phase in sorted(active.items())]))
+            for identity, value in values:
+                if value is None:
+                    active.pop(identity, None)
+                else:
+                    active[identity] = value
+            label = ('MULTIPLE_EARLIER_FLIGHTS' if len(active) > 1
+                     else next(iter(active.values()), None))
+            points.append((at, label))
+            previous = at
+        result[peer] = Timeline(points)
+    return result
+
+
+def _earlier_window_flights(events, owner, peers, audit=None, require_ack=False,
+                           required_windows=None, allow_retry_unknown=False):
+    """Opt-in multi-flight trace with exact retirement and bounded UNKNOWN causes.
+
+    The recording must describe one Group and one protocol owner. No probe here
+    carries Group identity; shared-owner multi-Group attribution is unsupported.
+    """
+    evidence = _flight_evidence(events, owner, peers)
+    probes = sorted((event for event in events
+                     if event['type'] == 'io.hyperraft.PeerReplicationProbe'
+                     and event['thread'] == owner), key=lambda event: event['atNanos'])
+    window = _WindowFlights()
+    for event in probes:
+        if event['stage'] == 'PROBE_FAILED':
+            raise ValueError('peer replication probe failed; cannot replace missing evidence with UNKNOWN')
+        if event.get('peer') in peers:
+            window.observe(event)
+    horizon = max((event.get('endNanos', event.get('atNanos', 0)) for event in events), default=0)
+    if required_windows is not None:
+        horizon = max(horizon, max((end for spans in required_windows.values()
+                                  for _, end in spans), default=0))
+    window.finish_observation(horizon)
+    paths = []
+    for closed in window.closed:
+        start = closed.flight.track
+        end = closed.event['atNanos']
+        peer = start['peer']
+        if required_windows is not None and not any(
+                begin < end and start['atNanos'] < finish
+                for begin, finish in required_windows.get(peer, [])):
+            continue
+        if end < start['atNanos']:
+            raise ValueError('retirement precedes tracking')
+        reason = closed.reason
+        if reason is None and closed.flight.reused_range:
+            # Follower markers have index ranges but no term/request identity.
+            # A rewind/epoch may repeat those indexes with another payload.
+            reason = 'UNKNOWN_REUSED_LOG_RANGE'
+        if closed.flight.retried:
+            if not allow_retry_unknown:
+                raise ValueError('retry needs per-attempt follower identity before attribution')
+            reason = 'PREVIOUS_RETRY_UNRESOLVED'
+        if reason is not None:
+            path = Timeline([(start['atNanos'], reason), (end, None)])
+        else:
+            # Reuse the verified W1 phase splitter only for the one flight whose
+            # own ACK identity closed it. Shared indexes avoid rescanning JFR.
+            path = _earlier_single_flights([start, closed.event], owner, {peer},
+                    require_ack=require_ack, _evidence=evidence)[peer]
+        identity = (peer, start['term'], start['requestId'])
+        paths.append((identity, path))
+        if audit is not None:
+            reset_bound = closed.reason in ('UNKNOWN_EPOCH_RESET', 'UNKNOWN_UNOBSERVED_WINDOW_RESET')
+            observed_ack = closed.event.get('stage') == 'ACK' and not reset_bound
+            audit.append(dict(peer=peer, term=start['term'], requestId=start['requestId'],
+                firstIndex=start['firstIndex'], lastIndex=start['lastIndex'], start=start['atNanos'], end=end,
+                status=reason or 'OBSERVED_ACK_PATH', terminal=closed.terminal,
+                retiredByRequestId=closed.event.get('requestId') if observed_ack else None,
+                ackMatch=closed.event.get('ackMatch') if observed_ack else None,
+                boundaryKind=('OBSERVATION_END' if not closed.terminal else
+                              'RESET_UPPER_BOUND' if reset_bound else 'ACK_OBSERVED'),
+                endObservationStage=closed.event.get('stage'),
+                retirementReason=closed.reason, retried=closed.flight.retried))
+    return _merge_flight_timelines(paths, peers, audit)
+
+
 
 def pair_publications(markers, publications):
     """Pair non-reentrant calls by thread/range and occurrence, never proximity."""
@@ -232,12 +453,17 @@ def pair_publications(markers, publications):
     return result
 
 
-def read(folder, require_ack=False, allow_retry_unknown=False):
+def read(folder, require_ack=False, allow_retry_unknown=False, allow_multi_flight=False):
     folder=Path(folder)
     metadata=json.loads((folder/'stages.jfr.metadata.json').read_text())
     if metadata.get('exportTruncated') is not False: raise ValueError('truncated deep recording')
     stage=json.loads((folder/'stage-summary.json').read_text());engine=stage['engine'];leader=stage['leader']
     events=[json.loads(line) for line in (folder/'stages.jfr.jsonl').open()]
+    if allow_multi_flight:
+        groups={event.get('group') for event in events
+                if event['type']=='io.hyperraft.WriteStage' and event.get('group')}
+        if len(groups)>1:
+            raise ValueError('multi-flight probes cannot correlate a shared owner across multiple Groups')
     deep=[e for e in events if e['type']=='io.hyperraft.SendPathProbe']
     if not deep or any(e.get('failed') for e in deep): raise ValueError('missing or failed deep observations')
     ev=defaultdict(list)
@@ -289,15 +515,20 @@ def read(folder, require_ack=False, allow_retry_unknown=False):
             observations.append((rid,i,a,d,s,peer,start))
             if start<s:
                 required_windows[peer].append((start,s))
-        blockers=earlier_flights(events,owner,peers,require_ack=require_ack,
-            required_windows=required_windows,allow_retry_unknown=allow_retry_unknown)
+        flight_audit=[] if allow_multi_flight else None
+        blockers=earlier_flights(events,owner,peers,audit=flight_audit,require_ack=require_ack,
+            required_windows=required_windows,allow_retry_unknown=allow_retry_unknown,
+            allow_multi_flight=allow_multi_flight)
         for rid,i,a,d,s,peer,start in observations:
             parts,overlaps=partition(start,s,i,peer,windows[peer],queues[peer],work,blockers[peer])
             overlaps.update(peer_capacity_overlaps(start,s,i,peer,windows))
             rows.append(dict(requestId=rid,index=i,peer=peer,accepted=a,durable=d,sent=s,
                 preSend=s-a,postDurable=s-start,sentBeforeDurable=s<d,parts=parts,overlaps=overlaps))
-        return dict(engine=engine,count=len(rows),rows=rows,gateChecks=gate_checks,
+        result=dict(engine=engine,count=len(rows),rows=rows,gateChecks=gate_checks,
                     observedEvents=len(deep),owner=owner)
+        if allow_multi_flight:
+            result['flightAudit']=flight_audit
+        return result
     # JRaft has no protocol-owner loop equivalent. Decompose the same time window
     # by actual send-preparation/read spans on the first publisher's thread.
     pubs=[e for e in deep if e['stage']=='J_PUBLICATION' and e['node']==leader and e['lastIndex']>=e['firstIndex']]

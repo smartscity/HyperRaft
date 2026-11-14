@@ -1,0 +1,80 @@
+{
+  "acceptance": {
+    "concurrency": 64,
+    "meanRatioAtMost": 0.5,
+    "metric": "probe-free E2E",
+    "p99RatioAtMost": 1.0
+  },
+  "automaticRetry": false,
+  "budgetSeconds": 9060,
+  "budgets": {
+    "codecSeconds": 1260,
+    "coldSeconds": 600,
+    "steadySeconds": 7200
+  },
+  "cases": 96,
+  "checkpoints": {
+    "a1": "c36cac67a62c53318c8b45c7a5597d56fec0fcae",
+    "a2": "7cb2363aed4fc67d30f616b49e9455772fb64c65",
+    "before": "c61ec77c4c78f4c81acca74680f715533ad7de3d",
+    "buffers": "1fbfea261b6fc159cd171bf791fc6543a2d7e8db",
+    "c1": "b33988ef6bbee84b1995e94e61802071916162c0",
+    "notice": "fed249f4909690f3ff77d1a797f792cde2fd53eb",
+    "r5": "6250c5545ee04ca9fbf02440cd4e68b22abe5e2e"
+  },
+  "codecCases": 12,
+  "codecComparison": "ACCOUNT_SBE_V1",
+  "codecSchemaSha256": "8280aa1e99526e8547e529736bbd9876611c7ad554ae359a47aa45de97bbf089",
+  "coldCases": 12,
+  "experiment": "normal-write-performance-stages",
+  "incrementalOrder": [
+    "A1",
+    "B",
+    "C1",
+    "A2",
+    "D1",
+    "D2"
+  ],
+  "limits": "Hosted same-JVM descriptive comparison; no automatic timed retry; no merge, tag, release or deployment.",
+  "observabilityPolicy": {
+    "codec": false,
+    "coldDiagnostic": true,
+    "coldProbeFree": false,
+    "diagnostic": true,
+    "fixed": false,
+    "primaryResources": "same Benchmark JVM counters"
+  },
+  "primaryCases": 84,
+  "primaryCodec": "ACCOUNT_V1",
+  "replicationPolicy": {
+    "accountPayloadBytes": [
+      29,
+      32
+    ],
+    "bodyThresholdIsHardWireLimit": false,
+    "effectiveDataWindow": 2,
+    "holdAckQualificationRequired": true,
+    "hyperraftNativeConfiguredWindow": 2,
+    "jraftAppendBodyThreshold": 49152,
+    "jraftNativeConfiguredWindow": 1,
+    "jraftReplicatorSourceSha256": "7c082718b8b270b21f20fcb958bfd1eb851cdd6646cd726813abf2cd5fa1a210",
+    "jraftSourceArtifactSha256": "0aa1a58047ae16befbb2ac545d48f41a3f2028d08f7de9f06cddf555160a1ef3",
+    "jraftVersion": "1.4.1",
+    "maxEntries": 32,
+    "mode": "EFFECTIVE_V1",
+    "pipeline": true,
+    "schema": 1,
+    "sourceEvidenceKind": "SOURCE_REVIEWED",
+    "sourceReviewReceiptSha256": "0cf86a643ab09b74ace01e6be0b3c910863434afbd00a983bf0a47abd51f9e40"
+  },
+  "revision": 3,
+  "revisionReason": "Correct native effective-window fairness: H strict2, JRaft1.4.1 configured1 admits2 data RPCs. The previous equal setting1 was not equal effectiveW1. Correct append-body threshold to maxBodySize; maxByteCountPerRpc controls snapshot copy. Preserve historical data; no cross-run causal subtraction.",
+  "stageOrder": [
+    "A1",
+    "B",
+    "C1",
+    "A2",
+    "D"
+  ],
+  "steadyCases": 72
+}

@@ -33,6 +33,13 @@ public final class SendPathStageAgent {
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(AckHandling.class).on(named("receive"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaAgent"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(named("step"))))
+                // Caller-driven network work is not idle merely because it is
+                // outside ReplicaRuntime.step. Keep the original owner spans.
+                .type(named("io.hyperraft.transport.aeron.peer.AeronPeerDuty"))
+                .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(namedOneOf("poll", "drain"))))
+                .type(named("io.hyperraft.runtime.replica.ReplicaSchedule"))
+                .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(
+                        namedOneOf("signal", "claim", "finish", "nextDeadlineNanos"))))
                 .type(named("io.hyperraft.runtime.replica.ReplicaStorage"))
                 .transform((b, t, l, m, d) -> b.visit(Advice.to(Span.class).on(
                         named("complete").and(t.getDeclaredMethods().filter(named("complete")

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/scripts/benchmark/normal_pipeline_validation.py", line 96, in <module>
+    single_fixtures(a.output)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/scripts/benchmark/normal_single_write.py", line 29, in fixtures
+    result = analyze(files[-1].parent, expected_window=replication_window)
+  File "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/scripts/benchmark/normal_single_analysis.py", line 85, in analyze
+    leader, initial = validate_receipt(receipt, expected_window)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/scripts/benchmark/normal_single_analysis.py", line 43, in validate_receipt
+    raise ValueError('not a qualified first single write')
+ValueError: not a qualified first single write

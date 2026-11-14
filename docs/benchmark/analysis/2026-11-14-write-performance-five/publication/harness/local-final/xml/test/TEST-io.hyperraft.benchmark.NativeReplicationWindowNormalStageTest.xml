@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" tests="2" skipped="2" failures="0" errors="0" timestamp="2026-11-14T13:48:40.343Z" hostname="LideMacBook-Pro-2.local" time="0.0">
+  <properties/>
+  <testcase name="hyperraftNativeTwoSaturatesAtTwoAndCompletesAfterAckRelease(Path)" classname="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="jraftNativeOneSaturatesAtTwoAndCompletesAfterAckRelease(Path)" classname="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.AccountDiagnosticCompatibilityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:43:02.750Z" hostname="LideMacBook-Pro-2.local" time="0.053">
+  <properties/>
+  <testcase name="sbeStageAndColdDiagnosticsRejectBeforeCreatingAWorkload(Path)" classname="io.hyperraft.benchmark.AccountDiagnosticCompatibilityTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

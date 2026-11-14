@@ -586,7 +586,7 @@ def child_table(title, keys, cohorts, zh):
     return lines + ['']
 
 
-def children_lines(children, paths, deep, zh, variants=VARIANTS):
+def children_lines(children, paths, deep, zh, variants=VARIANTS, partition_namer=partition_label):
     keys = [('admission.driverToRuntime', '1.1 驱动→运行时入口 🧵', '1.1 Driver → runtime 🧵'),
             ('admission.serverToOffer', '1.2 入口→入队观察 🧠', '1.2 Entry → offer marker 🧠'),
             ('admission.offerToBatchDrain', '1.3v2 入队→整批共同出队 🧵', '1.3v2 Offer → common batch drain 🧵'),
@@ -659,7 +659,7 @@ def children_lines(children, paths, deep, zh, variants=VARIANTS):
     for variant in FOCUS:
         for key, value in sorted(deep[variant]['parts'].items(), key=lambda p: -p[1]['meanMs']):
             if value['meanMs']:
-                lines.append(f'| {variant} | {partition_label(key, zh)} (`{key}`) | {pair(value)} |')
+                lines.append(f'| {variant} | {partition_namer(key, zh)} (`{key}`) | {pair(value)} |')
     return lines + ['', '[Complete partition definitions and all checkpoints](pipeline-deep-summary.json)', '']
 
 

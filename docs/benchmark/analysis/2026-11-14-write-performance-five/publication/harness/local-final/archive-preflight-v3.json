@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "purpose": "SYNTHETIC_TRANSPORT_ONLY",
+  "timedCases": 0,
+  "profile": "write-performance-v1",
+  "matrixPaths": {
+    "measurement": 72,
+    "codec": 12,
+    "cold": 12
+  },
+  "fullCapacityPreflight": true,
+  "payloadBytes": 269484032,
+  "payloadSha256": "b3db60f2c3b11886afd9884aa3667808ccb7f6993cb24585081bd105031ccdc4",
+  "logBytes": 362161223,
+  "logSha256": "4a26d1ddd013091219b202bd7e0fbad8bff5993d4d33bb721e898d015e9d6feb",
+  "archive": {
+    "session": "write-performance-preflight",
+    "codec": "ustar.xz",
+    "purpose": "WRITE_PERFORMANCE_V1",
+    "files": 103,
+    "rawBytes": 269534349,
+    "archiveBytes": 269507228,
+    "archiveSha256": "09b08f2770634154a396275000bb0a0419ac7cc3ecd5ab186476234b6abfa644",
+    "manifestSha256": "242893e153a3db783ded71502e86a775cef318e11f04d73ade76d15d321fb5e8",
+    "chunks": 21933,
+    "chunkBytes": 12288
+  },
+  "restoredFilesVerified": true,
+  "completeEndVerified": true
+}

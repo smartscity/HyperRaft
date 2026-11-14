@@ -86,11 +86,19 @@ final class JraftAccountTarget implements AccountComparisonTarget {
     @Override
     public java.util.Map<String, Object> nativeSettings() {
         var raft = leader.node().getOptions().getRaftOptions();
-        return java.util.Map.of("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs(),
-                "maxEntriesSize", raft.getMaxEntriesSize(), "maxByteCountPerRpc", raft.getMaxByteCountPerRpc(),
-                "applyBatch", raft.getApplyBatch(), "pipeline", raft.isReplicatorPipeline(),
-                "sync", raft.isSync(), "syncMeta", raft.isSyncMeta(),
-                "disruptorBufferSize", raft.getDisruptorBufferSize());
+        return java.util.Map.ofEntries(
+                java.util.Map.entry("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs()),
+                java.util.Map.entry("maxEntriesSize", raft.getMaxEntriesSize()),
+                java.util.Map.entry("maxByteCountPerRpc", raft.getMaxByteCountPerRpc()),
+                java.util.Map.entry("maxBodySize", raft.getMaxBodySize()),
+                java.util.Map.entry("replicationPolicy", BenchmarkReplicationPolicy.jraft(raft)),
+                java.util.Map.entry("applyBatch", raft.getApplyBatch()),
+                java.util.Map.entry("pipeline", raft.isReplicatorPipeline()),
+                java.util.Map.entry("sync", raft.isSync()),
+                java.util.Map.entry("syncMeta", raft.isSyncMeta()),
+                java.util.Map.entry("disruptorBufferSize", raft.getDisruptorBufferSize()),
+                java.util.Map.entry("observability", nodes.stream().map(node -> java.util.Map.<String, Object>of(
+                        "enableMetrics", node.replica(GROUP).node().getOptions().isEnableMetrics())).toList()));
     }
 
     @Override

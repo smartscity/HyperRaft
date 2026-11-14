@@ -43,7 +43,7 @@ final class JraftAccountReplica implements AutoCloseable {
         options.setSnapshotUri(root.resolve("snapshot").toString());
         if (Boolean.getBoolean("benchmark.alignJraft")) {
             options.getRaftOptions().setReplicatorPipeline(true);
-            options.getRaftOptions().setMaxReplicatorInflightMsgs(Integer.getInteger("benchmark.replication.requests", 1));
+            BenchmarkReplicationPolicy.alignJraft(options.getRaftOptions());
             options.getRaftOptions().setMaxEntriesSize(Integer.getInteger("benchmark.append.entries", 32));
             options.getRaftOptions().setMaxByteCountPerRpc(49152);
             options.getRaftOptions().setApplyBatch(32);

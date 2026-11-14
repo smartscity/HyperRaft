@@ -129,11 +129,16 @@ final class JraftMatrixFleet implements MatrixAccountFleet {
                 Map.entry("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs()),
                 Map.entry("maxEntriesSize", raft.getMaxEntriesSize()),
                 Map.entry("maxByteCountPerRpc", raft.getMaxByteCountPerRpc()),
+                Map.entry("maxBodySize", raft.getMaxBodySize()),
+                Map.entry("replicationPolicy", BenchmarkReplicationPolicy.jraft(raft)),
                 Map.entry("maxAppendBufferSize", raft.getMaxAppendBufferSize()),
                 Map.entry("maxLogsInMemoryBytes", raft.getMaxLogsInMemoryBytes()),
                 Map.entry("applyBatch", raft.getApplyBatch()),
                 Map.entry("disruptorBufferSize", raft.getDisruptorBufferSize()),
                 Map.entry("enableMetrics", options.isEnableMetrics()),
+                Map.entry("observability", nodes.stream().flatMap(node -> ids.stream()
+                        .map(id -> Map.<String, Object>of("enableMetrics",
+                                node.replica(id).node().getOptions().isEnableMetrics()))).toList()),
                 Map.entry("scope", "configuration; not observed batch size or window occupancy"));
     }
 

@@ -12,6 +12,7 @@ D1 Server, affected Runtime and real typed-write integration validation passed;
 the full clean build and timed comparison remain **NOT RUN** at this checkpoint.
 D1 is committed as `fed249f4909690f3ff77d1a797f792cde2fd53eb` (`H_NOTICE`).
 D2 Server and real typed-write/business-result validation passed independently;
+D2 is committed as `6250c5545ee04ca9fbf02440cd4e68b22abe5e2e` (`H_AFTER`).
 D2 timing remains **NOT RUN**.
 
 ## Scope and existing behavior

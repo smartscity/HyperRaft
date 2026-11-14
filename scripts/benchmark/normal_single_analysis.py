@@ -35,11 +35,11 @@ def request_rows(rows, start, end, index):
     return measured, later
 
 
-def validate_receipt(result):
+def validate_receipt(result, expected_window=1):
     if (result['status'] != 'PASS' or result['successful'] != 1 or result['raftEntries'] != 1
             or result['warmupRequests'] != 0 or result['preloadRequests'] != 0
             or result['inflight'] != 1 or result['emptyBusinessBefore'] is not True
-            or result['replicationWindowRequested'] != 1 or result['accountHistory'] != 'SHARED'):
+            or result['replicationWindowRequested'] != expected_window or result['accountHistory'] != 'SHARED'):
         raise ValueError('not a qualified first single write')
     baseline = result['baseline']
     if baseline['readyNanos'] - baseline['stableStartNanos'] < 500_000_000 or baseline['observations'] < 2:
@@ -79,10 +79,10 @@ def validate_receipt(result):
     return leader, initial
 
 
-def analyze(folder):
+def analyze(folder, expected_window=1):
     folder = Path(folder)
     receipt = json.loads((folder/'single.json').read_text())
-    leader, initial = validate_receipt(receipt)
+    leader, initial = validate_receipt(receipt, expected_window)
     result = dict(engine=receipt['engine'], e2eNanos=receipt['e2eNanos'], baseline=receipt['baseline'],
                   noPreviousBusiness='PASS', oneEntryEachReplica='PASS', diagnostic=receipt['diagnostic'])
     if not receipt['diagnostic']:

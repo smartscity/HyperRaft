@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "calls": 1,
+  "sourceSignature": {
+    "commit": "6250c5545ee04ca9fbf02440cd4e68b22abe5e2e",
+    "path": "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java",
+    "fileSha256": "c273b83007dce4cd48dc7004a2fd46575e4a20e69b33ee1b8d8a2ef9b28f5cfa",
+    "line": 134,
+    "declaration": "private boolean finish(WriteReceipt receipt, WriteResponse response, long now,\n                           List<Runnable> deliveries) {",
+    "method": "io.hyperraft.server.write.PendingWrites.finish",
+    "descriptor": "(Lio/hyperraft/server/write/WriteReceipt;Lio/hyperraft/transport/rpc/WriteResponse;JLjava/util/List;)Z"
+  }
+}

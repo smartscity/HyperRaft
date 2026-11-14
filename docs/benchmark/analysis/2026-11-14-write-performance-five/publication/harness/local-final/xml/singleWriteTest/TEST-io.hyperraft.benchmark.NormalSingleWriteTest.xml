@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NormalSingleWriteTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:51:23.266Z" hostname="LideMacBook-Pro-2.local" time="97.081">
+  <properties/>
+  <testcase name="[1] HYPERRAFT, false" classname="io.hyperraft.benchmark.NormalSingleWriteTest" time="31.276"/>
+  <testcase name="[2] JRAFT, false" classname="io.hyperraft.benchmark.NormalSingleWriteTest" time="18.977"/>
+  <testcase name="[3] HYPERRAFT, true" classname="io.hyperraft.benchmark.NormalSingleWriteTest" time="27.732"/>
+  <testcase name="[4] JRAFT, true" classname="io.hyperraft.benchmark.NormalSingleWriteTest" time="19.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

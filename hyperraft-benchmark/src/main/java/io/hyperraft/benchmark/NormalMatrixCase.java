@@ -41,6 +41,7 @@ public final class NormalMatrixCase {
         var report = new LinkedHashMap<String, Object>();
         report.put("status", "INVALID");
         report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
+        report.put("accountCodec", AccountBenchmarkCodecs.metadata(scenario.payload()));
         report.put("engine", engine.name());
         report.put("scenario", scenario);
         var driver = new FixedAccountDriver();

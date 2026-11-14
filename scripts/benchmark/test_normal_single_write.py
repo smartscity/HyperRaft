@@ -24,6 +24,12 @@ class SingleWriteTest(unittest.TestCase):
     def test_empty_converged_case(self):
         self.assertEqual(('a',1),validate_receipt(self.receipt()))
 
+    def test_effective_two_is_explicit_without_weakening_historical_one(self):
+        value=self.receipt();value['replicationWindowRequested']=2
+        with self.assertRaises(ValueError):validate_receipt(value)
+        self.assertEqual(('a',1),validate_receipt(value,expected_window=2))
+        with self.assertRaises(ValueError):validate_receipt(self.receipt(),expected_window=2)
+
     def test_previous_or_multiple_requests_rejected(self):
         for key,value in [('warmupRequests',1),('preloadRequests',1),('successful',2),
                           ('raftEntries',2),('inflight',2),('emptyBusinessBefore',False)]:

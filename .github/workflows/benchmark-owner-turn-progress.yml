@@ -2,11 +2,16 @@ name: First-round admission progress and matched JRaft comparison
 on:
   push:
     branches: ['codex/autonomous-storage-20261107']
-    paths: ['docs/benchmark/dispatch/2026-11-14-owner-turn-progress.json']
+    paths: ['docs/benchmark/dispatch/2026-11-14-owner-turn-progress.json', 'docs/benchmark/dispatch/2026-11-14-write-performance-stages.json']
   workflow_dispatch:
     inputs:
+      experiment:
+        description: 'Registered experiment; five stages include separate matched account SBE cases'
+        type: choice
+        options: [owner-turn-progress, write-performance-stages]
+        default: owner-turn-progress
       run_benchmark:
-        description: 'Run the bounded 39-case stage-by-stage and cold comparison after correctness'
+        description: 'Run only the selected bounded comparison after all correctness gates'
         type: boolean
         default: false
       upload_artifact:
@@ -29,22 +34,30 @@ jobs:
         run: |
           python3 -B scripts/benchmark/normal_owner_turn_progress.py request
           python3 -m py_compile scripts/benchmark/normal_owner_turn_progress.py scripts/benchmark/normal_owner_turn_progress_report.py
+          if [ -f docs/benchmark/dispatch/2026-11-14-write-performance-stages.json ]; then
+            python3 -B scripts/benchmark/normal_write_performance_stages.py request
+          fi
   verify-and-measure:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.experiment == 'write-performance-stages' && 330 || 120 }}
     env:
       BENCHMARK_RUNNER_CLASS: github-hosted
+      BENCHMARK_EXPERIMENT: ${{ inputs.experiment || 'owner-turn-progress' }}
+      BENCHMARK_SCRIPT: ${{ inputs.experiment == 'write-performance-stages' && 'normal_write_performance_stages' || 'normal_owner_turn_progress' }}
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 3
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@v5
+        timeout-minutes: 3
         with:
           distribution: temurin
           java-version: '21'
       - name: Verify explicit bounded request
+        timeout-minutes: 2
         env:
           TIMED_REQUEST: ${{ inputs.run_benchmark }}
           ARTIFACT_REQUEST: ${{ inputs.upload_artifact }}
@@ -54,7 +67,7 @@ jobs:
             echo 'Disabling artifact export requires a timed run and its mandatory log backup.' >&2
             exit 1
           fi
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py request
+          python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py request
       - name: Bootstrap exact Gradle distribution through release API
         timeout-minutes: 7
         run: |
@@ -77,67 +90,106 @@ jobs:
           assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected,'distribution digest mismatch'
           subprocess.run(['./gradlew','--version'],check=True,timeout=90)
           assert p.read_bytes()==original,'wrapper properties changed'
-          receipt=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/provenance/gradle-bootstrap.json'
+          receipt=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/provenance/gradle-bootstrap.json')
           receipt.parent.mkdir(parents=True,exist_ok=True)
           receipt.write_text(json.dumps({'releaseAsset':414346820,'sha256':expected,'version':'8.14.5',
               'propertiesUnchanged':True},indent=2)+'\n')
           PY
       - name: Fresh full correctness, native and reducer gates
+        timeout-minutes: 40
         run: |
           python3 -B -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
-          ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            python3 -B scripts/benchmark/normal_write_performance_stages.py correctness-build --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance"
+          else
+            ./gradlew -PincludeBenchmark=true clean build :hyperraft-benchmark:normalStageTest :hyperraft-benchmark:singleWriteTest :hyperraft-benchmark:installDist --continue --no-daemon --console=plain
+          fi
           python3 - <<'PYCODE'
           import os,pathlib,sys
           sys.path.insert(0,'scripts')
           from generate_gate_results import render,require_pass
           report=render('PASS; First-round progress clean build and native probes',pathlib.Path.cwd(),'NOT RUN; correctness prerequisite')
-          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/provenance/gate-results.md'
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/provenance/gate-results.md')
           output.parent.mkdir(parents=True,exist_ok=True);output.write_text(report);print(report);require_pass(report)
           PYCODE
-          python3 -B scripts/benchmark/normal_pipeline_validation.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            python3 -B scripts/benchmark/normal_single_write.py fixtures --output hyperraft-benchmark/build/single-write-fixtures --replication-window 2
+          else
+            python3 -B scripts/benchmark/normal_pipeline_validation.py fixtures --output hyperraft-benchmark/build/single-write-fixtures
+          fi
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            python3 - <<'PY'
+          import os,pathlib,shutil
+          target=pathlib.Path(os.environ['RUNNER_TEMP'])/os.environ['BENCHMARK_EXPERIMENT']/'provenance/normal-publication-fixtures'
+          shutil.copytree('hyperraft-benchmark/build/normal-publication-fixtures',target,symlinks=True)
+          PY
+          fi
       - name: Build complete pinned stage checkpoints and qualify common harness
-        timeout-minutes: 25
+        timeout-minutes: ${{ inputs.experiment == 'write-performance-stages' && 50 || 25 }}
         run: |
           python3 - <<'PYCODE'
           import json,os,pathlib,subprocess,sys
           sys.path.insert(0,'scripts/benchmark')
-          from normal_owner_turn_progress import request,qualify_final_source
+          import importlib
+          experiment=importlib.import_module(os.environ['BENCHMARK_SCRIPT'])
+          request,qualify_final_source=experiment.request,experiment.qualify_final_source
           repository=pathlib.Path.cwd();pins=request()['checkpoints']
-          destination=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress-checkpoints'
+          destination=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'-checkpoints')
           destination.mkdir()
           changed=qualify_final_source(pins['r5'])
+          source_proof = experiment.source_qualification() if os.environ['BENCHMARK_EXPERIMENT'] == 'write-performance-stages' else None
           assert not subprocess.check_output(['git','status','--porcelain']).strip(), 'dirty qualified checkout'
           roots={'r5':str(repository)}
-          for key in ('before',):
+          for key in (key for key in pins if key != 'r5'):
               root=destination/key
               subprocess.run(['git','worktree','add','--detach',str(root),pins[key]],check=True)
               subprocess.run(['./gradlew','-PincludeBenchmark=true',':hyperraft-benchmark:installDist',
                               '--no-daemon','--console=plain'],cwd=root,check=True,timeout=300)
               roots[key]=str(root)
-          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/provenance'
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/provenance')
           (output/'roots.json').write_text(json.dumps(roots,indent=2)+'\n')
           (output/'checkpoint-qualification.json').write_text(json.dumps(dict(
-              pins=pins,finalProductionUnchanged=True,allowedFinalChanges=changed),indent=2)+'\n')
+              pins=pins,finalProductionUnchanged=True,allowedFinalChanges=changed,
+              **({'sourceQualification':source_proof} if source_proof is not None else {})),indent=2)+'\n')
           PYCODE
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py compatibility --roots "$RUNNER_TEMP/owner-turn-progress/provenance/roots.json" --output "$RUNNER_TEMP/owner-turn-progress/compatibility" --data-root "$RUNNER_TEMP/owner-turn-progress-fixture-data"
+          compatibility_output="$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/compatibility"
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            compatibility_output="$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/checkpoint-fixtures"
+          fi
+          python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py compatibility --roots "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/roots.json" --output "$compatibility_output" --data-root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT-fixture-data"
+      - name: Qualify bounded evidence transport before timing
+        if: inputs.experiment == 'write-performance-stages'
+        timeout-minutes: 15
+        run: |
+          python3 -B scripts/benchmark/write_performance_archive_preflight.py --work "$RUNNER_TEMP/write-performance-archive-preflight" --receipt "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/archive-preflight.json" --payload-mib 257
       - name: Measure matched steady workloads without retries
         if: inputs.run_benchmark
-        timeout-minutes: 47
+        timeout-minutes: ${{ inputs.experiment == 'write-performance-stages' && 130 || 47 }}
         run: |
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py run --roots "$RUNNER_TEMP/owner-turn-progress/provenance/roots.json" --output "$RUNNER_TEMP/owner-turn-progress/measurement" --data-root "$RUNNER_TEMP/owner-turn-progress-data" --report "$RUNNER_TEMP/owner-turn-progress/analysis"
+          python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py run --roots "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/roots.json" --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/measurement" --data-root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT-data" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
+      - name: Measure matched SBE representation separately without retries
+        if: ${{ inputs.run_benchmark && inputs.experiment == 'write-performance-stages' }}
+        timeout-minutes: 23
+        run: |
+          python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py codec --roots "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/roots.json" --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/codec" --data-root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT-codec-data" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
       - name: Measure independent cold first writes without retries
         if: inputs.run_benchmark
         timeout-minutes: 12
         run: |
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py cold --output "$RUNNER_TEMP/owner-turn-progress/cold" --data-root "$RUNNER_TEMP/owner-turn-progress-cold-data" --report "$RUNNER_TEMP/owner-turn-progress/analysis"
-      - name: Independently qualify both populations
+          python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py cold --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/cold" --data-root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT-cold-data" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
+      - name: Independently qualify every requested population
+        timeout-minutes: 15
         if: inputs.run_benchmark
         run: |
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py validate --output "$RUNNER_TEMP/owner-turn-progress/measurement" --report "$RUNNER_TEMP/owner-turn-progress/analysis"
-          python3 -B scripts/benchmark/normal_owner_turn_progress.py validate-cold --output "$RUNNER_TEMP/owner-turn-progress/cold" --report "$RUNNER_TEMP/owner-turn-progress/analysis"
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py validate-all --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
+          else
+            python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py validate --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/measurement" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
+            python3 -B scripts/benchmark/"$BENCHMARK_SCRIPT".py validate-cold --output "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/cold" --report "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/analysis"
+          fi
           python3 - <<'PY'
           import hashlib,json,os,pathlib
-          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/measurement/summary.json'
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/measurement/summary.json')
           value=json.loads(path.read_text())
           print('QUALIFIED_SUMMARY_SHA256 '+hashlib.sha256(path.read_bytes()).hexdigest())
           for sample in value['samples']:
@@ -147,49 +199,56 @@ jobs:
           print('Per-case statistics only. Pooled percentiles and causal reports require the complete raw archive.')
           PY
       - name: Preserve evidence on success or failure
+        timeout-minutes: 3
         if: always()
         env:
           EXPORT_ARTIFACT: ${{ inputs.upload_artifact }}
           EXPORT_LOG: ${{ inputs.run_benchmark }}
           GATE_JOB_STATUS: ${{ job.status }}
         run: |
-          mkdir -p "$RUNNER_TEMP/owner-turn-progress/provenance"
+          mkdir -p "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance"
           python3 - <<'PY'
           import json,os,pathlib,shutil,sys
           sys.path.insert(0,'scripts/benchmark')
           from evidence_log_archive import regular
-          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'owner-turn-progress/provenance'
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/(os.environ['BENCHMARK_EXPERIMENT']+'/provenance')
           (dst/'run.json').write_text(json.dumps(dict(runId=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],source=os.environ['GITHUB_SHA'],event=os.environ['GITHUB_EVENT_NAME'],jobStatus=os.environ['GATE_JOB_STATUS'],artifactRequested=os.environ['EXPORT_ARTIFACT']=='true',logBackupRequired=os.environ['EXPORT_LOG']=='true'),indent=2)+'\n')
           for p in pathlib.Path('.').glob('*/build/test-results/*/TEST-*.xml'):
               source=regular(pathlib.Path.cwd(),p.as_posix())
               target=dst/'tests'/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
-          for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs','fixed-stage-case-fixtures','fixed-stage-case-native-logs']:
+          for name in ['single-write-fixtures','single-write-native-logs','normal-stage-fixtures','normal-stage-native-logs','fixed-stage-case-fixtures','fixed-stage-case-native-logs','normal-publication-fixtures','native-window-qualification']:
               p=pathlib.Path('hyperraft-benchmark/build')/name
               if p.is_symlink():raise ValueError('linked native fixture root')
-              if p.exists():shutil.copytree(p,dst/name,symlinks=True)
+              if p.exists() and not (dst/name).exists():shutil.copytree(p,dst/name,symlinks=True)
           PY
-          lscpu > "$RUNNER_TEMP/owner-turn-progress/provenance/cpu.txt"
-          free -b > "$RUNNER_TEMP/owner-turn-progress/provenance/memory.txt"
-          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/owner-turn-progress/provenance/filesystem.txt"
-          git rev-parse HEAD > "$RUNNER_TEMP/owner-turn-progress/provenance/source.txt"
-          git status --porcelain > "$RUNNER_TEMP/owner-turn-progress/provenance/dirty.txt"
-          cp docs/benchmark/dispatch/2026-11-14-owner-turn-progress.json "$RUNNER_TEMP/owner-turn-progress/provenance/request.json"
-          if [ "$GATE_JOB_STATUS" = failure ] && [ ! -e "$RUNNER_TEMP/owner-turn-progress/measurement" ] && [ ! -L "$RUNNER_TEMP/owner-turn-progress/measurement" ] && [ ! -e "$RUNNER_TEMP/owner-turn-progress/cold" ] && [ ! -L "$RUNNER_TEMP/owner-turn-progress/cold" ]; then
-            python3 -B scripts/benchmark/evidence_log_archive.py mark-failure --root "$RUNNER_TEMP/owner-turn-progress" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --source "$GITHUB_SHA" --phase PRE_MEASUREMENT
+          lscpu > "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/cpu.txt"
+          free -b > "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/memory.txt"
+          df -T "$RUNNER_TEMP" > "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/filesystem.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/source.txt"
+          git status --porcelain > "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/dirty.txt"
+          cp "docs/benchmark/dispatch/2026-11-14-$BENCHMARK_EXPERIMENT.json" "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/provenance/request.json"
+          if [ "$GATE_JOB_STATUS" = failure ] && [ ! -e "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/measurement" ] && [ ! -L "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/measurement" ] && [ ! -e "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/cold" ] && [ ! -L "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/cold" ] && [ ! -e "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/codec" ] && [ ! -L "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/codec" ]; then
+            python3 -B scripts/benchmark/evidence_log_archive.py mark-failure --root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --source "$GITHUB_SHA" --phase PRE_MEASUREMENT
           fi
       - name: Preserve a recoverable raw evidence copy in the job log
         if: ${{ always() && (inputs.run_benchmark) }}
         timeout-minutes: 10
         run: |
           purpose=MEASURED
-          if [ -e "$RUNNER_TEMP/owner-turn-progress/gate-failure/manifest.json" ] || [ -L "$RUNNER_TEMP/owner-turn-progress/gate-failure/manifest.json" ]; then
+          profile=legacy
+          if [ "$BENCHMARK_EXPERIMENT" = write-performance-stages ]; then
+            purpose=WRITE_PERFORMANCE_V1
+            profile=write-performance-v1
+          fi
+          if [ -e "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/gate-failure/manifest.json" ] || [ -L "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT/gate-failure/manifest.json" ]; then
             purpose=GATE_FAILURE
           fi
-          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/owner-turn-progress" --session "actions-${{ github.run_id }}-${{ github.run_attempt }}" --purpose "$purpose"
+          python3 -B scripts/benchmark/evidence_log_archive.py emit --root "$RUNNER_TEMP/$BENCHMARK_EXPERIMENT" --session "actions-${{ github.run_id }}-${{ github.run_attempt }}" --purpose "$purpose" --profile "$profile"
       - uses: actions/upload-artifact@v4
+        timeout-minutes: 10
         if: ${{ always() && (inputs.upload_artifact) }}
         with:
-          name: normal-write-owner-turn-progress-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/owner-turn-progress/
+          name: normal-write-${{ env.BENCHMARK_EXPERIMENT }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ env.BENCHMARK_EXPERIMENT }}/
           retention-days: 90
           if-no-files-found: warn

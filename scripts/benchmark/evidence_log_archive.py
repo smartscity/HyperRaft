@@ -41,7 +41,16 @@ PROVENANCE_NAMES = frozenset(('request.json', 'roots.json', 'checkpoint-qualific
     'gradle-bootstrap.json', 'gate-results.md', 'cpu.txt', 'memory.txt', 'filesystem.txt',
     'source.txt', 'dirty.txt', 'run.json'))
 MEASURED = 'MEASURED'
+WRITE_PERFORMANCE = 'WRITE_PERFORMANCE_V1'
 GATE_FAILURE = 'GATE_FAILURE'
+PERFORMANCE_CASE = re.compile(r'(?:fixed-(?:default|history)|diagnostic)-[1-3]-[1-8]-'
+    r'(?:H_BEFORE|H_A1|H_BUFFERS|H_C1|H_A2|H_NOTICE|H_AFTER|JRAFT)\Z')
+CODEC_CASE = re.compile(r'fixed-(?:default|history)-[1-3]-[1-2]-(?:H_SBE|J_SBE)\Z')
+ATOMIC_RETIREMENT_FILES = frozenset(('single.json', 'environment.json', 'stages.jfr',
+    'stages.jfr.jsonl', 'stages.jfr.metadata.json', 'qualification.json'))
+CHECKPOINT_KEYS = frozenset(('before', 'a1', 'buffers', 'c1', 'a2', 'notice', 'r5', 'jraft-aligned'))
+CHECKPOINT_FILES = frozenset(('account.json', 'environment.json', 'stage-summary.json',
+    'request-stages.jsonl', 'stages.jfr', 'stages.jfr.jsonl', 'stages.jfr.metadata.json'))
 FAILURE_MANIFEST = 'gate-failure/manifest.json'
 SOURCE = re.compile(r'[a-f0-9]{40}\Z')
 RUN_NUMBER = re.compile(r'[1-9][0-9]{0,19}\Z')
@@ -65,6 +74,7 @@ class Limits:
 
 
 DEFAULT = Limits()
+PERFORMANCE_LIMITS = Limits(total=8*1024**3, compressed=512*1024**2, log=768*1024**2)
 
 
 def canonical(value):
@@ -111,15 +121,68 @@ def allowed_measured(name):
     return False
 
 
+def allowed_write_performance(name):
+    """Select the explicit eight-variant matrix and separate SBE controls.
+
+    Legacy measured archives retain their original path and capacity policy.
+    This policy admits no arbitrary case labels, directories or file extensions.
+    """
+    parts = safe_name(name).parts
+    if parts[0] in ('measurement', 'codec'):
+        cases = PERFORMANCE_CASE if parts[0] == 'measurement' else CODEC_CASE
+        if len(parts) == 2:
+            if parts[1] in ROOT_NAMES:
+                return True
+            stem = parts[1][:-4] if parts[1].endswith('.log') else (
+                parts[1][:-14] if parts[1].endswith('-lifecycle.txt') else '')
+            return cases.fullmatch(stem) is not None
+        return (len(parts) == 4 and cases.fullmatch(parts[1]) is not None
+                and parts[3] in DATA_NAMES)
+    if name in ('provenance/archive-preflight.json', 'provenance/effective-window-test.init.gradle',
+                'provenance/test-runtime-configuration.json'):
+        return True
+    if len(parts) == 3 and parts[:2] == ('provenance', 'normal-publication-fixtures'):
+        return parts[2] in ('publication.json', 'stages.jfr')
+    if len(parts) == 3 and parts[:2] == ('provenance', 'atomic-retirement-fixture'):
+        return parts[2] in ATOMIC_RETIREMENT_FILES
+    if len(parts) == 3 and parts[:2] == ('provenance', 'native-window-qualification'):
+        return parts[2] in ('hyperraft.json', 'jraft.json', 'jraft-source-review.json', 'binding.json')
+    if parts[:2] == ('provenance', 'checkpoint-fixtures'):
+        return allowed_checkpoint_fixture(parts[2:])
+    return allowed_measured(name)
+
+
+def allowed_checkpoint_fixture(parts):
+    """Keep only the eight approved complete-runtime correctness fixtures."""
+    if len(parts) == 1:
+        return parts[0] in ('qualification.json', 'manifest.json') or (
+            parts[0].endswith('.log') and parts[0][:-4] in CHECKPOINT_KEYS)
+    if len(parts) == 2 and parts[0] == 'native-logs':
+        return NATIVE_LOG.fullmatch(parts[1]) is not None
+    if len(parts) == 3 and parts[0] in CHECKPOINT_KEYS:
+        run = FIXTURE_RUN.fullmatch(parts[1])
+        return run is not None and run.group(1) == 'stages' and parts[2] in CHECKPOINT_FILES
+    return False
+
+
 def allowed_gate_failure(name):
     """Approve only the fixed pre-measurement provenance and native fixture shapes."""
     parts = safe_name(name).parts
-    if name == FAILURE_MANIFEST:
+    if name in (FAILURE_MANIFEST, 'provenance/archive-preflight.json',
+                'provenance/effective-window-test.init.gradle', 'provenance/test-runtime-configuration.json'):
         return True
     if parts[0] != 'provenance' or len(parts) < 2:
         return False
     if len(parts) == 2:
         return parts[1] in PROVENANCE_NAMES
+    if len(parts) == 3 and parts[1] == 'normal-publication-fixtures':
+        return parts[2] in ('publication.json', 'stages.jfr')
+    if len(parts) == 3 and parts[1] == 'atomic-retirement-fixture':
+        return parts[2] in ATOMIC_RETIREMENT_FILES
+    if len(parts) == 3 and parts[1] == 'native-window-qualification':
+        return parts[2] in ('hyperraft.json', 'jraft.json', 'jraft-source-review.json', 'binding.json')
+    if parts[1] == 'checkpoint-fixtures':
+        return allowed_checkpoint_fixture(parts[2:])
     if parts[1] == 'tests':
         return (len(parts) == 7 and re.fullmatch(r'hyperraft-[a-z0-9-]+', parts[2]) is not None
                 and parts[3:5] == ('build', 'test-results')
@@ -145,7 +208,8 @@ def allowed_gate_failure(name):
 
 # The policy selects evidence, never numeric acceptance. The transport and its
 # resource, framing and atomic-publication invariants are shared by both policies.
-POLICIES = {MEASURED: allowed_measured, GATE_FAILURE: allowed_gate_failure}
+POLICIES = {MEASURED: allowed_measured, GATE_FAILURE: allowed_gate_failure,
+            WRITE_PERFORMANCE: allowed_write_performance}
 
 
 def allowed(name, purpose=MEASURED):
@@ -190,12 +254,13 @@ def select(root, limits=DEFAULT, *, purpose=MEASURED):
     """Select exact manifest populations plus bounded analysis/provenance files."""
     if purpose == GATE_FAILURE:
         return select_gate_failure(root, limits)
-    if purpose != MEASURED:
+    if purpose not in (MEASURED, WRITE_PERFORMANCE):
         raise ValueError('unknown evidence purpose')
     selected = set()
     populations = 0
     measured_bytes = 0
-    for population in ('measurement', 'cold'):
+    population_names = ('measurement', 'cold', 'codec') if purpose == WRITE_PERFORMANCE else ('measurement', 'cold')
+    for population in population_names:
         folder = root/population
         if not folder.exists() and not folder.is_symlink():
             continue
@@ -207,7 +272,7 @@ def select(root, limits=DEFAULT, *, purpose=MEASURED):
         expected = set()
         for relative, digest in manifest.items():
             name = population + '/' + relative
-            if not allowed(name) or not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+            if not allowed(name, purpose) or not isinstance(digest, str) or not DIGEST.fullmatch(digest):
                 raise ValueError('manifest contains unapproved file or digest: ' + name)
             path = regular(root, name)
             size = path.stat().st_size
@@ -241,7 +306,7 @@ def select(root, limits=DEFAULT, *, purpose=MEASURED):
             name = path.relative_to(root).as_posix()
             if path.is_symlink():
                 raise ValueError('symlink in evidence subtree')
-            if path.is_file() and allowed(name):
+            if path.is_file() and allowed(name, purpose):
                 selected.add(name)
     return file_rows(root, selected, limits)
 
@@ -265,7 +330,7 @@ def file_rows(root, selected, limits):
 
 
 def require_unmeasured(root):
-    for name in ('measurement', 'cold'):
+    for name in ('measurement', 'cold', 'codec'):
         if (root/name).exists() or (root/name).is_symlink():
             raise ValueError('GATE_FAILURE forbids any measurement/cold root')
 
@@ -433,7 +498,7 @@ def emit(root, session, output=sys.stdout, receipt=None, limits=DEFAULT, *, purp
 def evidence_scope(purpose):
     return ('Gate failure evidence only; Benchmark NOT_RUN. Not a measured population.'
             if purpose == GATE_FAILURE else
-            'Exact measurement/cold manifests; selected analysis/provenance. Not benchmark acceptance.')
+            'Exact measured-population manifests; selected analysis/provenance. Not benchmark acceptance.')
 
 
 def validate_rows(rows, header, limits):
@@ -679,6 +744,7 @@ if __name__ == '__main__':
     encode.add_argument('--session', required=True)
     encode.add_argument('--receipt', type=Path)
     encode.add_argument('--purpose', choices=tuple(POLICIES), default=MEASURED)
+    encode.add_argument('--profile', choices=('legacy', 'write-performance-v1'), default='legacy')
     failure = actions.add_parser('mark-failure')
     failure.add_argument('--root', type=Path, required=True)
     failure.add_argument('--run-id', required=True)
@@ -688,9 +754,13 @@ if __name__ == '__main__':
     decode = actions.add_parser('restore')
     decode.add_argument('--log', type=Path, required=True)
     decode.add_argument('--output', type=Path, required=True)
+    decode.add_argument('--profile', choices=('legacy', 'write-performance-v1'), default='legacy')
     args = parser.parse_args()
     if args.action == 'emit':
-        summary = emit(args.root, args.session, receipt=args.receipt, purpose=args.purpose)
+        limits = PERFORMANCE_LIMITS if args.profile == 'write-performance-v1' else DEFAULT
+        if args.purpose == WRITE_PERFORMANCE and args.profile != 'write-performance-v1':
+            raise ValueError('write-performance export requires its explicit bounded profile')
+        summary = emit(args.root, args.session, receipt=args.receipt, purpose=args.purpose, limits=limits)
         print(json.dumps(dict(status='EMITTED', **summary)), file=sys.stderr)
     elif args.action == 'mark-failure':
         value = mark_gate_failure(args.root, dict(runId=args.run_id, attempt=args.attempt,
@@ -698,5 +768,6 @@ if __name__ == '__main__':
         print(json.dumps(dict(status='GATE_FAILURE', benchmarkStatus=value['benchmarkStatus'],
                               **value['identity'])))
     else:
-        value = restore(args.log, args.output)
+        limits = PERFORMANCE_LIMITS if args.profile == 'write-performance-v1' else DEFAULT
+        value = restore(args.log, args.output, limits)
         print(json.dumps(dict(status=value['status'], **value['transport'])))

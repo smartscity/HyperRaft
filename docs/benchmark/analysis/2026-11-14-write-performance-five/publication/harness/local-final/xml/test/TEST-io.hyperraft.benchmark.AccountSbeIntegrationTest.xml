@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.AccountSbeIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:43:46.292Z" hostname="LideMacBook-Pro-2.local" time="26.646">
+  <properties/>
+  <testcase name="hyperRaftReplaysSbeBytesIntoFreshStateMachines(Path)" classname="io.hyperraft.benchmark.AccountSbeIntegrationTest" time="9.958"/>
+  <testcase name="bothActualBenchmarkTargetsUseTheSelectedAccountSchema(Path)" classname="io.hyperraft.benchmark.AccountSbeIntegrationTest" time="8.086"/>
+  <testcase name="jraftReplaysSameSchemaWithStablePeerAddresses(Path)" classname="io.hyperraft.benchmark.AccountSbeIntegrationTest" time="8.602"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

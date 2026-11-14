@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-11-14T13:35:58.482Z" hostname="LideMacBook-Pro-2.local" time="17.461">
+  <properties/>
+  <testcase name="hyperraftNativeTwoSaturatesAtTwoAndCompletesAfterAckRelease(Path)" classname="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" time="7.864">
+    <failure message="org.opentest4j.AssertionFailedError: qualification must finish before the unchanged H 300ms retry and J 3s election: {Endpoint[host=127.0.0.1, port=58495]=PeerSnapshot[ranges=[Range[term=1, first=2, last=2], Range[term=1, first=3, last=34]], acknowledgements=2, retries=0, heartbeats=0, probes=0, maxEntries=32, maxBodyBytes=928], Endpoint[host=127.0.0.1, port=62919]=PeerSnapshot[ranges=[Range[term=1, first=2, last=2], Range[term=1, first=3, last=34]], acknowledgements=2, retries=0, heartbeats=0, probes=0, maxEntries=32, maxBodyBytes=928]} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: qualification must finish before the unchanged H 300ms retry and J 3s election: {Endpoint[host=127.0.0.1, port=58495]=PeerSnapshot[ranges=[Range[term=1, first=2, last=2], Range[term=1, first=3, last=34]], acknowledgements=2, retries=0, heartbeats=0, probes=0, maxEntries=32, maxBodyBytes=928], Endpoint[host=127.0.0.1, port=62919]=PeerSnapshot[ranges=[Range[term=1, first=2, last=2], Range[term=1, first=3, last=34]], acknowledgements=2, retries=0, heartbeats=0, probes=0, maxEntries=32, maxBodyBytes=928]} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at app//io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest.requireBeforeRetry(NativeReplicationWindowNormalStageTest.java:172)
+	at app//io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest.await(NativeReplicationWindowNormalStageTest.java:161)
+	at app//io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest.qualifyHeld(NativeReplicationWindowNormalStageTest.java:114)
+	at app//io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest.hyperraftNativeTwoSaturatesAtTwoAndCompletesAfterAckRelease(NativeReplicationWindowNormalStageTest.java:61)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="jraftNativeOneSaturatesAtTwoAndCompletesAfterAckRelease(Path)" classname="io.hyperraft.benchmark.NativeReplicationWindowNormalStageTest" time="9.596"/>
+  <system-out><![CDATA[NATIVE_WINDOW_REFUSAL [{getNextSendIndex=-1, allowsNextData=false, nativeInflights=2, peer=127.0.0.1:52310}, {getNextSendIndex=-1, allowsNextData=false, nativeInflights=2, peer=127.0.0.1:52309}]
+NATIVE_WINDOW_QUALIFIED /Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/hyperraft-benchmark/build/native-window-qualification/jraft.json
+]]></system-out>
+  <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Sofa-Middleware-Log:WARN [com.alipay.remoting] No log util is usable, Default app logger will be used.
+Sofa-Middleware-Log:WARN [sofa-common-tools] No log util is usable, Default app logger will be used.
+]]></system-err>
+</testsuite>

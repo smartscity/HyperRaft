@@ -47,6 +47,10 @@ class Experiment:
     kinds: tuple = ('fixed-default', 'fixed-history', 'diagnostic')
     balanced_order: bool = False
     explicit_order: tuple = ()
+    jvm_options: tuple = ()
+    payload_bytes: int = 29
+    observe_fixed: bool = True
+    fixture_window: int | None = None
 
 
 def schedule(experiment=None):
@@ -71,8 +75,8 @@ def schedule(experiment=None):
     return result
 
 
-def scenario(kind):
-    return dict(name=kind, groups=1, payload=29, inflight=64, requests=4096,
+def scenario(kind, payload_bytes=29):
+    return dict(name=kind, groups=1, payload=payload_bytes, inflight=64, requests=4096,
                 preload=4096 if kind == 'fixed-history' else 0, arrivalRate=0, appendEntries=32)
 
 
@@ -82,7 +86,8 @@ def manifest(root):
             and p.name not in ('manifest.json', 'summary.json')}
 
 
-def validate_case(folder, sample, source, expected=2048, fixture=False, admission=False):
+def validate_case(folder, sample, source, expected=2048, fixture=False, admission=False,
+                  payload_bytes=29, observe_fixed=True):
     env = read_json(folder / 'environment.json')
     if (env.get('gitCommit') != source['commit'] or (not fixture and env.get('gitDirty') is not False)
             or env.get('engine') != sample['engine'].lower()):
@@ -91,13 +96,14 @@ def validate_case(folder, sample, source, expected=2048, fixture=False, admissio
         if env.get(key) in (None, 'UNKNOWN'):
             raise ValueError('unknown environment: ' + key)
     diagnostic = sample['kind'] == 'diagnostic'
-    if env.get('diagnosticRecording') is not diagnostic or env.get('physicalObservation') is not True:
+    if (env.get('diagnosticRecording') is not diagnostic
+            or env.get('physicalObservation') is not (diagnostic or observe_fixed)):
         raise ValueError('observation mode mismatch')
     result = read_json(folder / ('account.json' if diagnostic else 'matrix.json'))
     if result.get('accountHistory') != sample['history']:
         raise ValueError('business model mismatch')
     if not diagnostic:
-        summary = validate_result(result, scenario(sample['kind']), sample['engine'])
+        summary = validate_result(result, scenario(sample['kind'], payload_bytes), sample['engine'])
         if summary['driverDrops']:
             raise ValueError('fixed-work comparison cannot discard intentions')
         if sample['engine'] == 'HYPERRAFT' and result['nativeSettings']['replicationWindowRequested'] != sample['window']:
@@ -140,7 +146,9 @@ def reduce_output(output, verify_manifest=True, experiment=None, write_summary=T
             raise ValueError('case order or exit mismatch')
         folder = output/case['folder']
         summary, env = validate_case(folder, plan, receipt['sources'][plan['runtime']],
-                                    admission=bool(experiment and experiment.admission))
+                                    admission=bool(experiment and experiment.admission),
+                                    payload_bytes=experiment.payload_bytes if experiment else 29,
+                          observe_fixed=experiment.observe_fixed if experiment else True)
         contract = {key: env.get(key) for key in ['jdkVersion', 'jdkVendor', 'os', 'architecture',
                     'cpuModel', 'cpuCores', 'memoryBytes', 'filesystem', 'disk', 'isolation', 'consistency']}
         if common is not None and common != contract:
@@ -185,7 +193,8 @@ def compatibility(roots, output, data, experiment=None):
     native.mkdir()
     for key in (sorted(roots) if experiment else ['r0', 'r1', 'r3', 'r4']):
         history = 'COPY' if key == 'r0' else 'SHARED'
-        window = 8 if key == 'r4' else 1
+        window = (experiment.fixture_window if experiment and experiment.fixture_window is not None
+                  else 8 if key == 'r4' else 1)
         cp, _ = binaries(roots[key], harness)
         options = ['-Xms1g', '-Xmx1g', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
             '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED', '-Dbenchmark.observe=true',
@@ -195,6 +204,8 @@ def compatibility(roots, output, data, experiment=None):
             f'-javaagent:{harness}']
         options += [f'-Djraft.signal.{kind}.dir={native}' for kind in
                     ['node.describe', 'node.metrics', 'thread.pool.metrics']]
+        if experiment:
+            options += list(experiment.jvm_options)
         if experiment and experiment.admission:
             options += ['-Dbenchmark.admissionProbes=true']
         if experiment and experiment.send_path:
@@ -217,7 +228,9 @@ def compatibility(roots, output, data, experiment=None):
         key = 'r5'
         cp, _ = binaries(roots[key], harness)
         folder = output/'jraft-aligned'
-        options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.replication.requests=1',
+        window = experiment.fixture_window if experiment.fixture_window is not None else 1
+        options = [arg for arg in options if not arg.startswith('-Dbenchmark.replication.requests=')]
+        options += ['-Dbenchmark.alignJraft=true', f'-Dbenchmark.replication.requests={window}',
                     '-Dbenchmark.append.entries=32']
         command = [java, *options, '-cp', cp, 'io.hyperraft.benchmark.NormalStageCase',
                    'JRAFT', str(folder), str(data/'jraft-aligned')]
@@ -227,7 +240,7 @@ def compatibility(roots, output, data, experiment=None):
         files = list(folder.glob('*/account.json'))
         if len(files) != 1:
             raise ValueError('missing aligned JRaft fixture')
-        validate_case(files[0].parent, dict(kind='diagnostic',engine='JRAFT',history='SHARED',window=1),
+        validate_case(files[0].parent, dict(kind='diagnostic',engine='JRAFT',history='SHARED',window=window),
                       source_snapshot(roots[key]),expected=128)
         native = read_json(files[0])['nativeSettings']
         expected = dict(maxReplicatorInflightMsgs=1,maxEntriesSize=32,maxByteCountPerRpc=49152,
@@ -265,9 +278,11 @@ def execute(roots, output, data, experiment=None, qualification=None, reduce_res
     native.mkdir()
     java = str(Path(os.environ['JAVA_HOME'])/'bin/java')
     common = ['-Xms1g', '-Xmx1g', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
-              '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED', '-Dbenchmark.observe=true']
+              '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED']
     common += [f'-Djraft.signal.{key}.dir={native}' for key in
                ['node.describe', 'node.metrics', 'thread.pool.metrics']]
+    if experiment:
+        common += list(experiment.jvm_options)
     started = time.monotonic()
     try:
         for sample in schedule(experiment):
@@ -275,7 +290,9 @@ def execute(roots, output, data, experiment=None, qualification=None, reduce_res
             if remaining <= 0:
                 raise TimeoutError('five-change budget exhausted')
             name = sample['name']
-            options = [f'-Dhyperraft.benchmark.accountHistory={sample["history"]}',
+            observe = sample['kind'] == 'diagnostic' or experiment is None or experiment.observe_fixed
+            options = ['-Dbenchmark.observe=' + str(observe).lower(),
+                       f'-Dhyperraft.benchmark.accountHistory={sample["history"]}',
                        f'-Dbenchmark.replication.requests={sample["window"]}']
             if experiment and experiment.align_jraft:
                 options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.append.entries=32']
@@ -290,7 +307,7 @@ def execute(roots, output, data, experiment=None, qualification=None, reduce_res
                 arguments = ['io.hyperraft.benchmark.NormalStageCase', sample['engine'], str(output/name), str(data/name)]
                 filename = 'account.json'
             else:
-                cell = scenario(sample['kind'])
+                cell = scenario(sample['kind'], experiment.payload_bytes if experiment else 29)
                 arguments = ['io.hyperraft.benchmark.NormalMatrixCase', sample['engine'], str(output/name),
                     str(data/name), cell['name'], *[str(cell[key]) for key in
                     ['groups', 'payload', 'inflight', 'requests', 'preload', 'arrivalRate', 'appendEntries']]]
@@ -312,7 +329,9 @@ def execute(roots, output, data, experiment=None, qualification=None, reduce_res
                 raise ValueError('missing or duplicate result')
             case['folder'] = str(files[0].parent.relative_to(output))
             validate_case(files[0].parent, sample, sources[sample['runtime']],
-                          admission=bool(experiment and experiment.admission))
+                          admission=bool(experiment and experiment.admission),
+                          payload_bytes=experiment.payload_bytes if experiment else 29,
+                          observe_fixed=experiment.observe_fixed if experiment else True)
             write_json(output/'receipt.json', receipt)
             shutil.rmtree(data/name)
         receipt['finalSources'] = {key: source_snapshot(root) for key, root in roots.items()}

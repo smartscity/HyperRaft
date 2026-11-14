@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "Local real W2 fixture; not complete pinned-runtime qualification",
+  "engine": "JRAFT",
+  "sourceFolder": "hyperraft-benchmark/build/fixed-stage-case-fixtures/JRAFT/20261114-135051-normal-stages-1db7e44a-5e3c-4036-af19-6994167de95b",
+  "sendCount": 128,
+  "pathCount": 128,
+  "barriers": "N/A",
+  "publication": "N/A",
+  "retirement": {
+    "status": "N/A"
+  }
+}

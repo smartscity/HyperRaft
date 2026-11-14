@@ -25,6 +25,7 @@ final class SingleWriteFixtureProcess {
             "hyperraft.diagnostics", "benchmark.normalWriteProbes", "benchmark.replicationProbes",
             "benchmark.admissionProbes", "benchmark.sendPathProbes", "benchmark.atomicWriteProbes",
             "benchmark.observe", "benchmark.alignJraft", "benchmark.replication.requests",
+            "benchmark.replication.windowAlignment",
             "hyperraft.benchmark.accountHistory", "jraft.signal.node.describe.dir",
             "jraft.signal.node.metrics.dir", "jraft.signal.thread.pool.metrics.dir");
 

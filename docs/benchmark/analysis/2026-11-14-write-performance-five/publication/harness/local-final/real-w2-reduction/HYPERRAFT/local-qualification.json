@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "scope": "Local real W2 fixture; not complete pinned-runtime qualification",
+  "engine": "HYPERRAFT",
+  "sourceFolder": "hyperraft-benchmark/build/fixed-stage-case-fixtures/HYPERRAFT/20261114-135033-normal-stages-c7e3e2a9-40ae-4d35-9561-c3becb73695e",
+  "sendCount": 128,
+  "pathCount": 128,
+  "barriers": "PASS",
+  "publication": "PASS",
+  "retirement": {
+    "status": "PASS",
+    "requests": 128,
+    "operationsPerRequest": 7
+  }
+}

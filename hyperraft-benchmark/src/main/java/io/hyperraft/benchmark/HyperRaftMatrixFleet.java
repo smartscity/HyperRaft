@@ -116,7 +116,9 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
                 "nodes", 3, "groups", groups.size(), "applyStripesPerNode", 2,
                 "appendEntries", Integer.getInteger("benchmark.append.entries", 32),
                 "appendBytes", 49152, "batchWaitNanos", 0,
-                "durability", "WAL force; metadata replace and directory force; committed Apply success");
+                "durability", "Durable log and recovery metadata before committed Apply success",
+                "observability", fleet.observationSettings(),
+                "replicationPolicy", fleet.replicationSettings());
     }
 
     @Override

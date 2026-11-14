@@ -23,6 +23,7 @@ public final class NormalSingleWriteCase {
         if (args.length != 3) {
             throw new IllegalArgumentException("<HYPERRAFT|JRAFT> <output> <data>");
         }
+        BenchmarkRecording.requireSupportedAccountDiagnostics();
         BenchmarkEngine engine = BenchmarkEngine.parse(args[0]);
         var reporter = new BenchmarkReporter(Path.of(args[1]), "normal-single", Path.of(args[2]), engine,
                 Map.of("measurementVersion", "first-business-write-v1",
@@ -38,6 +39,7 @@ public final class NormalSingleWriteCase {
         report.put("atomicProbeProfile", Boolean.getBoolean("benchmark.atomicWriteProbes"));
         report.put("replicationWindowRequested", Integer.getInteger("benchmark.replication.requests", 1));
         report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
+        report.put("accountCodec", AccountBenchmarkCodecs.metadata());
         try {
             try (var recording = BenchmarkRecording.startStages(reporter.directory().resolve("stages.jfr"));
                  var target = openPrepared(engine, report,

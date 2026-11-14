@@ -35,6 +35,7 @@ public final class JraftStageAgent {
         }
         if (Boolean.getBoolean("benchmark.sendPathProbes")) {
             SendPathStageAgent.install(instrumentation);
+            OutboundPublicationStageAgent.install(instrumentation);
         }
         new AgentBuilder.Default()
                 .disableClassFormatChanges()
