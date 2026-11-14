@@ -1,10 +1,9 @@
 # Startup observation and pre-measurement failure evidence
 
-Status: IMPLEMENTED; local native/export/reducer and archive qualification PASS;
-new full remote prerequisite run and timed comparison pending. This corrects
-Benchmark qualification and evidence transport after run 43547256270 failed
-before any timed case. It does not modify the first-round production correction
-or change the requested before/after/JRaft experiment.
+Status: IMPLEMENTED and VERIFIED. Local qualifications and corrected Actions
+run 43551596129 passed. This corrects Benchmark qualification and evidence
+transport after run 43547256270 failed before any timed case; it does not change
+the first-round production algorithm or measured success boundaries.
 
 ## Confirmed inconsistencies and limits
 
@@ -72,7 +71,8 @@ complete candidate checkpoint and prove production sources match correction
 `9259590bd818c899b218687e4e76368071274e44` byte-for-byte. Both H variants and J use
 the same final harness. Record the changed cold observation profile and preserve
 the failed run. The probe-free primary target and steady 1-12 boundaries do not
-change. No timed comparison has yet run, and no automatic timed retry is added.
+change. At this observer-correction checkpoint no timed comparison had run;
+the subsequently completed run is recorded below. No automatic timed retry was added.
 
 ## Verification
 
@@ -104,4 +104,9 @@ Evidence lives in the new report's `publication/startup-observation-qualificatio
 Production ownership/protocol review: PASS, no production changes. Recording,
 test child lifecycle, strict reducer and typed evidence selection remain with
 their existing owners. No gate was removed or tolerance enlarged. Timed
-Benchmark remains NOT RUN until the next fully qualified Actions run.
+Benchmark subsequently completed in run 43551596129: 27 steady and twelve cold
+cases, complete raw recovery and both independent audits passed. The complete
+remote clean build records 908 passed tests, five skips, zero failures; all 153
+catalogue gates and 274 Python tests passed. Performance target NOT_MET; see the
+[isolated implementation record](Write-Owner-Turn-Progress-2026-11-14.md) and linked
+bilingual reports. The prior failure and local fixture-only evidence remain intact.

@@ -1,0 +1,144 @@
+{
+  "fixed-default": {
+    "H_BEFORE": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 22.596753171875,
+        "maxMs": 79.749931,
+        "p50Ms": 21.322609,
+        "p95Ms": 34.608474,
+        "p99Ms": 61.728127,
+        "p999Ms": 76.386752
+      },
+      "tps": 2637.4088571150824,
+      "cpuMsPerRequest": 0.72998046875,
+      "allocatedKiBPerRequest": 19.489729563395183,
+      "gcCount": 6,
+      "gcMillis": 136,
+      "rawResourceTotals": {
+        "processCpuNanos": 8970000000,
+        "allocatedBytes": 245237552,
+        "gcCount": 6,
+        "gcMillis": 136
+      }
+    },
+    "H_AFTER": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 21.880722195800782,
+        "maxMs": 73.928661,
+        "p50Ms": 19.954856,
+        "p95Ms": 35.961682,
+        "p99Ms": 61.225958,
+        "p999Ms": 69.909823
+      },
+      "tps": 2765.871474131116,
+      "cpuMsPerRequest": 0.6949869791666666,
+      "allocatedKiBPerRequest": 19.150807698567707,
+      "gcCount": 6,
+      "gcMillis": 146,
+      "rawResourceTotals": {
+        "processCpuNanos": 8540000000,
+        "allocatedBytes": 240972928,
+        "gcCount": 6,
+        "gcMillis": 146
+      }
+    },
+    "JRAFT": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 12.008349173828124,
+        "maxMs": 39.95075,
+        "p50Ms": 10.816285,
+        "p95Ms": 21.343305,
+        "p99Ms": 29.177628,
+        "p999Ms": 37.147763
+      },
+      "tps": 4971.058232375458,
+      "cpuMsPerRequest": 0.39306640625,
+      "allocatedKiBPerRequest": 15.770666122436523,
+      "gcCount": 6,
+      "gcMillis": 71,
+      "rawResourceTotals": {
+        "processCpuNanos": 4830000000,
+        "allocatedBytes": 198440904,
+        "gcCount": 6,
+        "gcMillis": 71
+      }
+    }
+  },
+  "fixed-history": {
+    "H_BEFORE": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 14.882628572021485,
+        "maxMs": 31.875978,
+        "p50Ms": 14.135127,
+        "p95Ms": 22.529271,
+        "p99Ms": 26.638039,
+        "p999Ms": 31.620458
+      },
+      "tps": 4158.137489329761,
+      "cpuMsPerRequest": 0.4606119791666667,
+      "allocatedKiBPerRequest": 19.240333557128906,
+      "gcCount": 6,
+      "gcMillis": 39,
+      "rawResourceTotals": {
+        "processCpuNanos": 5660000000,
+        "allocatedBytes": 242099424,
+        "gcCount": 6,
+        "gcMillis": 39
+      }
+    },
+    "H_AFTER": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 13.062263039957681,
+        "maxMs": 32.38833,
+        "p50Ms": 12.406023,
+        "p95Ms": 19.42566,
+        "p99Ms": 25.13859,
+        "p999Ms": 32.033512
+      },
+      "tps": 4671.267051193905,
+      "cpuMsPerRequest": 0.4069010416666667,
+      "allocatedKiBPerRequest": 19.231297810872395,
+      "gcCount": 6,
+      "gcMillis": 41,
+      "rawResourceTotals": {
+        "processCpuNanos": 5000000000,
+        "allocatedBytes": 241985728,
+        "gcCount": 6,
+        "gcMillis": 41
+      }
+    },
+    "JRAFT": {
+      "requests": 12288,
+      "latency": {
+        "count": 12288,
+        "meanMs": 7.927494805745442,
+        "maxMs": 20.607283,
+        "p50Ms": 7.525562,
+        "p95Ms": 12.410619,
+        "p99Ms": 15.990323,
+        "p999Ms": 20.491976
+      },
+      "tps": 7493.429551131587,
+      "cpuMsPerRequest": 0.2596028645833333,
+      "allocatedKiBPerRequest": 15.72403653462728,
+      "gcCount": 3,
+      "gcMillis": 18,
+      "rawResourceTotals": {
+        "processCpuNanos": 3190000000,
+        "allocatedBytes": 197854168,
+        "gcCount": 3,
+        "gcMillis": 18
+      }
+    }
+  }
+}

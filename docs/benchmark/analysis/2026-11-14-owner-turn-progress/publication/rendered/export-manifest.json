@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "workflow": {
+    "attempt": "1",
+    "runId": "43551596129"
+  },
+  "measuredSource": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+  "renderer": "../../../2026-11-13-delivery-stages/publication/render.cjs",
+  "rendererSha256": "201aef95675a26010e30d586311c7dbfaa1347fb84261c6c3e175855652aa99f",
+  "sourceUnchanged": true,
+  "files": {
+    "flow.en.png": "818ef0172573116fe15428890875b07acea0f3c68d1c6fc5103ac997b8434b85",
+    "flow.en.svg": "d7bb402e3a5c329cada386e1d98b4b83909da82a24d59caece7853a51cb6998a",
+    "flow.zh-CN.png": "e1b92b52b4177f362b6a9a6c2120b806335adff082e3a61157cc2e3be1107ab2",
+    "flow.zh-CN.svg": "05919224fc5579d447bde82cdf8ad20a6ad689e769a273e274ccbdfc331f3e09",
+    "links-and-coverage.json": "cf81cc82f8bdcb8dc8ac947affe7274d82ddd02cd2a9141b60dcca1c4cb0de49",
+    "mechanism.en.png": "6f09304396412c1701f9e002e682df75e258f4c7178a63507342be7053251ca1",
+    "mechanism.en.svg": "0f8fbc4106a8024528632cc20a0a69a93b528851af2e1100af6de4c30455ae5c",
+    "mechanism.zh-CN.png": "d89bb71002db7706462889abcee5653838f5571d1c6be8eefd32bcba47c76fe3",
+    "mechanism.zh-CN.svg": "98c8c662e8fda511830f1158dec1dd98fbcf0fbb3bcb69dc6e1e54f46e51e2a5",
+    "overview.en.png": "02c4e5009f32bea4eae8509fc4a1cf89b48494f62c7d0f8f4af0a81593f80ec4",
+    "overview.en.svg": "8119ab0f16dcb62f70d33661cceeabaeb3ff3d81c8b67c888f8add37d5be8077",
+    "overview.zh-CN.png": "85e2416bec5ce3c0fefcabf8c199727cc947b48c6bd353d9efed7cc7f0fb4789",
+    "overview.zh-CN.svg": "e045d5b8176a1d33e633452c90270b476429bb4e17a59aa4df7d0bfeec0b0405",
+    "render-results.json": "2e9309ae90e6dbfebf9b3246cb0bd519d9b38c6bfe45e3514e1694437122446e",
+    "visual-review.json": "5bb21fec2dc26270fc18c1e39ceee9757ff402c68c41e9cddc144176e5a87556",
+    "waiting-shift.en.png": "67afa2890134a81fe0e37b36ffd25c7d1262960478d6de66f7b66f63c70e9141",
+    "waiting-shift.en.svg": "c9039408786a574a8625e85f46aac4a13b0814d949e42968472b1286df1e464e",
+    "waiting-shift.zh-CN.png": "b318b05fe6808732f201f0f3aa1d1af8685ebb767488264f158bf81f0d96bbae",
+    "waiting-shift.zh-CN.svg": "8e3b84acd204f9e0e76d62b365abdd4e31bdd5a2860b03739a6d6a722f3dd5c4"
+  }
+}

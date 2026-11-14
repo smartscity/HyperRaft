@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="490" viewBox="0 0 1400 490">
+<rect width="1400" height="490" fill="#f4f7fb"/>
+<g font-family="Arial, PingFang SC, sans-serif" fill="#24364b">
+<text x="30" y="36" font-size="25" text-anchor="start" fill="#24364b">接纳提前了，首次发送是否也提前？</text>
+<text x="30" y="65" font-size="16" text-anchor="start" fill="#24364b">同刻度、连续区间的 Mean：请求开始 → 接纳分界 → 首次发送标记</text>
+<rect x="30" y="82" width="15" height="15" rx="2" fill="#2678c0"/>
+<text x="53" y="95" font-size="15" text-anchor="start" fill="#24364b">第 1 项：接纳等待</text>
+<rect x="280" y="82" width="15" height="15" rx="2" fill="#bf7a28"/>
+<text x="303" y="95" font-size="15" text-anchor="start" fill="#24364b">9A：接纳后等待首次发送</text>
+<text x="1180" y="119" font-size="16" text-anchor="start" fill="#24364b">合计 Mean</text>
+<text x="300.0" y="123" font-size="13" text-anchor="middle" fill="#52647b">0 ms</text>
+<line x1="300.0" y1="130" x2="300.0" y2="402" stroke="#d9e0e9"/>
+<text x="510.0" y="123" font-size="13" text-anchor="middle" fill="#52647b">5 ms</text>
+<line x1="510.0" y1="130" x2="510.0" y2="402" stroke="#d9e0e9"/>
+<text x="720.0" y="123" font-size="13" text-anchor="middle" fill="#52647b">10 ms</text>
+<line x1="720.0" y1="130" x2="720.0" y2="402" stroke="#d9e0e9"/>
+<text x="930.0" y="123" font-size="13" text-anchor="middle" fill="#52647b">15 ms</text>
+<line x1="930.0" y1="130" x2="930.0" y2="402" stroke="#d9e0e9"/>
+<text x="1140.0" y="123" font-size="13" text-anchor="middle" fill="#52647b">20 ms</text>
+<line x1="1140.0" y1="130" x2="1140.0" y2="402" stroke="#d9e0e9"/>
+<rect x="20" y="137" width="1360" height="79" rx="9" fill="#ffffff" opacity="0.86"/>
+<text x="35" y="176" font-size="19" text-anchor="start" fill="#24364b">HyperRaft · 改动前</text>
+<rect x="300.000000" y="154" width="322.136652" height="28" fill="#2678c0"/>
+<rect x="622.136652" y="154" width="437.445917" height="28" fill="#bf7a28"/>
+<text x="300" y="205" font-size="16" text-anchor="start" fill="#24364b">1: 7.670 ms    9A: 10.415 ms</text>
+<text x="1180" y="176" font-size="20" text-anchor="start" fill="#24364b">18.085 ms</text>
+<rect x="20" y="227" width="1360" height="79" rx="9" fill="#ffffff" opacity="0.86"/>
+<text x="35" y="266" font-size="19" text-anchor="start" fill="#24364b">HyperRaft · 修正后</text>
+<rect x="300.000000" y="244" width="280.888472" height="28" fill="#2678c0"/>
+<rect x="580.888472" y="244" width="478.797528" height="28" fill="#bf7a28"/>
+<text x="300" y="295" font-size="16" text-anchor="start" fill="#24364b">1: 6.688 ms    9A: 11.400 ms</text>
+<text x="1180" y="266" font-size="20" text-anchor="start" fill="#24364b">18.088 ms</text>
+<rect x="20" y="317" width="1360" height="79" rx="9" fill="#ffffff" opacity="0.86"/>
+<text x="35" y="356" font-size="19" text-anchor="start" fill="#24364b">JRaft</text>
+<rect x="300.000000" y="334" width="40.672227" height="28" fill="#2678c0"/>
+<rect x="340.672227" y="334" width="111.998690" height="28" fill="#bf7a28"/>
+<text x="300" y="385" font-size="16" text-anchor="start" fill="#24364b">1: 0.968 ms    9A: 2.667 ms</text>
+<text x="1180" y="356" font-size="20" text-anchor="start" fill="#24364b">3.635 ms</text>
+<text x="30" y="430" font-size="14" text-anchor="start" fill="#24364b">各版本内部为同一组 6144 条诊断请求；前后版本是不同实测请求。只合加连续区间的 Mean，不合加 P99。</text>
+<text x="30" y="454" font-size="14" text-anchor="start" fill="#24364b">J 的接纳分界与 H 不同，优先比较合计；首次发送标记不是物理网络发包时刻。</text>
+<text x="30" y="478" font-size="14" text-anchor="start" fill="#24364b">本图不是无阶段探针全程；不能据此计算生产因果占比。</text>
+</g></svg>

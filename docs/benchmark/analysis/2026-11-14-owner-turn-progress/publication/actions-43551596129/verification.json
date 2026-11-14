@@ -1,0 +1,521 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Workflow, source identity, test/gate accounting and selected raw evidence integrity; not performance acceptance or protocol correctness proof.",
+  "run": {
+    "id": 43551596129,
+    "url": "https://github.com/smartscity/HyperRaft/actions/runs/43551596129",
+    "attempt": 1,
+    "head": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+    "conclusion": "success",
+    "jobId": 132315061067,
+    "jobStartedAt": "2026-11-14T03:25:56Z",
+    "jobCompletedAt": "2026-11-14T04:06:19Z",
+    "jobDurationSeconds": 2423,
+    "artifactUpload": "SKIPPED as requested",
+    "mandatoryLogArchive": "SUCCESS"
+  },
+  "source": {
+    "before": "def7971754b065af7724c43d8d5b6aa6120ac85b",
+    "candidateCheckpoint": "72a08eb08432acd0b8e33b1ecb585f8a9c32be08",
+    "actualCommonHarnessHead": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+    "logicalProductionFix": "9259590bd818c899b218687e4e76368071274e44",
+    "allowedCandidateToRunChanges": [
+      "docs/benchmark/dispatch/2026-11-14-owner-turn-progress.json"
+    ],
+    "sources": {
+      "before": {
+        "commit": "def7971754b065af7724c43d8d5b6aa6120ac85b",
+        "dirty": false,
+        "treeSha256": "85ac3a15b06d027653ba5f41f17d78812fe5b8447ec71b51749437708de38cf7"
+      },
+      "r5": {
+        "commit": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+        "dirty": false,
+        "treeSha256": "2a8ea2b2cb94fee8902199f82dc9ac4fd0611d9fb570a3b116f3c1c4b84f78c3"
+      }
+    },
+    "productionEquivalence": {
+      "status": "PASS",
+      "scope": "All non-benchmark module src/main files and module build files, root build configuration and Gradle wrapper.",
+      "files": 645,
+      "canonicalInventorySha256": "1111a9b86625ab433c8339218d13e4a844ec871ffecab4fc19e01afa76c5d598",
+      "algorithm": "SHA256 of sorted JSON rows {path,gitObject}; gitObject preserves mode, type and blob identity."
+    }
+  },
+  "junit": {
+    "files": 202,
+    "tests": 913,
+    "passed": 908,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "executionRecordNote": "Counts are XML execution records, not unique test methods; native methods can also appear skipped in the ordinary test task.",
+    "counterConsistency": "All suite counters independently equal testcase child outcomes.",
+    "allXmlDigestsMatchedRestoreManifest": true,
+    "canonicalXmlInventorySha256": "1f91a2adfd88089e9b5e1a33ac10681bf05f0999807042a1a4a696983eaab5ab",
+    "byTask": {
+      "hyperraft-benchmark/normalStageTest": {
+        "files": 2,
+        "tests": 6,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-benchmark/singleWriteTest": {
+        "files": 3,
+        "tests": 7,
+        "passed": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-benchmark/test": {
+        "files": 22,
+        "tests": 91,
+        "passed": 86,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 5
+      },
+      "hyperraft-client/test": {
+        "files": 4,
+        "tests": 12,
+        "passed": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-consensus/test": {
+        "files": 1,
+        "tests": 1,
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-control-app/test": {
+        "files": 1,
+        "tests": 2,
+        "passed": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-control-plane/test": {
+        "files": 30,
+        "tests": 128,
+        "passed": 128,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-core/test": {
+        "files": 3,
+        "tests": 9,
+        "passed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-integration-test/test": {
+        "files": 40,
+        "tests": 203,
+        "passed": 203,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-observability/test": {
+        "files": 13,
+        "tests": 28,
+        "passed": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-replication/test": {
+        "files": 3,
+        "tests": 10,
+        "passed": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-runtime/test": {
+        "files": 41,
+        "tests": 235,
+        "passed": 235,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-server/test": {
+        "files": 5,
+        "tests": 12,
+        "passed": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-spring-boot-starter/test": {
+        "files": 2,
+        "tests": 11,
+        "passed": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-storage/test": {
+        "files": 14,
+        "tests": 76,
+        "passed": 76,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-tools/test": {
+        "files": 3,
+        "tests": 10,
+        "passed": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-transport/test": {
+        "files": 11,
+        "tests": 51,
+        "passed": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "hyperraft-transport-aeron/test": {
+        "files": 4,
+        "tests": 21,
+        "passed": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "skippedCases": [
+      {
+        "task": "hyperraft-benchmark/test",
+        "classname": "io.hyperraft.benchmark.NormalSingleWriteTest",
+        "name": "firstBusinessWriteHasNoWarmup(BenchmarkEngine, boolean, Path)",
+        "status": "SKIP",
+        "reasonInXml": null,
+        "xmlPath": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalSingleWriteTest.xml",
+        "matchingNamedDedicatedExecutions": 0,
+        "successfulDedicatedSuiteExecutions": 4,
+        "mappingBoundary": "Parameterized XML records retain display names rather than method names; only exact named matches are counted as matchingNamedDedicatedExecutions."
+      },
+      {
+        "task": "hyperraft-benchmark/test",
+        "classname": "io.hyperraft.benchmark.NormalStageTest",
+        "name": "retrievalProbeDistinguishesColdReadsFromImmutableCacheHits(Path)",
+        "status": "SKIP",
+        "reasonInXml": null,
+        "xmlPath": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+        "matchingNamedDedicatedExecutions": 1,
+        "successfulDedicatedSuiteExecutions": 5,
+        "mappingBoundary": "Parameterized XML records retain display names rather than method names; only exact named matches are counted as matchingNamedDedicatedExecutions."
+      },
+      {
+        "task": "hyperraft-benchmark/test",
+        "classname": "io.hyperraft.benchmark.NormalStageTest",
+        "name": "fixedWorkCaseKeepsExactly128Requests(BenchmarkEngine, Path)",
+        "status": "SKIP",
+        "reasonInXml": null,
+        "xmlPath": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+        "matchingNamedDedicatedExecutions": 0,
+        "successfulDedicatedSuiteExecutions": 5,
+        "mappingBoundary": "Parameterized XML records retain display names rather than method names; only exact named matches are counted as matchingNamedDedicatedExecutions."
+      },
+      {
+        "task": "hyperraft-benchmark/test",
+        "classname": "io.hyperraft.benchmark.NormalStageTest",
+        "name": "completeNativeTimeline(BenchmarkEngine, Path)",
+        "status": "SKIP",
+        "reasonInXml": null,
+        "xmlPath": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.NormalStageTest.xml",
+        "matchingNamedDedicatedExecutions": 0,
+        "successfulDedicatedSuiteExecutions": 5,
+        "mappingBoundary": "Parameterized XML records retain display names rather than method names; only exact named matches are counted as matchingNamedDedicatedExecutions."
+      },
+      {
+        "task": "hyperraft-benchmark/test",
+        "classname": "io.hyperraft.benchmark.StorageReadProbeTest",
+        "name": "reopenReadsColdOnceThenServesIdenticalWarmEntries(Path)",
+        "status": "SKIP",
+        "reasonInXml": "Assumption failed: assumption is not true",
+        "xmlPath": "provenance/tests/hyperraft-benchmark/build/test-results/test/TEST-io.hyperraft.benchmark.StorageReadProbeTest.xml",
+        "matchingNamedDedicatedExecutions": 1,
+        "successfulDedicatedSuiteExecutions": 1,
+        "mappingBoundary": "Parameterized XML records retain display names rather than method names; only exact named matches are counted as matchingNamedDedicatedExecutions."
+      }
+    ]
+  },
+  "gates": {
+    "total": 153,
+    "passCount": 153,
+    "failCount": 0,
+    "missingTestCount": 0,
+    "misclassifiedCount": 0,
+    "categories": {
+      "ACTIVE_GATE": 131,
+      "ARCHITECTURE_GATE": 22
+    },
+    "mappedReferences": 236,
+    "uniqueMappedMethods": 179,
+    "allMappedMethodsPassedStandardTestXml": true,
+    "interpretation": "Mapped test execution accounting and archived coverage-review result; not an independent proof of every safety scenario."
+  },
+  "python": {
+    "status": "PASS",
+    "tests": 274,
+    "seconds": 1.389,
+    "line": "2026-11-14T03:26:15.5137618Z Ran 274 tests in 1.389s"
+  },
+  "workflowSteps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:25:58Z",
+      "completedAt": "2026-11-14T03:25:59Z",
+      "durationSeconds": 1
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@v5",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:25:59Z",
+      "completedAt": "2026-11-14T03:26:08Z",
+      "durationSeconds": 9
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-java@v5",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:26:08Z",
+      "completedAt": "2026-11-14T03:26:08Z",
+      "durationSeconds": 0
+    },
+    {
+      "number": 4,
+      "name": "Verify explicit bounded request",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:26:08Z",
+      "completedAt": "2026-11-14T03:26:08Z",
+      "durationSeconds": 0
+    },
+    {
+      "number": 5,
+      "name": "Bootstrap exact Gradle distribution through release API",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:26:08Z",
+      "completedAt": "2026-11-14T03:26:13Z",
+      "durationSeconds": 5
+    },
+    {
+      "number": 6,
+      "name": "Fresh full correctness, native and reducer gates",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:26:13Z",
+      "completedAt": "2026-11-14T03:45:25Z",
+      "durationSeconds": 1152
+    },
+    {
+      "number": 7,
+      "name": "Build complete pinned stage checkpoints and qualify common harness",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:45:25Z",
+      "completedAt": "2026-11-14T03:47:04Z",
+      "durationSeconds": 99
+    },
+    {
+      "number": 8,
+      "name": "Measure matched steady workloads without retries",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:47:04Z",
+      "completedAt": "2026-11-14T03:56:18Z",
+      "durationSeconds": 554
+    },
+    {
+      "number": 9,
+      "name": "Measure independent cold first writes without retries",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T03:56:18Z",
+      "completedAt": "2026-11-14T04:00:04Z",
+      "durationSeconds": 226
+    },
+    {
+      "number": 10,
+      "name": "Independently qualify both populations",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:00:04Z",
+      "completedAt": "2026-11-14T04:02:38Z",
+      "durationSeconds": 154
+    },
+    {
+      "number": 11,
+      "name": "Preserve evidence on success or failure",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:02:38Z",
+      "completedAt": "2026-11-14T04:02:39Z",
+      "durationSeconds": 1
+    },
+    {
+      "number": 12,
+      "name": "Preserve a recoverable raw evidence copy in the job log",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:02:39Z",
+      "completedAt": "2026-11-14T04:06:14Z",
+      "durationSeconds": 215
+    },
+    {
+      "number": 13,
+      "name": "Run actions/upload-artifact@v4",
+      "conclusion": "skipped",
+      "startedAt": "2026-11-14T04:06:14Z",
+      "completedAt": "2026-11-14T04:06:14Z",
+      "durationSeconds": 0
+    },
+    {
+      "number": 25,
+      "name": "Post Run actions/setup-java@v5",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:06:14Z",
+      "completedAt": "2026-11-14T04:06:14Z",
+      "durationSeconds": 0
+    },
+    {
+      "number": 26,
+      "name": "Post Run actions/checkout@v5",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:06:14Z",
+      "completedAt": "2026-11-14T04:06:14Z",
+      "durationSeconds": 0
+    },
+    {
+      "number": 27,
+      "name": "Complete job",
+      "conclusion": "success",
+      "startedAt": "2026-11-14T04:06:14Z",
+      "completedAt": "2026-11-14T04:06:15Z",
+      "durationSeconds": 1
+    }
+  ],
+  "timedExecution": {
+    "status": "COMPLETE",
+    "steadyCases": 27,
+    "coldCases": 12,
+    "allChildExitCodesZero": true,
+    "steadyWallSeconds": 476.16446137699995,
+    "steadyBudgetSeconds": 2700,
+    "coldWallSeconds": 151.01702569300005,
+    "coldBudgetSeconds": 600,
+    "automaticRetry": false,
+    "note": "Harness wall budgets and API workflow-step durations have different boundaries; this audit does not evaluate E2E or the 2x goal."
+  },
+  "rawTransport": {
+    "archiveBytes": 129215720,
+    "archiveSha256": "4b1076f49601d7432db64b5752f5a7966a3d91482cd572879f2a4a19917fd55b",
+    "chunkBytes": 12288,
+    "chunks": 10516,
+    "codec": "ustar.xz",
+    "files": 432,
+    "manifestSha256": "464d01e8ad84f9a68be6af1e5b70f31cbe750a8290bf2dbdd303bd273afbd4fa",
+    "purpose": "MEASURED",
+    "rawBytes": 1397721855,
+    "session": "actions-43551596129-1"
+  },
+  "selectedEvidence": [
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/gate-results.md",
+      "size": 43137,
+      "sha256": "4faa82c15839d180142913ed76414d59ea70a2e16f9573673b2545895755a937"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/run.json",
+      "size": 220,
+      "sha256": "a573050318ad40ef38b4a0b1b8784c7c20db801c040f65a0b525aeb65141878b"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/request.json",
+      "size": 406,
+      "sha256": "082d949b39c89efd33630b54bfc09ce3e25ced5ad79a000d6ea9612d914f25c7"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/checkpoint-qualification.json",
+      "size": 265,
+      "sha256": "ac0f486d3c8e4172227bd15bd6676932363489d2712c785b4cd0c5c11d4bab0b"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/source.txt",
+      "size": 41,
+      "sha256": "09083a741b72c63e44b37be49c6b1451892362b82304dd90bdb00c42ad24cd2f"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/provenance/dirty.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/measurement/receipt.json",
+      "size": 319646,
+      "sha256": "f0f0c3f13e8fcb67d3ce1f731b978abff8d702d3ae850b38882c56af4f9954c2"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/measurement/manifest.json",
+      "size": 23778,
+      "sha256": "86ec644e9bf672813133a36bb823e8eb969fdb90a1f4ea67352617f8f5a49fad"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/measurement/summary.json",
+      "size": 188537,
+      "sha256": "67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/cold/receipt.json",
+      "size": 134646,
+      "sha256": "68d1be35b9d3924056912ec26617f9837c1b2b447e376a8bd3cc71d63fbf0af5"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/cold/manifest.json",
+      "size": 8781,
+      "sha256": "84a368bea80d37b85bc804abb9063927b061d0c20846de46f7c2d3580ec4c822"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/raw/evidence-log-restore.json",
+      "size": 102889,
+      "sha256": "ba2fa4038ab5d05d6e4b35d86f3c4853f6532bcc72eaad6d747bfebb89d8558d"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-remote-43551596129/run.json",
+      "size": 14330,
+      "sha256": "9b3a2050d21759567db9647a7fcd383079b769f00e6243f9dc5f3683aa54d82c"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-remote-43551596129/jobs-api.json",
+      "size": 6671,
+      "sha256": "087cf9c4543fe0aca668f696a719f13316c69001a167c7c3cd092f3f7a6a79e8"
+    },
+    {
+      "path": "/tmp/hyperraft-owner-turn-recovery-43551596129/job-ranged.log",
+      "size": 174172523,
+      "sha256": "ad42b4d242fa6bb01ffef6024c3ae14f5eb65392b01895c8698271e426b3883f"
+    }
+  ],
+  "logMarkers": [
+    "2026-11-14T03:44:37.9244228Z BUILD SUCCESSFUL in 18m 22s",
+    "2026-11-14T03:45:25.0109953Z HYPERRAFT: focused completion partitions and class-load qualification PASS",
+    "2026-11-14T03:45:25.1866731Z JRAFT: focused completion partitions and class-load qualification PASS",
+    "2026-11-14T03:46:12.9674813Z BUILD SUCCESSFUL in 46s",
+    "2026-11-14T04:02:38.8761000Z QUALIFIED_SUMMARY_SHA256 67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44"
+  ],
+  "remaining": "E2E/position statistics, target acceptance and causal claims are owned by separate primary and independent report audits."
+}

@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "mode": "APPLIED",
+  "workflow": {
+    "attempt": "1",
+    "runId": "43551596129"
+  },
+  "sources": {
+    "before": {
+      "commit": "def7971754b065af7724c43d8d5b6aa6120ac85b",
+      "dirty": false,
+      "treeSha256": "85ac3a15b06d027653ba5f41f17d78812fe5b8447ec71b51749437708de38cf7"
+    },
+    "r5": {
+      "commit": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+      "dirty": false,
+      "treeSha256": "2a8ea2b2cb94fee8902199f82dc9ac4fd0611d9fb570a3b116f3c1c4b84f78c3"
+    }
+  },
+  "scriptSha256": "a3365502c58f29c99125b365d532ee78bcc0b9806958dae986600d7f00ff926e",
+  "benchmarkRun": false,
+  "statisticsRecomputed": false,
+  "formula": "Within each variant: mean(RESERVED-REQUEST.start) + mean(first SENT-RESERVED) = mean(first SENT-REQUEST.start). J uses its ACCEPT boundary.",
+  "percentileAddition": false,
+  "diagramRows": [
+    {
+      "variant": "H_BEFORE",
+      "count": 6144,
+      "admissionMeanMs": 7.6699202849934895,
+      "beforeSendMeanMs": 10.415378969238281,
+      "requestToFirstSendMeanMs": 18.08529925423177
+    },
+    {
+      "variant": "H_AFTER",
+      "count": 6144,
+      "admissionMeanMs": 6.687820772135417,
+      "beforeSendMeanMs": 11.399941153645834,
+      "requestToFirstSendMeanMs": 18.08776192578125
+    },
+    {
+      "variant": "JRAFT",
+      "count": 6144,
+      "admissionMeanMs": 0.9683863621419271,
+      "beforeSendMeanMs": 2.666635482421875,
+      "requestToFirstSendMeanMs": 3.635021844563802
+    }
+  ],
+  "resourceWindows": [
+    {
+      "workload": "fixed-default",
+      "variants": {
+        "H_AFTER": {
+          "cpuNanos": 8540000000,
+          "resourceWindowNanos": 4461558502,
+          "averageLogicalCpus": 1.914129333095541
+        },
+        "JRAFT": {
+          "cpuNanos": 4830000000,
+          "resourceWindowNanos": 2489913516,
+          "averageLogicalCpus": 1.9398264112238346
+        }
+      }
+    },
+    {
+      "workload": "fixed-history",
+      "variants": {
+        "H_AFTER": {
+          "cpuNanos": 5000000000,
+          "resourceWindowNanos": 2648078892,
+          "averageLogicalCpus": 1.8881612685729607
+        },
+        "JRAFT": {
+          "cpuNanos": 3190000000,
+          "resourceWindowNanos": 1651139906,
+          "averageLogicalCpus": 1.9319986079968199
+        }
+      }
+    }
+  ],
+  "derivedViews": [
+    "contiguous interval means",
+    "process CPU time / resource-window time"
+  ],
+  "sourceDefinitions": [
+    "scripts/benchmark/normal_stage_analysis.py:correlate",
+    "scripts/benchmark/normal_path_breakdown.py:analyze"
+  ],
+  "inputSha256": {
+    "pipeline-summary.json": "67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44",
+    "pooled-stages.json": "071effe985104d9bd6e4c3e948762043151e6fe945ce0f86d1b8bf04b1488f2f",
+    "pipeline-paths.json": "e5b3b200f0719a1943893561af5ec2d4d4187d533205cd4bd0610a48d4d75f87",
+    "pooled-fixed.json": "5d5a71642805f3ddf8bb384f8ff5fc1a706049f5d0c69bc389e9a4445e40b98e",
+    "pooled-delivery.json": "512cfda540b936d2dfa96e816f07f919aaf3041d25718975884f4ee1e71d6146",
+    "delivery-wait-detail.json": "e0f9773bdc78edee1a00c05e0faef997c4a309804bf80312ecd8c25352d9f7e0",
+    "stage-increments.json": "a0677368f5c0474baeba4fb1dfce81bdeccdb988a39162fdb21f78c156c2b04c",
+    "acceptance.json": "13ce87f18de12ecec6e80cab2031dbe6ec5c1e76e042b64950bbc4c6f20ac285",
+    "report-inputs.json": "6e7db6dc0fb5c294cecb4c7ba6bd34a28bf4cbc6f224a17631891b9d0038e50f"
+  },
+  "outputSha256": {
+    "waiting-shift.zh-CN.svg": "9b1bf128d49173f7cd431b0282ee5f0c96eaa212d0ab24ae7b9b413e64cceae8",
+    "README.zh-CN.md": "d30079e0ea9c457c17024364f8ecec99f87acd8475c01084750bca666b74a8d5",
+    "waiting-shift.en.svg": "6edcb00dc243ece7f32b6f5bced1b9a87c0942925675cfc289283b32dab7d499",
+    "README.en.md": "7bc3e90821dd50c0279e3d21889e44dc4dc3296758bf3576f6d00a667fc564d9"
+  }
+}

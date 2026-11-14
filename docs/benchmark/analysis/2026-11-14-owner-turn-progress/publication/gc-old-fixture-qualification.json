@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "OLD_FIXTURE_ONLY",
+  "status": "PASS_WITH_UNKNOWN_ALIGNMENT",
+  "benchmarkExecuted": false,
+  "performanceAcceptance": "NOT_EVALUATED",
+  "scriptSha256": "b87bfd3d27a9f97308d12d79732c8a20ef662079e8f8edc5ef0c82bf8d570100",
+  "manifestSha256": "b8ec8573ab9bc65ac7cfbb248640e9f0535cd4666768726f173f435eb69797f9",
+  "receiptSha256": "29f13f3177a050134ddae5e4375ebfe9aaf8eff5c2fc5bdfd0b0df5b1e167bec",
+  "cases": [
+    {
+      "case": "diagnostic-1-3-H_AFTER/20261113-183711-normal-stages-4d34abd9-ff17-45c4-b227-4a593c23cec3",
+      "engine": "HYPERRAFT",
+      "inputHashes": {
+        "account.json": {
+          "sha256": "27d1356fb3dad3597a0dd8134a45ff43b0c44931089bb25f2e27b85ae927d8ba",
+          "bytes": 329989
+        },
+        "environment.json": {
+          "sha256": "4e63d6f6346480f5304d5b54e394d732de44f3bd026c60b28411aa62a2bb931b",
+          "bytes": 2799
+        },
+        "stages.jfr": {
+          "sha256": "555dd0e24d3a6e3407b022b6882e031ed9c16e412e9986644141c7faf1b71f31",
+          "bytes": 7593428
+        },
+        "stages.jfr.jsonl": {
+          "sha256": "fe3165d8009d2458524a37109a481afc061a8f2c6aa36e8cc6470dbc8ece2da3",
+          "bytes": 60817508
+        },
+        "stages.jfr.metadata.json": {
+          "sha256": "c90ea26b453fe0b32d6460f34084635383202019a3c154cd38a1ab49dbae9991",
+          "bytes": 463
+        }
+      },
+      "checks": {
+        "selectedManifestHashes": "PASS",
+        "untruncatedExport": "PASS",
+        "fullEventTypeAndTotalCoverage": "PASS",
+        "requestIdentityMembership": "PASS",
+        "requestDriverClockAndDuration": "PASS"
+      },
+      "requestCount": 2048,
+      "accountStagePointCandidates": 6144,
+      "clockAlignment": {
+        "status": "UNKNOWN",
+        "reason": "AccountStage REQUEST is emitted after terminal completion is later consumed by the driver. Point events also lack a bracketing clock calibration; emission lag has no recorded upper bound.",
+        "offsetNanos": "UNKNOWN",
+        "uncertaintyBoundNanos": "UNKNOWN",
+        "missingFields": [
+          "GC start/end on the same System.nanoTime clock as REQUEST, or a bracketing epoch/monotonic clock calibration with an observed maximum uncertainty"
+        ]
+      },
+      "gcEventPopulation": {
+        "scope": "Entire retained diagnostic recording, including post-driver replica verification; not the exact measured-request window",
+        "events": 1,
+        "maxPauseNanos": 12130217,
+        "rawEvents": [
+          {
+            "time": "2026-11-13T18:37:24.919823939Z",
+            "durationNanos": 12130217,
+            "gcId": 10,
+            "name": "GC Pause"
+          }
+        ],
+        "exportCoverage": "PASS"
+      },
+      "requestGcOverlap": "UNKNOWN",
+      "tailRequestGcOverlap": "UNKNOWN",
+      "causalGcShare": "UNKNOWN",
+      "probeFreeP99Attribution": "NOT_EVALUATED",
+      "recordingGcSettings": {},
+      "recordingCoverageLimit": "Export coverage and request membership are verified. Actual GC settings are UNKNOWN when the settings mapping is empty. No JFR retention-boundary evidence is exported. Absent GC events are not promoted to zero pause for every request."
+    },
+    {
+      "case": "diagnostic-1-4-JRAFT/20261113-183734-normal-stages-fccc37f9-8e0c-4fc8-a73c-dcc147d2f1e0",
+      "engine": "JRAFT",
+      "inputHashes": {
+        "account.json": {
+          "sha256": "1eb2167c405e573b5173051e76367ba354408f38cd8198d061bb9954a4adee6a",
+          "bytes": 325790
+        },
+        "environment.json": {
+          "sha256": "32e7384411df6492c0a63ee5b234351dff98b2f0aba4118abfea6c51f0c487da",
+          "bytes": 2762
+        },
+        "stages.jfr": {
+          "sha256": "6ea51162db0401d59472cb4fe7420cd9fea516a8223a9ab5e3875cdf5d039682",
+          "bytes": 2120362
+        },
+        "stages.jfr.jsonl": {
+          "sha256": "866d455cbab96b1b605a0b981297e30dd18a6eb96d98918f3eddc7e2472ff3ad",
+          "bytes": 16037462
+        },
+        "stages.jfr.metadata.json": {
+          "sha256": "167dfb3ae4a8a45439df1728daf7041d1c0a9c46d3499f65f552a38625dbf7b9",
+          "bytes": 299
+        }
+      },
+      "checks": {
+        "selectedManifestHashes": "PASS",
+        "untruncatedExport": "PASS",
+        "fullEventTypeAndTotalCoverage": "PASS",
+        "requestIdentityMembership": "PASS",
+        "requestDriverClockAndDuration": "PASS"
+      },
+      "requestCount": 2048,
+      "accountStagePointCandidates": 7057,
+      "clockAlignment": {
+        "status": "UNKNOWN",
+        "reason": "AccountStage REQUEST is emitted after terminal completion is later consumed by the driver. Point events also lack a bracketing clock calibration; emission lag has no recorded upper bound.",
+        "offsetNanos": "UNKNOWN",
+        "uncertaintyBoundNanos": "UNKNOWN",
+        "missingFields": [
+          "GC start/end on the same System.nanoTime clock as REQUEST, or a bracketing epoch/monotonic clock calibration with an observed maximum uncertainty"
+        ]
+      },
+      "gcEventPopulation": {
+        "scope": "Entire retained diagnostic recording, including post-driver replica verification; not the exact measured-request window",
+        "events": 0,
+        "maxPauseNanos": null,
+        "rawEvents": [],
+        "exportCoverage": "PASS"
+      },
+      "requestGcOverlap": "UNKNOWN",
+      "tailRequestGcOverlap": "UNKNOWN",
+      "causalGcShare": "UNKNOWN",
+      "probeFreeP99Attribution": "NOT_EVALUATED",
+      "recordingGcSettings": {},
+      "recordingCoverageLimit": "Export coverage and request membership are verified. Actual GC settings are UNKNOWN when the settings mapping is empty. No JFR retention-boundary evidence is exported. Absent GC events are not promoted to zero pause for every request."
+    }
+  ]
+}

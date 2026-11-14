@@ -1,0 +1,25 @@
+{
+  "status": "NOT_MET",
+  "criterion": "H Mean <= J Mean / 2 and H P99 <= J P99 at matched concurrency",
+  "populations": {
+    "fixed-default": {
+      "status": "NOT_MET",
+      "meanPass": false,
+      "p99Pass": false,
+      "meanRatio": 1.822125745934273,
+      "p99Ratio": 2.0983870930152375,
+      "targetMeanMs": 6.004174586914062,
+      "targetP99Ms": 29.177628
+    },
+    "fixed-history": {
+      "status": "NOT_MET",
+      "meanPass": false,
+      "p99Pass": false,
+      "meanRatio": 1.6477163795163665,
+      "p99Ratio": 1.5721127084174598,
+      "targetMeanMs": 3.963747402872721,
+      "targetP99Ms": 15.990323
+    }
+  },
+  "scope": "Hosted measured workloads only; not a production SLA"
+}

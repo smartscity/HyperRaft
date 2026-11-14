@@ -1,9 +1,9 @@
 # Owner-turn first-round progress correction
 
-Status: IMPLEMENTED; local correctness and architecture review PASS. The first
-remote clean build/catalogue passed, but a subsequent observation prerequisite
-failed before timing. Corrected observer verification passed locally; isolated
-Benchmark remains NOT RUN pending the next qualified Actions run.
+Status: IMPLEMENTED and VERIFIED. Corrected Actions run 43551596129 completed
+all 39 measured cases, correctness/compatibility gates and raw evidence export.
+Independent statistical/source audits PASS. Both pooled before/after E2E criteria
+improved in this run; the 2x JRaft target remains NOT_MET.
 
 The user authorizes fixing lost first-round progress, real Agent-entry tests,
 an isolated Actions comparison against the immediately preceding implementation
@@ -139,9 +139,9 @@ family is justified. `git diff --check`: PASS.
 Evidence: [local suite receipt](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/local-gates/receipt.json),
 [before regression](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/regression-before/receipt.json),
 [focused after regression](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/regression-after/receipt.json).
-Remote clean build, timed Actions comparison, raw reconstruction and performance
-target are NOT RUN at this production checkpoint. No latency improvement is
-claimed before that independent comparison completes.
+At production checkpoint `9259590`, the remote comparison and reconstruction
+were NOT RUN. Its local proof made no latency claim; the completed isolated
+comparison is recorded below.
 
 ### Pre-measurement Actions failure and observer correction
 
@@ -158,6 +158,50 @@ fixes the recording/qualification mismatch and explicit failure export. ClassLoa
 is now unfiltered for cold atomic diagnostics; four native fixtures use fresh
 JVMs, and strict stable-start/P95/presence checks remain. This changes the cold
 observer profile, not normal-write stage boundaries or the production algorithm.
-The new complete candidate checkpoint will include the test-classpath setting;
-production source identity against `9259590bd818c899b218687e4e76368071274e44`
-must be checked rather than weakening the post-checkpoint build-drift guard.
+Complete candidate `72a08eb08432acd0b8e33b1ecb585f8a9c32be08` includes the
+test-classpath setting. Final common source `6739eb622fac7f9d0dcf5053389494b4eb43dacb`
+changes only the dispatch pin after that checkpoint. Production identity against
+`9259590bd818c899b218687e4e76368071274e44` passed without relaxing the build-drift guard.
+
+
+### Completed isolated Actions comparison
+
+[Run 43551596129](https://github.com/smartscity/HyperRaft/actions/runs/43551596129)
+completed successfully on the source above. Full clean build: 18m22s. Archived
+JUnit contains 913 records: 908 passed, five skipped in the ordinary
+benchmark test task, zero failures/errors; dedicated native tasks passed their
+cases. Integration 203, Runtime 235, normal-stage six and single-write seven all
+passed. Python 274 and catalogue 153 (131 active, 22 architecture) passed; missing
+and misclassified counts are zero. See the exact XML/source accounting in
+[remote verification](../benchmark/analysis/2026-11-14-owner-turn-progress/publication/actions-43551596129/verification.json).
+
+All 27 steady and 12 cold cases completed. The full job-log archive restored 432
+files with matching hashes. Five regenerated analysis files match their original
+remote bytes. Independent steady checks passed 131,868 checks; the separate
+source/cold audit passed 1,620 checks over all twelve cold requests. These prove
+the stated evidence checks, not universal protocol safety or production capacity.
+
+| Agent-free workload | Before Mean / P99 ms | After Mean / P99 ms | JRaft Mean / P99 ms |
+|---|---:|---:|---:|
+| default | 22.597 / 61.728 | 21.881 / 61.226 | 12.008 / 29.178 |
+| history | 14.883 / 26.638 | 13.062 / 25.139 | 7.927 / 15.990 |
+
+Pooled Mean improves 3.17% / 12.23%, and P99 improves 0.81% / 5.63%.
+Default Mean still regresses in one of three rotations, as does history P99;
+three rotations do not prove a stable hardware-independent improvement. Both
+JRaft comparisons remain NOT_MET. Current heap allocation remains higher than
+JRaft; aggregate GC time rises slightly rather than falling.
+
+The diagnostic position-1 improvement is nearly exactly offset by longer 9A:
+within each variant, the same request cohort's admission plus accepted-to-first-send
+Mean is 18.085 -> 18.088 ms. Earlier admission did not advance first sending in
+these samples. Position 12 now has lower Mean/P99 than JRaft; priorities must
+follow the actual 9A and result-notification/dispatch gaps rather than old ranks.
+Diagnostic shares must not be projected onto agent-free E2E.
+
+Detailed bilingual twelve-position/child reports:
+[Chinese](../benchmark/analysis/2026-11-14-owner-turn-progress/README.zh-CN.md) /
+[English](../benchmark/analysis/2026-11-14-owner-turn-progress/README.en.md).
+Architecture/pattern review remains PASS: the one-use progress correction retains
+existing budget, ownership, bounds and all commit/Apply/term/durability barriers.
+No further production optimization, merge, release or deployment is included.

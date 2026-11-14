@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph H["HyperRaft"]
+    direction TB
+    H1["🧵 Drain first batch and reserve indices"]
+    H2["🧠 Count completed receipts/admission in continuation"]
+    H3["🧵 Capacity/control barriers/4-round and time bounds remain"]
+    H4["🌐💾 Turn-end send; per-peer W1; durable votes"]
+    H5["💾 Local durability + quorum → persist commit progress"]
+    H6["🧮🧵 Sequential Apply → active actual-result notification"]
+    H1 --> H2 --> H3 --> H4 --> H5 --> H6
+  end
+  subgraph J["JRaft 1.4.1"]
+    direction TB
+    J1["🧵 Apply consumer batches → log manager"]
+    J2["🧠 Memory prefix for replication; separate disk consumer"]
+    J3["🌐💾 Durable quorum → FSM notification"]
+    J4["🧮 Sequential Apply → adapter completes Future"]
+    J1 --> J2 --> J3 --> J4
+  end
+  H ~~~ J

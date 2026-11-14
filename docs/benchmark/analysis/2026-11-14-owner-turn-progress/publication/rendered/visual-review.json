@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "workflow": {
+    "attempt": "1",
+    "runId": "43551596129"
+  },
+  "measuredSource": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+  "benchmarkRun": false,
+  "method": "Opened and inspected all eight real Chrome PNGs with tools.view_image",
+  "sourceHashes": {
+    "README.en.md": "7bc3e90821dd50c0279e3d21889e44dc4dc3296758bf3576f6d00a667fc564d9",
+    "README.zh-CN.md": "d30079e0ea9c457c17024364f8ecec99f87acd8475c01084750bca666b74a8d5",
+    "acceptance.json": "13ce87f18de12ecec6e80cab2031dbe6ec5c1e76e042b64950bbc4c6f20ac285",
+    "cold-manifest.json": "84a368bea80d37b85bc804abb9063927b061d0c20846de46f7c2d3580ec4c822",
+    "cold-receipt.json": "68d1be35b9d3924056912ec26617f9837c1b2b447e376a8bd3cc71d63fbf0af5",
+    "delivery-barriers.json": "b6b08e80087eece9706c8db63090c769af7c0f66df6aa8a938acf32d46ed75b6",
+    "delivery-wait-detail.json": "e0f9773bdc78edee1a00c05e0faef997c4a309804bf80312ecd8c25352d9f7e0",
+    "evidence.md": "d967dd36c6cfc696ca9a47d636a9f0c304ea363719433e9f48ccb54f63810e9a",
+    "flow.en.mmd": "5545c510513372d05927f1b16bc9bcef6ba6de7a8d9ef5152aa0da03241ef775",
+    "flow.zh-CN.mmd": "a80d955a2879a4972c313c1131b2b1822e7612c16626437f5b309a9e15ca4236",
+    "measurement-manifest.json": "86ec644e9bf672813133a36bb823e8eb969fdb90a1f4ea67352617f8f5a49fad",
+    "measurement-receipt.json": "f0f0c3f13e8fcb67d3ce1f731b978abff8d702d3ae850b38882c56af4f9954c2",
+    "mechanism.en.mmd": "2e8db2b580c6aef2e7ef41a66813e7f6302207a946895889fa3820ae2eb140ae",
+    "mechanism.zh-CN.mmd": "67c8c384f30d98cbfe10ad72404f906269d85a99e9af63290c08ce5c4d93001a",
+    "overview.en.svg": "2157c1a1d09cce610ba67825aaa0d03c29f4bfca03e8743c4547156cd83a3821",
+    "overview.zh-CN.svg": "aac8e96daccdcbad00ed0957107d3b6decd573107f31c91f1a4a2e1c926e6ddf",
+    "physical-counters.json": "4d73d9aa7dd208eb0e4e5856f0382572a3265084217c0c733b94e1d5a623e800",
+    "pipeline-deep-summary.json": "0643457fb5bd00240977206b92957d9b4adedff618143332d78d47580ac02dc4",
+    "pipeline-paths.json": "e5b3b200f0719a1943893561af5ec2d4d4187d533205cd4bd0610a48d4d75f87",
+    "pipeline-summary.json": "67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44",
+    "pooled-children.json": "3bf7587ea652f2e90451d13f6b9cc9a70789af6dcfc293caaec2f6235a306e9b",
+    "pooled-delivery.json": "512cfda540b936d2dfa96e816f07f919aaf3041d25718975884f4ee1e71d6146",
+    "pooled-fixed.json": "5d5a71642805f3ddf8bb384f8ff5fc1a706049f5d0c69bc389e9a4445e40b98e",
+    "pooled-stages.json": "071effe985104d9bd6e4c3e948762043151e6fe945ce0f86d1b8bf04b1488f2f",
+    "report-inputs.json": "6e7db6dc0fb5c294cecb4c7ba6bd34a28bf4cbc6f224a17631891b9d0038e50f",
+    "report-source.json": "8afbcc3bff22c99e925f81fece05084883509e1a5e5c46613355489ea7bb3c04",
+    "single-summary.json": "e79a9fdbd759e1617669a5ad75241bc0a26a6f567aef9fca1833ef237793b54e",
+    "stage-increments.json": "a0677368f5c0474baeba4fb1dfce81bdeccdb988a39162fdb21f78c156c2b04c",
+    "waiting-shift.en.svg": "6edcb00dc243ece7f32b6f5bced1b9a87c0942925675cfc289283b32dab7d499",
+    "waiting-shift.zh-CN.svg": "9b1bf128d49173f7cd431b0282ee5f0c96eaa212d0ab24ae7b9b413e64cceae8"
+  },
+  "images": {
+    "flow.en.png": "818ef0172573116fe15428890875b07acea0f3c68d1c6fc5103ac997b8434b85",
+    "flow.zh-CN.png": "e1b92b52b4177f362b6a9a6c2120b806335adff082e3a61157cc2e3be1107ab2",
+    "mechanism.en.png": "6f09304396412c1701f9e002e682df75e258f4c7178a63507342be7053251ca1",
+    "mechanism.zh-CN.png": "d89bb71002db7706462889abcee5653838f5571d1c6be8eefd32bcba47c76fe3",
+    "overview.en.png": "02c4e5009f32bea4eae8509fc4a1cf89b48494f62c7d0f8f4af0a81593f80ec4",
+    "overview.zh-CN.png": "85e2416bec5ce3c0fefcabf8c199727cc947b48c6bd353d9efed7cc7f0fb4789",
+    "waiting-shift.en.png": "67afa2890134a81fe0e37b36ffd25c7d1262960478d6de66f7b66f63c70e9141",
+    "waiting-shift.zh-CN.png": "b318b05fe6808732f201f0f3aa1d1af8685ebb767488264f158bf81f0d96bbae"
+  },
+  "renderReceiptSha256": "2e9309ae90e6dbfebf9b3246cb0bd519d9b38c6bfe45e3514e1694437122446e",
+  "numericChecks": {
+    "status": "PASS",
+    "cellsOrNodes": 106,
+    "source": [
+      "pooled-stages.json",
+      "pipeline-paths.json"
+    ],
+    "waitingShift": "Same-cohort contiguous means; shared linear scale and adjacent bars verified; no percentile sums"
+  },
+  "visualChecks": [
+    "Chinese and English labels, icons, values and footnotes legible",
+    "No observed text, row or column overlap or clipping",
+    "Both engines retain positions 9 and 12; J 10/11 remains structural N/A",
+    "Complete position 11 late-marker tail distinguished from position 12 request-wait portion",
+    "Flow charts show overlapping physical work without adding it",
+    "Mechanism charts label ownership and barriers without invented measured child costs",
+    "Waiting-shift chart compares request-start to first-send marker, not physical wire-send or agent-free E2E"
+  ],
+  "additionalReview": {
+    "reviewer": "root",
+    "images": [
+      "waiting-shift.zh-CN.png",
+      "overview.zh-CN.png"
+    ],
+    "status": "PASS",
+    "scope": "Readability, no overlap, position 1 to 9A shift and 9/12 presence"
+  },
+  "localLinks": 83,
+  "twelvePositionCoverage": {
+    "README.en.md": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "README.zh-CN.md": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "qualificationLimit": "Visual and published-summary consistency only; independent raw-data validation is recorded separately by the report owner."
+}

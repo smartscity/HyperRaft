@@ -1,0 +1,6162 @@
+{
+  "analysisDigests": {
+    "delivery-barriers.json": "b6b08e80087eece9706c8db63090c769af7c0f66df6aa8a938acf32d46ed75b6",
+    "pipeline-deep-summary.json": "0643457fb5bd00240977206b92957d9b4adedff618143332d78d47580ac02dc4",
+    "pipeline-paths.json": "e5b3b200f0719a1943893561af5ec2d4d4187d533205cd4bd0610a48d4d75f87"
+  },
+  "environment": {
+    "architecture": "amd64",
+    "consistency": "majority-durable-commit-and-leader-apply",
+    "cpuCores": 2,
+    "cpuModel": "AMD EPYC 7763 64-Core Processor",
+    "disk": "/dev/root",
+    "filesystem": "ext4",
+    "isolation": "shared-client-server-cpu",
+    "jdkVendor": "Eclipse Adoptium",
+    "jdkVersion": "21.0.13+9-LTS",
+    "memoryBytes": 8317935616,
+    "os": "Linux 7.0.0-1017-azure"
+  },
+  "samples": [
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1424038952,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-1-1-H_BEFORE/20261114-034707-normal-matrix-fc6e6aaa-d006-45b1-a4e2-86b10f40f33d",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 70.583712,
+        "meanMs": 21.188605356689454,
+        "p50Ms": 20.175438,
+        "p95Ms": 31.654866,
+        "p999Ms": 69.775521,
+        "p99Ms": 66.697089
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-1-1-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 82781200,
+        "gcCount": 2,
+        "gcMillis": 48,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 971,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 4,
+        "linuxIo_syscw": 13276,
+        "linuxIo_wchar": 813232,
+        "linuxIo_write_bytes": 9433088,
+        "nanoTime": 1428176847,
+        "processCpuNanos": 2730000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 70.583712,
+        "meanMs": 21.188605356689454,
+        "p50Ms": 20.175438,
+        "p95Ms": 31.654866,
+        "p999Ms": 69.775521,
+        "p99Ms": 66.697089
+      },
+      "successful": 4096,
+      "tps": 2876.325815559573,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1523463201,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-1-2-H_AFTER/20261114-034721-normal-matrix-2122d3b6-e2d2-4956-abd9-694f8a9e260e",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 72.981633,
+        "meanMs": 22.58924291821289,
+        "p50Ms": 20.844376,
+        "p95Ms": 34.725918,
+        "p999Ms": 71.797265,
+        "p99Ms": 63.78539
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-1-2-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 80910280,
+        "gcCount": 2,
+        "gcMillis": 52,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 119,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13228,
+        "linuxIo_wchar": 810736,
+        "linuxIo_write_bytes": 9072640,
+        "nanoTime": 1529291567,
+        "processCpuNanos": 2920000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 72.981633,
+        "meanMs": 22.58924291821289,
+        "p50Ms": 20.844376,
+        "p95Ms": 34.725918,
+        "p999Ms": 71.797265,
+        "p99Ms": 63.78539
+      },
+      "successful": 4096,
+      "tps": 2688.6110523125135,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 811284392,
+      "engine": "JRAFT",
+      "folder": "fixed-default-1-3-JRAFT/20261114-034736-normal-matrix-31f602cd-7ccd-4d8f-98aa-ef7a30e7feee",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 32.665942,
+        "meanMs": 11.744364542480469,
+        "p50Ms": 10.734094,
+        "p95Ms": 19.723671,
+        "p999Ms": 29.376694,
+        "p99Ms": 26.97273
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-1-3-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 65914224,
+        "gcCount": 2,
+        "gcMillis": 22,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 409749,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 720,
+        "linuxIo_syscw": 2100,
+        "linuxIo_wchar": 1104192,
+        "linuxIo_write_bytes": 3543040,
+        "nanoTime": 817443108,
+        "processCpuNanos": 1580000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 32.665942,
+        "meanMs": 11.744364542480469,
+        "p50Ms": 10.734094,
+        "p95Ms": 19.723671,
+        "p999Ms": 29.376694,
+        "p99Ms": 26.97273
+      },
+      "successful": 4096,
+      "tps": 5048.784421825781,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1591485876,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-2-1-H_AFTER/20261114-034749-normal-matrix-cd866efd-e214-4be7-a6b5-c736ce76cea2",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 73.928661,
+        "meanMs": 23.377456611083986,
+        "p50Ms": 21.715548,
+        "p95Ms": 37.012337,
+        "p999Ms": 71.460147,
+        "p99Ms": 63.535433
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-2-1-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 80528832,
+        "gcCount": 2,
+        "gcMillis": 47,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 119,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13207,
+        "linuxIo_wchar": 809644,
+        "linuxIo_write_bytes": 8818688,
+        "nanoTime": 1596633762,
+        "processCpuNanos": 3070000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 73.928661,
+        "meanMs": 23.377456611083986,
+        "p50Ms": 21.715548,
+        "p95Ms": 37.012337,
+        "p999Ms": 71.460147,
+        "p99Ms": 63.535433
+      },
+      "successful": 4096,
+      "tps": 2573.6954765158093,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 817444846,
+      "engine": "JRAFT",
+      "folder": "fixed-default-2-2-JRAFT/20261114-034801-normal-matrix-a07e857a-2a1a-4f5b-aef4-5aefed36a8ea",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 39.95075,
+        "meanMs": 11.845876527832031,
+        "p50Ms": 10.581082,
+        "p95Ms": 23.397677,
+        "p999Ms": 37.346186,
+        "p99Ms": 35.507957
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-2-2-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 66057240,
+        "gcCount": 2,
+        "gcMillis": 27,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 410658,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 736,
+        "linuxIo_syscw": 2150,
+        "linuxIo_wchar": 1105435,
+        "linuxIo_write_bytes": 3584000,
+        "nanoTime": 825597777,
+        "processCpuNanos": 1600000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 39.95075,
+        "meanMs": 11.845876527832031,
+        "p50Ms": 10.581082,
+        "p95Ms": 23.397677,
+        "p999Ms": 37.346186,
+        "p99Ms": 35.507957
+      },
+      "successful": 4096,
+      "tps": 5010.735611146051,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1620962256,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-2-3-H_BEFORE/20261114-034814-normal-matrix-809f909e-86cc-4be0-8651-1a779e07fb3c",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 79.749931,
+        "meanMs": 24.04741529785156,
+        "p50Ms": 22.841252,
+        "p95Ms": 35.87586,
+        "p999Ms": 77.992093,
+        "p99Ms": 72.69245
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-2-3-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 80644984,
+        "gcCount": 2,
+        "gcMillis": 44,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 119,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13195,
+        "linuxIo_wchar": 809020,
+        "linuxIo_write_bytes": 8790016,
+        "nanoTime": 1625200081,
+        "processCpuNanos": 3130000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 79.749931,
+        "meanMs": 24.04741529785156,
+        "p50Ms": 22.841252,
+        "p95Ms": 35.87586,
+        "p999Ms": 77.992093,
+        "p99Ms": 72.69245
+      },
+      "successful": 4096,
+      "tps": 2526.8941240541753,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 843179041,
+      "engine": "JRAFT",
+      "folder": "fixed-default-3-1-JRAFT/20261114-034829-normal-matrix-a3173889-e4ae-4299-8c93-13bb2b6cc3c5",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 32.537207,
+        "meanMs": 12.434806451171875,
+        "p50Ms": 11.184381,
+        "p95Ms": 21.920842,
+        "p999Ms": 29.309574,
+        "p99Ms": 26.962719
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-3-1-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 66469440,
+        "gcCount": 2,
+        "gcMillis": 22,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 419424,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 727,
+        "linuxIo_syscw": 2119,
+        "linuxIo_wchar": 1112475,
+        "linuxIo_write_bytes": 3493888,
+        "nanoTime": 846872631,
+        "processCpuNanos": 1650000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 32.537207,
+        "meanMs": 12.434806451171875,
+        "p50Ms": 11.184381,
+        "p95Ms": 21.920842,
+        "p999Ms": 29.309574,
+        "p99Ms": 26.962719
+      },
+      "successful": 4096,
+      "tps": 4857.805757531869,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1614117141,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-3-2-H_BEFORE/20261114-034842-normal-matrix-bc5fd6e7-cf47-433e-93bc-5853493a6b7c",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 69.936332,
+        "meanMs": 22.554238861083984,
+        "p50Ms": 21.159995,
+        "p95Ms": 36.76651,
+        "p999Ms": 63.944377,
+        "p99Ms": 57.979685
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-3-2-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 81811368,
+        "gcCount": 2,
+        "gcMillis": 44,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 119,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13352,
+        "linuxIo_wchar": 817184,
+        "linuxIo_write_bytes": 10014720,
+        "nanoTime": 1619008995,
+        "processCpuNanos": 3110000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 69.936332,
+        "meanMs": 22.554238861083984,
+        "p50Ms": 21.159995,
+        "p95Ms": 36.76651,
+        "p999Ms": 63.944377,
+        "p99Ms": 57.979685
+      },
+      "successful": 4096,
+      "tps": 2537.6101250386264,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1327773629,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-default-3-3-H_AFTER/20261114-034856-normal-matrix-36eff1c6-1aca-4e3e-b3ae-7f249dcac6eb",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 65.973862,
+        "meanMs": 19.67546705810547,
+        "p50Ms": 17.438451,
+        "p95Ms": 35.406731,
+        "p999Ms": 64.001576,
+        "p99Ms": 56.418943
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-default",
+      "name": "fixed-default-3-3-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 79533816,
+        "gcCount": 2,
+        "gcMillis": 47,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 119,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13166,
+        "linuxIo_wchar": 807512,
+        "linuxIo_write_bytes": 8531968,
+        "nanoTime": 1335633173,
+        "processCpuNanos": 2550000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 65.973862,
+        "meanMs": 19.67546705810547,
+        "p50Ms": 17.438451,
+        "p95Ms": 35.406731,
+        "p999Ms": 64.001576,
+        "p99Ms": 56.418943
+      },
+      "successful": 4096,
+      "tps": 3084.863195456641,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1007280339,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-1-1-H_BEFORE/20261114-034909-normal-matrix-9a76e5b4-4473-4565-b9f4-f700e198606d",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 31.875978,
+        "meanMs": 15.203082064453126,
+        "p50Ms": 14.67335,
+        "p95Ms": 22.177089,
+        "p999Ms": 31.668688,
+        "p99Ms": 25.881429
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-1-1-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 80859696,
+        "gcCount": 2,
+        "gcMillis": 13,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13222,
+        "linuxIo_wchar": 810424,
+        "linuxIo_write_bytes": 9113600,
+        "nanoTime": 1014259452,
+        "processCpuNanos": 1920000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 31.875978,
+        "meanMs": 15.203082064453126,
+        "p50Ms": 14.67335,
+        "p95Ms": 22.177089,
+        "p999Ms": 31.668688,
+        "p99Ms": 25.881429
+      },
+      "successful": 4096,
+      "tps": 4066.3952639703016,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 929791471,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-1-2-H_AFTER/20261114-034924-normal-matrix-53fc4aa9-bbdd-433b-b154-2eafca9228d9",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 32.38833,
+        "meanMs": 13.863429279541016,
+        "p50Ms": 12.891726,
+        "p95Ms": 20.961395,
+        "p999Ms": 32.08543,
+        "p99Ms": 28.28502
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-1-2-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 81157888,
+        "gcCount": 2,
+        "gcMillis": 13,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13152,
+        "linuxIo_wchar": 806784,
+        "linuxIo_write_bytes": 8613888,
+        "nanoTime": 935891347,
+        "processCpuNanos": 1770000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 32.38833,
+        "meanMs": 13.863429279541016,
+        "p50Ms": 12.891726,
+        "p95Ms": 20.961395,
+        "p999Ms": 32.08543,
+        "p99Ms": 28.28502
+      },
+      "successful": 4096,
+      "tps": 4405.288849976986,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 496797306,
+      "engine": "JRAFT",
+      "folder": "fixed-history-1-3-JRAFT/20261114-034939-normal-matrix-99883fd1-33ee-4993-9c44-6754dc233c66",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 13.544433,
+        "meanMs": 7.111046205078125,
+        "p50Ms": 6.869854,
+        "p95Ms": 10.009975,
+        "p999Ms": 13.018293,
+        "p99Ms": 11.870746
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-1-3-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 1,
+      "resourcesDelta": {
+        "allocatedBytes": 66279440,
+        "gcCount": 1,
+        "gcMillis": 5,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 406077,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 731,
+        "linuxIo_syscw": 2090,
+        "linuxIo_wchar": 1099856,
+        "linuxIo_write_bytes": 3448832,
+        "nanoTime": 500927187,
+        "processCpuNanos": 960000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 13.544433,
+        "meanMs": 7.111046205078125,
+        "p50Ms": 6.869854,
+        "p95Ms": 10.009975,
+        "p999Ms": 13.018293,
+        "p99Ms": 11.870746
+      },
+      "successful": 4096,
+      "tps": 8244.811214817659,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 863817279,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-2-1-H_AFTER/20261114-034953-normal-matrix-9f1e4d04-9cd7-45ca-9541-cd5416028d12",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 24.543842,
+        "meanMs": 12.919726423339844,
+        "p50Ms": 12.53358,
+        "p95Ms": 18.475882,
+        "p999Ms": 23.39476,
+        "p99Ms": 21.585195
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-2-1-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 80664840,
+        "gcCount": 2,
+        "gcMillis": 14,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13165,
+        "linuxIo_wchar": 807460,
+        "linuxIo_write_bytes": 8740864,
+        "nanoTime": 870114907,
+        "processCpuNanos": 1630000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 24.543842,
+        "meanMs": 12.919726423339844,
+        "p50Ms": 12.53358,
+        "p95Ms": 18.475882,
+        "p999Ms": 23.39476,
+        "p99Ms": 21.585195
+      },
+      "successful": 4096,
+      "tps": 4741.743537176917,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 634910640,
+      "engine": "JRAFT",
+      "folder": "fixed-history-2-2-JRAFT/20261114-035008-normal-matrix-129ea610-eef6-4bbf-afbf-65063193a90c",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 20.607283,
+        "meanMs": 9.381768845458984,
+        "p50Ms": 8.916886,
+        "p95Ms": 14.262204,
+        "p999Ms": 20.552932,
+        "p99Ms": 18.833809
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-2-2-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 65674224,
+        "gcCount": 1,
+        "gcMillis": 6,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 396212,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 639,
+        "linuxIo_syscw": 1800,
+        "linuxIo_wchar": 1087164,
+        "linuxIo_write_bytes": 2953216,
+        "nanoTime": 638469713,
+        "processCpuNanos": 1240000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 20.607283,
+        "meanMs": 9.381768845458984,
+        "p50Ms": 8.916886,
+        "p95Ms": 14.262204,
+        "p999Ms": 20.552932,
+        "p99Ms": 18.833809
+      },
+      "successful": 4096,
+      "tps": 6451.3015563891,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 871298505,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-2-3-H_BEFORE/20261114-035021-normal-matrix-021bea12-ee10-48f0-a449-ef35e1f7617a",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 27.615142,
+        "meanMs": 13.047271392822266,
+        "p50Ms": 12.562669,
+        "p95Ms": 18.458242,
+        "p999Ms": 24.517424,
+        "p99Ms": 21.78795
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-2-3-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 2,
+      "resourcesDelta": {
+        "allocatedBytes": 80687304,
+        "gcCount": 2,
+        "gcMillis": 14,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13177,
+        "linuxIo_wchar": 808084,
+        "linuxIo_write_bytes": 8843264,
+        "nanoTime": 878728512,
+        "processCpuNanos": 1680000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 27.615142,
+        "meanMs": 13.047271392822266,
+        "p50Ms": 12.562669,
+        "p95Ms": 18.458242,
+        "p999Ms": 24.517424,
+        "p99Ms": 21.78795
+      },
+      "successful": 4096,
+      "tps": 4701.0295283359865,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 508128649,
+      "engine": "JRAFT",
+      "folder": "fixed-history-3-1-JRAFT/20261114-035037-normal-matrix-7eb51af1-f43b-4a9a-a512-b95481f76aff",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 20.12104,
+        "meanMs": 7.2896693666992185,
+        "p50Ms": 6.893074,
+        "p95Ms": 12.044731,
+        "p999Ms": 18.883763,
+        "p99Ms": 15.197327
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-3-1-JRAFT",
+      "nativeSettings": {
+        "applyBatch": 32,
+        "disruptorBufferSize": 4096,
+        "enableMetrics": false,
+        "groups": 1,
+        "maxAppendBufferSize": 262144,
+        "maxByteCountPerRpc": 49152,
+        "maxEntriesSize": 32,
+        "maxLogsInMemoryBytes": -1,
+        "maxReplicatorInflightMsgs": 1,
+        "nodes": 3,
+        "pipeline": true,
+        "rpcListeners": 3,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "sync": true,
+        "syncMeta": true
+      },
+      "pendingHighWater": 64,
+      "position": 1,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 65900504,
+        "gcCount": 1,
+        "gcMillis": 7,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 417397,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 702,
+        "linuxIo_syscw": 1865,
+        "linuxIo_wchar": 1108766,
+        "linuxIo_write_bytes": 3096576,
+        "nanoTime": 511743006,
+        "processCpuNanos": 990000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 20.12104,
+        "meanMs": 7.2896693666992185,
+        "p50Ms": 6.893074,
+        "p95Ms": 12.044731,
+        "p999Ms": 18.883763,
+        "p99Ms": 15.197327
+      },
+      "successful": 4096,
+      "tps": 8060.950721949945,
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 1076590395,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-3-2-H_BEFORE/20261114-035050-normal-matrix-f12d47d2-c1c4-4d8a-bdfe-3097d3016c07",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 30.635989,
+        "meanMs": 16.397532258789063,
+        "p50Ms": 15.672456,
+        "p95Ms": 24.759971,
+        "p999Ms": 29.265362,
+        "p99Ms": 27.586806
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-3-2-H_BEFORE",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 2,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 80552424,
+        "gcCount": 2,
+        "gcMillis": 12,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13164,
+        "linuxIo_wchar": 807408,
+        "linuxIo_write_bytes": 8671232,
+        "nanoTime": 1082001729,
+        "processCpuNanos": 2060000000
+      },
+      "runtime": "before",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 30.635989,
+        "meanMs": 16.397532258789063,
+        "p50Ms": 15.672456,
+        "p95Ms": 24.759971,
+        "p999Ms": 29.265362,
+        "p99Ms": 27.586806
+      },
+      "successful": 4096,
+      "tps": 3804.603885584545,
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "driverDrops": 0,
+      "elapsedNanos": 836940920,
+      "engine": "HYPERRAFT",
+      "folder": "fixed-history-3-3-H_AFTER/20261114-035105-normal-matrix-effeedf9-ee29-4bc3-b518-92fb47d49561",
+      "history": "SHARED",
+      "issueLag": {
+        "count": 4096,
+        "maxMs": 0.0,
+        "meanMs": 0.0,
+        "p50Ms": 0.0,
+        "p95Ms": 0.0,
+        "p999Ms": 0.0,
+        "p99Ms": 0.0
+      },
+      "issueLatency": {
+        "count": 4096,
+        "maxMs": 23.654876,
+        "meanMs": 12.403633416992188,
+        "p50Ms": 11.808007,
+        "p95Ms": 19.547338,
+        "p999Ms": 23.625782,
+        "p99Ms": 22.433648
+      },
+      "issuedPerGroup": {
+        "group-1": 4096
+      },
+      "kind": "fixed-history",
+      "name": "fixed-history-3-3-H_AFTER",
+      "nativeSettings": {
+        "appendBytes": 49152,
+        "appendEntries": 32,
+        "applyStripesPerNode": 2,
+        "batchWaitNanos": 0,
+        "durability": "WAL force; metadata replace and directory force; committed Apply success",
+        "groups": 1,
+        "nodes": 3,
+        "replicationWindowRequested": 1
+      },
+      "pendingHighWater": 64,
+      "position": 3,
+      "repetition": 3,
+      "resourcesDelta": {
+        "allocatedBytes": 80163000,
+        "gcCount": 2,
+        "gcMillis": 14,
+        "linuxIo_cancelled_write_bytes": 0,
+        "linuxIo_rchar": 122,
+        "linuxIo_read_bytes": 0,
+        "linuxIo_syscr": 2,
+        "linuxIo_syscw": 13121,
+        "linuxIo_wchar": 805052,
+        "linuxIo_write_bytes": 8437760,
+        "nanoTime": 842072638,
+        "processCpuNanos": 1600000000
+      },
+      "runtime": "r5",
+      "scheduleLatency": {
+        "count": 4096,
+        "maxMs": 23.654876,
+        "meanMs": 12.403633416992188,
+        "p50Ms": 11.808007,
+        "p95Ms": 19.547338,
+        "p999Ms": 23.625782,
+        "p99Ms": 22.433648
+      },
+      "successful": 4096,
+      "tps": 4894.013307414817,
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 6.525438,
+            "meanMs": 0.8786434990234375,
+            "p50Ms": 0.323208,
+            "p95Ms": 3.646916,
+            "p999Ms": 6.525438,
+            "p99Ms": 5.272171
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 33.342261,
+            "meanMs": 0.5626431303710937,
+            "p50Ms": 0.054172,
+            "p95Ms": 3.050083,
+            "p999Ms": 23.95844,
+            "p99Ms": 9.970163
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 54.397594,
+            "meanMs": 5.941431626953125,
+            "p50Ms": 3.494115,
+            "p95Ms": 18.958551,
+            "p999Ms": 53.944743,
+            "p99Ms": 38.340749
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.990892,
+            "meanMs": 0.06412375146484375,
+            "p50Ms": 0.01052,
+            "p95Ms": 0.067917,
+            "p999Ms": 3.665922,
+            "p99Ms": 1.816906
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 4.806516,
+          "meanMs": 0.2734023154296875,
+          "p50Ms": 0.044714,
+          "p95Ms": 1.566154,
+          "p999Ms": 4.539675,
+          "p99Ms": 3.255751
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 33.342261,
+            "meanMs": 0.5626431303710937,
+            "p50Ms": 0.054172,
+            "p95Ms": 3.050083,
+            "p999Ms": 23.95844,
+            "p99Ms": 9.970163
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 6.507905,
+            "meanMs": 0.60524118359375,
+            "p50Ms": 0.19675,
+            "p95Ms": 2.806115,
+            "p999Ms": 6.44685,
+            "p99Ms": 4.913848
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 54.906932,
+            "meanMs": 6.214833942382812,
+            "p50Ms": 3.592183,
+            "p95Ms": 19.16045,
+            "p999Ms": 54.540844,
+            "p99Ms": 38.423364
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.990892,
+            "meanMs": 0.06412375146484375,
+            "p50Ms": 0.01052,
+            "p95Ms": 0.067917,
+            "p999Ms": 3.665922,
+            "p99Ms": 1.816906
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 203,
+            "maxMs": 50.537067,
+            "meanMs": 13.279880073891626,
+            "p50Ms": 10.471674,
+            "p95Ms": 40.495659,
+            "p999Ms": 50.537067,
+            "p99Ms": 49.545733
+          },
+          "count": 203
+        },
+        "case": "diagnostic-1-1-H_BEFORE",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 0,
+          "orders": {
+            "CALLBACK_BEFORE_APPLY": 1845,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 203
+          },
+          "ownerCallbackAfterApplyCount": 203,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 50537067,
+              "meanNanos": -4870573.5458984375,
+              "minimumNanos": -48547925
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": -140955,
+              "meanNanos": -12765208.545898438,
+              "minimumNanos": -82751438
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.5499007788085938
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 35.349856,
+            "meanMs": 11.913202734863281,
+            "p50Ms": 10.805774,
+            "p95Ms": 23.011571,
+            "p999Ms": 35.349856,
+            "p99Ms": 35.349856
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 48.547925,
+            "meanMs": 6.186889783691406,
+            "p50Ms": 4.311405,
+            "p95Ms": 18.565502,
+            "p999Ms": 48.042795,
+            "p99Ms": 37.09817
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 56.430827,
+            "meanMs": 6.578318762207031,
+            "p50Ms": 2.962179,
+            "p95Ms": 32.701898,
+            "p999Ms": 56.430827,
+            "p99Ms": 49.602601
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 55.434457,
+            "meanMs": 7.397045941894532,
+            "p50Ms": 5.074951,
+            "p95Ms": 23.266219,
+            "p999Ms": 51.75501,
+            "p99Ms": 40.657732
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 56.430827,
+            "meanMs": 5.368162604003906,
+            "p50Ms": 2.370684,
+            "p95Ms": 21.347515,
+            "p999Ms": 56.430827,
+            "p99Ms": 49.602601
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 11.685007,
+            "meanMs": 2.011872009765625,
+            "p50Ms": 1.504799,
+            "p95Ms": 5.05342,
+            "p999Ms": 11.685007,
+            "p99Ms": 7.562287
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 11.990391,
+            "meanMs": 1.3567621240234375,
+            "p50Ms": 0.838075,
+            "p95Ms": 4.372129,
+            "p999Ms": 11.990391,
+            "p99Ms": 7.98452
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 11.685007,
+            "meanMs": 2.011872009765625,
+            "p50Ms": 1.504799,
+            "p95Ms": 5.05342,
+            "p999Ms": 11.685007,
+            "p99Ms": 7.562287
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 11.990391,
+            "meanMs": 1.3567621240234375,
+            "p50Ms": 0.838075,
+            "p95Ms": 4.372129,
+            "p999Ms": 11.990391,
+            "p99Ms": 7.98452
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 87.409465,
+            "meanMs": 16.1338426796875,
+            "p50Ms": 12.320154,
+            "p95Ms": 49.880282,
+            "p999Ms": 82.435367,
+            "p99Ms": 73.755917
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 6.796597,
+            "meanMs": 0.5499007788085938,
+            "p50Ms": 0.151795,
+            "p95Ms": 2.90401,
+            "p999Ms": 6.796597,
+            "p99Ms": 5.455336
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 28.479804,
+            "meanMs": 3.83249655078125,
+            "p50Ms": 2.332009,
+            "p95Ms": 13.902857,
+            "p999Ms": 28.226858,
+            "p99Ms": 23.099927
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 4.355509,
+            "meanMs": 0.1143925341796875,
+            "p50Ms": 0.037502,
+            "p95Ms": 0.675899,
+            "p999Ms": 1.516619,
+            "p99Ms": 1.090049
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 14.479761,
+            "meanMs": 1.9504527055664063,
+            "p50Ms": 1.131598,
+            "p95Ms": 6.605289,
+            "p999Ms": 14.336162,
+            "p99Ms": 12.332866
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 67.732956,
+            "meanMs": 12.186953594726562,
+            "p50Ms": 9.215923,
+            "p95Ms": 36.753475,
+            "p999Ms": 64.620235,
+            "p99Ms": 54.999629
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 499.439765,
+        "gcPauseTotalMs": 15.64923,
+        "maxReadMonitorWaitMs": 0.0,
+        "meanPredecessorsUninstalled": 15.68310546875,
+        "meansMs": {
+          "acceptedToFirstSend": 11.913202734863281,
+          "afterCallbackOverlap": 6.186889783691406,
+          "commitCallbackOverlap": 6.578318762207031,
+          "commitCorrected.applyHandoff": 7.397045941894532,
+          "commitCorrected.ownerPickup": 5.368162604003906,
+          "commitCorrected.persistence": 2.011872009765625,
+          "commitCorrected.storageQueue": 1.3567621240234375,
+          "commitIoOverlap": 2.011872009765625,
+          "commitQueueOverlap": 1.3567621240234375,
+          "dispatchToCompute": 16.1338426796875,
+          "durableAndAckToCommitDispatch": 0.5499007788085938,
+          "leaderExecuteOverlap": 3.83249655078125,
+          "leaderReadOverlap": 0.1143925341796875,
+          "previousBusinessOverlap": 1.9504527055664063,
+          "uncovered": 12.186953594726562
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 8.965156,
+        "readMonitorEvents": 0,
+        "readMonitorWaitMs": 0.0,
+        "readWallTotalMs": 18.901577
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-1-1-H_BEFORE/20261114-035122-normal-stages-44afd4fc-75a8-4e5d-9b9b-c07d3f2625cf",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-1-1-H_BEFORE",
+      "position": 1,
+      "repetition": 1,
+      "replication": {
+        "acceptedQueueCommands": 388,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 207,
+          "DEFERRED": 1
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 246,
+          "maxMs": 74.841331,
+          "meanMs": 6.026579796747968,
+          "p50Ms": 2.898025,
+          "p95Ms": 24.114464,
+          "p999Ms": 74.841331,
+          "p99Ms": 42.342181
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-1-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-2": 0.8026449512487136,
+            "node-3": 0.8174693294910463
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 1,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 1,
+          "sendBatchEntries": {
+            "count": 208,
+            "maximum": 32,
+            "mean": 19.692307692307693,
+            "p50": 19,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 208,
+            "maximum": 928,
+            "mean": 571.0769230769231,
+            "p50": 551,
+            "p99": 928
+          },
+          "trackedDataRequests": 208,
+          "trackedToOwnerAck": {
+            "count": 207,
+            "maxMs": 54.437126,
+            "meanMs": 18.620701183574877,
+            "p50Ms": 16.847552,
+            "p95Ms": 34.584477,
+            "p999Ms": 54.437126,
+            "p99Ms": 44.931119
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 57.438922,
+            "meanMs": 6.635931205566406,
+            "p50Ms": 3.736072,
+            "p95Ms": 21.314581,
+            "p999Ms": 55.634971,
+            "p99Ms": 43.472426
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 22.88888,
+            "meanMs": 0.8109108022460938,
+            "p50Ms": 0.0,
+            "p95Ms": 3.932412,
+            "p999Ms": 22.88888,
+            "p99Ms": 11.900912
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 35.349856,
+            "meanMs": 11.067676814453124,
+            "p50Ms": 9.988938,
+            "p95Ms": 22.369353,
+            "p999Ms": 35.349856,
+            "p99Ms": 35.349856
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 15.703371,
+            "meanMs": 0.8455259204101563,
+            "p50Ms": 0.0,
+            "p95Ms": 4.194456,
+            "p999Ms": 15.703371,
+            "p99Ms": 8.099968
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          64,
+          21,
+          37,
+          64,
+          7,
+          3,
+          64,
+          9,
+          11,
+          44,
+          13,
+          28,
+          12,
+          40,
+          10,
+          25,
+          28,
+          33,
+          50,
+          14,
+          59,
+          64,
+          53,
+          11,
+          64,
+          12,
+          10,
+          17,
+          64,
+          49,
+          25,
+          39,
+          22,
+          44,
+          20,
+          13,
+          51,
+          13,
+          8,
+          25,
+          2,
+          5,
+          32,
+          27,
+          5,
+          27,
+          32,
+          19,
+          42,
+          13,
+          18,
+          14,
+          9,
+          18,
+          64,
+          8,
+          52,
+          12,
+          50,
+          2,
+          12,
+          24,
+          16,
+          32,
+          32,
+          8,
+          7,
+          64,
+          16,
+          27,
+          38,
+          41,
+          7,
+          1,
+          32
+        ],
+        "applyTaskQueueResidence": {
+          "count": 75,
+          "maxMs": 3.742296,
+          "meanMs": 0.71757172,
+          "p50Ms": 0.618152,
+          "p95Ms": 1.647598,
+          "p999Ms": 3.742296,
+          "p99Ms": 3.742296
+        },
+        "applyTasks": 75,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 0.0,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 4.263766,
+          "meanMs": 0.00922928564453125,
+          "p50Ms": 0.002385,
+          "p95Ms": 0.003937,
+          "p999Ms": 1.034435,
+          "p99Ms": 0.069481
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 0.0,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 15.64923
+      },
+      "runtime": "before",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 149.645308,
+        "meanMs": 53.09722611523438,
+        "p50Ms": 46.290832,
+        "p95Ms": 108.106384,
+        "p999Ms": 143.164996,
+        "p99Ms": 127.583891
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-1",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 57.438922,
+            "meanMs": 7.4468420078125,
+            "p50Ms": 4.448881,
+            "p99Ms": 43.472426,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 87.409465,
+            "meanMs": 16.1338426796875,
+            "p50Ms": 12.320154,
+            "p99Ms": 73.755917,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.685007,
+            "meanMs": 2.011872009765625,
+            "p50Ms": 1.504799,
+            "p99Ms": 7.562287,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.990391,
+            "meanMs": 1.3567621240234375,
+            "p50Ms": 0.838075,
+            "p99Ms": 7.98452,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 57.840184,
+            "meanMs": 29.516541427734374,
+            "p50Ms": 27.922783,
+            "p99Ms": 57.235299,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 4.275438,
+            "meanMs": 0.08009970068359375,
+            "p50Ms": 0.017833,
+            "p99Ms": 1.392738,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 128.944773,
+            "meanMs": 45.65038410742188,
+            "p50Ms": 40.127541,
+            "p99Ms": 113.429001,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 159.39979,
+            "meanMs": 11.872496719238281,
+            "p50Ms": 4.471607,
+            "p99Ms": 116.869578,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 5.220945,
+            "meanMs": 0.0465153896484375,
+            "p50Ms": 0.012093,
+            "p99Ms": 0.901715,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 44.147232,
+            "meanMs": 17.0534379140625,
+            "p50Ms": 15.579008,
+            "p99Ms": 38.538019,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.202553,
+            "meanMs": 3.3955496865234376,
+            "p50Ms": 2.900302,
+            "p99Ms": 10.821304,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 23.11768,
+            "meanMs": 3.770990486328125,
+            "p50Ms": 2.376318,
+            "p99Ms": 16.967829,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 254.756866,
+          "meanMs": 65.09633792480469,
+          "p50Ms": 50.6028,
+          "p99Ms": 200.687061
+        }
+      },
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 9.681719,
+            "meanMs": 0.9150125961914063,
+            "p50Ms": 0.436481,
+            "p95Ms": 3.763899,
+            "p999Ms": 9.681719,
+            "p99Ms": 8.405228
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 24.445485,
+            "meanMs": 0.5377922685546875,
+            "p50Ms": 0.066304,
+            "p95Ms": 2.840652,
+            "p999Ms": 13.848819,
+            "p99Ms": 6.813204
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 44.114228,
+            "meanMs": 5.223181072753906,
+            "p50Ms": 3.654623,
+            "p95Ms": 15.76142,
+            "p999Ms": 40.288182,
+            "p99Ms": 27.789552
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 11.461497,
+            "meanMs": 0.08727330419921875,
+            "p50Ms": 0.010099,
+            "p95Ms": 0.432854,
+            "p999Ms": 8.06021,
+            "p99Ms": 1.534015
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 9.401772,
+          "meanMs": 0.2573410322265625,
+          "p50Ms": 0.037991,
+          "p95Ms": 0.940188,
+          "p999Ms": 9.344625,
+          "p99Ms": 3.941784
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 24.445485,
+            "meanMs": 0.5377922685546875,
+            "p50Ms": 0.066304,
+            "p95Ms": 2.840652,
+            "p999Ms": 13.848819,
+            "p99Ms": 6.813204
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 9.664968,
+            "meanMs": 0.6576715639648437,
+            "p50Ms": 0.260029,
+            "p95Ms": 2.65904,
+            "p999Ms": 9.605997,
+            "p99Ms": 5.844955
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 44.132903,
+            "meanMs": 5.480522104980468,
+            "p50Ms": 3.885889,
+            "p95Ms": 16.214543,
+            "p999Ms": 40.367801,
+            "p99Ms": 27.831501
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 11.461497,
+            "meanMs": 0.08727330419921875,
+            "p50Ms": 0.010099,
+            "p95Ms": 0.432854,
+            "p999Ms": 8.06021,
+            "p99Ms": 1.534015
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 1,
+          "markerLag": {
+            "count": 1,
+            "maxMs": 0.00715,
+            "meanMs": 0.00715,
+            "p50Ms": 0.00715,
+            "p95Ms": 0.00715,
+            "p999Ms": 0.00715,
+            "p99Ms": 0.00715
+          }
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 260,
+            "maxMs": 23.257562,
+            "meanMs": 5.554392684615385,
+            "p50Ms": 3.00928,
+            "p95Ms": 16.912699,
+            "p999Ms": 23.257562,
+            "p99Ms": 21.957119
+          },
+          "count": 260
+        },
+        "case": "diagnostic-1-2-H_AFTER",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 1,
+          "orders": {
+            "APPLY_BEFORE_DURABLE_MARKER": 1,
+            "CALLBACK_BEFORE_APPLY": 1788,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 259
+          },
+          "ownerCallbackAfterApplyCount": 260,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 23257562,
+              "meanNanos": -5328584.4423828125,
+              "minimumNanos": -42945547
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 7150,
+              "meanNanos": -12027408.249023438,
+              "minimumNanos": -62304208
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.5974710034179688
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 48.179273,
+            "meanMs": 11.28414847265625,
+            "p50Ms": 9.121695,
+            "p95Ms": 30.510954,
+            "p999Ms": 43.401718,
+            "p99Ms": 37.687981
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 42.945547,
+            "meanMs": 6.033731951171875,
+            "p50Ms": 3.717171,
+            "p95Ms": 20.047194,
+            "p999Ms": 42.409288,
+            "p99Ms": 31.551019
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 36.757063,
+            "meanMs": 5.9936797890625,
+            "p50Ms": 4.274031,
+            "p95Ms": 19.358661,
+            "p999Ms": 33.267568,
+            "p99Ms": 31.676027
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 42.945547,
+            "meanMs": 7.124791788085938,
+            "p50Ms": 4.590243,
+            "p95Ms": 22.382566,
+            "p999Ms": 42.409288,
+            "p99Ms": 31.551019
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 36.757063,
+            "meanMs": 4.902619952148438,
+            "p50Ms": 3.004072,
+            "p95Ms": 17.763769,
+            "p999Ms": 33.267568,
+            "p99Ms": 31.676027
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 8.234127,
+            "meanMs": 1.5153877397460938,
+            "p50Ms": 1.056367,
+            "p95Ms": 4.200471,
+            "p999Ms": 8.234127,
+            "p99Ms": 7.508264
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 10.303398,
+            "meanMs": 1.1780530478515625,
+            "p50Ms": 0.74861,
+            "p95Ms": 3.633032,
+            "p999Ms": 10.303398,
+            "p99Ms": 6.452696
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 8.234127,
+            "meanMs": 1.5153877397460938,
+            "p50Ms": 1.056367,
+            "p95Ms": 4.200471,
+            "p999Ms": 8.234127,
+            "p99Ms": 7.508264
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 10.303398,
+            "meanMs": 1.1780530478515625,
+            "p50Ms": 0.74861,
+            "p95Ms": 3.633032,
+            "p999Ms": 10.303398,
+            "p99Ms": 6.452696
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 64.840295,
+            "meanMs": 14.720852527832031,
+            "p50Ms": 11.651814,
+            "p95Ms": 38.730141,
+            "p999Ms": 64.304036,
+            "p99Ms": 51.014945
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 5.745807,
+            "meanMs": 0.5974710034179688,
+            "p50Ms": 0.2554,
+            "p95Ms": 1.669881,
+            "p999Ms": 5.745807,
+            "p99Ms": 4.373605
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 27.880156,
+            "meanMs": 3.45052286328125,
+            "p50Ms": 2.561167,
+            "p95Ms": 9.524753,
+            "p999Ms": 27.799996,
+            "p99Ms": 14.86032
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 3.153159,
+            "meanMs": 0.2290499931640625,
+            "p50Ms": 0.027891,
+            "p95Ms": 1.424256,
+            "p999Ms": 3.151857,
+            "p99Ms": 3.097465
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 27.086624,
+            "meanMs": 2.0400353549804686,
+            "p50Ms": 1.33254,
+            "p95Ms": 6.596075,
+            "p999Ms": 27.041199,
+            "p99Ms": 11.888308
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 59.077591,
+            "meanMs": 11.041279671386718,
+            "p50Ms": 8.264913,
+            "p95Ms": 28.606305,
+            "p999Ms": 56.756239,
+            "p99Ms": 47.815743
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 452.074145,
+        "gcPauseTotalMs": 21.834995,
+        "maxReadMonitorWaitMs": 0.0,
+        "meanPredecessorsUninstalled": 15.9033203125,
+        "meansMs": {
+          "acceptedToFirstSend": 11.28414847265625,
+          "afterCallbackOverlap": 6.033731951171875,
+          "commitCallbackOverlap": 5.9936797890625,
+          "commitCorrected.applyHandoff": 7.124791788085938,
+          "commitCorrected.ownerPickup": 4.902619952148438,
+          "commitCorrected.persistence": 1.5153877397460938,
+          "commitCorrected.storageQueue": 1.1780530478515625,
+          "commitIoOverlap": 1.5153877397460938,
+          "commitQueueOverlap": 1.1780530478515625,
+          "dispatchToCompute": 14.720852527832031,
+          "durableAndAckToCommitDispatch": 0.5974710034179688,
+          "leaderExecuteOverlap": 3.45052286328125,
+          "leaderReadOverlap": 0.2290499931640625,
+          "previousBusinessOverlap": 2.0400353549804686,
+          "uncovered": 11.041279671386718
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 8.131707,
+        "readMonitorEvents": 0,
+        "readMonitorWaitMs": 0.0,
+        "readWallTotalMs": 24.717134
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-1-2-H_AFTER/20261114-035151-normal-stages-1cae7e60-0909-4e56-9a62-9029a3369730",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-1-2-H_AFTER",
+      "position": 2,
+      "repetition": 1,
+      "replication": {
+        "acceptedQueueCommands": 403,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 230
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 243,
+          "maxMs": 39.393198,
+          "meanMs": 5.107031242798354,
+          "p50Ms": 2.652057,
+          "p95Ms": 18.430834,
+          "p999Ms": 39.393198,
+          "p99Ms": 31.563413
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-2-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-1": 0.8060143997930662,
+            "node-3": 0.8285440963752143
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 0,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 0,
+          "sendBatchEntries": {
+            "count": 229,
+            "maximum": 32,
+            "mean": 17.88646288209607,
+            "p50": 17,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 229,
+            "maximum": 928,
+            "mean": 518.707423580786,
+            "p50": 493,
+            "p99": 928
+          },
+          "trackedDataRequests": 229,
+          "trackedToOwnerAck": {
+            "count": 229,
+            "maxMs": 39.851413,
+            "meanMs": 15.201295227074235,
+            "p50Ms": 12.998537,
+            "p95Ms": 32.594341,
+            "p999Ms": 39.851413,
+            "p99Ms": 38.936931
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 54.588236,
+            "meanMs": 5.706255580566406,
+            "p50Ms": 3.954889,
+            "p95Ms": 17.93058,
+            "p999Ms": 47.43532,
+            "p99Ms": 31.416283
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 12.220102,
+            "meanMs": 1.0570036611328124,
+            "p50Ms": 0.0,
+            "p95Ms": 5.850753,
+            "p999Ms": 10.540174,
+            "p99Ms": 9.272208
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 48.179273,
+            "meanMs": 10.545856340332032,
+            "p50Ms": 8.530754,
+            "p95Ms": 28.755211,
+            "p999Ms": 43.401718,
+            "p99Ms": 37.687981
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 9.210522,
+            "meanMs": 0.7382921323242188,
+            "p50Ms": 0.0,
+            "p95Ms": 4.142802,
+            "p999Ms": 9.210522,
+            "p99Ms": 6.700732
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          1,
+          30,
+          38,
+          5,
+          38,
+          64,
+          4,
+          64,
+          1,
+          4,
+          19,
+          15,
+          64,
+          8,
+          22,
+          64,
+          14,
+          64,
+          26,
+          11,
+          8,
+          5,
+          46,
+          28,
+          9,
+          8,
+          11,
+          10,
+          4,
+          12,
+          7,
+          8,
+          3,
+          24,
+          14,
+          8,
+          10,
+          7,
+          10,
+          34,
+          30,
+          6,
+          32,
+          26,
+          15,
+          17,
+          11,
+          24,
+          64,
+          17,
+          16,
+          15,
+          56,
+          16,
+          12,
+          64,
+          3,
+          22,
+          64,
+          11,
+          64,
+          1,
+          25,
+          16,
+          64,
+          4,
+          8,
+          30,
+          49,
+          24,
+          1,
+          15,
+          15,
+          10,
+          64,
+          2,
+          16,
+          64,
+          2,
+          53,
+          11,
+          40,
+          14,
+          49,
+          64
+        ],
+        "applyTaskQueueResidence": {
+          "count": 85,
+          "maxMs": 3.560286,
+          "meanMs": 0.9011124352941177,
+          "p50Ms": 0.566114,
+          "p95Ms": 2.923448,
+          "p999Ms": 3.560286,
+          "p99Ms": 3.560286
+        },
+        "applyTasks": 85,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 4.775431,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 3.080604,
+          "meanMs": 0.0120689130859375,
+          "p50Ms": 0.001333,
+          "p95Ms": 0.003687,
+          "p999Ms": 1.774808,
+          "p99Ms": 0.202581
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 0.0,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 21.834995
+      },
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 148.496661,
+        "meanMs": 47.58099778125,
+        "p50Ms": 38.850948,
+        "p95Ms": 116.565169,
+        "p999Ms": 142.880949,
+        "p99Ms": 133.612657
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-2",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 58.35655,
+            "meanMs": 6.7632592416992185,
+            "p50Ms": 4.848699,
+            "p99Ms": 32.968613,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 64.840295,
+            "meanMs": 14.720852527832031,
+            "p50Ms": 11.651814,
+            "p99Ms": 51.014945,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 8.234127,
+            "meanMs": 1.5153912309570312,
+            "p50Ms": 1.056367,
+            "p99Ms": 7.508264,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 10.303398,
+            "meanMs": 1.1780530478515625,
+            "p50Ms": 0.74861,
+            "p99Ms": 6.452696,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 76.233346,
+            "meanMs": 26.09688601171875,
+            "p50Ms": 21.913243,
+            "p99Ms": 72.91292,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 4.690842,
+            "meanMs": 0.06821345556640625,
+            "p50Ms": 0.014247,
+            "p99Ms": 1.352474,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 136.806968,
+            "meanMs": 40.81773853955078,
+            "p50Ms": 33.277827,
+            "p99Ms": 119.627927,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 51.800716,
+            "meanMs": 7.880859014160157,
+            "p50Ms": 5.833,
+            "p99Ms": 37.607162,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 24.553789,
+            "meanMs": 0.066447361328125,
+            "p50Ms": 0.009397,
+            "p99Ms": 1.080021,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 40.160334,
+            "meanMs": 14.215266535644531,
+            "p50Ms": 12.020247,
+            "p99Ms": 38.837734,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.586441,
+            "meanMs": 2.725499939453125,
+            "p50Ms": 2.216639,
+            "p99Ms": 10.557375,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 27.773635,
+            "meanMs": 3.791360455078125,
+            "p50Ms": 2.8481,
+            "p99Ms": 15.576743,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 176.587715,
+          "meanMs": 55.59651761230469,
+          "p50Ms": 45.713015,
+          "p99Ms": 158.185766
+        }
+      },
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": null,
+          "count": 0
+        },
+        "case": "diagnostic-1-3-JRAFT",
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": null
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 12.03201,
+            "meanMs": 2.255284292480469,
+            "p50Ms": 1.603395,
+            "p95Ms": 5.873969,
+            "p999Ms": 11.614896,
+            "p99Ms": 9.709082
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 101.766874,
+            "meanMs": 12.908176533691407,
+            "p50Ms": 7.243288,
+            "p95Ms": 55.425935,
+            "p999Ms": 97.365587,
+            "p99Ms": 86.365582
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 27.663251,
+            "meanMs": 4.171049583496094,
+            "p50Ms": 1.551959,
+            "p95Ms": 16.386017,
+            "p999Ms": 27.572281,
+            "p99Ms": 22.074123
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 84.457142,
+            "meanMs": 8.737126950195313,
+            "p50Ms": 4.51909,
+            "p95Ms": 36.074992,
+            "p999Ms": 83.52749,
+            "p99Ms": 73.915025
+          }
+        },
+        "engine": "JRAFT",
+        "executeWallTotalMs": null,
+        "gcPauseTotalMs": 0.0,
+        "maxReadMonitorWaitMs": null,
+        "meanPredecessorsUninstalled": 25.28515625,
+        "meansMs": {
+          "acceptedToFirstSend": 2.255284292480469,
+          "dispatchToCompute": 12.908176533691407,
+          "leaderExecuteOverlap": null,
+          "leaderReadOverlap": null,
+          "previousBusinessOverlap": 4.171049583496094,
+          "uncovered": 8.737126950195313
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": null,
+        "readMonitorEvents": null,
+        "readMonitorWaitMs": null,
+        "readWallTotalMs": null
+      },
+      "engine": "JRAFT",
+      "folder": "diagnostic-1-3-JRAFT/20261114-035217-normal-stages-5ee5a3cf-5ca0-4415-b50c-ccac24816990",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-1-3-JRAFT",
+      "position": 3,
+      "repetition": 1,
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 130.236597,
+        "meanMs": 26.57298005029297,
+        "p50Ms": 19.829454,
+        "p95Ms": 80.337878,
+        "p999Ms": 126.089147,
+        "p99Ms": 107.740761
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "JRAFT",
+        "expected": 2048,
+        "leader": "127.0.0.1:33131",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 7.76324,
+            "meanMs": 0.7332894653320312,
+            "p50Ms": 0.383822,
+            "p99Ms": 6.926226,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 101.766874,
+            "meanMs": 12.908176533691407,
+            "p50Ms": 7.243288,
+            "p99Ms": 86.365582,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 33.153078,
+            "meanMs": 12.93151405126953,
+            "p50Ms": 12.274366,
+            "p99Ms": 33.153078,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 8.510207,
+            "meanMs": 0.0770343505859375,
+            "p50Ms": 0.011672,
+            "p99Ms": 2.505862,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 128.700218,
+            "meanMs": 25.839690584960938,
+            "p50Ms": 19.366331,
+            "p99Ms": 102.66738,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 9.982734,
+            "meanMs": 0.12529717626953124,
+            "p50Ms": 0.019226,
+            "p99Ms": 3.465457,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 8.311791,
+            "meanMs": 0.05050970751953125,
+            "p50Ms": 0.009568,
+            "p99Ms": 1.296107,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 25.053613,
+            "meanMs": 10.60742067626953,
+            "p50Ms": 10.025774,
+            "p99Ms": 25.053613,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 10.15081,
+            "meanMs": 1.2444983256835938,
+            "p50Ms": 0.784205,
+            "p99Ms": 10.15081,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.374884,
+            "meanMs": 0.8390020981445313,
+            "p50Ms": 0.218732,
+            "p99Ms": 11.374884,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 130.394354,
+          "meanMs": 26.82582128466797,
+          "p50Ms": 19.971291,
+          "p99Ms": 107.902516
+        }
+      },
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 13.147554,
+            "meanMs": 0.96707659765625,
+            "p50Ms": 0.311266,
+            "p95Ms": 4.430552,
+            "p999Ms": 13.147554,
+            "p99Ms": 11.334956
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 47.298418,
+            "meanMs": 0.6314225405273437,
+            "p50Ms": 0.071744,
+            "p95Ms": 3.00461,
+            "p999Ms": 18.605098,
+            "p99Ms": 9.798947
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 86.36731,
+            "meanMs": 4.824812518554688,
+            "p50Ms": 2.924329,
+            "p95Ms": 14.430951,
+            "p999Ms": 84.031678,
+            "p99Ms": 30.963682
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.511937,
+            "meanMs": 0.079676439453125,
+            "p50Ms": 0.01081,
+            "p95Ms": 0.426021,
+            "p999Ms": 5.628114,
+            "p99Ms": 1.267424
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 12.247181,
+          "meanMs": 0.22215685986328124,
+          "p50Ms": 0.03211,
+          "p95Ms": 0.941711,
+          "p999Ms": 11.779161,
+          "p99Ms": 3.762685
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 47.298418,
+            "meanMs": 0.6314225405273437,
+            "p50Ms": 0.071744,
+            "p95Ms": 3.00461,
+            "p999Ms": 18.605098,
+            "p99Ms": 9.798947
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 13.126866,
+            "meanMs": 0.7449197377929687,
+            "p50Ms": 0.155793,
+            "p95Ms": 3.333118,
+            "p999Ms": 13.056142,
+            "p99Ms": 8.40719
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 86.617551,
+            "meanMs": 5.046969378417969,
+            "p50Ms": 3.038194,
+            "p95Ms": 15.040675,
+            "p999Ms": 84.400663,
+            "p99Ms": 31.619385
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.511937,
+            "meanMs": 0.079676439453125,
+            "p50Ms": 0.01081,
+            "p95Ms": 0.426021,
+            "p999Ms": 5.628114,
+            "p99Ms": 1.267424
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 257,
+            "maxMs": 33.456357,
+            "meanMs": 5.799250536964981,
+            "p50Ms": 3.587246,
+            "p95Ms": 15.886896,
+            "p999Ms": 33.456357,
+            "p99Ms": 27.801422
+          },
+          "count": 257
+        },
+        "case": "diagnostic-2-1-H_AFTER",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 0,
+          "orders": {
+            "CALLBACK_BEFORE_APPLY": 1791,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 257
+          },
+          "ownerCallbackAfterApplyCount": 257,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 33456357,
+              "meanNanos": -6694804.666015625,
+              "minimumNanos": -69644039
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": -21713,
+              "meanNanos": -12851991.526367188,
+              "minimumNanos": -97066751
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.6028144487304687
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 57.760421,
+            "meanMs": 10.278825002441407,
+            "p50Ms": 9.389998,
+            "p95Ms": 20.798012,
+            "p999Ms": 52.95812,
+            "p99Ms": 39.894684
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 69.644039,
+            "meanMs": 7.4225426484375,
+            "p50Ms": 4.51794,
+            "p95Ms": 25.747542,
+            "p999Ms": 65.614331,
+            "p99Ms": 42.345453
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 48.790092,
+            "meanMs": 5.429448877929688,
+            "p50Ms": 3.007596,
+            "p95Ms": 18.045058,
+            "p999Ms": 48.790092,
+            "p99Ms": 48.139091
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 69.644039,
+            "meanMs": 8.358303153320312,
+            "p50Ms": 5.508382,
+            "p95Ms": 26.61301,
+            "p999Ms": 65.614331,
+            "p99Ms": 42.345453
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 48.790092,
+            "meanMs": 4.493688373046875,
+            "p50Ms": 2.13067,
+            "p95Ms": 15.240931,
+            "p999Ms": 48.790092,
+            "p99Ms": 48.139091
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 14.892386,
+            "meanMs": 1.3784320229492188,
+            "p50Ms": 0.852062,
+            "p95Ms": 3.900746,
+            "p999Ms": 14.892386,
+            "p99Ms": 14.892386
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 9.527708,
+            "meanMs": 1.09582408203125,
+            "p50Ms": 0.758845,
+            "p95Ms": 3.615109,
+            "p999Ms": 9.527708,
+            "p99Ms": 5.804766
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 14.892386,
+            "meanMs": 1.3784320229492188,
+            "p50Ms": 0.852062,
+            "p95Ms": 3.900746,
+            "p999Ms": 14.892386,
+            "p99Ms": 14.892386
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 9.527708,
+            "meanMs": 1.09582408203125,
+            "p50Ms": 0.758845,
+            "p95Ms": 3.615109,
+            "p999Ms": 9.527708,
+            "p99Ms": 5.804766
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 98.015322,
+            "meanMs": 15.326247631347655,
+            "p50Ms": 11.643529,
+            "p95Ms": 41.073614,
+            "p999Ms": 97.076708,
+            "p99Ms": 75.489021
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 13.114042,
+            "meanMs": 0.6028144487304687,
+            "p50Ms": 0.165492,
+            "p95Ms": 2.489673,
+            "p999Ms": 13.114042,
+            "p99Ms": 7.119038
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 46.547768,
+            "meanMs": 5.298867674804687,
+            "p50Ms": 3.437011,
+            "p95Ms": 17.326165,
+            "p999Ms": 45.186658,
+            "p99Ms": 36.809854
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 6.128492,
+            "meanMs": 0.28107306689453126,
+            "p50Ms": 0.02685,
+            "p95Ms": 1.416955,
+            "p999Ms": 6.12202,
+            "p99Ms": 5.173132
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 27.33693,
+            "meanMs": 2.961741294921875,
+            "p50Ms": 1.900535,
+            "p95Ms": 10.6013,
+            "p999Ms": 26.12464,
+            "p99Ms": 21.559203
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 55.915683,
+            "meanMs": 9.746306889648437,
+            "p50Ms": 7.197672,
+            "p95Ms": 25.07737,
+            "p999Ms": 55.584009,
+            "p99Ms": 45.26443
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 724.551749,
+        "gcPauseTotalMs": 50.139,
+        "maxReadMonitorWaitMs": 3.885707,
+        "meanPredecessorsUninstalled": 14.47998046875,
+        "meansMs": {
+          "acceptedToFirstSend": 10.278825002441407,
+          "afterCallbackOverlap": 7.4225426484375,
+          "commitCallbackOverlap": 5.429448877929688,
+          "commitCorrected.applyHandoff": 8.358303153320312,
+          "commitCorrected.ownerPickup": 4.493688373046875,
+          "commitCorrected.persistence": 1.3784320229492188,
+          "commitCorrected.storageQueue": 1.09582408203125,
+          "commitIoOverlap": 1.3784320229492188,
+          "commitQueueOverlap": 1.09582408203125,
+          "dispatchToCompute": 15.326247631347655,
+          "durableAndAckToCommitDispatch": 0.6028144487304687,
+          "leaderExecuteOverlap": 5.298867674804687,
+          "leaderReadOverlap": 0.28107306689453126,
+          "previousBusinessOverlap": 2.961741294921875,
+          "uncovered": 9.746306889648437
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 9.144171,
+        "readMonitorEvents": 2,
+        "readMonitorWaitMs": 7.55102,
+        "readWallTotalMs": 35.004526
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-2-1-H_AFTER/20261114-035234-normal-stages-8013a7f0-43e7-4ba2-9419-c87d7543b907",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-2-1-H_AFTER",
+      "position": 1,
+      "repetition": 2,
+      "replication": {
+        "acceptedQueueCommands": 490,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 257
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 313,
+          "maxMs": 51.100457,
+          "meanMs": 4.8451968753993615,
+          "p50Ms": 2.392993,
+          "p95Ms": 18.131557,
+          "p999Ms": 51.100457,
+          "p99Ms": 46.335279
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 1,
+          "markerLag": {
+            "count": 1,
+            "maxMs": 0.271391,
+            "meanMs": 0.271391,
+            "p50Ms": 0.271391,
+            "p95Ms": 0.271391,
+            "p999Ms": 0.271391,
+            "p99Ms": 0.271391
+          }
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-1-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-2": 0.8269964913859931,
+            "node-3": 0.7930934470894404
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 0,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 1,
+          "sendBatchEntries": {
+            "count": 258,
+            "maximum": 32,
+            "mean": 15.875968992248062,
+            "p50": 16,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 258,
+            "maximum": 928,
+            "mean": 460.4031007751938,
+            "p50": 464,
+            "p99": 928
+          },
+          "trackedDataRequests": 258,
+          "trackedToOwnerAck": {
+            "count": 257,
+            "maxMs": 58.990946,
+            "meanMs": 14.785137120622569,
+            "p50Ms": 12.745798,
+            "p95Ms": 29.384549,
+            "p999Ms": 58.990946,
+            "p99Ms": 40.071316
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 68.482758,
+            "meanMs": 5.429858580566406,
+            "p50Ms": 3.527523,
+            "p95Ms": 17.040924,
+            "p999Ms": 67.05333,
+            "p99Ms": 33.527152
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 29.394848,
+            "meanMs": 1.073129515625,
+            "p50Ms": 0.0,
+            "p95Ms": 4.732279,
+            "p999Ms": 29.394848,
+            "p99Ms": 24.836869
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 57.760421,
+            "meanMs": 9.664909624023437,
+            "p50Ms": 9.080897,
+            "p95Ms": 19.863003,
+            "p999Ms": 52.95812,
+            "p99Ms": 39.894684
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 9.944491,
+            "meanMs": 0.6139153784179687,
+            "p50Ms": 0.0,
+            "p95Ms": 3.511113,
+            "p999Ms": 9.944491,
+            "p99Ms": 6.44558
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          1,
+          64,
+          64,
+          2,
+          25,
+          30,
+          47,
+          6,
+          2,
+          6,
+          64,
+          14,
+          10,
+          18,
+          15,
+          64,
+          35,
+          38,
+          3,
+          64,
+          6,
+          7,
+          5,
+          3,
+          64,
+          63,
+          7,
+          10,
+          14,
+          17,
+          3,
+          17,
+          5,
+          11,
+          13,
+          30,
+          63,
+          24,
+          25,
+          24,
+          16,
+          64,
+          26,
+          17,
+          2,
+          54,
+          36,
+          64,
+          16,
+          23,
+          49,
+          8,
+          32,
+          64,
+          9,
+          24,
+          64,
+          2,
+          32,
+          64,
+          38,
+          32,
+          13,
+          5,
+          32,
+          64,
+          1,
+          32,
+          19,
+          27,
+          1,
+          29,
+          22,
+          32,
+          28,
+          24
+        ],
+        "applyTaskQueueResidence": {
+          "count": 76,
+          "maxMs": 4.086287,
+          "meanMs": 0.6029650789473684,
+          "p50Ms": 0.350238,
+          "p95Ms": 2.331417,
+          "p999Ms": 4.086287,
+          "p99Ms": 4.086287
+        },
+        "applyTasks": 76,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 7.325345,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 4.709777,
+          "meanMs": 0.0170920537109375,
+          "p50Ms": 0.001373,
+          "p95Ms": 0.004168,
+          "p999Ms": 2.851803,
+          "p99Ms": 0.44125
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 7.55102,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 50.139
+      },
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 168.158072,
+        "meanMs": 46.14052340429687,
+        "p50Ms": 37.870377,
+        "p95Ms": 100.470744,
+        "p999Ms": 167.298836,
+        "p99Ms": 149.482292
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-1",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 97.877606,
+            "meanMs": 6.502988096191406,
+            "p50Ms": 4.06429,
+            "p99Ms": 42.005945,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 98.015322,
+            "meanMs": 15.326247631347655,
+            "p50Ms": 11.643529,
+            "p99Ms": 75.489021,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 14.892386,
+            "meanMs": 1.3784320229492188,
+            "p50Ms": 0.852062,
+            "p99Ms": 14.892386,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 9.527708,
+            "meanMs": 1.09582408203125,
+            "p50Ms": 0.758845,
+            "p99Ms": 5.804766,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 98.060408,
+            "meanMs": 24.31128767675781,
+            "p50Ms": 21.827978,
+            "p99Ms": 70.312075,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 4.798654,
+            "meanMs": 0.11585229345703126,
+            "p50Ms": 0.01575,
+            "p99Ms": 1.426282,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 152.174782,
+            "meanMs": 39.63753530810547,
+            "p50Ms": 33.70324,
+            "p99Ms": 134.778188,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 146.162817,
+            "meanMs": 13.686022459960938,
+            "p50Ms": 5.88075,
+            "p99Ms": 113.65289,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 3.524358,
+            "meanMs": 0.0822879814453125,
+            "p50Ms": 0.01065,
+            "p99Ms": 1.520369,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 58.961469,
+            "meanMs": 13.429648225585938,
+            "p50Ms": 12.069137,
+            "p99Ms": 36.805395,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 14.879301,
+            "meanMs": 2.506981078125,
+            "p50Ms": 2.026701,
+            "p99Ms": 8.90167,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 17.017852,
+            "meanMs": 3.1648887734375,
+            "p50Ms": 2.478421,
+            "p99Ms": 16.466356,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 310.187115,
+          "meanMs": 60.02468613916015,
+          "p50Ms": 44.61962,
+          "p99Ms": 213.022212
+        }
+      },
+      "variant": "H_AFTER",
+      "window": 1
+    },
+    {
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": null,
+          "count": 0
+        },
+        "case": "diagnostic-2-2-JRAFT",
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": null
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 34.180451,
+            "meanMs": 3.2189905380859374,
+            "p50Ms": 2.13621,
+            "p95Ms": 7.436725,
+            "p999Ms": 34.180451,
+            "p99Ms": 34.180451
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 91.432131,
+            "meanMs": 16.48216510107422,
+            "p50Ms": 10.651812,
+            "p95Ms": 60.405217,
+            "p999Ms": 88.004094,
+            "p99Ms": 72.074486
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 35.767105,
+            "meanMs": 6.535237185058594,
+            "p50Ms": 4.393983,
+            "p95Ms": 19.166545,
+            "p999Ms": 32.345259,
+            "p99Ms": 29.375443
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 63.311918,
+            "meanMs": 9.946927916015625,
+            "p50Ms": 5.424311,
+            "p95Ms": 42.022061,
+            "p999Ms": 62.124786,
+            "p99Ms": 53.938901
+          }
+        },
+        "engine": "JRAFT",
+        "executeWallTotalMs": null,
+        "gcPauseTotalMs": 0.0,
+        "maxReadMonitorWaitMs": null,
+        "meanPredecessorsUninstalled": 28.2861328125,
+        "meansMs": {
+          "acceptedToFirstSend": 3.2189905380859374,
+          "dispatchToCompute": 16.48216510107422,
+          "leaderExecuteOverlap": null,
+          "leaderReadOverlap": null,
+          "previousBusinessOverlap": 6.535237185058594,
+          "uncovered": 9.946927916015625
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": null,
+        "readMonitorEvents": null,
+        "readMonitorWaitMs": null,
+        "readWallTotalMs": null
+      },
+      "engine": "JRAFT",
+      "folder": "diagnostic-2-2-JRAFT/20261114-035303-normal-stages-59efee64-ace4-4241-a46e-f470fd9cd5e9",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-2-2-JRAFT",
+      "position": 2,
+      "repetition": 2,
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 157.736102,
+        "meanMs": 31.867865196289063,
+        "p50Ms": 23.038917,
+        "p95Ms": 84.642098,
+        "p999Ms": 156.731392,
+        "p99Ms": 122.148504
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "JRAFT",
+        "expected": 2048,
+        "leader": "127.0.0.1:40913",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 9.45971,
+            "meanMs": 1.0192894584960936,
+            "p50Ms": 0.561229,
+            "p99Ms": 8.500867,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 91.432131,
+            "meanMs": 16.48216510107422,
+            "p50Ms": 10.651812,
+            "p99Ms": 72.074486,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 65.484592,
+            "meanMs": 14.36641063671875,
+            "p50Ms": 13.556795,
+            "p99Ms": 65.484592,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 10.180075,
+            "meanMs": 0.11957764013671875,
+            "p50Ms": 0.017062,
+            "p99Ms": 2.798834,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 152.419075,
+            "meanMs": 30.84857573779297,
+            "p50Ms": 22.332179,
+            "p99Ms": 115.9874,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 11.910499,
+            "meanMs": 0.12360429541015625,
+            "p50Ms": 0.02146,
+            "p99Ms": 2.514279,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 8.533007,
+            "meanMs": 0.083076587890625,
+            "p50Ms": 0.014037,
+            "p99Ms": 2.582637,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 43.966836,
+            "meanMs": 11.064370379882812,
+            "p50Ms": 10.203479,
+            "p99Ms": 43.966836,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 12.258604,
+            "meanMs": 1.554603123046875,
+            "p50Ms": 1.125136,
+            "p99Ms": 9.790212,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 11.9856,
+            "meanMs": 1.1353354526367188,
+            "p50Ms": 0.505538,
+            "p99Ms": 11.9856,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 157.872849,
+          "meanMs": 32.19412371972656,
+          "p50Ms": 23.308876,
+          "p99Ms": 122.288377
+        }
+      },
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 7.381682,
+            "meanMs": 0.8917815380859375,
+            "p50Ms": 0.375957,
+            "p95Ms": 3.144394,
+            "p999Ms": 7.381682,
+            "p99Ms": 6.449339
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 25.572893,
+            "meanMs": 0.6057118959960938,
+            "p50Ms": 0.070172,
+            "p95Ms": 3.074742,
+            "p999Ms": 16.638311,
+            "p99Ms": 9.29995
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 45.396214,
+            "meanMs": 5.612738358398437,
+            "p50Ms": 4.075906,
+            "p95Ms": 16.283971,
+            "p999Ms": 45.09132,
+            "p99Ms": 27.406511
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 6.609019,
+            "meanMs": 0.0844747314453125,
+            "p50Ms": 0.010259,
+            "p95Ms": 0.397888,
+            "p999Ms": 5.333441,
+            "p99Ms": 1.944918
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 7.266175,
+          "meanMs": 0.2436901318359375,
+          "p50Ms": 0.041408,
+          "p95Ms": 1.273856,
+          "p999Ms": 4.349019,
+          "p99Ms": 2.966799
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 25.572893,
+            "meanMs": 0.6057118959960938,
+            "p50Ms": 0.070172,
+            "p95Ms": 3.074742,
+            "p999Ms": 16.638311,
+            "p99Ms": 9.29995
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 7.358719,
+            "meanMs": 0.64809140625,
+            "p50Ms": 0.2283,
+            "p95Ms": 2.505071,
+            "p999Ms": 7.285141,
+            "p99Ms": 4.601113
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 45.409208,
+            "meanMs": 5.856428490234375,
+            "p50Ms": 4.32811,
+            "p95Ms": 16.960827,
+            "p999Ms": 45.121957,
+            "p99Ms": 27.42173
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 6.609019,
+            "meanMs": 0.0844747314453125,
+            "p50Ms": 0.010259,
+            "p95Ms": 0.397888,
+            "p999Ms": 5.333441,
+            "p99Ms": 1.944918
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 437,
+            "maxMs": 74.197488,
+            "meanMs": 22.491460020594964,
+            "p50Ms": 15.252574,
+            "p95Ms": 60.572614,
+            "p999Ms": 74.197488,
+            "p99Ms": 68.650276
+          },
+          "count": 437
+        },
+        "case": "diagnostic-2-3-H_BEFORE",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 0,
+          "orders": {
+            "CALLBACK_BEFORE_APPLY": 1611,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 437
+          },
+          "ownerCallbackAfterApplyCount": 437,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 74197488,
+              "meanNanos": -3028011.0610351562,
+              "minimumNanos": -88263107
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": -421543,
+              "meanNanos": -14162223.21484375,
+              "minimumNanos": -92918532
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.7279523627929687
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 42.54983,
+            "meanMs": 10.066162122558593,
+            "p50Ms": 9.036855,
+            "p95Ms": 19.45617,
+            "p999Ms": 42.54983,
+            "p99Ms": 35.087256
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 88.263107,
+            "meanMs": 7.827214200195312,
+            "p50Ms": 3.488611,
+            "p95Ms": 28.878617,
+            "p999Ms": 86.543182,
+            "p99Ms": 71.840441
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 42.535213,
+            "meanMs": 6.3350090146484375,
+            "p50Ms": 4.086833,
+            "p95Ms": 25.050441,
+            "p999Ms": 42.535213,
+            "p99Ms": 33.98339
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 88.263107,
+            "meanMs": 10.512414361328124,
+            "p50Ms": 6.494031,
+            "p95Ms": 31.799733,
+            "p999Ms": 86.543182,
+            "p99Ms": 71.840441
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 42.535213,
+            "meanMs": 3.649808853515625,
+            "p50Ms": 1.887928,
+            "p95Ms": 10.386604,
+            "p999Ms": 42.535213,
+            "p99Ms": 29.926764
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 7.661909,
+            "meanMs": 1.6933859067382813,
+            "p50Ms": 1.272813,
+            "p95Ms": 3.977159,
+            "p999Ms": 7.661909,
+            "p99Ms": 6.653132
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 6.511576,
+            "meanMs": 1.2892481391601562,
+            "p50Ms": 0.987991,
+            "p95Ms": 3.558021,
+            "p999Ms": 6.511576,
+            "p99Ms": 4.934741
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 7.661909,
+            "meanMs": 1.6933859067382813,
+            "p50Ms": 1.272813,
+            "p95Ms": 3.977159,
+            "p999Ms": 7.661909,
+            "p99Ms": 6.653132
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 6.511576,
+            "meanMs": 1.2892481391601562,
+            "p50Ms": 0.987991,
+            "p95Ms": 3.558021,
+            "p999Ms": 6.511576,
+            "p99Ms": 4.934741
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 96.659638,
+            "meanMs": 17.14485726074219,
+            "p50Ms": 12.6515,
+            "p95Ms": 42.366703,
+            "p999Ms": 94.604383,
+            "p99Ms": 81.5487
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 4.98219,
+            "meanMs": 0.7279523627929687,
+            "p50Ms": 0.278734,
+            "p95Ms": 2.700218,
+            "p999Ms": 4.98219,
+            "p99Ms": 4.140126
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 36.23683,
+            "meanMs": 4.886004753417969,
+            "p50Ms": 2.797083,
+            "p95Ms": 19.316755,
+            "p999Ms": 35.694139,
+            "p99Ms": 30.808786
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 3.029704,
+            "meanMs": 0.2514729672851562,
+            "p50Ms": 0.030042,
+            "p95Ms": 1.559397,
+            "p999Ms": 3.022571,
+            "p99Ms": 2.262422
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 19.142628,
+            "meanMs": 2.8062982626953126,
+            "p50Ms": 1.606236,
+            "p95Ms": 10.989077,
+            "p999Ms": 19.015318,
+            "p99Ms": 14.461388
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 62.796504,
+            "meanMs": 12.007379540039063,
+            "p50Ms": 9.591786,
+            "p95Ms": 31.385273,
+            "p999Ms": 59.529094,
+            "p99Ms": 53.725281
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 553.459431,
+        "gcPauseTotalMs": 19.180883,
+        "maxReadMonitorWaitMs": 1.383642,
+        "meanPredecessorsUninstalled": 15.9697265625,
+        "meansMs": {
+          "acceptedToFirstSend": 10.066162122558593,
+          "afterCallbackOverlap": 7.827214200195312,
+          "commitCallbackOverlap": 6.3350090146484375,
+          "commitCorrected.applyHandoff": 10.512414361328124,
+          "commitCorrected.ownerPickup": 3.649808853515625,
+          "commitCorrected.persistence": 1.6933859067382813,
+          "commitCorrected.storageQueue": 1.2892481391601562,
+          "commitIoOverlap": 1.6933859067382813,
+          "commitQueueOverlap": 1.2892481391601562,
+          "dispatchToCompute": 17.14485726074219,
+          "durableAndAckToCommitDispatch": 0.7279523627929687,
+          "leaderExecuteOverlap": 4.886004753417969,
+          "leaderReadOverlap": 0.2514729672851562,
+          "previousBusinessOverlap": 2.8062982626953126,
+          "uncovered": 12.007379540039063
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 8.747048,
+        "readMonitorEvents": 1,
+        "readMonitorWaitMs": 1.383642,
+        "readWallTotalMs": 28.431393
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-2-3-H_BEFORE/20261114-035320-normal-stages-41855925-02fb-48a4-86da-0d3f3ee78ae9",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-2-3-H_BEFORE",
+      "position": 3,
+      "repetition": 2,
+      "replication": {
+        "acceptedQueueCommands": 411,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 226
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 244,
+          "maxMs": 82.183396,
+          "meanMs": 9.346453086065573,
+          "p50Ms": 3.590322,
+          "p95Ms": 47.821605,
+          "p999Ms": 82.183396,
+          "p99Ms": 76.339977
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-1-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-2": 0.8156719866963538,
+            "node-3": 0.8044715543042917
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 0,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 1,
+          "sendBatchEntries": {
+            "count": 227,
+            "maximum": 32,
+            "mean": 18.044052863436125,
+            "p50": 16,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 227,
+            "maximum": 928,
+            "mean": 523.2775330396476,
+            "p50": 464,
+            "p99": 928
+          },
+          "trackedDataRequests": 227,
+          "trackedToOwnerAck": {
+            "count": 226,
+            "maxMs": 49.233981,
+            "meanMs": 17.056884482300884,
+            "p50Ms": 14.785906,
+            "p95Ms": 31.029795,
+            "p999Ms": 49.233981,
+            "p99Ms": 46.993908
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 55.299888,
+            "meanMs": 6.416045331542969,
+            "p50Ms": 4.53556,
+            "p95Ms": 19.016991,
+            "p999Ms": 47.986024,
+            "p99Ms": 31.821765
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 21.440571,
+            "meanMs": 0.7786611923828125,
+            "p50Ms": 0.0,
+            "p95Ms": 4.251916,
+            "p999Ms": 16.602602,
+            "p99Ms": 7.75816
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 35.653521,
+            "meanMs": 9.471376630371093,
+            "p50Ms": 8.558807,
+            "p95Ms": 19.45617,
+            "p999Ms": 35.653521,
+            "p99Ms": 34.806668
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 9.144538,
+            "meanMs": 0.5947854921875,
+            "p50Ms": 0.0,
+            "p95Ms": 4.623795,
+            "p999Ms": 9.144538,
+            "p99Ms": 6.896309
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          47,
+          11,
+          23,
+          6,
+          4,
+          6,
+          13,
+          64,
+          33,
+          14,
+          29,
+          7,
+          30,
+          23,
+          42,
+          64,
+          21,
+          11,
+          64,
+          64,
+          18,
+          51,
+          8,
+          64,
+          46,
+          40,
+          28,
+          27,
+          24,
+          14,
+          52,
+          12,
+          6,
+          64,
+          16,
+          9,
+          15,
+          26,
+          46,
+          18,
+          14,
+          18,
+          24,
+          26,
+          32,
+          6,
+          28,
+          6,
+          64,
+          9,
+          18,
+          27,
+          18,
+          31,
+          7,
+          38,
+          10,
+          64,
+          1,
+          10,
+          28,
+          22,
+          58,
+          9,
+          21,
+          43,
+          34,
+          52,
+          12,
+          19,
+          15,
+          38,
+          8,
+          33,
+          13,
+          32
+        ],
+        "applyTaskQueueResidence": {
+          "count": 76,
+          "maxMs": 2.884504,
+          "meanMs": 1.0158015,
+          "p50Ms": 0.889433,
+          "p95Ms": 2.132868,
+          "p999Ms": 2.884504,
+          "p99Ms": 2.884504
+        },
+        "applyTasks": 76,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 1.312108,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 2.954196,
+          "meanMs": 0.01388251611328125,
+          "p50Ms": 0.001353,
+          "p95Ms": 0.003997,
+          "p999Ms": 2.073049,
+          "p99Ms": 0.367441
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 1.383642,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 19.180883
+      },
+      "runtime": "before",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 135.093096,
+        "meanMs": 51.30468951953125,
+        "p50Ms": 44.399499,
+        "p95Ms": 96.006081,
+        "p999Ms": 133.150132,
+        "p99Ms": 124.96569
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-1",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 55.299888,
+            "meanMs": 7.194706523925781,
+            "p50Ms": 5.509522,
+            "p99Ms": 31.999459,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 96.659638,
+            "meanMs": 17.14485726074219,
+            "p50Ms": 12.6515,
+            "p99Ms": 81.5487,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 7.661909,
+            "meanMs": 1.6933859067382813,
+            "p50Ms": 1.272813,
+            "p99Ms": 6.653132,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 6.511576,
+            "meanMs": 1.2892481391601562,
+            "p50Ms": 0.987991,
+            "p99Ms": 4.934741,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 69.469466,
+            "meanMs": 26.965125734863282,
+            "p50Ms": 25.395139,
+            "p99Ms": 59.479518,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 3.495194,
+            "meanMs": 0.0910229111328125,
+            "p50Ms": 0.015189,
+            "p99Ms": 1.469473,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 127.329666,
+            "meanMs": 44.10998299560547,
+            "p50Ms": 38.09913,
+            "p99Ms": 114.049751,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 59.170838,
+            "meanMs": 8.98838531982422,
+            "p50Ms": 5.157889,
+            "p99Ms": 52.498382,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 4.335243,
+            "meanMs": 0.063041130859375,
+            "p50Ms": 0.01058,
+            "p99Ms": 1.235494,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 52.720568,
+            "meanMs": 16.171011249511718,
+            "p50Ms": 14.164198,
+            "p99Ms": 46.902867,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 10.139679,
+            "meanMs": 3.0580960009765623,
+            "p50Ms": 2.736236,
+            "p99Ms": 8.501168,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 23.52974,
+            "meanMs": 3.417797109375,
+            "p50Ms": 2.888399,
+            "p99Ms": 11.215873,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 178.264616,
+          "meanMs": 60.447138881347655,
+          "p50Ms": 49.82525,
+          "p99Ms": 166.391396
+        }
+      },
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": null,
+          "count": 0
+        },
+        "case": "diagnostic-3-1-JRAFT",
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": null
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 10.584363,
+            "meanMs": 2.5256316166992185,
+            "p50Ms": 1.71391,
+            "p95Ms": 6.787181,
+            "p999Ms": 10.098989,
+            "p99Ms": 8.970981
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 84.30627,
+            "meanMs": 19.451478612792968,
+            "p50Ms": 13.26499,
+            "p95Ms": 52.513988,
+            "p999Ms": 81.942114,
+            "p99Ms": 67.631662
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 36.172804,
+            "meanMs": 7.935433106933594,
+            "p50Ms": 5.136134,
+            "p95Ms": 26.145493,
+            "p999Ms": 36.066414,
+            "p99Ms": 34.166471
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 52.422836,
+            "meanMs": 11.516045505859376,
+            "p50Ms": 7.467903,
+            "p95Ms": 34.972582,
+            "p999Ms": 52.125588,
+            "p99Ms": 46.28086
+          }
+        },
+        "engine": "JRAFT",
+        "executeWallTotalMs": null,
+        "gcPauseTotalMs": 0.0,
+        "maxReadMonitorWaitMs": null,
+        "meanPredecessorsUninstalled": 31.71875,
+        "meansMs": {
+          "acceptedToFirstSend": 2.5256316166992185,
+          "dispatchToCompute": 19.451478612792968,
+          "leaderExecuteOverlap": null,
+          "leaderReadOverlap": null,
+          "previousBusinessOverlap": 7.935433106933594,
+          "uncovered": 11.516045505859376
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": null,
+        "readMonitorEvents": null,
+        "readMonitorWaitMs": null,
+        "readWallTotalMs": null
+      },
+      "engine": "JRAFT",
+      "folder": "diagnostic-3-1-JRAFT/20261114-035349-normal-stages-fee326a3-2eed-4fe7-9edb-ae6560055987",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-3-1-JRAFT",
+      "position": 1,
+      "repetition": 3,
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 123.023221,
+        "meanMs": 34.15416331640625,
+        "p50Ms": 25.174625,
+        "p95Ms": 71.292995,
+        "p999Ms": 120.740548,
+        "p99Ms": 100.735295
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "JRAFT",
+        "expected": 2048,
+        "leader": "127.0.0.1:38819",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 8.935818,
+            "meanMs": 1.1525801625976562,
+            "p50Ms": 0.694756,
+            "p99Ms": 6.776624,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 84.30627,
+            "meanMs": 19.451478612792968,
+            "p50Ms": 13.26499,
+            "p99Ms": 67.631662,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "status": "NOT_APPLICABLE",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 33.17602,
+            "meanMs": 13.550104541015624,
+            "p50Ms": 12.672472,
+            "p99Ms": 32.524525,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 11.011526,
+            "meanMs": 0.1213683115234375,
+            "p50Ms": 0.019186,
+            "p99Ms": 2.824382,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 116.830795,
+            "meanMs": 33.001583153808596,
+            "p50Ms": 24.420106,
+            "p99Ms": 93.616427,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 13.077244,
+            "meanMs": 0.16810962109375,
+            "p50Ms": 0.023905,
+            "p99Ms": 5.330946,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 13.057106,
+            "meanMs": 0.09651370849609375,
+            "p50Ms": 0.016461,
+            "p99Ms": 2.885146,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 25.894205,
+            "meanMs": 10.934107254882813,
+            "p50Ms": 9.65613,
+            "p99Ms": 25.894205,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 6.956794,
+            "meanMs": 1.6152882719726562,
+            "p50Ms": 1.202341,
+            "p99Ms": 6.956794,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 10.310137,
+            "meanMs": 1.0303422626953125,
+            "p50Ms": 0.48385,
+            "p99Ms": 6.388591,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 123.167623,
+          "meanMs": 34.54015495751953,
+          "p50Ms": 25.430416,
+          "p99Ms": 100.861072
+        }
+      },
+      "variant": "JRAFT",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 12.260626,
+            "meanMs": 1.058104810546875,
+            "p50Ms": 0.438104,
+            "p95Ms": 3.92411,
+            "p999Ms": 12.260626,
+            "p99Ms": 12.260626
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 38.465392,
+            "meanMs": 0.5388260068359375,
+            "p50Ms": 0.059622,
+            "p95Ms": 2.521001,
+            "p999Ms": 22.483315,
+            "p99Ms": 7.681586
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 49.585238,
+            "meanMs": 6.6792829033203125,
+            "p50Ms": 4.111871,
+            "p95Ms": 24.669153,
+            "p999Ms": 49.130713,
+            "p99Ms": 42.453957
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 11.294773,
+            "meanMs": 0.0919986025390625,
+            "p50Ms": 0.01045,
+            "p95Ms": 0.475554,
+            "p999Ms": 3.745294,
+            "p99Ms": 1.934409
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 8.162161,
+          "meanMs": 0.265640900390625,
+          "p50Ms": 0.037611,
+          "p95Ms": 1.326645,
+          "p999Ms": 7.788809,
+          "p99Ms": 3.353176
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 38.465392,
+            "meanMs": 0.5388260068359375,
+            "p50Ms": 0.059622,
+            "p95Ms": 2.521001,
+            "p999Ms": 22.483315,
+            "p99Ms": 7.681586
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 12.237091,
+            "meanMs": 0.79246391015625,
+            "p50Ms": 0.246032,
+            "p95Ms": 2.811117,
+            "p999Ms": 12.164916,
+            "p99Ms": 9.542153
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 49.608773,
+            "meanMs": 6.944923803710937,
+            "p50Ms": 4.432944,
+            "p95Ms": 25.339917,
+            "p999Ms": 49.403727,
+            "p99Ms": 43.861744
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 11.294773,
+            "meanMs": 0.0919986025390625,
+            "p50Ms": 0.01045,
+            "p95Ms": 0.475554,
+            "p999Ms": 3.745294,
+            "p99Ms": 1.934409
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 187,
+            "maxMs": 25.789089,
+            "meanMs": 4.801102973262032,
+            "p50Ms": 3.586633,
+            "p95Ms": 12.545011,
+            "p999Ms": 25.789089,
+            "p99Ms": 25.727142
+          },
+          "count": 187
+        },
+        "case": "diagnostic-3-2-H_BEFORE",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 0,
+          "orders": {
+            "CALLBACK_BEFORE_APPLY": 1861,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 187
+          },
+          "ownerCallbackAfterApplyCount": 187,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 25789089,
+              "meanNanos": -12178809.336914062,
+              "minimumNanos": -153807981
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": -147340,
+              "meanNanos": -18141233.14892578,
+              "minimumNanos": -162048118
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.6521364248046875
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 49.723776,
+            "meanMs": 9.26677205029297,
+            "p50Ms": 8.982844,
+            "p95Ms": 18.742602,
+            "p999Ms": 49.723776,
+            "p99Ms": 24.528631
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 153.807981,
+            "meanMs": 12.617191297851562,
+            "p50Ms": 4.740656,
+            "p95Ms": 65.323003,
+            "p999Ms": 153.208604,
+            "p99Ms": 117.819146
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 38.350386,
+            "meanMs": 5.524041851074219,
+            "p50Ms": 4.209029,
+            "p95Ms": 16.857925,
+            "p999Ms": 38.350386,
+            "p99Ms": 35.25246
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 153.807981,
+            "meanMs": 13.0488908125,
+            "p50Ms": 5.562301,
+            "p95Ms": 65.323003,
+            "p999Ms": 153.208604,
+            "p99Ms": 117.819146
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 38.350386,
+            "meanMs": 5.092342336425781,
+            "p50Ms": 3.383303,
+            "p95Ms": 16.556398,
+            "p999Ms": 38.350386,
+            "p99Ms": 35.25246
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 7.804297,
+            "meanMs": 1.3362909624023438,
+            "p50Ms": 0.942622,
+            "p95Ms": 3.882722,
+            "p999Ms": 7.804297,
+            "p99Ms": 5.118715
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 6.22443,
+            "meanMs": 1.1073984794921874,
+            "p50Ms": 0.71793,
+            "p95Ms": 3.467068,
+            "p999Ms": 6.22443,
+            "p99Ms": 6.22443
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 7.804297,
+            "meanMs": 1.3362909624023438,
+            "p50Ms": 0.942622,
+            "p95Ms": 3.882722,
+            "p999Ms": 7.804297,
+            "p99Ms": 5.118715
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 6.22443,
+            "meanMs": 1.1073984794921874,
+            "p50Ms": 0.71793,
+            "p95Ms": 3.467068,
+            "p999Ms": 6.22443,
+            "p99Ms": 6.22443
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 164.396345,
+            "meanMs": 20.584922590820312,
+            "p50Ms": 12.380347,
+            "p95Ms": 92.585917,
+            "p999Ms": 163.796968,
+            "p99Ms": 135.072275
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 7.924984,
+            "meanMs": 0.6521364248046875,
+            "p50Ms": 0.411984,
+            "p95Ms": 1.826726,
+            "p999Ms": 5.932968,
+            "p99Ms": 3.082768
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 63.896651,
+            "meanMs": 6.371705429199219,
+            "p50Ms": 2.561416,
+            "p95Ms": 36.919485,
+            "p999Ms": 63.613538,
+            "p99Ms": 53.547205
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 6.174214,
+            "meanMs": 0.277841060546875,
+            "p50Ms": 0.024517,
+            "p95Ms": 1.525866,
+            "p999Ms": 6.168574,
+            "p99Ms": 6.034221
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 35.124889,
+            "meanMs": 3.7250223759765624,
+            "p50Ms": 1.451821,
+            "p95Ms": 20.368721,
+            "p999Ms": 33.873862,
+            "p99Ms": 29.151174
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 98.938617,
+            "meanMs": 13.935376101074219,
+            "p50Ms": 9.291435,
+            "p95Ms": 54.814642,
+            "p999Ms": 98.627363,
+            "p99Ms": 79.257278
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 545.191799,
+        "gcPauseTotalMs": 22.421188,
+        "maxReadMonitorWaitMs": 0.0,
+        "meanPredecessorsUninstalled": 17.67333984375,
+        "meansMs": {
+          "acceptedToFirstSend": 9.26677205029297,
+          "afterCallbackOverlap": 12.617191297851562,
+          "commitCallbackOverlap": 5.524041851074219,
+          "commitCorrected.applyHandoff": 13.0488908125,
+          "commitCorrected.ownerPickup": 5.092342336425781,
+          "commitCorrected.persistence": 1.3362909624023438,
+          "commitCorrected.storageQueue": 1.1073984794921874,
+          "commitIoOverlap": 1.3362909624023438,
+          "commitQueueOverlap": 1.1073984794921874,
+          "dispatchToCompute": 20.584922590820312,
+          "durableAndAckToCommitDispatch": 0.6521364248046875,
+          "leaderExecuteOverlap": 6.371705429199219,
+          "leaderReadOverlap": 0.277841060546875,
+          "previousBusinessOverlap": 3.7250223759765624,
+          "uncovered": 13.935376101074219
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 7.986857,
+        "readMonitorEvents": 0,
+        "readMonitorWaitMs": 0.0,
+        "readWallTotalMs": 22.311048
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-3-2-H_BEFORE/20261114-035406-normal-stages-d0b173e0-b5d8-461b-8b23-a3146fa841a7",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-3-2-H_BEFORE",
+      "position": 2,
+      "repetition": 3,
+      "replication": {
+        "acceptedQueueCommands": 392,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 247
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 244,
+          "maxMs": 36.703719,
+          "meanMs": 5.652899340163934,
+          "p50Ms": 3.335296,
+          "p95Ms": 19.627323,
+          "p999Ms": 36.703719,
+          "p99Ms": 30.538394
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-3-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-1": 0.7854198607409724,
+            "node-2": 0.8044222717175402
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 0,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 0,
+          "sendBatchEntries": {
+            "count": 246,
+            "maximum": 32,
+            "mean": 16.650406504065042,
+            "p50": 16,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 246,
+            "maximum": 928,
+            "mean": 482.8617886178862,
+            "p50": 464,
+            "p99": 928
+          },
+          "trackedDataRequests": 246,
+          "trackedToOwnerAck": {
+            "count": 246,
+            "maxMs": 53.749858,
+            "meanMs": 15.62220718699187,
+            "p50Ms": 13.891706,
+            "p95Ms": 29.001454,
+            "p999Ms": 53.749858,
+            "p99Ms": 41.281278
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 54.051665,
+            "meanMs": 6.608324124023437,
+            "p50Ms": 4.410625,
+            "p95Ms": 25.063835,
+            "p999Ms": 45.098807,
+            "p99Ms": 36.01295
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 32.989015,
+            "meanMs": 1.75988819921875,
+            "p50Ms": 0.0,
+            "p95Ms": 10.453209,
+            "p999Ms": 28.627402,
+            "p99Ms": 23.410117
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 36.08742,
+            "meanMs": 8.409196920410157,
+            "p50Ms": 7.98121,
+            "p95Ms": 17.454988,
+            "p999Ms": 36.08742,
+            "p99Ms": 20.099491
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 13.636356,
+            "meanMs": 0.8575751298828125,
+            "p50Ms": 0.0,
+            "p95Ms": 4.852615,
+            "p999Ms": 13.636356,
+            "p99Ms": 9.498774
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          2,
+          64,
+          64,
+          60,
+          10,
+          17,
+          7,
+          18,
+          3,
+          3,
+          8,
+          1,
+          19,
+          18,
+          64,
+          16,
+          64,
+          37,
+          23,
+          64,
+          64,
+          7,
+          64,
+          46,
+          8,
+          37,
+          7,
+          64,
+          2,
+          19,
+          25,
+          28,
+          19,
+          15,
+          15,
+          3,
+          7,
+          64,
+          8,
+          15,
+          8,
+          22,
+          47,
+          17,
+          11,
+          4,
+          27,
+          25,
+          31,
+          29,
+          19,
+          27,
+          46,
+          19,
+          52,
+          64,
+          64,
+          15,
+          16,
+          53,
+          11,
+          14,
+          18,
+          28,
+          18,
+          32,
+          56,
+          8,
+          32,
+          35,
+          8,
+          12,
+          21,
+          27,
+          41,
+          12
+        ],
+        "applyTaskQueueResidence": {
+          "count": 76,
+          "maxMs": 4.286151,
+          "meanMs": 0.7829652368421053,
+          "p50Ms": 0.354677,
+          "p95Ms": 2.920506,
+          "p999Ms": 4.286151,
+          "p99Ms": 4.286151
+        },
+        "applyTasks": 76,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 9.530093,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 5.951263,
+          "meanMs": 0.01089406640625,
+          "p50Ms": 0.001223,
+          "p95Ms": 0.003877,
+          "p999Ms": 1.65886,
+          "p99Ms": 0.029175
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 0.0,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 22.421188
+      },
+      "runtime": "before",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 229.194982,
+        "meanMs": 53.14920711767578,
+        "p50Ms": 43.268836,
+        "p95Ms": 154.816064,
+        "p999Ms": 227.511767,
+        "p99Ms": 196.379275
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-3",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 62.002959,
+            "meanMs": 8.368212323242188,
+            "p50Ms": 5.25871,
+            "p99Ms": 51.632846,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 164.396345,
+            "meanMs": 20.584922590820312,
+            "p50Ms": 12.380347,
+            "p99Ms": 135.072275,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 7.804297,
+            "meanMs": 1.3362909624023438,
+            "p50Ms": 0.942622,
+            "p99Ms": 5.118715,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 6.22443,
+            "meanMs": 1.1073984794921874,
+            "p50Ms": 0.71793,
+            "p99Ms": 6.22443,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 70.236044,
+            "meanMs": 24.19607220361328,
+            "p50Ms": 23.222725,
+            "p99Ms": 47.744864,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 3.990826,
+            "meanMs": 0.08523082958984375,
+            "p50Ms": 0.014548,
+            "p99Ms": 1.409321,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 202.058657,
+            "meanMs": 44.780994794433596,
+            "p50Ms": 36.472334,
+            "p99Ms": 165.886357,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 146.639028,
+            "meanMs": 9.487198226074218,
+            "p50Ms": 4.95002,
+            "p99Ms": 101.913262,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 5.827399,
+            "meanMs": 0.07093091455078125,
+            "p50Ms": 0.010269,
+            "p99Ms": 1.275589,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 51.702036,
+            "meanMs": 14.277163728515625,
+            "p50Ms": 13.059201,
+            "p99Ms": 34.929823,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 8.327662,
+            "meanMs": 3.1342518134765625,
+            "p50Ms": 2.694257,
+            "p99Ms": 7.787817,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 22.12429,
+            "meanMs": 3.7653732685546877,
+            "p50Ms": 3.079762,
+            "p99Ms": 13.261201,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 237.668866,
+          "meanMs": 62.792567087890625,
+          "p50Ms": 48.616461,
+          "p99Ms": 219.818825
+        }
+      },
+      "variant": "H_BEFORE",
+      "window": 1
+    },
+    {
+      "admission": {
+        "alternativePartition": true,
+        "correctedSpans": {
+          "batchDrainToReserved": {
+            "count": 2048,
+            "maxMs": 7.474818,
+            "meanMs": 0.9028301943359375,
+            "p50Ms": 0.284205,
+            "p95Ms": 4.154954,
+            "p999Ms": 7.474818,
+            "p99Ms": 7.474818
+          },
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 37.719481,
+            "meanMs": 0.397046833984375,
+            "p50Ms": 0.053281,
+            "p95Ms": 2.230486,
+            "p999Ms": 15.511133,
+            "p99Ms": 5.111333
+          },
+          "offerToBatchDrain": {
+            "count": 2048,
+            "maxMs": 49.21789,
+            "meanMs": 5.418713137207031,
+            "p50Ms": 3.296309,
+            "p95Ms": 17.617627,
+            "p999Ms": 48.693444,
+            "p99Ms": 40.624438
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.408213,
+            "meanMs": 0.07862481298828125,
+            "p50Ms": 0.009698,
+            "p95Ms": 0.293542,
+            "p999Ms": 4.540509,
+            "p99Ms": 1.690239
+          }
+        },
+        "drainMarkerLag": {
+          "count": 2048,
+          "maxMs": 5.208867,
+          "meanMs": 0.29810030859375,
+          "p50Ms": 0.036068,
+          "p95Ms": 1.463653,
+          "p999Ms": 5.153613,
+          "p99Ms": 4.286281
+        },
+        "limit": "serverToOffer includes cloning, monitor acquisition and admission work; legacy mailboxResidence includes offer/drain execution and per-request observation; batchDrainToReserved includes the observation loop and reservation work; neither partition is exclusive CPU or lock-wait time",
+        "requests": 2048,
+        "schemaVersion": 2,
+        "spans": {
+          "driverToRuntime": {
+            "count": 2048,
+            "maxMs": 37.719481,
+            "meanMs": 0.397046833984375,
+            "p50Ms": 0.053281,
+            "p95Ms": 2.230486,
+            "p999Ms": 15.511133,
+            "p99Ms": 5.111333
+          },
+          "extractedToReserved": {
+            "count": 2048,
+            "maxMs": 7.453639,
+            "meanMs": 0.6047298857421874,
+            "p50Ms": 0.149331,
+            "p95Ms": 2.778355,
+            "p999Ms": 7.390881,
+            "p99Ms": 5.254272
+          },
+          "mailboxResidence": {
+            "count": 2048,
+            "maxMs": 49.239069,
+            "meanMs": 5.716813445800781,
+            "p50Ms": 3.677407,
+            "p95Ms": 18.370683,
+            "p999Ms": 48.740492,
+            "p99Ms": 42.488513
+          },
+          "serverToOffer": {
+            "count": 2048,
+            "maxMs": 7.408213,
+            "meanMs": 0.07862481298828125,
+            "p50Ms": 0.009698,
+            "p95Ms": 0.293542,
+            "p999Ms": 4.540509,
+            "p99Ms": 1.690239
+          }
+        },
+        "status": "COMPLETE"
+      },
+      "attribution": {
+        "applyBeforeDurableMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "applyBeforeOwnerCallback": {
+          "callbackLag": {
+            "count": 313,
+            "maxMs": 38.972651,
+            "meanMs": 8.25506436741214,
+            "p50Ms": 4.877673,
+            "p95Ms": 28.801522,
+            "p999Ms": 38.972651,
+            "p99Ms": 34.436349
+          },
+          "count": 313
+        },
+        "case": "diagnostic-3-3-H_AFTER",
+        "commitApplyObservation": {
+          "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones",
+          "durableMarkerAfterApplyCount": 0,
+          "orders": {
+            "CALLBACK_BEFORE_APPLY": 1735,
+            "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 313
+          },
+          "ownerCallbackAfterApplyCount": 313,
+          "requests": 2048,
+          "schemaVersion": 2,
+          "signedOffsets": {
+            "signedCallbackMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": 38972651,
+              "meanNanos": -4894693.4990234375,
+              "minimumNanos": -69409249
+            },
+            "signedDurableMarkerMinusApplyNanos": {
+              "count": 2048,
+              "maximumNanos": -185900,
+              "meanNanos": -11449909.101074219,
+              "minimumNanos": -75051904
+            }
+          }
+        },
+        "commitDispatchBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null,
+          "semantics": "All requests retained. If dispatch precedes the post-append marker, the nonnegative wait statistic is UNKNOWN; signedMeanMs is an observation offset, not saved or negative latency. Commit I/O must follow the append marker.",
+          "signedMeanMs": 0.8348764125976562
+        },
+        "count": 2048,
+        "distributions": {
+          "acceptedToFirstSend": {
+            "count": 2048,
+            "maxMs": 61.71989,
+            "meanMs": 12.636849985839843,
+            "p50Ms": 11.584187,
+            "p95Ms": 21.987434,
+            "p999Ms": 61.71989,
+            "p99Ms": 48.271517
+          },
+          "afterCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 69.409249,
+            "meanMs": 6.1563317543945315,
+            "p50Ms": 3.652496,
+            "p95Ms": 21.14071,
+            "p999Ms": 66.19809,
+            "p99Ms": 48.19465
+          },
+          "commitCallbackOverlap": {
+            "count": 2048,
+            "maxMs": 42.684011,
+            "meanMs": 5.293577346679688,
+            "p50Ms": 2.84416,
+            "p95Ms": 20.009285,
+            "p999Ms": 42.684011,
+            "p99Ms": 31.229095
+          },
+          "commitCorrected.applyHandoff": {
+            "count": 2048,
+            "maxMs": 69.409249,
+            "meanMs": 7.6963315908203125,
+            "p50Ms": 5.219516,
+            "p95Ms": 25.491223,
+            "p999Ms": 66.19809,
+            "p99Ms": 48.19465
+          },
+          "commitCorrected.ownerPickup": {
+            "count": 2048,
+            "maxMs": 42.684011,
+            "meanMs": 3.753577510253906,
+            "p50Ms": 1.686234,
+            "p95Ms": 12.233671,
+            "p999Ms": 42.684011,
+            "p99Ms": 30.063866
+          },
+          "commitCorrected.persistence": {
+            "count": 2048,
+            "maxMs": 4.07291,
+            "meanMs": 1.262040537109375,
+            "p50Ms": 1.051768,
+            "p95Ms": 2.979253,
+            "p999Ms": 4.07291,
+            "p99Ms": 3.90778
+          },
+          "commitCorrected.storageQueue": {
+            "count": 2048,
+            "maxMs": 9.32714,
+            "meanMs": 1.1292327734375,
+            "p50Ms": 0.806313,
+            "p95Ms": 3.081976,
+            "p999Ms": 9.32714,
+            "p99Ms": 4.687954
+          },
+          "commitIoOverlap": {
+            "count": 2048,
+            "maxMs": 4.07291,
+            "meanMs": 1.262040537109375,
+            "p50Ms": 1.051768,
+            "p95Ms": 2.979253,
+            "p999Ms": 4.07291,
+            "p99Ms": 3.90778
+          },
+          "commitQueueOverlap": {
+            "count": 2048,
+            "maxMs": 9.32714,
+            "meanMs": 1.1292327734375,
+            "p50Ms": 0.806313,
+            "p95Ms": 3.081976,
+            "p999Ms": 9.32714,
+            "p99Ms": 4.687954
+          },
+          "dispatchToCompute": {
+            "count": 2048,
+            "maxMs": 77.169654,
+            "meanMs": 13.841182411621094,
+            "p50Ms": 11.013303,
+            "p95Ms": 35.693648,
+            "p999Ms": 75.773048,
+            "p99Ms": 58.92445
+          },
+          "durableAndAckToCommitDispatch": {
+            "count": 2048,
+            "maxMs": 10.758514,
+            "meanMs": 0.8348764125976562,
+            "p50Ms": 0.20227,
+            "p95Ms": 3.053343,
+            "p999Ms": 10.758514,
+            "p99Ms": 10.758514
+          },
+          "leaderExecuteOverlap": {
+            "count": 2048,
+            "maxMs": 31.378278,
+            "meanMs": 3.5835405942382814,
+            "p50Ms": 1.969713,
+            "p95Ms": 13.649592,
+            "p999Ms": 28.658984,
+            "p99Ms": 20.792318
+          },
+          "leaderReadOverlap": {
+            "count": 2048,
+            "maxMs": 5.953286,
+            "meanMs": 0.2711866884765625,
+            "p50Ms": 0.032161,
+            "p95Ms": 1.169589,
+            "p999Ms": 5.951011,
+            "p99Ms": 3.568647
+          },
+          "previousBusinessOverlap": {
+            "count": 2048,
+            "maxMs": 15.134194,
+            "meanMs": 2.0588130810546876,
+            "p50Ms": 0.977129,
+            "p95Ms": 8.593462,
+            "p999Ms": 15.005761,
+            "p99Ms": 13.825413
+          },
+          "uncovered": {
+            "count": 2048,
+            "maxMs": 66.337492,
+            "meanMs": 9.98645512890625,
+            "p50Ms": 7.890879,
+            "p95Ms": 25.173228,
+            "p999Ms": 65.214139,
+            "p99Ms": 47.195602
+          }
+        },
+        "engine": "HYPERRAFT",
+        "executeWallTotalMs": 453.818687,
+        "gcPauseTotalMs": 33.964689,
+        "maxReadMonitorWaitMs": 3.659723,
+        "meanPredecessorsUninstalled": 15.14599609375,
+        "meansMs": {
+          "acceptedToFirstSend": 12.636849985839843,
+          "afterCallbackOverlap": 6.1563317543945315,
+          "commitCallbackOverlap": 5.293577346679688,
+          "commitCorrected.applyHandoff": 7.6963315908203125,
+          "commitCorrected.ownerPickup": 3.753577510253906,
+          "commitCorrected.persistence": 1.262040537109375,
+          "commitCorrected.storageQueue": 1.1292327734375,
+          "commitIoOverlap": 1.262040537109375,
+          "commitQueueOverlap": 1.1292327734375,
+          "dispatchToCompute": 13.841182411621094,
+          "durableAndAckToCommitDispatch": 0.8348764125976562,
+          "leaderExecuteOverlap": 3.5835405942382814,
+          "leaderReadOverlap": 0.2711866884765625,
+          "previousBusinessOverlap": 2.0588130810546876,
+          "uncovered": 9.98645512890625
+        },
+        "publicationSemantics": "Commit window categories are exact intersections, not full operation durations. An already-running Apply task reads volatile durable metadata without waiting for the owner callback; COMMIT_DURABLE is recorded after metadata publication and is not its linearization point.",
+        "readCpuTotalMs": 9.144391,
+        "readMonitorEvents": 2,
+        "readMonitorWaitMs": 4.832899,
+        "readWallTotalMs": 38.294861
+      },
+      "engine": "HYPERRAFT",
+      "folder": "diagnostic-3-3-H_AFTER/20261114-035436-normal-stages-987f4df7-5bff-4500-aeb8-875747720492",
+      "history": "SHARED",
+      "kind": "diagnostic",
+      "name": "diagnostic-3-3-H_AFTER",
+      "position": 3,
+      "repetition": 3,
+      "replication": {
+        "acceptedQueueCommands": 357,
+        "acknowledgementOutcomes": {
+          "ADVANCED": 204
+        },
+        "appendIoEndToOwnerCollectionEntry": {
+          "count": 220,
+          "maxMs": 62.051216,
+          "meanMs": 5.976653763636364,
+          "p50Ms": 2.932766,
+          "p95Ms": 21.217789,
+          "p999Ms": 62.051216,
+          "p99Ms": 51.219404
+        },
+        "collectionEntryBeforeAppendMarker": {
+          "count": 0,
+          "markerLag": null
+        },
+        "count": 2048,
+        "measuredAppendEntries": 2048,
+        "ownerThread": "hyperraft-node-1-2",
+        "peerWindows": {
+          "configuredDataWindow": 1,
+          "configuredWindowBytes": 49152,
+          "dataFlightOccupancy": {
+            "node-2": 0.8167957212073376,
+            "node-3": 0.8192985882510383
+          },
+          "emptyProbeRetries": 0,
+          "ignoredOrUntrackedAcks": 0,
+          "leftCensoredRetries": 0,
+          "observedPeakFlights": 1,
+          "observedPeakRetainedBytes": 1600,
+          "retries": 0,
+          "retryPerTrackedDataRequest": 0.0,
+          "rightCensoredFlights": 0,
+          "sendBatchEntries": {
+            "count": 202,
+            "maximum": 32,
+            "mean": 20.277227722772277,
+            "p50": 21,
+            "p99": 32
+          },
+          "sendBatchPayloadBytes": {
+            "count": 202,
+            "maximum": 928,
+            "mean": 588.039603960396,
+            "p50": 609,
+            "p99": 928
+          },
+          "trackedDataRequests": 202,
+          "trackedToOwnerAck": {
+            "count": 202,
+            "maxMs": 58.99788,
+            "meanMs": 16.378060569306932,
+            "p50Ms": 14.506863,
+            "p95Ms": 28.924691,
+            "p999Ms": 58.99788,
+            "p99Ms": 39.22366
+          }
+        },
+        "semantics": "Retained receipt lifetimes overlap. Their union partitions observed waits but is not exclusive causal blocking or physical I/O. No single-slot APPEND/COMMIT partition exists here. Disk completion and owner receipt consumption are separate; boundary races are recorded, not negative waits. Peer RTT includes follower storage and ACK handling.",
+        "storageBoundaryCoverage": {
+          "leftCensoredCompletions": 0,
+          "rightCensoredReceipts": 0
+        },
+        "storageModel": "AUTONOMOUS_ORDERED_QUEUE",
+        "storageSlots": null,
+        "waitIntersections": {
+          "admissionAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 44.064525,
+            "meanMs": 5.490596221679687,
+            "p50Ms": 3.848168,
+            "p95Ms": 16.919565,
+            "p999Ms": 40.627653,
+            "p99Ms": 30.408261
+          },
+          "admissionOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 25.806756,
+            "meanMs": 1.3066187568359375,
+            "p50Ms": 0.0,
+            "p95Ms": 6.875762,
+            "p999Ms": 25.806756,
+            "p99Ms": 22.861169
+          },
+          "preSendAnyRetainedStorage": {
+            "count": 2048,
+            "maxMs": 61.71989,
+            "meanMs": 11.501428213867188,
+            "p50Ms": 9.665649,
+            "p95Ms": 21.830888,
+            "p999Ms": 61.71989,
+            "p99Ms": 48.271517
+          },
+          "preSendOutsideRetainedStorage": {
+            "count": 2048,
+            "maxMs": 11.57008,
+            "meanMs": 1.1354217719726563,
+            "p50Ms": 0.0,
+            "p95Ms": 5.772296,
+            "p999Ms": 10.745669,
+            "p99Ms": 7.902203
+          }
+        }
+      },
+      "retrieval": {
+        "allReplicaCacheEvictions": 5379,
+        "applyBatchCounts": [
+          1,
+          47,
+          64,
+          15,
+          64,
+          9,
+          45,
+          64,
+          10,
+          14,
+          64,
+          15,
+          64,
+          12,
+          15,
+          15,
+          64,
+          6,
+          16,
+          7,
+          37,
+          44,
+          19,
+          54,
+          39,
+          14,
+          56,
+          24,
+          17,
+          22,
+          10,
+          58,
+          39,
+          4,
+          14,
+          26,
+          38,
+          42,
+          6,
+          3,
+          21,
+          43,
+          21,
+          27,
+          39,
+          25,
+          32,
+          17,
+          36,
+          28,
+          32,
+          4,
+          32,
+          19,
+          13,
+          17,
+          32,
+          32,
+          4,
+          51,
+          13,
+          64,
+          4,
+          2,
+          12,
+          32,
+          15,
+          32,
+          26,
+          18,
+          46,
+          64,
+          18
+        ],
+        "applyTaskQueueResidence": {
+          "count": 73,
+          "maxMs": 5.319023,
+          "meanMs": 0.7647753150684932,
+          "p50Ms": 0.567477,
+          "p95Ms": 2.483521,
+          "p999Ms": 5.319023,
+          "p99Ms": 5.319023
+        },
+        "applyTasks": 73,
+        "cacheHitLogicalReads": 2048,
+        "cacheMonitorWaitMs": 3.706912,
+        "coldLogicalReads": 0,
+        "inferredLeaderApplyCacheHitRate": 1.0,
+        "logicalReadWall": {
+          "count": 2048,
+          "maxMs": 5.887613,
+          "meanMs": 0.01869866259765625,
+          "p50Ms": 0.001493,
+          "p95Ms": 0.003808,
+          "p999Ms": 2.502897,
+          "p99Ms": 0.5001
+        },
+        "logicalReads": 2048,
+        "longStorageMonitorWaitMs": 4.832899,
+        "monitorThresholdMs": 1,
+        "readsPerCompletedRequest": 0.0,
+        "runtimeCachePresent": true,
+        "segmentReadCalls": 0,
+        "segmentRecordBytes": 0,
+        "semantics": "Leader logical Apply reads; cache hits inferred from absence of a validated nested segment read; segment calls/bytes are not device IOPS; task queue residence is not per-request stage 12; monitor totals cover only >=1ms events",
+        "wholeJvmGcPauseMs": 33.964689
+      },
+      "runtime": "r5",
+      "sameRequestCoreWait": {
+        "count": 2048,
+        "maxMs": 159.89274,
+        "meanMs": 49.07283191601562,
+        "p50Ms": 41.284586,
+        "p95Ms": 107.927165,
+        "p999Ms": 158.640675,
+        "p99Ms": 143.50591
+      },
+      "stages": {
+        "correlated": 2048,
+        "engine": "HYPERRAFT",
+        "expected": 2048,
+        "leader": "node-1",
+        "stages": {
+          "admission": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 58.950274,
+            "meanMs": 6.797214978515625,
+            "p50Ms": 4.437429,
+            "p99Ms": 44.899618,
+            "status": "MEASURED",
+            "title": "Submission / admission queue"
+          },
+          "apply_dispatch": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 77.169654,
+            "meanMs": 13.841182411621094,
+            "p50Ms": 11.013303,
+            "p99Ms": 58.92445,
+            "status": "MEASURED",
+            "title": "Commit dispatch to business Apply"
+          },
+          "commit_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 4.07291,
+            "meanMs": 1.262040537109375,
+            "p50Ms": 1.051768,
+            "p99Ms": 3.90778,
+            "status": "MEASURED",
+            "title": "Commit metadata persistence"
+          },
+          "commit_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 9.32714,
+            "meanMs": 1.1292327734375,
+            "p50Ms": 0.806313,
+            "p99Ms": 4.687954,
+            "status": "MEASURED",
+            "title": "Commit storage queue"
+          },
+          "commit_ready": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 88.452277,
+            "meanMs": 28.434434525878906,
+            "p50Ms": 26.482437,
+            "p99Ms": 75.067874,
+            "status": "MEASURED",
+            "title": "Accepted to commit dispatch"
+          },
+          "compute": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 7.705522,
+            "meanMs": 0.07225847802734375,
+            "p50Ms": 0.014206,
+            "p99Ms": 1.348988,
+            "status": "MEASURED",
+            "title": "Business computation"
+          },
+          "consensus_apply": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 126.43988,
+            "meanMs": 42.2756169375,
+            "p50Ms": 36.699402,
+            "p99Ms": 112.412367,
+            "status": "MEASURED",
+            "title": "Accepted to business Apply"
+          },
+          "delivery": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 64.988397,
+            "meanMs": 6.4085795703125,
+            "p50Ms": 3.990294,
+            "p99Ms": 49.558708,
+            "status": "MEASURED",
+            "title": "Applied result to observed completion"
+          },
+          "install": {
+            "additive": true,
+            "count": 2048,
+            "maxMs": 5.557121,
+            "meanMs": 0.0539020830078125,
+            "p50Ms": 0.009368,
+            "p99Ms": 1.13246,
+            "status": "MEASURED",
+            "title": "Immutable state installation"
+          },
+          "replication": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 60.498654,
+            "meanMs": 14.962708127441406,
+            "p50Ms": 13.292741,
+            "p99Ms": 36.843724,
+            "status": "MEASURED",
+            "title": "First send to first successful ACK"
+          },
+          "storage_io": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 29.128584,
+            "meanMs": 2.6910951782226564,
+            "p50Ms": 2.382932,
+            "p99Ms": 6.998181,
+            "status": "MEASURED",
+            "title": "Leader synchronous log persistence"
+          },
+          "storage_queue": {
+            "additive": false,
+            "count": 2048,
+            "maxMs": 18.687794,
+            "meanMs": 3.193673716796875,
+            "p50Ms": 2.7065,
+            "p99Ms": 16.52131,
+            "status": "MEASURED",
+            "title": "Storage setup / queue"
+          }
+        },
+        "status": "COMPLETE",
+        "total": {
+          "count": 2048,
+          "maxMs": 178.330526,
+          "meanMs": 55.607572047363284,
+          "p50Ms": 45.427519,
+          "p99Ms": 166.46492
+        }
+      },
+      "variant": "H_AFTER",
+      "window": 1
+    }
+  ],
+  "scope": "Hosted same-JVM three-replica experiment; not dedicated capacity",
+  "sources": {
+    "before": {
+      "commit": "def7971754b065af7724c43d8d5b6aa6120ac85b",
+      "dirty": false,
+      "treeSha256": "85ac3a15b06d027653ba5f41f17d78812fe5b8447ec71b51749437708de38cf7"
+    },
+    "r5": {
+      "commit": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+      "dirty": false,
+      "treeSha256": "2a8ea2b2cb94fee8902199f82dc9ac4fd0611d9fb570a3b116f3c1c4b84f78c3"
+    }
+  },
+  "status": "COMPLETE",
+  "structuralQualification": {
+    "cases": 27,
+    "diagnosticRequestsPerVariant": 6144,
+    "manifestSha256": "86ec644e9bf672813133a36bb823e8eb969fdb90a1f4ea67352617f8f5a49fad",
+    "schema": 1,
+    "status": "PASS",
+    "variants": [
+      "H_BEFORE",
+      "H_AFTER",
+      "JRAFT"
+    ]
+  },
+  "workflow": {
+    "attempt": "1",
+    "runId": "43551596129"
+  }
+}

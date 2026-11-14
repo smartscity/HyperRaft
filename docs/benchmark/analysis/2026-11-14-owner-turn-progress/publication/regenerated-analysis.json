@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "runId": "43551596129",
+  "commonSource": "6739eb622fac7f9d0dcf5053389494b4eb43dacb",
+  "files": {
+    "pipeline-summary.json": {
+      "original": "67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44",
+      "regenerated": "67355ef0ab8af2c96a5ad01823bf368c16f4604afee79be8b43b3be91031aa44"
+    },
+    "pipeline-paths.json": {
+      "original": "e5b3b200f0719a1943893561af5ec2d4d4187d533205cd4bd0610a48d4d75f87",
+      "regenerated": "e5b3b200f0719a1943893561af5ec2d4d4187d533205cd4bd0610a48d4d75f87"
+    },
+    "pipeline-deep-summary.json": {
+      "original": "0643457fb5bd00240977206b92957d9b4adedff618143332d78d47580ac02dc4",
+      "regenerated": "0643457fb5bd00240977206b92957d9b4adedff618143332d78d47580ac02dc4"
+    },
+    "delivery-barriers.json": {
+      "original": "b6b08e80087eece9706c8db63090c769af7c0f66df6aa8a938acf32d46ed75b6",
+      "regenerated": "b6b08e80087eece9706c8db63090c769af7c0f66df6aa8a938acf32d46ed75b6"
+    },
+    "single-summary.json": {
+      "original": "e79a9fdbd759e1617669a5ad75241bc0a26a6f567aef9fca1833ef237793b54e",
+      "regenerated": "e79a9fdbd759e1617669a5ad75241bc0a26a6f567aef9fca1833ef237793b54e"
+    }
+  }
+}

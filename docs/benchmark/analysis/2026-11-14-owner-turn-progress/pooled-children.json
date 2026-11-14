@@ -1,0 +1,404 @@
+{
+  "H_BEFORE": {
+    "admission.driverToRuntime": {
+      "count": 6144,
+      "meanMs": 0.5690603444010416,
+      "maxMs": 38.465392,
+      "p50Ms": 0.060043,
+      "p95Ms": 2.770269,
+      "p99Ms": 9.386844,
+      "p999Ms": 22.483315
+    },
+    "admission.serverToOffer": {
+      "count": 6144,
+      "meanMs": 0.08019902848307292,
+      "maxMs": 11.294773,
+      "p50Ms": 0.010399,
+      "p95Ms": 0.3403,
+      "p99Ms": 1.868514,
+      "p999Ms": 4.218404
+    },
+    "admission.mailboxResidence": {
+      "count": 6144,
+      "meanMs": 6.338728745442708,
+      "maxMs": 54.906932,
+      "p50Ms": 4.071942,
+      "p95Ms": 19.560172,
+      "p99Ms": 39.358725,
+      "p999Ms": 49.403727
+    },
+    "admission.extractedToReserved": {
+      "count": 6144,
+      "meanMs": 0.6819321666666667,
+      "maxMs": 12.237091,
+      "p50Ms": 0.223169,
+      "p95Ms": 2.658307,
+      "p99Ms": 5.068579,
+      "p999Ms": 11.589223
+    },
+    "admission.offerToBatchDrain": {
+      "count": 6144,
+      "meanMs": 6.077817629557292,
+      "maxMs": 54.397594,
+      "p50Ms": 3.878261,
+      "p95Ms": 18.958551,
+      "p99Ms": 38.340749,
+      "p999Ms": 49.130713
+    },
+    "admission.batchDrainToReserved": {
+      "count": 6144,
+      "meanMs": 0.9428432825520834,
+      "maxMs": 12.260626,
+      "p50Ms": 0.369184,
+      "p95Ms": 3.210939,
+      "p99Ms": 6.977101,
+      "p999Ms": 12.260626
+    },
+    "admission.drainMarkerLag": {
+      "count": 6144,
+      "meanMs": 0.26091111588541666,
+      "maxMs": 8.162161,
+      "p50Ms": 0.041679,
+      "p95Ms": 1.390154,
+      "p99Ms": 3.259237,
+      "p999Ms": 5.425393
+    },
+    "phase12.queue": {
+      "count": 6144,
+      "meanMs": 1.2511362475585937,
+      "maxMs": 11.990391,
+      "p50Ms": 0.837215,
+      "p95Ms": 3.559131,
+      "p99Ms": 6.021251,
+      "p999Ms": 11.990391
+    },
+    "phase12.legacy.queue": {
+      "count": 6144,
+      "meanMs": 1.2511362475585937,
+      "maxMs": 11.990391,
+      "p50Ms": 0.837215,
+      "p95Ms": 3.559131,
+      "p99Ms": 6.021251,
+      "p999Ms": 11.990391
+    },
+    "phase12.persistence": {
+      "count": 6144,
+      "meanMs": 1.68051629296875,
+      "maxMs": 11.685007,
+      "p50Ms": 1.204005,
+      "p95Ms": 4.330602,
+      "p99Ms": 7.562287,
+      "p999Ms": 11.685007
+    },
+    "phase12.legacy.persistence": {
+      "count": 6144,
+      "meanMs": 1.68051629296875,
+      "maxMs": 11.685007,
+      "p50Ms": 1.204005,
+      "p95Ms": 4.330602,
+      "p99Ms": 7.562287,
+      "p999Ms": 11.685007
+    },
+    "phase12.ownerPickup": {
+      "count": 6144,
+      "meanMs": 4.703437931315104,
+      "maxMs": 56.430827,
+      "p50Ms": 2.698003,
+      "p95Ms": 17.94384,
+      "p99Ms": 40.442089,
+      "p999Ms": 50.135382
+    },
+    "phase12.legacy.ownerPickup": {
+      "count": 6144,
+      "meanMs": 6.145789875976562,
+      "maxMs": 56.430827,
+      "p50Ms": 3.522037,
+      "p95Ms": 23.639341,
+      "p99Ms": 42.535213,
+      "p999Ms": 51.050325
+    },
+    "phase12.stateHandoff": {
+      "count": 6144,
+      "meanMs": 10.319450371907553,
+      "maxMs": 153.807981,
+      "p50Ms": 5.68781,
+      "p95Ms": 34.21589,
+      "p99Ms": 87.39153,
+      "p999Ms": 136.219091
+    },
+    "phase12.legacy.stateHandoff": {
+      "count": 6144,
+      "meanMs": 8.877098427246093,
+      "maxMs": 153.807981,
+      "p50Ms": 4.110278,
+      "p95Ms": 32.514384,
+      "p99Ms": 87.39153,
+      "p999Ms": 136.219091
+    },
+    "appendBatchEntries": {
+      "batches": 676,
+      "entries": 6144,
+      "meanEntries": 9.088757396449704,
+      "histogram": {
+        "1": 55,
+        "2": 54,
+        "3": 37,
+        "4": 42,
+        "5": 48,
+        "6": 47,
+        "7": 44,
+        "8": 48,
+        "9": 40,
+        "10": 26,
+        "11": 33,
+        "12": 29,
+        "13": 24,
+        "14": 27,
+        "15": 21,
+        "16": 14,
+        "17": 9,
+        "18": 17,
+        "19": 12,
+        "20": 6,
+        "21": 6,
+        "22": 4,
+        "23": 7,
+        "24": 3,
+        "25": 2,
+        "26": 3,
+        "27": 3,
+        "28": 1,
+        "29": 1,
+        "30": 3,
+        "31": 2,
+        "32": 8
+      }
+    },
+    "commitApplyObservation": {
+      "schemaVersion": 2,
+      "requests": 6144,
+      "orders": {
+        "CALLBACK_BEFORE_APPLY": 5317,
+        "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 827
+      },
+      "ownerCallbackAfterApplyCount": 827,
+      "durableMarkerAfterApplyCount": 0,
+      "signedOffsets": {
+        "signedCallbackMinusApplyNanos": {
+          "count": 6144,
+          "meanNanos": -6692464.647949219,
+          "minimumNanos": -153807981,
+          "maximumNanos": 74197488
+        },
+        "signedDurableMarkerMinusApplyNanos": {
+          "count": 6144,
+          "meanNanos": -15022888.303222656,
+          "minimumNanos": -162048118,
+          "maximumNanos": -140955
+        }
+      },
+      "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones"
+    }
+  },
+  "H_AFTER": {
+    "admission.driverToRuntime": {
+      "count": 6144,
+      "meanMs": 0.5220872143554688,
+      "maxMs": 47.298418,
+      "p50Ms": 0.060424,
+      "p95Ms": 2.716629,
+      "p99Ms": 6.612887,
+      "p999Ms": 18.580131
+    },
+    "admission.serverToOffer": {
+      "count": 6144,
+      "meanMs": 0.081858185546875,
+      "maxMs": 11.461497,
+      "p50Ms": 0.01017,
+      "p95Ms": 0.392558,
+      "p99Ms": 1.485603,
+      "p999Ms": 5.924633
+    },
+    "admission.mailboxResidence": {
+      "count": 6144,
+      "meanMs": 5.414768309733073,
+      "maxMs": 86.617551,
+      "p50Ms": 3.485385,
+      "p95Ms": 16.352038,
+      "p99Ms": 35.134178,
+      "p999Ms": 75.6463
+    },
+    "admission.extractedToReserved": {
+      "count": 6144,
+      "meanMs": 0.6691070625,
+      "maxMs": 13.126866,
+      "p50Ms": 0.193404,
+      "p95Ms": 2.850972,
+      "p99Ms": 6.292162,
+      "p999Ms": 12.93267
+    },
+    "admission.offerToBatchDrain": {
+      "count": 6144,
+      "meanMs": 5.155568909505208,
+      "maxMs": 86.36731,
+      "p50Ms": 3.257626,
+      "p95Ms": 15.993374,
+      "p99Ms": 34.464996,
+      "p999Ms": 73.728673
+    },
+    "admission.batchDrainToReserved": {
+      "count": 6144,
+      "meanMs": 0.9283064627278647,
+      "maxMs": 13.147554,
+      "p50Ms": 0.328848,
+      "p95Ms": 4.074734,
+      "p99Ms": 8.405228,
+      "p999Ms": 13.147554
+    },
+    "admission.drainMarkerLag": {
+      "count": 6144,
+      "meanMs": 0.2591994002278646,
+      "maxMs": 12.247181,
+      "p50Ms": 0.035386,
+      "p95Ms": 1.172595,
+      "p99Ms": 4.015351,
+      "p999Ms": 8.226182
+    },
+    "phase12.queue": {
+      "count": 6144,
+      "meanMs": 1.1343699677734376,
+      "maxMs": 10.303398,
+      "p50Ms": 0.763152,
+      "p95Ms": 3.256924,
+      "p99Ms": 5.804766,
+      "p999Ms": 9.527708
+    },
+    "phase12.legacy.queue": {
+      "count": 6144,
+      "meanMs": 1.1343699677734376,
+      "maxMs": 10.303398,
+      "p50Ms": 0.763152,
+      "p95Ms": 3.256924,
+      "p99Ms": 5.804766,
+      "p999Ms": 9.527708
+    },
+    "phase12.persistence": {
+      "count": 6144,
+      "meanMs": 1.3852867666015625,
+      "maxMs": 14.892386,
+      "p50Ms": 0.987317,
+      "p95Ms": 3.5463,
+      "p99Ms": 5.430312,
+      "p999Ms": 14.892386
+    },
+    "phase12.legacy.persistence": {
+      "count": 6144,
+      "meanMs": 1.3852867666015625,
+      "maxMs": 14.892386,
+      "p50Ms": 0.987317,
+      "p95Ms": 3.5463,
+      "p99Ms": 5.430312,
+      "p999Ms": 14.892386
+    },
+    "phase12.ownerPickup": {
+      "count": 6144,
+      "meanMs": 4.383295278483073,
+      "maxMs": 48.790092,
+      "p50Ms": 2.162951,
+      "p95Ms": 15.240931,
+      "p99Ms": 30.063866,
+      "p999Ms": 48.139091
+    },
+    "phase12.legacy.ownerPickup": {
+      "count": 6144,
+      "meanMs": 5.572235337890625,
+      "maxMs": 48.790092,
+      "p50Ms": 3.269709,
+      "p95Ms": 19.358661,
+      "p99Ms": 33.267568,
+      "p999Ms": 48.139091
+    },
+    "phase12.stateHandoff": {
+      "count": 6144,
+      "meanMs": 7.726475510742188,
+      "maxMs": 69.644039,
+      "p50Ms": 5.078772,
+      "p95Ms": 24.305482,
+      "p99Ms": 41.720968,
+      "p999Ms": 63.435624
+    },
+    "phase12.legacy.stateHandoff": {
+      "count": 6144,
+      "meanMs": 6.5375354513346355,
+      "maxMs": 69.644039,
+      "p50Ms": 3.921416,
+      "p95Ms": 22.475529,
+      "p99Ms": 41.405471,
+      "p999Ms": 63.435624
+    },
+    "appendBatchEntries": {
+      "batches": 703,
+      "entries": 6144,
+      "meanEntries": 8.73968705547653,
+      "histogram": {
+        "1": 46,
+        "2": 54,
+        "3": 51,
+        "4": 52,
+        "5": 44,
+        "6": 51,
+        "7": 51,
+        "8": 48,
+        "9": 33,
+        "10": 39,
+        "11": 29,
+        "12": 33,
+        "13": 29,
+        "14": 31,
+        "15": 23,
+        "16": 18,
+        "17": 9,
+        "18": 10,
+        "19": 9,
+        "20": 9,
+        "21": 5,
+        "22": 5,
+        "23": 2,
+        "24": 7,
+        "25": 3,
+        "26": 5,
+        "27": 3,
+        "28": 2,
+        "29": 1,
+        "32": 1
+      }
+    },
+    "commitApplyObservation": {
+      "schemaVersion": 2,
+      "requests": 6144,
+      "orders": {
+        "CALLBACK_BEFORE_APPLY": 5314,
+        "DURABLE_MARKER_THEN_APPLY_THEN_CALLBACK": 829,
+        "APPLY_BEFORE_DURABLE_MARKER": 1
+      },
+      "ownerCallbackAfterApplyCount": 830,
+      "durableMarkerAfterApplyCount": 1,
+      "signedOffsets": {
+        "signedCallbackMinusApplyNanos": {
+          "count": 6144,
+          "meanNanos": -5639360.869140625,
+          "minimumNanos": -69644039,
+          "maximumNanos": 38972651
+        },
+        "signedDurableMarkerMinusApplyNanos": {
+          "count": 6144,
+          "meanNanos": -12109769.625488281,
+          "minimumNanos": -97066751,
+          "maximumNanos": 7150
+        }
+      },
+      "clocks": "Original event clocks are retained in stages.jfr.jsonl; cold observation outputs also retain all five milestones"
+    }
+  },
+  "JRAFT": {}
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "Complete recoverable job-log archive retained outside temporary storage; raw population can be restored with evidence_log_archive.py",
+  "runId": "43551596129",
+  "path": "/Users/liyunlong/.codex/worktrees/d437/smartscity-hyper-raft/benchmark-results/owner-turn-progress-43551596129/job-ranged.log",
+  "bytes": 174172523,
+  "sha256": "ad42b4d242fa6bb01ffef6024c3ae14f5eb65392b01895c8698271e426b3883f"
+}
