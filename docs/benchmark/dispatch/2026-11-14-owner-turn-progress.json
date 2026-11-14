@@ -3,7 +3,7 @@
   "cases": 39,
   "budgetSeconds": 3300,
   "automaticRetry": false,
-  "revision": 2,
+  "revision": 1,
   "acceptance": {
     "metric": "probe-free E2E",
     "concurrency": 64,
