@@ -160,7 +160,8 @@ final class LogSegment {
     }
 
     void append(List<LogEntry> entries, LogRecordCodec codec) {
-        try (var writer = new ActiveSegmentWriter(io, observer)) {
+        try (var buffers = new LogWriteBuffers(1);
+                var writer = new ActiveSegmentWriter(io, observer, buffers)) {
             append(entries, codec, writer);
         }
     }
@@ -169,19 +170,18 @@ final class LogSegment {
         if (entries.isEmpty()) {
             return;
         }
-        ArrayList<ByteBuffer> encoded = new ArrayList<>(entries.size());
         int next = logicalEnd;
+        long expected = baseIndex + count;
         for (LogEntry entry : entries) {
-            ByteBuffer record = codec.encode(entry);
-            encoded.add(record);
-            next = Math.addExact(next, record.remaining());
+            if (entry.index() != expected++) {
+                throw LogRecordCodec.corrupt("segment append index discontinuity");
+            }
+            next = Math.addExact(next, codec.encodedLength(entry));
         }
         int writtenBytes = next - logicalEnd;
-        writer.append(path, logicalEnd, encoded, writtenBytes);
-        for (int i = 0; i < entries.size(); i++) {
-            ByteBuffer record = encoded.get(i);
-            LogEntry entry = entries.get(i);
-            index(entry.index(), entry.term(), logicalEnd, record.limit());
+        writer.append(path, logicalEnd, entries, codec, writtenBytes);
+        for (LogEntry entry : entries) {
+            index(entry.index(), entry.term(), logicalEnd, codec.encodedLength(entry));
         }
         if (logicalEnd != next) {
             throw new IllegalStateException("segment append length mismatch");

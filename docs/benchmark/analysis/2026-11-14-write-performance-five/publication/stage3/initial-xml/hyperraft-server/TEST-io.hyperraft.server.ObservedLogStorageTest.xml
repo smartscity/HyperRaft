@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.ObservedLogStorageTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:41:28.852Z" hostname="LideMacBook-Pro-2.local" time="0.807">
+  <properties/>
+  <testcase name="segmentInventoryFollowsRotationAndSuffixTruncation()" classname="io.hyperraft.server.ObservedLogStorageTest" time="0.807"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

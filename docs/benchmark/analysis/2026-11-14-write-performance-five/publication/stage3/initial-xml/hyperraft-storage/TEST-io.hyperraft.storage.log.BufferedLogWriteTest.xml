@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.BufferedLogWriteTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:40:33.773Z" hostname="LideMacBook-Pro-2.local" time="2.615">
+  <properties/>
+  <testcase name="existing32RecordPhysicalBatchLimitStillForcesEachBatch(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.282"/>
+  <testcase name="writeForceAndInvalidProgressFailuresReturnTheLeaseAndPoisonOnlyTheLog(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.838"/>
+  <testcase name="groupCloseAndFailedConstructionLeaveSharedPoolAvailable(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.516"/>
+  <testcase name="ordinaryBatchUsesOneDataWriteAndReturnsLeaseBeforeUnchangedForces(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.264"/>
+  <testcase name="maximumRecordsChunkWithin64KiBWithoutAddingForces(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.273"/>
+  <testcase name="partialWriteProgressIsFullyConsumedBeforeForce(Path)" classname="io.hyperraft.storage.log.BufferedLogWriteTest" time="0.439"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

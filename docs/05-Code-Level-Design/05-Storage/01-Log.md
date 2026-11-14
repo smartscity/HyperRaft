@@ -47,6 +47,16 @@ and validation evidence are tracked in the
 [five-stage revision](../../engineering/Write-Pipeline-Five-Stages-2026-11-12.md);
 focused gates do not constitute a proof of full protocol safety or a performance result.
 
+## File implementation construction
+
+`FileLogStorageOptions(segmentBytes, observer, writeBuffers)` groups immutable
+physical construction choices without adding configuration or Raft state. The
+options constructor borrows the supplied LogWriteBuffers; all previous public
+constructors retain behavior and own one local slot. FileLogStorage releases only
+its owned pool, after mutation users are drained. The injected DurableFileIo
+test constructor retains the same ownership rule. Buffer lifecycle and unchanged
+durability ordering are defined by the [segmented format owner](07-Segmented-Log-Format.md).
+
 ## Optional durable memory replication view
 
 `LogStorage.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes)` is an

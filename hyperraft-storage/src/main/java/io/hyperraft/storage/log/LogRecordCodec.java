@@ -39,18 +39,52 @@ final class LogRecordCodec {
     }
 
     ByteBuffer encode(LogEntry entry) {
+        ByteBuffer bytes = ByteBuffer.allocate(encodedLength(entry)).order(ByteOrder.BIG_ENDIAN);
+        encodeInto(entry, bytes);
+        bytes.flip();
+        return bytes;
+    }
+
+    /**
+     * Validates one record's complete byte budget without allocating its representation.
+     */
+    int encodedLength(LogEntry entry) {
         int payloadLength = entry.payloadLength();
         if (payloadLength > MAX_ENTRY_BYTES) {
             throw new IllegalArgumentException("oversized LogEntry");
         }
-        ByteBuffer bytes = ByteBuffer.allocate(RECORD_OVERHEAD + payloadLength)
-                .order(ByteOrder.BIG_ENDIAN);
-        bytes.putInt(RECORD_MAGIC).putInt(VERSION).putLong(entry.index())
-                .putLong(entry.term()).put(kindCode(entry.kind())).putInt(payloadLength);
-        entry.copyPayloadTo(bytes);
-        bytes.putInt(checksum(bytes.array(), 0, bytes.position()));
-        bytes.flip();
-        return bytes;
+        return RECORD_OVERHEAD + payloadLength;
+    }
+
+    /**
+     * Writes the unchanged checksummed record into a bounded caller-owned region.
+     *
+     * <p>Capacity and writability are checked before mutation. The checksum covers
+     * only this record at its current offset; caller order and surrounding bytes
+     * remain unchanged. The codec retains neither the target nor a mutable cursor.
+     */
+    void encodeInto(LogEntry entry, ByteBuffer destination) {
+        int length = encodedLength(entry);
+        if (destination.isReadOnly() || destination.remaining() < length) {
+            throw new IllegalArgumentException("log record destination is read-only or too small");
+        }
+        int start = destination.position();
+        ByteOrder order = destination.order();
+        try {
+            destination.order(ByteOrder.BIG_ENDIAN);
+            destination.putInt(RECORD_MAGIC).putInt(VERSION).putLong(entry.index())
+                    .putLong(entry.term()).put(kindCode(entry.kind())).putInt(entry.payloadLength());
+            entry.copyPayloadTo(destination);
+            CRC32C checksum = new CRC32C();
+            if (destination.hasArray()) {
+                checksum.update(destination.array(), destination.arrayOffset() + start, length - Integer.BYTES);
+            } else {
+                checksum.update(destination.slice(start, length - Integer.BYTES));
+            }
+            destination.putInt((int) checksum.getValue());
+        } finally {
+            destination.order(order);
+        }
     }
 
     RecordHeader parseHeader(ByteBuffer bytes) {

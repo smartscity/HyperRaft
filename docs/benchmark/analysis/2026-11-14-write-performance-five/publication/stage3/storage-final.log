@@ -1,0 +1,18 @@
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-storage:compileJava UP-TO-DATE
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes UP-TO-DATE
+> Task :hyperraft-storage:compileTestJava
+> Task :hyperraft-storage:processTestResources NO-SOURCE
+> Task :hyperraft-storage:testClasses
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes UP-TO-DATE
+> Task :hyperraft-tools:jar UP-TO-DATE
+> Task :hyperraft-storage:test
+
+BUILD SUCCESSFUL in 58s
+7 actionable tasks: 2 executed, 5 up-to-date

@@ -27,6 +27,7 @@ final class LogMetadataJournal implements AutoCloseable {
     private final LogIoObserver observer;
     private final DurableFileIo io;
     private final LogMetadataJournalCodec codec = new LogMetadataJournalCodec();
+    private final ByteBuffer updateScratch = ByteBuffer.allocate(LogMetadataJournalCodec.RECORD_BYTES);
     private Cursor cursor;
     private FileChannel channel;
 
@@ -88,12 +89,21 @@ final class LogMetadataJournal implements AutoCloseable {
             checkpoint();
         }
         long nextSequence = Math.addExact(cursor.sequence(), 1);
-        byte[] record = codec.encodeUpdate(nextSequence, metadata);
+        updateScratch.clear();
+        codec.encodeUpdateInto(nextSequence, metadata, updateScratch);
+        updateScratch.flip();
         try {
             channel.position(LogMetadataJournalCodec.HEADER_BYTES
                     + (long) cursor.records() * LogMetadataJournalCodec.RECORD_BYTES);
-            io.write(channel, ByteBuffer.wrap(record));
-            observer.wrote(record.length);
+            while (updateScratch.hasRemaining()) {
+                int before = updateScratch.position();
+                int limit = updateScratch.limit();
+                io.write(channel, updateScratch);
+                if (updateScratch.position() <= before || updateScratch.limit() != limit) {
+                    throw new IOException("metadata write made no progress or changed bounds");
+                }
+            }
+            observer.wrote(LogMetadataJournalCodec.RECORD_BYTES);
             force();
             cursor = new Cursor(nextSequence, metadata, cursor.records() + 1);
         } catch (IOException failure) {

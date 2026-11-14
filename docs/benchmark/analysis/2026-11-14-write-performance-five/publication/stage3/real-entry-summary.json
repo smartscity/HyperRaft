@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "suites": [
+    {
+      "module": "hyperraft-integration-test",
+      "suite": "io.hyperraft.integration.TypedWriteIntegrationTest",
+      "timestamp": "2026-11-14T11:45:32.873Z",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "hyperraft-benchmark",
+      "suite": "io.hyperraft.benchmark.OutboundPublicationNormalStageTest",
+      "timestamp": "2026-11-14T11:48:36.652Z",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "tests": 40,
+  "build": "SUCCESSFUL in 3m27s",
+  "benchmark": "NOT_RUN"
+}

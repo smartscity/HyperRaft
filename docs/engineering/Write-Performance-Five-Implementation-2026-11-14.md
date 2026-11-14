@@ -24,8 +24,8 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 |---|---|---|---|---|
 | BEFORE | Unchanged production baseline | c61ec77 | Prior evidence only | NOT RUN in this task |
 | S1 | Seal turn intentions; start idle storage; final peer pump | c36cac6 | PASS: focused 42; Runtime 237 | NOT RUN |
-| S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | This stage commit | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
-| S3 | Bounded batch staging and metadata scratch with original bytes/force order | PENDING | NOT RUN | NOT RUN |
+| S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | 1fbfea2 | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
+| S3 | Bounded batch staging and metadata scratch with original bytes/force order | This stage commit | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
 | S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | PENDING | NOT RUN | NOT RUN |
 | S5 | Useful terminal notices and one-receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
 
@@ -145,6 +145,44 @@ unsupported SBE trace rather than emit an incomplete 1–12 comparison.
 The old SENT event remains unchanged. Because encoding now executes on the
 transport worker, common diagnostics must separately correlate actual encoding
 and successful local publication, without calling outbound admission a wire send.
+
+## S3 ownership, compatibility and evidence
+
+`LogWriteBuffers` owns a fixed pool and each exclusive `Lease`; `HostedLogs`
+owns four 64 KiB heap slots for the entire node. Initial and dynamic Group logs
+borrow that same pool through immutable `FileLogStorageOptions`. Existing public
+constructors preserve standalone behavior with one locally owned slot. A waiting
+acquisition is counted before it waits; premature close rejects without changing
+pool state. No pool monitor covers I/O, no buffer is permanently assigned to an
+idle Group, and no new executor or allocation fallback is introduced.
+
+The writer encodes consecutive original records into one borrowed target and
+fully consumes each chunk before returning the lease. The original DATA force
+follows, then segment indexes, then journal write/force and immutable durable
+metadata publication. A 32-record normal batch that fits the target makes one
+adapter write in the deterministic fixture; 32 maximum payloads still need 32
+chunks. These assertions do not count physical OS syscalls. Every original force
+boundary, 32-record physical batch limit, CRC and persistent format is retained.
+The journal owns one 52-byte scratch and preserves immutable Cursor publication.
+
+[Independent source review](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage3/source-review.md)
+passed. Complete Storage/Server verification has 106 distinct passing tests
+(92 Storage, 14 Server), zero failures/errors/skips. Storage was rerun after adding
+reviewed tests for invalid tail entries beyond chunk/32-entry boundaries, incomplete
+metadata writes and scratch reuse. This supersedes the initial 89 Storage result;
+results are not summed across reruns. Original sandbox NOT RUN and actual logs/XML
+are retained. All 39 real typed-write integration tests then passed, giving 145
+S3 production tests with zero failures/skips. An additional work-in-progress
+common-harness native probe fixture passed separately (four actual messages,
+two committed claims and two positive offers); its exact source/digests are
+retained and do not qualify a later harness. Full clean build and timed
+Benchmark remain NOT RUN at this checkpoint.
+
+Four slots can introduce storage-worker waiting under contention. The code still
+allocates leases, CRC objects and immutable publication values; no zero-GC or
+latency/CPU/allocation improvement is asserted without the hosted measurement.
+The [A2 execution design](Write-Performance-A2-Implementation-Design-2026-11-14.md)
+is ready for the next stage; no A2 production code is included in S3.
 
 ## Architecture and design-pattern completion
 

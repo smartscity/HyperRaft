@@ -66,10 +66,35 @@ final class LogMetadataJournalCodec {
     }
 
     byte[] encodeUpdate(long sequence, DurableLogMetadata metadata) {
-        ByteBuffer bytes = allocate(RECORD_BYTES, RECORD_MAGIC, 1);
-        bytes.putLong(sequence);
-        metadata(bytes, metadata);
-        return checked(bytes);
+        ByteBuffer bytes = ByteBuffer.allocate(RECORD_BYTES);
+        encodeUpdateInto(sequence, metadata, bytes);
+        return bytes.array();
+    }
+
+    /**
+     * Encodes the unchanged update into journal-owned scratch at its current offset.
+     */
+    void encodeUpdateInto(long sequence, DurableLogMetadata metadata, ByteBuffer destination) {
+        if (destination.isReadOnly() || destination.remaining() < RECORD_BYTES) {
+            throw new IllegalArgumentException("metadata update destination is read-only or too small");
+        }
+        int start = destination.position();
+        ByteOrder order = destination.order();
+        try {
+            destination.order(ByteOrder.BIG_ENDIAN);
+            destination.putInt(RECORD_MAGIC).putInt(1).putLong(sequence);
+            metadata(destination, metadata);
+            CRC32C checksum = new CRC32C();
+            if (destination.hasArray()) {
+                checksum.update(destination.array(), destination.arrayOffset() + start,
+                        RECORD_BYTES - Integer.BYTES);
+            } else {
+                checksum.update(destination.slice(start, RECORD_BYTES - Integer.BYTES));
+            }
+            destination.putInt((int) checksum.getValue());
+        } finally {
+            destination.order(order);
+        }
     }
 
     Update decodeUpdate(byte[] raw) {

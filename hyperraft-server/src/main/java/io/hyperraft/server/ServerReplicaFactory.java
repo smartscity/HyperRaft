@@ -116,8 +116,10 @@ final class ServerReplicaFactory {
                 ? new ObservedLogIo(observability.storageIo()) : LogIoObserver.DISABLED;
         try (ServerAssemblyScope assembly = new ServerAssemblyScope()) {
             FileLogStorage opened = new FileLogStorage(config.storage().directory(),
-                    config.node().nodeId(), groupId, config.storage().segmentBytes(),
-                    TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), groupId.value()));
+                    config.node().nodeId(), groupId,
+                    new io.hyperraft.storage.log.FileLogStorageOptions(config.storage().segmentBytes(),
+                            TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), groupId.value()),
+                            logs.writeBuffers()));
             assembly.onFailure(opened::close);
             SnapshotStorage store = new FileSnapshotStorage(config.storage().directory(),
                     config.node().nodeId(), groupId);

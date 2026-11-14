@@ -1,0 +1,55 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :hyperraft-core:compileJava UP-TO-DATE
+> Task :hyperraft-tools:compileJava UP-TO-DATE
+> Task :hyperraft-storage:compileJava
+> Task :hyperraft-storage:processResources NO-SOURCE
+> Task :hyperraft-storage:classes
+> Task :hyperraft-storage:jar
+> Task :hyperraft-core:processResources NO-SOURCE
+> Task :hyperraft-core:classes UP-TO-DATE
+> Task :hyperraft-core:jar UP-TO-DATE
+> Task :hyperraft-storage:compileTestJava
+> Task :hyperraft-storage:processTestResources NO-SOURCE
+> Task :hyperraft-storage:testClasses
+> Task :hyperraft-tools:processResources NO-SOURCE
+> Task :hyperraft-tools:classes UP-TO-DATE
+> Task :hyperraft-tools:jar UP-TO-DATE
+> Task :hyperraft-storage:test
+> Task :hyperraft-consensus:compileJava UP-TO-DATE
+> Task :hyperraft-consensus:processResources NO-SOURCE
+> Task :hyperraft-consensus:classes UP-TO-DATE
+> Task :hyperraft-consensus:jar UP-TO-DATE
+> Task :hyperraft-discovery:compileJava UP-TO-DATE
+> Task :hyperraft-discovery:processResources NO-SOURCE
+> Task :hyperraft-discovery:classes UP-TO-DATE
+> Task :hyperraft-discovery:jar UP-TO-DATE
+> Task :hyperraft-observability:compileJava UP-TO-DATE
+> Task :hyperraft-observability:processResources UP-TO-DATE
+> Task :hyperraft-observability:classes UP-TO-DATE
+> Task :hyperraft-observability:jar UP-TO-DATE
+> Task :hyperraft-replication:compileJava UP-TO-DATE
+> Task :hyperraft-replication:processResources NO-SOURCE
+> Task :hyperraft-replication:classes UP-TO-DATE
+> Task :hyperraft-replication:jar UP-TO-DATE
+> Task :hyperraft-transport:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:compileJava UP-TO-DATE
+> Task :hyperraft-runtime:processResources NO-SOURCE
+> Task :hyperraft-runtime:classes UP-TO-DATE
+> Task :hyperraft-runtime:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:compileJava UP-TO-DATE
+> Task :hyperraft-server:compileJava
+> Task :hyperraft-server:processResources NO-SOURCE
+> Task :hyperraft-server:classes
+> Task :hyperraft-server:compileTestJava
+> Task :hyperraft-server:processTestResources NO-SOURCE
+> Task :hyperraft-server:testClasses
+> Task :hyperraft-transport:processResources NO-SOURCE
+> Task :hyperraft-transport:classes UP-TO-DATE
+> Task :hyperraft-transport:jar UP-TO-DATE
+> Task :hyperraft-transport-aeron:processResources UP-TO-DATE
+> Task :hyperraft-transport-aeron:classes UP-TO-DATE
+> Task :hyperraft-transport-aeron:jar UP-TO-DATE
+> Task :hyperraft-server:test
+
+BUILD SUCCESSFUL in 1m 19s
+27 actionable tasks: 7 executed, 20 up-to-date

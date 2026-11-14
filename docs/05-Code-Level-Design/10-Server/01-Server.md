@@ -69,6 +69,15 @@ synchronous failure before a drain stage exists does not authorize resource or
 lease release. An exceptionally completed drain reports its cleanup failure
 separately from the fact that accepted I/O has exited.
 
+HostedLogs also owns one fixed LogWriteBuffers pool (four 64 KiB heap slots),
+prepared at assembly. Both initial createLogs and dynamic ServerReplicaFactory
+pass this same pool through immutable FileLogStorageOptions; a Group borrows it
+and never closes it. After the existing drain boundary, HostedLogs closes the
+pool before retiring handles, so an outstanding waiter/lease rejects an early
+close without first closing a Group. It adds no executor or per-Group buffer.
+The pool's acquisition/lease and physical-write rules belong to the
+[Storage design](../05-Storage/07-Segmented-Log-Format.md).
+
 The current implementation uses Transport SPI for peer traffic and an Aeron
 adapter for Client RPC. Wire framing belongs to Transport codecs. Durable
 log, metadata, Snapshot, and hosting formats belong to Storage. The current FileLogStorage is segmented, with physical record and metadata

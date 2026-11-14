@@ -2,6 +2,7 @@ package io.hyperraft.server;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.LogWriteBuffers;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -17,6 +18,7 @@ import java.util.Objects;
 final class HostedLogs implements AutoCloseable {
     private final Map<GroupId, LogStorage> logs = new LinkedHashMap<>();
     private final int capacity;
+    private final LogWriteBuffers writeBuffers = new LogWriteBuffers(4);
     private boolean closed;
 
     HostedLogs(int capacity) {
@@ -50,6 +52,16 @@ final class HostedLogs implements AutoCloseable {
     }
 
     /**
+     * Supplies the same node-owned budget to static and dynamically hosted logs.
+     */
+    synchronized LogWriteBuffers writeBuffers() {
+        if (closed) {
+            throw new IllegalStateException("hosted logs closed");
+        }
+        return writeBuffers;
+    }
+
+    /**
      * Closes one retired lifetime before its files may be removed or reopened.
      */
     synchronized void release(GroupId group) {
@@ -64,6 +76,8 @@ final class HostedLogs implements AutoCloseable {
         if (closed) {
             return;
         }
+        // Callers have drained storage. Reject an early close before retiring any log.
+        writeBuffers.close();
         closed = true;
         RuntimeException failure = null;
         for (LogStorage log : logs.values()) {

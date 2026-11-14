@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.integration.TypedWriteIntegrationTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:45:32.873Z" hostname="LideMacBook-Pro-2.local" time="172.895">
+  <properties/>
+  <testcase name="slowStateMachineCallbackCompletesWithoutInterrupt(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="2.116"/>
+  <testcase name="basicTypedWriteUsesRealAeronAndAppliesOnEveryReplica(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.289"/>
+  <testcase name="lostSuccessResponseIsUnknownAndDoesNotResend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="4.164"/>
+  <testcase name="shutdownCompletesPendingClientWriteWithoutFalseSuccess(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.217"/>
+  <testcase name="defaultCodecWorksWithoutApplicationCodecConfiguration(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.382"/>
+  <testcase name="hotGroupYieldsStripeToOtherGroupAfterBoundedDrain(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="106.919"/>
+  <testcase name="embeddedEarlierDeadlineWakesDispatcherWithoutWaitingForFirstReceipt(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.408"/>
+  <testcase name="multipleWritesProduceSameStateOnThreeReplicas(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.537"/>
+  <testcase name="restartWithCommittedTypedLogRebuildsBusinessState(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.522"/>
+  <testcase name="leaderStepDownWhileWritePendingReturnsUnknownWithoutResend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.477"/>
+  <testcase name="embeddedCompletionRunsOffStateAndCannotBlockFollowingApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.214"/>
+  <testcase name="bootstrapSkipsNodeThatDoesNotHostRequestedGroup(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.714"/>
+  <testcase name="applyFailureInOneGroupDoesNotStopAnotherGroup(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.923"/>
+  <testcase name="invalidHugeTimeoutDoesNotConsumeClientInflightCredit(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.353"/>
+  <testcase name="failedGroupRejectsLaterWriteBeforeAppend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.357"/>
+  <testcase name="largeCommandPayloadIsPreservedAndOversizeRejectedBeforeSend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.4"/>
+  <testcase name="defaultCodecSupportsPrimitiveStringBytesAndEnumOverNetwork(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.265"/>
+  <testcase name="commandIsEncodedOnceAndDecodedOnlyAtEachReplicaApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.355"/>
+  <testcase name="concurrentClientsGetUniqueIndicesAndOrderedApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.391"/>
+  <testcase name="customCodecReplacesDefaultCodecForClientAndApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.413"/>
+  <testcase name="sharedStripeSaturationReturnsBackpressureAndOtherGroupRecovers(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.454"/>
+  <testcase name="clientInflightLimitReturnsBackpressure(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.282"/>
+  <testcase name="closingClientAfterSendProducesUnknownOutcomeWithoutRetry(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="3.233"/>
+  <testcase name="groupWithoutTypedStateMachineKeepsExistingRaftPath(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.232"/>
+  <testcase name="newLeaderAcceptsWriteAfterOldLeaderStops(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="2.074"/>
+  <testcase name="stateMachineFailureReturnsApplyFailedAfterCommit(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.25"/>
+  <testcase name="embeddedDeadlineReleasesCreditAndLateApplyCannotResurrectResult(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="2.346"/>
+  <testcase name="serverPendingWriteLimitReturnsBackpressure(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.267"/>
+  <testcase name="resultWorkerDeliversBeforeRetiringAllReadyReceipts(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.639"/>
+  <testcase name="noQuorumWriteTimesOutUnknownWithoutCommitOrApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="5.341"/>
+  <testcase name="responseWaitsForLeaderStateMachineApply(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.349"/>
+  <testcase name="followerReturnsLeaderHintAndClientRetriesOnlyOnce(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.326"/>
+  <testcase name="unsupportedDefaultCodecShapeFailsBeforeAnyNetworkSend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.172"/>
+  <testcase name="embeddedOriginalTermFenceRejectsBeforeAppend(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.035"/>
+  <testcase name="explicitNotLeaderRetryNeverDuplicatesLogEntry(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.308"/>
+  <testcase name="clientWritesStayIsolatedAcrossTwoGroups(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="2.242"/>
+  <testcase name="unsentRequestRetriesAnotherBootstrapEndpoint(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="3.157"/>
+  <testcase name="standaloneClientEmbeddedMediaDriverWritesAcrossUdp(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.442"/>
+  <testcase name="unknownLeaderUsesBootstrapNodesAndCachesWinner(Path)" classname="io.hyperraft.integration.TypedWriteIntegrationTest" time="1.306"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

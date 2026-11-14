@@ -39,18 +39,13 @@ final class SegmentCatalog implements AutoCloseable {
     }
 
     SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
-                   LogIoObserver observer) {
-        this(directory, maxSegmentBytes, codec, observer, DurableFileIo.SYSTEM);
-    }
-
-    SegmentCatalog(Path directory, int maxSegmentBytes, LogRecordCodec codec,
-                   LogIoObserver observer, DurableFileIo io) {
+                   LogIoObserver observer, DurableFileIo io, LogWriteBuffers writeBuffers) {
         this.io = io;
         this.directory = directory;
         this.maxSegmentBytes = maxSegmentBytes;
         this.codec = codec;
         this.observer = observer;
-        writer = new ActiveSegmentWriter(io, observer);
+        writer = new ActiveSegmentWriter(io, observer, writeBuffers);
     }
 
     boolean hasFiles() {

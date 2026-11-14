@@ -1,0 +1,26 @@
+{
+  "hyperraft-storage": {
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hyperraft-server": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "total": {
+    "tests": 106,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "evidence": {
+    "storage": "storage-final.log",
+    "server": "storage-server.log",
+    "sandbox": "NOT_RUN: Gradle wrapper cache lock denied before compilation",
+    "benchmark": "NOT_RUN"
+  }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-14T11:43:25.734Z" hostname="LideMacBook-Pro-2.local" time="2.086">
+  <properties/>
+  <testcase name="committedReadsBypassBlockedAppendButUncommittedReadsStaySerialized(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.367"/>
+  <testcase name="failedMutationPoisonsCachedReadsAndRecoveryIgnoresDerivedState(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.212"/>
+  <testcase name="committedReadsBypassBlockedCommitWithoutPublishingNewCommitEarly(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.1"/>
+  <testcase name="destructiveMutationAndPoisonCannotExposeReplicationViews(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.194"/>
+  <testcase name="replacementCompactionAndSnapshotsCannotReturnOldIdentities(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.488"/>
+  <testcase name="evictionFallsBackToDurableStorageAndRangesKeepValidation(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.372"/>
+  <testcase name="replicationViewBypassesBlockedForceAndIncludesOnlyDurablePrefix(Path)" classname="io.hyperraft.storage.log.RecentLogStorageConcurrencyTest" time="0.331"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

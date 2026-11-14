@@ -362,8 +362,9 @@ final class ServerAssembler {
             try {
                 FileLogStorage log = new FileLogStorage(
                         config.storage().directory(), config.node().nodeId(), group,
-                        config.storage().segmentBytes(), TracedLogIo.wrap(ioObserver,
-                                config.node().nodeId().value(), group.value()));
+                        new io.hyperraft.storage.log.FileLogStorageOptions(config.storage().segmentBytes(),
+                                TracedLogIo.wrap(ioObserver, config.node().nodeId().value(), group.value()),
+                                logs.writeBuffers()));
                 try (ServerAssemblyScope assembly = new ServerAssemblyScope()) {
                     assembly.onFailure(log::close);
                     logs.retain(group, observability.enabled()

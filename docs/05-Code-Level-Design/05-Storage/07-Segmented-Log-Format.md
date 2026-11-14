@@ -28,6 +28,36 @@ preallocation. One replica retains at most two write descriptors (data/journal),
 independent of historical segment count. Any mutation I/O failure poisons the
 facade until close/recovery.
 
+## Bounded batch encoding (2026-11-14)
+
+The compatible C1 write path uses `LogWriteBuffers`, a fixed heap-buffer pool.
+Each Server's HostedLogs owns four 64 KiB buffers prepared during assembly; all
+static and dynamic Group logs borrow that same pool. Old FileLogStorage
+constructors own a separate one-slot pool. The immutable FileLogStorageOptions
+constructor borrows its supplied pool, which Group close or failed assembly must
+never close. There is no worker, per-Group maximum-batch buffer or unbounded
+fallback allocation in this mechanism.
+
+An acquire counts as outstanding before it waits for capacity and remains counted
+through lease return. Pool close succeeds only with no waiters or leases; early
+close throws without changing the pool state. Interrupting an acquire restores
+interruption and fails explicitly. Waiting occurs only on the synchronous
+storage/recovery caller. The pool monitor never covers disk I/O.
+
+Each existing physical segment batch is completely validated before writing.
+The writer borrows one buffer, encodes original records consecutively, and writes
+full chunks as needed. Every record fits within 64 KiB; a 32-entry batch may need
+multiple chunks. Partial writes must finish, and zero progress fails explicitly.
+The buffer is returned after the last synchronous write, including failure paths,
+before the existing one DATA force. Only successful force advances segment indexes;
+the later metadata force still controls durable publication. Rotation, batching,
+CRC, byte order, record bytes and the number/order of forces are unchanged.
+
+LogRecordCodec owns offset-aware target encoding. Each metadata journal reuses
+one private 52-byte update scratch buffer; immutable Cursor and DurableLogMetadata
+publication still occurs only after journal force. Guard and checkpoint formats
+and their 4096-record rollover remain unchanged.
+
 ## Files and versions
 
 All integers are big endian. CRC32C covers all preceding bytes in its structure.

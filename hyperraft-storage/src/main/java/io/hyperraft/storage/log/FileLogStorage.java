@@ -32,11 +32,10 @@ public final class FileLogStorage implements LogStorage {
      */
     public record SegmentStatistics(int count, long activeBytes) {}
     public static final int DEFAULT_SEGMENT_BYTES = StorageConfig.DEFAULT_SEGMENT_BYTES;
-    private static final int MIN_SEGMENT_BYTES = 64 * 1024;
-    private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
 
     private final LogMetadataJournal metadataJournal;
     private final SegmentCatalog segments;
+    private final LogWriteBuffers ownedWriteBuffers;
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
     private volatile Lifetime lifetime = Lifetime.OPEN;
@@ -80,24 +79,46 @@ public final class FileLogStorage implements LogStorage {
         this(root, nodeId, groupId, segmentBytes, observer, DurableFileIo.SYSTEM);
     }
 
+    /**
+     * Opens a replica borrowing the caller's bounded write-buffer pool.
+     *
+     * <p>Construction failure and Group close release only this log's descriptors;
+     * the pool remains owned by its caller after every borrowing log is drained.
+     */
+    public FileLogStorage(Path root, NodeId nodeId, GroupId groupId, FileLogStorageOptions options) {
+        this(root, nodeId, groupId, options, DurableFileIo.SYSTEM, false);
+    }
+
     FileLogStorage(Path root, NodeId nodeId, GroupId groupId, int segmentBytes,
                    LogIoObserver observer, DurableFileIo io) {
-        Objects.requireNonNull(root, "root");
-        if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
-            throw new IllegalArgumentException("segment size outside supported bounds");
-        }
-        ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
-        LogIoObserver safeObserver = LogIoObserver.safe(observer);
-        AtomicStorageFile metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
-                ? directory.file("log.meta")
-                : new AtomicStorageFile(directory.path().resolve("log.meta"),
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
-                        safeObserver::wrote,
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
-        segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
-                new LogRecordCodec(), safeObserver, io);
+        this(root, nodeId, groupId, ownedOptions(segmentBytes, observer), io, true);
+    }
+
+    FileLogStorage(Path root, NodeId nodeId, GroupId groupId, FileLogStorageOptions options,
+                   DurableFileIo io) {
+        this(root, nodeId, groupId, options, io, false);
+    }
+
+    private FileLogStorage(Path root, NodeId nodeId, GroupId groupId, FileLogStorageOptions options,
+                           DurableFileIo io, boolean ownsBuffers) {
+        Objects.requireNonNull(options, "options");
+        ownedWriteBuffers = ownsBuffers ? options.writeBuffers() : null;
         LogMetadataJournal opened = null;
+        SegmentCatalog openedSegments = null;
         try {
+            Objects.requireNonNull(root, "root");
+            Objects.requireNonNull(io, "io");
+            ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
+            LogIoObserver safeObserver = LogIoObserver.safe(options.observer());
+            AtomicStorageFile metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
+                    ? directory.file("log.meta")
+                    : new AtomicStorageFile(directory.path().resolve("log.meta"),
+                            nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
+                            safeObserver::wrote,
+                            nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
+            openedSegments = new SegmentCatalog(directory.path().resolve("segments"), options.segmentBytes(),
+                    new LogRecordCodec(), safeObserver, io, options.writeBuffers());
+            segments = openedSegments;
             byte[] guard = metadataFile.exists()
                     ? metadataFile.read(LogMetadataJournalCodec.GUARD_BYTES) : null;
             if (guard != null && new LogMetadataJournalCodec().isJournalGuard(guard)) {
@@ -111,9 +132,16 @@ public final class FileLogStorage implements LogStorage {
             metadataJournal = opened;
         } catch (RuntimeException | Error failure) {
             releaseAfterFailure(opened, failure);
-            releaseAfterFailure(segments, failure);
+            releaseAfterFailure(openedSegments, failure);
+            releaseAfterFailure(ownedWriteBuffers, failure);
             throw failure;
         }
+    }
+
+    private static FileLogStorageOptions ownedOptions(int segmentBytes, LogIoObserver observer) {
+        FileLogStorageOptions.validateSegmentBytes(segmentBytes);
+        Objects.requireNonNull(observer, "observer");
+        return new FileLogStorageOptions(segmentBytes, observer, new LogWriteBuffers(1));
     }
 
     private void recoverLegacy(AtomicStorageFile legacy, AtomicStorageFile metadataFile) {
@@ -526,6 +554,17 @@ public final class FileLogStorage implements LogStorage {
             }
         }
         recent.clear();
+        if (ownedWriteBuffers != null) {
+            try {
+                ownedWriteBuffers.close();
+            } catch (RuntimeException closeFailure) {
+                if (failure == null) {
+                    failure = closeFailure;
+                } else {
+                    failure.addSuppressed(closeFailure);
+                }
+            }
+        }
         if (failure != null) {
             throw failure;
         }
