@@ -1,0 +1,304 @@
+{
+  "status": "PASS",
+  "scope": "Full Runtime test suite; not full clean build or integration",
+  "counts": {
+    "tests": 237,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": {
+    "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.CommitPublicationTest.xml": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.precompute.PrecomputationQueueTest.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.xml": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaReadySignalTest.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.AppendMailboxTest.xml": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.AcceptedLeaderLogTest.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderReplicationTurnTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.ApplyProgressPublicationTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderLogReservationsTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaTurnBudgetTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.StateStripeTest.xml": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.state.MultiGroupIsolationTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.PeerReplicationWindowTest.xml": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "command": "JAVA_HOME=/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem ./gradlew :hyperraft-runtime:test --no-daemon --console=plain",
+  "benchmark": "NOT RUN",
+  "sourceBaseline": "c61ec77c4c78f4c81acca74680f715533ad7de3d",
+  "files": {
+    "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml": "f9ac32b17fe8dedd7519aa3376a3fbea95793523dc63f387a440682bb590ace5",
+    "TEST-io.hyperraft.runtime.peer.TransferPeerCodecTest.xml": "4cc2e862550f4a0d812e7d572154326f43449605de4923574dc3e19743b85e53",
+    "TEST-io.hyperraft.runtime.replica.PeerSendQueueTest.xml": "e2386d9683ba0e371b035ba375f163e7fe7185d8127f9aa201b4260a98cf5f3e",
+    "TEST-io.hyperraft.runtime.state.ApplyGroupTest.xml": "23098e00c2e926751dae2a9c6ce0a72520fa5c48778d54e4217a713c8b83aee2",
+    "TEST-io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.xml": "7c9706c877d93eaaff7a2e5ce17dd4880eea32ee89789e14c7fe0a4c3b7c75a1",
+    "TEST-io.hyperraft.runtime.state.PendingApplyResultsTest.xml": "df3f89a76f7739144bcded1290b9bb47b7f47813fa10861695a279ac5e6cb138",
+    "TEST-io.hyperraft.runtime.replica.CommitPublicationTest.xml": "6257fabeda7f6b548d0cb122dfc913058a66da13b777f2244a0f5d3706d24872",
+    "TEST-io.hyperraft.runtime.precompute.PrecomputationQueueTest.xml": "4fbe945cd4dcbc19962b89a81e292394789230a74393f466d1a4a71d5447b15a",
+    "TEST-io.hyperraft.runtime.replica.transfer.TransferGatesTest.xml": "35400ebc50128c224592d2d41315bb4fd43f45c1ce869421427ad00dcef125ac",
+    "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml": "a6dbe850db7e81df36a63d0baa6517b5ded6794b18c7f2721eec0214d45028db",
+    "TEST-io.hyperraft.runtime.architecture.ArchitectureBoundaryTest.xml": "d7af13638b0ad2edb1d8d2e7297e14dd425c82f26468f37dddf5f2be3d824228",
+    "TEST-io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.xml": "575b068d66c4ee8fdf296e02dec38d3351cf6fd3195ea897cd58ea5cdaa48674",
+    "TEST-io.hyperraft.runtime.replica.LeaderReplicationSessionTest.xml": "1e24becd0f85ed6a255fdbe909ed1faf20651757240ce47a579359b559dc2d8a",
+    "TEST-io.hyperraft.runtime.replica.ReplicaReadySignalTest.xml": "624cdfd4a27845b11ec9a2e0c6976596f9647ef728b63333670cdd34af799133",
+    "TEST-io.hyperraft.runtime.replica.CommitProgressTest.xml": "40c5ea1c731f0602a50bef7682c2dba746b21849ac7611c181eebbc5ec3556ca",
+    "TEST-io.hyperraft.runtime.replica.AppendMailboxTest.xml": "0c003dc3e44807640a45f1503a418b3acb17acb0913316daa4e6c87bf7a74338",
+    "TEST-io.hyperraft.runtime.governance.GovernedStepSlotTest.xml": "067ccf310a55727bcc33e9741a7d69e2fe2469415f7900ca8007fe6cfb6fa5be",
+    "TEST-io.hyperraft.runtime.replica.FollowerSnapshotLifecycleTest.xml": "e1a36e922f3595281556fb1ca62599de2b9d9512b1816fea94487e0bc0ae615f",
+    "TEST-io.hyperraft.runtime.replica.AcceptedLeaderLogTest.xml": "31989afb64a944f62df25df7167b9f8012b7faae595a679498181a16d6c82134",
+    "TEST-io.hyperraft.runtime.peer.SnapshotPeerCodecTest.xml": "39ba76787b6ad52a2ba05bebc2f1f4574385dc18c095d2679a92d66747fd1215",
+    "TEST-io.hyperraft.runtime.replica.LeaderReplicationTurnTest.xml": "afe5a123a0d389b992aa2ecba7fc42bbb16842d56509fa5a09e98681863691f6",
+    "TEST-io.hyperraft.runtime.state.ApplyProgressPublicationTest.xml": "d99e3244462feb3424635f48899f1eb8c75b4a1a841a7af54fce274bcf7c0175",
+    "TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml": "6e67253ac7ee837d416ab26319cbf7e8b1965f6857c93680ad719c89b6a5ca30",
+    "TEST-io.hyperraft.runtime.replica.ReplicaAdmissionTest.xml": "ecbe22fcd9d83d2f3a844c66054a9889cbce6d7a5ad31929abe5fcc7828618af",
+    "TEST-io.hyperraft.runtime.state.StateStripeMailboxTest.xml": "8b0c0c73e03f59b765f85d4f6e7e3f45beec685cb2f5417a9148754f0e4d0a0b",
+    "TEST-io.hyperraft.runtime.snapshot.SnapshotServiceTest.xml": "9addd671f6e8fe4705d8433da629357f60ac923642d7e44f1cd61dfc4f79d62d",
+    "TEST-io.hyperraft.runtime.membership.MembershipLogTest.xml": "562b0c2827ca9fa422689d1f584c83b4079adb1364a7b0d16b080c7381d654cf",
+    "TEST-io.hyperraft.runtime.replica.LeaderLogReservationsTest.xml": "1ff21f89924b5aa8e7b4cfe791e52cab0c08487dc209dbff1122bd4bf3c6359b",
+    "TEST-io.hyperraft.runtime.replica.readindex.ReadIndexCoordinatorTest.xml": "2120b9627c247d4ac1428b69ec3b01e5695c1b522d0853e56bb69a61f7417785",
+    "TEST-io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest.xml": "958a134089bdfc67646e276688e0473ddf0f8169be6ca8fc91d56dcb93e45e2e",
+    "TEST-io.hyperraft.runtime.recovery.ReplicaRecoveryTest.xml": "7058cce7a62fbf495fb83b31e562245703100a14ccdcce91a794ec7044678c56",
+    "TEST-io.hyperraft.runtime.state.StateStripeAdmissionTest.xml": "c148332eb69134cd790da11353466516835ad32961cb30f62f7ee72d605c4d05",
+    "TEST-io.hyperraft.runtime.replica.ReplicaInboxBackpressureTest.xml": "362bb971109c86a08cc29590be6590663b81c918a4ef7e917650f27b59c1c9a8",
+    "TEST-io.hyperraft.runtime.replica.LeaderSnapshotLifecycleTest.xml": "7d8ba42908ce6a7d7025d412928079ae0cec5094daf44478c278b8ab61345e2c",
+    "TEST-io.hyperraft.runtime.replica.election.ReplicaElectionTest.xml": "89c458b939e99ff3e6c3557b1c51c518c4d4f392cd5468141935263ce64f44aa",
+    "TEST-io.hyperraft.runtime.replica.ReplicaTurnBudgetTest.xml": "dd2dd07f538844904ee64ca88e7a7935daa2afa01a4c828d4398c52336b2435c",
+    "TEST-io.hyperraft.runtime.state.StateStripeTest.xml": "1074f29a0afea3865b6adc131f5beab8a8ff470d841c81eca948783836592b8c",
+    "TEST-io.hyperraft.runtime.state.MultiGroupIsolationTest.xml": "05faaf3d869b5abcc51f922201c98d1d3c48dfb50d825f780d5575c3dc104e1e",
+    "TEST-io.hyperraft.runtime.peer.RaftPeerCodecMembershipTest.xml": "13ef763e9a6d8a9cb9d353fa5e88858c27dbabcc51d5f292ec9b3cb1391c88f3",
+    "TEST-io.hyperraft.runtime.replica.PeerReplicationWindowTest.xml": "28f6fe74cb26fbb4fb3f0c690eb05051010060726ae5c61abeac171afcd627a1",
+    "TEST-io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest.xml": "7d925e3fa65514fd025d55bcc8f9ce736687eee007a5cd52baf195e382a45402"
+  }
+}

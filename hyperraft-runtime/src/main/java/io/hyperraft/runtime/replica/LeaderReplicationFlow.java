@@ -60,14 +60,24 @@ final class LeaderReplicationFlow {
     }
 
     /**
-     * Captures the completed turn's prefix and reports actual send progress.
+     * Seals owner-qualified commit and replication intentions without encoding sends.
      *
-     * <p>A deferred intention alone is not work: a blocked window must still
-     * permit idle parking. Conversely, a successful final pump must prevent the
-     * dispatcher from parking while a ready peer batch remains queued.
+     * <p>The storage submission scope remains open during this call, preserving
+     * adjacent append/commit fusion. The owner closes that scope and starts any
+     * idle consumer before calling {@link #pumpReadyPeers()}.
      */
-    boolean finishTurn() {
+    void sealTurnIntentions() {
         progressBatch.finish(this::advanceCommit, this::sendAll);
+    }
+
+    /**
+     * Performs the bounded final send pass after storage can run independently.
+     *
+     * <p>Reports actual send or cold-read progress, not a blocked intention.
+     * Remaining runnable peer work retains the existing queue and window rules;
+     * a successful pass prevents the dispatcher from treating this turn as idle.
+     */
+    boolean pumpReadyPeers() {
         return !queuedPeers.isEmpty() && pump();
     }
 

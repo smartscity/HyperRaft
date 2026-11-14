@@ -91,6 +91,49 @@ class ReplicaAgentTurnProgressTest {
     }
 
     @Test
+    void idleStorageCanCompleteBeforeTheFirstTransportHandoffReturns(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = new Fixture(directory, AppendSettings.defaults())) {
+            var results = fixture.enqueue(32);
+            var startsAtHandoff = new ArrayList<Integer>();
+            fixture.transport.beforeDataSend = () -> {
+                startsAtHandoff.add(fixture.io.submissions);
+                fixture.io.runAll();
+            };
+
+            assertTrue(fixture.agent.step(fixture.availableOrigin));
+
+            assertEquals(List.of(1, 1), startsAtHandoff,
+                    "idle disk execution must already be submitted before either peer handoff");
+            assertEquals(33, fixture.log.lastIndex(),
+                    "disk can complete while final network handoff remains in progress");
+            assertEquals(0, completed(results), "the worker cannot collect its own owner receipts");
+            assertEquals(1, fixture.log.commitIndex(), "local I/O is not a quorum");
+            assertEquals(0, fixture.businessApplied.get());
+        }
+    }
+
+    @Test
+    void failedFinalSendDoesNotRollBackCompletedIoOrPublishSuccess(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = new Fixture(directory, AppendSettings.defaults())) {
+            var results = fixture.enqueue(32);
+            fixture.transport.beforeDataSend = () -> {
+                fixture.io.runAll();
+                throw new IllegalStateException("final transport handoff failed");
+            };
+
+            assertFalse(fixture.agent.step(fixture.availableOrigin));
+
+            assertFalse(fixture.agent.running());
+            assertEquals(33, fixture.log.lastIndex(), "already completed durable work is not rolled back");
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(results.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertEquals(0, fixture.businessApplied.get());
+        }
+    }
+
+    @Test
     void expiredOriginDoesNotTurnPriorAdmissionIntoAnotherRound(@TempDir Path directory)
             throws Exception {
         try (Fixture fixture = new Fixture(directory, AppendSettings.defaults())) {
@@ -237,6 +280,7 @@ class ReplicaAgentTurnProgressTest {
             assertTrue(results.stream().allMatch(CompletableFuture::isCompletedExceptionally));
             assertEquals(1, fixture.log.lastIndex());
             assertEquals(1, fixture.log.commitIndex());
+            assertTrue(fixture.transport.data().isEmpty(), "rejected disk submission precedes final send");
             assertEquals(0, fixture.businessApplied.get());
         }
     }
@@ -429,12 +473,17 @@ class ReplicaAgentTurnProgressTest {
 
     private static final class RecordingTransport implements PeerTransport {
         private final List<Sent> sent = new ArrayList<>();
+        private Runnable beforeDataSend;
 
         @Override
         public void start(io.hyperraft.transport.peer.PeerInbound inbound, Executor executor) {}
 
         @Override
         public CompletionStage<Void> send(Endpoint endpoint, PeerMessage message) {
+            if (beforeDataSend != null && message.type() == MessageType.REPLICATION
+                    && !RaftPeerCodec.replication(message.payload()).entries().isEmpty()) {
+                beforeDataSend.run();
+            }
             NodeId target = endpoint.port() == 9002 ? PEER : OTHER;
             sent.add(new Sent(target, message));
             return CompletableFuture.completedFuture(null);

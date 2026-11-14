@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:54:08.764Z" hostname="LideMacBook-Pro-2.local" time="0.505">
+  <properties/>
+  <testcase name="slowAndFailedGroupsDoNotStrandColdDurableWorkWhenAWorkerRemains(Path)" classname="io.hyperraft.runtime.replica.MultiGroupStorageIsolationTest" time="0.505"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

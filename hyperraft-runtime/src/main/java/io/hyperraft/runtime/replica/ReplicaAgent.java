@@ -114,9 +114,10 @@ final class ReplicaAgent {
             protocol.beginTurn();
             budget.begin(started);
             boolean worked = stepOwner(started, budget.deadline());
-            boolean replicationProgress = protocol.finishTurn();
+            protocol.sealTurnIntentions();
             storage.finishTurn();
             turnOpen = false;
+            boolean replicationProgress = protocol.pumpReadyPeers();
             return worked || replicationProgress;
         } catch (Throwable cause) {
             observation.failed();

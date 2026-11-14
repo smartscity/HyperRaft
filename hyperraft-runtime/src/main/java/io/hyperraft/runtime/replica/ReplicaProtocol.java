@@ -37,8 +37,12 @@ final class ReplicaProtocol {
         leader.beginTurn();
     }
 
-    boolean finishTurn() {
-        return leader.finishTurn();
+    void sealTurnIntentions() {
+        leader.sealTurnIntentions();
+    }
+
+    boolean pumpReadyPeers() {
+        return leader.pumpReadyPeers();
     }
 
     void flushProgress() {

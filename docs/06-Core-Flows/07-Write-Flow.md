@@ -92,8 +92,11 @@ repeated per entry in an ordinary batch. See the owning
 
 The Replica owner collects a bounded batch of completions and eligible queue-head
 ACKs, coalesces repeated commit/replication requests, and bounds append refill.
-An idle storage consumer starts after the owner submission scope; an already
-running consumer continues autonomously. This is not a fixed batching delay.
+The owner first seals qualified commit and peer-send intentions, then closes the
+storage submission scope and starts an idle consumer, then performs the final
+replication encoding/send pass. Already-running consumers continue autonomously.
+This preserves bounded same-turn fusion without making idle append startup wait
+for the final network handoff; it adds no fixed batching delay.
 The implementation is NOT_VERIFIED: no build, tests or new Benchmark were run
 for the [2026-11-11 revision](../engineering/Write-Pipeline-Implementation-2026-11-11.md).
 

@@ -214,9 +214,9 @@ class LeaderReplicationTurnTest {
         }
 
         private boolean finishTurn() {
-            boolean progressed = flow.finishTurn();
+            flow.sealTurnIntentions();
             storage.finishTurn();
-            return progressed;
+            return flow.pumpReadyPeers();
         }
 
         private Replication request(int index) {

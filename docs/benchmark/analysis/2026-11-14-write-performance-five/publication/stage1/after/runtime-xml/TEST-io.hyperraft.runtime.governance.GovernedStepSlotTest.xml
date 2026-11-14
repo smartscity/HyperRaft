@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.governance.GovernedStepSlotTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:53:43.008Z" hostname="LideMacBook-Pro-2.local" time="0.082">
+  <properties/>
+  <testcase name="retireWinsBeforeStartAndExpirationDoesNotRenew()" classname="io.hyperraft.runtime.governance.GovernedStepSlotTest" time="0.036"/>
+  <testcase name="completionIsImmutableAndSynchronousRejectionIsSafe()" classname="io.hyperraft.runtime.governance.GovernedStepSlotTest" time="0.015"/>
+  <testcase name="localHigherTermSettlementPreservesUnknownAndDoesNotInventQuorumEvidence()" classname="io.hyperraft.runtime.governance.GovernedStepSlotTest" time="0.008"/>
+  <testcase name="startWinsRetirementCannotCancelAcceptedIoOrGuessItsHistory()" classname="io.hyperraft.runtime.governance.GovernedStepSlotTest" time="0.005"/>
+  <testcase name="windowNeverEvictsAnUnresolvedHoleAndDoesNotReuseRetiredSequences()" classname="io.hyperraft.runtime.governance.GovernedStepSlotTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

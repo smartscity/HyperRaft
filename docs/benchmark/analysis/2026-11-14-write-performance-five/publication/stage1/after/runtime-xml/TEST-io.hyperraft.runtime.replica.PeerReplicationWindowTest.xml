@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.PeerReplicationWindowTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:54:09.325Z" hostname="LideMacBook-Pro-2.local" time="1.551">
+  <properties/>
+  <testcase name="[1] 1" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.21"/>
+  <testcase name="[2] 2" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.235"/>
+  <testcase name="[3] 4" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.311"/>
+  <testcase name="[4] 8" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.492"/>
+  <testcase name="conflictClearsSpeculationAndSnapshotOrTermLossRetiresIds(Path)" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.296"/>
+  <testcase name="byteBudgetIsIndependentAndRetriesDoNotReserveAgain()" classname="io.hyperraft.runtime.replica.PeerReplicationWindowTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" tests="13" skipped="0" failures="3" errors="0" timestamp="2026-11-14T10:50:04.246Z" hostname="LideMacBook-Pro-2.local" time="8.479">
+  <properties/>
+  <testcase name="localControlQueuedDuringTheFirstBatchRemainsAnAdmissionBarrier(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.928"/>
+  <testcase name="idleEntryCountsTheFirstAdmissionAndUsesAtMostFourAppendOpportunities(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.482"/>
+  <testcase name="readyOuterCompletionsAllowRemainingRoundsButNeverExceedThirtyTwoReceipts(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="1.943"/>
+  <testcase name="[1] false" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.513"/>
+  <testcase name="[2] true" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.486"/>
+  <testcase name="existingStorageWorkStillAllowsAnUnusedFirstAppendOpportunity(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.471"/>
+  <testcase name="expiredOriginDoesNotTurnPriorAdmissionIntoAnotherRound(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.513"/>
+  <testcase name="idleStorageCanCompleteBeforeTheFirstTransportHandoffReturns(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.48">
+    <failure message="org.opentest4j.AssertionFailedError: idle disk execution must already be submitted before either peer handoff ==&gt; expected: &lt;[1, 1]&gt; but was: &lt;[0, 0]&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: idle disk execution must already be submitted before either peer handoff ==&gt; expected: &lt;[1, 1]&gt; but was: &lt;[0, 0]&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at app//io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.idleStorageCanCompleteBeforeTheFirstTransportHandoffReturns(ReplicaAgentTurnProgressTest.java:106)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="failedFinalSendDoesNotRollBackCompletedIoOrPublishSuccess(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.48">
+    <failure message="org.opentest4j.AssertionFailedError: already completed durable work is not rolled back ==&gt; expected: &lt;33&gt; but was: &lt;1&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: already completed durable work is not rolled back ==&gt; expected: &lt;33&gt; but was: &lt;1&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:664)
+	at app//io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.failedFinalSendDoesNotRollBackCompletedIoOrPublishSuccess(ReplicaAgentTurnProgressTest.java:129)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="eligibleAckAndAdmissionProgressDoNotBypassLocalDurability(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.476"/>
+  <testcase name="aHigherTermMessageAfterTheFirstBatchBlocksFurtherAdmission(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.58"/>
+  <testcase name="normalClockEntryMakesProgressWithoutRequiringASubMillisecondTestHost(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.581"/>
+  <testcase name="storageRejectionFailsEveryAcceptedAndQueuedRequest(Path)" classname="io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest" time="0.48">
+    <failure message="org.opentest4j.AssertionFailedError: rejected disk submission precedes final send ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: rejected disk submission precedes final send ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at app//io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.storageRejectionFailsEveryAcceptedAndQueuedRequest(ReplicaAgentTurnProgressTest.java:283)
+	at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.12.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

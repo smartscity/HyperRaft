@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "counts": {
+    "tests": 42,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": {
+    "TEST-io.hyperraft.runtime.replica.AutonomousStorageConsumptionTest.xml": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaStorageFailureModeTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.ReplicaAgentTurnProgressTest.xml": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderReplicationTurnTest.xml": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TEST-io.hyperraft.runtime.replica.LeaderProgressBatchTest.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

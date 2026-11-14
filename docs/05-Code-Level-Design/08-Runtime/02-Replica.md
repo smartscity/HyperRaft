@@ -168,8 +168,14 @@ append refill. During an active turn, ordinary append replication captures its
 immutable send batch after the bounded admission opportunities, using the final
 accepted prefix instead of occupying a peer window with the first small batch.
 This does not wait for future arrivals or expand the turn, entry, byte or window
-limits. Outside a turn, immediate capture remains available. The final pump
-returns actual progress through ReplicaProtocol to ReplicaAgent: a real send
+limits. Outside a turn, immediate capture remains available. At turn close,
+`sealTurnIntentions` first qualifies commit and queues peer intentions while the
+storage submission scope remains open. `ReplicaAgent` then closes that scope,
+starting an idle consumer before `pumpReadyPeers` performs final encoding/sending.
+This preserves same-turn fusion while overlapping available I/O with the final
+send pass; already-running consumers remain autonomous. A final-send failure does
+not roll back started I/O, and termination still drains/rejects retained work.
+The final pump returns actual progress through ReplicaProtocol to ReplicaAgent: a real send
 prevents an unnecessary dispatcher park, while a blocked intention alone does
 not count as work. Failure or term loss cannot turn a deferred intention into a
 success receipt. An idle storage consumer is scheduled at the end of the owner

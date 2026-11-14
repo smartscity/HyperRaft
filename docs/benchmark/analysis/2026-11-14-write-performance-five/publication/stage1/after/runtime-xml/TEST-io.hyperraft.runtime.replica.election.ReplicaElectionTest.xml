@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.election.ReplicaElectionTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:54:30.398Z" hostname="LideMacBook-Pro-2.local" time="0.026">
+  <properties/>
+  <testcase name="sameTermLeaderContactClearsDurableCandidateWithoutChangingSelfVote()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="peerQuorumCannotBypassSelfVotePersistence()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="formalCandidateDoesNotGrantCompetingPreVoteBeforeItsDeadline()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.0"/>
+  <testcase name="candidateProjectionWaitsForDurableSelfVoteAndDoesNotSurviveRoundChange()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.0"/>
+  <testcase name="higherTermCancelsCandidacyAndPreservesMonotonicTerm()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="learnerCannotCampaignVoteOrBecomeCandidate()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.003"/>
+  <testcase name="duplicatesWrongPeersAndOldRoundsCannotCreateQuorum()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.002"/>
+  <testcase name="durableCandidateBecomesLeaderAndHigherTermStepsItDown()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="jointElectionRequiresBothMajoritiesInPreVoteAndFormalRounds()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="singleVoterCannotBecomeLeaderBeforeItsSelfVoteIsDurable()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="restoredElectionDropsTransientRoundAndRejectsDoubleVoting()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.002"/>
+  <testcase name="transferCandidacyCanFollowSameTermLeaderOrRetryPreVote()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <testcase name="singleVoterStillPassesThroughFormalElectionBeforeLeadership()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.0"/>
+  <testcase name="followingLeaderCancelsRoundPreservesVoteAndSuppressesPreVote()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.0"/>
+  <testcase name="rejectedVotesAreConsumedAndOutstandingRequestsAreBoundedByVoters()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.002"/>
+  <testcase name="preVoteDoesNotChangeDurableStateAndFormalElectionRequiresItsOwnQuorum()" classname="io.hyperraft.runtime.replica.election.ReplicaElectionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

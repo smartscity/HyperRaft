@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.replica.AcceptedLeaderLogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:53:48.571Z" hostname="LideMacBook-Pro-2.local" time="0.337">
+  <properties/>
+  <testcase name="admissionBoundsAndEpochLossDoNotCreateDurableProgress(Path)" classname="io.hyperraft.runtime.replica.AcceptedLeaderLogTest" time="0.126"/>
+  <testcase name="byteLimitIncludesRecordEnvelope(Path)" classname="io.hyperraft.runtime.replica.AcceptedLeaderLogTest" time="0.005"/>
+  <testcase name="capturesUndurablePrefixAndRetiresOnlyCollectedRange(Path)" classname="io.hyperraft.runtime.replica.AcceptedLeaderLogTest" time="0.204"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.runtime.architecture.ArchitectureBoundaryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-14T10:53:42.597Z" hostname="LideMacBook-Pro-2.local" time="0.382">
+  <properties/>
+  <testcase name="disruptorTypesRemainInsideTheToolsMailboxAdapter()" classname="io.hyperraft.runtime.architecture.ArchitectureBoundaryTest" time="0.35"/>
+  <testcase name="domainAndTransportModules_obeyDependencyDirection()" classname="io.hyperraft.runtime.architecture.ArchitectureBoundaryTest" time="0.016"/>
+  <testcase name="implementationPackagesDoNotDependBackOnTheirOrchestrators()" classname="io.hyperraft.runtime.architecture.ArchitectureBoundaryTest" time="0.01"/>
+  <testcase name="peerIngressHandsOffToBoundedInboxBeforeSingleReplicaDispatcher()" classname="io.hyperraft.runtime.architecture.ArchitectureBoundaryTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
