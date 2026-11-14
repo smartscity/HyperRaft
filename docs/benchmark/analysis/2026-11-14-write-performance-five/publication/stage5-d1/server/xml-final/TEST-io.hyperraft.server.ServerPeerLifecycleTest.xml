@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.ServerPeerLifecycleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:09:01.824Z" hostname="LideMacBook-Pro-2.local" time="0.056">
+  <properties/>
+  <testcase name="providerStartupCanRequestCloseWithoutJoiningItsOwnInitialization(Path)" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.026"/>
+  <testcase name="publicCloseCannotHoldAMonitorNeededByTheExitingPeerCallback(Path)" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.009"/>
+  <testcase name="lifecycleStopsNewHostingAndWaitsForAlreadyEnteredWorkWithoutItsMonitor()" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.001"/>
+  <testcase name="enteredHostingCallbackCanRequestPublicCloseWithoutWaitingForItself(Path)" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.007"/>
+  <testcase name="providerCloseCanReenterPublicCloseWithoutWaitingForItsOwnResult(Path)" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.005"/>
+  <testcase name="ownerCloseUsesExistingAdministrationLaneAndDefersNativeRelease(Path)" classname="io.hyperraft.server.ServerPeerLifecycleTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

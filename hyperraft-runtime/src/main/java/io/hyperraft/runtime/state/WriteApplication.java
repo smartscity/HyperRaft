@@ -79,6 +79,8 @@ public final class WriteApplication implements AutoCloseable {
      * <p>The signal may run on a State or protocol owner and must only enqueue
      * work. Client callbacks and result delivery belong to the receiving worker.
      * A publication preceding subscription is delivered immediately.
+     * Later publications may signal again; the receiver owns coalescing and
+     * exactly-once terminal delivery. Closure prevents subsequent signals.
      */
     public void onCompletion(Runnable signal) {
         notification.subscribe(signal);

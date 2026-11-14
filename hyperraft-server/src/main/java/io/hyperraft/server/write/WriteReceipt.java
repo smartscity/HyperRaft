@@ -40,11 +40,27 @@ final class WriteReceipt implements AutoCloseable {
         this.append = start(append);
     }
 
-    void subscribe(java.util.Queue<WriteReceipt> ready, Runnable wake) {
+    /**
+     * Installs infrastructure notifications before inspecting the current fence.
+     *
+     * <p>The suppliers are evaluated after subscription so an earlier invalidation
+     * cannot be missed. Successful append alone does not make a result ready.
+     */
+    void subscribe(java.util.Queue<WriteReceipt> ready, Runnable wake,
+                   Supplier<ReplicaView> replica, Supplier<ApplyView> state) {
         notice = new WriteNotice(this, ready, wake);
         application.onCompletion(notice::signal);
-        append.whenComplete((entry, failure) -> notice.signal());
-        notice.signal();
+        append.whenComplete((entry, failure) -> {
+            if (failure != null || application.completionPublished()) {
+                notice.signal();
+            }
+        });
+        ReplicaView current = replica.get();
+        ApplyView applied = state.get();
+        if (current.role() != ReplicaRole.LEADER || current.currentTerm() != term
+                || !current.running() || applied.status() == ApplyStatus.APPLY_FAILED) {
+            notice.signal();
+        }
     }
 
     void consumed() {
@@ -77,7 +93,22 @@ final class WriteReceipt implements AutoCloseable {
 
     @Override
     public void close() {
-        application.close();
+        try {
+            application.close();
+        } catch (RuntimeException | Error failure) {
+            try {
+                closeNotice();
+            } catch (RuntimeException | Error cleanup) {
+                if (cleanup != failure) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
+            throw failure;
+        }
+        closeNotice();
+    }
+
+    private void closeNotice() {
         if (notice != null) {
             notice.close();
         }

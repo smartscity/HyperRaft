@@ -35,7 +35,8 @@ final class PendingWrites implements AutoCloseable {
         this.wake = wake;
     }
 
-    boolean admit(Supplier<WriteReceipt> factory) {
+    boolean admit(Supplier<WriteReceipt> factory, Supplier<ReplicaView> replica,
+                  Supplier<ApplyView> state) {
         if (!credits.tryAcquire()) {
             observation.rejected();
             return false;
@@ -43,16 +44,59 @@ final class PendingWrites implements AutoCloseable {
         WriteReceipt receipt;
         try {
             receipt = factory.get();
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             credits.release();
             throw failure;
         }
-        deadlines.schedule(receipt, receipt.deadline());
-        observation.admitted();
-        clientObservation.inflightAccepted(Operation.WRITE);
-        receipt.subscribe(ready, wake);
-        wake.run();
-        return true;
+        boolean queueObserved = false;
+        boolean clientObserved = false;
+        try {
+            deadlines.schedule(receipt, receipt.deadline());
+            queueObserved = true;
+            observation.admitted();
+            clientObserved = true;
+            clientObservation.inflightAccepted(Operation.WRITE);
+            receipt.subscribe(ready, wake, replica, state);
+            wake.run();
+            return true;
+        } catch (RuntimeException failure) {
+            rollbackRegistration(receipt, failure, queueObserved, clientObserved);
+            throw new WriteRegistrationFailure(failure);
+        } catch (Error failure) {
+            rollbackRegistration(receipt, failure, queueObserved, clientObserved);
+            throw failure;
+        }
+    }
+
+    /**
+     * Withdraws local waiting after append was attempted, without cancelling it.
+     *
+     * <p>Admission and retirement share the caller's monitor. This failed admission
+     * still owns its credit; cleanup attempts continue without hiding the cause.
+     * Observer calls that themselves failed have only best-effort compensation;
+     * their exceptions remain attached and do not prevent owned-resource cleanup.
+     */
+    private void rollbackRegistration(WriteReceipt receipt, Throwable failure,
+                                      boolean queueObserved, boolean clientObserved) {
+        cleanupRegistration(failure, () -> deadlines.remove(receipt));
+        cleanupRegistration(failure, receipt::close);
+        cleanupRegistration(failure, credits::release);
+        if (queueObserved) {
+            cleanupRegistration(failure, observation::drained);
+        }
+        if (clientObserved) {
+            cleanupRegistration(failure, () -> clientObservation.inflightReleased(Operation.WRITE));
+        }
+    }
+
+    private void cleanupRegistration(Throwable failure, Runnable cleanup) {
+        try {
+            cleanup.run();
+        } catch (RuntimeException | Error secondary) {
+            if (secondary != failure) {
+                failure.addSuppressed(secondary);
+            }
+        }
     }
 
     int drain(Supplier<ReplicaView> replica, Supplier<ApplyView> state,

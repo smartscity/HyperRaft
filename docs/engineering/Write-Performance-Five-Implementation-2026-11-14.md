@@ -26,8 +26,9 @@ copy-to-target work. No merge, tag, release or deployment is authorized.
 | S1 | Seal turn intentions; start idle storage; final peer pump | c36cac6 | PASS: focused 42; Runtime 237 | NOT RUN |
 | S2 | Copy to target and immutable outbound encoding; explicit paired account SBE | 1fbfea2 | PASS: 148 unique focused tests; final affected 48 rerun | NOT RUN |
 | S3 | Bounded batch staging and metadata scratch with original bytes/force order | b33988e | PASS: Storage 92 + Server 14 + real-entry integration 39 | NOT RUN |
-| S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | This stage commit | PASS: Runtime 256 + Server 32 + integration 203; Transport/Aeron 89 | NOT RUN |
-| S5 | Useful terminal notices and one-receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
+| S4 | Endpoint-owned shared network/protocol duty and bounded ready scheduling | 7cb2363 | PASS: Runtime 256 + Server 32 + integration 203; Transport/Aeron 89 | NOT RUN |
+| S5-D1 / H_NOTICE | Useful terminal notices; repeat publication after consumed invalidation; registration-failure cleanup | This checkpoint commit | PASS: Server 51 + affected Runtime 14 + typed integration 43 | NOT RUN |
+| S5-D2 / H_AFTER | First-terminal receipt delivery on existing result lanes | PENDING | NOT RUN | NOT RUN |
 
 Each production checkpoint is built and validated before the next stage. Common
 benchmark/probe code is frozen separately and used for all runtime checkpoints.
@@ -225,6 +226,16 @@ final common-harness/native qualification remain separate Actions obligations.
 Timed Benchmark remains NOT RUN; no latency, CPU or allocation gain is asserted.
 
 ## Architecture and design-pattern completion
+
+D1 preserves result/receipt ownership and adds a package-private typed
+registration failure so an append already attempted cannot be misclassified as
+admission backpressure. It also fixes an independently reproduced lost notice:
+publication memory no longer suppresses actual Apply after an earlier consumed
+invalidation. Mailbox coalescing and unique terminal removal remain separate.
+The [D implementation design](Write-Performance-D-Implementation-Design-2026-11-14.md)
+and [checkpoint evidence](../benchmark/analysis/2026-11-14-write-performance-five/publication/stage5-d1/verification.md)
+record 108 final scoped passing executions, retained prior failures and two
+read-only reviews. D2, combined full build and timed adoption remain pending.
 
 Each stage must update its owning API/flow document, review owner/lifecycle,
 bounds and dependency direction, and run relevant normal/boundary/failure tests.

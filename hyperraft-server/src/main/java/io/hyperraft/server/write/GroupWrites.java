@@ -64,9 +64,16 @@ final class GroupWrites implements AutoCloseable {
             return;
         }
         try {
-            if (!pending.admit(() -> receipt(request, view.currentTerm(), started, timeout, expectedTerm, responses))) {
+            if (!pending.admit(
+                    () -> receipt(request, view.currentTerm(), started, timeout, expectedTerm, responses),
+                    replica::view, () -> apply.view(groupId))) {
                 reject(request, WriteStatus.BACKPRESSURE, responses, rejected);
             }
+        } catch (WriteRegistrationFailure failure) {
+            System.getLogger(GroupWrites.class.getName()).log(
+                    System.Logger.Level.WARNING,
+                    "Write completion registration failed after append attempt", failure);
+            reject(request, WriteStatus.UNKNOWN_OUTCOME, responses, rejected);
         } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
             reject(request, WriteStatus.BACKPRESSURE, responses, rejected);
         }
@@ -88,8 +95,14 @@ final class GroupWrites implements AutoCloseable {
                     () -> expectedTerm < 0
                             ? replica.append(request.commandPayload(), waiting)
                             : replica.append(request.commandPayload(), waiting, expectedTerm), responses);
-        } catch (RuntimeException failure) {
-            waiting.close();
+        } catch (RuntimeException | Error failure) {
+            try {
+                waiting.close();
+            } catch (RuntimeException | Error cleanup) {
+                if (cleanup != failure) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
             throw failure;
         }
     }

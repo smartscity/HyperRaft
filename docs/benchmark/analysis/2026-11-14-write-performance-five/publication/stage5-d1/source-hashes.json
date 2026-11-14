@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "7cb2363aed4fc67d30f616b49e9455772fb64c65",
+  "javaSha256": {
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteReceipt.java": "bc68628a88650adf77878e24e84e5717bb12610f628e3895122dcff71b5b2016",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java": "904f93f86d5f6c083afdfd70780851ce3b1381914e493702f05903ddd029f869",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/GroupWrites.java": "1f52d50177e78b7c5b67f13cec7a24cc416e1efd73cd248eda681e30cb16f579",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteRegistrationFailure.java": "73f65d90ae33b5bd79f8fe32bff4e8fb092b43a304cf01c5f3282ba36c158800",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/ApplyResultNotification.java": "def0b7a5edf07dfaf3f2ce72e3bbe1b416ba06c683dcbe297fb41fb9f2fb217d",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/WriteApplication.java": "3e006bf1cf4b9647df68cfe7ac0607e440713a90f3c01bfe8edfab2b6be94a23",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/WriteReceiptFixture.java": "9bce382794a772ff44e1125ee0a523d675413f39659a12e01308e92d70665d8d",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/WriteReceiptTest.java": "ee34953b4545e5aefa847eb25d07de7f342d00341c54328d3a697f37b8a3dff9",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/PendingWritesTest.java": "ecfd1a8d4bdd9560639528615b284e03fc7d6a92c3e2a247c22d36bdc3f273f1",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/GroupWritesTest.java": "eeba76c6a5a1073a54fab53aa882c0ca20d6c792b40f7d320941aad07348abe6",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/state/PendingApplyResultsTest.java": "42d1da28fd9691ab8015929ee976ac6dd7d85e593301c8401723e2901813c3a1",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/state/ApplyGroupTest.java": "a5e89bea2b2dcca74033016ad3b83df400a12e3f47884ce2a417f9181ea9fa24"
+  },
+  "taskJavaFiles": [
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteReceipt.java",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/GroupWrites.java",
+    "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteRegistrationFailure.java",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/ApplyResultNotification.java",
+    "hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/WriteApplication.java",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/WriteReceiptFixture.java",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/WriteReceiptTest.java",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/PendingWritesTest.java",
+    "hyperraft-server/src/test/java/io/hyperraft/server/write/GroupWritesTest.java",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/state/PendingApplyResultsTest.java",
+    "hyperraft-runtime/src/test/java/io/hyperraft/runtime/state/ApplyGroupTest.java"
+  ],
+  "taskDocumentationFiles": [
+    "docs/engineering/Write-Performance-D-Implementation-Design-2026-11-14.md",
+    "docs/engineering/Write-Performance-Five-Implementation-2026-11-14.md",
+    "docs/05-Code-Level-Design/08-Runtime/03-State-Storage.md",
+    "docs/05-Code-Level-Design/10-Server/01-Server.md",
+    "docs/06-Core-Flows/07-Write-Flow.md"
+  ]
+}

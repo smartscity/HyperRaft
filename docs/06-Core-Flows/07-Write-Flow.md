@@ -55,6 +55,22 @@ does not cancel committed business apply. Result encoding failure is distinct
 from apply failure. See the [typed-result review](../engineering/Typed-Write-Result-Review.md). No Sink delivery
 runs in this baseline.
 
+Result subscriptions are installed before the Server rereads original-term,
+running-Leader and Apply-failure eligibility. A successful local append without
+application publication does not wake a receipt for a premature result check;
+append failure and publication still do. Publication memory bridges late
+subscription, and later progress can signal again after an earlier invalidation
+notice was consumed. Server-owned notices coalesce pending signals; the terminal
+decision still validates the complete original outcome rule. Earliest-deadline
+wakeup remains independent of result readiness.
+
+A failure while registering local completion after append was attempted returns
+`UNKNOWN_OUTCOME` after local waiting resources are released. It is not evidence
+that the write was rejected before admission. Accepted append and committed Apply
+are not cancelled. Callbacks remain outside State/protocol workers and the Server
+admission monitor. Term/deadline checks apply at the terminal decision; this adds
+no later sink-execution deadline guarantee.
+
 ## Batching and optional result replication
 
 Ordinary commands share storage batches without requiring business changes. The

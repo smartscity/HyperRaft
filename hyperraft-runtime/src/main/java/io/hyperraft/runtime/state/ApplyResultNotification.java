@@ -5,6 +5,8 @@ package io.hyperraft.runtime.state;
  *
  * <p>The sole subscriber is an infrastructure mailbox signal, never a client
  * continuation. Closing detaches that signal without cancelling business Apply.
+ * Remembering publication for late subscription is separate from mailbox
+ * coalescing: later publications signal again until this notification is closed.
  */
 final class ApplyResultNotification {
     /**
@@ -32,7 +34,7 @@ final class ApplyResultNotification {
     }
 
     synchronized void publish() {
-        if (!closed && !published) {
+        if (!closed) {
             published = true;
             if (signal != null) {
                 signal.run();

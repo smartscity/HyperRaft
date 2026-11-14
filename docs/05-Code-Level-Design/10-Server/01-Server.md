@@ -130,13 +130,30 @@ normal completion does not scan every Group or linearly search for a receipt.
 Each dispatcher sleeps until notification or its earliest deadline and consumes
 bounded Group/receipt batches. `PendingWrites` retains credits and exactly-once
 terminal removal; `WriteNotice` retains at most one queued reference per receipt.
+Receipt subscriptions are installed before reading the current Replica and Apply
+views. Admission alone does not enqueue a ready receipt. Successful append signals
+only if application publication has already occurred; append failure, application
+publication and detected initial invalidation still signal. The separate admission
+wake preserves the earliest deadline. A repeated application publication can signal
+again after a previous notice was consumed; the notice mailbox coalesces queued
+duplicates, while deadline membership owns exactly-once terminal removal.
+
+If local registration fails after the receipt has attempted append, `PendingWrites`
+closes the local application/notice, withdraws its deadline and returns its credit.
+It retains the original failure and any suppressed cleanup failures. A package-private
+`WriteRegistrationFailure` maps to `UNKNOWN_OUTCOME`, not admission backpressure:
+the command may already have been accepted. Fatal `Error` is cleaned up and
+repropagated, not mapped to a business status. This never cancels append or committed
+Apply. Accounting compensation is best effort if an observer call itself fails;
+observer failure cannot be silently discarded or prevent other cleanup attempts.
+
 Unhosting atomically withdraws the route and closes receipt admission before
 checking pending work. Whole-Server stop closes admission on every result stripe
 before terminating receipts and stopping the shared pool.
 
-The 2026-11-11 implementation, including resource retirement, has not been built,
-tested or benchmarked; see the
-[implementation record](../../engineering/Write-Pipeline-Implementation-2026-11-11.md).
+Current staged validation and measurement status are recorded in the
+[five-stage implementation record](../../engineering/Write-Performance-Five-Implementation-2026-11-14.md)
+and [result-notification design](../../engineering/Write-Performance-D-Implementation-Design-2026-11-14.md).
 
 `writeLocally(group, requestId, payload, expectedTerm, timeout)` is an additive
 embedding facade over the same namespace policy, admission, result encoding and

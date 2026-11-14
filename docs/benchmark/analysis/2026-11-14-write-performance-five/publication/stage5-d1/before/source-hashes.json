@@ -1,0 +1,7 @@
+{
+  "hyperraft-runtime/src/main/java/io/hyperraft/runtime/state/ApplyResultNotification.java": "aa811365db1c70a939c42a0aec6ce01e219b2062a0866d517621feedd1878bfa",
+  "hyperraft-server/src/main/java/io/hyperraft/server/write/WriteReceipt.java": "bc68628a88650adf77878e24e84e5717bb12610f628e3895122dcff71b5b2016",
+  "hyperraft-server/src/main/java/io/hyperraft/server/write/PendingWrites.java": "7b6975819abbf0962e738f347c3cbda82367ccf08c6fc3620fcc1e44e9e47b03",
+  "hyperraft-server/src/main/java/io/hyperraft/server/write/GroupWrites.java": "1f52d50177e78b7c5b67f13cec7a24cc416e1efd73cd248eda681e30cb16f579",
+  "hyperraft-server/src/test/java/io/hyperraft/server/write/PendingWritesTest.java": "ecfd1a8d4bdd9560639528615b284e03fc7d6a92c3e2a247c22d36bdc3f273f1"
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.write.WriteReceiptTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:06:54.343Z" hostname="LideMacBook-Pro-2.local" time="1.108">
+  <properties/>
+  <testcase name="publicationAfterSubscriptionAndBeforeAppendAlsoRechecks(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.126"/>
+  <testcase name="appendFailureStillSignalsAndPreservesItsOutcomePrecedence(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.127"/>
+  <testcase name="initialFenceReadsHappenAfterBothSubscriptions(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.107"/>
+  <testcase name="repeatedPublicationCoalescesUntilConsumedThenCanSignalAgain(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.126"/>
+  <testcase name="rememberedPublicationAndLaterAppendCannotLoseTheSecondCheck(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.124"/>
+  <testcase name="successfulAppendWithoutPublicationDoesNotQueueAReceipt(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.123"/>
+  <testcase name="closedReceiptCannotRequeueAndDoesNotCancelAppend(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.124"/>
+  <testcase name="invalidationBeforeReservationIsCaughtByFreshInitialFence(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.124"/>
+  <testcase name="initialApplyFailureSignalsWithoutAppendCompletion(Path)" classname="io.hyperraft.server.write.WriteReceiptTest" time="0.121"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

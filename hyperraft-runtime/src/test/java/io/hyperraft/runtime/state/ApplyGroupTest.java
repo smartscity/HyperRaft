@@ -126,6 +126,7 @@ final class ApplyGroupTest {
     void firstResultIsPublishedBeforeLaterBusinessAndFailureDoesNotUndoItsProgress() {
         var log = new CommittedAheadLog();
         var notified = new AtomicInteger();
+        var observedStatuses = new ArrayList<ApplyStatus>();
         ApplyGroup group = new ApplyGroup(new GroupId("early-result"), log, entry -> {
             if (entry.index() == 2) {
                 assertEquals(1, notified.get(), "first result must not wait for batch tail");
@@ -139,13 +140,15 @@ final class ApplyGroupTest {
             first.onCompletion(() -> {
                 assertEquals(1, group.view(false).appliedIndex());
                 assertEquals(1, group.progress().appliedIndex());
-                assertEquals(ApplyStatus.RUNNING, group.view(false).status());
+                observedStatuses.add(group.view(false).status());
                 notified.incrementAndGet();
             });
             var invalidated = new AtomicInteger();
             second.onCompletion(invalidated::incrementAndGet);
             group.applyCommitted(() -> true, 2);
-            assertEquals(1, notified.get());
+            assertEquals(List.of(ApplyStatus.RUNNING, ApplyStatus.APPLY_FAILED), observedStatuses,
+                    "the unretired first waiter observes both its Apply and the later invalidation");
+            assertEquals(2, notified.get());
             assertEquals(1, invalidated.get());
             assertEquals(1, group.view(false).appliedIndex());
             assertEquals(2, group.view(false).failedIndex());

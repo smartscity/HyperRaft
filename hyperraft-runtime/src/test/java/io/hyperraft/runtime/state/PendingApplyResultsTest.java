@@ -125,16 +125,22 @@ class PendingApplyResultsTest {
     }
 
     @Test
-    void publicationSurvivesLateSubscriptionAndDoesNotNotifyTwice() {
+    void lateSubscriptionRemembersProgressAndLaterPublicationSignalsAgain() {
         var ledger = new PendingApplyResults();
         try (var slot = ledger.reserve(Long.MAX_VALUE, () -> true)) {
             var calls = new java.util.concurrent.atomic.AtomicInteger();
             slot.published();
-            slot.onCompletion(calls::incrementAndGet);
             slot.published();
+            assertEquals(0, calls.get());
+            slot.onCompletion(calls::incrementAndGet);
             assertEquals(1, calls.get());
             assertTrue(slot.completionPublished());
             assertThrows(IllegalStateException.class, () -> slot.onCompletion(() -> {}));
+            slot.published();
+            assertEquals(2, calls.get(), "consuming an earlier hint cannot suppress later progress");
+            slot.close();
+            slot.published();
+            assertEquals(2, calls.get(), "closed waiting state cannot be signalled again");
         }
     }
 
@@ -160,9 +166,14 @@ class PendingApplyResultsTest {
             var calls = new java.util.concurrent.atomic.AtomicInteger();
             slot.onCompletion(calls::incrementAndGet);
             ledger.invalidate();
-            ledger.invalidate();
             assertEquals(1, calls.get());
             assertEquals(WriteApplication.State.WAITING, slot.state());
+            ledger.invalidate();
+            assertEquals(2, calls.get(), "an unresolved reservation must observe another invalidation");
+            assertEquals(WriteApplication.State.WAITING, slot.state());
+            slot.close();
+            ledger.invalidate();
+            assertEquals(2, calls.get());
         }
     }
 

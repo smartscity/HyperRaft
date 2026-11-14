@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "counts": {
+    "tests": 51,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "log": "tests-2.log",
+  "xml": "xml-final"
+}

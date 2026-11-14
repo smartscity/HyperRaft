@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.hyperraft.server.write.PendingWritesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-14T13:09:03.066Z" hostname="LideMacBook-Pro-2.local" time="1.075">
+  <properties/>
+  <testcase name="eachFailingViewSupplierReleasesRegistrationAndPreservesCause(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.139"/>
+  <testcase name="supplierErrorIsRethrownAfterOwnedResourcesAreReleased(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.124"/>
+  <testcase name="oldInvalidationAfterNewTermReservationCannotConsumeTheLaterApplyNotification(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.214"/>
+  <testcase name="factoryFailureRetainsItsPreRegistrationTypeAndReturnsCredit(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.125"/>
+  <testcase name="registrationFailureCannotCancelLaterCommittedBusinessApply(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.211"/>
+  <testcase name="secondaryCleanupFailureDoesNotReplaceCauseOrStopCreditAndMetricRelease(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.134"/>
+  <testcase name="registrationKeepsDeadlineWakeWithoutAnInitialReadyNotice(Path)" classname="io.hyperraft.server.write.PendingWritesTest" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

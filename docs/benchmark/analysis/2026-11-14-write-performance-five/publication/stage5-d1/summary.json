@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "scope": "D1 scoped correctness; D2 not started",
+  "baselineCommit": "7cb2363aed4fc67d30f616b49e9455772fb64c65",
+  "javaHome": "/Users/liyunlong/.sdkman/candidates/java/21.0.12+1.1-tem",
+  "finalCounts": {
+    "server": {
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "runtime": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "finalExecutions": 108,
+  "fullCleanBuild": "NOT_RUN",
+  "benchmark": "NOT_RUN",
+  "d2": "NOT_RUN",
+  "failedRunsPreserved": [
+    {
+      "path": "before/regression.log",
+      "status": "NOT_RUN",
+      "reason": "Gradle wrapper cache lock sandbox denial"
+    },
+    {
+      "path": "before/regression-executed.log",
+      "tests": 1,
+      "failures": 1,
+      "reason": "Expected old lost-publication regression"
+    },
+    {
+      "path": "server/tests-1.log",
+      "tests": 51,
+      "failures": 1,
+      "reason": "Fixture removed State before stopping Replica; replaced by supported stop order"
+    },
+    {
+      "path": "runtime/tests.log",
+      "tests": 14,
+      "failures": 1,
+      "reason": "Old one-shot assertion rejected a valid later invalidation hint"
+    }
+  ],
+  "readOnlyReviews": {
+    "root": "PASS",
+    "design_pipeline": "PASS",
+    "executionEvidence": false
+  }
+}
