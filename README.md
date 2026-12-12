@@ -12,13 +12,13 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
-**Write performance on December 13, 2026.** In a short local test with one
-group, three replicas and 64 outstanding transfers, HyperRaft processed
-141 writes/s and JRaft 1.4.1 processed 425 writes/s. The
-[correctness repairs](docs/engineering/Write-Path-Correctness-2026-12-13.md)
-passed their checks. Both rounds missed latency parity.
-See the [measurements and traces](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.en.md)
-or [中文报告](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.zh-CN.md).
+**Write performance on December 13, 2026.** With one group, three local replicas
+and 64 outstanding transfers, HyperRaft processed 168 writes/s and JRaft 1.4.1
+processed 455 writes/s. P99 was 642 ms and 193 ms respectively. Both engines
+used the experimental two-request peer window. HyperRaft kept its default
+write scheduling. The [ordered write experiment](docs/engineering/Ordered-Write-Pipeline-2026-12-13.md)
+remains off after mixed results. See the [short comparison](docs/benchmark/analysis/2026-12-13-ordered-write-default/final-report.en.md)
+or [中文报告](docs/benchmark/analysis/2026-12-13-ordered-write-default/final-report.zh-CN.md).
 
 ## Why HyperRaft
 

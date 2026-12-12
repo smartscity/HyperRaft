@@ -49,6 +49,10 @@ final class ReplicaProtocol {
         return leader.schedule();
     }
 
+    void resumeDeferredReplication() {
+        leader.resumeDeferred();
+    }
+
     boolean snapshotTick() {
         return snapshots.tick();
     }
@@ -89,6 +93,20 @@ final class ReplicaProtocol {
         appends.append(request);
     }
 
+    /**
+     * Keeps transfer, governance, membership and snapshot work outside lookahead.
+     */
+    boolean stageAppend() {
+        return appends.stage();
+    }
+
+    /**
+     * Hands the reserved batch to the worker before normal inbox arbitration.
+     */
+    boolean resumeAppend() {
+        return appends.resume();
+    }
+
     void change(ReplicaInbox.Change request) {
         if (governed.requests().enabled()) {
             request.result().completeExceptionally(new io.hyperraft.core.governance.AdminStepFailure(
@@ -121,6 +139,7 @@ final class ReplicaProtocol {
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo, Throwable cause) {
+        appends.stop(cause);
         leadership.stop(cause);
         governed.stop(cause);
         if (changes != null) {

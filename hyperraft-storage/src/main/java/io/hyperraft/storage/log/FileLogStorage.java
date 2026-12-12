@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.LongSupplier;
 
 /**
  * Group-local durable segmented Raft log behind the stable {@link LogStorage} port.
@@ -20,7 +21,7 @@ import java.util.Optional;
  * the small atomic metadata file publishes a new last index. Callers run these
  * synchronous methods on the shared storage executor.
  */
-public final class FileLogStorage implements LogStorage {
+public final class FileLogStorage implements PrefixCommitStorage {
     @Override
     public io.hyperraft.core.log.LogDurability durability() {
         return io.hyperraft.core.log.LogDurability.SYNC_CONFIRMED;
@@ -123,16 +124,38 @@ public final class FileLogStorage implements LogStorage {
     @Override
     public synchronized void append(List<LogEntry> entries) {
         checkHealthy();
-        validateReplacement(metadata.lastIndex(), entries);
         if (entries.isEmpty()) {
             return;
         }
+        appendBatch(entries, metadata::commitIndex);
+    }
+
+    @Override
+    public synchronized void appendWithCommit(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        checkHealthy();
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("prefix commit requires a nonempty append");
+        }
+        appendBatch(entries, Objects.requireNonNull(eligibleCommit, "eligibleCommit"));
+    }
+
+    /**
+     * Samples the eligible prefix after every touched segment has been forced.
+     * This batch itself is outside the previously published durable prefix.
+     */
+    private void appendBatch(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        DurableLogMetadata before = metadata;
+        validateReplacement(before.lastIndex(), entries);
         try {
             segments.append(entries);
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                    entries.getLast().index(), metadata.commitIndex()));
+            long commit = eligibleCommit.getAsLong();
+            if (commit < before.commitIndex() || commit > before.lastIndex()) {
+                throw new IllegalArgumentException("commit outside the prior durable prefix");
+            }
+            publish(new DurableLogMetadata(before.boundaryIndex(), before.boundaryTerm(),
+                    entries.getLast().index(), commit));
             entries.forEach(recent::retain);
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             poisoned = true;
             throw failure;
         }

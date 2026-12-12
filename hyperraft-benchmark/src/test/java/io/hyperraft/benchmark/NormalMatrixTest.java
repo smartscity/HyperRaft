@@ -3,6 +3,7 @@ package io.hyperraft.benchmark;
 import static org.junit.jupiter.api.Assertions.*;
 import io.hyperraft.benchmark.account.AccountCodec;
 import io.hyperraft.benchmark.account.AccountLoadTarget;
+import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.benchmark.account.AccountModel.Request;
 import io.hyperraft.benchmark.account.AccountModel.Result;
 import io.hyperraft.benchmark.account.AccountModel.Status;
@@ -26,6 +27,34 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Fixed-work correctness and deterministic overload accounting, without timing claims.
  */
 class NormalMatrixTest {
+    @Test
+    void followerCatchingUpDuringComparisonCannotHideAnotherLaggingFollower() {
+        var first = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var second = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var leader = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var transfer = new Request(1, 1, 0, 1);
+        leader.apply(transfer);
+        var replicas = new java.util.AbstractList<AccountStateMachine>() {
+            @Override
+            public int size() {
+                return 3;
+            }
+
+            @Override
+            public AccountStateMachine get(int index) {
+                if (index == 2 && first.snapshot().revision() == 0) {
+                    first.apply(transfer);
+                }
+                return List.of(first, second, leader).get(index);
+            }
+        };
+        assertFalse(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+        replicas.get(2);
+        assertFalse(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+        second.apply(transfer);
+        assertTrue(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {29, 4096, 32768})
     void paddingPreservesCommandsAndRejectsMalformedBytes(int size) {
@@ -177,11 +206,36 @@ class NormalMatrixTest {
             fleet.verifyHistory(result.issuedPerGroup());
             assertEquals(128, result.rows().size());
             assertEquals(window, fleet.nativeSettings().get("replicationWindowRequested"));
+            var mismatch = assertThrows(IllegalStateException.class,
+                    () -> fleet.verifyHistory(Map.of("group-1", 129L)));
+            assertTrue(mismatch.getMessage().contains("replicaIndex=0"));
+            assertTrue(mismatch.getMessage().contains("expected=129, revision=128"));
         } finally {
             if (previous == null) {
                 System.clearProperty("benchmark.replication.requests");
             } else {
                 System.setProperty("benchmark.replication.requests", previous);
+            }
+        }
+    }
+
+    @Test
+    @Timeout(120)
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(@TempDir Path root) {
+        String option = "hyperraft.experimental.orderedWrites";
+        String previous = System.setProperty(option, "true");
+        try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            var result = new FixedAccountDriver().drive(fleet, 128, 1, 64, 0);
+            assertTrue(result.valid(), result.rows().toString());
+            assertEquals(Map.of("group-1", 128L), result.issuedPerGroup());
+            fleet.verify(Duration.ofSeconds(20));
+            fleet.verifyHistory(result.issuedPerGroup());
+        } finally {
+            if (previous == null) {
+                System.clearProperty(option);
+            } else {
+                System.setProperty(option, previous);
             }
         }
     }

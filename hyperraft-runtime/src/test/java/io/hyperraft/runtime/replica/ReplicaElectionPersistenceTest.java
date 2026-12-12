@@ -22,6 +22,7 @@ import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadata;
@@ -35,6 +36,7 @@ import io.hyperraft.transport.peer.PeerTransport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -46,10 +48,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /** Drives the real dispatcher step while controlling each storage completion. */
+@org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
 class ReplicaElectionPersistenceTest {
     private static final ClusterId CLUSTER = new ClusterId("cluster");
     private static final GroupId GROUP = new GroupId("group");
@@ -570,6 +574,438 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void defaultKeepsAFullSuccessorBehindTheCommitBarrier(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = fixtureWithOption(directory, null)) {
+            fixture.holdTailCommit();
+            var writes = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            assertTrue(fixture.sentAfterIndexTwo().isEmpty());
+            fixture.stepWithIo();
+            assertEquals(2, fixture.log.commitIndex());
+            assertEquals(2, fixture.log.lastIndex());
+            assertFalse(fixture.sentAfterIndexTwo().isEmpty());
+            fixture.stepWithIo();
+            assertEquals(34, writes.getLast().get(1, TimeUnit.SECONDS).index());
+        }
+    }
+
+    @Test
+    void disabledOptionDoesNotSharePublicationEvenOnCapableStorage(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = fixtureWithOption(directory, "false")) {
+            var earlier = fixture.appendUnconfirmedEntry();
+            var next = fixture.enqueueWrites(32).getLast();
+            fixture.replica.step();
+            fixture.acknowledgeFromB(earlier, 2);
+            fixture.stepWithIo();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(34, reopened.lastIndex());
+            assertEquals(1, reopened.commitIndex(), "previous commit still needs its own operation");
+            assertEquals(34, next.get(1, TimeUnit.SECONDS).index());
+            fixture.stepWithIo();
+            assertEquals(2, new FileLogStorage(directory, A, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void ackForEarlierAppendSharesNextPublicationOnlyThroughTheDurablePrefix(
+            @TempDir Path directory) throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            var earlier = fixture.appendUnconfirmedEntry();
+            var next = fixture.enqueueWrites(32).getLast();
+            fixture.replica.step();
+            fixture.acknowledgeFromB(earlier, 2);
+            assertEquals(2, fixture.replica.progress(B).matchIndex());
+            assertEquals(2, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex(), "the storage worker has not run");
+            assertFalse(next.isDone());
+
+            fixture.executor.completeNext();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(34, reopened.lastIndex());
+            assertEquals(2, reopened.commitIndex(),
+                    "one append publication must include only the already qualified prefix");
+            assertFalse(next.isDone(), "only the owner can complete an append receipt");
+            fixture.replica.step();
+            assertEquals(34, next.get(1, TimeUnit.SECONDS).index());
+            assertEquals(2, fixture.log.commitIndex());
+            assertTrue(fixture.executor.pending == null, "no duplicate commit task");
+        }
+    }
+
+    @Test
+    void alreadySubmittedPartialSuccessorCanIncludeALateQualification(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            var earlier = fixture.appendUnconfirmedEntry();
+            var next = fixture.enqueueWrites(31).getLast();
+            fixture.replica.step();
+            fixture.acknowledgeFromB(earlier, 2);
+            fixture.stepWithIo();
+            assertEquals(33, next.get(1, TimeUnit.SECONDS).index());
+            assertTrue(fixture.executor.pending == null, "late qualification reused the publication");
+            assertEquals(2, new FileLogStorage(directory, A, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void ackAfterAppendPublicationStillSchedulesTheEarlierCommit(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            var earlier = fixture.appendUnconfirmedEntry();
+            var next = fixture.replica.append(new byte[] {3});
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            assertEquals(3, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex(), "no quorum existed at publication");
+
+            fixture.acknowledgeFromB(earlier, 2);
+            assertEquals(3, next.get(1, TimeUnit.SECONDS).index());
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(fixture.executor.pending != null, "late ACK needs separate persistence");
+            fixture.stepWithIo();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(3, reopened.lastIndex());
+            assertEquals(2, reopened.commitIndex());
+        }
+    }
+
+    @Test
+    void qualifiedTailSharesPublicationWithAnAlreadyFullSuccessor(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.electAndCommitNoOp();
+            var writes = fixture.enqueueWrites(64);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.transport.toB.getLast(), 33);
+            fixture.stepWithIo();
+            assertEquals(33, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            assertEquals(32, writes.stream().filter(CompletableFuture::isDone).count());
+
+            fixture.executor.completeNext();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(65, reopened.lastIndex(), "one worker turn must publish both changes");
+            assertEquals(33, reopened.commitIndex(), "only the old tail has quorum");
+            assertFalse(writes.getLast().isDone());
+            fixture.replica.step();
+            assertEquals(65, writes.getLast().get(1, TimeUnit.SECONDS).index());
+            assertTrue(fixture.executor.pending == null, "no duplicate metadata publication");
+        }
+    }
+
+    @Test
+    void qualifiedTailNeverWaitsForAnotherEntryToFillASuccessor(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.electAndCommitNoOp();
+            var writes = fixture.enqueueWrites(63);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.transport.toB.getLast(), 33);
+            fixture.stepWithIo();
+            fixture.executor.completeNext();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(33, reopened.commitIndex());
+            assertFalse(writes.getLast().isDone());
+        }
+    }
+
+    @Test
+    void qualifiedTailStillPublishesWhenEverySuccessorHasAStaleTerm(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.electAndCommitNoOp();
+            var prior = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.transport.toB.getLast(), 33);
+            var stale = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < 32; i++) {
+                stale.add(fixture.replica.append(new byte[] {2}, null, 0));
+            }
+            var order = stale.getFirst().handle((entry, cause) ->
+                    prior.stream().allMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertTrue(order.get(1, TimeUnit.SECONDS), "no rejection callback ahead of prior receipts");
+            assertTrue(stale.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.executor.completeNext();
+            var reopened = new FileLogStorage(directory, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(33, reopened.commitIndex());
+        }
+    }
+
+    @Test
+    void rejectedCombinedSubmissionFailsPredecessorBeforeSuccessor(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.electAndCommitNoOp();
+            var writes = fixture.enqueueWrites(64);
+            var order = writes.get(32).handle((entry, cause) ->
+                    writes.subList(0, 32).stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.transport.toB.getLast(), 33);
+            fixture.executor.completeNext();
+            fixture.executor.shutdown();
+            fixture.replica.step();
+            assertTrue(order.get(1, TimeUnit.SECONDS));
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertFalse(fixture.replica.running());
+            assertEquals(1, new FileLogStorage(directory, A, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void tailCommitAllowsOneSpeculativeBatchButCannotPromoteItsAckBeforeAppend(
+            @TempDir Path directory) throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            var writes = fixture.stageDuringCommit();
+            fixture.stepWithIo();
+            assertEquals(2, fixture.log.commitIndex());
+            assertEquals(2, fixture.log.lastIndex());
+            assertEquals(2, fixture.replica.progress(B).matchIndex());
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            assertTrue(fixture.executor.pending != null, "next append must follow the held commit");
+
+            fixture.executor.completeNext();
+            assertEquals(34, fixture.log.lastIndex());
+            assertEquals(2, fixture.replica.progress(B).matchIndex(),
+                    "the storage worker cannot promote the deferred ACK");
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            fixture.replica.step();
+            assertEquals(34, fixture.replica.progress(B).matchIndex());
+            assertEquals(2, fixture.log.commitIndex(), "next commit still needs its own persistence");
+            for (int i = 0; i < 32; i++) {
+                var entry = writes.get(i).get(1, TimeUnit.SECONDS);
+                assertEquals(i + 3, entry.index());
+                assertEquals((byte) i, entry.payload()[0]);
+            }
+            assertFalse(writes.getLast().isDone());
+            fixture.stepWithIo();
+            assertEquals(34, new FileLogStorage(directory, A, GROUP).commitIndex(),
+                    "the original early ACK must suffice without another response");
+            fixture.stepWithIo();
+            assertEquals(35, writes.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(34, fixture.log.commitIndex(), "the next batch has no ACK");
+        }
+    }
+
+    @Test
+    void stopDuringTailCommitRejectsStagedAndQueuedWritesEvenAfterLateIo(
+            @TempDir Path directory) throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            var writes = fixture.stageDuringCommit();
+            fixture.replica.stop();
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertTrue(writes.stream().limit(32).noneMatch(write ->
+                    write.exceptionNow() instanceof RuntimeFailure failure
+                            && failure.reason() == RuntimeFailure.Reason.SERVER_STOPPED),
+                    "already sent entries may survive on peers and their outcome is uncertain");
+            assertTrue(writes.getLast().exceptionNow() instanceof RuntimeFailure failure
+                    && failure.reason() == RuntimeFailure.Reason.SERVER_STOPPED,
+                    "the next request must still be in the bounded inbox");
+            fixture.stepWithIo();
+            assertEquals(2, new FileLogStorage(directory, A, GROUP).lastIndex());
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertFalse(fixture.replica.running());
+        }
+    }
+
+    @Test
+    void rejectedAppendAfterTailCommitFailsStagedAndQueuedWrites(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            var writes = fixture.stageDuringCommit();
+            fixture.executor.completeNext();
+            fixture.executor.shutdown();
+            fixture.replica.step();
+            assertFalse(fixture.replica.running());
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertEquals(2, fixture.log.commitIndex());
+            assertEquals(2, new FileLogStorage(directory, A, GROUP).lastIndex());
+        }
+    }
+
+    @Test
+    void queuedHigherTermBlocksSpeculationDuringTailCommit(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    900, CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, false, 0, 0))));
+            var writes = fixture.enqueueWrites(32);
+            for (int i = 0; i < 3; i++) {
+                fixture.replica.step();
+            }
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            assertTrue(fixture.sentAfterIndexTwo().isEmpty());
+            for (int i = 0; i < 5; i++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.replica.view().currentTerm());
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertTrue(fixture.sentAfterIndexTwo().isEmpty());
+            assertEquals(2, fixture.log.lastIndex());
+        }
+    }
+
+    @Test
+    void staleReceiptCallbackCanStopReplicaBeforeSiblingAppendSubmission(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.electAndCommitNoOp();
+            var stale = fixture.replica.append(new byte[] {2}, null, 0);
+            var valid = fixture.replica.append(new byte[] {3}, null, 1);
+            var stopped = stale.handle((entry, cause) -> {
+                fixture.replica.stop();
+                return cause;
+            });
+            fixture.replica.step();
+            assertTrue(stopped.get(1, TimeUnit.SECONDS) instanceof RuntimeFailure failure
+                    && failure.reason() == RuntimeFailure.Reason.LEADERSHIP_CHANGED);
+            assertFalse(fixture.replica.running());
+            assertTrue(valid.isCompletedExceptionally(),
+                    "a transferred sibling must terminate even though the inbox no longer owns it");
+            assertTrue(fixture.executor.pending == null, "no new storage submission after stop");
+            fixture.replica.stopAndDrain().toCompletableFuture().get(1, TimeUnit.SECONDS);
+            assertEquals(1, new FileLogStorage(directory, A, GROUP).lastIndex());
+        }
+    }
+
+    @Test
+    void concurrentStopWaitsForDispatcherWithoutHoldingFacade(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = new Fixture(directory);
+                var workers = Executors.newFixedThreadPool(3)) {
+            var callbackThread = new CompletableFuture<Thread>();
+            var stopperThread = new CompletableFuture<Thread>();
+            var allowReentry = new CompletableFuture<Boolean>();
+            var rejected = fixture.replica.append(new byte[] {1}).handle((entry, cause) -> {
+                callbackThread.complete(Thread.currentThread());
+                if (allowReentry.orTimeout(10, TimeUnit.SECONDS).join()) {
+                    fixture.replica.stop();
+                }
+                return cause;
+            });
+            var dispatch = workers.submit(fixture.replica::step);
+            Future<?> stopping;
+            try {
+                Thread owner = callbackThread.get(2, TimeUnit.SECONDS);
+                stopping = workers.submit(() -> {
+                    stopperThread.complete(Thread.currentThread());
+                    fixture.replica.stop();
+                });
+                awaitAgentContention(stopperThread.get(2, TimeUnit.SECONDS), owner);
+                var facade = workers.submit(() -> {
+                    synchronized (fixture.replica) {
+                        return true;
+                    }
+                });
+                assertTrue(facade.get(2, TimeUnit.SECONDS));
+                allowReentry.complete(true);
+            } finally {
+                // Even the old lock order can unwind after a failed facade probe.
+                allowReentry.complete(false);
+            }
+            dispatch.get(2, TimeUnit.SECONDS);
+            stopping.get(2, TimeUnit.SECONDS);
+            assertTrue(rejected.get(2, TimeUnit.SECONDS) instanceof RuntimeFailure failure
+                    && failure.reason() == RuntimeFailure.Reason.NOT_LEADER);
+            assertFalse(fixture.replica.running());
+        }
+    }
+
+    /**
+     * Verifies actual lock contention before testing whether the facade is free.
+     */
+    private static void awaitAgentContention(Thread stopper, Thread owner) throws InterruptedException {
+        var threads = ManagementFactory.getThreadMXBean();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        do {
+            var info = threads.getThreadInfo(stopper.threadId());
+            if (info != null && info.getThreadState() == Thread.State.BLOCKED
+                    && info.getLockOwnerId() == owner.threadId()
+                    && info.getLockInfo().getClassName().equals(ReplicaAgent.class.getName())) {
+                return;
+            }
+            Thread.sleep(1);
+        } while (System.nanoTime() < deadline);
+        throw new AssertionError("concurrent stop did not block on the callback's ReplicaAgent");
+    }
+
+    @Test
+    void queuedLeadershipConfirmationPreventsLookahead(@TempDir Path directory) throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            var confirmation = fixture.replica.transfers().confirm(java.util.UUID.randomUUID(),
+                    0, null, null, TimeUnit.SECONDS.toNanos(10));
+            var writes = fixture.enqueueWrites(32);
+            assertTrue(fixture.replica.transfers().hasPending());
+            fixture.replica.step();
+            assertTrue(fixture.sentAfterIndexTwo().isEmpty());
+            assertFalse(confirmation.isDone());
+            fixture.stepWithIo();
+            assertFalse(fixture.replica.transfers().hasPending());
+            fixture.replica.stop();
+            assertTrue(confirmation.isDone());
+            assertTrue(writes.stream().allMatch(CompletableFuture::isDone));
+        }
+    }
+
+    @Test
+    void partialBatchWaitsForOrdinaryAdmissionWithoutAnExtraDelay(@TempDir Path directory)
+            throws Exception {
+        try (Fixture fixture = orderedFixture(directory)) {
+            fixture.holdTailCommit();
+            var writes = fixture.enqueueWrites(31);
+            fixture.replica.step();
+            assertTrue(fixture.sentAfterIndexTwo().isEmpty());
+            fixture.stepWithIo();
+            assertFalse(fixture.sentAfterIndexTwo().isEmpty());
+            fixture.stepWithIo();
+            assertTrue(writes.stream().allMatch(CompletableFuture::isDone));
+            assertEquals(33, fixture.log.lastIndex());
+            assertEquals(2, fixture.log.commitIndex());
+        }
+    }
+
+    /**
+     * Only assembly sees the experimental option. All subsequent dispatch and
+     * storage execution must honor that decision after restoring the property.
+     */
+    private static Fixture orderedFixture(Path directory) {
+        return fixtureWithOption(directory, "true");
+    }
+
+    private static Fixture fixtureWithOption(Path directory, String option) {
+        String previous = System.getProperty(ReplicaStorage.ORDERED_WRITES);
+        try {
+            if (option == null) {
+                System.clearProperty(ReplicaStorage.ORDERED_WRITES);
+            } else {
+                System.setProperty(ReplicaStorage.ORDERED_WRITES, option);
+            }
+            return new Fixture(directory, writeTiming());
+        } finally {
+            if (previous == null) {
+                System.clearProperty(ReplicaStorage.ORDERED_WRITES);
+            } else {
+                System.setProperty(ReplicaStorage.ORDERED_WRITES, previous);
+            }
+        }
+    }
+
+    private static ElectionConfig writeTiming() {
+        return new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+    }
+
+    @Test
     void oldDurableEntriesSendWhileNewAppendStorageIsHeld(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
@@ -804,6 +1240,88 @@ class ReplicaElectionPersistenceTest {
                 stepWithIo();
             }
             assertEquals(1, log.commitIndex());
+        }
+
+        /**
+         * Persists index two locally and retains its original request for a later follower ACK.
+         */
+        private PeerMessage appendUnconfirmedEntry() throws InterruptedException {
+            electAndCommitNoOp();
+            var first = replica.append(new byte[] {2});
+            replica.step();
+            var sent = transport.toB.getLast();
+            assertEquals(2, RaftPeerCodec.replication(sent.payload()).entries().getLast().index());
+            stepWithIo();
+            assertTrue(first.isDone() && !first.isCompletedExceptionally());
+            assertEquals(2, log.lastIndex());
+            assertEquals(1, log.commitIndex());
+            return sent;
+        }
+
+        /**
+         * Persists the first data entry and holds its quorum commit in the manual executor.
+         */
+        private void holdTailCommit() throws InterruptedException {
+            electAndCommitNoOp();
+            var first = replica.append(new byte[] {2});
+            replica.step();
+            var sent = transport.toB.getLast();
+            assertEquals(2, RaftPeerCodec.replication(sent.payload()).entries().getLast().index());
+            acknowledgeFromB(sent, 2);
+            stepWithIo();
+            assertTrue(first.isDone() && !first.isCompletedExceptionally());
+            assertEquals(2, log.lastIndex());
+            assertEquals(2, replica.progress(B).matchIndex());
+            assertEquals(1, log.commitIndex());
+            assertTrue(executor.pending != null);
+        }
+
+        private List<CompletableFuture<LogEntry>> enqueueWrites(int count) {
+            var writes = new ArrayList<CompletableFuture<LogEntry>>();
+            for (int i = 0; i < count; i++) {
+                writes.add(replica.append(new byte[] {(byte) i}));
+            }
+            return writes;
+        }
+
+        /**
+         * Sends a full second batch and observes its early ACK without releasing commit I/O.
+         */
+        private List<CompletableFuture<LogEntry>> stageDuringCommit() {
+            var writes = enqueueWrites(33);
+            replica.step();
+            var sent = sentAfterIndexTwo();
+            assertFalse(sent.isEmpty(), "caught-up B should receive data before commit I/O runs");
+            var batch = RaftPeerCodec.replication(sent.getFirst().payload());
+            assertEquals(2, batch.prevLogIndex());
+            assertEquals(1, batch.prevLogTerm());
+            assertEquals(32, batch.entries().size());
+            assertEquals(34, batch.entries().getLast().index());
+            acknowledgeFromB(sent.getFirst(), 34);
+            for (int i = 0; i < 3; i++) {
+                replica.step();
+            }
+            assertEquals(1, sentAfterIndexTwo().stream().map(PeerMessage::requestId).distinct().count());
+            assertEquals(2, log.lastIndex());
+            assertEquals(1, log.commitIndex());
+            assertEquals(2, replica.progress(B).matchIndex());
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            return writes;
+        }
+
+        private List<PeerMessage> sentAfterIndexTwo() {
+            return transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().stream()
+                            .anyMatch(entry -> entry.index() > 2))
+                    .toList();
+        }
+
+        private void acknowledgeFromB(PeerMessage request, long index) {
+            replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    request.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, index, 0))));
+            replica.step();
         }
 
         private void stepWithIo() {

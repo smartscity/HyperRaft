@@ -30,6 +30,13 @@ final class ReplicaInbox {
                io.hyperraft.runtime.state.WriteApplication application) {
             this(payload, result, application, -1);
         }
+
+        /**
+         * An unpinned request accepts any current Leader term.
+         */
+        boolean acceptsTerm(long term) {
+            return expectedTerm < 0 || expectedTerm == term;
+        }
     }
 
     enum MembershipAction {
@@ -299,8 +306,30 @@ final class ReplicaInbox {
         });
     }
 
+    /**
+     * Transfers a full append batch only when no peer or control event is ahead of it.
+     * Stop and all producers share this arbitration point.
+     */
+    boolean stageAppend(long requiredTerm, Consumer<List<Append>> handler) {
+        ReplicaInboxWork work;
+        synchronized (this) {
+            if (!accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
+                return false;
+            }
+            work = transferAppends(appends.drainFull(requiredTerm), handler);
+        }
+        if (work == null) {
+            return false;
+        }
+        work.execute();
+        return true;
+    }
+
     private ReplicaInboxWork extractAppends(Consumer<List<Append>> handler) {
-        List<Append> batch = appends.drain();
+        return transferAppends(appends.drain(), handler);
+    }
+
+    private ReplicaInboxWork transferAppends(List<Append> batch, Consumer<List<Append>> handler) {
         if (batch.isEmpty()) {
             return null;
         }

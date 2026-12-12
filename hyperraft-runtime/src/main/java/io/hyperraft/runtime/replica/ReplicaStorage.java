@@ -4,6 +4,7 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.PrefixCommitStorage;
 import io.hyperraft.observability.metric.StorageIoObservation;
 
 import java.util.Objects;
@@ -18,8 +19,11 @@ import java.util.function.Consumer;
  * replica dispatcher.
  */
 final class ReplicaStorage {
+    static final String ORDERED_WRITES = "hyperraft.experimental.orderedWrites";
+
     private final ElectionMetadataStorage metadata;
     private final LogStorage log;
+    private final PrefixCommitStorage orderedLog;
     private final Runnable publish;
     private final ElectionMetadata recoveredElection;
     private final StorageIoObservation observation;
@@ -43,6 +47,8 @@ final class ReplicaStorage {
             StorageIoObservation observation) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
+        orderedLog = log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)
+                ? capable : null;
         this.publish = publish;
         this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
         this.observation = Objects.requireNonNull(observation, "observation");
@@ -59,30 +65,50 @@ final class ReplicaStorage {
     }
 
     void submit(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, false);
+        submit(io, after, failed, Kind.BARRIER, null);
     }
 
     /**
      * Admits a Leader append whose old durable prefix can be replicated in memory.
      * Term and destructive storage operations remain full protocol barriers.
+     * Synchronous rejection throws to the submitting owner. Only after acceptance
+     * does the failure continuation own the append receipts.
      */
-    void submitAppend(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, true);
+    void submitAppend(AppendCommitWindow prefix, Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, Kind.APPEND, prefix);
     }
 
     /**
      * Persists a monotonic Leader commit without replacing its durable log prefix.
      *
      * <p>Memory-only replication and validated same-term ACK observation may
-     * proceed. A new append, cold read or second commit still waits for completion.
+     * proceed. A commit covering the durable tail can also overlap one immutable
+     * reservation. Its local I/O still waits for this commit to finish.
      * Failure remains fatal and cannot notify Apply through the success callback.
      */
-    void submitCommit(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, true, true);
+    void submitCommit(long candidate, Runnable io, Runnable after, Consumer<Throwable> failed) {
+        Kind kind = orderedLog != null && candidate == log.lastIndex()
+                ? Kind.TAIL_COMMIT : Kind.COMMIT;
+        submit(io, after, failed, kind, null);
     }
 
     boolean permitsMemoryReplication() {
-        return pending != null && pending.memoryReplication();
+        return pending != null && pending.kind().memoryReplication;
+    }
+
+    /**
+     * Only a monotonic commit of the entire current-term tail leaves a stable
+     * prefix and no older commit to schedule before the reserved append.
+     */
+    boolean permitsReservation() {
+        return pending != null && pending.kind() == Kind.TAIL_COMMIT;
+    }
+
+    /**
+     * Returns the publication window of the active append, if supported.
+     */
+    AppendCommitWindow prefixWindow() {
+        return pending == null ? null : pending.prefix();
     }
 
     /**
@@ -92,25 +118,27 @@ final class ReplicaStorage {
      * completes. It may reject the transfer and let the Replica process retries.
      */
     void submitRecoverable(Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, false, false);
+        submit(io, after, failed, Kind.RECOVERABLE, null);
     }
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
-                        boolean fatal, boolean memoryReplication) {
+                        Kind kind, AppendCommitWindow prefix) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
             completionSignal.observeOwner();
             CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
-            pending = new Operation(future, after, failed, fatal, memoryReplication);
+            pending = new Operation(future, after, failed, kind, prefix);
             future.whenComplete((ignored, failure) -> completionSignal.signal());
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
             }
-            failed.accept(failure);
-            if (fatal) {
+            if (kind != Kind.APPEND) {
+                failed.accept(failure);
+            }
+            if (kind.fatal) {
                 throw failure;
             }
         }
@@ -126,12 +154,17 @@ final class ReplicaStorage {
             completed.future().join();
         } catch (CompletionException failure) {
             completed.failed().accept(failure.getCause());
-            if (completed.fatal()) {
+            if (completed.kind().fatal) {
                 throw failure;
             }
             return true;
         }
-        publish.run();
+        try {
+            publish.run();
+        } catch (RuntimeException | Error failure) {
+            completed.failed().accept(failure);
+            throw failure;
+        }
         completed.after().run();
         return true;
     }
@@ -157,7 +190,30 @@ final class ReplicaStorage {
         return log;
     }
 
+    /**
+     * Optional port fixed at assembly. Without explicit opt-in even capable
+     * adapters keep the ordinary reservation and publication barriers.
+     */
+    PrefixCommitStorage orderedLog() {
+        return orderedLog;
+    }
+
+    /**
+     * The dispatcher's classification of the single active storage operation.
+     */
+    @lombok.RequiredArgsConstructor
+    private enum Kind {
+        BARRIER(true, false),
+        RECOVERABLE(false, false),
+        APPEND(true, true),
+        COMMIT(true, true),
+        TAIL_COMMIT(true, true);
+
+        private final boolean fatal;
+        private final boolean memoryReplication;
+    }
+
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            boolean fatal, boolean memoryReplication) {}
+            Kind kind, AppendCommitWindow prefix) {}
 }

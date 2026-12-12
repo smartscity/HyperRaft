@@ -43,11 +43,8 @@ final class RebalanceAeronAcceptanceTest {
                 }, (node, group) -> !node.equals(new NodeId("node-6")) || group.equals(OTHER), (node, aeron) -> aeron)) {
             ready(cluster);
             int leader = cluster.leaderIndex(GROUP);
-            var entry = cluster.server(leader).append(GROUP,
-                    new DefaultCommandCodec().encode(new CounterStateMachine.Add(7))).get(10, TimeUnit.SECONDS);
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() >= entry.index(), Duration.ofSeconds(20));
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() >= entry.index(), Duration.ofSeconds(20));
-            cluster.server(leader).captureSnapshot(GROUP).get(10, TimeUnit.SECONDS);
+            var write = RebalanceSnapshotWrite.capture(cluster, GROUP, leader,
+                    machines.get(cluster.id(leader)).get(GROUP), 7);
             try (var control = new RebalanceControlProcessFixture(temporary.resolve("control"), cluster, authority, List.of(GROUP, OTHER))) {
                 control.start(true);
                 var plan = preview(control, cluster.id(leader), "preview");
@@ -55,7 +52,7 @@ final class RebalanceAeronAcceptanceTest {
                 assertEquals("SUCCEEDED", result.path("status").asText(), result.toString());
                 assertFalse(cluster.server(leader).replicas().containsKey(GROUP));
                 assertTrue(cluster.server(5).replicas().containsKey(GROUP));
-                assertEquals(7, machines.get(cluster.id(5)).get(GROUP).observedValue());
+                write.verifyDestination(cluster, 5, machines.get(cluster.id(5)).get(GROUP));
                 for (int i = 0; i < cluster.size(); i++) {
                     assertTrue(cluster.server(i).replicas().containsKey(OTHER));
                 }

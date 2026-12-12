@@ -23,6 +23,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class HyperRaftMatrixFleet implements MatrixAccountFleet {
     private record Group(List<AccountStateMachine> machines, HyperRaftServer leader,
+                         AccountStateMachine leaderMachine,
                          HyperRaftNormalLane lane) {}
     private final BenchmarkNodeFleet fleet;
     private final Map<GroupId, Group> groups = new LinkedHashMap<>();
@@ -41,7 +42,7 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
                 awaitBarrier(group, leader);
                 var replicas = List.copyOf(machines.get(group));
                 var machine = replicas.get(fleet.servers().indexOf(leader));
-                groups.put(group, new Group(replicas, leader,
+                groups.put(group, new Group(replicas, leader, machine,
                         new HyperRaftNormalLane(group, leader, machine, codec)));
             }
         } catch (RuntimeException failure) {
@@ -147,14 +148,26 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
     public void verify(Duration timeout) {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
-            if (groups.values().stream().allMatch(group -> group.machines().stream().allMatch(machine ->
-                    machine.snapshot().equals(group.machines().getFirst().snapshot())))) {
+            if (groups.values().stream().allMatch(group -> replicasAgree(group.leaderMachine(), group.machines()))) {
                 return;
             }
             poll();
             LockSupport.parkNanos(100_000);
         }
-        throw new IllegalStateException("matrix replica divergence");
+        var revisions = new LinkedHashMap<GroupId, List<Long>>();
+        groups.forEach((id, group) -> revisions.put(id, group.machines().stream()
+                .map(machine -> machine.snapshot().revision()).toList()));
+        throw new IllegalStateException("matrix replica divergence, revisions=" + revisions);
+    }
+
+    /**
+     * Compares one immutable Leader state with every replica in this pass.
+     * Rereading a follower as the reference could accept two different
+     * revisions if that follower catches up while the verifier walks the list.
+     */
+    static boolean replicasAgree(AccountStateMachine leader, List<AccountStateMachine> machines) {
+        var expected = leader.snapshot();
+        return machines.stream().allMatch(machine -> expected.equals(machine.snapshot()));
     }
 
     @Override

@@ -68,6 +68,13 @@ public final class ReplicaGovernance {
         }
     }
 
+    /**
+     * Gives an admitted control command priority over speculative writes.
+     */
+    boolean hasPending() {
+        return !queue.isEmpty();
+    }
+
     Command<?> poll() {
         return queue.poll();
     }

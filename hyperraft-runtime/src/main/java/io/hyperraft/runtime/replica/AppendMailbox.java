@@ -57,6 +57,22 @@ final class AppendMailbox {
     }
 
     List<ReplicaInbox.Append> drain() {
+        return drain(false, -1);
+    }
+
+    /**
+     * Transfers only a full batch. When a term is required, leave the whole
+     * batch in place if rejection would run callbacks ahead of its predecessor.
+     * A negative term permits ordinary filtering after extraction.
+     */
+    List<ReplicaInbox.Append> drainFull(long requiredTerm) {
+        return drain(true, requiredTerm);
+    }
+
+    private List<ReplicaInbox.Append> drain(boolean fullOnly, long requiredTerm) {
+        if (count == 0) {
+            return List.of();
+        }
         while (building.size() < settings.maxEntries()) {
             if (head == null) {
                 mailbox.drain(value -> head = value);
@@ -74,8 +90,11 @@ final class AppendMailbox {
         boolean full = building.size() == settings.maxEntries()
                 || head != null || batchBytes == settings.maxBytes()
                 || count == settings.capacity() || bytes == settings.queuedBytes();
-        if (!full && clock.getAsLong() - building.getFirst().admittedAt()
-                < settings.maxWait().toNanos()) {
+        if (!full && (fullOnly || clock.getAsLong() - building.getFirst().admittedAt()
+                < settings.maxWait().toNanos())) {
+            return List.of();
+        }
+        if (requiredTerm >= 0 && building.stream().anyMatch(item -> !item.request().acceptsTerm(requiredTerm))) {
             return List.of();
         }
         List<ReplicaInbox.Append> result = building.stream().map(Accepted::request).toList();

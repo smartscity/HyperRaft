@@ -72,12 +72,19 @@ final class ReplicaAgent {
             boolean completionProgress = false;
             if (storage.busy()) {
                 completionProgress = storage.complete();
+                if (!lifecycle.running()) {
+                    return true;
+                }
+                if (completionProgress && !storage.busy() && protocol.resumeAppend()) {
+                    return true;
+                }
                 if (storage.busy()) {
                     boolean acknowledgementProgress = storage.permitsMemoryReplication()
                             && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
                     boolean replicationProgress = storage.permitsMemoryReplication()
                             && protocol.scheduleReplication();
-                    return completionProgress || acknowledgementProgress || replicationProgress
+                    boolean staged = storage.permitsReservation() && protocol.stageAppend();
+                    return staged || completionProgress || acknowledgementProgress || replicationProgress
                             || heartbeatProgress || readProgress;
                 }
             }
@@ -97,9 +104,13 @@ final class ReplicaAgent {
             if (storage.busy()) {
                 return true;
             }
+            protocol.resumeDeferredReplication();
+            if (storage.busy()) {
+                return true;
+            }
             boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
                     protocol::change, protocol::transferLeadership);
-            if (storage.busy()) {
+            if (!lifecycle.running() || storage.busy()) {
                 return true;
             }
             boolean electionProgress = protocol.elect(System.nanoTime());

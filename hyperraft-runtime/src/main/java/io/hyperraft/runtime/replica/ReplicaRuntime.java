@@ -171,7 +171,7 @@ public final class ReplicaRuntime implements AutoCloseable {
      * <p>The server composition root uses this before publication. Live changes
      * are rejected so no retained peer request can be discarded by reconfiguration.
      */
-    public synchronized ReplicaRuntime configureReplication(
+    public ReplicaRuntime configureReplication(
             io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
         agent.configureReplication(settings);
         return this;
@@ -180,12 +180,12 @@ public final class ReplicaRuntime implements AutoCloseable {
     /**
      * Configures bounded append admission before the replica starts.
      */
-    public synchronized ReplicaRuntime configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
+    public ReplicaRuntime configureAppends(io.hyperraft.runtime.config.AppendSettings settings) {
         agent.configureAppends(settings);
         return this;
     }
 
-    public synchronized void start(ExecutorService resources) {
+    public void start(ExecutorService resources) {
         agent.start(resources);
     }
 
@@ -194,10 +194,8 @@ public final class ReplicaRuntime implements AutoCloseable {
     }
 
     /**
-     * Completes at local durability, before quorum commit or business apply.
-     */
-    /**
-     * Carries a reserved local result handle to binding before durable append.
+     * Binds the result handle before publication and completes at local durability.
+     * Quorum commit and business Apply have separate completion boundaries.
      */
     public CompletableFuture<LogEntry> append(byte[] payload,
             io.hyperraft.runtime.state.WriteApplication application) {
@@ -392,7 +390,11 @@ public final class ReplicaRuntime implements AutoCloseable {
         return agent.progress(peer);
     }
 
-    public synchronized void stop() {
+    /**
+     * Stops admission under the agent's lifecycle lock. Receipt callbacks can
+     * reenter stop on the dispatcher, so no facade lock may precede that lock.
+     */
+    public void stop() {
         try {
             agent.stop();
         } finally {
@@ -406,7 +408,7 @@ public final class ReplicaRuntime implements AutoCloseable {
      * <p>The Node lifecycle owner awaits this off the dispatcher before deleting
      * files or replacing this lifetime. Future cancellation is not a drain proof.
      */
-    public synchronized java.util.concurrent.CompletionStage<Void> stopAndDrain() {
+    public java.util.concurrent.CompletionStage<Void> stopAndDrain() {
         try {
             return agent.stopAndDrain();
         } finally {

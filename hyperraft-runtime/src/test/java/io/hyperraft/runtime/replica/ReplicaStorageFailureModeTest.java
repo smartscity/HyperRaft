@@ -38,7 +38,7 @@ class ReplicaStorageFailureModeTest {
             storage.start(io);
             var work = owner.submit(() -> {
                 ownerThread.set(Thread.currentThread());
-                storage.submitCommit(() -> {
+                storage.submitCommit(1, () -> {
                     entered.countDown();
                     try {
                         release.await();
@@ -71,6 +71,27 @@ class ReplicaStorageFailureModeTest {
     }
 
     @Test
+    void failedOwnerPublicationTerminatesTransferredReceipts(@TempDir Path root) throws Exception {
+        var node = new NodeId("node");
+        var group = new GroupId("group");
+        var failure = new IllegalStateException("publication failed");
+        var storage = new ReplicaStorage(new FileElectionMetadataStorage(root, node, group),
+                new FileLogStorage(root, node, group), () -> {
+                    throw failure;
+                }, new ElectionMetadata(0, null));
+        var completed = new AtomicInteger();
+        var rejected = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            storage.start(worker);
+            storage.submitAppend(null, () -> {}, completed::incrementAndGet, rejected::set);
+            storage.pendingCompletion().get(5, TimeUnit.SECONDS);
+            assertEquals(failure, assertThrows(IllegalStateException.class, storage::complete));
+            assertEquals(0, completed.get());
+            assertEquals(failure, rejected.get());
+        }
+    }
+
+    @Test
     void failedCommitAllowsOnlyMemoryProgressAndNeverInvokesApply(@TempDir Path root) throws Exception {
         var node = new NodeId("node");
         var group = new GroupId("group");
@@ -81,11 +102,11 @@ class ReplicaStorageFailureModeTest {
         var failed = new AtomicInteger();
         try {
             storage.start(worker);
-            storage.submitCommit(() -> { throw new IllegalStateException("commit force failed"); },
+            storage.submitCommit(1, () -> { throw new IllegalStateException("commit force failed"); },
                     applied::incrementAndGet, ignored -> failed.incrementAndGet());
             org.junit.jupiter.api.Assertions.assertTrue(storage.permitsMemoryReplication());
             assertThrows(IllegalStateException.class,
-                    () -> storage.submitAppend(() -> {}, () -> {}, ignored -> {}));
+                    () -> storage.submitAppend(null, () -> {}, () -> {}, ignored -> {}));
             assertThrows(ExecutionException.class, () -> storage.pendingCompletion().get(5, TimeUnit.SECONDS));
             assertThrows(CompletionException.class, storage::complete);
             assertEquals(0, applied.get());

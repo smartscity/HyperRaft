@@ -42,6 +42,25 @@ class PeerSendQueueTest {
         assertEquals(1, observation.rejected);
     }
 
+    @Test
+    void deferredPeersShareOneStorageTurnAndDoNotSurviveLeadershipLoss() {
+        PeerSendQueue sends = new PeerSendQueue(2);
+        var first = new NodeId("first");
+        var second = new NodeId("second");
+        sends.defer(first);
+        sends.defer(second);
+        sends.defer(first);
+        assertEquals(2, sends.size());
+        org.junit.jupiter.api.Assertions.assertTrue(sends.needsStorage());
+        org.junit.jupiter.api.Assertions.assertTrue(sends.claimStorageTurn());
+        org.junit.jupiter.api.Assertions.assertFalse(sends.claimStorageTurn());
+        assertEquals(first, sends.poll());
+        sends.defer(first);
+        sends.clear();
+        org.junit.jupiter.api.Assertions.assertFalse(sends.needsStorage());
+        assertNull(sends.poll());
+    }
+
     private static final class CountingSlot implements QueueSlot {
         private int admitted;
         private int drained;

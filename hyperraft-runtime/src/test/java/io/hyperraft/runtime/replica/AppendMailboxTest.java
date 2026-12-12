@@ -76,6 +76,31 @@ class AppendMailboxTest {
         assertTrue(mailbox.offer(request(3, 1)));
     }
 
+    @Test
+    void lookaheadPreservesDeadlineAndChargesUntilTransferOrStop() {
+        AtomicLong clock = new AtomicLong();
+        var mailbox = new AppendMailbox(new AppendSettings(3, 65602, 3, 49152,
+                Duration.ofNanos(10)), clock::get);
+        var first = request(1, 1);
+        assertTrue(mailbox.offer(first));
+        assertTrue(mailbox.drainFull(-1).isEmpty());
+        clock.set(10);
+        assertTrue(mailbox.drainFull(-1).isEmpty());
+        assertEquals(java.util.List.of(first), mailbox.drain());
+        var second = request(2, 32768);
+        var third = request(3, 32768);
+        assertTrue(mailbox.offer(second));
+        assertTrue(mailbox.drainFull(-1).isEmpty());
+        assertTrue(mailbox.offer(third));
+        assertFalse(mailbox.offer(request(4, 1)));
+        assertEquals(java.util.List.of(second), mailbox.drainFull(-1));
+        assertTrue(mailbox.drainFull(-1).isEmpty());
+        var rejected = new ArrayList<ReplicaInbox.Append>();
+        mailbox.discard(rejected::add);
+        assertEquals(java.util.List.of(third), rejected);
+        assertTrue(mailbox.drainFull(-1).isEmpty());
+    }
+
     private static ReplicaInbox.Append request(int id, int bytes) {
         byte[] payload = new byte[bytes];
         payload[0] = (byte) id;

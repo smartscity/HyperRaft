@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""One preloaded-history round with no diagnostics. From the repository root, use -B to avoid Python cache writes."""
+from pathlib import Path
+import argparse, datetime, hashlib, json, os, subprocess, sys, time
+
+sys.path.insert(0, str(Path.cwd()/'scripts/benchmark'))
+from normal_five_changes import replication_options, EFFECTIVE_PAIR, validate_effective
+from normal_matrix import validate_result, ENV_KEYS
+from normal_write_compare import require_matching_dependencies
+
+BASE='fd9fd8888dac4bcd627acff4f3ce692ce0e31871'
+REF='docs/benchmark/analysis/2026-12-13-write-smoke/evidence/run.json'
+PATHS=[':(glob)hyperraft-*/src/main/**', 'scripts/benchmark','gradle','gradlew','gradlew.bat',
+       'build.gradle.kts','settings.gradle.kts','gradle.properties',':(glob)hyperraft-*/build.gradle.kts',
+       ':(glob)hyperraft-*/pom.xml', 'pom.xml']
+PLAN=['before','jraft','after']
+SPEC=dict(name='short-history-4096',groups=1,payload=29,inflight=64,requests=1024,preload=4096,arrivalRate=0,appendEntries=32)
+
+def git(*args):
+    return subprocess.check_output(['git',*args],text=True).rstrip('\n')
+
+def sha(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+def snapshot():
+    # Only measured sources and build inputs. A concurrent edit to an unrelated document/test
+    # does not change the bits used in any child JVM.
+    paths=sorted(set(git('ls-files','--cached','--others','--exclude-standard','-z','--',*PATHS).split('\0'))-{''})
+    files={n:sha(Path(n)) for n in paths if Path(n).is_file()}
+    digest=hashlib.sha256(''.join(v+'  '+k+'\n' for k,v in files.items()).encode()).hexdigest()
+    changed=(set(git('diff','--name-only','-z',BASE,'--',*PATHS).split('\0'))
+             | set(git('ls-files','--others','--exclude-standard','-z','--',*PATHS).split('\0')))-{''}
+    return dict(head=git('rev-parse','HEAD'),count=len(files),sha256=digest,paths=PATHS,
+                changedFromBaseline={n:files.get(n,'ABSENT') for n in sorted(changed)})
+
+def run(args):
+    start=time.monotonic()
+    sn=snapshot()
+    if args.fingerprint:
+        print(sn['sha256'])
+        return
+    if args.built_from:
+        check(sn['sha256']==args.built_from.strip(), 'source fingerprint differs from --built-from')
+    base, candidate, out=[p.resolve() for p in [args.base,args.candidate,args.output]]
+    harness,=candidate.glob('hyperraft-benchmark-*.jar')
+    def jars(directory):
+        return [harness]+sorted(p for p in directory.glob('*.jar') if not p.name.startswith('hyperraft-benchmark-'))
+    def binaries():
+        return {key:{p.name:sha(p) for p in jars(directory)} for key,directory in [('before',base),('after',candidate)]}
+    inputs=binaries()
+    reference=json.loads(git('show',BASE+':'+REF))
+    check(not git('diff','--name-only',reference['runtimeCommits']['after'],BASE,'--',*PATHS), 'reference build drift')
+    expected={k:v for k,v in reference['jars']['after'].items() if not k.startswith('hyperraft-benchmark-')}
+    actual={k:v for k,v in inputs['before'].items() if not k.startswith('hyperraft-benchmark-')}
+    check(expected==actual,'base runtime libraries differ from archived fd9fd88 binaries')
+    require_matching_dependencies(inputs['before'],inputs['after'])
+    check(set(inputs['before'])==set(inputs['after']),'library set drift')
+    for module in {n.split('/')[0] for n in sn['changedFromBaseline'] if '/src/main/java/' in n}:
+        # A source change may be comment-only. Log any unchanged binaries for manual review.
+        names=[k for k in inputs['before'] if k.startswith(module+'-') and k[len(module)+1].isdigit()]
+        if names and module!='hyperraft-benchmark' and not any(inputs['before'][k]!=inputs['after'][k] for k in names):
+            print('WARNING: unchanged binary for changed source',module,flush=True)
+    java=Path(os.environ['JAVA_HOME'])/'bin/java'
+    check(java.is_file(),'set JAVA_HOME to JDK 21')
+    check(not out.exists(),'output must be a fresh directory')
+    plan=PLAN
+    print('candidate',sn['sha256'],'head',sn['head'],'plan',plan,flush=True)
+    if args.preflight:
+        print('Preflight passed. No JVM launched.')
+        return
+    out.mkdir(exist_ok=False)
+    native=out/'native'
+    native.mkdir()
+    record=dict(caseLimitSeconds=150,runLimitSeconds=340,start=now(),status='RUNNING',source=sn,builtFrom=args.built_from,plan=plan,
+                scenario=SPEC,jars=inputs,workingDirectoryCommit=sn['head'],
+                dirtyPaths=git('status','--porcelain').splitlines(),cases=[],
+                runtimeCommits=dict(before=BASE,after=sn['head']+' @ source '+sn['sha256'],jraft='1.4.1'),
+                baselineJarReference=REF,harnessJar=harness.name,
+                note='Common current benchmark jar. For the control, working-directory gitCommit identifies the checkout only. Runtime JAR hashes verified against the previous run and unchanged source between bbf1c5b and fd9fd88.')
+    def save():
+        tmp=out/'run.tmp'
+        tmp.write_text(json.dumps(record,indent=2,ensure_ascii=False)+'\n')
+        tmp.replace(out/'run.json')
+    save()
+    reference_env={}
+    try:
+        for i,variant in enumerate(plan,1):
+            diag=False
+            engine='JRAFT' if variant=='jraft' else 'HYPERRAFT'
+            directory=base if variant=='before' else candidate
+            label=f'{i:02}-{variant}'
+            dest=out/label
+            flags=['-Xms1g','-Xmx1g','--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
+                   '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED','-Dbenchmark.observe=true',
+                   '-Dhyperraft.benchmark.accountHistory=SHARED',*replication_options(EFFECTIVE_PAIR,2)]
+            flags += [f'-Djraft.signal.{k}.dir={native}' for k in ['node.describe','node.metrics','thread.pool.metrics']]
+            main='NormalMatrixCase'
+            argv=[engine,str(dest),str(out/'data'/label),*map(str,SPEC.values())]
+            cmd=[str(java),*flags,'-cp',os.pathsep.join(map(str,jars(directory))),'io.hyperraft.benchmark.'+main,*argv]
+            print(label,now(),'starting',flush=True)
+            case=dict(id=label,variant=variant,engine=engine,main=main,started=now())
+            timeout=min(150,339-(time.monotonic()-start))
+            check(timeout>0,'wall time budget exhausted before '+label)
+            with open(out/(label+'.log'),'w') as log:
+                subprocess.run(cmd,stdout=log,stderr=log,check=True,timeout=timeout)
+            file,=dest.glob('*/matrix.json')
+            result=json.loads(file.read_text())
+            env=json.loads((file.parent/'environment.json').read_text())
+            check(env['gitCommit']==sn['head'] and env['diagnosticRecording']==diag and env['physicalObservation'],'checkout or observation drift')
+            common={k:env[k] for k in ENV_KEYS}
+            check(reference_env.setdefault(diag,common)==common,'child environment drift')
+            check(result['status']=='PASS' and result['accountHistory']=='SHARED','invalid status/history')
+            check(all(result[k]=='PASS' for k in ['replicaAgreement','acknowledgedHistory','calculationPlacement']),'incomplete checks')
+            validate_effective(engine,result['nativeSettings'])
+            sample=validate_result(result,SPEC,engine)
+            check(sample['successful']==1024 and sample['driverDrops']==0,'lost work')
+            check(result['verifiedHistoryPerGroup']=={'group-1':5120},'history mismatch')
+            check(result['committedBefore']['group-1']>=4096,'missing preload')
+            case.update(tps=sample['tps'],latency=sample['issueLatency'],successful=sample['successful'],
+                        elapsedNanos=sample['elapsedNanos'],preload=4096,verifiedHistoryPerGroup=result['verifiedHistoryPerGroup'])
+            case.update(ended=now(),folder=str(file.parent.relative_to(out)))
+            record['cases'].append(case)
+            save()
+            print(label,'PASS',case.get('latency',case.get('correlated')),case.get('tps',''),flush=True)
+        check(inputs==binaries(),'jar drift')
+        check(sn==snapshot(),'source changed during run')
+        check(not any(f.is_file() and f.stat().st_size for f in native.rglob('*')),'native signal logs present')
+        check(time.monotonic()-start<=340,'overall elapsed time exceeded')
+        record.update(status='PASS')
+    except BaseException as e:
+        record.update(status='FAILED',failedCase=label,error=type(e).__name__)
+        save()
+        raise
+    finally:
+        record.update(finished=now(),wallSeconds=time.monotonic()-start)
+        save()
+    print(record['status'],len(record['cases']),round(record['wallSeconds'],2),'seconds',flush=True)
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(description=__doc__)
+    for key in ['base','candidate','output']:
+        ap.add_argument(key,type=Path,nargs='?')
+    ap.add_argument('--fingerprint',action='store_true',help='Print the current SHA-256 over measured sources and exit')
+    ap.add_argument('--built-from',help='Expected candidate source SHA-256 obtained before build')
+    ap.add_argument('--preflight',action='store_true',help='Check jars, paths and fingerprint without launching JVMs')
+    args=ap.parse_args()
+    if not args.fingerprint and not all([args.base,args.candidate,args.output]):
+        ap.error('supply BASE_LIB CANDIDATE_LIB NEW_OUTPUT')
+    run(args)

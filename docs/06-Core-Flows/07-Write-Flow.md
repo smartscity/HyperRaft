@@ -20,13 +20,15 @@ sequenceDiagram
     Rpc->>Server: decoded request
     Server->>Server: reserve receipt and local result credit
     Server->>Replica: admit into bounded append mailbox
-    Replica->>Replica: seal count/byte/time bounded batch; bind each result slot
+    Replica->>Replica: seal bounded batch and bind each result slot
     par Local durability
-        Replica->>Log: append(List) and publish durable batch boundary
+        Replica->>Log: append after any predecessor commit and publish durable batch
     and Eligible caught-up peers
         Replica->>Replica: send immutable reserved batch
     end
-    Replica->>Replica: consume ACK after local durability; advance commit by quorum
+    Replica->>Replica: qualify current-term majority within durable last index
+    Replica->>Log: persist commit separately or with a later append
+    Log-->>Replica: durable commit
     Replica->>State: submit committed index
     State->>Machine: apply committed Command in log order
     Machine-->>State: stable business R
@@ -37,11 +39,14 @@ sequenceDiagram
     Client-->>App: business R
 ```
 
-The local append is asynchronous relative to the Replica Agent. One in-flight
-storage batch owns its reserved indices; durable `lastIndex` remains the recovery
-and local-voter boundary. Replication to caught-up peers can overlap that append,
-but the owner processes ACKs only after storage completion. Term/vote persistence
-precedes write admission. Replication and commit obey the current-term quorum rule. A follower rejects a write with
+The Replica Agent can send one full batch during persistence of the
+preceding tail commit. The [reservation owner](../05-Code-Level-Design/08-Runtime/02-Replica.md#one-batch-behind-a-tail-commit)
+retains its indices and waits for successful predecessor publication before
+local append. An early ACK cannot lift the durable `lastIndex` boundary.
+When a full batch is already queued, the [same publication](../05-Code-Level-Design/08-Runtime/02-Replica.md#commit-during-an-append)
+can advance the older commit without committing the new entries. No extra
+coalescing timer is used. Term and vote persistence precede admission.
+Replication and commit obey the current-term quorum rule. A follower rejects a write with
 a Leader hint and does not append it. The bounded Server receipt remains
 until success, typed failure, timeout, leadership loss, or shutdown; each
 terminal path releases its credit. A sent write whose response is lost is
@@ -68,14 +73,15 @@ extension nor the historical Deprecated label removes the batching objective.
 
 The original durable metadata format is retained. A normal same-segment append
 batch forces data once, publishes metadata once and forces its directory once.
-A later commit publication needs its own metadata and directory forces. Rotation,
+An eligible older commit may share this publication. A separate advance
+still requires its own metadata and directory forces. Rotation,
 conflict truncation and snapshots have additional ordered operations. These costs
 are not repeated per entry in the ordinary append batch. See the owning
 [storage format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
 
 Replication timeouts retransmit the same immutable request and correlation ID.
-One pending batch is retained per effective peer until ACK, conflict response,
-snapshot progress or leadership loss. A retry cannot discard a delayed durable
+The configured window bounds pending data batches per peer. The default
+retains one until ACK, conflict response, snapshot progress or leadership loss. A retry cannot discard a delayed durable
 ACK merely by replacing its ID. Success remains capped by the request's sent
 boundary and local durable log; stale responses cannot rewind newer progress.
 

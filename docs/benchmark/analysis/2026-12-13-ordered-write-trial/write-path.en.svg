@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 728" width="1440" height="728" role="img" aria-labelledby="title detail" xml:lang="en">
+  <title id="title">Normal writes from issue to observed completion</title>
+  <desc id="detail">Stage probes on   ·   128 requests per engine   ·   64 in flight   ·   3 replicas   ·   1 group   ·   Mean time in milliseconds. The replica interval includes follower persistence. It can overlap leader log I/O. Shared publication also overlaps batches. Avoid double counting. N/A means no separate JRaft marker. Each peer allows two data RPCs by configuration and source. Actual occupancy was not measured.</desc>
+  <style>text{font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+  <rect x="0" y="0" width="1440" height="728" rx="0" fill="#ffffff"/>
+  <text x="40" y="50" font-size="33" font-weight="680" fill="#162e44" text-anchor="start">Normal writes from issue to observed completion</text>
+  <text x="1398" y="48" font-size="19" font-weight="520" fill="#435d73" text-anchor="end">2026-12-13</text>
+  <text x="42" y="86" font-size="19" font-weight="400" fill="#435d73" text-anchor="start">Stage probes on   ·   128 requests per engine   ·   64 in flight   ·   3 replicas   ·   1 group   ·   Mean time in milliseconds</text>
+  <rect x="40" y="111" width="1360" height="1" rx="0" fill="#d7e2ea"/>
+  <text x="294" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">1  Admission</text>
+  <rect x="205" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="294" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">244.276</text>
+  <text x="294" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Issue → reservation</text>
+  <path d="M388 215h13m-5 -5l5 5 -5 5" stroke="#1251a6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="205" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="294" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">3.386</text>
+  <text x="294" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Issue → log manager</text>
+  <path d="M388 316h13m-5 -5l5 5 -5 5" stroke="#006757" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="496" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">9  Commit handoff</text>
+  <rect x="407" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="496" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">210.642</text>
+  <text x="496" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">After reservation</text>
+  <path d="M590 215h13m-5 -5l5 5 -5 5" stroke="#1251a6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="407" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="496" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">106.772</text>
+  <text x="496" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">After acceptance</text>
+  <path d="M590 316h13m-5 -5l5 5 -5 5" stroke="#006757" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="698" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">12  Apply starts</text>
+  <rect x="609" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="698" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">59.490</text>
+  <text x="698" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">After handoff</text>
+  <path d="M792 215h13m-5 -5l5 5 -5 5" stroke="#1251a6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="609" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="698" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">6.221</text>
+  <text x="698" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">After handoff</text>
+  <path d="M792 316h13m-5 -5l5 5 -5 5" stroke="#006757" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="900" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">3  Computation</text>
+  <rect x="811" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="900" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">0.032</text>
+  <text x="900" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Execute transfer</text>
+  <path d="M994 215h13m-5 -5l5 5 -5 5" stroke="#1251a6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="811" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="900" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">0.089</text>
+  <text x="900" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Execute transfer</text>
+  <path d="M994 316h13m-5 -5l5 5 -5 5" stroke="#006757" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1102" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">4  State installation</text>
+  <rect x="1013" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="1102" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">0.055</text>
+  <text x="1102" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Publish state</text>
+  <path d="M1196 215h13m-5 -5l5 5 -5 5" stroke="#1251a6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="1013" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="1102" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">0.100</text>
+  <text x="1102" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Publish state</text>
+  <path d="M1196 316h13m-5 -5l5 5 -5 5" stroke="#006757" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1304" y="151" font-size="19" font-weight="630" fill="#162e44" text-anchor="middle">5  Result observed</text>
+  <rect x="1215" y="171" width="178" height="86" rx="11" fill="#eaf2ff"/>
+  <text x="1304" y="208" font-size="28" font-weight="650" fill="#1251a6" text-anchor="middle">2.025</text>
+  <text x="1304" y="238" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Driver sees result</text>
+  <rect x="1215" y="272" width="178" height="86" rx="11" fill="#e1f6ef"/>
+  <text x="1304" y="309" font-size="28" font-weight="650" fill="#006757" text-anchor="middle">0.117</text>
+  <text x="1304" y="339" font-size="16" font-weight="420" fill="#162e44" text-anchor="middle">Driver sees result</text>
+  <text x="41" y="209" font-size="24" font-weight="660" fill="#1251a6" text-anchor="start">HyperRaft</text>
+  <text x="42" y="235" font-size="17" font-weight="460" fill="#435d73" text-anchor="start">src 49798a9c36</text>
+  <text x="41" y="310" font-size="24" font-weight="660" fill="#006757" text-anchor="start">JRaft</text>
+  <text x="42" y="336" font-size="17" font-weight="460" fill="#435d73" text-anchor="start">1.4.1</text>
+  <rect x="40" y="378" width="1360" height="244" rx="14" fill="#f3f7fa"/>
+  <text x="60" y="412" font-size="21" font-weight="630" fill="#162e44" text-anchor="start">Included spans</text>
+  <text x="284" y="412" font-size="19" font-weight="590" fill="#162e44" text-anchor="start">2  Admission to Apply = 9 + 12</text>
+  <text x="713" y="412" font-size="19" font-weight="620" fill="#1251a6" text-anchor="start">HyperRaft   270.132 ms</text>
+  <text x="1031" y="412" font-size="19" font-weight="620" fill="#006757" text-anchor="start">JRaft   112.993 ms</text>
+  <rect x="60" y="432" width="1320" height="1" rx="0" fill="#d7e2ea"/>
+  <text x="305" y="464" font-size="16" font-weight="500" fill="#435d73" text-anchor="middle">Within 9</text>
+  <text x="305" y="494" font-size="19" font-weight="620" fill="#162e44" text-anchor="middle">6  Before log I/O</text>
+  <text x="305" y="543" font-size="22" font-weight="620" fill="#1251a6" text-anchor="middle">56.666</text>
+  <text x="305" y="588" font-size="22" font-weight="620" fill="#006757" text-anchor="middle">18.436</text>
+  <text x="541" y="464" font-size="16" font-weight="500" fill="#435d73" text-anchor="middle">Within 9</text>
+  <text x="541" y="494" font-size="19" font-weight="620" fill="#162e44" text-anchor="middle">7  Leader log sync</text>
+  <text x="541" y="543" font-size="22" font-weight="620" fill="#1251a6" text-anchor="middle">148.744</text>
+  <text x="541" y="588" font-size="22" font-weight="620" fill="#006757" text-anchor="middle">52.766</text>
+  <text x="777" y="464" font-size="16" font-weight="500" fill="#435d73" text-anchor="middle">Within 9</text>
+  <text x="777" y="494" font-size="19" font-weight="620" fill="#162e44" text-anchor="middle">8  First replica ACK</text>
+  <text x="777" y="543" font-size="22" font-weight="620" fill="#1251a6" text-anchor="middle">163.260</text>
+  <text x="777" y="588" font-size="22" font-weight="620" fill="#006757" text-anchor="middle">89.779</text>
+  <text x="1013" y="464" font-size="16" font-weight="500" fill="#435d73" text-anchor="middle">Within 12</text>
+  <text x="1013" y="494" font-size="19" font-weight="620" fill="#162e44" text-anchor="middle">10  Before commit I/O</text>
+  <text x="1013" y="543" font-size="22" font-weight="620" fill="#1251a6" text-anchor="middle">0.184</text>
+  <text x="1013" y="588" font-size="22" font-weight="620" fill="#435d73" text-anchor="middle">N/A</text>
+  <text x="1249" y="464" font-size="16" font-weight="500" fill="#435d73" text-anchor="middle">Within 12</text>
+  <text x="1249" y="494" font-size="19" font-weight="620" fill="#162e44" text-anchor="middle">11  Commit metadata</text>
+  <text x="1249" y="543" font-size="22" font-weight="620" fill="#1251a6" text-anchor="middle">55.467</text>
+  <text x="1249" y="588" font-size="22" font-weight="620" fill="#435d73" text-anchor="middle">N/A</text>
+  <rect x="894" y="451" width="1" height="149" rx="0" fill="#d7e2ea"/>
+  <text x="60" y="543" font-size="20" font-weight="640" fill="#1251a6" text-anchor="start">HyperRaft</text>
+  <text x="60" y="588" font-size="20" font-weight="640" fill="#006757" text-anchor="start">JRaft</text>
+  <text x="42" y="662" font-size="18" font-weight="440" fill="#435d73" text-anchor="start">The replica interval includes follower persistence. It can overlap leader log I/O. Shared publication also overlaps batches. Avoid double counting.</text>
+  <text x="42" y="694" font-size="18" font-weight="440" fill="#435d73" text-anchor="start">N/A means no separate JRaft marker. Each peer allows two data RPCs by configuration and source. Actual occupancy was not measured.</text>
+</svg>

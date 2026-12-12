@@ -15,6 +15,7 @@ final class PeerSendQueue {
     private final int capacity;
     private final LinkedHashSet<NodeId> pending = new LinkedHashSet<>();
     private final QueueSlot observation;
+    private boolean needsStorage;
 
     PeerSendQueue(int capacity) {
         this(capacity, QueueSlot.DISABLED);
@@ -41,6 +42,28 @@ final class PeerSendQueue {
         observation.admitted();
     }
 
+    /**
+     * Retains a cold read or snapshot in the existing bounded queue. One service
+     * turn at the next idle boundary is shared by all deferred peers.
+     */
+    void defer(NodeId peer) {
+        offer(peer);
+        needsStorage = true;
+    }
+
+    boolean needsStorage() {
+        return needsStorage;
+    }
+
+    /**
+     * Consumes one opportunity, never a second queue or a per-peer worker.
+     */
+    boolean claimStorageTurn() {
+        boolean claimed = needsStorage;
+        needsStorage = false;
+        return claimed;
+    }
+
     NodeId poll() {
         if (pending.isEmpty()) {
             return null;
@@ -62,5 +85,6 @@ final class PeerSendQueue {
     void clear() {
         observation.cleared(pending.size());
         pending.clear();
+        needsStorage = false;
     }
 }

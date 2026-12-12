@@ -26,6 +26,31 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Default write scheduling after the ordered write trials
+
+The [default run](analysis/2026-12-13-ordered-write-default/final-report.en.md)
+([中文](analysis/2026-12-13-ordered-write-default/final-report.zh-CN.md))
+used a common corrected benchmark driver and `EFFECTIVE_V1` for all three
+variants. Each completed two empty-history cases of 1,024 transfers. The
+ordered write experiment was off. Pooled throughput was 170.5 writes/s on
+`fd9fd88`, 167.9 with the updated runtime and 454.9 on JRaft. The difference
+between the HyperRaft versions was within 5%. Both missed JRaft latency parity.
+
+The [first attempt](analysis/2026-12-13-ordered-write-default-failed/appendix.en.md)
+failed history verification. It is excluded. A deterministic test reproduced
+a moving comparison target in the old verifier. Each pass now compares every
+replica against one immutable Leader state before full per-transfer checks.
+The failed sample did not record which replica or field differed.
+
+The [ordered write candidate](analysis/2026-12-13-ordered-write-pipeline/final-report.en.md)
+([中文](analysis/2026-12-13-ordered-write-pipeline/final-report.zh-CN.md))
+lost throughput with empty history and gained throughput with 4,096 preloaded
+transfers against its own controls. The latter had one sample per variant.
+These measurements precede the opt-in gate and verifier fix. They do not
+measure the default runtime with preloaded history.
+
+### Earlier correctness repair
+
 The local timed smoke run used a common `bbf1c5b` harness to compare
 HyperRaft before (`52858aa`) and after (`bbf1c5b`) the repair with JRaft 1.4.1.
 Each variant completed two 1,024-write cases without preload. Repaired

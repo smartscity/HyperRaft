@@ -26,6 +26,17 @@ The [Segmented Log Format](07-Segmented-Log-Format.md) is the single source of
 truth for the current file layout, record codes, checksums, crash ordering,
 legacy image migration, and recovery validation.
 
+## Optional publication of an older commit
+
+`PrefixCommitStorage` extends the existing port for adapters that can read
+published term and index metadata from memory during a monotonic write.
+Its `appendWithCommit` operation accepts a nonempty batch and a nonblocking
+supplier of a quorum-qualified **older** prefix. The built-in file adapter
+and Server observation decorator support it. Other adapters retain separate
+append and commit calls and do not perform speculative admission during commit.
+The [format contract](07-Segmented-Log-Format.md#write-and-crash-model)
+defines the bounds, sampling point and failure behavior.
+
 ## Optional durable memory replication view
 
 `LogStorage.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes)` is an
@@ -36,7 +47,7 @@ FileLogStorage mutation monitor, or performs a cold fallback. The existing
 bounded recent-entry owner supplies payloads and prefix identity; metadata
 identity and destructive-mutation generation validate one coherent view.
 
-Runtime may consume a hit during a classified Leader APPEND, whose old durable
+Runtime may consume a hit during a classified Leader APPEND or COMMIT, whose old durable
 prefix is unchanged. Destructive mutation, snapshots, term persistence and other
 storage operations remain barriers. A returned view cannot be retained across
 those transitions. MISS uses the existing shared I/O worker. One legal oversized

@@ -75,17 +75,64 @@ ACK. Stale-term heartbeats never refresh the timer.
 
 ## Bounded normal-write progress
 
-The single storage slot remains the reservation barrier for ordinary appends.
-Leader APPEND and monotonic Leader COMMIT operations permit memory-only durable
-prefix replication and same-term successful head ACK observation while pending.
-Cold reads, snapshot work, election persistence and other operations remain full
-barriers. Commit completion rechecks quorum eligibility once because later ACKs
-may have arrived during its I/O; it does not require retransmission to resume.
-Apply notification still follows successful commit persistence.
+The [ordered write experiment](../../03-Configuration/02-Cluster-And-Node.md#ordered-write-experiment)
+controls early reservation and shared publication. With the experiment off
+the dispatcher waits for the current operation to complete before reserving
+another batch and persists commits separately. Receipt lifetime checks and
+bounded peer scheduling apply in either mode.
 
-Storage completion signals unpark the already existing owner thread. The signal
-never executes protocol continuations; failure and success are consumed by the
-owner as before. This avoids waiting for the next idle polling timeout while
-preserving the single storage slot. Local append completion checks durable quorum
-eligibility before delivering local receipt callbacks. Empty-slot ACK priority
-from the earlier experiment is removed; ordinary inbox fairness remains intact.
+The dispatcher owns one storage mutation and at most one bounded append
+batch, either staged or submitted. During a monotonic Leader APPEND or
+COMMIT it can observe same-term successful responses at the head of the
+peer inbox and replicate the durable prefix from memory. Cold reads, term
+persistence, snapshot I/O and destructive writes remain barriers.
+
+### One batch behind a tail commit
+
+Only a Leader commit covering the entire durable tail on a capable adapter
+allows early reservation. The inbox retains a partial batch and its original
+deadline and byte credits. A full batch can transfer only when no peer or
+local control item is queued. Pending leadership and governance commands,
+active transfer or membership work, and deferred cold replication also
+take priority. The owner checks lifetime and term again after completing
+stale requests because a callback can stop the replica.
+
+`LeaderAppendFlow` binds the immutable batch and may send it to eligible
+peers against the existing durable prefix. The owner retains its byte credit
+and local receipts. Early acknowledgements remain subject to local durability,
+term, peer, request and window checks. Commit completion must succeed before
+the reserved append reaches the worker. Dispatch resumes that exact reservation
+before another operation can reuse its indices. A mismatched prefix is fatal.
+A failed predecessor, rejection or shutdown terminates every reserved receipt.
+Already offered entries have an uncertain outcome. The agent serializes stop
+and protocol dispatch without an outer facade lock.
+
+### Commit during an append
+
+At an append completion, a quorum-qualified durable tail may share the
+publication of an already full successor. The owner never waits for the
+batch to fill. `LeaderAppendOpportunity` enforces the same control priorities
+as early reservation. The inbox checks all pinned terms before transferring
+the batch. A mismatch leaves it queued, so its rejection callbacks cannot run
+before the earlier receipts. On synchronous rejection of a combined operation
+the dispatcher fails the predecessor before returning failure to the inbox.
+
+During an ordinary append, including a partial batch, the owner may also
+qualify an older durable prefix while the batch is being forced.
+Both paths use the same
+current-term quorum algorithm. A per-append
+`AppendCommitWindow` transfers only a monotonically increasing index to the
+[storage capability](../05-Storage/01-Log.md#optional-publication-of-an-older-commit).
+The storage worker cannot make Raft decisions. The dispatcher joins the
+publication, signals Apply for any included progress and rechecks late ACKs
+before completing local receipts. A commit-only completion also rechecks
+quorum progress, so no new response is needed.
+
+In a combined publication the commit submission and I/O markers indicate
+the worker's sampling point after the data force. They do not measure the
+time of the original quorum decision or isolate executor queue latency.
+
+Storage signals wake the existing owner. Cold reads and snapshot sends
+deferred during eligible storage work share a bounded scheduling opportunity
+before fresh inbox work. Peer retries keep their original identity. No
+per-Group thread or second storage worker is introduced.

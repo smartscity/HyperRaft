@@ -104,13 +104,6 @@ final class ReplicaAssembler {
                 election, storage, peers, transitions, committed, install::installing,
                 membership, observation.replication(), timeline, observation.queues().inbox().bytes());
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
-        var appends =
-                new LeaderAppendFlow(
-                        election,
-                        storage,
-                        leader,
-                        () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED, timeline,
-                        observation.queues().inbox().bytes());
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
         var preconditions = new TransferPreconditions(identity, election, membership,
@@ -123,6 +116,12 @@ final class ReplicaAssembler {
                 new io.hyperraft.runtime.replica.transfer.TargetTransferGate(identity),
                 preconditions, quorum, leader, peers, votes, election, governed::blocked);
         var leadership = new LeadershipProtocol(votes, transfers);
+        var inbox = new ReplicaInbox(topology, membership, observation.queues().inbox());
+        var writes = new LeaderWriteAdmission(election, lifecycle,
+                () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install);
+        var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
+                observation.queues().inbox().bytes(), opportunity);
         var dispatcher =
                 new PeerMessageDispatcher(
                         Map.of(
@@ -147,7 +146,7 @@ final class ReplicaAssembler {
                 changes, membership, governed);
         return new ReplicaAgent(
                 lifecycle,
-                new ReplicaInbox(topology, membership, observation.queues().inbox()),
+                inbox,
                 storage,
                 protocol,
                 new ReplicaReadFlow(reads, election, log),

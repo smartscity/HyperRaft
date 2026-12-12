@@ -134,3 +134,15 @@ retained bytes on acknowledgement or invalidation. These settings do not change
 local durability, quorum or client completion semantics. No performance-optimal
 window has been established. The benchmark harness alone maps
 `benchmark.replication.requests` to these explicit startup settings.
+
+## Ordered write experiment
+
+The JVM option `-Dhyperraft.experimental.orderedWrites=true` opts into
+[ordered write publication](../05-Code-Level-Design/08-Runtime/02-Replica.md#bounded-normal-write-progress).
+It is **off by default**. Each Replica samples the option once at assembly.
+Set it before process startup and keep it fixed for the process lifetime.
+Adapters without the optional storage capability always use separate operations.
+This switch does not change the peer window, force requirements, storage format
+or Apply boundary. Record the option in the JVM arguments for experiments.
+The [short trial](../benchmark/analysis/2026-12-13-ordered-write-pipeline/final-report.en.md)
+showed a throughput regression on empty history. Keep the default for normal use.

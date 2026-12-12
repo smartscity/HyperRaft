@@ -93,6 +93,16 @@ less uncommitted tail, which Raft replication can restore; it never exposes a
 discarded record as committed. A failed mutation poisons the live adapter and
 requires reopening it through recovery.
 
+A Leader append can publish an already eligible older commit in the same
+v1 image as the new tail. After forcing all touched segments, the worker
+samples the operation-local commit supplier once. The sampled index must
+lie between the old durable commit and the old durable last index, inclusive.
+The new batch cannot qualify itself. An invalid sample, failed force or
+publication error poisons the adapter. Reopen uses the authoritative image
+as above. If the old image survives, recovery discards any orphan suffix.
+If the new image survives, recovery replays only through its commit index.
+A later advance still needs its own durable publication.
+
 Snapshot capture first durably publishes the Snapshot through Snapshot storage.
 `compactPrefix` then publishes `(boundaryIndex, boundaryTerm)` in `log.meta`
 before deleting whole obsolete segments. A partial first retained segment stays
@@ -185,8 +195,9 @@ present safety or correctness need.
 
 The ordinary Leader inbox now supplies the existing list append port with a real
 bounded storage batch. Followers retain list suffix replacement. The normal
-same-segment batch has one data force and one metadata/parent-directory publication;
-a subsequent commit update still requires its own metadata and directory forces.
+same-segment batch has one data force and one metadata/parent-directory publication.
+An older eligible commit can share the metadata image as described above.
+A separate commit update still requires its own metadata and directory forces.
 Header creation/rotation, truncation and snapshot publication add their documented
 operations. No data, metadata or directory force has been removed or made optional.
 
