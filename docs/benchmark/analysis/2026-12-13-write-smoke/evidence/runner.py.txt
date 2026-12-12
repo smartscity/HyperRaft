@@ -1,0 +1,92 @@
+"""One short local check. Pass the pre-fix and repaired installDist lib directories and a new output directory."""
+from pathlib import Path
+import datetime, hashlib, json, os, subprocess, sys, time
+sys.path.insert(0,str(Path.cwd()/'scripts/benchmark'))
+from normal_five_changes import replication_options, EFFECTIVE_PAIR, validate_effective
+from normal_matrix import validate_result
+from normal_write_compare import require_matching_dependencies
+from normal_stage_analysis import analyze
+from normal_repeated_analysis import distribution
+from zipfile import ZipFile
+
+base, current, out = [Path(arg).resolve() for arg in sys.argv[1:]]
+old='52858aa3f4d273ba2a4166479af01d8fcbb02f6d'
+new='bbf1c5b489a9adf2620b17b067ad852c98c7e4c5'
+def git(*args):
+    return subprocess.check_output(['git',*args],text=True).strip()
+def save(path,value):
+    path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def check(predicate,reason):
+    if not predicate:
+        raise ValueError(reason)
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def jars(directory):
+    return [harness]+sorted(p for p in directory.glob('*.jar') if not p.name.startswith('hyperraft-benchmark-'))
+def identity(directory):
+    return {p.name:sha(p) for p in jars(directory)}
+harness,=current.glob('hyperraft-benchmark-*.jar')
+inputs={k:identity(d) for k,d in [('before',base),('after',current)]}
+require_matching_dependencies(inputs['before'],inputs['after'])
+check(set(inputs['before'])==set(inputs['after']),'library set drift')
+check(git('rev-parse','HEAD')==new,'run at the repaired commit')
+check(not git('diff','--name-only','HEAD','--',':(glob)hyperraft-*/src/**','scripts','*gradle*'),'uncommitted code')
+out.mkdir(exist_ok=False)
+native=out/'native'
+native.mkdir()
+spec=dict(name='short-empty',groups=1,payload=29,inflight=64,requests=1024,preload=0,arrivalRate=0,appendEntries=32)
+plan=['before','jraft','after','after','jraft','before','diag-h','diag-j']
+record=dict(start=now(),harnessCommit=new,runtimeCommits={'before':old,'after':new,'jraft':'1.4.1'},
+            workingDirectoryCommit=git('rev-parse','HEAD'),dirtyPaths=git('status','--porcelain').splitlines(),
+            note='All children run from the common harness checkout. For before, runtime identity is in runtimeCommits and jars, not environment.gitCommit.',
+            jars=inputs,scenario=spec,plan=plan,cases=[])
+save(out/'run.json',record)
+java=str(Path(os.environ['JAVA_HOME'])/'bin/java')
+start=time.monotonic()
+for i,variant in enumerate(plan,1):
+    diag=variant.startswith('diag-')
+    engine='JRAFT' if variant in ['jraft','diag-j'] else 'HYPERRAFT'
+    directory=base if variant=='before' else current
+    label=f'{i:02}-{variant}'
+    dest=out/label
+    flags=['-Xms1g','-Xmx1g','--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
+           '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED','-Dbenchmark.observe=true',
+           '-Dhyperraft.benchmark.accountHistory=SHARED',*replication_options(EFFECTIVE_PAIR,2)]
+    flags += [f'-Djraft.signal.{k}.dir={native}' for k in ['node.describe','node.metrics','thread.pool.metrics']]
+    if diag:
+        flags+=['-Dhyperraft.diagnostics=true','-Dbenchmark.normalWriteProbes=true',
+            '-Dbenchmark.replicationProbes=true','-Dbenchmark.stage.requests=128',f'-javaagent:{harness}']
+    main='NormalStageCase' if diag else 'NormalMatrixCase'
+    args=[engine,str(dest),str(out/'data'/label)]
+    if not diag:
+        args+=list(map(str,spec.values()))
+    cmd=[java,*flags,'-cp',os.pathsep.join(map(str,jars(directory))),'io.hyperraft.benchmark.'+main,*args]
+    print(label,now(),'starting',flush=True)
+    case=dict(id=label,variant=variant,engine=engine,main=main,started=now())
+    with open(out/(label+'.log'),'w') as log:
+        subprocess.run(cmd,stdout=log,stderr=log,check=True,timeout=min(95,360-(time.monotonic()-start)))
+    file,=dest.glob('*/account.json' if diag else '*/matrix.json')
+    result=json.loads(file.read_text())
+    env=json.loads((file.parent/'environment.json').read_text())
+    check(env['gitCommit']==new and env['diagnosticRecording']==diag and env['physicalObservation'],'checkout or observation drift')
+    check(result['status']=='PASS' and result['accountHistory']=='SHARED','invalid status/history')
+    check(all(result[k]=='PASS' for k in ['replicaAgreement','acknowledgedHistory','calculationPlacement']),'incomplete checks')
+    validate_effective(engine,result['nativeSettings'])
+    if diag:
+        check(result['successful']==128 and result['fixedRequests']==128,'diagnostic count')
+        analysis=analyze(file.parent,engine,128)
+        case.update(correlated=analysis['correlated'])
+    else:
+        summary=validate_result(result,spec,engine)
+        check(summary['successful']==spec['requests'] and summary['driverDrops']==0,'lost work')
+        case.update(tps=summary['tps'],latency=summary['issueLatency'],successful=summary['successful'],elapsedNanos=summary['elapsedNanos'])
+    case.update(ended=now(),folder=str(file.parent.relative_to(out)))
+    record['cases'].append(case)
+    save(out/'run.json',record)
+    print(label,'PASS',case.get('latency',case.get('correlated')),case.get('tps',''),flush=True)
+check(inputs=={'before':identity(base),'after':identity(current)},'jar drift')
+check(not any(f.is_file() and f.stat().st_size for f in native.rglob('*')),'native log interference')
+record.update(finished=now(),wallSeconds=time.monotonic()-start,status='PASS')
+save(out/'run.json',record)

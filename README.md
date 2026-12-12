@@ -12,6 +12,14 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
+**Write performance on December 13, 2026.** In a short local test with one
+group, three replicas and 64 outstanding transfers, HyperRaft processed
+141 writes/s and JRaft 1.4.1 processed 425 writes/s. The
+[correctness repairs](docs/engineering/Write-Path-Correctness-2026-12-13.md)
+passed their checks. Both rounds missed latency parity.
+See the [measurements and traces](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.en.md)
+or [中文报告](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.zh-CN.md).
+
 ## Why HyperRaft
 
 A fast network is only one part of a fast replicated application. A request also
@@ -159,8 +167,10 @@ That goal has several concrete dimensions:
 
 Performance comparisons must use equivalent durability and consistency settings,
 with hardware, payloads, group counts, load, and latency distributions disclosed.
-Numerical throughput and latency targets remain to be established through a
-separately scoped performance phase.
+For [normal account writes](docs/engineering/Write-Path-Correctness-2026-12-13.md#performance-acceptance),
+the first target is mean and P99 latency at or below JRaft for both empty and
+preloaded histories. The next target halves JRaft's mean while keeping P99
+at or below JRaft's. Production capacity remains unverified.
 
 ## Current stage
 
@@ -204,8 +214,8 @@ bootstrap and cross-Cluster ownership migration require separate reviewed contra
 
 The [test gates](docs/testing/README.md) and
 [observability acceptance status](docs/observability/07-Acceptance-Status.md)
-record evidence and open work. The separate [continuous Benchmark platform](docs/engineering/Benchmark-Platform.md)
-supports framework correctness tests and separately authorized measurements;
-timed Benchmark is NOT RUN in this delivery and normal builds exclude that module.
-A formal performance baseline remains
-unestablished. This README makes no measured performance claim against JRaft or Aeron.
+record evidence and open work. Normal builds exclude the
+[Benchmark platform](docs/engineering/Benchmark-Platform.md).
+The [JRaft comparison guide](docs/benchmark/JRAFT-COMPARISON.md) separates
+the local embedded smoke run from the full paired comparison and multi-host
+capacity tests. Both broader evaluations remain outstanding.

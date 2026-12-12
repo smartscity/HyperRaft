@@ -1,11 +1,9 @@
 # Write-path verification commands
 
-Use JDK 21. Run from the repository root after building the current checkout.
-The 2026-10-25 handoff assigns timed execution and performance reports to the user;
-the implementation agent runs correctness tests only after that handoff.
+Use JDK 21 and run from the repository root. Set `JAVA_HOME` to your JDK 21
+installation. Timed execution requires separate authorization.
 
 ```sh
-export JAVA_HOME="$HOME/.sdkman/candidates/java/21.0.12+1.1-tem" # This workstation; elsewhere use your installed JDK 21
 ./gradlew :hyperraft-benchmark:installDist -PincludeBenchmark=true --no-daemon --console=plain
 export JAVA_OPTS='-Dbenchmark.observe=true'
 RUN_ROOT="$(mktemp -d /tmp/hyperraft-write-check.XXXXXX)"
@@ -13,16 +11,34 @@ BENCH=hyperraft-benchmark/build/install/hyperraft-benchmark/bin/hyperraft-benchm
 echo "$RUN_ROOT"
 ```
 
-Keep the checkout unchanged between engines. These commands start sequential,
-independent JVMs with three durable replicas sharing one host and disk. They do
-not establish physical multi-machine capacity. Neither engine disables sync;
-both acknowledge after majority durability and Leader apply. The JRaft adapter
-releases its four RPC workers after submission and sends the response asynchronously
-after apply, so four workers no longer cap consensus concurrency at four.
+Keep the checkout unchanged between engines. Both engines acknowledge after
+majority durability and Leader Apply. These local runs share one host and
+disk, so multi-machine capacity remains unverified.
+
+## Normal account writes across engines
+
+Use a clean checkout and the setup above. This fixed-work check verifies
+the embedded account path on HyperRaft and JRaft 1.4.1 with 128 requests
+per engine. It starts a separate JVM per engine with three replicas and
+one Group. The comparison excludes client RPC latency.
+
+```sh
+python3 -B scripts/benchmark/normal_five_changes.py compatibility --effective-pair \
+  --output "$RUN_ROOT/compatibility" --data-root "$RUN_ROOT/compatibility-data"
+```
+
+Check `nativeSettings.replicationPolicy` in the generated `account.json`
+files. HyperRaft's configured 2 and JRaft's configured 1 both permit two
+data batches in flight per peer. The adapter records actual occupancy as
+`NOT_MEASURED_IN_CASE`. See the [comparison guide](../docs/benchmark/JRAFT-COMPARISON.md)
+for the workload boundaries and the [write-path verification record](../docs/engineering/Write-Path-Correctness-2026-12-13.md)
+for the separate `run --effective-pair` and `validate --effective-pair` commands.
 
 ## HyperRaft / JRaft Counter comparison
 
-The default quick comparison uses one Group and 8 in-flight requests:
+The default quick comparison uses one Group and 8 in-flight requests.
+The JRaft adapter releases its four RPC workers after submission and sends
+the response asynchronously after Apply.
 
 ```sh
 python3 scripts/benchmark/compare_quick.py \
@@ -30,7 +46,7 @@ python3 scripts/benchmark/compare_quick.py \
 ```
 
 For concurrency 1 / 8 / 32, three iterations per case, 10 s warmup and 30 s
-measurement per iteration:
+measurement per iteration, use the following suite.
 
 ```sh
 python3 scripts/benchmark/compare_quick.py \
@@ -41,10 +57,11 @@ python3 scripts/benchmark/compare_quick.py \
 
 Read `compare/comparison.md` and `comparison.json`. Per-engine reports, environment,
 source fingerprints, raw histograms, errors and process logs remain beneath the
-same directory. Fixed engine order and a shared host limit causal claims; repeat
-under controlled conditions before treating differences as stable. Invalid or
-incomplete samples remain invalid, with no hidden retries. JRaft comparison
-supports one Group; the separate HyperRaft suite below covers multiple Groups.
+same directory. Fixed engine order and a shared host limit causal claims.
+Invalid or incomplete samples remain invalid, with no hidden retries.
+Both Counter suites above use one Group. The [Multi-Group JRaft adapter](../docs/engineering/Benchmark-Multi-Group-Adapter-2026-10-29.md)
+also supports persisted cases with three or five replicas and a shared
+client in-flight budget.
 
 ## Ordinary HyperRaft write path
 

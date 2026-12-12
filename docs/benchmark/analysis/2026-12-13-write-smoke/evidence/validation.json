@@ -1,0 +1,66 @@
+{
+  "01-before": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "02-jraft": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "03-after": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "04-after": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "05-jraft": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "06-before": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "driverDrops": 0
+  },
+  "07-diag-h": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 128,
+    "recomputedTraces": 128
+  },
+  "08-diag-j": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 128,
+    "recomputedTraces": 128
+  }
+}

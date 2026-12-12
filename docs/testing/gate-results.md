@@ -1,7 +1,7 @@
 # Current Gate results
 
-Generated 2026-10-29 13:41 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: Java 21 full clean build with benchmark framework: PASS (22m 21s). Benchmark: Framework correctness tests RUN; timed Benchmark NOT_RUN.
+Generated 2026-12-12 17:36 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: Java 21 clean build including benchmark framework on bbf1c5b PASS (33 min 19 s). Benchmark: Local short account writes RUN (six timed cases and two diagnostic cases). Full paired comparison NOT RUN.
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.
