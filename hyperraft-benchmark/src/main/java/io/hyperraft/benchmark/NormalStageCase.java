@@ -44,7 +44,7 @@ public final class NormalStageCase {
                         Map.entry("readMode", "startup-barrier-only")));
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("fixedRequests", fixedRequests);
-        report.put("replicationWindowRequested", Integer.getInteger("benchmark.replication.requests", 1));
+        report.put("replicationWindowRequested", BenchmarkReplicationPolicy.configured().requests());
         report.put("accountHistory", io.hyperraft.benchmark.account.AccountHistoryPolicy.configured().name());
         report.putAll(Map.of("status", "INVALID", "engine", engine.name(), "mode", "NORMAL",
                 "nodes", 3, "groups", 1, "inflight", 64, "batchLimit", 1,

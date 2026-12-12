@@ -47,10 +47,16 @@ class AccountReplicationTest {
                 }
                 assertEquals(0, machine.entered.getCount(), "commit reached paused Leader apply");
                 assertEquals(100, machine.delegate.snapshot().accounts().get(0).balance());
-                while (!response.isDone() && System.nanoTime() < deadline) {
+                var unsent = lane.submit(new Request(92, 0, -1, 10), Duration.ofMillis(10));
+                while ((!response.isDone() || !unsent.isDone()) && System.nanoTime() < deadline) {
                     lane.poll();
                     Thread.sleep(1);
                 }
+                assertTrue(unsent.isDone(), "queued deadline must not depend on the active apply");
+                var expired = assertThrows(java.util.concurrent.CompletionException.class, unsent::join);
+                assertEquals(io.hyperraft.runtime.precompute.PrecomputationFailure.Reason.TIMEOUT,
+                        ((io.hyperraft.runtime.precompute.PrecomputationFailure) expired.getCause()).reason());
+                assertTrue(response.isDone());
                 var failure = assertThrows(java.util.concurrent.CompletionException.class, response::join);
                 assertEquals(io.hyperraft.runtime.precompute.PrecomputationFailure.Reason.UNKNOWN_OUTCOME,
                         ((io.hyperraft.runtime.precompute.PrecomputationFailure) failure.getCause()).reason());

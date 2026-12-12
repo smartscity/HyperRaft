@@ -112,11 +112,11 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
 
     @Override
     public Map<String, Object> nativeSettings() {
-        return Map.of("replicationWindowRequested", Integer.getInteger("benchmark.replication.requests", 1),
-                "nodes", 3, "groups", groups.size(), "applyStripesPerNode", 2,
-                "appendEntries", Integer.getInteger("benchmark.append.entries", 32),
-                "appendBytes", 49152, "batchWaitNanos", 0,
-                "durability", "WAL force; metadata replace and directory force; committed Apply success");
+        var result = new LinkedHashMap<>(fleet.nativeSettings());
+        result.put("nodes", fleet.servers().size());
+        result.put("groups", groups.size());
+        result.put("durability", "WAL force; metadata replace and directory force; committed Apply success");
+        return Map.copyOf(result);
     }
 
     @Override

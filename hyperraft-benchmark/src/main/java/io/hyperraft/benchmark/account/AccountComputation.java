@@ -33,11 +33,10 @@ public final class AccountComputation {
             Account source = overlay.getOrDefault(request.source(), base.accounts().get(request.source()));
             Account destination = request.destination() < 0 ? null
                     : overlay.getOrDefault(request.destination(), base.accounts().get(request.destination()));
-            if (source == null || (request.destination() >= 0 && destination == null)) {
-                throw new IllegalArgumentException("account outside this Group");
-            }
             Status status = Status.INSUFFICIENT_FUNDS;
-            if (source.balance() >= request.amount()) {
+            if (source == null || (request.destination() >= 0 && destination == null)) {
+                status = Status.CONFLICT;
+            } else if (source.balance() >= request.amount()) {
                 overlay.put(request.source(), new Account(source.balance() - request.amount(),
                         Math.addExact(source.version(), 1)));
                 if (destination != null) {
@@ -64,6 +63,9 @@ public final class AccountComputation {
         Account source = overlay.getOrDefault(request.source(), base.accounts().get(request.source()));
         Account destination = request.destination() < 0 ? null
                 : overlay.getOrDefault(request.destination(), base.accounts().get(request.destination()));
+        if (source == null || (request.destination() >= 0 && destination == null)) {
+            return Result.conflict(request.id());
+        }
         return new Result(request.id(), status, source.balance(),
                 destination == null ? -1 : destination.balance(), source.version());
     }

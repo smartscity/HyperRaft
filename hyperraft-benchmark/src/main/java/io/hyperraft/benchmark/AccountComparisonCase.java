@@ -54,6 +54,7 @@ public final class AccountComparisonCase {
                 warmup.verify(Duration.ofSeconds(20));
             }
             try (var measured = open(engine, mode, Files.createDirectories(reporter.dataDirectory().resolve("measure")))) {
+                report.put("nativeSettings", measured.nativeSettings());
                 long before = measured.committedIndex();
                 var result = AccountBenchmark.drive(measured, 64, Duration.ofSeconds(10), new AtomicLong());
                 measured.verify(Duration.ofSeconds(20));

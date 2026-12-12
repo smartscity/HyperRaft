@@ -12,16 +12,20 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaReadFlow {
-    record Progress(boolean worked, boolean admitted) {}
-
     private final ReplicaReads reads;
     private final ReplicaElection election;
     private final LogStorage log;
 
-    Progress step(long now) {
+    /**
+     * Advances existing rounds before admitting at most one new read.
+     *
+     * <p>A newly admitted read can never join a frozen round. Both operations
+     * leave the rest of the dispatcher turn available for protocol and write work.
+     */
+    boolean step(long now) {
         boolean worked = reads.tick(now, election, log);
         boolean admitted = reads.admitNext(now, election);
-        return new Progress(worked || admitted, admitted);
+        return worked || admitted;
     }
 
     ReplicaReads requests() {

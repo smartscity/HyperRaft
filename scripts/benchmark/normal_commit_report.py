@@ -27,11 +27,11 @@ def render(root, output):
     (output/'review-data.json').write_text(json.dumps(dict(pooled=pooled,stages=stages),indent=2)+'\n')
     for language in ['zh-CN','en']:
         zh=language=='zh-CN'; pick=lambda a,b:a if zh else b
-        lines=['# '+pick('普通写入：COMMIT_ONLY 与参数对齐逐步骤报告','Normal writes: COMMIT_ONLY and aligned native settings'),'',
+        lines=['# '+pick('普通写入 COMMIT_ONLY 历史配置对比','Normal writes with COMMIT_ONLY and legacy settings'),'',
                f'[Actions {summary["workflow"]["runId"]}](https://github.com/smartscity/HyperRaft/actions/runs/{summary["workflow"]["runId"]})','',
                pick('测量源码：','Measured source: ')+summary['sources']['r5']['commit'],'',
-               pick('63 样本，三轮；空历史/预装 4096 历史各 4096 请求，诊断 2048 请求。三副本同 JVM，SHARED 业务，Java 21，1 GiB。两引擎窗口 1/2，条目上限 32、字节上限 49152；字节编码、实际批次与存储实现仍不同。不是专用硬件容量基线。HyperRaft 收益以 COMMIT_BASE 为分母，JRaft 参数变化引起的排名变化不算 HyperRaft 自身优化。',
-                    '63 samples, three rounds: 4096 requests with empty/4096 preloaded history; 2048 diagnostic requests. Three replicas in one JVM, SHARED business, Java 21, 1 GiB. Both engines use windows 1/2, entry limit 32 and byte limit 49152; encoding, actual batches and storage still differ. Not a dedicated capacity baseline. Judge HyperRaft gains against COMMIT_BASE; a changed JRaft ranking alone is not a HyperRaft optimization.'),'',
+               pick('63 样本，三轮；空历史/预装 4096 历史各 4096 请求，诊断 2048 请求。三副本同 JVM，SHARED 业务，Java 21，1 GiB。两边配置值均为 1 或 2，最多 32 条。H 允许 1 或 2 批，JRaft 1.4.1 允许 2 或 3 批。J 的 49152 限制快照复制。下图选 H2 对 J1，实际窗口占用未知。不是专用硬件容量基线。HyperRaft 收益以 COMMIT_BASE 为分母，JRaft 参数变化引起的排名变化不算 HyperRaft 自身优化。',
+                    '63 samples, three rounds: 4096 requests with empty/4096 preloaded history; 2048 diagnostic requests. Three replicas in one JVM, SHARED business, Java 21, 1 GiB. Both use 32 entries. Configuring 1 or 2 permits 1 or 2 batches in H and 2 or 3 in JRaft 1.4.1. J’s 49152 limits snapshot copying. Diagrams compare H2 with J1. Occupancy is unknown. Not a dedicated capacity baseline. Judge HyperRaft gains against COMMIT_BASE; a changed JRaft ranking alone is not a HyperRaft optimization.'),'',
                pick('COMMIT_BASE 去掉上一轮 ACK 优先；WAKE_ONLY 只增加完成唤醒；ORDER_ONLY 只提前提交资格检查；CANDIDATE 合并两项。旧报告不变，本轮控制为比较分母。','COMMIT_BASE removes prior ACK priority; WAKE_ONLY adds completion notification; ORDER_ONLY checks commit eligibility earlier; CANDIDATE combines them. Old reports are preserved; use same-run controls as denominators.'),'',
                '## '+pick('无探针全程','Probe-free E2E'),'',
                '| Cell / variant | Mean / P99 / P99.9 ms | Mean / P99 Δ vs COMMIT_BASE | Round Mean ms |','|---|---:|---:|---|']
@@ -40,12 +40,12 @@ def render(root, output):
             rounds=[s['issueLatency']['meanMs'] for s in summary['samples'] if s['kind']==cell and s['variant']==variant]
             lines.append('| '+key+' | '+' / '.join(f'{v[q]:.3f}' for q in ('meanMs','p99Ms','p999Ms'))+' | '+
                          ' / '.join(f'{(v[q]/b[q]-1)*100:+.2f}%' for q in ('meanMs','p99Ms'))+' | '+', '.join(f'{x:.3f}' for x in rounds)+' |')
-        lines += ['', '## '+pick('十二位置诊断','Twelve diagnostic positions'),'','| '+pick('位置','Position')+' | COMMIT_BASE | WAKE_ONLY | ORDER_ONLY | CANDIDATE W1 | JRaft W1 |','|---|---:|---:|---:|---:|---:|']
+        lines += ['', '## '+pick('十二位置诊断','Twelve diagnostic positions'),'','| '+pick('位置','Position')+' | COMMIT_BASE | WAKE_ONLY | ORDER_ONLY | CANDIDATE W1 | CANDIDATE W2 | JRaft configured 1 |','|---|---:|---:|---:|---:|---:|---:|']
         for i,(key,title,_) in enumerate(STAGES):
-            cells=[stages[v][key] for v in ['COMMIT_BASE','WAKE_ONLY','ORDER_ONLY','CANDIDATE_W1','J_SHARED']]
+            cells=[stages[v][key] for v in ['COMMIT_BASE','WAKE_ONLY','ORDER_ONLY','CANDIDATE_W1','CANDIDATE_W2','J_SHARED']]
             lines.append(f'| {i+1}. {ZH[i] if zh else title} | '+' | '.join('N/A' if v is None else f'{v["meanMs"]:.3f} / {v["p99Ms"]:.3f}' for v in cells)+' |')
-        stages_svg(output,language,stages,'CANDIDATE_W1', 'HyperRaft COMMIT + wake + order')
-        diagram=flow_diagram(stages,zh,'CANDIDATE_W1','HyperRaft COMMIT + wake + order')
+        stages_svg(output,language,stages,'CANDIDATE_W2', 'HyperRaft W2 + wake + order')
+        diagram=flow_diagram(stages,zh,'CANDIDATE_W2','HyperRaft W2 + wake + order')
         diagram.insert(diagram.index('```',1),'  H ~~~ J')
         lines += ['',f'![Stages](stages.{language}.svg)','',*diagram,'',pick('每格 Mean/P99 ms。2=9+12；其他子阶段有重叠，不能相加十二项或 P99。资源标签不是独占归因，不能把尖峰直接归因于 GC。','Cells are Mean/P99 ms. 2=9+12; other spans overlap. Do not sum twelve stages or percentiles. Resource labels are not exclusive causes; spikes are not automatically GC.'),'',
                   '## '+pick('第 1、9 项分解（各轮均值 ms）','Stages 1 and 9 decomposition (round means, ms)'),'',

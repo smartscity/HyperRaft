@@ -52,6 +52,11 @@ will not commit. Selected requests may remain part of the business batch and
 expiry is `UNKNOWN_OUTCOME`; unsent expired ingress is `TIMEOUT`. A submitted batch
 continues to occupy its dependency slot until apply or leadership/lifetime loss,
 even if every waiter timed out. Its local encoding slot closes at the deadline.
+Every owner poll checks queued deadlines and cancellations independently
+of the current flight. Expired ingress credits are returned before callbacks.
+When an expiry callback crosses the final deadline, all outstanding selected
+waiters receive UNKNOWN_OUTCOME before the local result slot closes. An
+unavailable result after Apply also terminates every remaining waiter.
 Leadership loss discards isolated preparation. A newly elected Leader repeats
 the ReadIndex/apply barrier and cannot reuse an old-term prepared append.
 
@@ -71,6 +76,12 @@ one immutable State containing accounts, receipts and outbox. Snapshot capture
 therefore sees the whole old or whole new batch; Runtime pairs it with appliedIndex.
 Receipts/outbox are bounded to 65,536 records in this example; capacity rejection
 requires application retention/archival policy for continued production use.
+
+A missing source or destination produces a deterministic CONFLICT with
+unavailable values encoded as -1. It cannot change balances or emit an event.
+A stale proposal may reuse a committed receipt for the same complete intent
+or an exact result already known at preparation. A capacity rejection cannot
+inherit another operation's success from a matching ID.
 
 The existing Sink/Kafka delivery protocol remains outside the frozen baseline
 ([freeze R-05](../../engineering/v1.0-Architecture-Freeze-Review.md)). The example

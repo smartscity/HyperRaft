@@ -20,6 +20,7 @@ import java.util.List;
  * The caller serializes writes; read channels never own a shared cursor.
  */
 final class LogSegment {
+    private static final int MAX_WRITE_BYTES = 64 * 1024;
     private final DurableFileIo io;
     private final Path path;
     private final long baseIndex;
@@ -159,35 +160,61 @@ final class LogSegment {
         logicalEnd = Math.addExact(offset, length);
     }
 
+    /**
+     * Validates the whole segment batch, then forces all chunks together before
+     * publishing any offsets. The storage owner serializes this append.
+     */
     void append(List<LogEntry> entries, LogRecordCodec codec) {
         if (entries.isEmpty()) {
             return;
         }
-        ArrayList<ByteBuffer> encoded = new ArrayList<>(entries.size());
         int next = logicalEnd;
+        long expected = baseIndex + count;
         for (LogEntry entry : entries) {
-            ByteBuffer record = codec.encode(entry);
-            encoded.add(record);
-            next = Math.addExact(next, record.remaining());
+            if (entry.index() != expected++) {
+                throw LogRecordCodec.corrupt("segment append index discontinuity");
+            }
+            next = Math.addExact(next, codec.encodedLength(entry));
         }
         int writtenBytes = next - logicalEnd;
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.position(logicalEnd);
-            for (ByteBuffer record : encoded) {
-                io.write(channel, record);
-            }
+            writeRecords(channel, entries, codec, writtenBytes);
             observer.wrote(writtenBytes);
             force(channel, false, observer, io);
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to append log segment " + path, failure);
         }
-        for (int i = 0; i < entries.size(); i++) {
-            ByteBuffer record = encoded.get(i);
-            LogEntry entry = entries.get(i);
-            index(entry.index(), entry.term(), logicalEnd, record.limit());
+        for (LogEntry entry : entries) {
+            index(entry.index(), entry.term(), logicalEnd, codec.encodedLength(entry));
         }
         if (logicalEnd != next) {
             throw new IllegalStateException("segment append length mismatch");
+        }
+    }
+
+    /**
+     * Coalesces complete records in a single operation-local buffer. Each v1
+     * record fits even at the maximum payload size.
+     */
+    private void writeRecords(FileChannel channel, List<LogEntry> entries,
+                              LogRecordCodec codec, int writtenBytes) throws IOException {
+        ByteBuffer chunk = ByteBuffer.allocate(Math.min(writtenBytes, MAX_WRITE_BYTES));
+        for (LogEntry entry : entries) {
+            if (chunk.remaining() < codec.encodedLength(entry)) {
+                writeChunk(channel, chunk);
+                chunk.clear();
+            }
+            codec.encodeInto(entry, chunk);
+        }
+        writeChunk(channel, chunk);
+    }
+
+    private void writeChunk(FileChannel channel, ByteBuffer chunk) throws IOException {
+        int expected = chunk.position();
+        io.write(channel, chunk.flip());
+        if (chunk.position() != expected) {
+            throw new IOException("incomplete log segment write");
         }
     }
 

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -91,6 +92,27 @@ class NormalMatrixTest {
         assertFalse(result.valid());
         assertEquals(7, result.rows().size());
         assertTrue(result.rows().stream().allMatch(row -> row.outcome().equals("FAILED")));
+    }
+
+    @Test
+    void incorrectBalancesOrVersionFailAnOtherwiseSuccessfulTransfer() {
+        long balance = MatrixAccountFleet.BALANCE;
+        for (Result wrong : List.of(
+                new Result(9, Status.SUCCESS, balance, balance + 1, 9),
+                new Result(9, Status.SUCCESS, balance - 1, balance, 9),
+                new Result(9, Status.SUCCESS, balance - 1, balance + 1, 8))) {
+            var clock = new AtomicLong();
+            var target = new FakeTarget(1, 1, false);
+            target.response = value -> value.id() == 9 ? wrong : value;
+            var result = new FixedAccountDriver(clock::get, () -> clock.addAndGet(1_000_000))
+                    .drive(target, 3, 8, 2, 0);
+            assertFalse(result.valid());
+            assertEquals(List.of("SUCCESS", "FAILED", "SUCCESS"),
+                    result.rows().stream().map(FixedAccountDriver.Row::outcome).toList());
+            assertTrue(result.rows().get(1).failure().contains(wrong.toString()));
+            assertEquals(1_000_000, result.rows().get(1).completedNanos());
+            assertEquals(Map.of("group-1", 3L), result.issuedPerGroup());
+        }
     }
 
     @Test
@@ -176,6 +198,7 @@ class NormalMatrixTest {
         private final int every;
         private final boolean fail;
         private final List<Waiting> pending = new ArrayList<>();
+        private UnaryOperator<Result> response = UnaryOperator.identity();
         private int polls;
 
         FakeTarget(int groups, int every, boolean fail) {
@@ -206,7 +229,10 @@ class NormalMatrixTest {
                 if (fail) {
                     write.result().completeExceptionally(new IllegalStateException("injected native failure"));
                 } else {
-                    write.result().complete(new Result(write.request().id(), Status.SUCCESS, 0, 0, 0));
+                    long id = write.request().id();
+                    long balance = MatrixAccountFleet.BALANCE;
+                    write.result().complete(response.apply(new Result(id, Status.SUCCESS,
+                            balance - id % 2, balance + id % 2, id)));
                 }
             }
             pending.clear();

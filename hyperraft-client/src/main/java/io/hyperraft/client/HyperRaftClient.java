@@ -26,6 +26,13 @@ import java.util.concurrent.CompletionStage;
 
 /**
  * Application facade over independently bounded write and read exchanges.
+ *
+ * <p>Asynchronous results use bounded delivery workers shared by all Groups.
+ * Use an application executor for blocking continuations. Exhausting delivery
+ * capacity rejects new operations with BACKPRESSURE before submission.
+ * A call from a result worker while both workers are in callbacks also
+ * receives BACKPRESSURE. Never synchronously wait for other client results
+ * on these workers.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class HyperRaftClient implements AutoCloseable {
@@ -78,7 +85,7 @@ public final class HyperRaftClient implements AutoCloseable {
 
     public <R> CompletionStage<R> execute(
             GroupId groupId, Command<R> command, Duration timeout) {
-        return operations.execute(groupId, command, timeout);
+        return session.results().write(() -> operations.execute(groupId, command, timeout));
     }
 
     public <R> CompletionStage<R> query(GroupId groupId, Query<R> query) {
@@ -92,7 +99,7 @@ public final class HyperRaftClient implements AutoCloseable {
 
     public <R> CompletionStage<R> query(
             GroupId groupId, Query<R> query, ReadConsistency consistency, Duration timeout) {
-        return operations.query(groupId, query, consistency, timeout);
+        return session.results().query(() -> operations.query(groupId, query, consistency, timeout));
     }
 
     public NodeId cachedLeader(GroupId groupId) {

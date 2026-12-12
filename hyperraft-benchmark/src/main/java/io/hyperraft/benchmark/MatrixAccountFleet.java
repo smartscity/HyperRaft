@@ -36,6 +36,20 @@ interface MatrixAccountFleet extends AccountLoadTarget {
         return Map.of("status", "N/A: native internal metrics unavailable");
     }
 
+    /**
+     * Checks the complete result of one fixed-work transfer without allocating.
+     *
+     * <p>Each Group starts with equal balances. An odd ID transfers one unit
+     * from account 1 to 0 and the next even ID reverses it. Both versions advance
+     * on each issued transfer, including preloaded history. Driver drops have no ID.
+     */
+    static boolean matchesTransfer(long id, AccountModel.Result result) {
+        return result != null && result.id() == id && result.status() == AccountModel.Status.SUCCESS
+                && result.sourceBalance() == BALANCE - id % 2
+                && result.destinationBalance() == BALANCE + id % 2
+                && result.entityVersion() == id;
+    }
+
     default void verifyHistory(Map<String, Long> counts) {
         for (var group : groups()) {
             long count = counts.get(group.value());
@@ -53,10 +67,8 @@ interface MatrixAccountFleet extends AccountLoadTarget {
                 for (int id = 1; id <= count; id++) {
                     int source = id % 2;
                     var fact = state.receipts().get((long) id);
-                    var expectedResult = new AccountModel.Result(id, AccountModel.Status.SUCCESS,
-                            BALANCE - id % 2, BALANCE + id % 2, id);
                     if (fact == null || !fact.request().equals(new AccountModel.Request(id, source, 1 - source, 1))
-                            || !fact.result().equals(expectedResult)
+                            || !matchesTransfer(id, fact.result())
                             || !state.outbox().get(id - 1).equals(new AccountModel.Event(id, source, 1 - source, 1))) {
                         throw new IllegalStateException("matrix receipt/outbox mismatch: " + group + "/" + id);
                     }

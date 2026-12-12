@@ -39,6 +39,7 @@ import java.util.Set;
  */
 public final class BenchmarkNodeFleet implements AutoCloseable {
     public static final ClusterId CLUSTER = BenchmarkCluster.CLUSTER;
+    private final BenchmarkReplicationPolicy replication;
     private final TypedWriteSettings settings;
     private final Path root;
     private final MediaDriver driver;
@@ -59,9 +60,10 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
             throw new IllegalArgumentException("invalid topology");
         }
         this.root = root;
+        replication = BenchmarkReplicationPolicy.configured();
         settings = new TypedWriteSettings(stripes, 64, 256, Duration.ofSeconds(30),
                 new io.hyperraft.runtime.config.AppendSettings(4096, 64L * 1024 * 1024,
-                        Integer.getInteger("benchmark.append.entries", 32), 48 * 1024,
+                        replication.appendEntries(), BenchmarkReplicationPolicy.APPEND_BYTES,
                         Duration.ofNanos(Long.getLong("benchmark.append.waitNanos", 0L))));
 
         Map<NodeId, Node> nodes = new LinkedHashMap<>();
@@ -106,10 +108,10 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
                                 ? new io.hyperraft.observability.ObservationSettings(true,
                                         new java.net.InetSocketAddress("127.0.0.1", 0), false)
                                 : io.hyperraft.observability.ObservationSettings.disabled());
-                int window = Integer.getInteger("benchmark.replication.requests", 1);
+                int window = replication.requests();
                 if (window != 1) {
                     config = config.withReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
-                            window, window * 48 * 1024));
+                            window, window * BenchmarkReplicationPolicy.APPEND_BYTES));
                 }
                 HyperRaftServer server = HyperRaftServer.createTyped(config, machines, codec, settings);
                 servers.add(server);
@@ -123,6 +125,31 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
 
     public List<HyperRaftServer> servers() {
         return List.copyOf(servers);
+    }
+
+    /**
+     * Reads every running server's replication settings before measurement.
+     * Older single-window runtime jars lack the replication accessor.
+     */
+    Map<String, Object> nativeSettings() {
+        List<Map<String, Object>> policies = servers.stream().map(server -> {
+            try {
+                var actual = server.config().replication();
+                return replication.hyperraft(actual.maxRequests(), actual.maxBytes());
+            } catch (NoSuchMethodError historicalRuntime) {
+                if (replication.requests() != 1) {
+                    throw historicalRuntime;
+                }
+                return Map.<String, Object>of("mode", replication.alignment().name(),
+                        "nativeConfiguredWindow", "UNKNOWN", "sourceDerivedDataWindow", "UNKNOWN",
+                        "requestedEffectiveWindow", "UNKNOWN", "nativeInflightByteBudget", "UNKNOWN",
+                        "observedDataWindow", "NOT_MEASURED_IN_CASE");
+            }
+        }).toList();
+        var appends = settings.appends();
+        return Map.of("replicationWindowRequested", replication.requests(), "replicationPolicy", policies,
+                "appendEntries", appends.maxEntries(), "appendBytes", appends.maxBytes(),
+                "batchWaitNanos", appends.maxWait().toNanos(), "applyStripesPerNode", settings.stateStripes());
     }
 
     public List<NodeId> nodes() {

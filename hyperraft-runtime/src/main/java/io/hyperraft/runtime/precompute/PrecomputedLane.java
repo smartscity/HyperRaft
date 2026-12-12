@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.LongSupplier;
 
 /**
  * Caller-driven optional result-replication lane with one dependent batch in flight.
@@ -70,15 +71,19 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
             return false;
         }
         Stage before = stage;
+        boolean expired = false;
         try {
-            stage = stage.advance();
+            expired = queue.expire(System.nanoTime());
+            if (!closed) {
+                stage = stage.advance();
+            }
         } catch (RuntimeException failure) {
             stage.abort();
             stage = new Idle();
         } finally {
             advancing.set(false);
         }
-        return stage != before;
+        return expired || stage != before;
     }
 
     @Override
@@ -107,7 +112,7 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
             if (requests.isEmpty()) {
                 return this;
             }
-            var flight = new Flight(requests, replica.view().currentTerm());
+            var flight = new Flight<>(queue, requests, replica.view().currentTerm());
             if (!eligible(flight.term)) {
                 flight.fail(PrecomputationFailure.Reason.NOT_LEADER);
                 return new Idle();
@@ -121,30 +126,57 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
         }
     }
 
-    private final class Flight {
+    /**
+     * Retains the selected batch's admission credits until its dependency resolves.
+     * Timing out the local waiters alone cannot release those credits.
+     */
+    static final class Flight<C, R> {
+        private final PrecomputationQueue<C, R> queue;
         private final List<PrecomputationQueue.Request<C, R>> requests;
         private final long term;
         private final long deadline;
         private boolean released;
 
-        Flight(List<PrecomputationQueue.Request<C, R>> requests, long term) {
+        Flight(PrecomputationQueue<C, R> queue, List<PrecomputationQueue.Request<C, R>> requests, long term) {
+            this.queue = queue;
             this.requests = requests;
             this.term = term;
             deadline = requests.stream().mapToLong(PrecomputationQueue.Request::deadline).max().orElseThrow();
         }
 
-        void expire(PrecomputationFailure.Reason reason) {
-            long now = System.nanoTime();
-            requests.forEach(request -> {
-                if (now >= request.deadline()) {
-                    request.result().completeExceptionally(new PrecomputationFailure(reason));
+        /**
+         * Returns true only after all waiters have become terminal at the batch
+         * deadline. An earlier expiry callback may itself cross that deadline.
+         */
+        boolean expire(LongSupplier clock) {
+            long now = clock.getAsLong();
+            for (var request : requests) {
+                if (now >= request.deadline() && !request.result().isDone()) {
+                    request.result().completeExceptionally(new PrecomputationFailure(
+                            PrecomputationFailure.Reason.UNKNOWN_OUTCOME));
                 }
-            });
+            }
+            if (now >= deadline) {
+                return true;
+            }
+            if (clock.getAsLong() < deadline) {
+                return false;
+            }
+            failWaiters(PrecomputationFailure.Reason.UNKNOWN_OUTCOME);
+            return true;
         }
 
         void fail(PrecomputationFailure.Reason reason) {
             release();
-            requests.forEach(request -> request.result().completeExceptionally(new PrecomputationFailure(reason)));
+            failWaiters(reason);
+        }
+
+        private void failWaiters(PrecomputationFailure.Reason reason) {
+            for (var request : requests) {
+                if (!request.result().isDone()) {
+                    request.result().completeExceptionally(new PrecomputationFailure(reason));
+                }
+            }
         }
 
         void release() {
@@ -156,17 +188,16 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
     }
 
     private abstract class Preparing extends Stage {
-        final Flight flight;
+        final Flight<C, R> flight;
 
-        Preparing(Flight flight) {
+        Preparing(Flight<C, R> flight) {
             this.flight = flight;
         }
 
         final boolean valid() {
             // Once selected, an expired member may still belong to an atomic
             // prepared business batch. Its caller must query by business ID.
-            flight.expire(PrecomputationFailure.Reason.UNKNOWN_OUTCOME);
-            return eligible(flight.term) && System.nanoTime() < flight.deadline;
+            return !flight.expire(System::nanoTime) && eligible(flight.term);
         }
 
         @Override
@@ -183,7 +214,7 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
     private final class Barrier extends Preparing {
         private final CompletableFuture<Long> barrier;
 
-        Barrier(Flight flight, CompletableFuture<Long> barrier) {
+        Barrier(Flight<C, R> flight, CompletableFuture<Long> barrier) {
             super(flight);
             this.barrier = barrier;
         }
@@ -212,7 +243,7 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
     private final class Snapshot extends Preparing {
         private final CompletableFuture<S> snapshot;
 
-        Snapshot(Flight flight, CompletableFuture<S> snapshot) {
+        Snapshot(Flight<C, R> flight, CompletableFuture<S> snapshot) {
             super(flight);
             this.snapshot = snapshot;
         }
@@ -251,12 +282,12 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
     }
 
     private final class Submitted extends Stage {
-        private final Flight flight;
+        private final Flight<C, R> flight;
         private final Command<List<R>> command;
         private final WriteApplication waiting;
         private final CompletableFuture<LogEntry> append;
 
-        Submitted(Flight flight, Command<List<R>> command, WriteApplication waiting,
+        Submitted(Flight<C, R> flight, Command<List<R>> command, WriteApplication waiting,
                   CompletableFuture<LogEntry> append) {
             this.flight = flight;
             this.command = command;
@@ -266,8 +297,7 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
 
         @Override
         Stage advance() {
-            flight.expire(PrecomputationFailure.Reason.UNKNOWN_OUTCOME);
-            if (System.nanoTime() >= flight.deadline) {
+            if (flight.expire(System::nanoTime)) {
                 waiting.close();
             }
             if (!eligible(flight.term)
@@ -294,11 +324,13 @@ public final class PrecomputedLane<C, S, R> implements AutoCloseable {
                 for (int i = 0; i < results.size(); i++) {
                     flight.requests.get(i).result().complete(results.get(i));
                 }
-            } else if (waiting.state() != WriteApplication.State.CLOSED) {
-                throw new IllegalStateException("prepared result was not encoded");
+            } else {
+                // Apply has resolved the dependency. A closed or unavailable
+                // result must leave every remaining caller with an outcome.
+                abort();
+                return new Idle();
             }
             waiting.close();
-            flight.release();
             return new Idle();
         }
 

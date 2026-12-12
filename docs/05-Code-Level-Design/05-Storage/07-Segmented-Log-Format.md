@@ -190,6 +190,12 @@ a subsequent commit update still requires its own metadata and directory forces.
 Header creation/rotation, truncation and snapshot publication add their documented
 operations. No data, metadata or directory force has been removed or made optional.
 
+Within a segment, the writer validates the complete batch before I/O and packs
+whole v1 records in an operation-local buffer of at most 64 KiB. Each checksum
+starts at its own record boundary. All chunks share the data force. The
+adapter must consume each complete chunk or publication fails. No new offset
+becomes readable before the data force succeeds.
+
 `LogIoObserver.ForceTarget` distinguishes DATA, METADATA and DIRECTORY. Creation,
 rotation, append entry/byte histograms and queued/in-flight logical byte high-water
 marks are separately observable per node. Observer failures cannot alter durability.

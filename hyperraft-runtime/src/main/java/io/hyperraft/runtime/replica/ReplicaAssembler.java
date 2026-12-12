@@ -82,8 +82,7 @@ final class ReplicaAssembler {
                         membership::current,
                         settings,
                         peers::nextRequestId,
-                        (peer, requestId, term, committedIndex) -> peers.confirmRead(
-                                peer, requestId, term, committedIndex, log.term(committedIndex)),
+                        peers::confirmRead,
                         observation.reads(), observation.queues().readBatch());
         var reads =
                 new ReplicaReads(index, settings.maxPendingReadsPerGroup(), diagnostics,

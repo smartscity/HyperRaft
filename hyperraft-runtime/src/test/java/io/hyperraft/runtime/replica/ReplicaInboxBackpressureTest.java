@@ -20,12 +20,48 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Architecture gate: admitted peer work must never disappear on overload. */
 final class ReplicaInboxBackpressureTest {
+    @Test
+    void admittedPeerWakesTheDispatcherAfterNormalAndOverlapChecks() throws Exception {
+        try (var dispatcher = Executors.newSingleThreadExecutor()) {
+            for (boolean overlap : List.of(false, true)) {
+                var inbox = inbox();
+                var ready = new CountDownLatch(1);
+                var handled = dispatcher.submit(() -> {
+                    assertFalse(drainPeer(inbox, overlap));
+                    ready.countDown();
+                    do {
+                        LockSupport.park(inbox);
+                    } while (!Thread.currentThread().isInterrupted() && !drainPeer(inbox, overlap));
+                    return !Thread.currentThread().isInterrupted();
+                });
+                try {
+                    assertTrue(ready.await(3, TimeUnit.SECONDS));
+                    var response = new PeerMessage(MessageType.REPLICATION_RESULT, 1,
+                            new ClusterId("inbox"), new GroupId("group"), new NodeId("peer"), new byte[0]);
+                    assertEquals(PeerAdmission.ACCEPTED, inbox.receive(response));
+                    assertTrue(handled.get(3, TimeUnit.SECONDS));
+                } finally {
+                    handled.cancel(true);
+                    inbox.stop(new IllegalStateException("test complete"));
+                }
+            }
+        }
+    }
+
+    private static boolean drainPeer(ReplicaInbox inbox, boolean overlap) {
+        return overlap
+                ? inbox.drainAcknowledgement(message -> true, ignored -> {})
+                : inbox.drain(ignored -> {}, ignored -> {});
+    }
+
     @Test
     void acknowledgementPriorityNeverSkipsHeadTrafficOrDrainsTheBacklog() {
         var inbox = inbox();

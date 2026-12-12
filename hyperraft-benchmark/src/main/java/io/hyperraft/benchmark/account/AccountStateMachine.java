@@ -100,11 +100,7 @@ public final class AccountStateMachine implements SnapshotStateMachine,
                 Fact known = before.receipts().get(result.id());
                 Fact proposed = batch.facts().stream().filter(fact -> fact.request().id() == result.id())
                         .findFirst().orElse(null);
-                if (known == null || result.status() == Status.CONFLICT
-                        || proposed != null && !known.request().equals(proposed.request())) {
-                    return new Result(result.id(), Status.CONFLICT, -1, -1, -1);
-                }
-                return known.result();
+                return known == null ? Result.conflict(result.id()) : known.reconcile(result, proposed);
             }).toList();
         }
         if (batch.resultRevision() != before.revision() + (batch.facts().isEmpty() ? 0 : 1)) {

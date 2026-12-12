@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Matched native-window experiment starting from the measured COMMIT_ONLY source."""
+"""Legacy configured-window experiment starting from the measured COMMIT_ONLY source."""
 import argparse
 import json
 from pathlib import Path

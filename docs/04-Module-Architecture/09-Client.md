@@ -3,8 +3,10 @@
 Owns the application Client facade, request admission/completion, bootstrap
 routing, bounded Leader hints, retry policy and the current Aeron RPC channel.
 `ClientOperations` and its exchanges own credits, deadlines and terminal
-futures. `ClientSession` owns channel and shared poller lifecycle. The separate
-ControlClient owns bounded Admin RPC. Discovery supplies topology, not live
+futures. `ClientSession` owns the channel, RPC poller and result delivery
+lifecycle. The separate ControlClient owns bounded Admin RPC. Both clients
+use the internal request sequence and bounded delivery adapter, with separate
+workers and credits per Client. Discovery supplies topology, not live
 Raft membership or authoritative Group moves.
 
 The [Client class design](../05-Code-Level-Design/09-Client/01-Client.md) owns

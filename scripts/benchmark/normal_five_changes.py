@@ -42,6 +42,69 @@ class Experiment:
     variants: tuple
     admission: bool = False
     align_jraft: bool = False
+    effective: bool = False
+
+
+EFFECTIVE_PAIR = Experiment((
+    ('H_EFFECTIVE_2', 'r5', 'HYPERRAFT', 'SHARED', 2),
+    ('J_EFFECTIVE_2', 'r5', 'JRAFT', 'SHARED', 2),
+), align_jraft=True, effective=True)
+
+
+def replication_options(experiment, window):
+    options = [f'-Dbenchmark.replication.requests={window}']
+    if experiment and experiment.align_jraft:
+        options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.append.entries=32']
+    if experiment and experiment.effective:
+        if window != 2 or not experiment.align_jraft:
+            raise ValueError('effective comparison requires two slots and the aligned adapter')
+        options.append('-Dbenchmark.replication.windowAlignment=EFFECTIVE_V1')
+    return options
+
+
+def validate_effective(engine, settings):
+    """Check both native limits and the interpretation recorded by the live adapters."""
+    common = dict(mode='EFFECTIVE_V1', requestedEffectiveWindow=2,
+                  sourceDerivedDataWindow=2, observedDataWindow='NOT_MEASURED_IN_CASE')
+    policies = settings.get('replicationPolicy')
+    if engine == 'JRAFT':
+        native = dict(maxReplicatorInflightMsgs=1, pipeline=True, maxBodySize=49152,
+                      maxEntriesSize=32, applyBatch=32, sync=True, syncMeta=True)
+        expected = dict(common, nativeConfiguredWindow=1, appendBodyThreshold=49152)
+        policies = [policies]
+    elif engine == 'HYPERRAFT':
+        native = dict(replicationWindowRequested=2, appendEntries=32, appendBytes=49152)
+        expected = dict(common, nativeConfiguredWindow=2, nativeInflightByteBudget=98304)
+        if not isinstance(policies, list) or len(policies) != 3:
+            raise ValueError('require all three HyperRaft replication configurations')
+    else:
+        raise ValueError('unexpected engine')
+    if any(settings.get(k) != v for k, v in native.items()):
+        raise ValueError('effective comparison native settings differ')
+    if any(not isinstance(policy, dict) or any(policy.get(k) != v for k, v in expected.items())
+           for policy in policies):
+        raise ValueError('missing or mismatched effective replication policy')
+
+
+def effective_targets(samples):
+    """Compare each same-history pair independently. Never average percentiles."""
+    rows = []
+    for kind in ('fixed-default', 'fixed-history'):
+        for repetition in (1, 2, 3):
+            pair = [s for s in samples if s['kind'] == kind and s['repetition'] == repetition]
+            metrics = {s['engine']: s['issueLatency'] for s in pair}
+            if len(pair) != 2 or set(metrics) != {'HYPERRAFT', 'JRAFT'}:
+                raise ValueError('missing or duplicate fixed-work engine')
+            h, j = metrics['HYPERRAFT'], metrics['JRAFT']
+            if any(not (0 < row[key] < float('inf')) for row in (h, j) for key in ('meanMs', 'p99Ms')):
+                raise ValueError('invalid fixed-work latency')
+            mean = h['meanMs'] / j['meanMs']
+            tail = h['p99Ms'] / j['p99Ms']
+            rows.append(dict(kind=kind, repetition=repetition, meanRatio=mean, p99Ratio=tail,
+                             parity=mean <= 1 and tail <= 1, double=mean <= 0.5 and tail <= 1))
+    return dict(scope='embedded fixed work by repetition', pairs=rows,
+                parityAll=all(row['parity'] for row in rows),
+                doubleAll=all(row['double'] for row in rows))
 
 
 def schedule(experiment=None):
@@ -54,6 +117,9 @@ def schedule(experiment=None):
                 result.append(dict(name=f'{kind}-{repetition}-{position}-{variant}', kind=kind,
                     repetition=repetition, position=position, variant=variant, runtime=runtime,
                     engine=engine, history=history, window=window))
+    if experiment and experiment.effective:
+        for sample in result:
+            sample['windowAlignment'] = 'EFFECTIVE_V1'
     return result
 
 
@@ -80,6 +146,8 @@ def validate_case(folder, sample, source, expected=2048, fixture=False, admissio
     if env.get('diagnosticRecording') is not diagnostic or env.get('physicalObservation') is not True:
         raise ValueError('observation mode mismatch')
     result = read_json(folder / ('account.json' if diagnostic else 'matrix.json'))
+    if sample.get('windowAlignment') == 'EFFECTIVE_V1':
+        validate_effective(sample['engine'], result.get('nativeSettings', {}))
     if result.get('accountHistory') != sample['history']:
         raise ValueError('business model mismatch')
     if not diagnostic:
@@ -124,6 +192,10 @@ def reduce_output(output, verify_manifest=True, experiment=None):
     for plan, case in zip(receipt['plan'], receipt['cases']):
         if case['name'] != plan['name'] or case['exitCode'] != 0 or case['error']:
             raise ValueError('case order or exit mismatch')
+        if experiment and experiment.effective:
+            required = replication_options(experiment, plan['window'])
+            if not all(option in case['command'] for option in required):
+                raise ValueError('missing effective window launch options')
         folder = output/case['folder']
         summary, env = validate_case(folder, plan, receipt['sources'][plan['runtime']],
                                     admission=bool(experiment and experiment.admission))
@@ -141,6 +213,8 @@ def reduce_output(output, verify_manifest=True, experiment=None):
     summary = dict(status='COMPLETE', sources=receipt['sources'], environment=common,
                    workflow=receipt.get('workflow', {}),
                    samples=samples, scope='Hosted same-JVM three-replica experiment; not dedicated capacity')
+    if experiment and experiment.effective:
+        summary['performanceTargets'] = effective_targets(samples)
     write_json(output/'summary.json', summary)
     return summary
 
@@ -170,13 +244,13 @@ def compatibility(roots, output, data, experiment=None):
     native.mkdir()
     for key in (sorted(roots) if experiment else ['r0', 'r1', 'r3', 'r4']):
         history = 'COPY' if key == 'r0' else 'SHARED'
-        window = 8 if key == 'r4' else 1
+        window = 2 if experiment and experiment.effective else (8 if key == 'r4' else 1)
         cp, _ = binaries(roots[key], harness)
         options = ['-Xms1g', '-Xmx1g', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
             '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED', '-Dbenchmark.observe=true',
             '-Dhyperraft.diagnostics=true', '-Dbenchmark.normalWriteProbes=true',
             '-Dbenchmark.replicationProbes=true', '-Dbenchmark.stage.requests=128',
-            f'-Dbenchmark.replication.requests={window}', f'-Dhyperraft.benchmark.accountHistory={history}',
+            *replication_options(experiment, window), f'-Dhyperraft.benchmark.accountHistory={history}',
             f'-javaagent:{harness}']
         options += [f'-Djraft.signal.{kind}.dir={native}' for kind in
                     ['node.describe', 'node.metrics', 'thread.pool.metrics']]
@@ -193,6 +267,8 @@ def compatibility(roots, output, data, experiment=None):
         validate_case(files[0].parent, dict(kind='diagnostic', engine='HYPERRAFT', history=history,
             window=window), source_snapshot(roots[key]), expected=128,
             admission=bool(experiment and experiment.admission))
+        if experiment and experiment.effective:
+            validate_effective('HYPERRAFT', read_json(files[0])['nativeSettings'])
         print(key+': common harness and all 128 timelines PASS', flush=True)
         shutil.rmtree(data/key)
     if experiment and experiment.align_jraft:
@@ -200,8 +276,9 @@ def compatibility(roots, output, data, experiment=None):
         key = 'r5'
         cp, _ = binaries(roots[key], harness)
         folder = output/'jraft-aligned'
-        options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.replication.requests=1',
-                    '-Dbenchmark.append.entries=32']
+        jraft_window = 2 if experiment.effective else 1
+        options = [item for item in options if not item.startswith('-Dbenchmark.replication.requests=')]
+        options.append(f'-Dbenchmark.replication.requests={jraft_window}')
         command = [java, *options, '-cp', cp, 'io.hyperraft.benchmark.NormalStageCase',
                    'JRAFT', str(folder), str(data/'jraft-aligned')]
         code, error = run_process(command, output/'jraft-aligned.log', 120, cwd=roots[key])
@@ -210,9 +287,11 @@ def compatibility(roots, output, data, experiment=None):
         files = list(folder.glob('*/account.json'))
         if len(files) != 1:
             raise ValueError('missing aligned JRaft fixture')
-        validate_case(files[0].parent, dict(kind='diagnostic',engine='JRAFT',history='SHARED',window=1),
+        validate_case(files[0].parent, dict(kind='diagnostic',engine='JRAFT',history='SHARED',window=jraft_window),
                       source_snapshot(roots[key]),expected=128)
         native = read_json(files[0])['nativeSettings']
+        if experiment.effective:
+            validate_effective('JRAFT', native)
         expected = dict(maxReplicatorInflightMsgs=1,maxEntriesSize=32,maxByteCountPerRpc=49152,
                         applyBatch=32,pipeline=True,sync=True,syncMeta=True)
         if any(native.get(k) != v for k,v in expected.items()):
@@ -254,9 +333,7 @@ def execute(roots, output, data, experiment=None):
                 raise TimeoutError('five-change budget exhausted')
             name = sample['name']
             options = [f'-Dhyperraft.benchmark.accountHistory={sample["history"]}',
-                       f'-Dbenchmark.replication.requests={sample["window"]}']
-            if experiment and experiment.align_jraft:
-                options += ['-Dbenchmark.alignJraft=true', '-Dbenchmark.append.entries=32']
+                       *replication_options(experiment, sample['window'])]
             if sample['kind'] == 'diagnostic':
                 if experiment and experiment.admission:
                     options += ['-Dbenchmark.admissionProbes=true']
@@ -310,12 +387,18 @@ if __name__ == '__main__':
     parser.add_argument('--roots', type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--data-root', type=Path)
+    parser.add_argument('--effective-pair', action='store_true',
+                        help='use the current distribution with two effective data slots per peer')
     args = parser.parse_args()
+    experiment = EFFECTIVE_PAIR if args.effective_pair else None
+    if args.effective_pair and args.command == 'fixtures':
+        parser.error('use compatibility for effective-window fixtures')
     if args.command == 'fixtures':
         validate_fixtures(args.output.resolve())
     elif args.command == 'validate':
-        reduce_output(args.output.resolve())
+        reduce_output(args.output.resolve(), experiment=experiment)
     else:
         runner = compatibility if args.command == 'compatibility' else execute
-        runner({key: Path(value).resolve() for key, value in read_json(args.roots).items()},
-                args.output.resolve(), args.data_root.resolve())
+        roots = ({'r5': Path.cwd()} if args.effective_pair else
+                 {key: Path(value).resolve() for key, value in read_json(args.roots).items()})
+        runner(roots, args.output.resolve(), args.data_root.resolve(), experiment=experiment)

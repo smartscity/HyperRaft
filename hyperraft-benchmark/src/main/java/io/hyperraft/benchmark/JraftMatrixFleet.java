@@ -121,7 +121,8 @@ final class JraftMatrixFleet implements MatrixAccountFleet {
 
     @Override
     public Map<String, Object> nativeSettings() {
-        var options = groups.values().iterator().next().leader().node().getOptions();
+        var leader = groups.values().iterator().next().leader();
+        var options = leader.node().getOptions();
         var raft = options.getRaftOptions();
         return Map.ofEntries(Map.entry("nodes", 3), Map.entry("groups", ids.size()),
                 Map.entry("rpcListeners", nodes.size()), Map.entry("sync", raft.isSync()),
@@ -129,6 +130,8 @@ final class JraftMatrixFleet implements MatrixAccountFleet {
                 Map.entry("maxReplicatorInflightMsgs", raft.getMaxReplicatorInflightMsgs()),
                 Map.entry("maxEntriesSize", raft.getMaxEntriesSize()),
                 Map.entry("maxByteCountPerRpc", raft.getMaxByteCountPerRpc()),
+                Map.entry("maxBodySize", raft.getMaxBodySize()),
+                Map.entry("replicationPolicy", leader.replicationSettings()),
                 Map.entry("maxAppendBufferSize", raft.getMaxAppendBufferSize()),
                 Map.entry("maxLogsInMemoryBytes", raft.getMaxLogsInMemoryBytes()),
                 Map.entry("applyBatch", raft.getApplyBatch()),

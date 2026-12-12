@@ -22,7 +22,9 @@ import java.net.ServerSocket;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -31,6 +33,49 @@ import java.util.concurrent.locks.LockSupport;
 
 /** Forces Aeron offer codes while the real adapter owns its queue, credits, and poll lifecycle. */
 final class AeronOfferDisciplineTest {
+    @Test
+    void aSlowNativeOfferDoesNotBlockAdmissionOrConsumeUnboundedCredits(@TempDir Path temporary)
+            throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        try (var workers = Executors.newSingleThreadExecutor();
+                var sender = Executors.newSingleThreadExecutor();
+                var transport = new AeronPeerTransport(endpoint(), config(temporary, 2, 10_000),
+                        (publication, bytes) -> {
+                            entered.countDown();
+                            try {
+                                if (!release.await(6, TimeUnit.SECONDS)) {
+                                    throw new IllegalStateException("blocked native offer");
+                                }
+                            } catch (InterruptedException interrupted) {
+                                Thread.currentThread().interrupt();
+                                throw new IllegalStateException(interrupted);
+                            }
+                            return 1;
+                        })) {
+            transport.start(ignored -> PeerAdmission.ACCEPTED, workers);
+            var first = transport.send(endpoint(), message()).toCompletableFuture();
+            CompletableFuture<Void> second;
+            try {
+                assertTrue(entered.await(3, TimeUnit.SECONDS));
+                var target = endpoint();
+                var queued = sender.submit(() -> transport.send(target, message()).toCompletableFuture());
+                second = queued.get(2, TimeUnit.SECONDS);
+                assertFalse(first.isDone());
+                assertFalse(second.isDone());
+                var overflow = transport.send(target, message()).toCompletableFuture();
+                assertInstanceOf(RejectedExecutionException.class,
+                        assertThrows(ExecutionException.class, () -> overflow.get(1, TimeUnit.SECONDS))
+                                .getCause());
+            } finally {
+                release.countDown();
+            }
+            first.get(3, TimeUnit.SECONDS);
+            second.get(3, TimeUnit.SECONDS);
+            transport.send(endpoint(), message()).toCompletableFuture().get(3, TimeUnit.SECONDS);
+        }
+    }
+
     @Test
     void backPressuredOfferIsNotSuccessAndRetriesAfterCapacityReturns(@TempDir Path temporary)
             throws Exception {

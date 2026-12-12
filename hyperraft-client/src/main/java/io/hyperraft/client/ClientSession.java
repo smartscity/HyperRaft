@@ -2,6 +2,7 @@ package io.hyperraft.client;
 
 import io.hyperraft.client.channel.AeronClientChannel;
 import io.hyperraft.client.request.ClientOperations;
+import io.hyperraft.client.request.ClientResultDelivery;
 import io.hyperraft.core.endpoint.Endpoint;
 
 import lombok.AccessLevel;
@@ -41,6 +42,10 @@ final class ClientSession implements AutoCloseable {
 
     private void transportFailed() {
         operations.failAll();
+    }
+
+    ClientResultDelivery results() {
+        return resources.results();
     }
 
     int inflight() {

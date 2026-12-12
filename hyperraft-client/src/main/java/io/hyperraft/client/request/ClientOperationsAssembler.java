@@ -10,8 +10,6 @@ import io.hyperraft.transport.codec.QueryCodec;
 import io.hyperraft.transport.rpc.QueryStatus;
 import io.hyperraft.transport.rpc.WriteStatus;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 /**
  * Builds bounded request lanes and their flows; owns no live exchange or
  * lifecycle state.
@@ -27,17 +25,16 @@ final class ClientOperationsAssembler {
             ClientChannel channel,
             int maxWrites,
             int maxReads, io.hyperraft.client.WriteRetryPolicy retryPolicy) {
-        var ids = new AtomicLong();
         var pendingWrites =
                 new ClientRequests<WriteExchange<?>>(
                         maxWrites,
-                        ids::incrementAndGet,
+                        ClientRequestIds.SHARED,
                         () -> new WriteFailure(WriteStatus.SERVER_STOPPED),
                         () -> new WriteFailure(WriteStatus.BACKPRESSURE));
         var pendingReads =
                 new ClientRequests<QueryExchange<?>>(
                         maxReads,
-                        ids::incrementAndGet,
+                        ClientRequestIds.SHARED,
                         () -> new QueryFailure(QueryStatus.SERVER_STOPPED),
                         () -> new QueryFailure(QueryStatus.BACKPRESSURE));
         return new ClientOperations(

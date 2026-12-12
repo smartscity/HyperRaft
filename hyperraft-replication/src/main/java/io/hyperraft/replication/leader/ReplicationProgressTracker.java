@@ -41,8 +41,8 @@ final class ReplicationProgressTracker {
         peers.put(peer, require(peer).acknowledge(index, lastIndex));
     }
 
-    void rewind(NodeId peer, long conflict) {
-        peers.put(peer, require(peer).rewind(conflict));
+    void reject(NodeId peer, long conflict, long boundaryIndex, long lastIndex) {
+        peers.put(peer, require(peer).afterRejection(conflict, boundaryIndex, lastIndex));
     }
 
     Set<NodeId> replicated(long index, NodeId local) {

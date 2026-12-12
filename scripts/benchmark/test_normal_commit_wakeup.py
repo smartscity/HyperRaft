@@ -11,7 +11,7 @@ class CommitWakeupPlanTest(unittest.TestCase):
         self.assertEqual('head', controls['wake']['ReplicaStorage.java'])
         self.assertEqual('head', controls['order']['LeaderAppendFlow.java'])
 
-    def test_matched_windows_have_three_complete_rounds(self):
+    def test_legacy_configured_windows_have_three_complete_rounds(self):
         plan = schedule(EXPERIMENT)
         self.assertEqual(63,len(plan))
         self.assertTrue(EXPERIMENT.align_jraft)

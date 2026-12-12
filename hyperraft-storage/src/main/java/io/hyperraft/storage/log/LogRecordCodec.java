@@ -39,18 +39,36 @@ final class LogRecordCodec {
     }
 
     ByteBuffer encode(LogEntry entry) {
-        byte[] payload = entry.payload();
-        if (payload.length > MAX_ENTRY_BYTES) {
+        ByteBuffer bytes = ByteBuffer.allocate(encodedLength(entry));
+        encodeInto(entry, bytes);
+        return bytes.flip();
+    }
+
+    /**
+     * Validates the payload bound before any part of a segment batch is written.
+     */
+    int encodedLength(LogEntry entry) {
+        int length = entry.payloadLength();
+        if (length > MAX_ENTRY_BYTES) {
             throw new IllegalArgumentException("oversized LogEntry");
         }
-        ByteBuffer bytes = ByteBuffer.allocate(RECORD_OVERHEAD + payload.length)
-                .order(ByteOrder.BIG_ENDIAN);
+        return RECORD_OVERHEAD + length;
+    }
+
+    /**
+     * Appends one v1 record to the caller's big-endian heap buffer. The CRC
+     * starts at this record even when earlier records occupy the same buffer.
+     */
+    void encodeInto(LogEntry entry, ByteBuffer bytes) {
+        int length = encodedLength(entry);
+        if (!bytes.hasArray() || bytes.order() != ByteOrder.BIG_ENDIAN || bytes.remaining() < length) {
+            throw new IllegalArgumentException("invalid log record destination");
+        }
+        int start = bytes.position();
         bytes.putInt(RECORD_MAGIC).putInt(VERSION).putLong(entry.index())
-                .putLong(entry.term()).put(kindCode(entry.kind())).putInt(payload.length)
-                .put(payload);
-        bytes.putInt(checksum(bytes.array(), 0, bytes.position()));
-        bytes.flip();
-        return bytes;
+                .putLong(entry.term()).put(kindCode(entry.kind())).putInt(entry.payloadLength())
+                .put(entry.payload());
+        bytes.putInt(checksum(bytes.array(), bytes.arrayOffset() + start, bytes.position() - start));
     }
 
     RecordHeader parseHeader(ByteBuffer bytes) {

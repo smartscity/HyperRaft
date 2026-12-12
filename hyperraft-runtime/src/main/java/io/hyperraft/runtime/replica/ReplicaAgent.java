@@ -67,11 +67,7 @@ final class ReplicaAgent {
         boolean readProgress = false;
         try {
             long now = started;
-            var progress = reads.step(now);
-            readProgress = progress.worked();
-            if (progress.admitted()) {
-                return true;
-            }
+            readProgress = reads.step(now);
             boolean heartbeatProgress = protocol.heartbeat(now);
             boolean completionProgress = false;
             if (storage.busy()) {

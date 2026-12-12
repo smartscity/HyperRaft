@@ -388,6 +388,107 @@ class ReplicaElectionPersistenceTest {
     }
 
     @Test
+    void forwardHintAtDurableTailSchedulesAnEmptyProbeThenResumesWrites(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            var toC = fixture.transport.toC;
+            var missed = toC.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> !RaftPeerCodec.replication(message.payload()).entries().isEmpty())
+                    .findFirst().orElseThrow();
+            int before = toC.size();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    missed.requestId(), CLUSTER, GROUP, C,
+                    RaftPeerCodec.encode(new ReplicationResult(1, false, 0, 2))));
+            fixture.replica.step();
+            assertTrue(toC.size() > before);
+            var probe = toC.getLast();
+            var confirmation = RaftPeerCodec.replication(probe.payload());
+            assertEquals(1, confirmation.prevLogIndex());
+            assertEquals(1, confirmation.prevLogTerm());
+            assertTrue(confirmation.entries().isEmpty());
+            assertEquals(0, fixture.replica.progress(C).matchIndex());
+
+            var write = fixture.replica.append(new byte[] {42});
+            fixture.replica.step();
+            var data = toC.getLast();
+            assertNotEquals(probe.requestId(), data.requestId());
+            assertEquals(2, RaftPeerCodec.replication(data.payload()).entries().getFirst().index());
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    probe.requestId(), CLUSTER, GROUP, C,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 1, 0))));
+            fixture.stepWithIo();
+            assertEquals(0, fixture.replica.progress(C).matchIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    data.requestId(), CLUSTER, GROUP, C,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 2, 0))));
+            fixture.stepWithIo();
+            fixture.stepWithIo();
+            assertTrue(write.isDone());
+            assertEquals(2, fixture.log.commitIndex());
+            assertEquals(2, fixture.replica.progress(C).matchIndex());
+        }
+    }
+
+    @Test
+    void sustainedReadsCannotMonopolizeWriteOrAckProcessing(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+            var read = fixture.replica.readIndex(deadline);
+            var write = fixture.replica.append(new byte[] {42});
+            fixture.replica.step();
+            assertFalse(read.isDone(), "admission cannot reuse an earlier quorum");
+            assertTrue(fixture.executor.pending != null, "one read must leave room for the append");
+            PeerMessage append = fixture.transport.toB.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().stream()
+                            .anyMatch(entry -> entry.index() == 2))
+                    .findFirst().orElseThrow();
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    append.requestId(), CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, 2, 0))));
+            for (int step = 0; step < 8; step++) {
+                assertFalse(fixture.replica.readIndex(deadline).isDone());
+                fixture.stepWithIo();
+            }
+            assertTrue(write.isDone());
+            assertEquals(2, fixture.log.commitIndex());
+            assertFalse(read.isDone(), "a write ACK is not a ReadIndex confirmation");
+            fixture.replica.stop();
+            assertTrue(read.isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void readAdmissionCannotDelayHigherTermAndMustNotJoinTheOldRound(@TempDir Path directory)
+            throws Exception {
+        var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
+                Duration.ofMillis(35));
+        try (Fixture fixture = new Fixture(directory, timing)) {
+            fixture.electAndCommitNoOp();
+            long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+            var pending = fixture.replica.readIndex(deadline);
+            fixture.replica.step();
+            var next = fixture.replica.readIndex(deadline);
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    900, CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, false, 0, 0))));
+            fixture.replica.step();
+            assertEquals(2, fixture.replica.view().currentTerm());
+            assertTrue(pending.isCompletedExceptionally());
+            assertTrue(next.isCompletedExceptionally());
+        }
+    }
+
+    @Test
     void completionContinuesOneBoundedAdmissionWithoutDrainingBacklog(@TempDir Path directory)
             throws Exception {
         var timing = new ElectionConfig(Duration.ofMillis(120), Duration.ofMillis(190),
@@ -418,14 +519,19 @@ class ReplicaElectionPersistenceTest {
             fixture.electAndCommitNoOp();
             fixture.log.append(java.util.stream.LongStream.rangeClosed(2, 65)
                     .mapToObj(index -> new LogEntry(index, 1, new byte[] {(byte) index})).toList());
-            Thread.sleep(40);
-            for (int i = 0; i < 4; i++) {
+            // A slow append can expire the previous empty probe. Its retry may
+            // consume the first heartbeat before the data batch is scheduled.
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            PeerMessage first;
+            do {
+                Thread.sleep(2);
                 fixture.replica.step();
-            }
-            PeerMessage first = fixture.transport.toB.stream()
-                    .filter(message -> message.type() == MessageType.REPLICATION)
-                    .filter(message -> RaftPeerCodec.replication(message.payload()).entries().size() == 32)
-                    .findFirst().orElseThrow();
+                first = fixture.transport.toB.stream()
+                        .filter(message -> message.type() == MessageType.REPLICATION)
+                        .filter(message -> RaftPeerCodec.replication(message.payload()).entries().size() == 32)
+                        .findFirst().orElse(null);
+            } while (first == null && System.nanoTime() < deadline);
+            assertTrue(first != null, "first durable batch must be sent to B");
             assertEquals(2, RaftPeerCodec.replication(first.payload()).entries().getFirst().index());
             fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
                     first.requestId(), CLUSTER, GROUP, B,
@@ -757,6 +863,7 @@ class ReplicaElectionPersistenceTest {
     private static final class RecordingTransport implements PeerTransport {
         private final List<PeerMessage> sent = new ArrayList<>();
         private final List<PeerMessage> toB = new ArrayList<>();
+        private final List<PeerMessage> toC = new ArrayList<>();
 
         @Override
         public void start(io.hyperraft.transport.peer.PeerInbound inbound, Executor executor) {}
@@ -766,6 +873,8 @@ class ReplicaElectionPersistenceTest {
             sent.add(message);
             if (target.port() == 9002) {
                 toB.add(message);
+            } else if (target.port() == 9003) {
+                toC.add(message);
             }
             return CompletableFuture.completedFuture(null);
         }

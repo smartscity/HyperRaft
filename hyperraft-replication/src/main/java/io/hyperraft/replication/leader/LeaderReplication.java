@@ -130,9 +130,16 @@ public final class LeaderReplication {
         return progress.require(peer).nextIndex() <= log.boundaryIndex();
     }
 
+    /**
+     * Resets the speculative send cursor after a correlated rejection.
+     *
+     * <p>The request window already accounts for later speculative flights.
+     * A forward hint can probe a retained prefix without crediting a match
+     * or changing the quorum calculation.
+     */
     public void rewind(NodeId peer, long conflictIndex) {
         reconfigure();
-        progress.rewind(peer, conflictIndex);
+        progress.reject(peer, conflictIndex, log.boundaryIndex(), log.lastIndex());
     }
 
     /**

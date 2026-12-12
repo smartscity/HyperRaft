@@ -70,6 +70,20 @@ class ReplicationObservationTest(unittest.TestCase):
                   dict(e('ACK', 'a', 50, 1), status='DEFERRED'), e('ACK', 'b', 80, 2)]
         self.assertEqual({'a': .4, 'b': .6}, peer_windows(events, 0, 100)['dataFlightOccupancy'])
 
+    def test_rejection_releases_all_flights_without_crediting_a_successful_roundtrip(self):
+        e = self.event
+        for status in ('REWOUND', 'PROBING'):
+            with self.subTest(status=status):
+                events = [e('TRACK', 'a', 10, 1), e('TRACK', 'a', 20, 2, 4, 5),
+                          e('TRACK', 'b', 20, 3), dict(e('ACK', 'a', 40, 1), status=status),
+                          e('TRACK', 'a', 50, 4, 13, 14), e('ACK', 'a', 60, 2),
+                          e('ACK', 'a', 70, 4), e('ACK', 'b', 80, 3)]
+                result = peer_windows(events, 0, 100, 2, 96*1024)
+                self.assertEqual({'a': .5, 'b': .6}, result['dataFlightOccupancy'])
+                self.assertEqual(1, result['ignoredOrUntrackedAcks'])
+                self.assertEqual(2, result['trackedToOwnerAck']['count'])
+                self.assertEqual(0, result['rightCensoredFlights'])
+
 
 if __name__ == '__main__':
     unittest.main()

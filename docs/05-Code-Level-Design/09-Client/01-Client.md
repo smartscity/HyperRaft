@@ -25,7 +25,30 @@ to LINEARIZABLE; LOCAL may read stale applied state. The builder defaults to a
 five-second timeout, BOOTSTRAP write retry, and 256 separate write/read credits.
 `cachedLeader`, `inflightCount` and `replyEndpoint` remain read-only views.
 `close` quiesces request admission, closes the channel, fails pending exchanges
-and releases the shared worker through ClientSession.
+and stops the session's shared RPC and result workers. A reserved delivery
+can finish after close returns. The last dequeue allows executor shutdown.
+
+### Correlation and completion
+
+Writes, queries and Control RPCs use one positive ID sequence per Client class
+loader. Recreating a Client or reusing a reply endpoint cannot reset it.
+Each loader chooses a random origin, so separation across JVM restarts is
+probabilistic. The existing frames contain no durable session epoch. These
+IDs provide correlation only. Business idempotency remains application-owned.
+
+Each Client reserves bounded delivery capacity before submission. The limit
+is the lesser of 65,536 and the sum of its configured read and write bounds
+(or the Control pending bound). The RPC poller resolves private futures.
+Two managed result workers per Client share callback delivery across Groups.
+Synchronous validation and results already complete on return need no handoff.
+Backlog saturation and reentry from a callback when both workers are executing
+continuations return typed BACKPRESSURE before sending.
+
+Use an application executor for blocking callbacks. Do not wait synchronously
+on other Client futures from a completion callback. Blocking both workers can
+delay delivery even though the RPC poller continues processing deadlines.
+Cancelling a read still releases the original exchange. Cancelling a write
+cannot prove rollback.
 
 `Builder.codec(CodecFormat)` defaults to RECORD. Before resource assembly,
 `ApplicationCodecs` resolves the paired Command/Query strategies. SBE discovers

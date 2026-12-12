@@ -16,6 +16,7 @@ import java.util.List;
 import io.hyperraft.runtime.config.AppendSettings;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -51,6 +52,7 @@ final class ReplicaInbox {
     private final InboxObservation observation;
     private boolean accepting;
     private boolean preferAppend;
+    private Thread waitingForPeer;
 
     ReplicaInbox(ReplicaTopology topology) {
         this(topology, topology::membership, 4096,
@@ -118,6 +120,10 @@ final class ReplicaInbox {
         }
         if (messages.offer(message)) {
             observation.peers().admitted();
+            if (waitingForPeer != null) {
+                LockSupport.unpark(waitingForPeer);
+                waitingForPeer = null;
+            }
             return PeerAdmission.ACCEPTED;
         }
         observation.peers().rejected();
@@ -222,6 +228,9 @@ final class ReplicaInbox {
         PeerMessage message;
         synchronized (this) {
             message = messages.peek();
+            if (accepting && message == null) {
+                waitingForPeer = Thread.currentThread();
+            }
             if (!accepting || message == null || !eligible.test(message)) {
                 return false;
             }
@@ -242,6 +251,8 @@ final class ReplicaInbox {
         ReplicaInboxWork work;
         synchronized (this) {
             work = extract(peerHandler, appendHandler, changeHandler, transferHandler);
+            // Arm before unlocking so an arrival before the next park leaves a permit.
+            waitingForPeer = accepting && work == null ? Thread.currentThread() : null;
         }
         if (work == null) {
             return false;
@@ -303,6 +314,7 @@ final class ReplicaInbox {
 
     synchronized void stop(Throwable cause) {
         accepting = false;
+        waitingForPeer = null;
         while (messages.poll() != null) {
             observation.peers().drained();
         }

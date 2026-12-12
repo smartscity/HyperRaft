@@ -31,6 +31,34 @@ class TransferAdminAeronTest {
     @TempDir Path directory;
 
     @Test
+    void controlClientsDoNotResetCorrelationWhenRebindingTheSameEndpoint() throws Exception {
+        var election = new ElectionConfig(
+                Duration.ofMillis(300), Duration.ofMillis(600), Duration.ofMillis(70));
+        try (var cluster = new ClusterHarness(directory, 3, election);
+                var endpoints = new ReservedEndpoints()) {
+            cluster.startAll();
+            cluster.await(() -> cluster.leaderIndex(ClusterHarness.GROUP) >= 0, Duration.ofSeconds(20));
+            var server = cluster.id(cluster.leaderIndex(ClusterHarness.GROUP));
+            var lease = new NodeId("reused-control");
+            var endpoint = new Endpoint("127.0.0.1", endpoints.reserve(lease));
+            endpoints.release(lease);
+            var transport = new AeronTransportConfig(cluster.aeronDirectory(), 2001, 2048, 2000, false);
+            long previous = 0;
+            for (int i = 0; i < 2; i++) {
+                try (var client = new ControlClient(ClusterHarness.CLUSTER, cluster.discovery().registry(),
+                        transport, endpoint, 1)) {
+                    var response = client.request(server, ClusterHarness.GROUP,
+                            new AdminCommand.ObserveReplicaState(null), Duration.ofSeconds(5))
+                            .get(7, TimeUnit.SECONDS);
+                    assertEquals(AdminStatus.SUCCESS, response.status());
+                    assertNotEquals(previous, response.requestId());
+                    previous = response.requestId();
+                }
+            }
+        }
+    }
+
+    @Test
     void carriesTicketAndQuorumEvidenceAndRejectsTheOldEntryOverAeron() throws Exception {
         Duration rpc = Duration.ofSeconds(3);
         var config = new ElectionConfig(

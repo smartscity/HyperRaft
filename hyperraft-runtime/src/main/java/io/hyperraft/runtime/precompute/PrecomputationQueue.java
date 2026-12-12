@@ -4,6 +4,7 @@ import io.hyperraft.runtime.config.AppendSettings;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -20,6 +21,7 @@ final class PrecomputationQueue<C, R> {
     private final ArrayDeque<Request<C, R>> queued = new ArrayDeque<>();
     private int count;
     private long bytes;
+    private volatile long nextExpiry = Long.MAX_VALUE;
     private boolean closed;
 
     PrecomputationQueue(AppendSettings settings) {
@@ -35,31 +37,74 @@ final class PrecomputationQueue<C, R> {
                     ? PrecomputationFailure.Reason.STOPPED : PrecomputationFailure.Reason.BACKPRESSURE));
         }
         var result = new CompletableFuture<R>();
+        result.whenComplete((ignored, failure) -> {
+            if (failure instanceof CancellationException) {
+                requestSweep();
+            }
+        });
         queued.add(new Request<>(command, size, System.nanoTime(), deadline, result));
         count++;
         bytes += size;
+        nextExpiry = Math.min(nextExpiry, deadline);
         return result;
     }
 
-    synchronized List<Request<C, R>> drain(long now) {
+    /**
+     * Schedules cancellation cleanup on the owner without touching an active batch.
+     */
+    private synchronized void requestSweep() {
+        nextExpiry = Long.MIN_VALUE;
+    }
+
+    /**
+     * Expires unsent work even while a previous batch is awaiting committed apply.
+     *
+     * <p>The deadline hint can be early after selection. Polls before it avoid
+     * traversing the queue. Credits are returned under the admission lock before
+     * callbacks run outside it, so a callback can safely submit another request.
+     */
+    boolean expire(long now) {
+        if (now < nextExpiry) {
+            return false;
+        }
+        var expired = detachExpired(now);
+        expired.forEach(request -> request.result().completeExceptionally(new PrecomputationFailure(
+                PrecomputationFailure.Reason.TIMEOUT)));
+        return !expired.isEmpty();
+    }
+
+    private synchronized List<Request<C, R>> detachExpired(long now) {
         var expired = new ArrayList<Request<C, R>>();
+        nextExpiry = Long.MAX_VALUE;
         queued.removeIf(request -> {
             if (request.result().isDone() || now >= request.deadline()) {
                 expired.add(request);
                 release(request);
                 return true;
             }
+            nextExpiry = Math.min(nextExpiry, request.deadline());
             return false;
         });
-        expired.forEach(request -> request.result().completeExceptionally(new PrecomputationFailure(
-                PrecomputationFailure.Reason.TIMEOUT)));
-        if (queued.isEmpty()) {
+        return expired;
+    }
+
+    List<Request<C, R>> drain(long now) {
+        expire(now);
+        return select(now);
+    }
+
+    private synchronized List<Request<C, R>> select(long now) {
+        if (queued.isEmpty() || now >= nextExpiry) {
             return List.of();
         }
         var selected = new ArrayList<Request<C, R>>();
         int selectedBytes = 0;
         boolean full = false;
         for (Request<C, R> request : queued) {
+            if (request.result().isDone()) {
+                requestSweep();
+                return List.of();
+            }
             if (selected.size() == settings.maxEntries()
                     || selectedBytes + request.bytes() > settings.maxBytes()) {
                 full = true;
@@ -86,13 +131,16 @@ final class PrecomputationQueue<C, R> {
         bytes -= request.bytes();
     }
 
-    synchronized void close() {
-        closed = true;
-        queued.forEach(request -> {
-            request.result().completeExceptionally(new PrecomputationFailure(
-                    PrecomputationFailure.Reason.STOPPED));
-            release(request);
-        });
-        queued.clear();
+    void close() {
+        List<Request<C, R>> abandoned;
+        synchronized (this) {
+            closed = true;
+            abandoned = List.copyOf(queued);
+            queued.clear();
+            nextExpiry = Long.MAX_VALUE;
+            release(abandoned);
+        }
+        abandoned.forEach(request -> request.result().completeExceptionally(
+                new PrecomputationFailure(PrecomputationFailure.Reason.STOPPED)));
     }
 }

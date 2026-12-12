@@ -275,18 +275,24 @@ final class LeaderReplicationFlow {
     }
 
     void onResult(PeerRequest<ReplicationResult> reply) {
-        var acknowledgement = session.acknowledge(reply, election.currentTerm());
-        if (acknowledgement == LeaderReplicationSession.Acknowledgement.DEFERRED) {
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-        } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.ADVANCED) {
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-            advanceCommit();
-            if (session.behind(reply.source(), storage.log().lastIndex())) {
+        switch (session.acknowledge(reply, election.currentTerm())) {
+            case IGNORED -> {
+                return;
+            }
+            case DEFERRED -> timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK,
+                    reply.payload().matchIndex());
+            case ADVANCED -> {
+                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
+                advanceCommit();
+                if (session.behind(reply.source(), storage.log().lastIndex())) {
+                    send(reply.source());
+                }
+            }
+            case REWOUND -> {
+                observation.backtracked();
                 send(reply.source());
             }
-        } else if (acknowledgement == LeaderReplicationSession.Acknowledgement.REWOUND) {
-            observation.backtracked();
-            send(reply.source());
+            case PROBING -> send(reply.source());
         }
     }
 

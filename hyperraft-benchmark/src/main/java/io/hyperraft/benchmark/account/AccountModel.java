@@ -34,7 +34,14 @@ public final class AccountModel {
     }
 
     public record Result(long id, Status status, long sourceBalance,
-                         long destinationBalance, long entityVersion) {}
+                         long destinationBalance, long entityVersion) {
+        /**
+         * Rejects an intent whose account state cannot be established for this Group.
+         */
+        static Result conflict(long id) {
+            return new Result(id, Status.CONFLICT, -1, -1, -1);
+        }
+    }
 
     public record Change(int account, Account before, Account after) {}
 
@@ -46,6 +53,24 @@ public final class AccountModel {
             if (request.id() != result.id()) {
                 throw new IllegalArgumentException("receipt identity mismatch");
             }
+        }
+
+        /**
+         * Resolves a stale proposal against this committed receipt.
+         *
+         * <p>A newly proposed operation must match the full intent. An exact retry
+         * already present in the immutable preparation base carries just its
+         * original result. A capacity rejection has no fact and cannot inherit a
+         * different operation's success merely because the IDs match.
+         */
+        Result reconcile(Result candidate, Fact proposed) {
+            boolean matches = proposed == null
+                    ? result.equals(candidate)
+                    : request.equals(proposed.request());
+            if (!matches || candidate.status() == Status.CONFLICT || candidate.status() == Status.CAPACITY) {
+                return Result.conflict(candidate.id());
+            }
+            return result;
         }
     }
 

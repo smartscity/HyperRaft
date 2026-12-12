@@ -3,7 +3,6 @@ package io.hyperraft.benchmark;
 import io.hyperraft.benchmark.account.AccountLoadTarget;
 import io.hyperraft.benchmark.account.AccountModel.Request;
 import io.hyperraft.benchmark.account.AccountModel.Result;
-import io.hyperraft.benchmark.account.AccountModel.Status;
 import io.hyperraft.core.identity.GroupId;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -43,7 +42,19 @@ final class FixedAccountDriver {
                     || row.outcome().equals("DRIVER_DROP"));
         }
     }
-    private record Terminal(long completed, Result result, Throwable failure) {}
+    private record Terminal(long completed, Result result, Throwable failure) {
+        /**
+         * Checks the same issued transfer contract as every committed receipt.
+         * The completion timestamp is captured before examining any result.
+         */
+        boolean succeeded(long requestId) {
+            return failure == null && MatrixAccountFleet.matchesTransfer(requestId, result);
+        }
+
+        String failureDescription() {
+            return failure == null ? "unexpected transfer result " + result : failure.toString();
+        }
+    }
     private record Pending(long intent, GroupId group, Request request, long scheduled,
                            long issued, CompletableFuture<Terminal> terminal) {}
 
@@ -90,16 +101,14 @@ final class FixedAccountDriver {
                 var write = iterator.next();
                 if (write.terminal().isDone()) {
                     var terminal = write.terminal().join();
-                    boolean success = terminal.failure() == null && terminal.result() != null
-                            && terminal.result().id() == write.request().id()
-                            && terminal.result().status() == Status.SUCCESS;
+                    boolean success = terminal.succeeded(write.request().id());
                     if (success && io.hyperraft.benchmark.diagnostics.AccountStageTrace.enabled()) {
                         io.hyperraft.benchmark.diagnostics.AccountStageTrace.emit("REQUEST", "",
                                 write.request().id(), 0, 0, write.issued(), terminal.completed());
                     }
                     rows.add(new Row(write.intent(), write.group().value(), write.request().id(),
                             write.scheduled() - start, write.issued() - start, terminal.completed() - start,
-                            success ? "SUCCESS" : "FAILED", success ? "" : String.valueOf(terminal.failure())));
+                            success ? "SUCCESS" : "FAILED", success ? "" : terminal.failureDescription()));
                     iterator.remove();
                 }
             }

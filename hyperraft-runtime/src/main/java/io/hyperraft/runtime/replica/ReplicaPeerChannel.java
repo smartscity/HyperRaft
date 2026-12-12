@@ -75,9 +75,14 @@ final class ReplicaPeerChannel {
                 request.id(), SnapshotPeerCodec.encode(result));
     }
 
-    void confirmRead(NodeId peer, long id, long term, long commitIndex, long committedTerm) {
+    /**
+     * Sends the prefix whose log term was checked against this leadership term
+     * by {@link ReplicaReads#tick}. Retransmission must preserve the same term
+     * even after local compaction removes that prefix from the retained log.
+     */
+    void confirmRead(NodeId peer, long id, long term, long commitIndex) {
         replicate(peer, id, new Replication(
-                term, localNode(), commitIndex, committedTerm, commitIndex, List.of()));
+                term, localNode(), commitIndex, term, commitIndex, List.of()));
     }
 
     /**

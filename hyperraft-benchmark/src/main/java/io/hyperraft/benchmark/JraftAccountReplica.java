@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
  * workers; its enclosing node owns the shared listener and closes it separately.
  */
 final class JraftAccountReplica implements AutoCloseable {
+    private final BenchmarkReplicationPolicy replication;
     private final JraftAccountStateMachine machine;
     private final CommandCodec codec;
     private final String diagnosticPath;
@@ -30,6 +31,7 @@ final class JraftAccountReplica implements AutoCloseable {
     JraftAccountReplica(Path root, PeerId peer, List<PeerId> peers, long balance,
                         GroupId group, RpcServer rpc, CommandCodec codec) {
         this.codec = codec;
+        replication = BenchmarkReplicationPolicy.configured();
         diagnosticPath = root.resolve("log").toString();
         machine = new JraftAccountStateMachine(balance, peer.toString(), codec);
         NodeOptions options = new NodeOptions();
@@ -41,13 +43,7 @@ final class JraftAccountReplica implements AutoCloseable {
         options.setLogUri(root.resolve("log").toString());
         options.setRaftMetaUri(root.resolve("meta").toString());
         options.setSnapshotUri(root.resolve("snapshot").toString());
-        if (Boolean.getBoolean("benchmark.alignJraft")) {
-            options.getRaftOptions().setReplicatorPipeline(true);
-            options.getRaftOptions().setMaxReplicatorInflightMsgs(Integer.getInteger("benchmark.replication.requests", 1));
-            options.getRaftOptions().setMaxEntriesSize(Integer.getInteger("benchmark.append.entries", 32));
-            options.getRaftOptions().setMaxByteCountPerRpc(49152);
-            options.getRaftOptions().setApplyBatch(32);
-        }
+        replication.configureJraft(options.getRaftOptions());
         options.getRaftOptions().setSync(true);
         options.getRaftOptions().setSyncMeta(true);
         options.getRaftOptions().setDisruptorBufferSize(1024);
@@ -70,6 +66,10 @@ final class JraftAccountReplica implements AutoCloseable {
 
     Node node() {
         return service.getRaftNode();
+    }
+
+    java.util.Map<String, Object> replicationSettings() {
+        return replication.jraft(node().getOptions().getRaftOptions());
     }
 
     JraftAccountStateMachine machine() {

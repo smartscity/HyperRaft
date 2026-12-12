@@ -1,5 +1,6 @@
 package io.hyperraft.client;
 
+import io.hyperraft.client.request.ClientResultDelivery;
 import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
 import io.hyperraft.tools.concurrent.ExecutorSpec;
 import io.hyperraft.tools.concurrent.ManagedExecutor;
@@ -8,8 +9,7 @@ import io.hyperraft.tools.concurrent.ShutdownPolicy;
 import java.util.concurrent.ExecutorService;
 
 /**
- * Client ownership of its shared RPC poller; construction and shutdown use the
- * common factory.
+ * Owns the shared RPC poller and bounded application result workers.
  */
 final class ClientResources implements AutoCloseable {
     private final ManagedExecutor poller =
@@ -20,12 +20,26 @@ final class ClientResources implements AutoCloseable {
                             1,
                             ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
 
+    private final ClientResultDelivery results;
+
+    ClientResources(int writes, int reads) {
+        results = new ClientResultDelivery((long) writes + reads);
+    }
+
+    ClientResultDelivery results() {
+        return results;
+    }
+
     ExecutorService executor() {
         return poller.executor();
     }
 
     @Override
     public void close() {
-        poller.close();
+        try {
+            poller.close();
+        } finally {
+            results.close();
+        }
     }
 }

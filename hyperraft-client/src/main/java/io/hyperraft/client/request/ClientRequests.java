@@ -39,9 +39,10 @@ final class ClientRequests<E extends ClientExchange<?>> {
         if (!credits.tryAcquire()) {
             return CompletableFuture.failedFuture(overloaded.get());
         }
-        long id = ids.getAsLong();
+        long id;
         T exchange;
         try {
+            id = ids.getAsLong();
             exchange =
                     factory.apply(
                             id,

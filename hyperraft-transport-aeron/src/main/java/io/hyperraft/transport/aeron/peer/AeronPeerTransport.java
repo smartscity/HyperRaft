@@ -106,7 +106,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     public synchronized void start(PeerInbound inbound, Executor executor) {
         Objects.requireNonNull(inbound, "inbound");
         Objects.requireNonNull(executor, "executor");
-        if (!running.compareAndSet(false, true)) {
+        if (running.get()) {
             throw new IllegalStateException("transport already running");
         }
         try {
@@ -121,37 +121,59 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             }
             aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
             subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
+            running.set(true);
             executor.execute(() -> poll(inbound));
         } catch (RuntimeException exception) {
-            close();
+            if (running.get()) {
+                close();
+            } else {
+                closeNativeResources();
+            }
             throw exception;
         }
     }
 
+    /**
+     * Serializes admission only with the stop boundary and other producers.
+     * The poller can register a publication or retry an offer while a different
+     * peer is admitted. Native lifecycle operations never take this queue lock.
+     */
     @Override
-    public synchronized CompletionStage<Void> send(Endpoint target, PeerMessage message) {
+    public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(message, "message");
-        if (!running.get()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
-        }
-        byte[] encoded = PeerProtocolCodec.encode(message);
-        if (!outboundCredits.tryAcquire()) {
-            observation.outboundBackpressured();
-            outboundObservation.rejected();
-            return CompletableFuture.failedFuture(
-                    new RejectedExecutionException("Aeron outbound queue is full"));
-        }
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        outboundObservation.admitted();
-        outbound.add(
-                new Outbound(
-                        target,
-                        new UnsafeBuffer(encoded),
-                        kind(message.type()),
-                        result,
+        synchronized (outbound) {
+            if (!running.get()) {
+                return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
+            }
+            if (!outboundCredits.tryAcquire()) {
+                observation.outboundBackpressured();
+                outboundObservation.rejected();
+                return CompletableFuture.failedFuture(
+                        new RejectedExecutionException("Aeron outbound queue is full"));
+            }
+            try {
+                var bytes = new UnsafeBuffer(PeerProtocolCodec.encode(message));
+                CompletableFuture<Void> result = new CompletableFuture<>();
+                outboundObservation.admitted();
+                outbound.add(new Outbound(target, bytes, kind(message.type()), result,
                         System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
-        return result;
+                return result;
+            } catch (RuntimeException | Error failure) {
+                outboundCredits.release();
+                throw failure;
+            }
+        }
+    }
+
+    /**
+     * Only the single consumer calls this between offers. Every reservation is
+     * then queued, including retries. Avoid traversing the linked queue each turn.
+     */
+    private int pendingOffers() {
+        synchronized (outbound) {
+            return config.outboundCapacity() - outboundCredits.availablePermits();
+        }
     }
 
     private void poll(PeerInbound inbound) {
@@ -195,14 +217,10 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             while (running.get()) {
                 aborted[0] = false;
                 int fragments = subscription.controlledPoll(assembler, 100);
-                int attempted = outbound.size();
+                int attempted = pendingOffers();
                 int settled = 0;
                 for (int index = 0; index < attempted; index++) {
-                    Outbound item = outbound.poll();
-                    if (item == null) {
-                        break;
-                    }
-                    if (offer(item)) {
+                    if (offerNext()) {
                         settled++;
                     }
                 }
@@ -216,10 +234,10 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         }
     }
 
-    private synchronized boolean offer(Outbound item) {
-        if (!running.get()) {
-            fail(item, new IllegalStateException("transport stopped"));
-            return true;
+    private synchronized boolean offerNext() {
+        Outbound item = outbound.poll();
+        if (item == null) {
+            return false;
         }
         if (System.nanoTime() >= item.deadlineNanos()) {
             fail(item, new IllegalStateException("Aeron send timed out"));
@@ -277,13 +295,19 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
 
     @Override
     public synchronized void close() {
-        if (!running.getAndSet(false)) {
-            return;
+        synchronized (outbound) {
+            if (!running.getAndSet(false)) {
+                return;
+            }
         }
         Outbound item;
         while ((item = outbound.poll()) != null) {
             fail(item, new IllegalStateException("transport stopped"));
         }
+        closeNativeResources();
+    }
+
+    private void closeNativeResources() {
         outboundObservation.close();
         if (subscription != null) {
             subscription.close();

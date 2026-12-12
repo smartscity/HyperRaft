@@ -31,7 +31,8 @@ final class ClientAssembler {
                         channel,
                         settings.maxWrites(),
                         settings.maxReads(), settings.writeRetryPolicy());
-        var session = new ClientSession(channel, new ClientResources(), operations);
+        var resources = new ClientResources(settings.maxWrites(), settings.maxReads());
+        var session = new ClientSession(channel, resources, operations);
         session.start();
         return new HyperRaftClient(operations, router, session, settings.timeout());
     }

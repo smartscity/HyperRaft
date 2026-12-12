@@ -21,7 +21,7 @@ import io.hyperraft.core.log.LogEntry;
  */
 final class LeaderReplicationSession {
     enum Acknowledgement {
-        IGNORED, DEFERRED, ADVANCED, REWOUND
+        IGNORED, DEFERRED, ADVANCED, REWOUND, PROBING
     }
 
     private final LeaderReplication replication;
@@ -167,9 +167,11 @@ final class LeaderReplicationSession {
         }
         window.clear();
         durableAcks.remove(reply.source());
-        replication.rewind(reply.source(), result.conflictIndex());
+        long original = progress(reply.source()).nextIndex();
+        replication.rewind(reply.source(), pending.conflictHint(result.conflictIndex(), original));
         publish();
-        return Acknowledgement.REWOUND;
+        return progress(reply.source()).nextIndex() > original
+                ? Acknowledgement.PROBING : Acknowledgement.REWOUND;
     }
 
     /**
@@ -215,6 +217,18 @@ final class LeaderReplicationSession {
 
         long sentThrough() {
             return previous() + replication.entries().size();
+        }
+
+        /**
+         * Distinguishes compaction from a short log at a later speculative flight.
+         *
+         * <p>Only a prefix strictly beyond this request's previous index can
+         * justify probing ahead. A short-log or term conflict must rewind from
+         * the base of the discarded window, even if that flight started later.
+         */
+        long conflictHint(long conflictIndex, long windowBase) {
+            return conflictIndex > 0 && conflictIndex - 1 > previous()
+                    ? conflictIndex : Math.min(conflictIndex, windowBase);
         }
 
         boolean matches(long requestId, long currentTerm) {

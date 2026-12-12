@@ -130,7 +130,7 @@ public final class ReadIndexCoordinator {
      * @param leader whether the replica currently holds leadership
      * @param currentTermReady whether a current-term entry has been committed
      * @param commitIndex the current committed log index
-     * @return whether expiry, invalidation, or round initiation did work
+     * @return whether expiry, invalidation, round initiation or retry did work
      */
     public boolean tick(
             long now,
@@ -147,9 +147,17 @@ public final class ReadIndexCoordinator {
             return true;
         }
         boolean expired = batches.expire(now);
-        ReadIndexBatch next = currentTermReady ? batches.startNext() : null;
+        if (!currentTermReady) {
+            return expired;
+        }
+        ReadIndexBatch next = batches.startNext();
         if (next != null) {
             startRound(next, commitIndex, now);
+            return true;
+        }
+        var active = batches.active();
+        if (active != null && active.beginRetryIfDue(now)) {
+            sendProbes(active, commitIndex);
             return true;
         }
         return expired;
@@ -204,13 +212,18 @@ public final class ReadIndexCoordinator {
             batches.complete(commitIndex);
             return;
         }
-        for (NodeId peer : membership.get().configuration().voters()) {
-            if (peer.equals(localNode)) {
-                continue;
+        sendProbes(batch, commitIndex);
+    }
+
+    /**
+     * Confirms only missing voters in the same frozen batch and configuration.
+     */
+    private void sendProbes(ReadIndexBatch batch, long commitIndex) {
+        for (NodeId peer : pendingMembership.configuration().voters()) {
+            if (!batch.confirmed(peer)) {
+                var probe = batch.probe(peer, commitIndex, requestIds);
+                sender.send(peer, probe.requestId(), term, probe.commitIndex());
             }
-            long requestId = requestIds.getAsLong();
-            batch.track(peer, requestId);
-            sender.send(peer, requestId, term, commitIndex);
         }
     }
 }

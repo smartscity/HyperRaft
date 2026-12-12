@@ -32,6 +32,12 @@ assembly before peer ingress or client RPCs start.
 
 `ReplicaRuntime` is the stable facade over `ReplicaAgent`. Dispatcher ordering,
 asynchronous storage continuations, and peer flows remain in `runtime.replica`.
+After an empty peer check, the inbox records the existing dispatcher under
+its admission lock. The next accepted peer message clears that registration
+and signals the dispatcher. An early wake leaves a permit for the next park.
+A wake grants no permission to reorder the queue or bypass outstanding I/O.
+Stop clears the reference. Periodic polling remains available.
+
 The election state machine lives in `runtime.replica.election`: only
 `ReplicaElection` crosses that package boundary; `ElectionRound` and
 `ElectionDeadline` stay package-private. Term/vote mutation still belongs to this

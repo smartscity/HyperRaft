@@ -1,5 +1,7 @@
 package io.hyperraft.client.admin;
 
+import io.hyperraft.client.request.ClientRequestIds;
+import io.hyperraft.client.request.ClientResultDelivery;
 import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
@@ -21,14 +23,15 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Bounded, correlated control requests over one shared Aeron Client endpoint.
  *
  * <p>The Registry supplies Node addresses only. Each operation must observe
  * actual Raft state again after a timeout or ambiguous reply. The single
- * managed poller maintains deadlines; no Group owns a transport thread.
+ * managed poller maintains deadlines. Use an application executor for
+ * blocking continuations. Reentry while both result workers are occupied
+ * fails with BACKPRESSURE before admission.
  */
 public final class ControlClient implements AutoCloseable {
     private final ClusterId clusterId;
@@ -37,7 +40,7 @@ public final class ControlClient implements AutoCloseable {
     private final AeronWriteClient transport;
     private final ManagedExecutor poller;
     private final Semaphore credits;
-    private final AtomicLong sequence = new AtomicLong();
+    private final ClientResultDelivery delivery;
     private final Map<Long, Pending> pending = new ConcurrentHashMap<>();
     private volatile boolean closed;
 
@@ -61,6 +64,7 @@ public final class ControlClient implements AutoCloseable {
         }
         this.credits = new Semaphore(maxPending);
         this.transport = new AeronWriteClient(replyEndpoint, config);
+        this.delivery = new ClientResultDelivery(maxPending);
         this.poller = BoundedExecutorFactory.INSTANCE.create(new ExecutorSpec(
                 "hyperraft-control-rpc", 1, 1, ShutdownPolicy.INTERRUPT_AFTER_TIMEOUT));
         try {
@@ -68,6 +72,7 @@ public final class ControlClient implements AutoCloseable {
                     this::expire, this::failAll, poller.executor());
         } catch (RuntimeException failure) {
             poller.close();
+            delivery.close();
             throw failure;
         }
     }
@@ -86,6 +91,14 @@ public final class ControlClient implements AutoCloseable {
         if (timeout.isNegative() || timeout.isZero()) {
             throw new IllegalArgumentException("timeout");
         }
+        long deadline = System.nanoTime() + timeout.toNanos();
+        return delivery.deliver(() -> submit(node, group, command, deadline),
+                () -> new ControlClientFailure(ControlClientFailure.Reason.BACKPRESSURE),
+                () -> new ControlClientFailure(ControlClientFailure.Reason.STOPPED));
+    }
+
+    private CompletableFuture<AdminResponse> submit(
+            NodeId node, GroupId group, AdminCommand command, long deadline) {
         var result = new CompletableFuture<AdminResponse>();
         if (closed) {
             result.completeExceptionally(new ControlClientFailure(ControlClientFailure.Reason.STOPPED));
@@ -95,12 +108,11 @@ public final class ControlClient implements AutoCloseable {
             result.completeExceptionally(new ControlClientFailure(ControlClientFailure.Reason.UNKNOWN_NODE));
             return result;
         }
+        long id = ClientRequestIds.SHARED.getAsLong();
         if (!credits.tryAcquire()) {
             result.completeExceptionally(new ControlClientFailure(ControlClientFailure.Reason.BACKPRESSURE));
             return result;
         }
-        long id = sequence.incrementAndGet();
-        long deadline = System.nanoTime() + timeout.toNanos();
         Pending admitted = new Pending(deadline, result);
         pending.put(id, admitted);
         if (closed) {
@@ -163,8 +175,12 @@ public final class ControlClient implements AutoCloseable {
     public void close() {
         closed = true;
         failAll();
-        transport.close();
-        poller.close();
+        try {
+            transport.close();
+        } finally {
+            poller.close();
+            delivery.close();
+        }
     }
 
     private record Pending(long deadline, CompletableFuture<AdminResponse> result) {}

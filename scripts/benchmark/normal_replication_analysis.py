@@ -96,11 +96,12 @@ def peer_windows(events, begin, end, max_requests=1, max_bytes=48*1024):
                 stale += event['atNanos'] >= begin
                 continue
             matched = min(event.get('ackMatch', request['lastIndex']), request['lastIndex'])
-            reset = event.get('status') == 'REWOUND' or matched < request['lastIndex']
+            rejected = event.get('status') in ('REWOUND', 'PROBING')
+            reset = rejected or matched < request['lastIndex']
             for key, prior in list(flights.items()):
                 if reset or prior['lastIndex'] <= matched:
                     retired = retire(peer, key, event['atNanos'])
-                    if (event.get('status') != 'REWOUND' and retired['lastIndex'] >= retired['firstIndex']
+                    if (not rejected and retired['lastIndex'] >= retired['firstIndex']
                             and retired['atNanos'] >= begin):
                         roundtrips.append(event['atNanos']-retired['atNanos'])
         elif stage == 'RETRY':
