@@ -181,3 +181,21 @@ pipeline above. The last option acts independently in the Aeron adapters.
 See [scheduling and validation](../engineering/Write-Tuning-2026-12-13.md)
 for the comparison scope. These options do not change the storage format,
 send window, quorum or business success boundary.
+
+## Lookahead and worker wakeups
+
+These optional JVM settings are sampled at construction and default to
+false. Set them before starting the server. The first two depend on the
+shared publication pipeline and the prefix storage capability. Worker
+scheduling is independent of the log format.
+
+| JVM property | Effect when enabled |
+| --- | --- |
+| `hyperraft.experimental.multiReserve` | Let the dispatcher hold a second full batch. During a stable tail commit only, send eligible reserved data before that commit finishes. |
+| `hyperraft.experimental.commitSharing` | Let an already due successor carry a qualified prefix regardless of fill. Recheck available work on standalone write-commit completion. This supersedes `batchPolicy` for that handoff. |
+| `hyperraft.experimental.replicaIdle` | Request up to 1 ms of idle time when all hosted replicas await follower I/O on this dispatcher. Storage and roster changes can wake it earlier. |
+| `hyperraft.experimental.applyWakeup` | Signal the shared State stripe on publication and close. A single retained notification per stripe covers concurrent arrivals. |
+
+These options keep [bounded lookahead](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline),
+the configured admission deadline, original RPC windows, quorum checks
+and successful Apply requirements. See the [implementation record](../engineering/Write-Lookahead-2026-12-13.md).

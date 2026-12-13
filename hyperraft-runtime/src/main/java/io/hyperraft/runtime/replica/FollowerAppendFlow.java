@@ -83,7 +83,7 @@ final class FollowerAppendFlow {
         Runnable release = bytes.pending(batch.inspection().entries().stream()
                 .mapToLong(entry -> entry.payloadLength() + 33L).sum());
         try {
-            storage.submit(
+            storage.submitFollower(
                     () -> {
                         try {
                             inspected.set(persist(batch, configurationIndex));

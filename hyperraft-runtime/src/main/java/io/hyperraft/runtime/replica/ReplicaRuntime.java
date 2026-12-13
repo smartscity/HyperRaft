@@ -366,6 +366,13 @@ public final class ReplicaRuntime implements AutoCloseable {
         return agent.step();
     }
 
+    /**
+     * Gives the serial dispatcher a scheduling hint after an idle pass.
+     */
+    boolean awaitingFollowerStorage() {
+        return agent.awaitingFollowerStorage();
+    }
+
     public ReplicaView view() {
         return agent.view();
     }

@@ -1,9 +1,7 @@
 package io.hyperraft.runtime.replica;
 
-import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.observability.WriteTimeline.Stage;
-import io.hyperraft.observability.metric.AppendBytesObservation;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import java.util.List;
 import lombok.AccessLevel;
@@ -12,9 +10,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * Orders Leader reservations, peer sends and local durable receipts.
  *
- * <p>The dispatcher can retain one full successor behind a monotone operation.
- * The pipeline binds it against the submitted end and only sends it after
- * the predecessor is durable. Ordinary ordered mode can send during commit.
+ * <p>The dispatcher can retain a bounded successor behind a monotone
+ * operation. Only a stable durable prefix permits early offers. Local
+ * storage never executes a later publication ahead of its predecessor.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderAppendFlow {
@@ -22,42 +20,49 @@ final class LeaderAppendFlow {
     private final ReplicaStorage storage;
     private final LeaderReplicationFlow replication;
     private final ReplicaWriteTimeline timeline;
-    private final AppendBytesObservation bytes;
+    private final LeaderReservations reservations;
     private final LeaderAppendOpportunity opportunity;
     private final PublicationCredit credit;
-    private LeaderAppendBatch staged;
 
     void append(List<ReplicaInbox.Append> admitted) {
         var requests = admission.eligible(admitted);
         if (!requests.isEmpty()) {
             var first = bind(requests, storage.reservationBase());
             if (storage.permitsReservation()) {
-                staged = first;
+                reservations.hold(first);
                 send(replication.prepareAppend(first.entries()), List.of());
             } else {
-                dispatch(first, 0, null);
+                dispatch(LeaderPublication.single(first), 0, null);
             }
         }
     }
 
     private LeaderAppendBatch bind(List<ReplicaInbox.Append> requests, long previous) {
-        var batch = LeaderAppendBatch.reserve(requests, previous, admission.election().currentTerm(), bytes);
-        timeline.record(Stage.RESERVED, batch.entries());
-        return batch;
+        return reservations.bind(requests, previous, admission.election().currentTerm());
     }
 
     /**
      * A pinned stale request must not complete ahead of an earlier append.
      */
     boolean stage() {
-        if (!canTakeSuccessor()) {
+        if (reservations.occupied()) {
+            if (!reservations.canExtend() || !canReserve() || !reservations.extend(opportunity)) {
+                return false;
+            }
+            reservations.offerDuringCommit(storage, replication);
+            return true;
+        }
+        if (!canReserve()) {
             return false;
         }
         if (!storage.pipeline()) {
             return opportunity.tryTake(-1, this::append);
         }
-        return opportunity.tryTake(admission.election().currentTerm(),
-                requests -> staged = bind(requests, storage.reservationBase()));
+        return opportunity.tryTake(admission.election().currentTerm(), requests -> {
+            reservations.hold(bind(requests, storage.reservationBase()));
+            reservations.extend(opportunity);
+            reservations.offerDuringCommit(storage, replication);
+        });
     }
 
     boolean awaitingAck(long now) {
@@ -76,15 +81,16 @@ final class LeaderAppendFlow {
     }
 
     private boolean combine(LeaderPublication predecessor, long candidate) {
-        if (storage.pipeline() && staged != null) {
+        if (storage.pipeline() && reservations.occupied()) {
             return resume(candidate, predecessor);
         }
-        if (!canTakeSuccessor()) {
+        if (reservations.occupied() || !canReserve()) {
             return false;
         }
         return opportunity.tryCarry(admission.election().currentTerm(), requests -> {
             try {
-                dispatch(bind(requests, storage.log().lastIndex()), candidate, predecessor);
+                var publication = LeaderPublication.single(bind(requests, storage.log().lastIndex()));
+                dispatch(publication, candidate, predecessor);
             } catch (RuntimeException | Error failure) {
                 if (predecessor != null) {
                     predecessor.fail(failure);
@@ -94,8 +100,8 @@ final class LeaderAppendFlow {
         });
     }
 
-    private boolean canTakeSuccessor() {
-        return staged == null && !replication.waitingForStorage() && admission.rejection() == null;
+    private boolean canReserve() {
+        return !replication.waitingForStorage() && admission.rejection() == null;
     }
 
     boolean resume() {
@@ -108,23 +114,13 @@ final class LeaderAppendFlow {
      * An already sent reservation in ordered mode also needs its prior commit.
      */
     private boolean resume(long candidate, LeaderPublication predecessor) {
-        if (staged == null) {
+        if (!reservations.occupied()) {
             return false;
         }
-        var first = staged.entries().getFirst();
-        if (admission.election().role() != ReplicaRole.LEADER
-                || admission.election().currentTerm() != first.term()
-                || storage.log().lastIndex() != first.index() - 1
-                || (!storage.pipeline() && storage.log().commitIndex() != first.index() - 1)
-                || (storage.pipeline() && admission.rejection() != null)) {
-            throw new IllegalStateException("reserved append lost its prefix or admission");
-        }
-        var batch = staged;
-        staged = null;
+        var publication = reservations.take(storage, admission);
         if (storage.pipeline()) {
-            dispatch(batch, candidate, predecessor);
+            dispatch(publication, candidate, predecessor);
         } else {
-            var publication = LeaderPublication.single(batch);
             try {
                 submit(publication, 0);
             } catch (RuntimeException | Error failure) {
@@ -138,24 +134,19 @@ final class LeaderAppendFlow {
 
     void stop(Throwable failure) {
         credit.release();
-        if (staged != null) {
-            var batch = staged;
-            staged = null;
-            batch.release().run();
-            batch.fail(failure);
-        }
+        reservations.stop(failure);
     }
 
     /**
-     * Takes at most one already ready adjacent batch. No new command can
-     * reach a peer before the storage executor owns both byte credits.
+     * Fills at most one vacant batch slot. Peer windows exclude offers
+     * already in flight or awaiting local durability after a tail commit.
      */
-    private void dispatch(LeaderAppendBatch first, long candidate, LeaderPublication predecessor) {
-        var publication = LeaderPublication.single(first);
+    private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor) {
+        var first = publication.first();
         List<ReplicaInbox.Append> extra = List.of();
         AppendReplicationPlan sends;
         try {
-            if (storage.pipeline() && canTakeSuccessor()) {
+            if (storage.pipeline() && publication.second() == null && canReserve()) {
                 var last = first.entries().getLast();
                 extra = opportunity.adjacent(last.term(), first.entries().size());
                 if (!extra.isEmpty()) {
@@ -169,8 +160,10 @@ final class LeaderAppendFlow {
             if (predecessor != null) {
                 predecessor.fail(failure);
             }
-            first.requests().forEach(request -> request.result().completeExceptionally(failure));
-            extra.forEach(request -> request.result().completeExceptionally(failure));
+            publication.fail(failure);
+            if (publication.second() == null) {
+                extra.forEach(request -> request.result().completeExceptionally(failure));
+            }
             throw failure;
         }
         send(sends, publication.continuation());
@@ -203,7 +196,7 @@ final class LeaderAppendFlow {
             if (storage.orderedLog() == null) {
                 replication.advanceCommit();
             } else {
-                replication.advanceCommit(candidate -> combine(batch, candidate));
+                replication.advanceCommit(candidate -> combine(batch, candidate), this::combineOnAcknowledgement);
             }
             if (storage.pipeline() && !storage.busy() && replication.transmittingTail()) {
                 credit.acquire(System.nanoTime());

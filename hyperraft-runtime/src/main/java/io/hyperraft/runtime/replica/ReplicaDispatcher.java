@@ -4,18 +4,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.locks.LockSupport;
 
 /**
  * Runs all local Group replicas serially on one Server-owned execution task.
  */
 public final class ReplicaDispatcher implements AutoCloseable {
     private volatile List<ReplicaRuntime> replicas;
+    private final ReplicaIdlePolicy idle;
     private volatile boolean running;
     private Future<?> execution;
 
     public ReplicaDispatcher(List<ReplicaRuntime> replicas) {
         this.replicas = List.copyOf(replicas);
+        idle = ReplicaIdlePolicy.configured(() -> this.replicas);
     }
 
     /**
@@ -33,6 +34,7 @@ public final class ReplicaDispatcher implements AutoCloseable {
         java.util.ArrayList<ReplicaRuntime> next = new java.util.ArrayList<>(replicas);
         next.add(replica);
         replicas = List.copyOf(next);
+        idle.rosterChanged();
     }
 
     /**
@@ -50,6 +52,7 @@ public final class ReplicaDispatcher implements AutoCloseable {
         java.util.ArrayList<ReplicaRuntime> next = new java.util.ArrayList<>(replicas);
         next.remove(replica);
         replicas = List.copyOf(next);
+        idle.rosterChanged();
     }
 
     public synchronized void start(ExecutorService resources) {
@@ -69,14 +72,16 @@ public final class ReplicaDispatcher implements AutoCloseable {
     private void run() {
         while (running && !Thread.currentThread().isInterrupted()) {
             boolean progress = false;
-            for (ReplicaRuntime replica : replicas) {
+            var pass = replicas;
+            for (int i = 0; i < pass.size(); i++) {
                 if (!running) {
                     return;
                 }
+                ReplicaRuntime replica = pass.get(i);
                 progress |= replica.step();
             }
-            if (!progress) {
-                LockSupport.parkNanos(200_000);
+            if (!progress && running) {
+                idle.pause(pass);
             }
         }
     }

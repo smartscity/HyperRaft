@@ -3,7 +3,9 @@ package io.hyperraft.integration;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
@@ -13,6 +15,7 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.state.ApplyStatus;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
@@ -31,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiFunction;
@@ -217,8 +221,7 @@ class ApplyPipelineIntegrationTest {
             cluster.startAll();
             int leader = awaitLeader(cluster, GROUP);
             RecordingApplier failing = recorders.get(cluster.id(leader), GROUP);
-            failing.failAt(4);
-            appendRange(cluster, leader, GROUP, 1, 5);
+            appendBeforeApplyFailure(cluster, leader, GROUP, failing, 4, 5);
             cluster.await(() -> cluster.server(leader).applyView(GROUP).status()
                     == ApplyStatus.APPLY_FAILED
                     && cluster.server(leader).view().commitIndex() == 6, WAIT);
@@ -228,6 +231,11 @@ class ApplyPipelineIntegrationTest {
                     .contains("APPLIER_FAILURE"));
             assertEquals(List.of(2L, 3L, 4L), failing.attemptedIndexes());
             assertEquals(List.of(2L, 3L), indexes(failing.entries()));
+            var rejected = assertThrows(ExecutionException.class,
+                    () -> append(cluster, leader, GROUP, new byte[] {6}));
+            var failure = assertInstanceOf(RuntimeFailure.class, rejected.getCause());
+            assertEquals(RuntimeFailure.Reason.APPLY_FAILED, failure.reason());
+            assertEquals(6, cluster.server(leader).view().lastLogIndex());
             assertTrue(cluster.server(leader).running());
         }
     }
@@ -240,8 +248,9 @@ class ApplyPipelineIntegrationTest {
             cluster.startAll();
             int leaderA = awaitLeader(cluster, A);
             int leaderB = awaitLeader(cluster, B);
-            recorders.get(cluster.id(0), A).failAt(3);
-            appendRange(cluster, leaderA, A, 1, 3);
+            appendBeforeApplyFailure(cluster, leaderA, A, recorders.get(cluster.id(0), A), 3, 3);
+            cluster.await(() -> cluster.server(0).applyView(A).status() == ApplyStatus.APPLY_FAILED,
+                    WAIT);
             appendRange(cluster, leaderB, B, 1, 3);
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED
@@ -580,6 +589,23 @@ class ApplyPipelineIntegrationTest {
                 && cluster.activeViews(group).stream().allMatch(view ->
                         cluster.server(nodeIndex(view.nodeId())).applyView(group)
                                 .appliedIndex() >= index + 1), WAIT);
+    }
+
+    /**
+     * Admits the intended suffix before the callback publishes the failure.
+     * Subsequent requests on a failed Leader are correctly rejected.
+     */
+    private static void appendBeforeApplyFailure(ClusterHarness cluster, int leader, GroupId group,
+                                                  RecordingApplier applier, int failedIndex,
+                                                  int lastRequest) throws Exception {
+        applier.blockAt(failedIndex);
+        applier.failAt(failedIndex);
+        try {
+            appendRange(cluster, leader, group, 1, lastRequest);
+            assertTrue(applier.awaitEntered());
+        } finally {
+            applier.release();
+        }
     }
 
     private static LogEntry append(ClusterHarness cluster, int leader, GroupId group,

@@ -27,6 +27,27 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Bounded lookahead and worker wakeups
+
+The [four-way comparison](analysis/2026-12-13-write-lookahead/final-report.en.md)
+([中文](analysis/2026-12-13-write-lookahead/final-report.zh-CN.md)) ran the previous
+seven V2 options, JRaft, the new write policies and all four additions
+in forward and reverse order. Each timed case measured 1,024 embedded
+account transfers at up to 64 outstanding on three local replicas.
+
+| Initial history | Previous settings, transfers/s | All additions, transfers/s | JRaft, transfers/s | Pooled P99 in ms, previous / all / JRaft |
+| --- | ---: | ---: | ---: | ---: |
+| Empty | 566.771 | 568.367 | 441.067 | 202.051 / 211.766 / 231.710 |
+| 4,096 | 471.555 | 516.487 | 446.680 | 235.621 / 236.004 / 209.330 |
+
+The four additions together led JRaft on throughput, mean and P99
+in two of four pairs. They led the previous settings on all three
+in zero pairs. CPU per transfer exceeded JRaft in both histories.
+The empty-history write-only arm ranged from 386 to 1,019 transfers/s.
+The host was shared and busy. Keep the new options disabled by default.
+See [the design and commands](../engineering/Write-Lookahead-2026-12-13.md)
+for the separate 128-inflight correctness check and the timing limits.
+
 ### Write scheduling and idle polling
 
 The [revised comparison](analysis/2026-12-13-adaptive-ack/final-report.en.md)

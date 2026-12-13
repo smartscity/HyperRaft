@@ -70,6 +70,23 @@ final class ReplicaStorage {
     }
 
     /**
+     * Classifies a Follower operation after the role transition. It retains
+     * the full storage barrier and fatal failure behavior.
+     */
+    void submitFollower(Runnable io, Runnable after, Consumer<Throwable> failed) {
+        submit(io, after, failed, Kind.FOLLOWER_APPEND, null);
+    }
+
+    /**
+     * Limits completion-driven idle waits to the submitting dispatcher and
+     * an unfinished operation. Completed failures need prompt collection.
+     */
+    boolean awaitingFollowerStorage() {
+        return pending != null && pending.kind() == Kind.FOLLOWER_APPEND
+                && completionSignal.targetsCurrentThread() && !pending.future().isDone();
+    }
+
+    /**
      * Admits a Leader append whose old durable prefix can be replicated in memory.
      * Term and destructive storage operations remain full protocol barriers.
      * Synchronous rejection throws to the submitting owner. Only after acceptance
@@ -88,8 +105,8 @@ final class ReplicaStorage {
      * Persists a monotonic Leader commit without replacing its durable log prefix.
      *
      * <p>Memory-only replication and validated same-term ACK observation may
-     * proceed. A commit covering the durable tail can also overlap one immutable
-     * reservation. Its local I/O still waits for this commit to finish.
+     * proceed. A commit covering the durable tail can also overlap a bounded
+     * reserved publication. Its local I/O still waits for this commit to finish.
      * Failure remains fatal and cannot notify Apply through the success callback.
      */
     void submitCommit(long candidate, Runnable io, Runnable after, Consumer<Throwable> failed) {
@@ -113,8 +130,8 @@ final class ReplicaStorage {
 
     /**
      * The pipeline can bind a successor before append completion using the
-     * immutable submitted range. Its I/O and peer offers remain behind the
-     * current mutation. Earlier ordered admission requires a tail commit.
+     * immutable submitted range. Its I/O and peer offers remain behind that
+     * append. Earlier peer offers require a stable tail commit.
      */
     boolean permitsReservation() {
         return pending != null && (pending.kind() == Kind.TAIL_COMMIT
@@ -254,15 +271,28 @@ final class ReplicaStorage {
     }
 
     /**
-     * Samples the two process options once. An ordinary adapter cannot
+     * Only a commit covering the stable local tail can overlap a reserved
+     * suffix's first peer send. An append's submitted end is not durable yet.
+     */
+    boolean persistingTailCommit() {
+        return pending != null && pending.kind() == Kind.TAIL_COMMIT;
+    }
+
+    boolean commitSharing() {
+        return writes.commitSharing();
+    }
+
+    /**
+     * Samples the process options once. An ordinary adapter cannot
      * opt in to memory-only prefix reads or pipeline publication.
      */
-    private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline) {
+    private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline, boolean commitSharing) {
         static WritePolicy select(LogStorage log) {
             if (log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)) {
-                return new WritePolicy(capable, Boolean.getBoolean(WRITE_PIPELINE));
+                boolean pipeline = Boolean.getBoolean(WRITE_PIPELINE);
+                return new WritePolicy(capable, pipeline, pipeline && WriteTuning.commitSharing());
             }
-            return new WritePolicy(null, false);
+            return new WritePolicy(null, false, false);
         }
     }
 
@@ -272,6 +302,7 @@ final class ReplicaStorage {
     @lombok.RequiredArgsConstructor
     private enum Kind {
         BARRIER(true, false),
+        FOLLOWER_APPEND(true, false),
         RECOVERABLE(false, false),
         APPEND(true, true),
         COMMIT(true, true),

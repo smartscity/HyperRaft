@@ -67,6 +67,11 @@ business result. A shared storage force does not create cross-entry atomicity.
 
 With the [optional write pipeline](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline),
 the dispatcher can reserve one full successor during a monotone append.
+The [lookahead options](../03-Configuration/02-Cluster-And-Node.md#lookahead-and-worker-wakeups)
+allow at most two reserved logical batches and permit early offers
+during a stable tail commit. A second batch arriving later needs the
+same active first request and spare peer credit. Local append still
+waits for predecessor durability.
 Once the worker is free, two already eligible logical batches can share one
 physical publication. The peer window still accounts for each data RPC.
 One qualified older prefix can share this publication. An isolated commit

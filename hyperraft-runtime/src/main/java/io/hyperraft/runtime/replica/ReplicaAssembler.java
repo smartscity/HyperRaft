@@ -120,11 +120,12 @@ final class ReplicaAssembler {
         var leadership = new LeadershipProtocol(votes, transfers);
         var writes = new LeaderWriteAdmission(election, lifecycle,
                 () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
-        var carrier = storage.pipeline() && WriteTuning.batchPolicy()
-                ? AppendMailbox.Seal.COMMIT_CARRIER : AppendMailbox.Seal.FULL;
-        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install, carrier);
+        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install,
+                WriteTuning.carrier(storage));
+        var reservations = new LeaderReservations(observation.queues().inbox().bytes(), timeline,
+                storage.pipeline() && WriteTuning.multiReserve());
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
-                observation.queues().inbox().bytes(), opportunity, credit);
+                reservations, opportunity, credit);
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
                 appends::combineOnAcknowledgement);
         var dispatcher =

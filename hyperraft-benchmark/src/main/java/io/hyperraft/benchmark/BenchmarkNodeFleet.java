@@ -3,7 +3,6 @@ package io.hyperraft.benchmark;
 import io.aeron.driver.MediaDriver;
 import io.aeron.driver.ThreadingMode;
 import io.hyperraft.core.cluster.Node;
-import io.hyperraft.core.endpoint.Endpoint;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
@@ -19,7 +18,6 @@ import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
 import java.io.IOException;
-import java.net.DatagramSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -66,60 +64,70 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
                         replication.appendEntries(), BenchmarkReplicationPolicy.APPEND_BYTES,
                         Duration.ofNanos(Long.getLong("benchmark.append.waitNanos", 0L))));
 
-        Map<NodeId, Node> nodes = new LinkedHashMap<>();
-        Map<NodeId, String> providers = new HashMap<>();
-        Set<NodeId> members = new HashSet<>();
-        for (int i = 0; i < nodeCount; i++) {
-            NodeId id = new NodeId("node-" + (i + 1));
-            nodeIds.add(id);
-            nodes.put(id, new Node(id, new Endpoint("127.0.0.1", freePort())));
-            providers.put(id, "aeron");
-            members.add(id);
+        try (var listeners = new BenchmarkListeners()) {
+            Map<NodeId, Node> nodes = new LinkedHashMap<>();
+            Map<NodeId, String> providers = new HashMap<>();
+            Set<NodeId> members = new HashSet<>();
+            for (int i = 0; i < nodeCount; i++) {
+                NodeId id = new NodeId("node-" + (i + 1));
+                nodeIds.add(id);
+                nodes.put(id, new Node(id, listeners.reserve(id)));
+                providers.put(id, "aeron");
+                members.add(id);
+            }
+            for (int i = 0; i < groupCount; i++) {
+                groupIds.add(new GroupId("group-" + (i + 1)));
+            }
+            Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodeIds)), nodes, providers);
+            discovery = () -> registry;
+            String aeronDirectory = root.resolve("aeron").toString();
+            driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
+                    .aeronDirectoryName(aeronDirectory)
+                    .threadingMode(ThreadingMode.SHARED).dirDeleteOnShutdown(true));
+            transport = new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
+            try {
+                startServers(nodes, members, listeners);
+            } catch (RuntimeException | Error failure) {
+                close();
+                throw failure;
+            }
         }
-        for (int i = 0; i < groupCount; i++) {
-            groupIds.add(new GroupId("group-" + (i + 1)));
-        }
-        Registry registry = new Registry(Map.of(CLUSTER, Set.copyOf(nodeIds)), nodes, providers);
-        discovery = () -> registry;
-        String aeronDirectory = root.resolve("aeron").toString();
-        driver = MediaDriver.launchEmbedded(new MediaDriver.Context()
-                .aeronDirectoryName(aeronDirectory)
-                .threadingMode(ThreadingMode.SHARED).dirDeleteOnShutdown(true));
-        transport = new AeronTransportConfig(aeronDirectory, 2001, 2048, 2000, false);
+    }
+
+    /**
+     * Hands each reserved listener to Aeron immediately before the corresponding start.
+     */
+    private void startServers(Map<NodeId, Node> nodes, Set<NodeId> members, BenchmarkListeners listeners) {
         Map<GroupId, GroupMembership> groups = new LinkedHashMap<>();
         for (GroupId id : groupIds) {
             groups.put(id, GroupMembership.bootstrap(GroupMembershipConfig.voters(members)));
         }
-        try {
-            for (NodeId id : nodeIds) {
-                Map<GroupId, StateMachine> machines = new LinkedHashMap<>();
-                for (GroupId group : groupIds) {
-                    machines.put(group, factory.apply(id, group));
-                }
-                Duration electionMin = groupCount >= 100
-                        ? Duration.ofSeconds(30) : Duration.ofSeconds(3);
-                Duration electionMax = groupCount >= 100
-                        ? Duration.ofSeconds(60) : Duration.ofSeconds(6);
-                ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), groups,
-                        discovery, new ElectionConfig(electionMin, electionMax,
-                        Duration.ofMillis(100)), transport,
-                        new StorageConfig(root.resolve("storage")),
-                        Boolean.getBoolean("benchmark.observe")
-                                ? new io.hyperraft.observability.ObservationSettings(true,
-                                        new java.net.InetSocketAddress("127.0.0.1", 0), false)
-                                : io.hyperraft.observability.ObservationSettings.disabled());
-                int window = replication.requests();
-                if (window != 1) {
-                    config = config.withReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
-                            window, window * BenchmarkReplicationPolicy.APPEND_BYTES));
-                }
-                HyperRaftServer server = HyperRaftServer.createTyped(config, machines, codec, settings);
-                servers.add(server);
-                server.start();
+        for (NodeId id : nodeIds) {
+            Map<GroupId, StateMachine> replicas = new LinkedHashMap<>();
+            for (GroupId group : groupIds) {
+                replicas.put(group, machines.apply(id, group));
             }
-        } catch (RuntimeException failure) {
-            close();
-            throw failure;
+            Duration electionMin = groupIds.size() >= 100
+                    ? Duration.ofSeconds(30) : Duration.ofSeconds(3);
+            Duration electionMax = groupIds.size() >= 100
+                    ? Duration.ofSeconds(60) : Duration.ofSeconds(6);
+            ServerConfig config = new ServerConfig(CLUSTER, nodes.get(id), groups,
+                    discovery, new ElectionConfig(electionMin, electionMax,
+                    Duration.ofMillis(100)), transport,
+                    new StorageConfig(root.resolve("storage")),
+                    Boolean.getBoolean("benchmark.observe")
+                            ? new io.hyperraft.observability.ObservationSettings(true,
+                                    new java.net.InetSocketAddress("127.0.0.1", 0), false)
+                            : io.hyperraft.observability.ObservationSettings.disabled());
+            int window = replication.requests();
+            if (window != 1) {
+                config = config.withReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
+                        window, window * BenchmarkReplicationPolicy.APPEND_BYTES));
+            }
+            HyperRaftServer server = HyperRaftServer.createTyped(config, replicas, codec, settings);
+            servers.add(server);
+            listeners.release(id);
+            server.start();
         }
     }
 
@@ -155,7 +163,8 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
         settingsSnapshot.put("batchWaitNanos", appends.maxWait().toNanos());
         settingsSnapshot.put("applyStripesPerNode", settings.stateStripes());
         for (String option : List.of("journalV2", "writePipeline", "orderedWrites",
-                "adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
+                "adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy",
+                "multiReserve", "commitSharing", "replicaIdle", "applyWakeup")) {
             settingsSnapshot.put(option, Boolean.getBoolean("hyperraft.experimental." + option));
         }
         return Map.copyOf(settingsSnapshot);
@@ -195,14 +204,6 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
         servers.set(index, replacement);
         replacement.start();
         return replacement;
-    }
-
-    private static int freePort() {
-        try (DatagramSocket socket = new DatagramSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 
     @Override

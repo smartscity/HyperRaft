@@ -1,0 +1,66 @@
+"""Recompute the two diagnostic waits from each request in the adjacent archive.
+
+Run `python3 -B check-intervals.py.txt` next to the evidence directories.
+This reader uses only the Python standard library and does not launch a JVM.
+"""
+
+import json
+import math
+import statistics
+import zipfile
+from pathlib import Path
+
+
+def verify_interval(interval, observations, summary):
+    expected = summary[interval]
+    if any(value < 0 for value in observations):
+        if expected['status'] != 'UNKNOWN':
+            raise ValueError(f'out-of-order markers in {interval}')
+        return 'UNKNOWN'
+    total = len(observations)
+    average = statistics.mean(observations) / 1e6
+    tail = sorted(observations)[math.ceil(0.99 * total) - 1] / 1e6
+    if (total, average, tail) != (expected['count'], expected['meanMs'], expected['p99Ms']):
+        raise ValueError(f'interval mismatch in {interval}')
+    return f'{average:.3f} / {tail:.3f}'
+
+
+def verify_case(archive, case, summary):
+    raw = archive.read(case['folder'] + '/request-stages.jsonl').splitlines()
+    rows = [json.loads(line) for line in raw]
+    if sorted(row['requestId'] for row in rows) != list(range(1, 129)):
+        raise ValueError('expected all 128 request identities')
+    stages = [row['stages'] for row in rows]
+    io = [row['admission'] + row['storage_queue'] for row in stages]
+    issue_to_io = verify_interval('issueToLogIo', io, summary)
+    durable_to_apply = 'N/A'
+    if case['engine'] == 'HYPERRAFT':
+        waits = [row['apply_dispatch'] - row['commit_queue'] - row['commit_io'] for row in stages]
+        durable_to_apply = verify_interval('commitDurableToApply', waits, summary)
+    elif 'commitDurableToApply' in summary:
+        raise ValueError('unexpected JRaft durability marker')
+    return issue_to_io, durable_to_apply
+
+
+def read(directory):
+    return json.loads(directory.read_text(encoding='utf-8'))
+
+
+def main():
+    root = Path(__file__).resolve().parent
+    validation = read(root / 'validation.json')
+    print('Group | Issue to log I/O | Durable commit to Apply | Mean / P99 in ms')
+    for key in [*validation['eligible'], *validation['supplemental']]:
+        folder = root / key
+        run = read(folder / 'run.json')
+        diagnostic = read(folder / 'summary.json')['diagnostics']
+        with zipfile.ZipFile(folder / 'raw.zip') as archive:
+            for case in run['cases']:
+                if case['diagnostic']:
+                    intervals = diagnostic[case['variant']]['intervals']
+                    a, b = verify_case(archive, case, intervals)
+                    print(f"{key}/{case['id']} | {a} | {b}")
+
+
+if __name__ == '__main__':
+    main()

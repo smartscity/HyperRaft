@@ -16,14 +16,14 @@ import java.util.function.LongSupplier;
  * <p>The inbox serializes producers, drain and shutdown. At most one bounded
  * batch and one look-ahead request are retained outside the ring. Credits stay
  * charged until handoff. The optional pipeline retains at most two batches
- * in a physical publication and one full successor on the dispatcher.
+ * per physical publication and up to two full successors on the dispatcher.
  */
 final class AppendMailbox {
     private record Accepted(ReplicaInbox.Append request, long admittedAt) {}
 
     /**
      * Selects which partial batches may leave the mailbox after their
-     * admission deadline. Only an already qualified commit may use a large
+     * admission deadline. The original carrier policy requires a large
      * partial successor. Full batches and credit pressure always take priority.
      */
     enum Seal {

@@ -27,9 +27,9 @@ final class JournalRecoveryAcceptanceTest {
     private static final List<Long> HISTORY = List.of(5L, 7L, 11L, 13L);
 
     @ParameterizedTest
-    @CsvSource({"false,false", "true,false", "true,true"})
+    @CsvSource({"false,false,false", "true,false,false", "true,true,false", "true,true,true"})
     void acknowledgedHistorySurvivesLeaderReplacementAndOfflineReplay(
-            boolean pipeline, boolean tuned, @TempDir Path root) throws Exception {
+            boolean pipeline, boolean tuned, boolean lookahead, @TempDir Path root) throws Exception {
         String previous = System.setProperty(OPTION, "true");
         String ordered = System.setProperty("hyperraft.experimental.orderedWrites", Boolean.toString(pipeline));
         String grouped = System.setProperty("hyperraft.experimental.writePipeline", Boolean.toString(pipeline));
@@ -37,6 +37,10 @@ final class JournalRecoveryAcceptanceTest {
         for (String key : List.of("adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
             String name = "hyperraft.experimental." + key;
             tuning.put(name, System.setProperty(name, Boolean.toString(tuned)));
+        }
+        for (String key : List.of("multiReserve", "commitSharing", "replicaIdle", "applyWakeup")) {
+            String name = "hyperraft.experimental." + key;
+            tuning.put(name, System.setProperty(name, Boolean.toString(lookahead)));
         }
         try (var cluster = new RaftClusterHarness(root, 3)) {
             cluster.startCluster();

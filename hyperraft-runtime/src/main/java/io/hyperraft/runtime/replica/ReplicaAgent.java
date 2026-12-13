@@ -177,6 +177,13 @@ final class ReplicaAgent {
         }
     }
 
+    /**
+     * Serializes the idle check with stop and the publication of new work.
+     */
+    synchronized boolean awaitingFollowerStorage() {
+        return !dispatching && lifecycle.running() && storage.awaitingFollowerStorage();
+    }
+
     private boolean turnInterrupted() {
         return storage.busy() || !lifecycle.running();
     }

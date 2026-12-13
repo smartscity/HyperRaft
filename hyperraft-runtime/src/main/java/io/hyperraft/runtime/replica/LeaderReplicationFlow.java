@@ -140,17 +140,37 @@ final class LeaderReplicationFlow {
      * operation publishes durable lastIndex before deferred ACKs can update matches.
      */
     void sendAppend(AppendReplicationPlan plan, List<LogEntry> adjacent) {
-        if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
-            throw new IllegalStateException("append replication outside its storage epoch");
-        }
+        requireActiveOffer(plan);
         for (AppendReplicationPlan.Offer offer : plan.offers()) {
             trackAndSend(offer.peer(), offer.request());
             if (!adjacent.isEmpty()) {
-                var next = session.continuation(offer.peer(), offer.request(), adjacent);
-                if (next != null) {
-                    trackAndSend(offer.peer(), next);
-                }
+                continueOffer(offer, adjacent);
             }
+        }
+    }
+
+    /**
+     * A second reservation can arrive after the first offer. Its original
+     * identity must still end the current window. Otherwise ordinary
+     * catch-up sends the suffix once local storage makes it visible.
+     */
+    void sendContinuation(AppendReplicationPlan plan, List<LogEntry> adjacent) {
+        requireActiveOffer(plan);
+        for (var offer : plan.offers()) {
+            continueOffer(offer, adjacent);
+        }
+    }
+
+    private void continueOffer(AppendReplicationPlan.Offer offer, List<LogEntry> adjacent) {
+        var next = session.continuation(offer.peer(), offer.request(), adjacent);
+        if (next != null) {
+            trackAndSend(offer.peer(), next);
+        }
+    }
+
+    private void requireActiveOffer(AppendReplicationPlan plan) {
+        if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
+            throw new IllegalStateException("append replication outside its storage epoch");
         }
     }
 
@@ -312,7 +332,7 @@ final class LeaderReplicationFlow {
                     reply.payload().matchIndex());
             case ADVANCED -> {
                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-                advanceCommit(readySuccessor);
+                advanceCommit(readySuccessor, readySuccessor);
                 if (session.behind(reply.source(), storage.log().lastIndex())) {
                     send(reply.source());
                 }
@@ -341,14 +361,18 @@ final class LeaderReplicationFlow {
      * durable older prefix may share the next metadata publication.
      */
     void advanceCommit() {
-        advanceCommit(ignored -> false);
+        advanceCommit(ignored -> false, ignored -> false);
     }
 
     /**
      * At completion or on a validated ACK, a ready successor may publish a
      * qualified durable prefix. Never wait for a future append to commit.
+     *
+     * <p>The immediate decision can refer to receipts in the completing
+     * operation. Only the independent after-commit decision may be reused
+     * when a standalone commit makes room for a later qualified prefix.
      */
-    void advanceCommit(LongPredicate publishWithSuccessor) {
+    void advanceCommit(LongPredicate publishWithSuccessor, LongPredicate afterCommit) {
         if (!isLeader()) {
             return;
         }
@@ -376,9 +400,13 @@ final class LeaderReplicationFlow {
                     () -> {
                         publishedCommit(candidate);
                         sendAll();
-                        // ACKs observed during this commit may already qualify a later prefix.
-                        // Recheck once; any new storage task remains the next owner barrier.
-                        advanceCommit();
+                        // A later prefix can already have quorum. Do not capture
+                        // receipt callbacks belonging to the completed publication.
+                        if (storage.commitSharing()) {
+                            advanceCommit(afterCommit, afterCommit);
+                        } else {
+                            advanceCommit();
+                        }
                     },
                     ignored -> {});
         }

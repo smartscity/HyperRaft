@@ -166,12 +166,13 @@ per-Group thread or second storage worker is introduced.
 
 The [pipeline option](../../03-Configuration/02-Cluster-And-Node.md#shared-publication-experiment)
 extends the ordered mode above. The active operation holds an immutable
-submitted end. Only one full successor can bind indices after that end,
-or after a stable tail during its commit. This reservation cannot yet be
-sent. The dispatcher checks the exact published prefix, term, leadership
-and Apply eligibility again before handoff. A control or higher-term message
-arriving after the reservation may follow that one batch. It prevents
-further lookahead. Failed or stopped predecessors terminate all held receipts.
+submitted end. By default one full successor can bind indices after that
+end or after a stable tail during its commit. A submitted append must be
+durable before its successor can be sent. The dispatcher checks the exact
+published prefix, term, leadership and Apply eligibility again before
+local handoff. A queued control or higher-term message prevents further
+lookahead. It may follow a reservation that already owns its range.
+Failed or stopped predecessors terminate all held receipts.
 
 `LeaderPublication` owns at most two adjacent logical batches and their
 independent bindings. A second batch may join when the first reaches its
@@ -179,7 +180,7 @@ entry limit and the second is already full by the mailbox rules. The
 storage worker receives a single contiguous list.
 Each batch retains its own 32-entry and 48 KiB upper bounds. The worker may
 therefore own up to 64 records and 96 KiB, plus one dispatcher reservation
-of at most 32 records and 48 KiB. Inbox, transport and peer credits remain
+of at most 32 records and 48 KiB under the original pipeline. Inbox, transport and peer credits remain
 separately bounded. Byte credits are released by the worker on exit, or on
 the dispatcher for work never submitted. Submission, I/O and durability
 markers describe the physical list. Reservations and sends describe logical
@@ -191,6 +192,27 @@ including a prefix shorter than the durable tail, may share a ready
 publication after an ACK or append completion. A standalone commit remains
 mandatory when no successor takes responsibility. No speculative index can
 qualify a vote. See [peer correlation](../04-Replication/03-Progress-Conflict-Catchup.md).
+
+With [multiReserve](../../03-Configuration/02-Cluster-And-Node.md#lookahead-and-worker-wakeups),
+`LeaderReservations` can extend a full first reservation with one full
+successor after rechecking priority and term. The reserved publication
+accounts for at most 64 records and 96 KiB beyond the active publication.
+Together the two owners can therefore hold at most 128 records and
+192 KiB of log data including record envelopes, in addition to the
+independently bounded inbox and peer windows.
+During an in-flight commit covering the whole durable tail the first
+reservation can be sent early. A later second batch can join only behind
+the exact request still ending that peer's window. A retired first offer
+or a full window leaves ordinary durable catch-up responsible. The local
+publication remains serialized. Early ACKs cannot advance the confirmed
+position beyond local durability or release business results.
+
+With `commitSharing`, the owner can use any already due, term-eligible
+first batch to publish a qualified older prefix. The same opportunity
+exists if additional ACKs qualify another prefix while a standalone
+write commit is in progress. A new handoff after that commit cannot
+retain earlier receipt callbacks. No additional fill timer is started.
+The usual fallback is an immediate standalone commit.
 
 After a successful append with no qualified advance, `PublicationCredit`
 can defer the next physical write while an outstanding data RPC covers the
@@ -214,7 +236,8 @@ add three independent choices within the pipeline.
 * The optional carrier rule applies only while publishing an already
   qualified prefix. A partial successor must have reached its original
   deadline and at least three quarters of its configured entry or byte
-  limit. All ordinary term, admission and control checks still apply.
+  limit. This threshold applies when `commitSharing` is off. All ordinary
+  term, admission and control checks still apply.
   If no eligible work is ready, submit the standalone commit immediately.
 * The [follower pairing rule](../../engineering/Follower-Publication-2026-12-13.md)
   accepts one commit-advancing empty RPC next to contiguous data, in either
@@ -225,3 +248,8 @@ Fatal worker failures are collected before the read tick. If a worker fails
 concurrently, the storage adapter preserves the original cause. Terminal
 diagnostics use the last published log positions so that a failed adapter
 cannot hide the failure or prevent drain. Reopening determines durable state.
+
+On an empty pass the optional [dispatcher idle policy](../../engineering/Replica-Idle-2026-12-13.md)
+can extend the requested pause only when the entire captured roster
+is waiting for unfinished follower replication storage on that worker.
+Mixed rosters retain normal polling.

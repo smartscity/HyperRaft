@@ -46,6 +46,12 @@ Apply coalescing, query admission credits, and per-Group serial execution retain
 Runtime ownership. The stripe stops publication before terminal draining and
 never interrupts a business callback merely to close the mailbox.
 
+The optional [State stripe wakeup](../../engineering/Apply-Wakeup-2026-12-13.md)
+signals one binary permit after a successful mailbox publication and on
+close. An idle worker waiting for that permit has a 10 ms fallback.
+It always rechecks the lifecycle and drains the original FIFO. Notification
+does not grant admission, publish a commit or select an execution order.
+
 Mailbox capacity reserves one coalesced Apply slot per maximum hosted Group,
 the configured Query capacity, and two auxiliary slots per maximum hosted
 Group. Snapshot and progress-sampling commands share the bounded auxiliary

@@ -15,7 +15,23 @@ final class WriteTuning {
         return Boolean.getBoolean("hyperraft.experimental.followerCoalescing");
     }
 
-    static boolean batchPolicy() {
-        return Boolean.getBoolean("hyperraft.experimental.batchPolicy");
+    /**
+     * Only a qualified older prefix can use the configured carrier rule.
+     * DUE respects the same admission deadline as an ordinary append.
+     */
+    static AppendMailbox.Seal carrier(ReplicaStorage storage) {
+        if (storage.commitSharing()) {
+            return AppendMailbox.Seal.DUE;
+        }
+        return storage.pipeline() && Boolean.getBoolean("hyperraft.experimental.batchPolicy")
+                ? AppendMailbox.Seal.COMMIT_CARRIER : AppendMailbox.Seal.FULL;
+    }
+
+    static boolean multiReserve() {
+        return Boolean.getBoolean("hyperraft.experimental.multiReserve");
+    }
+
+    static boolean commitSharing() {
+        return Boolean.getBoolean("hyperraft.experimental.commitSharing");
     }
 }

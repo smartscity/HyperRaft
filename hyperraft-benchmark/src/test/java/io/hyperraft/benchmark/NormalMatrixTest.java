@@ -221,13 +221,16 @@ class NormalMatrixTest {
 
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
-            "true,false,false,false", "false,true,false,false", "true,true,false,false",
-            "true,true,true,false", "true,false,true,false", "true,true,true,true", "true,false,true,true"
+            "true,false,false,false,false", "false,true,false,false,false", "true,true,false,false,false",
+            "true,true,true,false,false", "true,false,true,false,false",
+            "true,true,true,true,false", "true,false,true,true,false",
+            "true,true,true,true,true", "true,false,true,true,true"
     })
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(
-            boolean ordered, boolean journal, boolean pipeline, boolean tuned, @TempDir Path root) {
+            boolean ordered, boolean journal, boolean pipeline, boolean tuned, boolean lookahead,
+            @TempDir Path root) {
         String option = "hyperraft.experimental.orderedWrites";
         String storage = "hyperraft.experimental.journalV2";
         String previous = System.setProperty(option, Boolean.toString(ordered));
@@ -238,9 +241,14 @@ class NormalMatrixTest {
         for (String key : List.of("adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
             tuning.put(key, System.setProperty("hyperraft.experimental." + key, Boolean.toString(tuned)));
         }
+        var additional = List.of("multiReserve", "commitSharing", "replicaIdle", "applyWakeup");
+        for (String key : additional) {
+            tuning.put(key, System.setProperty("hyperraft.experimental." + key, Boolean.toString(lookahead)));
+        }
         try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
             var settings = fleet.nativeSettings();
-            tuning.keySet().forEach(key -> assertEquals(tuned, settings.get(key), key));
+            tuning.keySet().forEach(key -> assertEquals(additional.contains(key) ? lookahead : tuned,
+                    settings.get(key), key));
             assertEquals(pipeline, fleet.nativeSettings().get("writePipeline"));
             assertEquals(journal, fleet.nativeSettings().get("journalV2"));
             assertEquals(ordered, fleet.nativeSettings().get("orderedWrites"));
@@ -254,6 +262,35 @@ class NormalMatrixTest {
             restoreProperty(storage, priorStorage);
             restoreProperty(grouping, priorGrouping);
             tuning.forEach((key, value) -> restoreProperty("hyperraft.experimental." + key, value));
+        }
+    }
+
+    /**
+     * A larger backlog than the timing runs allows two complete successors
+     * behind an active batch. Manual worker tests verify their exact order.
+     */
+    @Test
+    @Timeout(120)
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void wideLookaheadPreservesEveryReceiptAcrossThreeReplicas(@TempDir Path root) {
+        var previous = new java.util.LinkedHashMap<String, String>();
+        for (String key : List.of("orderedWrites", "journalV2", "writePipeline", "adaptiveAck",
+                "batchPolicy", "followerCoalescing", "efficientDispatch", "multiReserve",
+                "commitSharing", "applyWakeup", "replicaIdle")) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, "true"));
+        }
+        String window = "benchmark.replication.requests";
+        previous.put(window, System.setProperty(window, "2"));
+        try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            var result = new FixedAccountDriver().drive(fleet, 384, 1, 128, 0);
+            assertTrue(result.valid(), result.rows().toString());
+            assertEquals(128, result.pendingHighWater());
+            assertEquals(Map.of("group-1", 384L), result.issuedPerGroup());
+            fleet.verify(Duration.ofSeconds(20));
+            fleet.verifyHistory(result.issuedPerGroup());
+        } finally {
+            previous.forEach(NormalMatrixTest::restoreProperty);
         }
     }
 

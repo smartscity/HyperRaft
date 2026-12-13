@@ -19,6 +19,13 @@ final class StorageCompletionSignal {
     }
 
     /**
+     * Only the submitting worker can rely on this completion waking it.
+     */
+    boolean targetsCurrentThread() {
+        return owner == Thread.currentThread();
+    }
+
+    /**
      * Signals completion from any thread without invoking an owner continuation.
      */
     void signal() {
