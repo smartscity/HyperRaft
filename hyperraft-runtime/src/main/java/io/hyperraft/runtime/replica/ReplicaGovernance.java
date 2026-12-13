@@ -60,8 +60,15 @@ public final class ReplicaGovernance {
         running = true;
     }
 
-    synchronized void close(Throwable cause) {
+    /**
+     * Seals the queue before the dispatcher unwinds a reentrant stop.
+     */
+    synchronized void closeAdmission() {
         running = false;
+    }
+
+    synchronized void close(Throwable cause) {
+        closeAdmission();
         Command<?> request;
         while ((request = queue.poll()) != null) {
             request.result().completeExceptionally(cause);

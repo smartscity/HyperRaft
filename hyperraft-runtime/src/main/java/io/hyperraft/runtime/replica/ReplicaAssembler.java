@@ -75,7 +75,7 @@ final class ReplicaAssembler {
                 () -> session.maxLag(log.lastIndex()), observation.group());
         var storage = new ReplicaStorage(metadata, log, diagnostics,
                 recovered.election(), observation.storageIo());
-        var peers = new ReplicaPeerChannel(topology, transport, membership);
+        var peers = new ReplicaPeerChannel(topology, transport, membership, lifecycle);
         var index =
                 new ReadIndexCoordinator(
                         topology.nodeId(),

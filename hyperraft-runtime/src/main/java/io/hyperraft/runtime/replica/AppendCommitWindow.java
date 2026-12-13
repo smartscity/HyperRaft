@@ -7,7 +7,7 @@ import java.util.function.LongSupplier;
  * Carries a quorum-qualified older prefix into one append's metadata publication.
  *
  * <p>The Replica dispatcher alone offers monotonic candidates. The storage worker
- * takes one volatile sample after forcing the records. Candidates received too
+ * takes one volatile sample at the layout's publication point. Candidates received too
  * late are covered by the dispatcher's usual post-append quorum check. The worker
  * never reads election, membership or replication state.
  */

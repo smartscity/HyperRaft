@@ -219,24 +219,35 @@ class NormalMatrixTest {
         }
     }
 
-    @Test
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"true,false", "false,true", "true,true"})
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(@TempDir Path root) {
+    void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(
+            boolean ordered, boolean journal, @TempDir Path root) {
         String option = "hyperraft.experimental.orderedWrites";
-        String previous = System.setProperty(option, "true");
+        String storage = "hyperraft.experimental.journalV2";
+        String previous = System.setProperty(option, Boolean.toString(ordered));
+        String priorStorage = System.setProperty(storage, Boolean.toString(journal));
         try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            assertEquals(journal, fleet.nativeSettings().get("journalV2"));
+            assertEquals(ordered, fleet.nativeSettings().get("orderedWrites"));
             var result = new FixedAccountDriver().drive(fleet, 128, 1, 64, 0);
             assertTrue(result.valid(), result.rows().toString());
             assertEquals(Map.of("group-1", 128L), result.issuedPerGroup());
             fleet.verify(Duration.ofSeconds(20));
             fleet.verifyHistory(result.issuedPerGroup());
         } finally {
-            if (previous == null) {
-                System.clearProperty(option);
-            } else {
-                System.setProperty(option, previous);
-            }
+            restoreProperty(option, previous);
+            restoreProperty(storage, priorStorage);
+        }
+    }
+
+    private static void restoreProperty(String name, String previous) {
+        if (previous == null) {
+            System.clearProperty(name);
+        } else {
+            System.setProperty(name, previous);
         }
     }
 

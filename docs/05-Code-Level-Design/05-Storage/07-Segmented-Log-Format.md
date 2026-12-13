@@ -1,7 +1,9 @@
 # Segmented Raft Log: Format and Durability Source of Truth
 
 This document owns the binary format, durability order, and recovery rules of the
-current `FileLogStorage`. `LogStorage` remains the synchronous Storage port; Runtime
+default v1 `FileLogStorage` layout. The opt-in
+[publication journal](08-Publication-Journal.md) reuses this segment format
+for its checkpoint. `LogStorage` remains the synchronous Storage port. Runtime
 submits blocking operations to its existing shared storage executor. No per-Group
 worker, RocksDB dependency, mmap, or compression is added by this storage format.
 The optional physical I/O observer reports completed operations without changing

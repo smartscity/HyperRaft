@@ -60,7 +60,11 @@ final class LogSegment {
             Files.createDirectories(path.getParent());
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE)) {
-                io.write(channel, codec.header(baseIndex));
+                ByteBuffer header = codec.header(baseIndex);
+                io.write(channel, header);
+                if (header.position() != LogRecordCodec.HEADER_BYTES) {
+                    throw new IOException("incomplete log segment header");
+                }
                 observer.wrote(LogRecordCodec.HEADER_BYTES);
                 force(channel, true, observer, io);
             }

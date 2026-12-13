@@ -4,7 +4,6 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.storage.config.StorageConfig;
-import io.hyperraft.storage.file.AtomicStorageFile;
 import io.hyperraft.storage.file.DurableFileIo;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 
@@ -13,13 +12,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Group-local durable segmented Raft log behind the stable {@link LogStorage} port.
  *
- * <p>Every mutation is serialized by this owner. Segment bytes are forced before
- * the small atomic metadata file publishes a new last index. Callers run these
- * synchronous methods on the shared storage executor.
+ * <p>This owner serializes mutations and publishes logical bounds only after
+ * the selected layout confirms durability. Callers run these synchronous
+ * methods on the shared storage executor.
  */
 public final class FileLogStorage implements PrefixCommitStorage {
     @Override
@@ -35,8 +35,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
     private static final int MIN_SEGMENT_BYTES = 64 * 1024;
     private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
 
-    private final AtomicStorageFile metadataFile;
-    private final SegmentCatalog segments;
+    private final LogLayout layout;
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
     private volatile boolean poisoned;
@@ -48,7 +47,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
      * <p>The caller may publish this snapshot outside the storage monitor.
      */
     public synchronized SegmentStatistics segmentStatistics() {
-        return new SegmentStatistics(segments.segmentCount(), segments.activeSegmentBytes());
+        return new SegmentStatistics(layout.segments.segmentCount(), layout.segments.activeSegmentBytes());
     }
 
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId) {
@@ -79,41 +78,10 @@ public final class FileLogStorage implements PrefixCommitStorage {
         if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
             throw new IllegalArgumentException("segment size outside supported bounds");
         }
-        ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
-        LogIoObserver safeObserver = LogIoObserver.safe(observer);
-        metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
-                ? directory.file("log.meta")
-                : new AtomicStorageFile(directory.path().resolve("log.meta"),
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
-                        safeObserver::wrote,
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
-        segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
-                new LogRecordCodec(), safeObserver, io);
-        AtomicStorageFile legacy = directory.file("log.data");
-        if (metadataFile.exists()) {
-            metadata = DurableLogMetadata.load(metadataFile);
-            segments.recover(metadata);
-        } else if (legacy.exists()) {
-            migrate(legacy);
-        } else {
-            if (segments.hasFiles()) {
-                throw LogRecordCodec.corrupt("segment files without durable metadata");
-            }
-            metadata = DurableLogMetadata.empty();
-            metadata.save(metadataFile);
-        }
-    }
-
-    private void migrate(AtomicStorageFile legacy) {
-        LogState old = new LogFileCodec().decode(legacy.read(LogFileCodec.MAX_FILE_BYTES));
-        segments.resetForMigration();
-        if (!old.entries().isEmpty()) {
-            segments.append(old.entries());
-        }
-        DurableLogMetadata migrated = new DurableLogMetadata(old.boundaryIndex(),
-                old.boundaryTerm(), old.lastIndex(), old.commitIndex());
-        migrated.save(metadataFile);
-        metadata = migrated;
+        var opened = LogOpening.open(ReplicaStorageDirectory.at(root, nodeId, groupId), segmentBytes,
+                LogIoObserver.safe(observer), io);
+        layout = opened.layout();
+        metadata = opened.bounds();
     }
 
     @Override
@@ -124,36 +92,54 @@ public final class FileLogStorage implements PrefixCommitStorage {
     @Override
     public synchronized void append(List<LogEntry> entries) {
         checkHealthy();
+        entries = List.copyOf(entries);
         if (entries.isEmpty()) {
             return;
         }
-        appendBatch(entries, metadata::commitIndex);
+        var before = metadata;
+        validateReplacement(before.lastIndex(), entries);
+        appendKnown(entries, before.commitIndex());
     }
 
     @Override
     public synchronized void appendWithCommit(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        var batch = List.copyOf(entries);
+        var before = validateSampledAppend(batch, eligibleCommit);
+        publishAppend(batch, () -> layout.appendAfterForce(batch, before, eligibleCommit));
+    }
+
+    @Override
+    public synchronized void appendAtPublication(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        var batch = List.copyOf(entries);
+        var before = validateSampledAppend(batch, eligibleCommit);
+        publishAppend(batch, () -> layout.appendAtPublication(batch, before, eligibleCommit));
+    }
+
+    private DurableLogMetadata validateSampledAppend(List<LogEntry> entries, LongSupplier eligible) {
         checkHealthy();
         if (entries.isEmpty()) {
             throw new IllegalArgumentException("prefix commit requires a nonempty append");
         }
-        appendBatch(entries, Objects.requireNonNull(eligibleCommit, "eligibleCommit"));
+        Objects.requireNonNull(eligible, "eligibleCommit");
+        validateReplacement(metadata.lastIndex(), entries);
+        return metadata;
     }
 
     /**
-     * Samples the eligible prefix after every touched segment has been forced.
-     * This batch itself is outside the previously published durable prefix.
+     * Persists already validated local appends and follower replacements.
      */
-    private void appendBatch(List<LogEntry> entries, LongSupplier eligibleCommit) {
-        DurableLogMetadata before = metadata;
-        validateReplacement(before.lastIndex(), entries);
+    private void appendKnown(List<LogEntry> entries, long commit) {
+        var after = new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                entries.getLast().index(), commit);
+        publishAppend(entries, () -> {
+            layout.append(entries, after);
+            return after;
+        });
+    }
+
+    private void publishAppend(List<LogEntry> entries, Supplier<DurableLogMetadata> write) {
         try {
-            segments.append(entries);
-            long commit = eligibleCommit.getAsLong();
-            if (commit < before.commitIndex() || commit > before.lastIndex()) {
-                throw new IllegalArgumentException("commit outside the prior durable prefix");
-            }
-            publish(new DurableLogMetadata(before.boundaryIndex(), before.boundaryTerm(),
-                    entries.getLast().index(), commit));
+            metadata = write.get();
             entries.forEach(recent::retain);
         } catch (RuntimeException | Error failure) {
             poisoned = true;
@@ -237,7 +223,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
         if (cached != null) {
             return Optional.of(cached);
         }
-        LogEntry loaded = segments.entry(index);
+        LogEntry loaded = layout.entry(index);
         recent.retain(loaded);
         return Optional.of(loaded);
     }
@@ -274,7 +260,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
         if (cached != null) {
             return cached;
         }
-        List<LogEntry> loaded = segments.entries(fromInclusive, toInclusive);
+        List<LogEntry> loaded = layout.entries(fromInclusive, toInclusive);
         loaded.forEach(recent::retain);
         return loaded;
     }
@@ -315,7 +301,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             return 0;
         }
         try {
-            return segments.term(index);
+            return layout.term(index);
         } catch (RuntimeException missing) {
             DurableLogMetadata latest = metadata;
             if (latest != observed && (index <= latest.boundaryIndex()
@@ -342,11 +328,11 @@ public final class FileLogStorage implements PrefixCommitStorage {
         }
         identityGeneration++;
         try {
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+            publishFence(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     lastIndexKept, metadata.commitIndex()));
-            segments.truncateSuffix(lastIndexKept);
+            layout.segments.truncateSuffix(lastIndexKept);
             recent.truncateAfter(lastIndexKept);
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             poisoned = true;
             throw failure;
         } finally {
@@ -362,9 +348,11 @@ public final class FileLogStorage implements PrefixCommitStorage {
         }
         if (index != metadata.commitIndex()) {
             try {
-                publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                        metadata.lastIndex(), index));
-            } catch (RuntimeException failure) {
+                var after = new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                        metadata.lastIndex(), index);
+                layout.commit(after);
+                metadata = after;
+            } catch (RuntimeException | Error failure) {
                 poisoned = true;
                 throw failure;
             }
@@ -375,6 +363,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
     public synchronized void replaceSuffix(long lastIndexKept, List<LogEntry> replacement,
                                            long newCommitIndex) {
         checkHealthy();
+        replacement = List.copyOf(replacement);
         if (lastIndexKept < metadata.commitIndex() || lastIndexKept > metadata.lastIndex()
                 || newCommitIndex < metadata.commitIndex()
                 || newCommitIndex > lastIndexKept + replacement.size()) {
@@ -386,15 +375,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             commit(newCommitIndex);
             return;
         }
-        try {
-            segments.append(replacement);
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                    replacement.getLast().index(), newCommitIndex));
-            replacement.forEach(recent::retain);
-        } catch (RuntimeException failure) {
-            poisoned = true;
-            throw failure;
-        }
+        appendKnown(replacement, newCommitIndex);
     }
 
     @Override
@@ -410,11 +391,11 @@ public final class FileLogStorage implements PrefixCommitStorage {
         }
         identityGeneration++;
         try {
-            publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+            publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                     metadata.lastIndex(), metadata.commitIndex()));
-            segments.compactPrefix(lastIncludedIndex);
+            layout.segments.compactPrefix(lastIncludedIndex);
             recent.compactThrough(lastIncludedIndex);
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             poisoned = true;
             throw failure;
         } finally {
@@ -442,15 +423,15 @@ public final class FileLogStorage implements PrefixCommitStorage {
         try {
             recent.clear();
             if (matches) {
-                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                         metadata.lastIndex(), Math.max(lastIncludedIndex, metadata.commitIndex())));
             } else {
-                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                         lastIncludedIndex, lastIncludedIndex));
-                segments.truncateSuffix(lastIncludedIndex);
+                layout.segments.truncateSuffix(lastIncludedIndex);
             }
-            segments.compactPrefix(lastIncludedIndex);
-        } catch (RuntimeException failure) {
+            layout.segments.compactPrefix(lastIncludedIndex);
+        } catch (RuntimeException | Error failure) {
             poisoned = true;
             throw failure;
         } finally {
@@ -458,8 +439,9 @@ public final class FileLogStorage implements PrefixCommitStorage {
         }
     }
 
-    private void publish(DurableLogMetadata after) {
-        after.save(metadataFile);
+    private void publishFence(DurableLogMetadata after) {
+        layout.checkpoint();
+        layout.fence(after);
         metadata = after;
     }
 

@@ -23,8 +23,11 @@ even after whole obsolete segments are deleted. `installSnapshot` keeps a
 matching suffix and rejects destruction of conflicting committed history.
 
 The [Segmented Log Format](07-Segmented-Log-Format.md) is the single source of
-truth for the current file layout, record codes, checksums, crash ordering,
-legacy image migration, and recovery validation.
+truth for the default v1 layout, record codes, checksums, crash ordering,
+legacy image migration, and recovery validation. The optional
+[publication journal](08-Publication-Journal.md) reuses v1 segment records.
+`LogOpening` selects one layout at open. `FileLogStorage` serializes
+mutations and exposes durable logical bounds only after that layout returns.
 
 ## Optional publication of an older commit
 
@@ -36,6 +39,12 @@ and Server observation decorator support it. Other adapters retain separate
 append and commit calls and do not perform speculative admission during commit.
 The [format contract](07-Segmented-Log-Format.md#write-and-crash-model)
 defines the bounds, sampling point and failure behavior.
+
+`appendAtPublication` defaults to that same after-force operation. A journal
+can instead sample the eligible prefix immediately before writing the combined
+frame. It cannot authorize a commit of entries in the batch being written.
+Calling `appendWithCommit` directly still enforces after-force sampling on
+both layouts. A late quorum decision is rechecked by the dispatcher.
 
 ## Optional durable memory replication view
 

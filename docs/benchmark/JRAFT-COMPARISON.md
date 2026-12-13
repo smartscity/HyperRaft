@@ -26,6 +26,19 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Publication journal on fresh logs
+
+The [December 13 comparison](analysis/2026-12-13-publication-journal/final-report.en.md)
+([中文](analysis/2026-12-13-publication-journal/final-report.zh-CN.md))
+uses the same binaries and effective window across both histories. The
+default v1 log and the experimental journal without ordered scheduling
+isolated the change in storage. The journal delivered 2.82× the v1 throughput
+on empty history and 2.54× after 4,096 transfers. It still had higher mean
+and P99 than JRaft in both pooled comparisons. Adding ordered scheduling
+reduced empty-history throughput and improved preloaded throughput.
+Neither option is enabled by default. The short runs did not exercise
+steady-state checkpoint cost. See the [compatibility limits](../engineering/Write-Publication-2026-12-13.md).
+
 ### Default write scheduling after the ordered write trials
 
 The [default run](analysis/2026-12-13-ordered-write-default/final-report.en.md)

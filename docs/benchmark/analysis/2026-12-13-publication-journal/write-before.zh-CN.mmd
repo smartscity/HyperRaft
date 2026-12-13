@@ -1,0 +1,35 @@
+flowchart TB
+  Overview["D · V1 默认 与 JRaft 的写入耗时对照<br/>阶段探针已开启   ·   每组 128 笔请求   ·   并发 64   ·   3 副本   ·   1 个 Raft 组   ·   单位为毫秒，数值为均值"]
+  subgraph H["HyperRaft · D"]
+    direction LR
+    H1["1  请求准入<br/>81.441 ms<br/>发起至索引预留"]
+    H9["9  提交交接<br/>249.179 ms<br/>从预留索引算起"]
+    H12["12  进入业务执行<br/>61.611 ms<br/>从提交交接算起"]
+    H3["3  业务计算<br/>0.015 ms<br/>执行转账"]
+    H4["4  安装新状态<br/>0.012 ms<br/>发布状态"]
+    H5["5  观察到结果<br/>0.137 ms<br/>驱动端观察完成"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft · 1.4.1"]
+    direction LR
+    J1["1  请求准入<br/>0.663 ms<br/>发起至日志管理入口"]
+    J9["9  提交交接<br/>105.430 ms<br/>从进入日志管理算起"]
+    J12["12  进入业务执行<br/>1.371 ms<br/>从提交交接算起"]
+    J3["3  业务计算<br/>0.022 ms<br/>执行转账"]
+    J4["4  安装新状态<br/>0.018 ms<br/>发布状态"]
+    J5["5  观察到结果<br/>0.029 ms<br/>驱动端观察完成"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+  end
+  subgraph Nested["已包含的子区间 · HyperRaft / JRaft (ms)"]
+    direction LR
+    N2["2  准入至业务执行 = 9 + 12<br/>310.790 / 106.801"]
+    N9["位于阶段 9 内<br/>6  写盘前准备与等待  1.381 / 17.578<br/>7  主节点日志落盘  130.242 / 36.659<br/>8  首次复制确认  162.579 / 77.447"]
+    N12["位于阶段 12 内<br/>10  提交前等待  0.054 / N/A<br/>11  提交持久化  59.409 / N/A"]
+    N2 ~~~ N9 ~~~ N12
+  end
+  Notes["复制区间包含从节点持久化，可与主节点日志落盘重叠。子区间已计入上方路径，不能重复相加。<br/>N/A 表示 JRaft 没有独立测点。根据配置和源码，每个对端最多允许两个在途数据请求，实际占用未测量。"]
+  Overview ~~~ H ~~~ J ~~~ Nested ~~~ Notes
+  classDef HShade fill:#eaf2ff,stroke:#1251a6,color:#162e44
+  class H1,H9,H12,H3,H4,H5 HShade
+  classDef JShade fill:#e1f6ef,stroke:#006757,color:#162e44
+  class J1,J9,J12,J3,J4,J5 JShade

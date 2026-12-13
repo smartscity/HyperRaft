@@ -157,8 +157,10 @@ class LeaderSnapshotLifecycleTest {
                 @Override
                 public void close() {}
             };
+            var lifecycle = new ReplicaLifecycle();
+            lifecycle.start();
             flow = new LeaderSnapshotFlow(election, storage,
-                    new ReplicaPeerChannel(topology, transport, membership), store, timing);
+                    new ReplicaPeerChannel(topology, transport, membership, lifecycle), store, timing);
         }
 
         private CompletableFuture<Void> stop() {

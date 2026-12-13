@@ -27,6 +27,7 @@ import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
+import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.transport.peer.MessageType;
@@ -35,6 +36,9 @@ import io.hyperraft.transport.peer.PeerTransport;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
@@ -46,7 +50,9 @@ import java.util.Set;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
@@ -489,6 +495,152 @@ class ReplicaElectionPersistenceTest {
             assertEquals(2, fixture.replica.view().currentTerm());
             assertTrue(pending.isCompletedExceptionally());
             assertTrue(next.isCompletedExceptionally());
+        }
+    }
+
+    /**
+     * An invalidated read may stop the old owner before the term save is
+     * admitted. A late old operation must never erase the replacement's vote.
+     */
+    @ParameterizedTest
+    @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void drainedLifetimeCannotOverwriteAReplacementVote(boolean ordered, boolean reentrant,
+                                                        @TempDir Path directory) throws Exception {
+        String option = Boolean.toString(ordered);
+        try (var first = persistentFixture(directory, option)) {
+            first.electAndCommitNoOp();
+            assertEquals(new ElectionMetadata(1, A), reopenedElection(directory));
+            var read = first.replica.readIndex(System.nanoTime() + TimeUnit.SECONDS.toNanos(10));
+            first.replica.step();
+            assertFalse(read.isDone());
+            var callback = read.handle((ignored, failure) ->
+                    reentrant ? first.replica.stopAndDrain().toCompletableFuture() : null);
+            first.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    900, CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, false, 0, 0))));
+            first.replica.step();
+            assertTrue(read.isCompletedExceptionally());
+            var drain = reentrant ? callback.get(2, TimeUnit.SECONDS)
+                    : first.replica.stopAndDrain().toCompletableFuture();
+            assertFalse(first.replica.running());
+            if (!reentrant) {
+                assertFalse(drain.isDone(), "the old owner must wait for the accepted term save");
+                first.executor.completeNext();
+            }
+            drain.get(2, TimeUnit.SECONDS);
+            var expected = reentrant ? new ElectionMetadata(1, A) : new ElectionMetadata(2, null);
+            assertEquals(expected, reopenedElection(directory));
+            verifyReplacementVote(first, directory, option, expected);
+        }
+    }
+
+    private static ElectionMetadata reopenedElection(Path directory) {
+        return new FileElectionMetadataStorage(directory, A, GROUP).load();
+    }
+
+    /**
+     * Runs the original stale task, if any, only after the next owner has
+     * durably voted. A third owner must recover both the term and the voter.
+     */
+    private static void verifyReplacementVote(Fixture first, Path directory, String option,
+                                              ElectionMetadata expected) throws Exception {
+        var fresh = new ElectionMetadata(3, B);
+        try (var replacement = persistentFixture(directory, option)) {
+            assertEquals(expected.currentTerm(), replacement.replica.view().currentTerm());
+            assertEquals(expected.votedFor(), replacement.replica.view().votedFor());
+            replacement.replica.onPeerMessage(new PeerMessage(MessageType.VOTE, 901, CLUSTER, GROUP, B,
+                    RaftPeerCodec.encode(new Vote(3, B, 1, 1, VotePhase.ELECTION))));
+            replacement.replica.step();
+            assertTrue(replacement.transport.sent.isEmpty());
+            replacement.executor.completeNext();
+            replacement.replica.step();
+            assertEquals(fresh, reopenedElection(directory));
+            assertEquals(MessageType.VOTE_RESULT, replacement.transport.sent.getFirst().type());
+            boolean late = first.executor.pending != null;
+            if (late) {
+                first.executor.completeNext();
+            }
+            assertEquals(fresh, reopenedElection(directory), "a drained owner overwrote the new vote");
+            assertFalse(late, "a drained owner retained a storage command");
+            replacement.replica.stopAndDrain().toCompletableFuture().get(2, TimeUnit.SECONDS);
+        }
+        try (var recovered = persistentFixture(directory, option)) {
+            assertEquals(fresh.currentTerm(), recovered.replica.view().currentTerm());
+            assertEquals(fresh.votedFor(), recovered.replica.view().votedFor());
+        }
+    }
+
+    @Test
+    void reentrantStopDuringExecutorHandoffWaitsForTheAcceptedOperation(@TempDir Path directory)
+            throws Exception {
+        try (var fixture = new Fixture(directory)) {
+            var callback = new CompletableFuture<CompletableFuture<Void>>();
+            fixture.executor.onAccepted = () ->
+                    callback.complete(fixture.replica.stopAndDrain().toCompletableFuture());
+            fixture.requestVote();
+            fixture.replica.step();
+            var drain = callback.get(2, TimeUnit.SECONDS);
+            assertFalse(drain.isDone());
+            assertFalse(fixture.replica.stopAndDrain().toCompletableFuture().isDone());
+            fixture.executor.completeNext();
+            drain.get(2, TimeUnit.SECONDS);
+            assertEquals(new ElectionMetadata(1, B), fixture.metadata.durable);
+            assertTrue(fixture.transport.sent.isEmpty());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void delayedVoteOnSharedWorkerMustSettleBeforeDrain(boolean failSave, @TempDir Path directory)
+            throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var file = new FileElectionMetadataStorage(directory, A, GROUP);
+        var delayed = new ElectionMetadataStorage() {
+            @Override
+            public ElectionMetadata load() {
+                return file.load();
+            }
+
+            @Override
+            public void save(ElectionMetadata metadata) {
+                entered.countDown();
+                try {
+                    if (!release.await(5, TimeUnit.SECONDS) || failSave) {
+                        throw new IllegalStateException("delayed vote save failed");
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(interrupted);
+                }
+                file.save(metadata);
+            }
+        };
+        try (var worker = Executors.newSingleThreadExecutor();
+             var fixture = new Fixture(directory, delayed, worker)) {
+            fixture.requestVote();
+            fixture.replica.step();
+            try {
+                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                var queued = fixture.replica.append(new byte[] {1});
+                var nested = queued.handle((entry, failure) ->
+                        fixture.replica.stopAndDrain().toCompletableFuture());
+                var cancelled = fixture.replica.stopAndDrain().toCompletableFuture();
+                assertTrue(cancelled.cancel(false));
+                var drain = fixture.replica.stopAndDrain().toCompletableFuture();
+                assertFalse(drain.isDone());
+                assertFalse(nested.get(2, TimeUnit.SECONDS).isDone());
+                assertTrue(fixture.replica.append(new byte[] {2}).isCompletedExceptionally());
+                release.countDown();
+                drain.get(2, TimeUnit.SECONDS);
+                nested.join().get(2, TimeUnit.SECONDS);
+                assertEquals(failSave ? new ElectionMetadata(0, null) : new ElectionMetadata(1, B),
+                        reopenedElection(directory));
+                assertFalse(fixture.replica.step());
+                assertTrue(fixture.transport.sent.isEmpty());
+            } finally {
+                release.countDown();
+            }
         }
     }
 
@@ -983,6 +1135,15 @@ class ReplicaElectionPersistenceTest {
     }
 
     private static Fixture fixtureWithOption(Path directory, String option) {
+        return assembleWithOption(option, () -> new Fixture(directory, writeTiming()));
+    }
+
+    private static Fixture persistentFixture(Path directory, String option) {
+        return assembleWithOption(option, () -> new Fixture(directory,
+                new FileElectionMetadataStorage(directory, A, GROUP), null));
+    }
+
+    private static Fixture assembleWithOption(String option, java.util.function.Supplier<Fixture> factory) {
         String previous = System.getProperty(ReplicaStorage.ORDERED_WRITES);
         try {
             if (option == null) {
@@ -990,7 +1151,7 @@ class ReplicaElectionPersistenceTest {
             } else {
                 System.setProperty(ReplicaStorage.ORDERED_WRITES, option);
             }
-            return new Fixture(directory, writeTiming());
+            return factory.get();
         } finally {
             if (previous == null) {
                 System.clearProperty(ReplicaStorage.ORDERED_WRITES);
@@ -1191,30 +1352,33 @@ class ReplicaElectionPersistenceTest {
                 metadata.durable = new ElectionMetadata(initialTerm, null);
             }
             apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
-            GroupMembership membership =
-                    GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(
-                                    A,
-                                    B,
-                                    C)));
-            replica =
-                    new ReplicaRuntime(
-                            CLUSTER,
-                            GROUP,
-                            A,
-                            membership,
-                            Map.of(
-                                    A,
-                                    new Endpoint("localhost", 9001),
-                                    B,
-                                    new Endpoint("localhost", 9002),
-                                    C,
-                                    new Endpoint("localhost", 9003)),
-                            timing,
-                            metadata,
-                            log,
-                            transport,
-                            apply);
+            replica = assemble(timing, metadata);
             replica.start(executor);
+        }
+
+        private Fixture(Path directory, ElectionMetadataStorage elections, ExecutorService worker) {
+            log = new FileLogStorage(directory, A, GROUP);
+            apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
+            replica = assemble(writeTiming(), elections);
+            replica.start(worker == null ? executor : worker);
+        }
+
+        private ReplicaRuntime assemble(ElectionConfig timing, ElectionMetadataStorage elections) {
+            var membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A, B, C)));
+            return new ReplicaRuntime(
+                    CLUSTER,
+                    GROUP,
+                    A,
+                    membership,
+                    Map.of(
+                            A, new Endpoint("localhost", 9001),
+                            B, new Endpoint("localhost", 9002),
+                            C, new Endpoint("localhost", 9003)),
+                    timing,
+                    elections,
+                    log,
+                    transport,
+                    apply);
         }
 
         private void electAndCommitNoOp() throws InterruptedException {
@@ -1403,12 +1567,16 @@ class ReplicaElectionPersistenceTest {
 
     private static final class ManualStorageExecutor extends AbstractExecutorService {
         private Runnable pending;
+        private Runnable onAccepted;
         private boolean stopped;
 
         @Override
         public void execute(Runnable command) {
             if (stopped || pending != null) throw new RejectedExecutionException();
             pending = command;
+            if (onAccepted != null) {
+                onAccepted.run();
+            }
         }
 
         private void completeNext() {

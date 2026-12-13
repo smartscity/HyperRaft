@@ -85,6 +85,9 @@ public final class AtomicStorageFile {
                             StandardOpenOption.WRITE)) {
                 ByteBuffer bytes = ByteBuffer.wrap(contents);
                 io.write(channel, bytes);
+                if (bytes.position() != contents.length) {
+                    throw new IOException("incomplete atomic file write");
+                }
                 observe(writeObserver, contents.length);
                 long started = forceObserver == null ? 0 : System.nanoTime();
                 io.force(channel, true);

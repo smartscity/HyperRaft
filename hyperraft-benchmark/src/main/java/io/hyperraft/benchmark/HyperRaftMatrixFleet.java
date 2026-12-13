@@ -116,7 +116,9 @@ final class HyperRaftMatrixFleet implements MatrixAccountFleet {
         var result = new LinkedHashMap<>(fleet.nativeSettings());
         result.put("nodes", fleet.servers().size());
         result.put("groups", groups.size());
-        result.put("durability", "WAL force; metadata replace and directory force; committed Apply success");
+        result.put("durability", Boolean.TRUE.equals(result.get("journalV2"))
+                ? "Combined journal force; durable segment checkpoints; committed Apply success"
+                : "WAL force; metadata replace and directory force; committed Apply success");
         return Map.copyOf(result);
     }
 

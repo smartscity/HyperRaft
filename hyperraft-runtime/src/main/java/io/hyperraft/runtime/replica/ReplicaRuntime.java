@@ -406,7 +406,10 @@ public final class ReplicaRuntime implements AutoCloseable {
      * Stops new protocol work and returns completion of accepted I/O and install cleanup.
      *
      * <p>The Node lifecycle owner awaits this off the dispatcher before deleting
-     * files or replacing this lifetime. Future cancellation is not a drain proof.
+     * files or replacing this lifetime. A synchronous callback may request
+     * shutdown but must return to the dispatcher before waiting. Every caller
+     * observes the same teardown through an independent, non-owning stage.
+     * Future cancellation is not a drain proof.
      */
     public java.util.concurrent.CompletionStage<Void> stopAndDrain() {
         try {

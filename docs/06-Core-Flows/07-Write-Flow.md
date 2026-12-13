@@ -71,13 +71,21 @@ batch and returns individual results after committed apply. Business batching,
 replication batching and storage batching are separate boundaries. Neither this
 extension nor the historical Deprecated label removes the batching objective.
 
-The original durable metadata format is retained. A normal same-segment append
+In the default v1 layout, a normal same-segment append
 batch forces data once, publishes metadata once and forces its directory once.
 An eligible older commit may share this publication. A separate advance
 still requires its own metadata and directory forces. Rotation,
 conflict truncation and snapshots have additional ordered operations. These costs
 are not repeated per entry in the ordinary append batch. See the owning
 [storage format](../05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md).
+
+The experimental [publication journal](../05-Code-Level-Design/05-Storage/08-Publication-Journal.md)
+samples an eligible older commit before the combined write. One successful
+force covers the ordinary batch and its descriptor. A commit that cannot
+share this force advances independently, even with no subsequent traffic.
+Neither local durability nor follower acknowledgement can advance early.
+Checkpoints add segment and metadata work. The quorum, Apply and result
+delivery conditions above are identical for both layouts.
 
 Replication timeouts retransmit the same immutable request and correlation ID.
 The configured window bounds pending data batches per peer. The default

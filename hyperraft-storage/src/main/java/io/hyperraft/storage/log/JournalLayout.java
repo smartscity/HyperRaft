@@ -1,0 +1,111 @@
+package io.hyperraft.storage.log;
+
+import io.hyperraft.core.log.LogEntry;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.LongSupplier;
+
+/**
+ * Combines records and durable bounds in a bounded active file. Older entries
+ * stay in the existing segment catalog. No extra worker or open channel is kept.
+ *
+ * <p>Publication precedes protocol visibility. At checkpoint, force the segment
+ * copy before replacing the old journal. A crash before replacement leaves the
+ * old base and frames authoritative. Recovery discards any extra segment bytes.
+ */
+final class JournalLayout extends LogLayout {
+    private final PublicationJournal journal;
+    private volatile JournalTail tail;
+
+    JournalLayout(SegmentCatalog segments, PublicationJournal journal) {
+        super(segments);
+        this.journal = journal;
+        var base = journal.base();
+        segments.recover(base);
+        var recovered = journal.recovered();
+        long previousTerm = base.lastIndex() == base.boundaryIndex()
+                ? base.boundaryTerm() : segments.term(base.lastIndex());
+        if (!recovered.isEmpty() && recovered.getFirst().term() < previousTerm) {
+            throw LogRecordCodec.corrupt("term regression across journal checkpoint");
+        }
+        tail = new JournalTail(base.lastIndex());
+        tail.add(recovered);
+        if (journal.latest().lastIndex() - base.lastIndex() != recovered.size()) {
+            throw LogRecordCodec.corrupt("missing journal suffix");
+        }
+    }
+
+    @Override
+    DurableLogMetadata appendAtPublication(List<LogEntry> entries, DurableLogMetadata before,
+                                           LongSupplier eligible) {
+        var after = qualifiedBounds(entries, before, eligible);
+        append(entries, after);
+        return after;
+    }
+
+    @Override
+    void append(List<LogEntry> entries, DurableLogMetadata after) {
+        if (!journal.fits(entries)) {
+            checkpoint();
+            if (!journal.fits(entries)) {
+                // The public list port can receive more than one journal of entries.
+                segments.append(entries);
+                fence(after);
+                return;
+            }
+        }
+        journal.append(entries, after);
+        tail.add(entries);
+    }
+
+    @Override
+    void commit(DurableLogMetadata after) {
+        if (!journal.fits(List.of())) {
+            checkpoint();
+        }
+        journal.append(List.of(), after);
+    }
+
+    @Override
+    void checkpoint() {
+        if (!journal.latest().equals(journal.base())) {
+            segments.checkpoint(tail.records());
+            fence(journal.latest());
+        }
+    }
+
+    @Override
+    void fence(DurableLogMetadata after) {
+        journal.reset(after);
+        tail = new JournalTail(after.lastIndex());
+    }
+
+    @Override
+    long term(long index) {
+        var current = tail;
+        // During truncation the new empty tail can precede the new bounds.
+        // The old prefix stays in segments until those bounds are visible.
+        return current.contains(index) ? current.get(index).term() : segments.term(index);
+    }
+
+    @Override
+    LogEntry entry(long index) {
+        return index > tail.base() ? tail.get(index) : segments.entry(index);
+    }
+
+    @Override
+    List<LogEntry> entries(long first, long last) {
+        long base = tail.base();
+        if (last <= base) {
+            return segments.entries(first, last);
+        }
+        var result = new ArrayList<LogEntry>();
+        if (first <= base) {
+            result.addAll(segments.entries(first, base));
+        }
+        int from = Math.toIntExact(Math.max(first - base - 1, 0));
+        int to = Math.toIntExact(last - base);
+        result.addAll(tail.records().subList(from, to));
+        return List.copyOf(result);
+    }
+}

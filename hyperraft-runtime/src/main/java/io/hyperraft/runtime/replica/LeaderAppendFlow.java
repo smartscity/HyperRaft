@@ -161,7 +161,7 @@ final class LeaderAppendFlow {
         try {
             timeline.record(Stage.IO_BEGIN, batch.entries());
             if (window != null) {
-                storage.orderedLog().appendWithCommit(batch.entries(), window);
+                storage.orderedLog().appendAtPublication(batch.entries(), window);
                 window.durable();
             } else {
                 storage.log().append(batch.entries());

@@ -31,4 +31,16 @@ public interface PrefixCommitStorage extends LogStorage {
      * operation to acknowledge the batch or signal Apply.
      */
     void appendWithCommit(List<LogEntry> entries, LongSupplier eligibleCommit);
+
+    /**
+     * Samples a qualified old prefix once at the layout's publication point.
+     *
+     * <p>A journal writing records and bounds as one durable unit can sample
+     * before that unit is forced. Other implementations keep the after-force
+     * semantics of {@link #appendWithCommit}. The caller must recheck advances
+     * on the owner after completion. The new entries cannot qualify themselves.
+     */
+    default void appendAtPublication(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        appendWithCommit(entries, eligibleCommit);
+    }
 }

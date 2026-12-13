@@ -72,6 +72,13 @@ final class ObservedLogStorage implements PrefixCommitStorage {
         recordAppend(entries, started);
     }
 
+    @Override
+    public void appendAtPublication(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        long started = System.nanoTime();
+        delegate.appendAtPublication(entries, eligibleCommit);
+        recordAppend(entries, started);
+    }
+
     /**
      * Accounts for the batch only after all of its durable bounds are published.
      */

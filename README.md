@@ -12,13 +12,14 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
-**Write performance on December 13, 2026.** With one group, three local replicas
-and 64 outstanding transfers, HyperRaft processed 168 writes/s and JRaft 1.4.1
-processed 455 writes/s. P99 was 642 ms and 193 ms respectively. Both engines
-used the experimental two-request peer window. HyperRaft kept its default
-write scheduling. The [ordered write experiment](docs/engineering/Ordered-Write-Pipeline-2026-12-13.md)
-remains off after mixed results. See the [short comparison](docs/benchmark/analysis/2026-12-13-ordered-write-default/final-report.en.md)
-or [中文报告](docs/benchmark/analysis/2026-12-13-ordered-write-default/final-report.zh-CN.md).
+**Local write comparison, December 13, 2026.** In a short account transfer
+test with one group, three replicas, 64 outstanding writes and an empty
+history, the default v1 log processed 160 writes/s. The experimental journal
+reached 452 writes/s and JRaft 1.4.1 reached 454. P99 was 710, 279 and 226 ms
+respectively. Both engines used a two-request peer window. The journal also
+missed the latency target with 4,096 prior transfers. It remains opt-in for
+fresh logs. See the [matched comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md)
+or [中文报告](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.zh-CN.md).
 
 ## Why HyperRaft
 
@@ -114,6 +115,11 @@ Blocking log I/O runs on shared storage workers. Durable completion still follow
 the required data and metadata force operations before replication progress is
 acknowledged. The [storage design](docs/05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md)
 defines those guarantees.
+
+The [experimental journal](docs/engineering/Write-Publication-2026-12-13.md)
+combines records and their durable bounds in one force per ordinary append
+batch. It periodically copies a bounded suffix into the segmented log.
+Existing directories stay on their original storage path.
 
 ### Make overload predictable
 

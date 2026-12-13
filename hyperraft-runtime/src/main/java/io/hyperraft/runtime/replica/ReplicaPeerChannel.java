@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
@@ -24,13 +25,15 @@ final class ReplicaPeerChannel {
     private final ReplicaTopology topology;
     private final PeerTransport transport;
     private final MembershipLog membership;
+    private final ReplicaLifecycle lifecycle;
     private long sequence;
 
     ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
-                       MembershipLog membership) {
+                       MembershipLog membership, ReplicaLifecycle lifecycle) {
         this.topology = topology;
         this.transport = java.util.Objects.requireNonNull(transport, "transport");
         this.membership = java.util.Objects.requireNonNull(membership, "membership");
+        this.lifecycle = java.util.Objects.requireNonNull(lifecycle, "lifecycle");
     }
 
     void reset() {
@@ -94,6 +97,10 @@ final class ReplicaPeerChannel {
     }
 
     private CompletionStage<Void> send(NodeId peer, MessageType type, long id, byte[] payload) {
+        // A synchronous callback in this turn may already have closed the lifetime.
+        if (!lifecycle.running()) {
+            return CompletableFuture.failedFuture(new RuntimeFailure(RuntimeFailure.Reason.SERVER_STOPPED));
+        }
         var endpoint = topology.endpoints().get(peer);
         if (endpoint == null) {
             return CompletableFuture.failedFuture(

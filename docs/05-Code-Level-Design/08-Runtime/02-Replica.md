@@ -73,6 +73,29 @@ heartbeats with no storage mutation use their acceptance-time reset. Failed
 writes never reset the deadline through a success continuation or send a success
 ACK. Stale-term heartbeats never refresh the timer.
 
+## Shutdown and directory handoff
+
+`stop()` closes admission. Only successful completion of `stopAndDrain()`
+authorizes the Node lifecycle owner to replace the Replica or delete its
+files. Cancellation of an individual observer never settles the shared drain.
+The Node waits outside the dispatcher. A callback that requests shutdown on
+the dispatcher must return before waiting.
+
+`ReplicaLifecycle` installs the terminal state and a single drain completion
+before any shutdown callback. `ReplicaAgent` closes storage, inbox, transfer
+and governance admission immediately. Read admission and outbound peer sends
+check the same lifetime. A stop inside a dispatcher callback defers teardown
+until that turn unwinds. This includes an executor handoff whose task was
+accepted before its completion handle returned to the dispatcher.
+
+`ReplicaStorage` rejects submissions from the interrupted turn. An unsent
+term or vote produces no reply. A previously accepted save can still become
+durable. The owner passes its actual completion to both
+[snapshot owners](04-Snapshot-Sink-Recovery.md) before detaching protocol
+continuations. The drain covers their outstanding I/O, installation and
+cleanup. A successful drain establishes quiescence, while recovery uses the
+durable files to determine which operations succeeded.
+
 ## Bounded normal-write progress
 
 The [ordered write experiment](../../03-Configuration/02-Cluster-And-Node.md#ordered-write-experiment)
@@ -129,8 +152,10 @@ before completing local receipts. A commit-only completion also rechecks
 quorum progress, so no new response is needed.
 
 In a combined publication the commit submission and I/O markers indicate
-the worker's sampling point after the data force. They do not measure the
-time of the original quorum decision or isolate executor queue latency.
+the worker's sampling point. V1 samples after the data force. The opt-in
+[journal](../05-Storage/08-Publication-Journal.md) samples before its combined
+force. The markers do not measure the time of the original quorum decision
+or isolate executor queue latency.
 
 Storage signals wake the existing owner. Cold reads and snapshot sends
 deferred during eligible storage work share a bounded scheduling opportunity

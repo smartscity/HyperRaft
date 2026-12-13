@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.runtime.replica.election.ReplicaElection;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.ElectionMetadataStorage;
 import io.hyperraft.storage.log.LogStorage;
@@ -127,6 +128,9 @@ final class ReplicaStorage {
             throw new IllegalStateException("storage operation already in flight");
         }
         try {
+            if (executor == null) {
+                throw new RuntimeFailure(RuntimeFailure.Reason.SERVER_STOPPED);
+            }
             completionSignal.observeOwner();
             CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
             pending = new Operation(future, after, failed, kind, prefix);
@@ -173,7 +177,17 @@ final class ReplicaStorage {
         return pending == null ? CompletableFuture.completedFuture(null) : pending.future();
     }
 
+    /**
+     * Seals all submissions, including continuations still on the dispatcher
+     * stack. The executor belongs to the Node. Keep any accepted operation
+     * attached until the snapshot owners have obtained its actual completion.
+     */
+    void closeAdmission() {
+        executor = null;
+    }
+
     void stop(Throwable cause) {
+        closeAdmission();
         completionSignal.clear();
         Operation abandoned = pending;
         pending = null;

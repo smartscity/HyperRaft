@@ -341,9 +341,16 @@ final class ReplicaInbox {
         return new ReplicaInboxWork.Appends(batch, handler);
     }
 
-    synchronized void stop(Throwable cause) {
+    /**
+     * Stops new publications without running rejection callbacks.
+     */
+    synchronized void closeAdmission() {
         accepting = false;
         waitingForPeer = null;
+    }
+
+    synchronized void stop(Throwable cause) {
+        closeAdmission();
         while (messages.poll() != null) {
             observation.peers().drained();
         }
