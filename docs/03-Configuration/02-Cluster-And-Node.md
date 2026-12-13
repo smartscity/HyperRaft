@@ -164,3 +164,20 @@ The [journal option](06-Storage.md#experimental-write-journal) is independent.
 On v1 the storage adapter still splits data forces at its existing limit.
 Use a fresh v2 directory for the journal comparison. Disabling the pipeline
 does not change the storage format or remove its restart requirements.
+
+## Write scheduling experiments
+
+All four JVM options default to false. Set them before constructing servers
+and leave them fixed. The first three require the shared publication
+pipeline above. The last option acts independently in the Aeron adapters.
+
+| JVM property | Effect when enabled |
+| --- | --- |
+| `hyperraft.experimental.adaptiveAck` | Pace a subsequent publication only while current voters could confirm the previous tail. Adapt the wait within the existing heartbeat and 64 ms limits. |
+| `hyperraft.experimental.batchPolicy` | Allow a qualified commit to share an already due successor at least 75% full by entries or bytes. Keep earlier reservation and the optional second batch full-only. |
+| `hyperraft.experimental.followerCoalescing` | Allow a queued commit advance and adjacent data to share one follower persistence operation. |
+| `hyperraft.experimental.efficientDispatch` | Wake the peer poller for local sends and reduce polling on quiet peer and disconnected RPC channels. |
+
+See [scheduling and validation](../engineering/Write-Tuning-2026-12-13.md)
+for the comparison scope. These options do not change the storage format,
+send window, quorum or business success boundary.

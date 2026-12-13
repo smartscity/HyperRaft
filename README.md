@@ -13,14 +13,16 @@ operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
 **Local write comparison, December 13, 2026.** The experimental V2 pipeline
-processed 442 and 560 transfers/s with empty and preloaded histories.
-JRaft 1.4.1 reached 397 and 481. The pipeline missed the preloaded P99
-target (259 ms versus 190 ms). The ordinary V2 journal led on empty
-history at 639 transfers/s. These are pooled short runs with three local
-replicas, one group and 64 outstanding writes. Default storage remains v1.
-See the [pipeline comparison](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.en.md),
-[中文报告](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.zh-CN.md)
-and [earlier v1 comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md).
+with all four tuning options led JRaft 1.4.1 on throughput, mean and P99
+in three of four paired rounds. The pooled rates were 451 versus 443
+transfers/s with empty history and 679 versus 424 after 4,096 transfers.
+HyperRaft used more CPU per transfer in both cases. The empty-history
+P99.9 was also higher. These short runs used three local replicas in one
+JVM, one group and 64 outstanding transfers. Default storage remains v1.
+See the [comparison](docs/benchmark/analysis/2026-12-13-adaptive-ack/final-report.en.md),
+[中文报告](docs/benchmark/analysis/2026-12-13-adaptive-ack/final-report.zh-CN.md),
+[earlier pipeline](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.en.md)
+and [v1 comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md).
 
 ## Why HyperRaft
 

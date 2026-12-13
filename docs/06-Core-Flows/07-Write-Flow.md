@@ -72,6 +72,9 @@ physical publication. The peer window still accounts for each data RPC.
 One qualified older prefix can share this publication. An isolated commit
 never waits for new client traffic. Followers can combine consecutive
 requests already at the inbox head and must acknowledge each separately.
+The [optional scheduling policies](../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments)
+adjust admission timing, batch eligibility and idle polling. Neither a
+successful local offer nor a pacing timeout supplies a vote.
 
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
 performs ordered COW business preparation, produces one result command per business

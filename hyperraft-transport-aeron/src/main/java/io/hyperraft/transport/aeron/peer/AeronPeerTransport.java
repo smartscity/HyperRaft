@@ -21,7 +21,6 @@ import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerProtocolCodec;
 import io.hyperraft.transport.peer.PeerTransport;
 
-import org.agrona.concurrent.SleepingIdleStrategy;
 import org.agrona.concurrent.UnsafeBuffer;
 
 import java.util.Map;
@@ -34,6 +33,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.LockSupport;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -47,6 +47,8 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     private final Map<Endpoint, Publication> publications = new ConcurrentHashMap<>();
     private final AtomicBoolean running = new AtomicBoolean();
     private final OfferAttempt offerAttempt;
+    private final PeerPollIdle idle = new PeerPollIdle(
+            Boolean.getBoolean("hyperraft.experimental.efficientDispatch"));
     private volatile Aeron aeron;
     private volatile TransportObservation observation = TransportObservation.disabled();
     private QueueSlot outboundObservation = QueueSlot.DISABLED;
@@ -158,6 +160,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                 outboundObservation.admitted();
                 outbound.add(new Outbound(target, bytes, kind(message.type()), result,
                         System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
+                idle.signal();
                 return result;
             } catch (RuntimeException | Error failure) {
                 outboundCredits.release();
@@ -170,14 +173,15 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
      * Only the single consumer calls this between offers. Every reservation is
      * then queued, including retries. Avoid traversing the linked queue each turn.
      */
-    private int pendingOffers() {
+    private int pendingOffers(boolean emptyPoll) {
         synchronized (outbound) {
-            return config.outboundCapacity() - outboundCredits.availablePermits();
+            int count = config.outboundCapacity() - outboundCredits.availablePermits();
+            idle.arm(emptyPoll && count == 0 && running.get());
+            return count;
         }
     }
 
     private void poll(PeerInbound inbound) {
-        SleepingIdleStrategy idle = new SleepingIdleStrategy(100_000);
         boolean[] aborted = {false};
         ControlledFragmentAssembler assembler =
                 new ControlledFragmentAssembler(
@@ -217,14 +221,18 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             while (running.get()) {
                 aborted[0] = false;
                 int fragments = subscription.controlledPoll(assembler, 100);
-                int attempted = pendingOffers();
+                int attempted = pendingOffers(fragments == 0 && !aborted[0]);
                 int settled = 0;
                 for (int index = 0; index < attempted; index++) {
                     if (offerNext()) {
                         settled++;
                     }
                 }
-                idle.idle(aborted[0] ? 0 : fragments + settled);
+                long pause = idle.pauseNanos(!aborted[0] && fragments + settled > 0,
+                        aborted[0] || attempted > settled);
+                if (pause != 0) {
+                    LockSupport.parkNanos(pause);
+                }
             }
         } catch (RuntimeException exception) {
             if (running.get()) {
@@ -299,6 +307,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             if (!running.getAndSet(false)) {
                 return;
             }
+            idle.signal();
         }
         Outbound item;
         while ((item = outbound.poll()) != null) {

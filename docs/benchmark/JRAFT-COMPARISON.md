@@ -3,7 +3,8 @@
 **Formal comparison remains NOT_RUN / NOT_COMPARABLE.** SOFA JRaft is pinned
 to 1.4.1. Both engines require durable majority commit and successful Leader
 Apply. JRaft uses Bolt TCP and synchronous RocksDB log and metadata writes.
-HyperRaft uses Aeron UDP and a durable segmented WAL.
+HyperRaft uses Aeron UDP and either the default segmented WAL or the
+explicitly selected publication journal described in each study.
 
 ## Choose a workload
 
@@ -25,6 +26,24 @@ settings.
 The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-account-writes-across-engines)
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
+
+### Write scheduling and idle polling
+
+The [revised comparison](analysis/2026-12-13-adaptive-ack/final-report.en.md)
+([中文](analysis/2026-12-13-adaptive-ack/final-report.zh-CN.md)) uses the same V2
+distribution for the fixed pipeline, adaptive ACK pacing alone and all four
+options together. A fourth arm uses JRaft. The
+[first trial](analysis/2026-12-13-adaptive-first/final-report.en.md)
+([中文](analysis/2026-12-13-adaptive-first/final-report.zh-CN.md)) preserves the
+earlier aggressive reduction of the ACK budget and its regressions.
+
+The revised combination led the fixed pipeline on throughput, mean and
+P99 in all four rounds. It led JRaft on those three measures in three
+rounds. With empty history it lost the first round, and its pooled P99.9
+was higher. Process CPU per transfer exceeded JRaft in both histories.
+The preloaded rounds varied from 555 to 874 transfers/s. The data support
+further investigation with the [opt-in settings](../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments).
+They do not establish production capacity or a stable advantage.
 
 ### Bounded write pipeline
 

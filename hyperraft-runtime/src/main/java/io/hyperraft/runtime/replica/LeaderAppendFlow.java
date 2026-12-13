@@ -71,7 +71,7 @@ final class LeaderAppendFlow {
      * no wait for future arrivals and no recursive handoff during active I/O.
      */
     boolean combineOnAcknowledgement(long candidate) {
-        credit.release();
+        credit.qualified(candidate, System.nanoTime());
         return storage.pipeline() && combine(null, candidate);
     }
 
@@ -82,7 +82,7 @@ final class LeaderAppendFlow {
         if (!canTakeSuccessor()) {
             return false;
         }
-        return opportunity.tryTake(admission.election().currentTerm(), requests -> {
+        return opportunity.tryCarry(admission.election().currentTerm(), requests -> {
             try {
                 dispatch(bind(requests, storage.log().lastIndex()), candidate, predecessor);
             } catch (RuntimeException | Error failure) {

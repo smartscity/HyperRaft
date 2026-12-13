@@ -1,0 +1,1368 @@
+{
+  "status": "PASS",
+  "eligible": true,
+  "cases": {
+    "01-before": {
+      "status": "PASS",
+      "tps": 408.06611505686647,
+      "latency": {
+        "count": 1024,
+        "meanMs": 148.73579459472657,
+        "maxMs": 313.282264,
+        "p50Ms": 143.562796,
+        "p95Ms": 255.401389,
+        "p99Ms": 289.209427,
+        "p999Ms": 313.281994
+      },
+      "successful": 1024,
+      "elapsedNanos": 2509397282,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "efficientDispatch": false,
+        "groups": 1,
+        "appendEntries": 32,
+        "nodes": 3,
+        "journalV2": true,
+        "adaptiveAck": false,
+        "replicationWindowRequested": 2,
+        "appendBytes": 49152,
+        "batchWaitNanos": 0,
+        "batchPolicy": false,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "applyStripesPerNode": 2,
+        "orderedWrites": true,
+        "followerCoalescing": false,
+        "writePipeline": true,
+        "replicationPolicy": [
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          }
+        ]
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    },
+    "02-jraft": {
+      "status": "PASS",
+      "tps": 404.5714666661668,
+      "latency": {
+        "count": 1024,
+        "meanMs": 155.96228616796876,
+        "maxMs": 237.617586,
+        "p50Ms": 152.381904,
+        "p95Ms": 214.978399,
+        "p99Ms": 218.898339,
+        "p999Ms": 219.984289
+      },
+      "successful": 1024,
+      "elapsedNanos": 2531073208,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "sync": true,
+        "applyBatch": 32,
+        "maxBodySize": 49152,
+        "groups": 1,
+        "rpcListeners": 3,
+        "maxLogsInMemoryBytes": -1,
+        "maxByteCountPerRpc": 49152,
+        "enableMetrics": false,
+        "maxEntriesSize": 32,
+        "disruptorBufferSize": 1024,
+        "syncMeta": true,
+        "maxAppendBufferSize": 262144,
+        "replicationPolicy": {
+          "appendBodyThreshold": 49152,
+          "observedDataWindow": "NOT_MEASURED_IN_CASE",
+          "mode": "EFFECTIVE_V1",
+          "nativeConfiguredWindow": 1,
+          "appendBodyThresholdScope": "data bytes checked before adding the next entry; not a hard wire-byte limit",
+          "requestedEffectiveWindow": 2,
+          "snapshotCopyByteLimit": 49152,
+          "sourceDerivedDataWindow": 2
+        },
+        "pipeline": true,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "nodes": 3,
+        "maxReplicatorInflightMsgs": 1
+      },
+      "storageSyncMode": "rocksdb-sync-log-and-sync-meta"
+    },
+    "03-middle": {
+      "status": "PASS",
+      "tps": 405.59516775279684,
+      "latency": {
+        "count": 1024,
+        "meanMs": 151.96271452734376,
+        "maxMs": 282.305036,
+        "p50Ms": 150.436181,
+        "p95Ms": 233.245345,
+        "p99Ms": 239.669222,
+        "p999Ms": 282.303817
+      },
+      "successful": 1024,
+      "elapsedNanos": 2524684911,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "orderedWrites": true,
+        "writePipeline": true,
+        "followerCoalescing": false,
+        "applyStripesPerNode": 2,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "batchPolicy": false,
+        "batchWaitNanos": 0,
+        "appendBytes": 49152,
+        "replicationWindowRequested": 2,
+        "journalV2": true,
+        "adaptiveAck": true,
+        "nodes": 3,
+        "appendEntries": 32,
+        "groups": 1,
+        "efficientDispatch": false,
+        "replicationPolicy": [
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          }
+        ]
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    },
+    "04-after": {
+      "status": "PASS",
+      "tps": 543.2580982708815,
+      "latency": {
+        "count": 1024,
+        "meanMs": 116.50984732714844,
+        "maxMs": 240.412763,
+        "p50Ms": 113.337478,
+        "p95Ms": 183.126977,
+        "p99Ms": 240.402624,
+        "p999Ms": 240.403823
+      },
+      "successful": 1024,
+      "elapsedNanos": 1884923581,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "followerCoalescing": true,
+        "orderedWrites": true,
+        "writePipeline": true,
+        "replicationPolicy": [
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          }
+        ],
+        "efficientDispatch": true,
+        "groups": 1,
+        "appendEntries": 32,
+        "nodes": 3,
+        "journalV2": true,
+        "adaptiveAck": true,
+        "replicationWindowRequested": 2,
+        "appendBytes": 49152,
+        "batchWaitNanos": 0,
+        "batchPolicy": true,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "applyStripesPerNode": 2
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    },
+    "05-after": {
+      "status": "PASS",
+      "tps": 489.5879142255247,
+      "latency": {
+        "count": 1024,
+        "meanMs": 122.87236299414063,
+        "maxMs": 237.362156,
+        "p50Ms": 114.270452,
+        "p95Ms": 200.18056,
+        "p99Ms": 237.34881,
+        "p999Ms": 237.360983
+      },
+      "successful": 1024,
+      "elapsedNanos": 2091554898,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "followerCoalescing": true,
+        "orderedWrites": true,
+        "writePipeline": true,
+        "replicationPolicy": [
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          },
+          {
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "requestedEffectiveWindow": 2,
+            "sourceDerivedDataWindow": 2,
+            "mode": "EFFECTIVE_V1",
+            "nativeInflightByteBudget": 98304,
+            "nativeConfiguredWindow": 2
+          }
+        ],
+        "efficientDispatch": true,
+        "groups": 1,
+        "appendEntries": 32,
+        "nodes": 3,
+        "journalV2": true,
+        "adaptiveAck": true,
+        "replicationWindowRequested": 2,
+        "appendBytes": 49152,
+        "batchWaitNanos": 0,
+        "batchPolicy": true,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "applyStripesPerNode": 2
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    },
+    "06-middle": {
+      "status": "PASS",
+      "tps": 542.2443806387436,
+      "latency": {
+        "count": 1024,
+        "meanMs": 116.67090521484376,
+        "maxMs": 209.005432,
+        "p50Ms": 112.411796,
+        "p95Ms": 206.902952,
+        "p99Ms": 208.955938,
+        "p999Ms": 209.003314
+      },
+      "successful": 1024,
+      "elapsedNanos": 1888447417,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "nodes": 3,
+        "appendEntries": 32,
+        "groups": 1,
+        "efficientDispatch": false,
+        "replicationPolicy": [
+          {
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1"
+          },
+          {
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1"
+          },
+          {
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE",
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1"
+          }
+        ],
+        "orderedWrites": true,
+        "followerCoalescing": false,
+        "writePipeline": true,
+        "applyStripesPerNode": 2,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "batchPolicy": false,
+        "batchWaitNanos": 0,
+        "appendBytes": 49152,
+        "replicationWindowRequested": 2,
+        "adaptiveAck": true,
+        "journalV2": true
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    },
+    "07-jraft": {
+      "status": "PASS",
+      "tps": 518.1980982740093,
+      "latency": {
+        "count": 1024,
+        "meanMs": 119.90334748242188,
+        "maxMs": 170.225935,
+        "p50Ms": 130.490973,
+        "p95Ms": 153.807708,
+        "p99Ms": 170.15459,
+        "p999Ms": 170.221617
+      },
+      "successful": 1024,
+      "elapsedNanos": 1976078267,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "maxReplicatorInflightMsgs": 1,
+        "sync": true,
+        "applyBatch": 32,
+        "maxBodySize": 49152,
+        "groups": 1,
+        "rpcListeners": 3,
+        "maxLogsInMemoryBytes": -1,
+        "maxByteCountPerRpc": 49152,
+        "enableMetrics": false,
+        "maxEntriesSize": 32,
+        "disruptorBufferSize": 1024,
+        "syncMeta": true,
+        "maxAppendBufferSize": 262144,
+        "replicationPolicy": {
+          "appendBodyThreshold": 49152,
+          "observedDataWindow": "NOT_MEASURED_IN_CASE",
+          "mode": "EFFECTIVE_V1",
+          "nativeConfiguredWindow": 1,
+          "appendBodyThresholdScope": "data bytes checked before adding the next entry; not a hard wire-byte limit",
+          "requestedEffectiveWindow": 2,
+          "snapshotCopyByteLimit": 49152,
+          "sourceDerivedDataWindow": 2
+        },
+        "pipeline": true,
+        "scope": "configuration; not observed batch size or window occupancy",
+        "nodes": 3
+      },
+      "storageSyncMode": "rocksdb-sync-log-and-sync-meta"
+    },
+    "08-before": {
+      "status": "PASS",
+      "tps": 555.8953296866455,
+      "latency": {
+        "count": 1024,
+        "meanMs": 111.06023807617187,
+        "maxMs": 188.952431,
+        "p50Ms": 111.833304,
+        "p95Ms": 134.947312,
+        "p99Ms": 188.93617,
+        "p999Ms": 188.952084
+      },
+      "successful": 1024,
+      "elapsedNanos": 1842073400,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 5120
+      },
+      "committedBefore": {
+        "group-1": 4097
+      },
+      "committedAfter": {
+        "group-1": 5121
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "batchPolicy": false,
+        "batchWaitNanos": 0,
+        "appendBytes": 49152,
+        "replicationWindowRequested": 2,
+        "journalV2": true,
+        "adaptiveAck": false,
+        "nodes": 3,
+        "appendEntries": 32,
+        "groups": 1,
+        "efficientDispatch": false,
+        "replicationPolicy": [
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          }
+        ],
+        "orderedWrites": true,
+        "followerCoalescing": false,
+        "writePipeline": true,
+        "applyStripesPerNode": 2
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2"
+    }
+  },
+  "aggregates": {
+    "before": {
+      "count": 2048,
+      "meanMs": 129.89801633544923,
+      "maxMs": 313.282264,
+      "p50Ms": 114.476286,
+      "p95Ms": 223.639569,
+      "p99Ms": 289.197324,
+      "p999Ms": 313.281273,
+      "elapsedNanos": 4351470682,
+      "tps": 470.6454781992715,
+      "meanInflight": 61.13591401533428,
+      "cpuMsPerSuccess": 3.19681787109375,
+      "appendQueueMs": 1.627282436035156,
+      "storageQueueMs": 0.14143441767068266,
+      "forces": {
+        "DATA": {
+          "count": 66.0,
+          "seconds": 1.9372994820000007,
+          "meanMs": 29.353022454545464
+        },
+        "METADATA": {
+          "count": 14.0,
+          "seconds": 0.3247081760000001,
+          "meanMs": 23.193441142857154
+        },
+        "DIRECTORY": {
+          "count": 0.0,
+          "seconds": null,
+          "meanMs": null
+        }
+      }
+    },
+    "jraft": {
+      "count": 2048,
+      "meanMs": 137.93281682519532,
+      "maxMs": 237.617586,
+      "p50Ms": 133.180764,
+      "p95Ms": 204.499928,
+      "p99Ms": 218.891708,
+      "p999Ms": 219.201241,
+      "elapsedNanos": 4507151475,
+      "tps": 454.38898855734595,
+      "meanInflight": 62.67515312606617,
+      "cpuMsPerSuccess": 1.28791015625
+    },
+    "middle": {
+      "count": 2048,
+      "meanMs": 134.31680987109374,
+      "maxMs": 282.305036,
+      "p50Ms": 126.433294,
+      "p95Ms": 206.919043,
+      "p99Ms": 239.659129,
+      "p999Ms": 282.302639,
+      "elapsedNanos": 4413132328,
+      "tps": 464.06947441980265,
+      "meanInflight": 62.33233136262303,
+      "cpuMsPerSuccess": 3.26955859375,
+      "appendQueueMs": 0.49499689794921836,
+      "storageQueueMs": 0.06353509090909087,
+      "forces": {
+        "DATA": {
+          "count": 64.0,
+          "seconds": 1.7326783429999995,
+          "meanMs": 27.07309910937499
+        },
+        "METADATA": {
+          "count": 30.0,
+          "seconds": 0.8224626819999998,
+          "meanMs": 27.41542273333333
+        },
+        "DIRECTORY": {
+          "count": 0.0,
+          "seconds": null,
+          "meanMs": null
+        }
+      }
+    },
+    "after": {
+      "count": 2048,
+      "meanMs": 119.69110516064453,
+      "maxMs": 240.412763,
+      "p50Ms": 114.024865,
+      "p95Ms": 183.393082,
+      "p99Ms": 240.401199,
+      "p999Ms": 240.403772,
+      "elapsedNanos": 3976478479,
+      "tps": 515.0285637947244,
+      "meanInflight": 61.644337989890076,
+      "cpuMsPerSuccess": 1.8484921875,
+      "appendQueueMs": 0.6596807304687499,
+      "storageQueueMs": 0.03747360816326531,
+      "forces": {
+        "DATA": {
+          "count": 64.0,
+          "seconds": 1.6217708070000008,
+          "meanMs": 25.340168859375012
+        },
+        "METADATA": {
+          "count": 23.0,
+          "seconds": 0.634527753,
+          "meanMs": 27.588163173913042
+        },
+        "DIRECTORY": {
+          "count": 0.0,
+          "seconds": null,
+          "meanMs": null
+        }
+      }
+    }
+  },
+  "physical": {
+    "01-before": {
+      "counters": {
+        "forces": {
+          "DATA": 99.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 22.0
+        },
+        "appendSeconds": 1.1187164460000005,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.03127989199999999,
+        "storageCount": 129.0
+      },
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.3124340310000004,
+              "meanMs": 39.77072821212123
+            },
+            "METADATA": {
+              "count": 7.0,
+              "durationCount": 7.0,
+              "seconds": 0.38115789499999986,
+              "meanMs": 54.45112785714284
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.1176067890000003,
+              "meanMs": 33.8668723939394
+            },
+            "METADATA": {
+              "count": 7.0,
+              "durationCount": 7.0,
+              "seconds": 0.19293505700000013,
+              "meanMs": 27.56215100000002
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.18420009,
+              "meanMs": 35.88485121212121
+            },
+            "METADATA": {
+              "count": 8.0,
+              "durationCount": 8.0,
+              "seconds": 0.4243427099999999,
+              "meanMs": 53.04283874999999
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-2"
+      ],
+      "sampledLeaderAfter": [
+        "node-2"
+      ],
+      "roleMatchesAppendCounter": true
+    },
+    "03-middle": {
+      "counters": {
+        "forces": {
+          "DATA": 98.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 20.0
+        },
+        "appendSeconds": 0.8138783039999993,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.009530842999999997,
+        "storageCount": 130.0
+      },
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.3361160380000001,
+              "meanMs": 40.488364787878794
+            },
+            "METADATA": {
+              "count": 1.0,
+              "durationCount": 1.0,
+              "seconds": 0.03803202800000005,
+              "meanMs": 38.032028000000054
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.0314271179999999,
+              "meanMs": 31.255367212121207
+            },
+            "METADATA": {
+              "count": 17.0,
+              "durationCount": 17.0,
+              "seconds": 0.48714737799999996,
+              "meanMs": 28.655728117647055
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 32.0,
+              "durationCount": 32.0,
+              "seconds": 1.4964658690000006,
+              "meanMs": 46.76455840625002
+            },
+            "METADATA": {
+              "count": 2.0,
+              "durationCount": 2.0,
+              "seconds": 0.09527177800000008,
+              "meanMs": 47.63588900000004
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-2"
+      ],
+      "sampledLeaderAfter": [
+        "node-2"
+      ],
+      "roleMatchesAppendCounter": true
+    },
+    "04-after": {
+      "counters": {
+        "forces": {
+          "DATA": 95.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 16.0
+        },
+        "appendSeconds": 0.2584499170000001,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.004371443000000003,
+        "storageCount": 118.0
+      },
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 32.0,
+              "durationCount": 32.0,
+              "seconds": 1.0948126140000003,
+              "meanMs": 34.21289418750001
+            },
+            "METADATA": {
+              "count": 2.0,
+              "durationCount": 2.0,
+              "seconds": 0.05681025199999995,
+              "meanMs": 28.405125999999974
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 31.0,
+              "durationCount": 31.0,
+              "seconds": 0.7173835680000002,
+              "meanMs": 23.141405419354847
+            },
+            "METADATA": {
+              "count": 11.0,
+              "durationCount": 11.0,
+              "seconds": 0.301461467,
+              "meanMs": 27.405587909090908
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 32.0,
+              "durationCount": 32.0,
+              "seconds": 1.137465722,
+              "meanMs": 35.5458038125
+            },
+            "METADATA": {
+              "count": 3.0,
+              "durationCount": 3.0,
+              "seconds": 0.07653855999999998,
+              "meanMs": 25.512853333333325
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-2"
+      ],
+      "sampledLeaderAfter": [
+        "node-2"
+      ],
+      "roleMatchesAppendCounter": true
+    },
+    "05-after": {
+      "counters": {
+        "forces": {
+          "DATA": 99.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 18.0
+        },
+        "appendSeconds": 1.0925762189999997,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.0048095909999999985,
+        "storageCount": 127.0
+      },
+      "writeOwner": "node-3",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.343310925,
+              "meanMs": 40.70639166666667
+            },
+            "METADATA": {
+              "count": 3.0,
+              "durationCount": 3.0,
+              "seconds": 0.094157773,
+              "meanMs": 31.385924333333335
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.1586790890000005,
+              "meanMs": 35.11148754545456
+            },
+            "METADATA": {
+              "count": 3.0,
+              "durationCount": 3.0,
+              "seconds": 0.12803800199999998,
+              "meanMs": 42.67933399999999
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 0.9043872390000005,
+              "meanMs": 27.405673909090922
+            },
+            "METADATA": {
+              "count": 12.0,
+              "durationCount": 12.0,
+              "seconds": 0.333066286,
+              "meanMs": 27.75552383333333
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-3"
+      ],
+      "sampledLeaderAfter": [
+        "node-3"
+      ],
+      "roleMatchesAppendCounter": true
+    },
+    "06-middle": {
+      "counters": {
+        "forces": {
+          "DATA": 93.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 22.0
+        },
+        "appendSeconds": 0.19987534299999998,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.006543534999999996,
+        "storageCount": 123.0
+      },
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 31.0,
+              "durationCount": 31.0,
+              "seconds": 1.1028135580000002,
+              "meanMs": 35.57463090322582
+            },
+            "METADATA": {
+              "count": 4.0,
+              "durationCount": 4.0,
+              "seconds": 0.13442047199999996,
+              "meanMs": 33.60511799999999
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 31.0,
+              "durationCount": 31.0,
+              "seconds": 0.7012512249999996,
+              "meanMs": 22.621007258064505
+            },
+            "METADATA": {
+              "count": 13.0,
+              "durationCount": 13.0,
+              "seconds": 0.33531530399999987,
+              "meanMs": 25.79348492307691
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 31.0,
+              "durationCount": 31.0,
+              "seconds": 0.8835772679999998,
+              "meanMs": 28.502492516129024
+            },
+            "METADATA": {
+              "count": 5.0,
+              "durationCount": 5.0,
+              "seconds": 0.09651565200000001,
+              "meanMs": 19.3031304
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-2"
+      ],
+      "sampledLeaderAfter": [
+        "node-2"
+      ],
+      "roleMatchesAppendCounter": true
+    },
+    "08-before": {
+      "counters": {
+        "forces": {
+          "DATA": 99.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 16.0
+        },
+        "appendSeconds": 2.2139579829999994,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.0039372779999999954,
+        "storageCount": 120.0
+      },
+      "writeOwner": "node-3",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.1487368050000004,
+              "meanMs": 34.81020621212122
+            },
+            "METADATA": {
+              "count": 4.0,
+              "durationCount": 4.0,
+              "seconds": 0.07705442000000007,
+              "meanMs": 19.263605000000016
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 1.2181568560000002,
+              "meanMs": 36.91384412121213
+            },
+            "METADATA": {
+              "count": 5.0,
+              "durationCount": 5.0,
+              "seconds": 0.15284701899999997,
+              "meanMs": 30.569403799999993
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 33.0,
+              "durationCount": 33.0,
+              "seconds": 0.8196926930000004,
+              "meanMs": 24.839172515151528
+            },
+            "METADATA": {
+              "count": 7.0,
+              "durationCount": 7.0,
+              "seconds": 0.131773119,
+              "meanMs": 18.824731285714286
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-3"
+      ],
+      "sampledLeaderAfter": [
+        "node-3"
+      ],
+      "roleMatchesAppendCounter": true
+    }
+  },
+  "diagnostics": {},
+  "paired": {
+    "1": {
+      "after/before": {
+        "fromCase": "01-before",
+        "toCase": "04-after",
+        "ratio": {
+          "meanMs": 0.7833342850966911,
+          "p99Ms": 0.831240622042379,
+          "p999Ms": 0.7673719766990502,
+          "tps": 1.3312992140873428
+        },
+        "parity": true,
+        "stretch": false
+      },
+      "after/jraft": {
+        "fromCase": "02-jraft",
+        "toCase": "04-after",
+        "ratio": {
+          "meanMs": 0.7470385962518483,
+          "p99Ms": 1.0982386851277113,
+          "p999Ms": 1.092822692442368,
+          "tps": 1.3427988452758393
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "before/jraft": {
+        "fromCase": "02-jraft",
+        "toCase": "01-before",
+        "ratio": {
+          "meanMs": 0.9536651343680652,
+          "p99Ms": 1.3212043011436465,
+          "p999Ms": 1.4241107645646458,
+          "tps": 1.0086379012823048
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "middle/before": {
+        "fromCase": "01-before",
+        "toCase": "03-middle",
+        "ratio": {
+          "meanMs": 1.0216956512815887,
+          "p99Ms": 0.8287047365160749,
+          "p999Ms": 0.9011172758304136,
+          "tps": 0.9939447378429711
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "middle/jraft": {
+        "fromCase": "02-jraft",
+        "toCase": "03-middle",
+        "ratio": {
+          "meanMs": 0.9743555205627242,
+          "p99Ms": 1.0948882622631504,
+          "p999Ms": 1.2832908126452611,
+          "tps": 1.002530334368525
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "after/middle": {
+        "fromCase": "03-middle",
+        "toCase": "04-after",
+        "ratio": {
+          "meanMs": 0.7667002243907927,
+          "p99Ms": 1.0030600591677141,
+          "p999Ms": 0.851578365304214,
+          "tps": 1.339409690901416
+        },
+        "parity": false,
+        "stretch": false
+      }
+    },
+    "2": {
+      "after/before": {
+        "fromCase": "08-before",
+        "toCase": "05-after",
+        "ratio": {
+          "meanMs": 1.1063578209679983,
+          "p99Ms": 1.2562380723606283,
+          "p999Ms": 1.2561966927022619,
+          "tps": 0.8807196032776569
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "after/jraft": {
+        "fromCase": "07-jraft",
+        "toCase": "05-after",
+        "ratio": {
+          "meanMs": 1.0247617399685527,
+          "p99Ms": 1.394901013249187,
+          "p999Ms": 1.3944232652895079,
+          "tps": 0.9447890987176947
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "before/jraft": {
+        "fromCase": "07-jraft",
+        "toCase": "08-before",
+        "ratio": {
+          "meanMs": 0.9262480189925771,
+          "p99Ms": 1.1103795084223116,
+          "p999Ms": 1.110035771778622,
+          "tps": 1.0727467575396288
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "middle/before": {
+        "fromCase": "08-before",
+        "toCase": "06-middle",
+        "ratio": {
+          "meanMs": 1.0505191348034366,
+          "p99Ms": 1.1059604839031087,
+          "p999Ms": 1.10611806747789,
+          "tps": 0.9754433104239302
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "middle/jraft": {
+        "fromCase": "07-jraft",
+        "toCase": "06-middle",
+        "ratio": {
+          "meanMs": 0.9730412675254791,
+          "p99Ms": 1.2280358584508357,
+          "p999Ms": 1.2278306227110978,
+          "tps": 1.0464036484209929
+        },
+        "parity": false,
+        "stretch": false
+      },
+      "after/middle": {
+        "fromCase": "06-middle",
+        "toCase": "05-after",
+        "ratio": {
+          "meanMs": 1.0531534213082276,
+          "p99Ms": 1.1358797087642467,
+          "p999Ms": 1.1356804753823186,
+          "tps": 0.9028916328257905
+        },
+        "parity": false,
+        "stretch": false
+      }
+    }
+  }
+}

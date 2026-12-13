@@ -90,9 +90,11 @@ final class ReplicaAssembler {
         Runnable committed = () -> apply.request(topology.groupId());
         var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
         var timeline = new ReplicaWriteTimeline(topology.nodeId().value(), topology.groupId().value());
+        var credit = PublicationCredit.select(config.heartbeatInterval(),
+                storage.pipeline() && WriteTuning.adaptiveAck(), topology.nodeId(), membership::current);
         var leader = new LeaderReplicationFlow(
                 election, storage, peers, session, transfer, committed,
-                observation.replication(), observation.queues().peerOutbound(), timeline);
+                observation.replication(), observation.queues().peerOutbound(), timeline, credit);
         var transitions = new RoleTransitionFlow(election, storage, leader, reads,
                 diagnostics, observation.raft());
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics,
@@ -118,10 +120,11 @@ final class ReplicaAssembler {
         var leadership = new LeadershipProtocol(votes, transfers);
         var writes = new LeaderWriteAdmission(election, lifecycle,
                 () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
-        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install);
+        var carrier = storage.pipeline() && WriteTuning.batchPolicy()
+                ? AppendMailbox.Seal.COMMIT_CARRIER : AppendMailbox.Seal.FULL;
+        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install, carrier);
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
-                observation.queues().inbox().bytes(), opportunity,
-                new PublicationCredit(config.heartbeatInterval()));
+                observation.queues().inbox().bytes(), opportunity, credit);
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
                 appends::combineOnAcknowledgement);
         var dispatcher =

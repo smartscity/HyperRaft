@@ -221,19 +221,26 @@ class NormalMatrixTest {
 
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
-            "true,false,false", "false,true,false", "true,true,false", "true,true,true", "true,false,true"
+            "true,false,false,false", "false,true,false,false", "true,true,false,false",
+            "true,true,true,false", "true,false,true,false", "true,true,true,true", "true,false,true,true"
     })
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(
-            boolean ordered, boolean journal, boolean pipeline, @TempDir Path root) {
+            boolean ordered, boolean journal, boolean pipeline, boolean tuned, @TempDir Path root) {
         String option = "hyperraft.experimental.orderedWrites";
         String storage = "hyperraft.experimental.journalV2";
         String previous = System.setProperty(option, Boolean.toString(ordered));
         String priorStorage = System.setProperty(storage, Boolean.toString(journal));
         String grouping = "hyperraft.experimental.writePipeline";
         String priorGrouping = System.setProperty(grouping, Boolean.toString(pipeline));
+        var tuning = new java.util.LinkedHashMap<String, String>();
+        for (String key : List.of("adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
+            tuning.put(key, System.setProperty("hyperraft.experimental." + key, Boolean.toString(tuned)));
+        }
         try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            var settings = fleet.nativeSettings();
+            tuning.keySet().forEach(key -> assertEquals(tuned, settings.get(key), key));
             assertEquals(pipeline, fleet.nativeSettings().get("writePipeline"));
             assertEquals(journal, fleet.nativeSettings().get("journalV2"));
             assertEquals(ordered, fleet.nativeSettings().get("orderedWrites"));
@@ -246,6 +253,7 @@ class NormalMatrixTest {
             restoreProperty(option, previous);
             restoreProperty(storage, priorStorage);
             restoreProperty(grouping, priorGrouping);
+            tuning.forEach((key, value) -> restoreProperty("hyperraft.experimental." + key, value));
         }
     }
 

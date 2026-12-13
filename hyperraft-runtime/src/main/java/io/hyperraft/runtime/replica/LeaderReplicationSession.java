@@ -10,6 +10,12 @@ import io.hyperraft.runtime.config.ElectionConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * A leadership epoch owns one bounded request window per effective peer.
@@ -33,6 +39,9 @@ final class LeaderReplicationSession {
     private final PendingDurableAcknowledgements durableAcks = new PendingDurableAcknowledgements();
     private volatile Map<NodeId, ReplicationProgress> snapshot = Map.of();
     private long nextHeartbeat;
+    @Getter(AccessLevel.PACKAGE)
+    @Accessors(fluent = true)
+    private long revision;
 
     LeaderReplicationSession(LeaderReplication replication, ElectionConfig config) {
         this.replication = replication;
@@ -61,6 +70,7 @@ final class LeaderReplicationSession {
         windows.clear();
         durableAcks.clear();
         snapshot = Map.of();
+        revision++;
     }
 
     boolean heartbeatDue(long now) {
@@ -107,6 +117,17 @@ final class LeaderReplicationSession {
         return false;
     }
 
+    /**
+     * Inspects only a current, unconfirmed peer. No window is allocated for
+     * a voter that has yet to receive a data offer.
+     */
+    boolean offeredThrough(NodeId peer, long term, long tail) {
+        var progress = snapshot.get(peer);
+        var active = windows.get(peer);
+        return progress != null && progress.matchIndex() < tail && active != null
+                && active.offeredThrough(term, tail);
+    }
+
     long nextIndex(NodeId peer) {
         return window(peer).nextIndex(snapshot.get(peer).nextIndex());
     }
@@ -115,7 +136,11 @@ final class LeaderReplicationSession {
      * Renews one expired identity without allocating another flight.
      */
     Request retry(NodeId peer, long now) {
-        return window(peer).retry(now, requestTimeout);
+        var renewed = window(peer).retry(now, requestTimeout);
+        if (renewed != null) {
+            revision++;
+        }
+        return renewed;
     }
 
     Replication next(NodeId peer, long term, long commitIndex) {
@@ -173,11 +198,14 @@ final class LeaderReplicationSession {
         publish();
     }
 
-    void track(NodeId peer, long id, Replication request, long now) {
+    Request track(NodeId peer, long id, Replication request, long now) {
         if (durableAcks.contains(peer)) {
             throw new IllegalStateException("peer waiting for local durability");
         }
-        window(peer).track(new Request(id, request, now + requestTimeout));
+        var attempt = new Request(id, request, now + requestTimeout);
+        window(peer).track(attempt);
+        revision++;
+        return attempt;
     }
 
     Acknowledgement acknowledge(PeerRequest<ReplicationResult> reply, long term) {
@@ -199,6 +227,7 @@ final class LeaderReplicationSession {
             }
             if (acknowledged > replication.durableIndex()) {
                 durableAcks.retain(reply.source(), term, reply.id(), acknowledged);
+                revision++;
                 return Acknowledgement.DEFERRED;
             }
             replication.advance(reply.source(), acknowledged);
@@ -249,9 +278,41 @@ final class LeaderReplicationSession {
 
     private void publish() {
         snapshot = replication.progress();
+        revision++;
     }
 
-    record Request(long id, Replication replication, long deadline) {
+    /**
+     * One dispatch attempt. A retry preserves the logical ID and immutable
+     * payload, with a fresh deadline and independent transport completion.
+     * No callback on the transport thread reads or mutates the window.
+     */
+    @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+    @Accessors(fluent = true)
+    static final class Request {
+        @Getter(AccessLevel.PACKAGE)
+        private final long id;
+        @Getter(AccessLevel.PACKAGE)
+        private final Replication replication;
+        @Getter(AccessLevel.PACKAGE)
+        private final long deadline;
+        private CompletableFuture<Void> offer;
+
+        void observeOffer(CompletionStage<Void> stage) {
+            if (replication.entries().isEmpty()) {
+                return;
+            }
+            try {
+                offer = stage.toCompletableFuture();
+            } catch (UnsupportedOperationException unavailable) {
+                // A transport without an observable future cannot justify pacing.
+                offer = null;
+            }
+        }
+
+        boolean offered() {
+            return offer != null && offer.isDone() && !offer.isCompletedExceptionally();
+        }
+
         long previous() {
             return replication.prevLogIndex();
         }

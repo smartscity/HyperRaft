@@ -101,6 +101,45 @@ class AppendMailboxTest {
         assertTrue(mailbox.drainFull(-1).isEmpty());
     }
 
+    @Test
+    void commitCarrierNeedsEnoughWorkAndTheOriginalDeadlineAndTerm() {
+        var clock = new AtomicLong(1000);
+        var observed = new ArrayList<Long>();
+        var mailbox = new AppendMailbox(new AppendSettings(8, 65536, 4, 49152, Duration.ofNanos(10)),
+                clock::get, observed::add);
+        var first = request(1, 8);
+        var second = request(2, 8);
+        var pinned = new ReplicaInbox.Append(new byte[8], new CompletableFuture<>(), null, 3);
+        assertTrue(mailbox.offer(first));
+        assertTrue(mailbox.offer(second));
+        clock.addAndGet(9);
+        assertTrue(mailbox.offer(pinned));
+        assertTrue(mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 3).isEmpty());
+        clock.incrementAndGet();
+        assertTrue(mailbox.drainFull(3).isEmpty());
+        assertTrue(mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 2).isEmpty());
+        assertTrue(observed.isEmpty());
+        assertEquals(java.util.List.of(first, second, pinned), mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 3));
+        assertEquals(java.util.List.of(10L, 10L, 1L), observed);
+        assertTrue(mailbox.isEmpty());
+    }
+
+    @Test
+    void carrierAllowsBytePressureAndLeavesSmallTailsForOrdinaryDrain() {
+        var mailbox = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
+        var first = request(1, 20_000);
+        var second = request(2, 17_000);
+        assertTrue(mailbox.offer(first));
+        assertTrue(mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 1).isEmpty());
+        assertTrue(mailbox.offer(second));
+        assertTrue(mailbox.drainFull(1).isEmpty());
+        assertEquals(java.util.List.of(first, second), mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 1));
+        var small = request(3, 1);
+        assertTrue(mailbox.offer(small));
+        assertTrue(mailbox.drain(AppendMailbox.Seal.COMMIT_CARRIER, 1).isEmpty());
+        assertEquals(java.util.List.of(small), mailbox.drain());
+    }
+
     private static ReplicaInbox.Append request(int id, int bytes) {
         byte[] payload = new byte[bytes];
         payload[0] = (byte) id;

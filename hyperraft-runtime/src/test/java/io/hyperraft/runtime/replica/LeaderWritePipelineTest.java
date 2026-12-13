@@ -144,6 +144,34 @@ final class LeaderWritePipelineTest {
     }
 
     @Test
+    void largePartialSuccessorOnlyLeavesWithAnAlreadyQualifiedPrefix() throws Exception {
+        String option = "hyperraft.experimental.batchPolicy";
+        String prior = System.setProperty(option, "true");
+        try (var fixture = open(2)) {
+            System.clearProperty(option);
+            fixture.electAndCommitNoOp();
+            forced.clear();
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var first = fixture.sentAfterIndexTwo().getFirst();
+            var next = fixture.enqueueWrites(24);
+            fixture.replica.step();
+            assertEquals(1, fixture.sentAfterIndexTwo().size());
+            fixture.stepWithIo();
+            fixture.acknowledgeFromB(first, 33);
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(next.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(57, fixture.log.lastIndex());
+            assertEquals(33, fixture.log.commitIndex());
+            assertTrue(next.stream().allMatch(CompletableFuture::isDone));
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA, LogIoObserver.ForceTarget.DATA), forced);
+        } finally {
+            restore(option, prior);
+        }
+    }
+
+    @Test
     void idleAckJoinsReadySuccessorAndDoesNotInventAQuorumForIt() throws Exception {
         try (var fixture = open(2)) {
             fixture.electAndCommitNoOp();

@@ -12,6 +12,7 @@ import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.FollowerAppendBatch.Pairing;
 import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.ManualStorageExecutor;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.storage.election.ElectionMetadata;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -101,6 +104,137 @@ class FollowerAppendBatchTest {
     }
 
     @Test
+    void queuedDataCanPublishAPrecedingCommitWithoutExpandingItsMatch(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true)) {
+            fixture.seedUncommittedPrefix();
+            fixture.deliver(51, request(32, List.of(), 99));
+            fixture.deliver(52, request(32, entries(33, 64), 0));
+            fixture.replica.step();
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, fixture.log.commitIndex());
+            fixture.worker.completeNext();
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            assertTrue(fixture.transport.sent.isEmpty());
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            fixture.assertResponse(1, 52, 64);
+            assertEquals(2, fixture.transport.sent.size());
+            var reopened = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(32, reopened.commitIndex());
+            assertEquals(entries(1, 64), reopened.entries(1, 64));
+        }
+    }
+
+    @Test
+    void queuedCommitAdvancesBeyondTheDataRpcOnlyAfterSharedForce(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 16));
+            fixture.deliver(52, request(32, List.of(), 99));
+            fixture.replica.step();
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, fixture.log.commitIndex());
+            fixture.worker.completeNext();
+            assertEquals(32, fixture.log.commitIndex());
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            assertTrue(fixture.transport.sent.isEmpty());
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            fixture.assertResponse(1, 52, 32);
+            assertEquals(2, fixture.transport.sent.size());
+            var reopened = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(32, reopened.commitIndex());
+            assertEquals(entries(1, 32), reopened.entries(1, 32));
+        }
+    }
+
+    @Test
+    void failedSharedCommitCannotReleaseAnEarlierEligibleDataPrefix(@TempDir Path root) throws Exception {
+        try (var fixture = new Fixture(root, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 16));
+            fixture.deliver(52, request(32, List.of(), 32));
+            fixture.replica.step();
+            Path path = ReplicaStorageDirectory.at(root, LOCAL, GROUP).path().resolve("log.meta");
+            Files.write(path, new byte[] {1}, StandardOpenOption.APPEND);
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            assertFalse(fixture.replica.running());
+            fixture.replica.stopAndDrain().toCompletableFuture().get(2, TimeUnit.SECONDS);
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, fixture.apply.view(GROUP).appliedIndex());
+            var reopened = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(0, reopened.lastIndex());
+            assertEquals(0, reopened.commitIndex());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true", "true,false"})
+    void bothOptionsAreRequiredForCommitSharing(boolean pipeline, boolean coalescing, @TempDir Path root) {
+        try (var fixture = new Fixture(root, pipeline, coalescing)) {
+            fixture.deliver(51, request(0, entries(1, 32), 16));
+            fixture.deliver(52, request(32, List.of(), 32));
+            fixture.replica.step();
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            assertEquals(1, fixture.transport.sent.size());
+            assertEquals(16, fixture.log.commitIndex());
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(1, 52, 32);
+            assertEquals(32, fixture.log.commitIndex());
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA, LogIoObserver.ForceTarget.METADATA),
+                    fixture.forces);
+        }
+    }
+
+    @Test
+    void commitWithoutAQueuedSuccessorDoesNotWaitForALateAppend(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true)) {
+            fixture.seedUncommittedPrefix();
+            fixture.deliver(51, request(32, List.of(), 32));
+            fixture.replica.step();
+            fixture.deliver(52, request(32, entries(33, 64), 32));
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            assertEquals(1, fixture.transport.sent.size());
+            assertEquals(32, fixture.log.lastIndex());
+            assertEquals(32, fixture.log.commitIndex());
+            assertEquals(List.of(LogIoObserver.ForceTarget.METADATA), fixture.forces);
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(1, 52, 64);
+        }
+    }
+
+    @Test
+    void probesWithoutNewProgressAndTwoEmptyRequestsRetainTheirOwnTurns(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        log.append(entries(1, 32));
+        log.commit(12);
+        var data = request(32, entries(33, 64), 42);
+        var commit = request(32, List.of(), 32);
+        assertSeparate(log, request(32, List.of(), 12), data);
+        assertSeparate(log, commit, request(32, List.of(), 20));
+        assertSeparate(log, data, request(64, List.of(), 42));
+        assertSeparate(log, data, request(63, List.of(), 63));
+        assertSeparate(log, data, new Replication(1, LEADER, 64, 0, 64, List.of()));
+        assertSeparate(log, data, new Replication(2, LEADER, 64, 1, 64, List.of()));
+        assertSeparate(log, new Replication(1, LEADER, 32, 0, 32, List.of()), data);
+    }
+
+    private static void assertSeparate(FileLogStorage log, Replication a, Replication b) {
+        var inbox = inbox();
+        var first = new PeerRequest<>(LEADER, 51, a);
+        var second = envelope(52, LEADER, b);
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(second));
+        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox, Pairing.WITH_COMMIT).requests());
+        assertTrue(inbox.drain(message -> assertSame(second, message), ignored -> fail()));
+        inbox.stop(new IllegalStateException("finished"));
+    }
+
+    @Test
     void failedPhysicalPublicationCannotAcknowledgeEitherRpc(@TempDir Path root) throws Exception {
         try (var fixture = new Fixture(root, true)) {
             fixture.deliverPair();
@@ -158,7 +292,7 @@ class FollowerAppendBatchTest {
             var inbox = inbox();
             assertEquals(PeerAdmission.ACCEPTED, inbox.receive(head));
             assertEquals(PeerAdmission.ACCEPTED, inbox.receive(envelope(53, LEADER, second)));
-            assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+            assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox, Pairing.DATA_ONLY).requests());
             assertTrue(inbox.drain(message -> assertSame(head, message), ignored -> fail()));
             inbox.stop(new IllegalStateException("finished"));
         }
@@ -171,14 +305,14 @@ class FollowerAppendBatchTest {
         var first = new PeerRequest<>(LEADER, 51, request(1, entries(2, 2), 0));
         var second = envelope(52, LEADER, request(2, entries(3, 3), 3));
         assertEquals(PeerAdmission.ACCEPTED, inbox.receive(second));
-        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox, Pairing.DATA_ONLY).requests());
         log.append(entries(1, 1));
         var control = inbox.transferLeadership(OTHER);
-        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox, Pairing.DATA_ONLY).requests());
         assertTrue(inbox.drainBatch(ignored -> fail(), ignored -> fail(), ignored -> fail(),
                 transfer -> transfer.result().complete(OTHER)));
         assertEquals(OTHER, control.join());
-        var combined = FollowerAppendBatch.take(first, log, inbox);
+        var combined = FollowerAppendBatch.take(first, log, inbox, Pairing.DATA_ONLY);
         assertEquals(2, combined.requests().size());
         assertEquals(3, combined.inspection().leaderCommit());
         assertFalse(inbox.drain(ignored -> fail(), ignored -> fail()));
@@ -209,6 +343,7 @@ class FollowerAppendBatchTest {
      */
     private static final class Fixture implements AutoCloseable {
         private static final String JOURNAL = "hyperraft.experimental.journalV2";
+        private static final String COALESCING = "hyperraft.experimental.followerCoalescing";
         private final List<LogIoObserver.ForceTarget> forces = new ArrayList<>();
         private final ManualStorageExecutor worker = new ManualStorageExecutor();
         private final Responses transport = new Responses();
@@ -218,9 +353,14 @@ class FollowerAppendBatchTest {
         private final String previousJournal;
 
         private Fixture(Path root, boolean pipeline) {
+            this(root, pipeline, false);
+        }
+
+        private Fixture(Path root, boolean pipeline, boolean coalescing) {
             previousJournal = System.setProperty(JOURNAL, "true");
             String previousOrdered = System.setProperty(ReplicaStorage.ORDERED_WRITES, "true");
             String previousPipeline = System.setProperty(ReplicaStorage.WRITE_PIPELINE, Boolean.toString(pipeline));
+            String previousCoalescing = System.setProperty(COALESCING, Boolean.toString(coalescing));
             try {
                 log = new FileLogStorage(root, LOCAL, GROUP, FileLogStorage.DEFAULT_SEGMENT_BYTES,
                         new LogIoObserver() {
@@ -241,6 +381,7 @@ class FollowerAppendBatchTest {
                 restore(JOURNAL, previousJournal);
                 throw failure;
             } finally {
+                restore(COALESCING, previousCoalescing);
                 restore(ReplicaStorage.ORDERED_WRITES, previousOrdered);
                 restore(ReplicaStorage.WRITE_PIPELINE, previousPipeline);
             }
@@ -255,11 +396,24 @@ class FollowerAppendBatchTest {
         }
 
         private void deliverPair() {
-            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(
-                    envelope(51, LEADER, request(0, entries(1, 32), 64))));
-            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(
-                    envelope(52, LEADER, request(32, entries(33, 64), 0))));
+            deliver(51, request(0, entries(1, 32), 64));
+            deliver(52, request(32, entries(33, 64), 0));
             replica.step();
+        }
+
+        private void deliver(long id, Replication request) {
+            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(envelope(id, LEADER, request)));
+        }
+
+        private void seedUncommittedPrefix() {
+            deliver(50, request(0, entries(1, 32), 0));
+            replica.step();
+            worker.completeNext();
+            replica.step();
+            assertResponse(0, 50, 32);
+            assertEquals(0, log.commitIndex());
+            transport.sent.clear();
+            forces.clear();
         }
 
         private void assertResponse(int position, long id, long matched) {

@@ -202,6 +202,25 @@ an ineligible peer head or expiry ends pacing. A duplicate reply cannot
 renew the deadline. This scheduling delay is distinct from the configured
 mailbox fill wait. There is no grace period for a qualified commit.
 
+The [scheduling experiments](../../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments)
+add three independent choices within the pipeline.
+
+* Adaptive credit considers the effective voters with a confirmed tail
+  plus those with successful local offers covering that tail. The latter
+  can justify pacing only. They never qualify a commit. Joint membership
+  requires both majorities. The remaining wait observed between local
+  publication and a qualifying ACK adjusts the next budget within the
+  fixed cap. See [eligibility and adaptation](../../engineering/Adaptive-Publication-Credit-2026-12-13.md#eligibility-and-adaptation).
+* The optional carrier rule applies only while publishing an already
+  qualified prefix. A partial successor must have reached its original
+  deadline and at least three quarters of its configured entry or byte
+  limit. All ordinary term, admission and control checks still apply.
+  If no eligible work is ready, submit the standalone commit immediately.
+* The [follower pairing rule](../../engineering/Follower-Publication-2026-12-13.md)
+  accepts one commit-advancing empty RPC next to contiguous data, in either
+  order. Each original request retains its own matched prefix. Both replies
+  follow the shared durable operation.
+
 Fatal worker failures are collected before the read tick. If a worker fails
 concurrently, the storage adapter preserves the original cause. Terminal
 diagnostics use the last published log positions so that a failed adapter

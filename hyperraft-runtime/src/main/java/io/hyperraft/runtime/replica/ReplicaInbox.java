@@ -307,16 +307,16 @@ final class ReplicaInbox {
     }
 
     /**
-     * Transfers a full append batch only when no peer or control event is ahead of it.
+     * Transfers one eligible batch only when no peer or control event is ahead of it.
      * Stop and all producers share this arbitration point.
      */
-    boolean stageAppend(long requiredTerm, Consumer<List<Append>> handler) {
+    boolean stageAppend(long requiredTerm, AppendMailbox.Seal seal, Consumer<List<Append>> handler) {
         ReplicaInboxWork work;
         synchronized (this) {
             if (!accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
                 return false;
             }
-            work = transferAppends(appends.drainFull(requiredTerm), handler);
+            work = transferAppends(appends.drain(seal, requiredTerm), handler);
         }
         if (work == null) {
             return false;

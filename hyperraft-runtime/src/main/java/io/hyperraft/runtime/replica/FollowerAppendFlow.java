@@ -34,6 +34,8 @@ final class FollowerAppendFlow {
     private final AppendBytesObservation bytes;
     private final ReplicaInbox inbox;
     private final FollowerReplication replication = new FollowerReplication();
+    private final FollowerAppendBatch.Pairing pairing = WriteTuning.followerCoalescing()
+            ? FollowerAppendBatch.Pairing.WITH_COMMIT : FollowerAppendBatch.Pairing.DATA_ONLY;
 
     /**
      * Resolves authority on the dispatcher before any optional adjacent append.
@@ -68,7 +70,7 @@ final class FollowerAppendFlow {
                             log.firstRetainedIndex()));
             return;
         }
-        var batch = storage.pipeline() ? FollowerAppendBatch.take(request, log, inbox)
+        var batch = storage.pipeline() ? FollowerAppendBatch.take(request, log, inbox, pairing)
                 : FollowerAppendBatch.single(request);
         if (batch.requests().size() == 2) {
             var second = batch.requests().getLast().payload();
@@ -99,7 +101,7 @@ final class FollowerAppendFlow {
 
     /**
      * Keeps prefix inspection and the sole durable mutation on the storage
-     * worker. An eligible adjacent pair is wholly new and contains no config.
+     * worker. A paired commit and data append share the same durability boundary.
      */
     private FollowerReplication.Decision persist(FollowerAppendBatch batch, long configurationIndex) {
         var log = storage.log();

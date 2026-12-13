@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -27,12 +27,17 @@ final class JournalRecoveryAcceptanceTest {
     private static final List<Long> HISTORY = List.of(5L, 7L, 11L, 13L);
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void acknowledgedHistorySurvivesLeaderReplacementAndOfflineReplay(boolean pipeline, @TempDir Path root)
-            throws Exception {
+    @CsvSource({"false,false", "true,false", "true,true"})
+    void acknowledgedHistorySurvivesLeaderReplacementAndOfflineReplay(
+            boolean pipeline, boolean tuned, @TempDir Path root) throws Exception {
         String previous = System.setProperty(OPTION, "true");
         String ordered = System.setProperty("hyperraft.experimental.orderedWrites", Boolean.toString(pipeline));
         String grouped = System.setProperty("hyperraft.experimental.writePipeline", Boolean.toString(pipeline));
+        var tuning = new java.util.LinkedHashMap<String, String>();
+        for (String key : List.of("adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
+            String name = "hyperraft.experimental." + key;
+            tuning.put(name, System.setProperty(name, Boolean.toString(tuned)));
+        }
         try (var cluster = new RaftClusterHarness(root, 3)) {
             cluster.startCluster();
             int former = cluster.awaitLeader();
@@ -66,6 +71,7 @@ final class JournalRecoveryAcceptanceTest {
             restore(OPTION, previous);
             restore("hyperraft.experimental.orderedWrites", ordered);
             restore("hyperraft.experimental.writePipeline", grouped);
+            tuning.forEach(JournalRecoveryAcceptanceTest::restore);
         }
     }
 

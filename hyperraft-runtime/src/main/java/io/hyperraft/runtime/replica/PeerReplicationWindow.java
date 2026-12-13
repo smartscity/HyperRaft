@@ -74,6 +74,22 @@ final class PeerReplicationWindow {
         return !last.replication().entries().isEmpty() && last.sentThrough() == tail;
     }
 
+    /**
+     * Requires a contiguous series of successful local offers. A later
+     * request alone cannot repair a failed or still queued predecessor.
+     */
+    boolean offeredThrough(long term, long tail) {
+        if (!carries(tail)) {
+            return false;
+        }
+        for (var request : requests.values()) {
+            if (request.replication().term() != term || !request.offered()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     LeaderReplicationSession.Request retry(long now, long timeout) {
         for (var entry : requests.entrySet()) {
             var request = entry.getValue();

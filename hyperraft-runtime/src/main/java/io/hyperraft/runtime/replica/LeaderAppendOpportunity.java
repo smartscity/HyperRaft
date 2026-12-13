@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Arbitrates a full successor on the dispatcher without bypassing control work.
+ * Arbitrates a ready successor on the dispatcher without bypassing control work.
  *
  * <p>The protocol checks use the existing owners. The inbox checks queued peer
  * and administrative requests under its producer lock and transfers at most
@@ -12,12 +12,20 @@ import java.util.function.Consumer;
  */
 record LeaderAppendOpportunity(ReplicaInbox inbox, LeadershipProtocol leadership,
                                GovernedMembershipStep governed, MembershipChangeFlow changes,
-                               FollowerSnapshotFlow snapshots) {
+                               FollowerSnapshotFlow snapshots, AppendMailbox.Seal carrier) {
     /**
      * Leaves partial batches in the inbox with their original deadline.
      */
     boolean tryTake(long requiredTerm, Consumer<List<ReplicaInbox.Append>> handler) {
-        return available() && inbox.stageAppend(requiredTerm, handler);
+        return available() && inbox.stageAppend(requiredTerm, AppendMailbox.Seal.FULL, handler);
+    }
+
+    /**
+     * Takes a successor for an already qualified prefix without extending
+     * admission deadlines or waiting for a new arrival.
+     */
+    boolean tryCarry(long requiredTerm, Consumer<List<ReplicaInbox.Append>> handler) {
+        return available() && inbox.stageAppend(requiredTerm, carrier, handler);
     }
 
     List<ReplicaInbox.Append> adjacent(long term, int firstSize) {

@@ -61,8 +61,12 @@ final class ReplicaPeerChannel {
         send(request.source(), MessageType.VOTE_RESULT, request.id(), RaftPeerCodec.encode(result));
     }
 
-    void replicate(NodeId peer, long id, Replication request) {
-        send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
+    /**
+     * Returns the local transport offer. Only a correlated peer response
+     * can establish remote replication progress.
+     */
+    CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
+        return send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
     }
 
     void replicationResult(PeerRequest<?> request, ReplicationResult result) {

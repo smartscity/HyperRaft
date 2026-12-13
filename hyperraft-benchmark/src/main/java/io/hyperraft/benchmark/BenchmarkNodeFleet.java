@@ -147,12 +147,18 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
             }
         }).toList();
         var appends = settings.appends();
-        return Map.of("replicationWindowRequested", replication.requests(), "replicationPolicy", policies,
-                "appendEntries", appends.maxEntries(), "appendBytes", appends.maxBytes(),
-                "batchWaitNanos", appends.maxWait().toNanos(), "applyStripesPerNode", settings.stateStripes(),
-                "journalV2", Boolean.getBoolean("hyperraft.experimental.journalV2"),
-                "writePipeline", Boolean.getBoolean("hyperraft.experimental.writePipeline"),
-                "orderedWrites", Boolean.getBoolean("hyperraft.experimental.orderedWrites"));
+        var settingsSnapshot = new LinkedHashMap<String, Object>();
+        settingsSnapshot.put("replicationWindowRequested", replication.requests());
+        settingsSnapshot.put("replicationPolicy", policies);
+        settingsSnapshot.put("appendEntries", appends.maxEntries());
+        settingsSnapshot.put("appendBytes", appends.maxBytes());
+        settingsSnapshot.put("batchWaitNanos", appends.maxWait().toNanos());
+        settingsSnapshot.put("applyStripesPerNode", settings.stateStripes());
+        for (String option : List.of("journalV2", "writePipeline", "orderedWrites",
+                "adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
+            settingsSnapshot.put(option, Boolean.getBoolean("hyperraft.experimental." + option));
+        }
+        return Map.copyOf(settingsSnapshot);
     }
 
     public List<NodeId> nodes() {

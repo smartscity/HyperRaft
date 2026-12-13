@@ -21,6 +21,22 @@ import java.util.function.LongSupplier;
 final class AppendMailbox {
     private record Accepted(ReplicaInbox.Append request, long admittedAt) {}
 
+    /**
+     * Selects which partial batches may leave the mailbox after their
+     * admission deadline. Only an already qualified commit may use a large
+     * partial successor. Full batches and credit pressure always take priority.
+     */
+    enum Seal {
+        DUE,
+        FULL,
+        COMMIT_CARRIER;
+
+        boolean allowsPartial(AppendSettings settings, int entries, int bytes) {
+            return this == DUE || this == COMMIT_CARRIER
+                    && (entries * 4 >= settings.maxEntries() * 3 || bytes * 4 >= settings.maxBytes() * 3);
+        }
+    }
+
     private final java.util.function.LongConsumer waitObserver;
     private final AppendSettings settings;
     private final LongSupplier clock;
@@ -58,7 +74,7 @@ final class AppendMailbox {
     }
 
     List<ReplicaInbox.Append> drain() {
-        return drain(false, -1);
+        return drain(Seal.DUE, -1);
     }
 
     boolean isEmpty() {
@@ -75,10 +91,10 @@ final class AppendMailbox {
      * A negative term permits ordinary filtering after extraction.
      */
     List<ReplicaInbox.Append> drainFull(long requiredTerm) {
-        return drain(true, requiredTerm);
+        return drain(Seal.FULL, requiredTerm);
     }
 
-    private List<ReplicaInbox.Append> drain(boolean fullOnly, long requiredTerm) {
+    List<ReplicaInbox.Append> drain(Seal seal, long requiredTerm) {
         if (count == 0) {
             return List.of();
         }
@@ -99,7 +115,8 @@ final class AppendMailbox {
         boolean full = building.size() == settings.maxEntries()
                 || head != null || batchBytes == settings.maxBytes()
                 || count == settings.capacity() || bytes == settings.queuedBytes();
-        if (!full && (fullOnly || clock.getAsLong() - building.getFirst().admittedAt()
+        if (!full && (!seal.allowsPartial(settings, building.size(), batchBytes)
+                || clock.getAsLong() - building.getFirst().admittedAt()
                 < settings.maxWait().toNanos())) {
             return List.of();
         }

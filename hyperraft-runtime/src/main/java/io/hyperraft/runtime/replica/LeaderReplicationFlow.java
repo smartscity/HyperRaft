@@ -30,12 +30,15 @@ final class LeaderReplicationFlow {
     private final ReplicationObservation observation;
     private final PeerSendQueue queuedPeers;
     private final ReplicaWriteTimeline timeline;
+    private final PublicationCredit credit;
 
     LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
                           ReplicaPeerChannel peers, LeaderReplicationSession session,
                           LeaderSnapshotFlow snapshots, Runnable committed,
-                          ReplicationObservation observation, QueueSlot peerOutbound, ReplicaWriteTimeline timeline) {
+                          ReplicationObservation observation, QueueSlot peerOutbound, ReplicaWriteTimeline timeline,
+                          PublicationCredit credit) {
         this.timeline = timeline;
+        this.credit = credit;
         this.election = election;
         this.storage = storage;
         this.peers = peers;
@@ -51,6 +54,7 @@ final class LeaderReplicationFlow {
     }
 
     void start() {
+        credit.reset();
         session.start();
         var log = storage.log();
         if (log.term(log.commitIndex()) == election.currentTerm()) {
@@ -164,7 +168,8 @@ final class LeaderReplicationFlow {
 
     boolean transmittingTail() {
         var log = storage.log();
-        return isLeader() && log.lastIndex() > log.commitIndex() && session.transmitting(log.lastIndex());
+        return isLeader() && log.lastIndex() > log.commitIndex()
+                && credit.transmitting(session, election.currentTerm(), log.lastIndex());
     }
 
     /**
@@ -214,7 +219,7 @@ final class LeaderReplicationFlow {
             }
             var retry = session.retry(peer, now);
             if (retry != null) {
-                transmit(peer, retry.id(), retry.replication());
+                transmit(peer, retry);
                 sent = true;
                 continue;
             }
@@ -230,8 +235,7 @@ final class LeaderReplicationFlow {
             var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
             if (hot != null) {
                 long id = peers.nextRequestId();
-                session.track(peer, id, hot, now);
-                transmit(peer, id, hot);
+                transmit(peer, session.track(peer, id, hot, now));
                 if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
                     send(peer);
                 }
@@ -269,13 +273,12 @@ final class LeaderReplicationFlow {
 
     private void trackAndSend(NodeId peer, io.hyperraft.core.protocol.Replication request) {
         long id = peers.nextRequestId();
-        session.track(peer, id, request, System.nanoTime());
-        transmit(peer, id, request);
+        transmit(peer, session.track(peer, id, request, System.nanoTime()));
     }
 
-    private void transmit(NodeId peer, long id, io.hyperraft.core.protocol.Replication request) {
-        peers.replicate(peer, id, request);
-        var entries = request.entries();
+    private void transmit(NodeId peer, LeaderReplicationSession.Request attempt) {
+        credit.offered(attempt, peers.replicate(peer, attempt.id(), attempt.replication()));
+        var entries = attempt.replication().entries();
         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, entries);
         long bytes = 0;
         for (LogEntry entry : entries) {
@@ -390,12 +393,14 @@ final class LeaderReplicationFlow {
     }
 
     void stop() {
+        credit.reset();
         snapshots.stop();
         session.stop();
         queuedPeers.clear();
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
+        credit.reset();
         var drained = snapshots.stop(pendingIo);
         session.stop();
         queuedPeers.clear();
