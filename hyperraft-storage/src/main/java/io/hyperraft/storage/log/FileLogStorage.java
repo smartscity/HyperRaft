@@ -38,7 +38,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
     private final LogLayout layout;
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
-    private volatile boolean poisoned;
+    private volatile Throwable mutationFailure;
     private volatile long identityGeneration;
 
     /**
@@ -142,7 +142,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             metadata = write.get();
             entries.forEach(recent::retain);
         } catch (RuntimeException | Error failure) {
-            poisoned = true;
+            mutationFailure = failure;
             throw failure;
         }
     }
@@ -333,7 +333,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             layout.segments.truncateSuffix(lastIndexKept);
             recent.truncateAfter(lastIndexKept);
         } catch (RuntimeException | Error failure) {
-            poisoned = true;
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
@@ -353,7 +353,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
                 layout.commit(after);
                 metadata = after;
             } catch (RuntimeException | Error failure) {
-                poisoned = true;
+                mutationFailure = failure;
                 throw failure;
             }
         }
@@ -396,7 +396,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             layout.segments.compactPrefix(lastIncludedIndex);
             recent.compactThrough(lastIncludedIndex);
         } catch (RuntimeException | Error failure) {
-            poisoned = true;
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
@@ -432,7 +432,7 @@ public final class FileLogStorage implements PrefixCommitStorage {
             }
             layout.segments.compactPrefix(lastIncludedIndex);
         } catch (RuntimeException | Error failure) {
-            poisoned = true;
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
@@ -460,8 +460,12 @@ public final class FileLogStorage implements PrefixCommitStorage {
     }
 
     private void checkHealthy() {
-        if (poisoned) {
-            throw new IllegalStateException("log storage requires recovery after failed mutation");
+        // An owner may read a term after the worker failed but before its
+        // future completed. Retain the original cause across that race.
+        Throwable failure = mutationFailure;
+        if (failure != null) {
+            throw new IllegalStateException("log storage requires recovery after failed mutation: " + failure,
+                    failure);
         }
     }
 }

@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.observability.WriteTimeline.Stage;
 import io.hyperraft.observability.metric.AppendBytesObservation;
 import io.hyperraft.runtime.failure.RuntimeFailure;
@@ -9,8 +10,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Orders Leader reservations, peer sends and local durable receipts. The
- * dispatcher may reserve one successor during a commit of the durable tail.
+ * Orders Leader reservations, peer sends and local durable receipts.
+ *
+ * <p>The dispatcher can retain one full successor behind a monotone operation.
+ * The pipeline binds it against the submitted end and only sends it after
+ * the predecessor is durable. Ordinary ordered mode can send during commit.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderAppendFlow {
@@ -20,67 +24,71 @@ final class LeaderAppendFlow {
     private final ReplicaWriteTimeline timeline;
     private final AppendBytesObservation bytes;
     private final LeaderAppendOpportunity opportunity;
+    private final PublicationCredit credit;
     private LeaderAppendBatch staged;
 
-    /**
-     * Admits only current-term writes. A queued reservation cannot share its
-     * positions with another operation or cross a control transition.
-     */
     void append(List<ReplicaInbox.Append> admitted) {
         var requests = admission.eligible(admitted);
         if (!requests.isEmpty()) {
-            reserve(requests, 0);
+            var first = bind(requests, storage.reservationBase());
+            if (storage.permitsReservation()) {
+                staged = first;
+                send(replication.prepareAppend(first.entries()), List.of());
+            } else {
+                dispatch(first, 0, null);
+            }
         }
     }
 
-    private void reserve(List<ReplicaInbox.Append> requests, long qualifiedTail) {
-        if (staged != null || (storage.busy() && !storage.permitsReservation())) {
-            throw new IllegalStateException("append reservation outside storage order");
-        }
-        var batch = LeaderAppendBatch.reserve(requests, storage.log().lastIndex(),
-                admission.election().currentTerm(), bytes);
+    private LeaderAppendBatch bind(List<ReplicaInbox.Append> requests, long previous) {
+        var batch = LeaderAppendBatch.reserve(requests, previous, admission.election().currentTerm(), bytes);
         timeline.record(Stage.RESERVED, batch.entries());
-        AppendReplicationPlan sends;
-        try {
-            sends = replication.prepareAppend(batch.entries());
-        } catch (RuntimeException | Error failure) {
-            batch.release().run();
-            throw failure;
-        }
-        if (storage.permitsReservation()) {
-            staged = batch;
-        } else {
-            submit(batch, qualifiedTail);
-        }
-        try {
-            replication.sendAppend(sends);
-        } catch (RuntimeFailure failure) {
-            // An earlier peer offer may have succeeded before this synchronous failure.
-            throw new IllegalStateException("replicated append outcome is unknown", failure);
-        }
+        return batch;
     }
 
     /**
-     * Avoids opening a second reservation or admitting on failed Apply.
+     * A pinned stale request must not complete ahead of an earlier append.
      */
     boolean stage() {
-        return canTakeSuccessor() && opportunity.tryTake(-1, this::append);
+        if (!canTakeSuccessor()) {
+            return false;
+        }
+        if (!storage.pipeline()) {
+            return opportunity.tryTake(-1, this::append);
+        }
+        return opportunity.tryTake(admission.election().currentTerm(),
+                requests -> staged = bind(requests, storage.reservationBase()));
+    }
+
+    boolean awaitingAck(long now) {
+        return credit.occupied(now) && !replication.waitingForStorage()
+                && admission.rejection() == null && opportunity.available()
+                && replication.transmittingTail();
     }
 
     /**
-     * Gives an already queued full successor one chance to carry the commit.
-     * The inbox keeps mismatched terms for ordinary admission. Any synchronous
-     * failure must settle the predecessor before the inbox rejects the successor.
+     * An idle ACK gets the same opportunity as a disk completion. There is
+     * no wait for future arrivals and no recursive handoff during active I/O.
      */
-    private boolean combine(LeaderAppendBatch predecessor, long qualifiedTail) {
+    boolean combineOnAcknowledgement(long candidate) {
+        credit.release();
+        return storage.pipeline() && combine(null, candidate);
+    }
+
+    private boolean combine(LeaderPublication predecessor, long candidate) {
+        if (storage.pipeline() && staged != null) {
+            return resume(candidate, predecessor);
+        }
         if (!canTakeSuccessor()) {
             return false;
         }
         return opportunity.tryTake(admission.election().currentTerm(), requests -> {
             try {
-                reserve(requests, qualifiedTail);
+                dispatch(bind(requests, storage.log().lastIndex()), candidate, predecessor);
             } catch (RuntimeException | Error failure) {
-                predecessor.fail(failure);
+                if (predecessor != null) {
+                    predecessor.fail(failure);
+                }
                 throw failure;
             }
         });
@@ -90,11 +98,16 @@ final class LeaderAppendFlow {
         return staged == null && !replication.waitingForStorage() && admission.rejection() == null;
     }
 
-    /**
-     * Resumes a previously sent batch before any mutation of its prefix.
-     * A mismatch must stop the replica, never recycle the sent indices.
-     */
     boolean resume() {
+        credit.release();
+        return resume(0, null);
+    }
+
+    /**
+     * The previous worker must have published exactly the promised range.
+     * An already sent reservation in ordered mode also needs its prior commit.
+     */
+    private boolean resume(long candidate, LeaderPublication predecessor) {
         if (staged == null) {
             return false;
         }
@@ -102,24 +115,29 @@ final class LeaderAppendFlow {
         if (admission.election().role() != ReplicaRole.LEADER
                 || admission.election().currentTerm() != first.term()
                 || storage.log().lastIndex() != first.index() - 1
-                || storage.log().commitIndex() != first.index() - 1) {
-            throw new IllegalStateException("reserved append lost its committed prefix");
+                || (!storage.pipeline() && storage.log().commitIndex() != first.index() - 1)
+                || (storage.pipeline() && admission.rejection() != null)) {
+            throw new IllegalStateException("reserved append lost its prefix or admission");
         }
         var batch = staged;
         staged = null;
-        try {
-            submit(batch, 0);
-        } catch (RuntimeException | Error failure) {
-            batch.fail(failure);
-            throw failure;
+        if (storage.pipeline()) {
+            dispatch(batch, candidate, predecessor);
+        } else {
+            var publication = LeaderPublication.single(batch);
+            try {
+                submit(publication, 0);
+            } catch (RuntimeException | Error failure) {
+                publication.release();
+                publication.fail(failure);
+                throw failure;
+            }
         }
         return true;
     }
 
-    /**
-     * Rejects a reservation for which no storage worker has acquired the byte credit.
-     */
     void stop(Throwable failure) {
+        credit.release();
         if (staged != null) {
             var batch = staged;
             staged = null;
@@ -129,53 +147,55 @@ final class LeaderAppendFlow {
     }
 
     /**
-     * Publishes exactly one mutation to the shared executor. Even a partial
-     * append can receive a late quorum decision for an older durable prefix.
+     * Takes at most one already ready adjacent batch. No new command can
+     * reach a peer before the storage executor owns both byte credits.
      */
-    private void submit(LeaderAppendBatch batch, long qualifiedTail) {
+    private void dispatch(LeaderAppendBatch first, long candidate, LeaderPublication predecessor) {
+        var publication = LeaderPublication.single(first);
+        List<ReplicaInbox.Append> extra = List.of();
+        AppendReplicationPlan sends;
         try {
-            var log = storage.log();
-            long previous = batch.entries().getFirst().index() - 1;
-            long committed = log.commitIndex();
-            var window = storage.orderedLog() != null && previous > committed
-                    ? new AppendCommitWindow(committed, previous, timeline) : null;
-            if (qualifiedTail > 0) {
-                if (window == null || qualifiedTail != previous) {
-                    throw new IllegalStateException("qualified commit lost its durable tail");
+            if (storage.pipeline() && canTakeSuccessor()) {
+                var last = first.entries().getLast();
+                extra = opportunity.adjacent(last.term(), first.entries().size());
+                if (!extra.isEmpty()) {
+                    publication = LeaderPublication.pair(first, bind(extra, last.index()));
                 }
-                window.offer(qualifiedTail);
             }
-            timeline.record(Stage.SUBMITTED, batch.entries());
-            storage.submitAppend(window, () -> persist(batch, window),
-                    () -> complete(batch, window), batch::fail);
+            sends = replication.prepareAppend(first.entries());
+            submit(publication, candidate);
         } catch (RuntimeException | Error failure) {
-            batch.release().run();
+            publication.release();
+            if (predecessor != null) {
+                predecessor.fail(failure);
+            }
+            first.requests().forEach(request -> request.result().completeExceptionally(failure));
+            extra.forEach(request -> request.result().completeExceptionally(failure));
             throw failure;
+        }
+        send(sends, publication.continuation());
+    }
+
+    private void send(AppendReplicationPlan sends, List<LogEntry> next) {
+        try {
+            replication.sendAppend(sends, next);
+        } catch (RuntimeFailure failure) {
+            throw new IllegalStateException("replicated append outcome is unknown", failure);
         }
     }
 
-    /**
-     * Storage worker only. A failed publication cannot authorize either result.
-     */
-    private void persist(LeaderAppendBatch batch, AppendCommitWindow window) {
-        try {
-            timeline.record(Stage.IO_BEGIN, batch.entries());
-            if (window != null) {
-                storage.orderedLog().appendAtPublication(batch.entries(), window);
-                window.durable();
-            } else {
-                storage.log().append(batch.entries());
-            }
-            timeline.record(Stage.DURABLE, batch.entries());
-        } finally {
-            batch.release().run();
-        }
+    private void submit(LeaderPublication batch, long candidate) {
+        var window = batch.window(storage, candidate, timeline);
+        timeline.record(Stage.SUBMITTED, batch.entries());
+        storage.submitAppend(batch.entries().getLast().index(), window,
+                () -> batch.persist(storage, window, timeline),
+                () -> complete(batch, window), batch::fail);
     }
 
     /**
      * Rechecks any claim that missed publication before invoking receipt callbacks.
      */
-    private void complete(LeaderAppendBatch batch, AppendCommitWindow window) {
+    private void complete(LeaderPublication batch, AppendCommitWindow window) {
         try {
             if (window != null && window.advanced()) {
                 replication.publishedCommit(window.publishedIndex());
@@ -184,6 +204,9 @@ final class LeaderAppendFlow {
                 replication.advanceCommit();
             } else {
                 replication.advanceCommit(candidate -> combine(batch, candidate));
+            }
+            if (storage.pipeline() && !storage.busy() && replication.transmittingTail()) {
+                credit.acquire(System.nanoTime());
             }
         } catch (Throwable failure) {
             batch.fail(failure);

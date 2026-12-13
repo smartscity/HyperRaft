@@ -135,17 +135,18 @@ final class LeaderReplicationFlow {
      * A failed operation stops the lifetime and clears the session. A successful
      * operation publishes durable lastIndex before deferred ACKs can update matches.
      */
-    void sendAppend(AppendReplicationPlan plan) {
+    void sendAppend(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
             throw new IllegalStateException("append replication outside its storage epoch");
         }
         for (AppendReplicationPlan.Offer offer : plan.offers()) {
-            long id = peers.nextRequestId();
-            session.track(offer.peer(), id, offer.request(), System.nanoTime());
-            peers.replicate(offer.peer(), id, offer.request());
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, offer.request().entries());
-            observation.sent(offer.request().entries().size(), offer.request().entries().stream()
-                    .mapToLong(LogEntry::payloadLength).sum());
+            trackAndSend(offer.peer(), offer.request());
+            if (!adjacent.isEmpty()) {
+                var next = session.continuation(offer.peer(), offer.request(), adjacent);
+                if (next != null) {
+                    trackAndSend(offer.peer(), next);
+                }
+            }
         }
     }
 
@@ -159,6 +160,11 @@ final class LeaderReplicationFlow {
 
     boolean waitingForStorage() {
         return queuedPeers.needsStorage();
+    }
+
+    boolean transmittingTail() {
+        var log = storage.log();
+        return isLeader() && log.lastIndex() > log.commitIndex() && session.transmitting(log.lastIndex());
     }
 
     /**
@@ -256,11 +262,14 @@ final class LeaderReplicationFlow {
     }
 
     private void replicate(NodeId peer, List<LogEntry> entries) {
-        long now = System.nanoTime();
         var request = session.next(peer, election.currentTerm(), storage.log().commitIndex(),
                 entries);
+        trackAndSend(peer, request);
+    }
+
+    private void trackAndSend(NodeId peer, io.hyperraft.core.protocol.Replication request) {
         long id = peers.nextRequestId();
-        session.track(peer, id, request, now);
+        session.track(peer, id, request, System.nanoTime());
         transmit(peer, id, request);
     }
 
@@ -291,7 +300,7 @@ final class LeaderReplicationFlow {
         }
     }
 
-    void onResult(PeerRequest<ReplicationResult> reply) {
+    void onResult(PeerRequest<ReplicationResult> reply, LongPredicate readySuccessor) {
         switch (session.acknowledge(reply, election.currentTerm())) {
             case IGNORED -> {
                 return;
@@ -300,7 +309,7 @@ final class LeaderReplicationFlow {
                     reply.payload().matchIndex());
             case ADVANCED -> {
                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-                advanceCommit();
+                advanceCommit(readySuccessor);
                 if (session.behind(reply.source(), storage.log().lastIndex())) {
                     send(reply.source());
                 }
@@ -333,8 +342,8 @@ final class LeaderReplicationFlow {
     }
 
     /**
-     * At append completion only, a ready successor may take responsibility for
-     * publishing a qualified tail. Never defer a commit waiting for a successor.
+     * At completion or on a validated ACK, a ready successor may publish a
+     * qualified durable prefix. Never wait for a future append to commit.
      */
     void advanceCommit(LongPredicate publishWithSuccessor) {
         if (!isLeader()) {
@@ -351,7 +360,7 @@ final class LeaderReplicationFlow {
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {
-            if (candidate == log.lastIndex() && publishWithSuccessor.test(candidate)) {
+            if ((candidate == log.lastIndex() || storage.pipeline()) && publishWithSuccessor.test(candidate)) {
                 return;
             }
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_SUBMITTED, candidate);

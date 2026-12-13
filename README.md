@@ -12,14 +12,15 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
-**Local write comparison, December 13, 2026.** In a short account transfer
-test with one group, three replicas, 64 outstanding writes and an empty
-history, the default v1 log processed 160 writes/s. The experimental journal
-reached 452 writes/s and JRaft 1.4.1 reached 454. P99 was 710, 279 and 226 ms
-respectively. Both engines used a two-request peer window. The journal also
-missed the latency target with 4,096 prior transfers. It remains opt-in for
-fresh logs. See the [matched comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md)
-or [中文报告](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.zh-CN.md).
+**Local write comparison, December 13, 2026.** The experimental V2 pipeline
+processed 442 and 560 transfers/s with empty and preloaded histories.
+JRaft 1.4.1 reached 397 and 481. The pipeline missed the preloaded P99
+target (259 ms versus 190 ms). The ordinary V2 journal led on empty
+history at 639 transfers/s. These are pooled short runs with three local
+replicas, one group and 64 outstanding writes. Default storage remains v1.
+See the [pipeline comparison](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.en.md),
+[中文报告](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.zh-CN.md)
+and [earlier v1 comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md).
 
 ## Why HyperRaft
 

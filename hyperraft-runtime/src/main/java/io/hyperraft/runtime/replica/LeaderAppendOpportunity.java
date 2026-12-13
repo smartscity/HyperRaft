@@ -17,9 +17,16 @@ record LeaderAppendOpportunity(ReplicaInbox inbox, LeadershipProtocol leadership
      * Leaves partial batches in the inbox with their original deadline.
      */
     boolean tryTake(long requiredTerm, Consumer<List<ReplicaInbox.Append>> handler) {
+        return available() && inbox.stageAppend(requiredTerm, handler);
+    }
+
+    List<ReplicaInbox.Append> adjacent(long term, int firstSize) {
+        return available() ? inbox.adjacentAppends(term, firstSize) : List.of();
+    }
+
+    boolean available() {
         return !leadership.requests().hasPending() && !governed.requests().hasPending()
                 && !leadership.governanceBlocked() && !governed.blocked()
-                && changes.canTransferLeadership() && !snapshots.installing()
-                && inbox.stageAppend(requiredTerm, handler);
+                && changes.canTransferLeadership() && !snapshots.installing();
     }
 }

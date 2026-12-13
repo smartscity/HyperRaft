@@ -11,7 +11,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -25,10 +26,13 @@ final class JournalRecoveryAcceptanceTest {
     private static final String OPTION = "hyperraft.experimental.journalV2";
     private static final List<Long> HISTORY = List.of(5L, 7L, 11L, 13L);
 
-    @Test
-    void acknowledgedHistorySurvivesLeaderReplacementAndOfflineReplay(@TempDir Path root)
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void acknowledgedHistorySurvivesLeaderReplacementAndOfflineReplay(boolean pipeline, @TempDir Path root)
             throws Exception {
         String previous = System.setProperty(OPTION, "true");
+        String ordered = System.setProperty("hyperraft.experimental.orderedWrites", Boolean.toString(pipeline));
+        String grouped = System.setProperty("hyperraft.experimental.writePipeline", Boolean.toString(pipeline));
         try (var cluster = new RaftClusterHarness(root, 3)) {
             cluster.startCluster();
             int former = cluster.awaitLeader();
@@ -59,11 +63,17 @@ final class JournalRecoveryAcceptanceTest {
             assertJournalFiles(root, cluster);
             verifyLocalReplay(cluster, former, acknowledged);
         } finally {
-            if (previous == null) {
-                System.clearProperty(OPTION);
-            } else {
-                System.setProperty(OPTION, previous);
-            }
+            restore(OPTION, previous);
+            restore("hyperraft.experimental.orderedWrites", ordered);
+            restore("hyperraft.experimental.writePipeline", grouped);
+        }
+    }
+
+    private static void restore(String key, String previous) {
+        if (previous == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, previous);
         }
     }
 

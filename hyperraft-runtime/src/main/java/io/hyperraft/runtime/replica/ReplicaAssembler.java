@@ -100,10 +100,10 @@ final class ReplicaAssembler {
         var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
                 peers, transitions, apply, snapshots, snapshotMachine, membership,
                 observation.snapshots());
+        var inbox = new ReplicaInbox(topology, membership, observation.queues().inbox());
         var follower = new FollowerAppendFlow(
                 election, storage, peers, transitions, committed, install::installing,
-                membership, observation.replication(), timeline, observation.queues().inbox().bytes());
-        var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
+                membership, observation.replication(), timeline, observation.queues().inbox().bytes(), inbox);
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
         var preconditions = new TransferPreconditions(identity, election, membership,
@@ -116,12 +116,14 @@ final class ReplicaAssembler {
                 new io.hyperraft.runtime.replica.transfer.TargetTransferGate(identity),
                 preconditions, quorum, leader, peers, votes, election, governed::blocked);
         var leadership = new LeadershipProtocol(votes, transfers);
-        var inbox = new ReplicaInbox(topology, membership, observation.queues().inbox());
         var writes = new LeaderWriteAdmission(election, lifecycle,
                 () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
         var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install);
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
-                observation.queues().inbox().bytes(), opportunity);
+                observation.queues().inbox().bytes(), opportunity,
+                new PublicationCredit(config.heartbeatInterval()));
+        var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
+                appends::combineOnAcknowledgement);
         var dispatcher =
                 new PeerMessageDispatcher(
                         Map.of(

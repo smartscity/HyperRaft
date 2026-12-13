@@ -151,6 +151,7 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
                 "appendEntries", appends.maxEntries(), "appendBytes", appends.maxBytes(),
                 "batchWaitNanos", appends.maxWait().toNanos(), "applyStripesPerNode", settings.stateStripes(),
                 "journalV2", Boolean.getBoolean("hyperraft.experimental.journalV2"),
+                "writePipeline", Boolean.getBoolean("hyperraft.experimental.writePipeline"),
                 "orderedWrites", Boolean.getBoolean("hyperraft.experimental.orderedWrites"));
     }
 

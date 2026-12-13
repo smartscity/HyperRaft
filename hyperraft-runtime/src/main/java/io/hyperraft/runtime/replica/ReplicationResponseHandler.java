@@ -20,6 +20,7 @@ final class ReplicationResponseHandler {
     private final ReplicaReads reads;
     private final LeaderReplicationFlow leader;
     private final LogStorage log;
+    private final java.util.function.LongPredicate readySuccessor;
 
     void onResult(PeerRequest<ReplicationResult> reply) {
         if (reply.payload().term() > election.currentTerm()) {
@@ -31,7 +32,7 @@ final class ReplicationResponseHandler {
             return;
         }
         if (!reads.onResult(reply, election.currentTerm(), log.commitIndex())) {
-            leader.onResult(reply);
+            leader.onResult(reply, readySuccessor);
         }
     }
 

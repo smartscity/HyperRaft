@@ -26,6 +26,28 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Bounded write pipeline
+
+The [pipeline study](analysis/2026-12-13-write-pipeline/final-report.en.md)
+([中文](analysis/2026-12-13-write-pipeline/final-report.zh-CN.md))
+compares the ordinary v2 journal, ordered v2, the revised pipeline and
+JRaft. This run does not include the default v1 format. The
+[first pipeline trial](analysis/2026-12-13-pipeline-first/final-report.en.md)
+([中文](analysis/2026-12-13-pipeline-first/final-report.zh-CN.md))
+regressed on empty history. Its source and results remain separate.
+
+Both revisions keep the limit at 32 entries per logical append and per
+data RPC. The pipeline can combine up to two batches in one local force.
+The revised policy also paces one unresolved publication for up to one
+heartbeat interval capped at 64 ms. Both behaviors are opt-in. A zero
+mailbox fill wait does not remove the scheduling delay.
+
+The revised pipeline exceeded the pooled throughput of JRaft by 11.4% and
+16.4% for empty and preloaded histories. Preloaded P99 was 36.4% higher.
+It met mean and P99 parity in two of four same-round comparisons. These
+short measurements on a shared host do not establish an overall win.
+See [design and decision](../engineering/Write-Pipeline-2026-12-13.md).
+
 ### Publication journal on fresh logs
 
 The [December 13 comparison](analysis/2026-12-13-publication-journal/final-report.en.md)

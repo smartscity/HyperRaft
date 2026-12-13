@@ -161,3 +161,48 @@ Storage signals wake the existing owner. Cold reads and snapshot sends
 deferred during eligible storage work share a bounded scheduling opportunity
 before fresh inbox work. Peer retries keep their original identity. No
 per-Group thread or second storage worker is introduced.
+
+### Shared publication pipeline
+
+The [pipeline option](../../03-Configuration/02-Cluster-And-Node.md#shared-publication-experiment)
+extends the ordered mode above. The active operation holds an immutable
+submitted end. Only one full successor can bind indices after that end,
+or after a stable tail during its commit. This reservation cannot yet be
+sent. The dispatcher checks the exact published prefix, term, leadership
+and Apply eligibility again before handoff. A control or higher-term message
+arriving after the reservation may follow that one batch. It prevents
+further lookahead. Failed or stopped predecessors terminate all held receipts.
+
+`LeaderPublication` owns at most two adjacent logical batches and their
+independent bindings. A second batch may join when the first reaches its
+entry limit and the second is already full by the mailbox rules. The
+storage worker receives a single contiguous list.
+Each batch retains its own 32-entry and 48 KiB upper bounds. The worker may
+therefore own up to 64 records and 96 KiB, plus one dispatcher reservation
+of at most 32 records and 48 KiB. Inbox, transport and peer credits remain
+separately bounded. Byte credits are released by the worker on exit, or on
+the dispatcher for work never submitted. Submission, I/O and durability
+markers describe the physical list. Reservations and sends describe logical
+batches. A successful local receipt only certifies local persistence.
+
+At successful collection, the dispatcher can process at most two queued
+same-term successes before rechecking quorum. A qualified older prefix,
+including a prefix shorter than the durable tail, may share a ready
+publication after an ACK or append completion. A standalone commit remains
+mandatory when no successor takes responsibility. No speculative index can
+qualify a vote. See [peer correlation](../04-Replication/03-Progress-Conflict-Catchup.md).
+
+After a successful append with no qualified advance, `PublicationCredit`
+can defer the next physical write while an outstanding data RPC covers the
+published tail. Its deadline is the earlier of one heartbeat interval and
+64 ms after local collection. Receipt binding, reads, heartbeats and peer
+catch-up can still progress. The dispatcher can park until a message or
+its next normal tick. A control barrier, loss of eligibility, cold work,
+an ineligible peer head or expiry ends pacing. A duplicate reply cannot
+renew the deadline. This scheduling delay is distinct from the configured
+mailbox fill wait. There is no grace period for a qualified commit.
+
+Fatal worker failures are collected before the read tick. If a worker fails
+concurrently, the storage adapter preserves the original cause. Terminal
+diagnostics use the last published log positions so that a failed adapter
+cannot hide the failure or prevent drain. Reopening determines durable state.

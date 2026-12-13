@@ -11,17 +11,37 @@ import java.util.function.BiConsumer;
  *
  * <p>Only the Replica owner accesses this ledger. At most one claim per effective
  * peer is retained, without payloads; the session blocks further peer admission
- * until promotion. Epoch loss, peer removal and snapshot transitions discard it.
+ * until promotion. Two RPCs sharing one publication may already be in flight.
+ * Their correlated, capped successes prove a contiguous prefix, so only the
+ * largest claim is needed. Epoch loss, peer removal and snapshot transitions
+ * discard it.
  */
 final class PendingDurableAcknowledgements {
     private final Map<NodeId, Claim> claims = new HashMap<>();
 
     void retain(NodeId peer, long term, long requestId, long index) {
-        if (!claims.containsKey(peer) && claims.size() >= 1024) {
+        var prior = claims.get(peer);
+        if (prior != null) {
+            if (prior.term() != term || prior.requestId() == requestId) {
+                throw new IllegalStateException("inconsistent deferred acknowledgement identity");
+            }
+            if (index <= prior.index()) {
+                return;
+            }
+        } else if (claims.size() >= 1024) {
             throw new IllegalStateException("durable acknowledgement capacity");
         }
-        if (claims.putIfAbsent(peer, new Claim(term, requestId, index)) != null) {
-            throw new IllegalStateException("peer already waiting for local durability");
+        claims.put(peer, new Claim(term, requestId, index));
+    }
+
+    /**
+     * Local publication can land between two replies. A second success that
+     * already advanced the match retires any covered early claim immediately.
+     */
+    void discardCovered(NodeId peer, long term, long index) {
+        var prior = claims.get(peer);
+        if (prior != null && prior.term() == term && prior.index() <= index) {
+            claims.remove(peer);
         }
     }
 

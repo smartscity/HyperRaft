@@ -1313,13 +1313,22 @@ class ReplicaElectionPersistenceTest {
         }
     }
 
-    private static final class Fixture implements AutoCloseable {
-        private final ManualStorageExecutor executor = new ManualStorageExecutor();
+    static final class Fixture implements AutoCloseable {
+        final ManualStorageExecutor executor = new ManualStorageExecutor();
         private final ControlledMetadata metadata = new ControlledMetadata();
         private final RecordingTransport transport = new RecordingTransport();
-        private final FileLogStorage log;
+        final FileLogStorage log;
         private final ApplyCoordinator apply;
-        private final ReplicaRuntime replica;
+        final ReplicaRuntime replica;
+
+        Fixture(Path directory, int peerWindow, io.hyperraft.storage.log.LogIoObserver observer) {
+            log = new FileLogStorage(directory, A, GROUP, FileLogStorage.DEFAULT_SEGMENT_BYTES, observer);
+            apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
+            replica = assemble(writeTiming(), metadata);
+            replica.configureReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
+                    peerWindow, peerWindow * 48 * 1024));
+            replica.start(executor);
+        }
 
         private Fixture(Path directory) {
             this(
@@ -1381,7 +1390,7 @@ class ReplicaElectionPersistenceTest {
                     apply);
         }
 
-        private void electAndCommitNoOp() throws InterruptedException {
+        void electAndCommitNoOp() throws InterruptedException {
             Thread.sleep(250);
             replica.step();
             grantLatestVoteFromB(0);
@@ -1440,7 +1449,7 @@ class ReplicaElectionPersistenceTest {
             assertTrue(executor.pending != null);
         }
 
-        private List<CompletableFuture<LogEntry>> enqueueWrites(int count) {
+        List<CompletableFuture<LogEntry>> enqueueWrites(int count) {
             var writes = new ArrayList<CompletableFuture<LogEntry>>();
             for (int i = 0; i < count; i++) {
                 writes.add(replica.append(new byte[] {(byte) i}));
@@ -1473,7 +1482,7 @@ class ReplicaElectionPersistenceTest {
             return writes;
         }
 
-        private List<PeerMessage> sentAfterIndexTwo() {
+        List<PeerMessage> sentAfterIndexTwo() {
             return transport.toB.stream()
                     .filter(message -> message.type() == MessageType.REPLICATION)
                     .filter(message -> RaftPeerCodec.replication(message.payload()).entries().stream()
@@ -1481,14 +1490,14 @@ class ReplicaElectionPersistenceTest {
                     .toList();
         }
 
-        private void acknowledgeFromB(PeerMessage request, long index) {
+        void acknowledgeFromB(PeerMessage request, long index) {
             replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
                     request.requestId(), CLUSTER, GROUP, B,
                     RaftPeerCodec.encode(new ReplicationResult(1, true, index, 0))));
             replica.step();
         }
 
-        private void stepWithIo() {
+        void stepWithIo() {
             if (executor.pending != null) {
                 executor.completeNext();
             }
@@ -1565,7 +1574,7 @@ class ReplicaElectionPersistenceTest {
         public void close() {}
     }
 
-    private static final class ManualStorageExecutor extends AbstractExecutorService {
+    static final class ManualStorageExecutor extends AbstractExecutorService {
         private Runnable pending;
         private Runnable onAccepted;
         private boolean stopped;
@@ -1579,7 +1588,7 @@ class ReplicaElectionPersistenceTest {
             }
         }
 
-        private void completeNext() {
+        void completeNext() {
             Runnable work = pending;
             pending = null;
             work.run();

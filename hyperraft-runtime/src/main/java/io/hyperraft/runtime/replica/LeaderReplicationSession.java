@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.replication.leader.LeaderReplication;
@@ -9,7 +10,6 @@ import io.hyperraft.runtime.config.ElectionConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import io.hyperraft.core.log.LogEntry;
 
 /**
  * A leadership epoch owns one bounded request window per effective peer.
@@ -94,6 +94,19 @@ final class LeaderReplicationSession {
         return !window(peer).isEmpty();
     }
 
+    /**
+     * Only an actual outstanding data request can justify pacing admission.
+     * A heartbeat or a peer still fetching the prior prefix cannot do so.
+     */
+    boolean transmitting(long tail) {
+        for (var active : windows.values()) {
+            if (active.carries(tail)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     long nextIndex(NodeId peer) {
         return window(peer).nextIndex(snapshot.get(peer).nextIndex());
     }
@@ -111,6 +124,33 @@ final class LeaderReplicationSession {
 
     Replication next(NodeId peer, long term, long commitIndex, List<LogEntry> entries) {
         return replication.next(peer, term, commitIndex, entries, nextIndex(peer));
+    }
+
+    /**
+     * Builds the second RPC of one atomic local publication on the dispatcher.
+     *
+     * <p>The first RPC must still end this peer's window. Its immutable last
+     * entry supplies the prefix term even before the local log exposes it.
+     * The second RPC carries the same published commit bound. A null result
+     * leaves the ordinary durable catch-up path responsible for the suffix.
+     */
+    Replication continuation(NodeId peer, Replication first, List<LogEntry> next) {
+        var window = windows.get(peer);
+        if (window == null || !window.endsWith(first) || !window.canSend()
+                || durableAcks.contains(peer) || progress(peer) == null || needsSnapshot(peer)) {
+            return null;
+        }
+        if (first.leaderCommit() > first.prevLogIndex()
+                || !PublicationBatchPolicy.accepts(first)) {
+            return null;
+        }
+        var previous = first.entries().getLast();
+        if (nextIndex(peer) != previous.index() + 1
+                || !PublicationBatchPolicy.accepts(next, first.term(), previous.index())) {
+            return null;
+        }
+        return new Replication(first.term(), first.leaderId(), previous.index(), previous.term(),
+                first.leaderCommit(), next);
     }
 
     Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
@@ -162,6 +202,7 @@ final class LeaderReplicationSession {
                 return Acknowledgement.DEFERRED;
             }
             replication.advance(reply.source(), acknowledged);
+            durableAcks.discardCovered(reply.source(), term, acknowledged);
             publish();
             return Acknowledgement.ADVANCED;
         }

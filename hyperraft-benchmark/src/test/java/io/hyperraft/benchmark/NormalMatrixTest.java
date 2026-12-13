@@ -220,16 +220,21 @@ class NormalMatrixTest {
     }
 
     @ParameterizedTest
-    @org.junit.jupiter.params.provider.CsvSource({"true,false", "false,true", "true,true"})
+    @org.junit.jupiter.params.provider.CsvSource({
+            "true,false,false", "false,true,false", "true,true,false", "true,true,true", "true,false,true"
+    })
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(
-            boolean ordered, boolean journal, @TempDir Path root) {
+            boolean ordered, boolean journal, boolean pipeline, @TempDir Path root) {
         String option = "hyperraft.experimental.orderedWrites";
         String storage = "hyperraft.experimental.journalV2";
         String previous = System.setProperty(option, Boolean.toString(ordered));
         String priorStorage = System.setProperty(storage, Boolean.toString(journal));
+        String grouping = "hyperraft.experimental.writePipeline";
+        String priorGrouping = System.setProperty(grouping, Boolean.toString(pipeline));
         try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            assertEquals(pipeline, fleet.nativeSettings().get("writePipeline"));
             assertEquals(journal, fleet.nativeSettings().get("journalV2"));
             assertEquals(ordered, fleet.nativeSettings().get("orderedWrites"));
             var result = new FixedAccountDriver().drive(fleet, 128, 1, 64, 0);
@@ -240,6 +245,7 @@ class NormalMatrixTest {
         } finally {
             restoreProperty(option, previous);
             restoreProperty(storage, priorStorage);
+            restoreProperty(grouping, priorGrouping);
         }
     }
 

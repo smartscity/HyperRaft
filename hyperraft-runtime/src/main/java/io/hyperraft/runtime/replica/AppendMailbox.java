@@ -15,7 +15,8 @@ import java.util.function.LongSupplier;
  *
  * <p>The inbox serializes producers, drain and shutdown. At most one bounded
  * batch and one look-ahead request are retained outside the ring. Credits stay
- * charged until handoff; the Replica then owns at most one storage batch.
+ * charged until handoff. The optional pipeline retains at most two batches
+ * in a physical publication and one full successor on the dispatcher.
  */
 final class AppendMailbox {
     private record Accepted(ReplicaInbox.Append request, long admittedAt) {}
@@ -58,6 +59,14 @@ final class AppendMailbox {
 
     List<ReplicaInbox.Append> drain() {
         return drain(false, -1);
+    }
+
+    boolean isEmpty() {
+        return count == 0;
+    }
+
+    boolean atEntryLimit(int entries) {
+        return entries == settings.maxEntries();
     }
 
     /**

@@ -1,0 +1,301 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.core.endpoint.Endpoint;
+import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.core.log.LogEntryKind;
+import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.membership.model.GroupMembershipConfig;
+import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.ManualStorageExecutor;
+import io.hyperraft.runtime.state.ApplyCoordinator;
+import io.hyperraft.storage.election.ElectionMetadata;
+import io.hyperraft.storage.election.FileElectionMetadataStorage;
+import io.hyperraft.storage.file.ReplicaStorageDirectory;
+import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
+import io.hyperraft.transport.peer.MessageType;
+import io.hyperraft.transport.peer.PeerAdmission;
+import io.hyperraft.transport.peer.PeerInbound;
+import io.hyperraft.transport.peer.PeerMessage;
+import io.hyperraft.transport.peer.PeerTransport;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.LongStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Exercises the actual owner, peer codec and durable journal under controlled
+ * delivery. No timer, worker scheduling delay or election is required.
+ */
+@ResourceLock(Resources.SYSTEM_PROPERTIES)
+class FollowerAppendBatchTest {
+    private static final ClusterId CLUSTER = new ClusterId("cluster");
+    private static final GroupId GROUP = new GroupId("group");
+    private static final NodeId LOCAL = new NodeId("local");
+    private static final NodeId LEADER = new NodeId("leader");
+    private static final NodeId OTHER = new NodeId("other");
+    private static final GroupMembership MEMBERSHIP =
+            GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(LOCAL, LEADER, OTHER)));
+    private static final Map<NodeId, Endpoint> ENDPOINTS = Map.of(
+            LOCAL, new Endpoint("localhost", 9101), LEADER, new Endpoint("localhost", 9102),
+            OTHER, new Endpoint("localhost", 9103));
+
+    @Test
+    void oneForcedPublicationRepliesWithEachOriginalIdentityAndCommitCap(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true)) {
+            fixture.deliverPair();
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, fixture.log.lastIndex());
+            fixture.worker.completeNext();
+            assertEquals(64, fixture.log.lastIndex());
+            assertEquals(32, fixture.log.commitIndex(), "first request cannot commit the second");
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            assertTrue(fixture.transport.sent.isEmpty(), "worker cannot send a protocol response");
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            fixture.assertResponse(1, 52, 64);
+            assertEquals(2, fixture.transport.sent.size());
+            var restored = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(entries(1, 64), restored.entries(1, 64));
+            assertEquals(32, restored.commitIndex());
+        }
+    }
+
+    @Test
+    void disabledPipelineKeepsTwoIndependentOperations(@TempDir Path root) {
+        try (var fixture = new Fixture(root, false)) {
+            fixture.deliverPair();
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            assertEquals(32, fixture.log.lastIndex());
+            fixture.assertResponse(0, 51, 32);
+            assertEquals(1, fixture.transport.sent.size());
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(1, 52, 64);
+            assertEquals(2, fixture.forces.size());
+        }
+    }
+
+    @Test
+    void failedPhysicalPublicationCannotAcknowledgeEitherRpc(@TempDir Path root) throws Exception {
+        try (var fixture = new Fixture(root, true)) {
+            fixture.deliverPair();
+            Path path = ReplicaStorageDirectory.at(root, LOCAL, GROUP).path().resolve("log.meta");
+            Files.write(path, new byte[] {1}, StandardOpenOption.APPEND);
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            assertFalse(fixture.replica.running());
+            String failure = fixture.replica.view().failure();
+            assertNotNull(failure);
+            assertTrue(failure.contains("publication journal size changed"), failure);
+            fixture.replica.stopAndDrain().toCompletableFuture().get(2, TimeUnit.SECONDS);
+            assertEquals(failure, fixture.replica.view().failure());
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, new FileLogStorage(root, LOCAL, GROUP).lastIndex());
+        }
+    }
+
+    @Test
+    void stoppingBeforeTheWorkerCompletesSuppressesBothAcksAndDrainsTheWrite(@TempDir Path root)
+            throws Exception {
+        try (var fixture = new Fixture(root, true)) {
+            fixture.deliverPair();
+            var drained = fixture.replica.stopAndDrain().toCompletableFuture();
+            assertFalse(drained.isDone());
+            fixture.worker.completeNext();
+            drained.get(2, TimeUnit.SECONDS);
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(64, new FileLogStorage(root, LOCAL, GROUP).lastIndex());
+        }
+    }
+
+    @Test
+    void incompatibleHeadRemainsQueuedAndNoLaterMessageIsInspected(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        var first = new PeerRequest<>(LEADER, 51, request(0, entries(1, 1), 0));
+        var second = request(1, entries(2, 2), 0);
+        for (var head : List.of(
+                envelope(52, OTHER, second),
+                envelope(51, LEADER, second),
+                envelope(52, LEADER, new Replication(1, OTHER, 1, 1, 0, entries(2, 2))),
+                envelope(52, LEADER, new Replication(2, LEADER, 1, 1, 0, entries(2, 2))),
+                envelope(52, LEADER, new Replication(1, LEADER, 1, 0, 0, entries(2, 2))),
+                envelope(52, LEADER, request(2, entries(3, 3), 0)),
+                envelope(52, LEADER, request(1, List.of(), 0)),
+                envelope(52, LEADER, request(1, entries(2, 34), 0)),
+                envelope(52, LEADER, request(1, List.of(new LogEntry(2, 1, new byte[32768]),
+                        new LogEntry(3, 1, new byte[16384])), 0)),
+                envelope(52, LEADER, request(1, List.of(
+                        new LogEntry(2, 1, LogEntryKind.CONFIGURATION, new byte[] {1})), 0)),
+                envelope(52, LEADER, request(1, List.of(
+                        new LogEntry(2, 1, LogEntryKind.NO_OP, new byte[0])), 0)),
+                new PeerMessage(MessageType.REPLICATION, 52, CLUSTER, GROUP, LEADER, new byte[] {3}),
+                new PeerMessage(MessageType.VOTE, 52, CLUSTER, GROUP, LEADER, new byte[0]))) {
+            var inbox = inbox();
+            assertEquals(PeerAdmission.ACCEPTED, inbox.receive(head));
+            assertEquals(PeerAdmission.ACCEPTED, inbox.receive(envelope(53, LEADER, second)));
+            assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+            assertTrue(inbox.drain(message -> assertSame(head, message), ignored -> fail()));
+            inbox.stop(new IllegalStateException("finished"));
+        }
+    }
+
+    @Test
+    void stalePrefixAndQueuedControlLeaveTheSecondRpcInPlace(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, GROUP);
+        var inbox = inbox();
+        var first = new PeerRequest<>(LEADER, 51, request(1, entries(2, 2), 0));
+        var second = envelope(52, LEADER, request(2, entries(3, 3), 3));
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(second));
+        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+        log.append(entries(1, 1));
+        var control = inbox.transferLeadership(OTHER);
+        assertEquals(List.of(first), FollowerAppendBatch.take(first, log, inbox).requests());
+        assertTrue(inbox.drainBatch(ignored -> fail(), ignored -> fail(), ignored -> fail(),
+                transfer -> transfer.result().complete(OTHER)));
+        assertEquals(OTHER, control.join());
+        var combined = FollowerAppendBatch.take(first, log, inbox);
+        assertEquals(2, combined.requests().size());
+        assertEquals(3, combined.inspection().leaderCommit());
+        assertFalse(inbox.drain(ignored -> fail(), ignored -> fail()));
+        inbox.stop(new IllegalStateException("finished"));
+    }
+
+    private static ReplicaInbox inbox() {
+        var inbox = new ReplicaInbox(new ReplicaTopology(CLUSTER, GROUP, LOCAL, MEMBERSHIP, ENDPOINTS));
+        inbox.start();
+        return inbox;
+    }
+
+    private static List<LogEntry> entries(long first, long last) {
+        return LongStream.rangeClosed(first, last)
+                .mapToObj(index -> new LogEntry(index, 1, new byte[] {(byte) index})).toList();
+    }
+
+    private static Replication request(long previous, List<LogEntry> entries, long commit) {
+        return new Replication(1, LEADER, previous, previous == 0 ? 0 : 1, commit, entries);
+    }
+
+    private static PeerMessage envelope(long id, NodeId source, Replication request) {
+        return new PeerMessage(MessageType.REPLICATION, id, CLUSTER, GROUP, source, RaftPeerCodec.encode(request));
+    }
+
+    /**
+     * A deterministic follower with v2 storage and a caller-driven I/O slot.
+     */
+    private static final class Fixture implements AutoCloseable {
+        private static final String JOURNAL = "hyperraft.experimental.journalV2";
+        private final List<LogIoObserver.ForceTarget> forces = new ArrayList<>();
+        private final ManualStorageExecutor worker = new ManualStorageExecutor();
+        private final Responses transport = new Responses();
+        private final FileLogStorage log;
+        private final ApplyCoordinator apply;
+        private final ReplicaRuntime replica;
+        private final String previousJournal;
+
+        private Fixture(Path root, boolean pipeline) {
+            previousJournal = System.setProperty(JOURNAL, "true");
+            String previousOrdered = System.setProperty(ReplicaStorage.ORDERED_WRITES, "true");
+            String previousPipeline = System.setProperty(ReplicaStorage.WRITE_PIPELINE, Boolean.toString(pipeline));
+            try {
+                log = new FileLogStorage(root, LOCAL, GROUP, FileLogStorage.DEFAULT_SEGMENT_BYTES,
+                        new LogIoObserver() {
+                            @Override
+                            public void forced(ForceTarget target, long nanos) {
+                                forces.add(target);
+                            }
+                        });
+                var election = new FileElectionMetadataStorage(root, LOCAL, GROUP);
+                election.save(new ElectionMetadata(1, null));
+                apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
+                var config = new ElectionConfig(Duration.ofHours(1), Duration.ofHours(2), Duration.ofSeconds(1));
+                replica = new ReplicaRuntime(CLUSTER, GROUP, LOCAL, MEMBERSHIP, ENDPOINTS, config,
+                        election, log, transport, apply);
+                replica.start(worker);
+                forces.clear();
+            } catch (RuntimeException | Error failure) {
+                restore(JOURNAL, previousJournal);
+                throw failure;
+            } finally {
+                restore(ReplicaStorage.ORDERED_WRITES, previousOrdered);
+                restore(ReplicaStorage.WRITE_PIPELINE, previousPipeline);
+            }
+        }
+
+        private static void restore(String key, String oldValue) {
+            if (oldValue == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, oldValue);
+            }
+        }
+
+        private void deliverPair() {
+            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(
+                    envelope(51, LEADER, request(0, entries(1, 32), 64))));
+            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(
+                    envelope(52, LEADER, request(32, entries(33, 64), 0))));
+            replica.step();
+        }
+
+        private void assertResponse(int position, long id, long matched) {
+            PeerMessage message = transport.sent.get(position);
+            assertEquals(MessageType.REPLICATION_RESULT, message.type());
+            assertEquals(id, message.requestId());
+            assertEquals(new ReplicationResult(1, true, matched, 0),
+                    RaftPeerCodec.replicationResult(message.payload()));
+        }
+
+        @Override
+        public void close() {
+            try {
+                replica.close();
+                apply.close();
+                worker.shutdownNow();
+            } finally {
+                restore(JOURNAL, previousJournal);
+            }
+        }
+    }
+
+    private static final class Responses implements PeerTransport {
+        private final List<PeerMessage> sent = new ArrayList<>();
+
+        @Override
+        public void start(PeerInbound inbound, Executor executor) {}
+
+        @Override
+        public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
+            assertEquals(ENDPOINTS.get(LEADER), target);
+            sent.add(message);
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public void close() {}
+    }
+}

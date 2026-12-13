@@ -21,10 +21,11 @@ import java.util.function.Consumer;
  */
 final class ReplicaStorage {
     static final String ORDERED_WRITES = "hyperraft.experimental.orderedWrites";
+    static final String WRITE_PIPELINE = "hyperraft.experimental.writePipeline";
 
     private final ElectionMetadataStorage metadata;
     private final LogStorage log;
-    private final PrefixCommitStorage orderedLog;
+    private final WritePolicy writes;
     private final Runnable publish;
     private final ElectionMetadata recoveredElection;
     private final StorageIoObservation observation;
@@ -48,8 +49,7 @@ final class ReplicaStorage {
             StorageIoObservation observation) {
         this.metadata = Objects.requireNonNull(metadata, "metadataStorage");
         this.log = Objects.requireNonNull(log, "log");
-        orderedLog = log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)
-                ? capable : null;
+        writes = WritePolicy.select(log);
         this.publish = publish;
         this.recoveredElection = Objects.requireNonNull(recoveredElection, "recoveredElection");
         this.observation = Objects.requireNonNull(observation, "observation");
@@ -76,7 +76,12 @@ final class ReplicaStorage {
      * does the failure continuation own the append receipts.
      */
     void submitAppend(AppendCommitWindow prefix, Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submit(io, after, failed, Kind.APPEND, prefix);
+        submitAppend(0, prefix, io, after, failed);
+    }
+
+    void submitAppend(long last, AppendCommitWindow prefix, Runnable io, Runnable after,
+                      Consumer<Throwable> failed) {
+        submit(io, after, failed, Kind.APPEND, prefix, last);
     }
 
     /**
@@ -88,7 +93,7 @@ final class ReplicaStorage {
      * Failure remains fatal and cannot notify Apply through the success callback.
      */
     void submitCommit(long candidate, Runnable io, Runnable after, Consumer<Throwable> failed) {
-        Kind kind = orderedLog != null && candidate == log.lastIndex()
+        Kind kind = orderedLog() != null && candidate == log.lastIndex()
                 ? Kind.TAIL_COMMIT : Kind.COMMIT;
         submit(io, after, failed, kind, null);
     }
@@ -98,11 +103,27 @@ final class ReplicaStorage {
     }
 
     /**
-     * Only a monotonic commit of the entire current-term tail leaves a stable
-     * prefix and no older commit to schedule before the reserved append.
+     * A completed successful mutation still owns the slot until collected.
+     * Same-term ACKs may update claims before the owner rechecks the quorum.
+     */
+    boolean collectingPublication() {
+        return pipeline() && permitsMemoryReplication()
+                && pending.future().state() == java.util.concurrent.Future.State.SUCCESS;
+    }
+
+    /**
+     * The pipeline can bind a successor before append completion using the
+     * immutable submitted range. Its I/O and peer offers remain behind the
+     * current mutation. Earlier ordered admission requires a tail commit.
      */
     boolean permitsReservation() {
-        return pending != null && pending.kind() == Kind.TAIL_COMMIT;
+        return pending != null && (pending.kind() == Kind.TAIL_COMMIT
+                || pipeline() && pending.kind() == Kind.APPEND && pending.lastReserved() > 0);
+    }
+
+    long reservationBase() {
+        return pending != null && pending.kind() == Kind.APPEND
+                ? pending.lastReserved() : log.lastIndex();
     }
 
     /**
@@ -124,6 +145,11 @@ final class ReplicaStorage {
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
                         Kind kind, AppendCommitWindow prefix) {
+        submit(io, after, failed, kind, prefix, 0);
+    }
+
+    private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
+                        Kind kind, AppendCommitWindow prefix, long lastReserved) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
@@ -133,7 +159,7 @@ final class ReplicaStorage {
             }
             completionSignal.observeOwner();
             CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
-            pending = new Operation(future, after, failed, kind, prefix);
+            pending = new Operation(future, after, failed, kind, prefix, lastReserved);
             future.whenComplete((ignored, failure) -> completionSignal.signal());
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
@@ -145,6 +171,17 @@ final class ReplicaStorage {
             if (kind.fatal) {
                 throw failure;
             }
+        }
+    }
+
+    /**
+     * Collects a completed fatal worker failure before any protocol tick can
+     * query an invalidated storage adapter. The ordinary failure continuation
+     * retains responsibility for the accepted operation.
+     */
+    void checkFailure() {
+        if (pending != null && pending.kind().fatal && pending.future().isCompletedExceptionally()) {
+            complete();
         }
     }
 
@@ -209,7 +246,24 @@ final class ReplicaStorage {
      * adapters keep the ordinary reservation and publication barriers.
      */
     PrefixCommitStorage orderedLog() {
-        return orderedLog;
+        return writes.ordered();
+    }
+
+    boolean pipeline() {
+        return writes.pipeline();
+    }
+
+    /**
+     * Samples the two process options once. An ordinary adapter cannot
+     * opt in to memory-only prefix reads or pipeline publication.
+     */
+    private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline) {
+        static WritePolicy select(LogStorage log) {
+            if (log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)) {
+                return new WritePolicy(capable, Boolean.getBoolean(WRITE_PIPELINE));
+            }
+            return new WritePolicy(null, false);
+        }
     }
 
     /**
@@ -229,5 +283,5 @@ final class ReplicaStorage {
 
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            Kind kind, AppendCommitWindow prefix) {}
+            Kind kind, AppendCommitWindow prefix, long lastReserved) {}
 }

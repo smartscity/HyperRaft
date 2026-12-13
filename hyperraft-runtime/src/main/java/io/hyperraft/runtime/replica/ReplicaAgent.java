@@ -66,6 +66,7 @@ final class ReplicaAgent {
         boolean readProgress = false;
         dispatching = true;
         try {
+            storage.checkFailure();
             long now = started;
             readProgress = reads.step(now);
             if (!lifecycle.running()) {
@@ -77,11 +78,14 @@ final class ReplicaAgent {
             }
             boolean completionProgress = false;
             if (storage.busy()) {
+                if (storage.collectingPublication()) {
+                    collectReadyAcknowledgements();
+                    if (!lifecycle.running()) {
+                        return true;
+                    }
+                }
                 completionProgress = storage.complete();
                 if (!lifecycle.running()) {
-                    return true;
-                }
-                if (completionProgress && !storage.busy() && protocol.resumeAppend()) {
                     return true;
                 }
                 if (storage.busy()) {
@@ -96,6 +100,24 @@ final class ReplicaAgent {
                     return staged || completionProgress || acknowledgementProgress || replicationProgress
                             || heartbeatProgress || readProgress;
                 }
+            }
+            if (storage.pipeline() && protocol.awaitingAppendAck(System.nanoTime())) {
+                if (inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                    return true;
+                }
+                if (!inbox.priorityWork()) {
+                    // Let a newly caught-up voter send or retry the current
+                    // tail even while another peer holds the last credit.
+                    boolean sent = protocol.scheduleReplication();
+                    if (turnInterrupted()) {
+                        return true;
+                    }
+                    boolean staged = protocol.stageAppend();
+                    return staged || sent || completionProgress || heartbeatProgress || readProgress;
+                }
+            }
+            if ((completionProgress || storage.pipeline()) && protocol.resumeAppend()) {
+                return true;
             }
             boolean transferProgress = protocol.transferTick(now);
             if (turnInterrupted()) {
@@ -159,6 +181,18 @@ final class ReplicaAgent {
         return storage.busy() || !lifecycle.running();
     }
 
+    /**
+     * Collect at most two queued successes before choosing the next publication.
+     * A different message at the head remains a barrier. No waiting or scanning.
+     */
+    private void collectReadyAcknowledgements() {
+        for (int i = 0; i < 2 && lifecycle.running(); i++) {
+            if (!inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                break;
+            }
+        }
+    }
+
     synchronized void stop() {
         beginStop(null);
     }
@@ -192,7 +226,7 @@ final class ReplicaAgent {
             cleanup = protocol.stop(storage.pendingCompletion(), cause);
             storage.stop(cause);
             inbox.stop(cause);
-            diagnostics.run();
+            diagnostics.stopped();
             stateSampler.publish(true);
         } catch (RuntimeException | Error failure) {
             lifecycle.drainAfter(CompletableFuture.failedFuture(failure));

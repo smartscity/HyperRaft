@@ -62,8 +62,16 @@ Ordinary commands share storage batches without requiring business changes. The
 Disruptor-backed append mailbox drains available backlog into at most 32 entries
 and 48 KiB including record envelopes. The default adds zero intentional wait.
 `AppendSettings.maxWait` uses monotonic admission time when explicitly configured.
-One list crosses Runtime and Storage; per-entry result slots preserve the correct
+Normally one list crosses Runtime and Storage. Per-entry result slots preserve the correct
 business result. A shared storage force does not create cross-entry atomicity.
+
+With the [optional write pipeline](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline),
+the dispatcher can reserve one full successor during a monotone append.
+Once the worker is free, two already eligible logical batches can share one
+physical publication. The peer window still accounts for each data RPC.
+One qualified older prefix can share this publication. An isolated commit
+never waits for new client traffic. Followers can combine consecutive
+requests already at the inbox head and must acknowledge each separately.
 
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
 performs ordered COW business preparation, produces one result command per business

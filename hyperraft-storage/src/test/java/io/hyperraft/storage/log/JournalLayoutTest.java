@@ -227,8 +227,10 @@ final class JournalLayoutTest {
         int length = segment ? LogRecordCodec.HEADER_BYTES : JournalHeader.BYTES;
         var log = new FileLogStorage(root, NODE, GROUP, 65536, LogIoObserver.DISABLED,
                 new ShortWrite(length));
-        assertThrows(StorageIoFailure.class, () -> log.truncateSuffix(7));
-        assertThrows(IllegalStateException.class, () -> log.append(batch(11, 12)));
+        var original = assertThrows(StorageIoFailure.class, () -> log.truncateSuffix(7));
+        assertSame(original, assertThrows(IllegalStateException.class, log::lastTerm).getCause());
+        assertSame(original, assertThrows(IllegalStateException.class,
+                () -> log.append(batch(11, 12))).getCause());
         var recovered = open();
         assertEquals(5, recovered.commitIndex());
         assertEquals(batch(1, 10), recovered.entries(1, 10));

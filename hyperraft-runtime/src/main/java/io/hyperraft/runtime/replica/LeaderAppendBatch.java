@@ -15,7 +15,8 @@ import java.util.List;
 record LeaderAppendBatch(List<ReplicaInbox.Append> requests, List<LogEntry> entries, Runnable release) {
 
     /**
-     * Reserves indices relative to a stable, already durable prefix.
+     * Reserves indices relative to a durable or immutable submitted prefix.
+     * The latter cannot be offered to peers until the preceding worker succeeds.
      */
     static LeaderAppendBatch reserve(List<ReplicaInbox.Append> requests, long previousIndex,
                                      long term, AppendBytesObservation bytes) {

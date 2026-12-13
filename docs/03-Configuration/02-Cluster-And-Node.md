@@ -146,3 +146,21 @@ This switch does not change the peer window, force requirements, storage format
 or Apply boundary. Record the option in the JVM arguments for experiments.
 The [short trial](../benchmark/analysis/2026-12-13-ordered-write-pipeline/final-report.en.md)
 showed a throughput regression on empty history. Keep the default for normal use.
+
+## Shared publication experiment
+
+Set both `-Dhyperraft.experimental.orderedWrites=true` and
+`-Dhyperraft.experimental.writePipeline=true` before server assembly.
+The second option alone has no effect. Adapters must implement
+`PrefixCommitStorage`. The [pipeline](../engineering/Write-Pipeline-2026-12-13.md)
+retains the configured logical batch, RPC and window limits. Up to two
+logical batches can share a physical storage call. A full successor may
+be reserved before the active append finishes. No extra batch timer is used.
+With a prior data request still in flight and its quorum unresolved, the
+next physical write can be deferred for up to one heartbeat interval
+(maximum 64 ms). This limit also applies when the mailbox fill wait is zero.
+
+The [journal option](06-Storage.md#experimental-write-journal) is independent.
+On v1 the storage adapter still splits data forces at its existing limit.
+Use a fresh v2 directory for the journal comparison. Disabling the pipeline
+does not change the storage format or remove its restart requirements.

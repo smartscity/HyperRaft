@@ -325,6 +325,55 @@ final class ReplicaInbox {
         return true;
     }
 
+    /**
+     * Transfers a second logical batch without waiting for it to fill. A
+     * caller taking ownership must settle the same receipts as ordinary work.
+     */
+    synchronized List<Append> adjacentAppends(long term, int firstSize) {
+        if (priorityWork() || !appends.atEntryLimit(firstSize)) {
+            return List.of();
+        }
+        var batch = appends.drainFull(term);
+        if (!batch.isEmpty()) {
+            accountTransfer(batch);
+        }
+        return batch;
+    }
+
+    synchronized boolean priorityWork() {
+        return !accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty();
+    }
+
+    /**
+     * Decodes a possible second request outside the producer lock. Only
+     * this dispatcher can consume it. Recheck identity and priority on return.
+     */
+    PeerMessage takeAdjacentReplication(java.util.function.Predicate<PeerMessage> eligible) {
+        PeerMessage head;
+        synchronized (this) {
+            head = adjacentPeer();
+        }
+        if (head == null || !eligible.test(head)) {
+            return null;
+        }
+        synchronized (this) {
+            if (head != adjacentPeer()) {
+                return null;
+            }
+            messages.remove();
+            observation.peers().drained();
+            return head;
+        }
+    }
+
+    private PeerMessage adjacentPeer() {
+        if (!accepting || !appends.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
+            return null;
+        }
+        var head = messages.peek();
+        return head != null && head.type() == MessageType.REPLICATION ? head : null;
+    }
+
     private ReplicaInboxWork extractAppends(Consumer<List<Append>> handler) {
         return transferAppends(appends.drain(), handler);
     }
@@ -333,12 +382,16 @@ final class ReplicaInbox {
         if (batch.isEmpty()) {
             return null;
         }
+        accountTransfer(batch);
+        return new ReplicaInboxWork.Appends(batch, handler);
+    }
+
+    private void accountTransfer(List<Append> batch) {
         batch.forEach(request -> {
             observation.appends().drained();
             observation.bytes().queued(-request.payload().length - 33L);
         });
         preferAppend = false;
-        return new ReplicaInboxWork.Appends(batch, handler);
     }
 
     /**

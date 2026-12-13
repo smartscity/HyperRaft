@@ -100,6 +100,10 @@ final class ReplicaProtocol {
         return appends.stage();
     }
 
+    boolean awaitingAppendAck(long now) {
+        return appends.awaitingAck(now);
+    }
+
     /**
      * Hands the reserved batch to the worker before normal inbox arbitration.
      */
