@@ -1,12 +1,14 @@
 package io.hyperraft.control.rebalance;
 
 import io.hyperraft.control.placement.GroupPlacementTarget;
+import io.hyperraft.control.placement.PlacementTopology;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.membership.model.StableMembership;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.ToLongFunction;
 
 /**
  * Calculates the next safe Group migration action from fresh actual state.
@@ -19,6 +21,21 @@ import java.util.Set;
  */
 public final class RebalancePlanner {
     private static final Comparator<NodeId> NODE_ORDER = Comparator.comparing(NodeId::value);
+    private final PlacementTopology topology;
+
+    /**
+     * Retains the original placement order for inventories without zone policies.
+     */
+    public RebalancePlanner() {
+        this(PlacementTopology.NONE);
+    }
+
+    /**
+     * Uses the immutable topology bound to the planning inventory.
+     */
+    public RebalancePlanner(PlacementTopology topology) {
+        this.topology = Objects.requireNonNull(topology, "topology");
+    }
 
     /**
      * Returns one command, wait reason, or final verification result.
@@ -38,7 +55,7 @@ public final class RebalancePlanner {
      * Raft still establishes and checks its own barrier before voter promotion.
      */
     public RebalanceAction next(RebalanceObservation actual, GroupPlacementTarget target,
-                                java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
+                                ToLongFunction<NodeId> catchUpBarrier) {
         Objects.requireNonNull(actual, "actual");
         Objects.requireNonNull(target, "target");
         validate(actual, target);
@@ -49,7 +66,8 @@ public final class RebalancePlanner {
         }
 
         GroupMembershipConfig current = stable.members();
-        if (current.voters().equals(target.voters())
+        var transition = VoterTransition.next(current, target, actual.leader(), topology.policy(actual.groupId()));
+        if (transition.isEmpty()
                 && current.learners().equals(target.learners())
                 && actual.hostedNodes().equals(target.nodes())) {
             return new RebalanceAction.Complete();
@@ -58,15 +76,14 @@ public final class RebalancePlanner {
             return RebalanceAction.Wait.forReason(RebalanceAction.Wait.Reason.LEADER_UNAVAILABLE);
         }
 
-        NodeId missingVoter = firstDifference(target.voters(), current.voters());
-        if (missingVoter != null) {
-            return prepareVoter(actual, target, current, missingVoter, catchUpBarrier);
+        if (transition.isPresent()) {
+            return prepareTransition(actual, target, current, transition.orElseThrow(), catchUpBarrier);
         }
-        NodeId surplusVoter = sourceVoter(current.voters(), target.voters(), actual.leader());
-        if (surplusVoter != null) {
-            return removeVoter(actual, target, current, surplusVoter);
-        }
+        return reconcileReplicas(actual, target, current, catchUpBarrier);
+    }
 
+    private RebalanceAction reconcileReplicas(RebalanceObservation actual, GroupPlacementTarget target,
+                                               GroupMembershipConfig current, ToLongFunction<NodeId> catchUpBarrier) {
         NodeId missingLearner = firstDifference(target.learners(), current.learners());
         if (missingLearner != null) {
             return prepareLearner(actual, missingLearner, catchUpBarrier);
@@ -98,30 +115,23 @@ public final class RebalancePlanner {
         throw new RebalanceFailure(RebalanceFailure.Reason.INVALID_ACTUAL_MEMBERSHIP);
     }
 
-    private RebalanceAction prepareVoter(RebalanceObservation actual,
-                                         GroupPlacementTarget target,
-                                         GroupMembershipConfig current, NodeId nodeId,
-                                         java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
-        RebalanceAction preparation = prepareLearner(actual, nodeId, catchUpBarrier);
-        if (preparation != null) {
-            return preparation;
-        }
-        NodeId source = sourceVoter(current.voters(), target.voters(), actual.leader());
-        if (source == null) {
-            return new RebalanceAction.AddVoter(nodeId);
-        }
-        if (source.equals(actual.leader())) {
-            RebalanceAction transfer = transferFrom(actual, target, current, source);
-            if (transfer != null) {
-                return transfer;
+    private RebalanceAction prepareTransition(RebalanceObservation actual, GroupPlacementTarget target,
+                                               GroupMembershipConfig current, VoterTransition transition,
+                                               ToLongFunction<NodeId> catchUpBarrier) {
+        if (transition.incoming() != null) {
+            RebalanceAction preparation = prepareLearner(actual, transition.incoming(), catchUpBarrier);
+            if (preparation != null) {
+                return preparation;
             }
         }
-        return new RebalanceAction.ReplaceVoter(source, nodeId,
-                target.learners().contains(source));
+        if (actual.leader().equals(transition.source())) {
+            return transferFrom(actual, target, current, transition.source());
+        }
+        return transition.command(target);
     }
 
     private RebalanceAction prepareLearner(RebalanceObservation actual, NodeId nodeId,
-                                           java.util.function.ToLongFunction<NodeId> catchUpBarrier) {
+                                           ToLongFunction<NodeId> catchUpBarrier) {
         ReplicaObservation replica = actual.require(nodeId);
         if (!replica.available()) {
             throw new RebalanceFailure(RebalanceFailure.Reason.TARGET_UNAVAILABLE);
@@ -143,18 +153,6 @@ public final class RebalancePlanner {
         return null;
     }
 
-    private RebalanceAction removeVoter(RebalanceObservation actual,
-                                        GroupPlacementTarget target,
-                                        GroupMembershipConfig current, NodeId source) {
-        if (source.equals(actual.leader())) {
-            RebalanceAction transfer = transferFrom(actual, target, current, source);
-            if (transfer != null) {
-                return transfer;
-            }
-        }
-        return new RebalanceAction.RemoveVoter(source);
-    }
-
     private RebalanceAction transferFrom(RebalanceObservation actual,
                                          GroupPlacementTarget target,
                                          GroupMembershipConfig current, NodeId source) {
@@ -169,14 +167,6 @@ public final class RebalancePlanner {
                 ? RebalanceAction.Wait.forReason(
                         RebalanceAction.Wait.Reason.TRANSFER_TARGET_UNAVAILABLE)
                 : new RebalanceAction.TransferLeadership(source, candidate);
-    }
-
-    private static NodeId sourceVoter(Set<NodeId> current, Set<NodeId> target,
-                                      NodeId leader) {
-        return current.stream().filter(id -> !target.contains(id))
-                .sorted(Comparator.comparing((NodeId id) -> id.equals(leader))
-                        .thenComparing(NODE_ORDER))
-                .findFirst().orElse(null);
     }
 
     private static NodeId firstDifference(Set<NodeId> first, Set<NodeId> second) {

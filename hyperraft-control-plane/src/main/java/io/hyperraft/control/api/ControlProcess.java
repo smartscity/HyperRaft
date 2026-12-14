@@ -79,7 +79,7 @@ public final class ControlProcess implements AutoCloseable {
                             config.adminTimeout()), config.rebalancePolicy());
             ControlInventory inventory = new ControlInventory(config.clusterId(),
                     config.registry(), config.groups(), administration, openedIntents,
-                    config.completeGroupInventory());
+                    config.completeGroupInventory(), config.placementTopology());
             if (config.governance() != null && config.governance().maintainedAdminVersionFloor() >= 7) {
                 var governance = config.governance();
                 var store = new io.hyperraft.control.rebalance.plan.RebalancePlanStore(config.metadataDirectory(),

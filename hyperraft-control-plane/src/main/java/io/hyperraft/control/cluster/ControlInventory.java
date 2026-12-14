@@ -10,6 +10,7 @@ import io.hyperraft.control.placement.NodePlacementState;
 import io.hyperraft.control.placement.PlacementInput;
 import io.hyperraft.control.placement.PlacementNode;
 import io.hyperraft.control.placement.PlacementPolicy;
+import io.hyperraft.control.placement.PlacementTopology;
 import io.hyperraft.control.rebalance.RebalanceObservation;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
@@ -38,6 +39,7 @@ public final class ControlInventory {
     private final GroupAdministration administration;
     private final NodeIntentStore intents;
     private final boolean completeGroupInventory;
+    private final PlacementTopology topology;
 
     public ControlInventory(ClusterId clusterId, Registry registry,
                             Set<GroupId> groups, GroupAdministration administration,
@@ -48,6 +50,15 @@ public final class ControlInventory {
     public ControlInventory(ClusterId clusterId, Registry registry,
                             Set<GroupId> groups, GroupAdministration administration,
                             NodeIntentStore intents, boolean completeGroupInventory) {
+        this(clusterId, registry, groups, administration, intents, completeGroupInventory, PlacementTopology.NONE);
+    }
+
+    /**
+     * Pins placement and governed migration to the same startup inventory.
+     */
+    public ControlInventory(ClusterId clusterId, Registry registry,
+                            Set<GroupId> groups, GroupAdministration administration,
+                            NodeIntentStore intents, boolean completeGroupInventory, PlacementTopology topology) {
         this.clusterId = Objects.requireNonNull(clusterId, "clusterId");
         this.registry = Objects.requireNonNull(registry, "registry");
         Objects.requireNonNull(groups, "groups");
@@ -59,6 +70,12 @@ public final class ControlInventory {
             throw new IllegalArgumentException("invalid Control inventory");
         }
         this.groups = groups.stream().sorted(Comparator.comparing(GroupId::value)).toList();
+        this.topology = Objects.requireNonNull(topology, "topology");
+        topology.validateInventory(nodes(), groups, completeGroupInventory);
+    }
+
+    public PlacementTopology topology() {
+        return topology;
     }
 
     public ClusterId clusterId() {
@@ -127,8 +144,8 @@ public final class ControlInventory {
     }
 
     private PlacementInput placementInput(NodeId excluded) {
-        Map<NodeId, long[]> loads = new HashMap<>();
-        nodes().forEach(node -> loads.put(node, new long[2]));
+        Map<NodeId, NodeLoad> loads = new HashMap<>();
+        nodes().forEach(node -> loads.put(node, new NodeLoad(0, 0)));
         List<GroupPlacementRequest> requests = new ArrayList<>(groups.size());
         for (GroupId groupId : groups) {
             RebalanceObservation observed = administration.observe(groupId);
@@ -141,8 +158,8 @@ public final class ControlInventory {
             if (!nodes().containsAll(voters) || !nodes().containsAll(learners)) {
                 throw new ControlFailure(ControlFailure.Code.TARGET_UNAVAILABLE);
             }
-            voters.forEach(node -> loads.get(node)[0]++);
-            learners.forEach(node -> loads.get(node)[1]++);
+            voters.forEach(node -> loads.computeIfPresent(node, (id, load) -> load.withVoter()));
+            learners.forEach(node -> loads.computeIfPresent(node, (id, load) -> load.withLearner()));
             requests.add(new GroupPlacementRequest(groupId,
                     new CurrentGroupPlacement(groupId, voters, learners),
                     io.hyperraft.control.placement.PlacementConstraints.NONE));
@@ -152,9 +169,9 @@ public final class ControlInventory {
                 .map(node -> new PlacementNode(clusterId, node,
                         node.equals(excluded) ? NodePlacementState.DRAINING
                                 : intents.state(node),
-                        new NodeLoad(loads.get(node)[0], loads.get(node)[1]), null))
+                        loads.get(node), null))
                 .toList();
         return new PlacementInput(clusterId, candidates, requests,
-                PlacementPolicy.DEFAULT);
+                PlacementPolicy.DEFAULT, topology);
     }
 }

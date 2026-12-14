@@ -1,10 +1,8 @@
 # Desired Placement domain
 
-Current implementation facts below retain exact 3V+2L. Future hard topology
-constraints and per-Group protection are defined in
-[Topology and protection](06-Topology-And-Protection.md), R3 IN_REVIEW and
-deferred. Existing optional failure-domain ranking does not prove AZ or
-Region survival, and Learners never count as extra Voter confirmations.
+Placement retains exact 3V+2L. [Topology and protection](06-Topology-And-Protection.md)
+defines the opt-in hard constraint for three-zone Groups. Optional soft
+labels alone cannot guarantee AZ survival. Learners never contribute votes.
 
 The Control Plane's `GroupPlacementTarget` is a desired location value for one
 existing `GroupId`: exactly three Voter NodeIds and two Learner NodeIds, all

@@ -11,10 +11,9 @@ They are not implementation or phase-approval claims. Current APIs and direct
 dependencies are owned by the [design index](../00-README.md) and
 [Package Map](../04-Module-Architecture/13-Package-Map.md).
 
-Future Region/AZ topology, per-Group protection and independent-Cluster DR are
-owned by [Multi-AZ architecture](10-Multi-AZ-And-DR.md), R3 IN_REVIEW.
-Cluster is a logical boundary, not a physical AZ. These capabilities are
-deferred and do not change the current replica-count or consensus contracts.
+[Multi-AZ architecture](10-Multi-AZ-And-DR.md) distinguishes implemented
+single-Cluster three-zone placement from proposed independent-Cluster DR.
+The Cluster remains the logical boundary for elections and replication.
 
 ## 1. Product Model
 

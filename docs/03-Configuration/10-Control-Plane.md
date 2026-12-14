@@ -190,6 +190,10 @@ S2 workers and inline S1 children before closing S1 and releasing the metadata
 lock. Startup restores both journals and their exclusions without sending Start.
 
 
+For selected Groups in one region, add the optional
+[three-zone inventory and policies](13-Topology-And-Protection.md) to the
+existing `governance` object. Keep the same store and explicit enrollment.
+
 S2 CLI commands (the first argument is always the HTTPS Control origin):
 
 ```text

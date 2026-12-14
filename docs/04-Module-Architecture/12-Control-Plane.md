@@ -181,8 +181,9 @@ additional synchronous commit predicate requires its own reviewed contract,
 not a Control-side delayed HTTP reply. Runtime owns the distinct cross-instance
 visibility/serving boundary, Storage its recoverable evidence, and MGT only
 projections. No new module, per-Group thread or RegionManager is introduced.
-Topology changes, policy installation and their wire/persistent formats are
-deferred with multi-AZ implementation; current optional labels remain inputs.
+The [three-zone subset](../03-Configuration/13-Topology-And-Protection.md)
+uses startup inventory and the existing S2 policy version. Live policy
+installation and cross-instance protocols remain deferred.
 
 The catalog runs as a system Raft Group using existing Runtime/Storage; it is
 not Control multi-instance HA. Its metadata Cluster and fault domains must be

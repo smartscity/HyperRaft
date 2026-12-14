@@ -12,8 +12,27 @@ shows the action ordering without redefining those owners.
 
 ## Implemented baseline
 
-The sections through Pattern review describe the current MVP. The S2 proposal
-below is unimplemented and does not retroactively change those implementation facts.
+The original executor remains available outside governed mode. The
+[S2 implementation record](22-S1-S2-Implementation.md) supersedes historical
+proposal markers below. Three-zone execution requires S2.
+
+## Governed three-zone moves
+
+`RebalanceTargetPreview` checks the observed Stable membership and the
+selected target against the same `ThreeZonePolicy`. A violating baseline
+creates a blocked draft even when the desired target would be valid.
+The [plan identity](19-Rebalance-Plan-API.md) binds the startup inventory.
+
+`VoterTransition` prefers a departing non-Leader, then requires its paired
+incoming Voter to preserve one vote per zone. Exactly one target Voter
+exists in the departing Voter's zone. Each replacement therefore preserves
+both majorities after any single zone loss, provided the survivors are
+healthy and connected. This argument applies inductively to all replacement
+orders. A Learner-only change keeps both the Voter set and its coverage.
+The planner rechecks coverage on each stable observation, including after
+catch-up and leadership changes. Joint and uncommitted observations wait.
+The existing promotion barrier, single-transfer budget, owner checks,
+timeout, cancellation and recovery contracts apply unchanged.
 
 ## Object model and ownership
 

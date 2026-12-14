@@ -1,6 +1,16 @@
 # 多 AZ、多 Region 与独立集群容灾
 
-Revision R3，2026-10-18 — **IN_REVIEW；设计本轮补齐，实现后置**。
+## 现行范围 · 2026-12-14
+
+单 Cluster、同 Region、三机房的 Group 放置与受控迁移已接入 Control。
+三个 Voter 每个机房各一票，两个 Learner 不投票。任一机房退出后，另外两票在健康、互通且满足 Raft 日志和选举条件时可选主、提交。
+迁移先追赶，再在同一机房内替换投票副本，Joint 的新旧两侧都保留此分布。
+物理独立性和持久化能力由部署方核实。整 Region 故障、跨集群业务主备和自动流量切换仍为待审设计。
+见[配置与操作步骤](../03-Configuration/13-Topology-And-Protection.md)和[换票规则](../05-Code-Level-Design/12-Control-Plane/03-Rebalance.md)。
+
+## R3 历史提案 · 2026-10-18
+
+以下记录原设计评审和未实施的其他部署方案。三机房的现行范围以上节为准。
 [审阅入口](../05-Code-Level-Design/12-Control-Plane/07-Deferred-Lifecycle-Contracts.md)记录用户决定；本页拥有部署策略、故障承诺与架构取舍，不定义现行 Java/YAML/线协议。
 
 ## 本轮结论与待审范围
@@ -90,7 +100,7 @@ Architecture Freeze.
 ## 写入、读取、外部事件与可用性
 
 标准跨 AZ/Region 单实例依赖自身 Raft 的持久提交和线性读，配置只限制部署，不在 Control/HTTP 回包处另造共识。
-声明持久 RPO=0 必须启用并核验所需副本的磁盘同步语义；当前 `StorageConfig.sync=false` 的 append ACK 不是 durable ACK，不能参与该保护证明。日志、快照、控制证据及恢复标记均需满足选定持久化契约。
+声明持久 RPO=0 必须核验所需副本的磁盘同步语义。仅写内存或页缓存的 ACK 不能参与该保护证明。日志、快照、控制证据及恢复标记均需满足选定持久化契约。
 独立 Cluster 强同步必须有跨群受保护的提交/可见边界：本地提交不足以提前回复成功、暴露权威读取结果或发 Kafka 事件。
 B 的持久确认和应用完成分别计量；接管前应用到恢复边界，不能让尚未复制的尾部成为外部事实。协议细节由[主备设计](../05-Code-Level-Design/12-Control-Plane/10-Cross-Cluster-Migration.md)拥有，尚需详细审阅。
 

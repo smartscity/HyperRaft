@@ -27,6 +27,13 @@ Revision **R3-S2.2 · APPROVED for S1/S2 implementation · 2026-10-21**。
 
 ## 2. 不可变计划 schema
 
+启用[单集群三机房](../../03-Configuration/13-Topology-And-Protection.md)时，`policyVersion` 取
+`3v2l-three-zone-v1-` 加 `hyperraft-three-zone-placement-v1` 域下的规范 SHA-256。
+输入为 revision、按 NodeId 映射的 [region, zone, host] 和按 GroupId 映射的 region 与排好序的 zones。
+整个清单参与绑定，该字段不能单独证明某个 Group 已启用保护。
+执行准入、步骤复核及 RESUME 按当前清单复算，漂移返回 `REPLAN_REQUIRED`。
+未配置时保留 `3v2l-v1`。现有计划字段、v1 编码、幂等键和存储格式不变。
+
 `PreparedRebalancePlan v1` 的下列字段全部参与 digest；digest 本身、后来的可执行性查询结果和运行状态不参与。planRevision 首版固定 `"1"`；任何目标、预算或授权效果变化都创建新 planId，不就地改 revision。
 
 | 字段 | 内容 / 不变量 |

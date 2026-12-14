@@ -16,8 +16,17 @@ import java.util.Set;
  * Groups continue to contribute to load balance.
  */
 public record PlacementInput(ClusterId clusterId, List<PlacementNode> nodes,
-                             List<GroupPlacementRequest> groups, PlacementPolicy policy) {
+                             List<GroupPlacementRequest> groups, PlacementPolicy policy, PlacementTopology topology) {
+    /**
+     * Keeps the original caller-provided soft label behavior for unconfigured deployments.
+     */
+    public PlacementInput(ClusterId clusterId, List<PlacementNode> nodes,
+                          List<GroupPlacementRequest> groups, PlacementPolicy policy) {
+        this(clusterId, nodes, groups, policy, PlacementTopology.NONE);
+    }
+
     public PlacementInput {
+        Objects.requireNonNull(topology, "topology");
         Objects.requireNonNull(clusterId, "clusterId");
         Objects.requireNonNull(nodes, "nodes");
         Objects.requireNonNull(groups, "groups");
@@ -33,6 +42,7 @@ public record PlacementInput(ClusterId clusterId, List<PlacementNode> nodes,
                 throw new IllegalArgumentException("duplicate inventory Node");
             }
         }
+        topology.validateNodes(nodeIds);
         Set<GroupId> groupIds = new HashSet<>();
         for (GroupPlacementRequest group : groups) {
             if (!groupIds.add(group.groupId())) {

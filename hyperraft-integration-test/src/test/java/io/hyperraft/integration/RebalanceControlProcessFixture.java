@@ -2,6 +2,8 @@ package io.hyperraft.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.hyperraft.control.api.GovernanceConfig;
+import io.hyperraft.control.api.MultiCenterConfig;
 import io.hyperraft.control.app.ControlLauncher;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
@@ -76,8 +78,11 @@ final class RebalanceControlProcessFixture implements AutoCloseable {
     }
 
     Process start(boolean initialize) throws Exception {
-        configuration.put("governance", Map.of("storeId", authority.toString(), "initialize", initialize,
-                "maintainedAdminVersionFloor", 7));
+        return start(initialize, null);
+    }
+
+    Process start(boolean initialize, MultiCenterConfig topology) throws Exception {
+        configuration.put("governance", new GovernanceConfig(authority, initialize, 7, topology));
         Files.writeString(file, JSON.writeValueAsString(configuration));
         Path output = root.resolve("process-" + processes.size() + ".log");
         var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),

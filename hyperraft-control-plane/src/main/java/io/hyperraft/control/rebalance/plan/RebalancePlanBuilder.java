@@ -15,8 +15,6 @@ import io.hyperraft.core.governance.HostingVersion;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,42 +85,18 @@ public final class RebalancePlanBuilder {
             }
         }
         var targets = new ArrayList<PreparedRebalancePlan.GroupTarget>();
-        for (String group : request.groupIds()) {
-            var before = groups.stream().filter(value -> value.groupId().equals(group)).findFirst().orElse(null);
-            var placement = placements.get(new GroupId(group));
-            List<String> voters = placement == null ? before == null ? List.of() : before.voters()
-                    : ids(placement.voters());
-            List<String> learners = placement == null ? before == null ? List.of() : before.learners()
-                    : ids(placement.learners());
-            var targetNodes = new HashSet<>(voters);
-            targetNodes.addAll(learners);
-            var hosted = before == null ? Set.<String>of() : Set.copyOf(before.hosted());
-            var prepare = new HashSet<>(targetNodes);
-            prepare.removeAll(hosted);
-            if (!prepare.isEmpty() && (snapshots.get(new GroupId(group)) == null
-                    || snapshots.get(new GroupId(group)).leader().genesis() == null)) {
-                blockers.add("GENESIS_EVIDENCE_UNAVAILABLE:" + group);
-            }
-            var cleanup = new HashSet<>(hosted);
-            cleanup.removeAll(targetNodes);
-            var temporary = new HashSet<>(targetNodes);
-            temporary.addAll(hosted);
-            if (before != null && before.leader() != null && !voters.contains(before.leader())
-                    && request.maxTransfersPerGroup() == 0) {
-                blockers.add("LEADER_TRANSFER_PERMISSION_REQUIRED:" + group);
-            }
-            targets.add(new PreparedRebalancePlan.GroupTarget(group, voters, learners,
-                    List.copyOf(prepare), List.copyOf(cleanup),
-                    new PreparedRebalancePlan.TransferPermission(request.maxTransfersPerGroup(),
-                            request.maxTransfersPerGroup() == 0 ? List.of() : RebalancePlanRequest.identities(voters)),
-                    temporary.size(), request.maxTransfersPerGroup() == 0
-                    ? "NO_PLANNED_TRANSFER" : "CONDITIONAL_SINGLE_ELECTION_PAUSE",
-                    PreparedRebalancePlan.Estimate.unknown()));
+        for (String id : request.groupIds()) {
+            var group = new GroupId(id);
+            var preview = RebalanceTargetPreview.project(group, snapshots.get(group),
+                    placements.get(group), inventory.topology().policy(group), request.maxTransfersPerGroup());
+            targets.add(preview.target());
+            blockers.addAll(preview.blockers());
         }
         long now = System.currentTimeMillis();
         return new PreparedRebalancePlan(1, planId, 1, inventory.clusterId().value(), principal,
                 now, Math.addExact(now, request.executionBudget().ttlMillis()), request.groupIds(), request.groupIds(),
-                PLANNER_VERSION, POLICY_VERSION, request.constraints(), dependencies, targets,
+                PLANNER_VERSION, RebalanceInventoryFacts.policyVersion(inventory), request.constraints(),
+                dependencies, targets,
                 RebalancePlanEffects.predict(dependencies, request.groupIds(), targets),
                 request.executionBudget(), blockers.isEmpty()
                 ? PreparedRebalancePlan.Eligibility.EXECUTABLE : PreparedRebalancePlan.Eligibility.DRAFT_BLOCKED,
@@ -172,7 +146,8 @@ public final class RebalancePlanBuilder {
                 .map(group -> new GroupPlacementRequest(new GroupId(group.groupId()),
                         new CurrentGroupPlacement(new GroupId(group.groupId()),
                                 nodeIds(group.voters()), nodeIds(group.learners())), constraints)).toList();
-        return new PlacementInput(inventory.clusterId(), candidates, selected, PlacementPolicy.DEFAULT);
+        return new PlacementInput(inventory.clusterId(), candidates, selected, PlacementPolicy.DEFAULT,
+                inventory.topology());
     }
 
     private void requireScope(RebalancePlanRequest request) {
@@ -185,9 +160,5 @@ public final class RebalancePlanBuilder {
 
     private static Set<NodeId> nodeIds(List<String> values) {
         return values.stream().map(NodeId::new).collect(Collectors.toSet());
-    }
-
-    private static List<String> ids(Set<NodeId> values) {
-        return values.stream().map(NodeId::value).toList();
     }
 }

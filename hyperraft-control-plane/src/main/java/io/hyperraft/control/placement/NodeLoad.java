@@ -10,6 +10,20 @@ public record NodeLoad(long voters, long learners) {
         }
     }
 
+    /**
+     * Accounts for one more observed Voter without mutating the inventory sample.
+     */
+    public NodeLoad withVoter() {
+        return new NodeLoad(Math.incrementExact(voters), learners);
+    }
+
+    /**
+     * Accounts for one more observed Learner in the same snapshot.
+     */
+    public NodeLoad withLearner() {
+        return new NodeLoad(voters, Math.incrementExact(learners));
+    }
+
     public long total() {
         return voters + learners;
     }

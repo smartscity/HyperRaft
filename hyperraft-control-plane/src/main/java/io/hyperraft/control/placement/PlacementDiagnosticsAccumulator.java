@@ -21,11 +21,12 @@ final class PlacementDiagnosticsAccumulator {
     private int degradedVoterDomains;
     private int degradedReplicaDomains;
 
-    PlacementDiagnosticsAccumulator(Iterable<PlacementNode> nodes) {
+    PlacementDiagnosticsAccumulator(Iterable<PlacementNode> nodes, PlacementTopology topology) {
         boolean known = false;
         for (PlacementNode node : nodes) {
-            domains.put(node.nodeId(), node.failureDomain());
-            known |= node.failureDomain() != null;
+            String domain = topology.failureDomain(node);
+            domains.put(node.nodeId(), domain);
+            known |= domain != null;
         }
         domainMetadataAvailable = known;
     }

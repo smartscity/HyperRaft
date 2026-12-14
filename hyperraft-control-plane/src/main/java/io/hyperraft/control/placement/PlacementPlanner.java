@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * Pure, synchronous calculation of one Cluster's desired Group locations.
  *
- * <p>The Planner retains no state between calls. It does not read topology,
+ * <p>The Planner retains no state between calls. It does not discover topology,
  * contact Replicas, create workers, persist results, or execute migration.
  */
 public final class PlacementPlanner {
@@ -46,28 +46,19 @@ public final class PlacementPlanner {
             groups = input.groups().stream().sorted(
                     Comparator.comparing(group -> group.groupId().value())).toList();
             loads = new ProjectedNodeLoads(eligible);
-            diagnostics = new PlacementDiagnosticsAccumulator(eligible);
+            diagnostics = new PlacementDiagnosticsAccumulator(eligible, input.topology());
             for (GroupPlacementRequest group : groups) {
                 loads.removeCurrent(group.current());
             }
-            int nodes = eligible.size();
-            long voterSlots = loads.sum(PlacementRole.VOTER)
-                    + (long) groups.size() * input.policy().voterCount();
-            long learnerSlots = loads.sum(PlacementRole.LEARNER)
-                    + (long) groups.size() * input.policy().learnerCount();
-            long totalSlots = loads.totalSum()
-                    + (long) groups.size() * input.policy().replicaCount();
-            selector = new PlacementCandidateSelector(eligible, loads,
-                    voterSlots / nodes, learnerSlots / nodes,
-                    Math.ceilDiv(voterSlots, nodes), Math.ceilDiv(learnerSlots, nodes),
-                    Math.ceilDiv(totalSlots, nodes));
+            var balance = new PlacementBalance(loads, input.policy(), eligible.size(), groups.size());
+            selector = new PlacementCandidateSelector(eligible, balance);
         }
 
         PlacementPlan plan() {
             for (int index = 0; index < groups.size(); index++) {
                 GroupPlacementRequest group = groups.get(index);
                 GroupPlacementTarget target = selector.select(group, input.policy(),
-                        groups.size() - index);
+                        PlacementDomains.forGroup(input.topology(), group.groupId()), groups.size() - index);
                 targets.put(group.groupId(), target);
                 diagnostics.record(group.current(), target);
             }

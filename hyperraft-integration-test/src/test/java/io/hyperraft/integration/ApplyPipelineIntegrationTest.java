@@ -51,11 +51,12 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             LogEntry entry = append(cluster, leader, GROUP, new byte[] {1, 2, 3});
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == 2,
+            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == start.after(1),
                     WAIT);
-            assertEquals(2, cluster.server(leader).view().commitIndex());
+            assertEquals(start.after(1), cluster.server(leader).view().commitIndex());
             assertEquals(List.of(entry), recorders.get(cluster.id(leader), GROUP).entries());
             assertEquals(ApplyStatus.RUNNING,
                     cluster.server(leader).applyView(GROUP).status());
@@ -67,9 +68,10 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             LogEntry entry = append(cluster, leader, GROUP, new byte[] {7, 0, 8});
-            awaitApplied(cluster, GROUP, 3, 1);
+            start.awaitApplied(cluster, GROUP, 1);
             for (int node = 0; node < 3; node++) {
                 assertEquals(List.of(entry), recorders.get(cluster.id(node), GROUP).entries());
             }
@@ -81,7 +83,8 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             for (int node = 0; node < 3; node++) {
                 if (node != leader) {
                     cluster.stop(node);
@@ -89,9 +92,9 @@ class ApplyPipelineIntegrationTest {
             }
             append(cluster, leader, GROUP, new byte[] {9});
             LockSupport.parkNanos(Duration.ofMillis(500).toNanos());
-            assertEquals(2, cluster.server(leader).view().lastLogIndex());
-            assertEquals(1, cluster.server(leader).applyView(GROUP).commitIndex());
-            assertEquals(1, cluster.server(leader).applyView(GROUP).appliedIndex());
+            assertEquals(start.after(1), cluster.server(leader).view().lastLogIndex());
+            assertEquals(start.index(), cluster.server(leader).applyView(GROUP).commitIndex());
+            assertEquals(start.index(), cluster.server(leader).applyView(GROUP).appliedIndex());
             assertTrue(recorders.get(cluster.id(leader), GROUP).entries().isEmpty());
         }
     }
@@ -102,9 +105,10 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
-            appendRange(cluster, leader, GROUP, 1, 5);
-            awaitApplied(cluster, GROUP, 3, 5);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
+            appendRange(cluster, leader, GROUP, 1, 5, start.index());
+            start.awaitApplied(cluster, GROUP, 5);
             for (int node = 0; node < 3; node++) {
                 assertIndexes(recorders.get(cluster.id(node), GROUP), 1, 5);
             }
@@ -116,23 +120,24 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
-            appendRange(cluster, leader, GROUP, 1, 2);
-            awaitApplied(cluster, GROUP, 3, 2);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
+            appendRange(cluster, leader, GROUP, 1, 2, start.index());
+            start.awaitApplied(cluster, GROUP, 2);
             for (int node = 0; node < 3; node++) {
                 if (node != leader) {
                     cluster.stop(node);
                 }
             }
-            appendRange(cluster, leader, GROUP, 3, 5);
-            assertEquals(3, cluster.server(leader).applyView(GROUP).appliedIndex());
-            assertEquals(3, cluster.server(leader).view().commitIndex());
+            appendRange(cluster, leader, GROUP, 3, 5, start.index());
+            assertEquals(start.after(2), cluster.server(leader).applyView(GROUP).appliedIndex());
+            assertEquals(start.after(2), cluster.server(leader).view().commitIndex());
             for (int node = 0; node < 3; node++) {
                 if (node != leader) {
                     cluster.start(node);
                 }
             }
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == 6,
+            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == start.after(5),
                     WAIT);
             assertIndexes(recorders.get(cluster.id(leader), GROUP), 1, 5);
         }
@@ -144,14 +149,15 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
-            appendRange(cluster, leader, GROUP, 1, 5);
-            awaitApplied(cluster, GROUP, 3, 5);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
+            appendRange(cluster, leader, GROUP, 1, 5, start.index());
+            start.awaitApplied(cluster, GROUP, 5);
             java.util.concurrent.locks.LockSupport.parkNanos(
                     Duration.ofMillis(500).toNanos());
             for (int node = 0; node < 3; node++) {
                 assertIndexes(recorders.get(cluster.id(node), GROUP), 1, 5);
-                assertEquals(6, cluster.server(node).applyView(GROUP).appliedIndex());
+                assertEquals(start.after(5), cluster.server(node).applyView(GROUP).appliedIndex());
             }
         }
     }
@@ -162,20 +168,21 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 1)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             RecordingApplier blocked = recorders.get(cluster.id(leader), GROUP);
-            blocked.blockAt(2);
-            append(cluster, leader, GROUP, new byte[] {1});
-            assertTrue(blocked.awaitEntered());
+            blocked.blockAt(start.after(1));
             try {
-                appendRange(cluster, leader, GROUP, 2, 6);
-                cluster.await(() -> cluster.server(leader).view().commitIndex() == 7, WAIT);
-                assertEquals(1, cluster.server(leader).applyView(GROUP).appliedIndex());
+                assertEquals(start.after(1), append(cluster, leader, GROUP, new byte[] {1}).index());
+                assertTrue(blocked.awaitEntered());
+                appendRange(cluster, leader, GROUP, 2, 6, start.index());
+                cluster.await(() -> cluster.server(leader).view().commitIndex() == start.after(6), WAIT);
+                assertEquals(start.index(), cluster.server(leader).applyView(GROUP).appliedIndex());
                 assertTrue(cluster.server(leader).applyView(GROUP).pendingApply());
             } finally {
                 blocked.release();
             }
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == 7,
+            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == start.after(6),
                     WAIT);
             assertIndexes(blocked, 1, 6);
         }
@@ -187,23 +194,24 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 1)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             int follower = (leader + 1) % 3;
             RecordingApplier blocked = recorders.get(cluster.id(follower), GROUP);
-            blocked.blockAt(2);
-            append(cluster, leader, GROUP, new byte[] {1});
-            assertTrue(blocked.awaitEntered());
+            blocked.blockAt(start.after(1));
             try {
-                appendRange(cluster, leader, GROUP, 2, 5);
-                cluster.await(() -> cluster.server(follower).view().commitIndex() == 6,
+                assertEquals(start.after(1), append(cluster, leader, GROUP, new byte[] {1}).index());
+                assertTrue(blocked.awaitEntered());
+                appendRange(cluster, leader, GROUP, 2, 5, start.index());
+                cluster.await(() -> cluster.server(follower).view().commitIndex() == start.after(5),
                         WAIT);
-                assertEquals(6, cluster.server(follower).view().lastLogIndex());
-                assertEquals(1, cluster.server(follower).applyView(GROUP).appliedIndex());
+                assertEquals(start.after(5), cluster.server(follower).view().lastLogIndex());
+                assertEquals(start.index(), cluster.server(follower).applyView(GROUP).appliedIndex());
                 assertTrue(cluster.server(follower).running());
             } finally {
                 blocked.release();
             }
-            cluster.await(() -> cluster.server(follower).applyView(GROUP).appliedIndex() == 6,
+            cluster.await(() -> cluster.server(follower).applyView(GROUP).appliedIndex() == start.after(5),
                     WAIT);
             assertIndexes(blocked, 1, 5);
         }
@@ -215,19 +223,19 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             RecordingApplier failing = recorders.get(cluster.id(leader), GROUP);
-            failing.failAt(4);
-            appendRange(cluster, leader, GROUP, 1, 5);
+            appendWithFailure(cluster, GROUP, start, failing, 3, 5);
             cluster.await(() -> cluster.server(leader).applyView(GROUP).status()
                     == ApplyStatus.APPLY_FAILED
-                    && cluster.server(leader).view().commitIndex() == 6, WAIT);
-            assertEquals(3, cluster.server(leader).applyView(GROUP).appliedIndex());
-            assertEquals(4, cluster.server(leader).applyView(GROUP).failedIndex());
+                    && cluster.server(leader).view().commitIndex() == start.after(5), WAIT);
+            assertEquals(start.after(2), cluster.server(leader).applyView(GROUP).appliedIndex());
+            assertEquals(start.after(3), cluster.server(leader).applyView(GROUP).failedIndex());
             assertTrue(cluster.server(leader).applyView(GROUP).failure()
                     .contains("APPLIER_FAILURE"));
-            assertEquals(List.of(2L, 3L, 4L), failing.attemptedIndexes());
-            assertEquals(List.of(2L, 3L), indexes(failing.entries()));
+            assertEquals(List.of(start.after(1), start.after(2), start.after(3)), failing.attemptedIndexes());
+            assertEquals(List.of(start.after(1), start.after(2)), indexes(failing.entries()));
             assertTrue(cluster.server(leader).running());
         }
     }
@@ -238,19 +246,18 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 1)) {
             cluster.startAll();
-            int leaderA = awaitLeader(cluster, A);
-            int leaderB = awaitLeader(cluster, B);
-            recorders.get(cluster.id(0), A).failAt(3);
-            appendRange(cluster, leaderA, A, 1, 3);
-            appendRange(cluster, leaderB, B, 1, 3);
+            var first = AppliedPrefix.await(cluster, A, recorders);
+            var second = AppliedPrefix.await(cluster, B, recorders);
+            appendWithFailure(cluster, A, first, recorders.get(cluster.id(0), A), 2, 3);
+            appendRange(cluster, second.leader(), B, 1, 3, second.index());
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED
-                    && cluster.server(0).applyView(B).appliedIndex() == 4
-                    && cluster.server(0).view(A).commitIndex() == 4
-                    && cluster.server(0).view(B).commitIndex() == 4, WAIT);
-            assertEquals(2, cluster.server(0).applyView(A).appliedIndex());
-            assertEquals(4, cluster.server(0).view(A).commitIndex());
-            assertEquals(4, cluster.server(0).view(B).commitIndex());
+                    && cluster.server(0).applyView(B).appliedIndex() == second.after(3)
+                    && cluster.server(0).view(A).commitIndex() == first.after(3)
+                    && cluster.server(0).view(B).commitIndex() == second.after(3), WAIT);
+            assertEquals(first.after(1), cluster.server(0).applyView(A).appliedIndex());
+            assertEquals(first.after(3), cluster.server(0).view(A).commitIndex());
+            assertEquals(second.after(3), cluster.server(0).view(B).commitIndex());
             assertIndexes(recorders.get(cluster.id(0), B), 1, 3);
             assertTrue(cluster.server(0).running());
         }
@@ -262,14 +269,15 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int oldLeader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int oldLeader = start.leader();
             for (int node = 0; node < 3; node++) {
                 if (node != oldLeader) {
                     cluster.stop(node);
                 }
             }
             LogEntry orphan = append(cluster, oldLeader, GROUP, new byte[] {99});
-            assertEquals(1, cluster.server(oldLeader).applyView(GROUP).appliedIndex());
+            assertEquals(start.index(), cluster.server(oldLeader).applyView(GROUP).appliedIndex());
             assertTrue(recorders.get(cluster.id(oldLeader), GROUP).entries().isEmpty());
             cluster.stop(oldLeader);
             for (int node = 0; node < 3; node++) {
@@ -283,7 +291,7 @@ class ApplyPipelineIntegrationTest {
             assertEquals(orphan.index() + 1, replacement.index());
             assertTrue(replacement.term() > orphan.term());
             cluster.start(oldLeader);
-            awaitApplied(cluster, GROUP, 3, 2);
+            start.awaitApplied(cluster, GROUP, 2);
             for (int node = 0; node < 3; node++) {
                 assertEquals(List.of(replacement),
                         recorders.get(cluster.id(node), GROUP).entries());
@@ -297,9 +305,10 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 5, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int oldLeader = awaitLeader(cluster, GROUP);
-            appendRange(cluster, oldLeader, GROUP, 1, 2);
-            awaitApplied(cluster, GROUP, 5, 2);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int oldLeader = start.leader();
+            appendRange(cluster, oldLeader, GROUP, 1, 2, start.index());
+            start.awaitApplied(cluster, GROUP, 2);
             int target = (oldLeader + 1) % 5;
             List<Integer> stopped = new ArrayList<>();
             for (int node = 0; node < 5; node++) {
@@ -310,7 +319,7 @@ class ApplyPipelineIntegrationTest {
             }
             append(cluster, oldLeader, GROUP, new byte[] {88});
             append(cluster, oldLeader, GROUP, new byte[] {89});
-            cluster.await(() -> cluster.server(target).view().lastLogIndex() == 5,
+            cluster.await(() -> cluster.server(target).view().lastLogIndex() == start.after(4),
                     WAIT);
             RecordingApplier beforeRestart = recorders.get(cluster.id(target), GROUP);
             assertIndexes(beforeRestart, 1, 2);
@@ -324,13 +333,14 @@ class ApplyPipelineIntegrationTest {
             int newLeader = cluster.leaderIndex();
             append(cluster, newLeader, GROUP, new byte[] {3});
             append(cluster, newLeader, GROUP, new byte[] {4});
-            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == 6,
+            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == start.after(5),
                     WAIT);
             cluster.start(target);
-            cluster.await(() -> cluster.server(target).applyView(GROUP).appliedIndex() == 6,
+            cluster.await(() -> cluster.server(target).applyView(GROUP).appliedIndex() == start.after(5),
                     WAIT);
             RecordingApplier repaired = recorders.get(cluster.id(target), GROUP);
-            assertEquals(List.of(2L, 3L, 5L, 6L), indexes(repaired.entries()));
+            assertEquals(List.of(start.after(1), start.after(2), start.after(4), start.after(5)),
+                    indexes(repaired.entries()));
             assertArrayEquals(new byte[] {3}, repaired.entries().get(2).payload());
             assertArrayEquals(new byte[] {4}, repaired.entries().get(3).payload());
             assertFalse(beforeRestart.entries().stream().anyMatch(entry ->
@@ -344,20 +354,21 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int oldLeader = awaitLeader(cluster, GROUP);
-            appendRange(cluster, oldLeader, GROUP, 1, 3);
-            awaitApplied(cluster, GROUP, 3, 3);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int oldLeader = start.leader();
+            appendRange(cluster, oldLeader, GROUP, 1, 3, start.index());
+            start.awaitApplied(cluster, GROUP, 3);
             cluster.stop(oldLeader);
             cluster.await(() -> cluster.leaderIndex() >= 0
                     && cluster.leaderIndex() != oldLeader, WAIT);
             int newLeader = cluster.leaderIndex();
-            appendRange(cluster, newLeader, GROUP, 4, 5, 2);
+            appendRange(cluster, newLeader, GROUP, 4, 5, start.after(1));
             for (int node = 0; node < 3; node++) {
                 if (node != oldLeader) {
                     int survivor = node;
                     cluster.await(() -> cluster.server(survivor).applyView(GROUP)
-                            .appliedIndex() == 7, WAIT);
-                    assertEquals(List.of(2L, 3L, 4L, 6L, 7L),
+                            .appliedIndex() == start.after(6), WAIT);
+                    assertEquals(List.of(start.after(1), start.after(2), start.after(3), start.after(5), start.after(6)),
                             indexes(recorders.get(cluster.id(node), GROUP).entries()));
                 }
             }
@@ -369,16 +380,16 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 2)) {
             cluster.startAll();
-            int leaderA = awaitLeader(cluster, A);
-            int leaderB = awaitLeader(cluster, B);
+            var first = AppliedPrefix.await(cluster, A, recorders);
+            var second = AppliedPrefix.await(cluster, B, recorders);
             for (int index = 1; index <= 3; index++) {
-                append(cluster, leaderA, A, new byte[] {65, (byte) index});
+                append(cluster, first.leader(), A, new byte[] {65, (byte) index});
             }
             for (int index = 1; index <= 2; index++) {
-                append(cluster, leaderB, B, new byte[] {66, (byte) index});
+                append(cluster, second.leader(), B, new byte[] {66, (byte) index});
             }
-            awaitApplied(cluster, A, 3, 3);
-            awaitApplied(cluster, B, 3, 2);
+            first.awaitApplied(cluster, A, 3);
+            second.awaitApplied(cluster, B, 2);
             for (int node = 0; node < 3; node++) {
                 assertIndexes(recorders.get(cluster.id(node), A), 1, 3);
                 assertIndexes(recorders.get(cluster.id(node), B), 1, 2);
@@ -396,26 +407,26 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 2)) {
             cluster.startAll();
-            int leaderA = awaitLeader(cluster, A);
-            int leaderB = awaitLeader(cluster, B);
+            var first = AppliedPrefix.await(cluster, A, recorders);
+            var second = AppliedPrefix.await(cluster, B, recorders);
             int stripeA = cluster.server(0).applyView(A).executionStripe();
             int stripeB = cluster.server(0).applyView(B).executionStripe();
             assertNotEquals(stripeA, stripeB);
             RecordingApplier blockedA = recorders.get(cluster.id(0), A);
-            blockedA.blockAt(2);
-            append(cluster, leaderA, A, new byte[] {1});
-            assertTrue(blockedA.awaitEntered());
+            blockedA.blockAt(first.after(1));
             try {
-                appendRange(cluster, leaderB, B, 1, 20);
-                cluster.await(() -> cluster.server(0).applyView(B).appliedIndex() == 21,
+                assertEquals(first.after(1), append(cluster, first.leader(), A, new byte[] {1}).index());
+                assertTrue(blockedA.awaitEntered());
+                appendRange(cluster, second.leader(), B, 1, 20, second.index());
+                cluster.await(() -> cluster.server(0).applyView(B).appliedIndex() == second.after(20),
                         WAIT);
-                assertEquals(1, cluster.server(0).applyView(A).appliedIndex());
+                assertEquals(first.index(), cluster.server(0).applyView(A).appliedIndex());
             } finally {
                 blockedA.release();
             }
-            appendRange(cluster, leaderA, A, 2, 20);
-            awaitApplied(cluster, A, 3, 20);
-            awaitApplied(cluster, B, 3, 20);
+            appendRange(cluster, first.leader(), A, 2, 20, first.index());
+            first.awaitApplied(cluster, A, 20);
+            second.awaitApplied(cluster, B, 20);
             assertIndexes(blockedA, 1, 20);
             assertIndexes(recorders.get(cluster.id(0), B), 1, 20);
         }
@@ -474,7 +485,8 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 2)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             byte[] large = new byte[16 * 1024];
             for (int index = 0; index < large.length; index++) {
                 large[index] = (byte) index;
@@ -484,7 +496,7 @@ class ApplyPipelineIntegrationTest {
             for (byte[] payload : payloads) {
                 append(cluster, leader, GROUP, payload);
             }
-            awaitApplied(cluster, GROUP, 3, payloads.size());
+            start.awaitApplied(cluster, GROUP, payloads.size());
             for (int node = 0; node < 3; node++) {
                 List<LogEntry> applied = recorders.get(cluster.id(node), GROUP).entries();
                 for (int index = 0; index < payloads.size(); index++) {
@@ -500,10 +512,12 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 2)) {
             cluster.startAll();
-            append(cluster, awaitLeader(cluster, A), A, new byte[] {1});
-            append(cluster, awaitLeader(cluster, B), B, new byte[] {2});
-            awaitApplied(cluster, A, 3, 1);
-            awaitApplied(cluster, B, 3, 1);
+            var first = AppliedPrefix.await(cluster, A, recorders);
+            var second = AppliedPrefix.await(cluster, B, recorders);
+            append(cluster, first.leader(), A, new byte[] {1});
+            append(cluster, second.leader(), B, new byte[] {2});
+            first.awaitApplied(cluster, A, 1);
+            second.awaitApplied(cluster, B, 1);
             HyperRaftServer stopped = cluster.server(0);
             int beforeA = recorders.get(cluster.id(0), A).entries().size();
             int beforeB = recorders.get(cluster.id(0), B).entries().size();
@@ -525,23 +539,101 @@ class ApplyPipelineIntegrationTest {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(GROUP), recorders, 1)) {
             cluster.startAll();
-            int leader = awaitLeader(cluster, GROUP);
+            var start = AppliedPrefix.await(cluster, GROUP, recorders);
+            int leader = start.leader();
             RecordingApplier blocked = recorders.get(cluster.id(leader), GROUP);
-            blocked.blockAt(2);
-            append(cluster, leader, GROUP, new byte[] {1});
-            assertTrue(blocked.awaitEntered());
+            blocked.blockAt(start.after(1));
             try {
-                appendRange(cluster, leader, GROUP, 2, 1000);
-                cluster.await(() -> cluster.server(leader).view().commitIndex() == 1001,
+                assertEquals(start.after(1), append(cluster, leader, GROUP, new byte[] {1}).index());
+                assertTrue(blocked.awaitEntered());
+                appendRange(cluster, leader, GROUP, 2, 1000, start.index());
+                cluster.await(() -> cluster.server(leader).view().commitIndex() == start.after(1000),
                         Duration.ofSeconds(120));
-                assertEquals(1, cluster.server(leader).applyView(GROUP).appliedIndex());
+                assertEquals(start.index(), cluster.server(leader).applyView(GROUP).appliedIndex());
                 assertTrue(cluster.server(leader).applyView(GROUP).pendingApply());
             } finally {
                 blocked.release();
             }
-            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == 1001,
+            cluster.await(() -> cluster.server(leader).applyView(GROUP).appliedIndex() == start.after(1000),
                     Duration.ofSeconds(120));
             assertIndexes(blocked, 1, 1000);
+        }
+    }
+
+    @Test
+    void firstBusinessEntryFollowsTheCommittedPrefixAfterAnExtraElection(@TempDir Path temporary)
+            throws Exception {
+        var recorders = new Recorders();
+        try (var cluster = cluster(temporary, 3, List.of(GROUP), recorders, 1)) {
+            cluster.startAll();
+            var original = AppliedPrefix.await(cluster, GROUP, recorders);
+            cluster.stop(original.leader());
+            cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
+            cluster.start(original.leader());
+            var elected = AppliedPrefix.await(cluster, GROUP, recorders);
+            assertTrue(elected.index() > original.index());
+            var first = append(cluster, elected.leader(), GROUP, new byte[] {1});
+            assertEquals(elected.after(1), first.index());
+            cluster.await(() -> cluster.activeViews(GROUP).size() == cluster.size()
+                    && cluster.activeViews(GROUP).stream().allMatch(view ->
+                    recorders.get(view.nodeId(), GROUP).entries().equals(List.of(first))), WAIT);
+        }
+    }
+
+    /**
+     * Captures the current term's committed and applied startup no-ops before
+     * assigning exact business indices. Each election can add a no-op. No
+     * business entry may be absorbed into this starting position.
+     */
+    private record AppliedPrefix(int leader, long index) {
+        static AppliedPrefix await(ClusterHarness cluster, GroupId group, Recorders recorders) {
+            var ready = new java.util.concurrent.atomic.AtomicReference<AppliedPrefix>();
+            cluster.await(() -> {
+                int elected = cluster.leaderIndex(group);
+                if (elected < 0) {
+                    return false;
+                }
+                var view = cluster.server(elected).view(group);
+                var peers = cluster.activeViews(group);
+                boolean applied = view.commitIndex() > 0 && view.lastLogTerm() == view.currentTerm()
+                        && view.commitIndex() == view.lastLogIndex() && peers.size() == cluster.size()
+                        && peers.stream().allMatch(peer -> cluster.server(nodeIndex(peer.nodeId()))
+                                .applyView(group).appliedIndex() == view.commitIndex());
+                if (applied) {
+                    ready.set(new AppliedPrefix(elected, view.commitIndex()));
+                }
+                return applied;
+            }, WAIT);
+            for (var peer : cluster.activeViews(group)) {
+                assertTrue(recorders.get(peer.nodeId(), group).attemptedIndexes().isEmpty());
+            }
+            return ready.get();
+        }
+
+        void awaitApplied(ClusterHarness cluster, GroupId group, int entries) {
+            cluster.await(() -> cluster.activeViews(group).size() == cluster.size()
+                    && cluster.activeViews(group).stream().allMatch(peer ->
+                    cluster.server(nodeIndex(peer.nodeId())).applyView(group).appliedIndex() == after(entries)), WAIT);
+        }
+
+        long after(int entries) {
+            return index + entries;
+        }
+    }
+
+    /**
+     * Stages accepted work behind a failing callback. A write submitted after
+     * Apply has already failed is correctly rejected and cannot test the backlog.
+     */
+    private static void appendWithFailure(ClusterHarness cluster, GroupId group, AppliedPrefix start,
+                                          RecordingApplier failing, int failure, int entries) throws Exception {
+        failing.blockAt(start.after(failure));
+        failing.failAt(start.after(failure));
+        try {
+            appendRange(cluster, start.leader(), group, 1, entries, start.index());
+            assertTrue(failing.awaitEntered());
+        } finally {
+            failing.release();
         }
     }
 
@@ -566,34 +658,13 @@ class ApplyPipelineIntegrationTest {
         return new ClusterHarness(temporary, nodes, TIMING, groups, recorders, stripes);
     }
 
-    private static int awaitLeader(ClusterHarness cluster, GroupId group) {
-        cluster.await(() -> cluster.leaderIndex(group) >= 0
-                && cluster.activeViews(group).size() == cluster.size()
-                && cluster.server(cluster.leaderIndex(group)).applyView(group)
-                        .appliedIndex() >= 1, WAIT);
-        return cluster.leaderIndex(group);
-    }
-
-    private static void awaitApplied(ClusterHarness cluster, GroupId group,
-                                     int nodes, long index) {
-        cluster.await(() -> cluster.activeViews(group).size() == nodes
-                && cluster.activeViews(group).stream().allMatch(view ->
-                        cluster.server(nodeIndex(view.nodeId())).applyView(group)
-                                .appliedIndex() >= index + 1), WAIT);
-    }
-
     private static LogEntry append(ClusterHarness cluster, int leader, GroupId group,
                                    byte[] payload) throws Exception {
         return cluster.server(leader).append(group, payload).get(5, TimeUnit.SECONDS);
     }
 
     private static void appendRange(ClusterHarness cluster, int leader, GroupId group,
-                                    int first, int last) throws Exception {
-        appendRange(cluster, leader, group, first, last, 1);
-    }
-
-    private static void appendRange(ClusterHarness cluster, int leader, GroupId group,
-                                    int first, int last, int offset) throws Exception {
+                                    int first, int last, long offset) throws Exception {
         for (int index = first; index <= last; index++) {
             assertEquals(index + offset, append(cluster, leader, group,
                     new byte[] {(byte) index}).index());

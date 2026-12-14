@@ -1,13 +1,19 @@
 package io.hyperraft.control.app;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.hyperraft.control.api.GovernanceConfig;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Deployment input for a standalone, single-Cluster Control process.
@@ -24,7 +30,7 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
                                          String metadataDirectory,
                                          List<KeyGrantSpec> keys,
                                          Map<String, String> telemetryOrigins,
-                                         io.hyperraft.control.api.GovernanceConfig governance) {
+                                         GovernanceConfig governance) {
     private static final int MAX_CONFIG_BYTES = 128 * 1024;
 
     public ControlLaunchConfiguration {
@@ -38,13 +44,22 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
         Objects.requireNonNull(metadataDirectory, "metadataDirectory");
         keys = List.copyOf(Objects.requireNonNull(keys, "keys"));
         telemetryOrigins = telemetryOrigins == null ? Map.of() : Map.copyOf(telemetryOrigins);
-        if (!nodes.stream().map(NodeSpec::id).collect(java.util.stream.Collectors.toSet())
-                .containsAll(telemetryOrigins.keySet())) {
+        var nodeIds = nodes.stream().map(NodeSpec::id).collect(Collectors.toSet());
+        if (!nodeIds.containsAll(telemetryOrigins.keySet())) {
             throw new IllegalArgumentException("unknown telemetry Node");
         }
         if (nodes.isEmpty() || nodes.size() > 10_000 || groups.isEmpty()
                 || groups.size() > 10_000 || keys.isEmpty() || keys.size() > 256) {
             throw new IllegalArgumentException("Control inventory bound");
+        }
+        if (governance != null && governance.multiCenter() != null) {
+            var groupIds = groups.stream().map(GroupId::new).collect(Collectors.toSet());
+            if (nodeIds.size() != nodes.size() || groupIds.size() != groups.size()) {
+                throw new IllegalArgumentException("duplicate multi-center inventory identity");
+            }
+            governance.multiCenter().topology().validateInventory(
+                    nodeIds.stream().map(NodeId::new).collect(Collectors.toSet()),
+                    groupIds, completeGroupInventory);
         }
     }
 
@@ -77,8 +92,10 @@ public record ControlLaunchConfiguration(String clusterId, List<NodeSpec> nodes,
         if (raw.length < 2 || raw.length > MAX_CONFIG_BYTES) {
             throw new IllegalArgumentException("Control configuration size");
         }
-        return new ObjectMapper().readValue(raw,
-                ControlLaunchConfiguration.class);
+        return new ObjectMapper()
+                .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+                .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readValue(raw, ControlLaunchConfiguration.class);
     }
 
     public record NodeSpec(String id, String host, int port) {}

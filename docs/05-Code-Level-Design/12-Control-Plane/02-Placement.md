@@ -15,7 +15,10 @@ meaning of current, desired, and actual state.
 | `PlacementConstraints` | Per-Group allowed/excluded Node hard filter. Empty allowed set means any ACTIVE Node. |
 | `PlacementPlanner` | Stateless synchronous entry point; constructs one private planning session per call. |
 | `ProjectedNodeLoads` | Session-local projected total, Voter, and Learner counts. It first subtracts requested Groups' current roles from inventory loads, preserving unrequested Group load. |
-| `PlacementCandidateSelector` | Hard filtering, Voter-first/Learner-second ranking, and immediate projected-load update after every assignment. |
+| `PlacementTopology` | Validated Node locations, per-Group policies and their content fingerprint. |
+| `PlacementDomains` | Selects soft labels or strict zone eligibility once per Group. |
+| `PlacementCandidateSelector` | Voter-first then Learner selection, with Group-local occupancy and ties. |
+| `PlacementBalance` | Computes quotas and candidate ranking, updating projected loads after each assignment. |
 | `PlacementDiagnosticsAccumulator` | Session-local movement and known-domain diversity accounting, separate from candidate selection. |
 | `StablePlacementAffinity` | SHA-256 tie-break over UTF-8 GroupId, a zero separator, and UTF-8 NodeId; compare the unsigned first 64 bits, then lexical NodeId. |
 | `GroupPlacementTarget` | Immutable exact 3V+2L, five distinct Node target without Leader. |
@@ -26,6 +29,19 @@ Only ACTIVE Nodes are candidates. The whole call fails with
 `UNSATISFIABLE_PLACEMENT` when a Group's hard allowed/excluded filter leaves
 fewer than five. Duplicate input identities or inconsistent current-load
 counts fail validation. No partial plan escapes.
+
+## Three-zone policy
+
+Both the diagnostic and S2 paths provide the same immutable
+[deployment inventory](../../03-Configuration/13-Topology-And-Protection.md).
+For enrolled Groups, intersect allowed ACTIVE Nodes with the configured
+region and zones for **both** roles. A Voter cannot occupy an already
+selected zone. Five eligible Nodes in two zones therefore fail with
+`INSUFFICIENT_VOTER_ZONES`, even if their optional labels differ.
+Learners use distinct remaining Nodes and may share a Voter's zone.
+Other Groups retain the existing soft ranking. Diagnostics count distinct
+physical zones when available. The five-domain diversity counter can report
+degradation for a valid three-zone target because it also counts Learners.
 
 ## Deterministic ranking and balance
 

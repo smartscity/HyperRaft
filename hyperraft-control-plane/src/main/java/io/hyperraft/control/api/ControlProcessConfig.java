@@ -2,6 +2,7 @@ package io.hyperraft.control.api;
 
 import io.hyperraft.client.admin.ControlClient;
 import io.hyperraft.control.operation.ControlAuditSink;
+import io.hyperraft.control.placement.PlacementTopology;
 import io.hyperraft.control.rebalance.RebalanceExecutionPolicy;
 import io.hyperraft.control.security.ControlPrincipal;
 import io.hyperraft.core.identity.ClusterId;
@@ -68,6 +69,17 @@ public record ControlProcessConfig(ClusterId clusterId, Registry registry,
                 || operationHistory > 4096 || httpWorkers < 1 || httpQueue < 1) {
             throw new IllegalArgumentException("invalid Control process bounds");
         }
+        if (governance != null && governance.multiCenter() != null) {
+            governance.multiCenter().topology().validateInventory(client.nodes(), groups, completeGroupInventory);
+        }
+    }
+
+    /**
+     * Supplies a validated policy snapshot to the Control inventory on startup.
+     */
+    PlacementTopology placementTopology() {
+        return governance == null || governance.multiCenter() == null
+                ? PlacementTopology.NONE : governance.multiCenter().topology();
     }
 
     /**

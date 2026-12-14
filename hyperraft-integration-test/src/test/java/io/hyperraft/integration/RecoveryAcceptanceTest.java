@@ -114,6 +114,10 @@ class RecoveryAcceptanceTest {
             throws Exception {
         try (RaftClusterHarness cluster = new RaftClusterHarness(root, 3)) {
             cluster.startCluster();
+            // Establish the initial committed prefix before the single business
+            // write. A transient elected role alone cannot confirm a quorum.
+            cluster.awaitCommitted(1);
+            cluster.awaitApplied(1);
             int oldLeader = cluster.awaitLeader();
             cluster.connectClient(oldLeader);
             cluster.write(1);

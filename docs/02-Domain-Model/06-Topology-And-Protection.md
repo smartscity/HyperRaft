@@ -1,6 +1,9 @@
 # 拓扑、故障域与 Group 保护范围
 
-Revision R3 — **IN_REVIEW，未来能力，未实现**。本页拥有拓扑术语和保护不变量；[架构](../01-System-Architecture/10-Multi-AZ-And-DR.md)拥有部署取舍，[配置](../03-Configuration/13-Topology-And-Protection.md)拥有外部输入语义。
+本页拥有拓扑术语和保护不变量。[架构](../01-System-Architecture/10-Multi-AZ-And-DR.md)拥有部署取舍，[配置](../03-Configuration/13-Topology-And-Protection.md)拥有外部输入语义。
+
+现行实现只覆盖单 Cluster 三机房。Core 的 `TopologyLocation` 表达物理位置，`ThreeZonePolicy` 校验同 Region 三个不同机房、每区一票、成员位置合法。Control 的 `PlacementTopology` 持有不可变的完整节点清单、Group 策略和版本指纹。
+保护检查约束放置和受控迁移。选举、投票和实际成员仍由原 Raft 对象决定。下文的完整保护等级生命周期和独立主备仍属提案。
 
 ## 两个正交维度
 
@@ -18,7 +21,7 @@ Revision R3 — **IN_REVIEW，未来能力，未实现**。本页拥有拓扑术
 二者通过 Node 的位置关联，不把 Region 塞到 Cluster 之上作为新的逻辑管理层。一个 Cluster 可以跨物理 Region；一个 Region 可以承载多个 Cluster。
 每个 Raft 实例仍只有一个当选 Leader；跨独立 Cluster 的业务主备才有各自本地 Leader 和 ACTIVE/STANDBY。
 
-## 保护契约
+## R3 完整保护契约提案
 
 每个 Group 的 `ProtectionPolicy`（提议领域名）明确：允许部署的故障域、受保护的故障集合、数据复制机制、成功所需的持久确认、故障后的可用性目标及版本。
 `RPO=0` 必须附带范围，例如“任一单 AZ 永久故障”或“任一单 Region 永久故障”。不承诺所有持久副本同时毁损后仍恢复数据。

@@ -100,8 +100,10 @@ module proposal is withdrawn. No new Gradle module is required by this design.
 
 No per-Group pool or extra execution framework is implied. Exact wire and
 persistent versions remain a reviewed prerequisite before implementation.
-These are proposed ownership additions, not current classes or implemented interfaces.
-Multi-AZ policy implementation is deferred. Existing Consensus owners retain
+The implemented subset comprises `io.hyperraft.core.topology` for location
+and coverage, `io.hyperraft.control.placement` for inventory and selection,
+and `io.hyperraft.control.rebalance` for safe voter pairing. The remaining
+catalog and DR entries are proposals. Existing Consensus owners retain
 quorum/election state; a future synchronous predicate or cross-instance
 visibility boundary must be reviewed in its owning contract before coding.
 

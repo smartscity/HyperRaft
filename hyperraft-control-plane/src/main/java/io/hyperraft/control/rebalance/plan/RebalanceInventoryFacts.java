@@ -17,6 +17,16 @@ import java.util.stream.Collectors;
 final class RebalanceInventoryFacts {
     private RebalanceInventoryFacts() {}
 
+    /**
+     * Binds topology and protected Groups through the existing signed-off plan
+     * field. Unconfigured deployments preserve the original policy identity.
+     */
+    static String policyVersion(ControlInventory inventory) {
+        return inventory.topology().fingerprint()
+                .map(digest -> "3v2l-three-zone-v1-" + digest)
+                .orElse(RebalancePlanBuilder.POLICY_VERSION);
+    }
+
     static Map<NodeId, String> nodes(ControlInventory inventory) {
         return inventory.nodes().stream().collect(Collectors.toUnmodifiableMap(node -> node,
                 node -> CanonicalGovernanceEncoding.digest("hyperraft-rebalance-node-v1",

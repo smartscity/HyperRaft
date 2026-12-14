@@ -9,6 +9,7 @@ public final class PlacementFailure extends IllegalStateException {
     public enum Reason {
         INSUFFICIENT_ELIGIBLE_NODES,
         UNSATISFIABLE_PLACEMENT,
+        INSUFFICIENT_VOTER_ZONES,
         INVALID_INVENTORY
     }
 

@@ -63,7 +63,7 @@ appliedIndex 单独展示；日志追平不等于状态机已应用，也不等�
 Cluster 是逻辑成员/管理边界，不是 AZ 的同义词。一个 Cluster 的 Node 可部署多个 AZ；
 跨 AZ 的同组成员仍使用一个 quorum。两地三中心的放置需要按 Voter 票数和城市故障域单独计算。
 当前 Placement 的 3 Voter + 2 Learner 不等于五票；不引入隐含 witness。
-Region/AZ/Host 和逐 Group 的保护范围由[拓扑领域](06-Topology-And-Protection.md)拥有；多 AZ 实现后置，不能把“跨 AZ”当作“跨 Cluster”的替代叫法。
+Region/AZ/Host 和逐 Group 的保护范围由[拓扑领域](06-Topology-And-Protection.md)拥有。单 Cluster 跨三机房仍共享一套日志历史和选举权。
 
 `ownerEpoch` 只在业务写权限交接/撤销时单调增加。它不是 Raft term，也不是 catalog revision。
 正常 A→B→A 切换保留两侧各自日志历史，不在每次切换时重建 Raft 或归零 index。

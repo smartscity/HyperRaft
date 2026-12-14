@@ -82,7 +82,7 @@ public final class RebalancePreconditions {
         requireEqual(RebalanceConflict.Kind.POLICY, "planner", "version", plan.plannerVersion(),
                 RebalancePlanBuilder.PLANNER_VERSION);
         requireEqual(RebalanceConflict.Kind.POLICY, "policy", "version", plan.policyVersion(),
-                RebalancePlanBuilder.POLICY_VERSION);
+                RebalanceInventoryFacts.policyVersion(inventory));
         requireEqual(RebalanceConflict.Kind.INVENTORY, "inventory", "digest",
                 plan.dependencies().inventoryDigest(), RebalanceInventoryFacts.digest(inventory));
         if (!plan.dependencies().completeInventory() || !inventory.completeGroupInventory()) {

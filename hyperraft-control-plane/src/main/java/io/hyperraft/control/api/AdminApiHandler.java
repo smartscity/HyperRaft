@@ -130,6 +130,8 @@ public final class AdminApiHandler implements HttpHandler {
             send(exchange, status, payload);
         } catch (io.hyperraft.control.node.ControlMetadataFailure failure) {
             send(exchange, 503, error("GOVERNANCE_STORE_UNAVAILABLE", null));
+        } catch (io.hyperraft.control.placement.PlacementFailure failure) {
+            send(exchange, 409, error("PLACEMENT_" + failure.reason().name(), null));
         } catch (ControlFailure failure) {
             var payload = new LinkedHashMap<>(error(failure.code().name(), null));
             String blocker = operationCatalog.visibleBlocker(principal, failure.blockingOperation());

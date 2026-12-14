@@ -7,149 +7,99 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Applies hard candidate restrictions and ranks eligible Nodes for one Group.
+ * Selects one Group at a time within a planning session's balance envelope.
  *
- * <p>Voters are selected before Learners. Domain diversity, role and total
- * balance envelopes, valid existing roles, projected counts, and stable
- * affinity are evaluated in that order. Every assignment updates projected
- * counts before the next candidate is ranked.
+ * <p>Physical eligibility and distinct voter zones are hard constraints.
+ * Only eligible candidates compete on load, movement and deterministic ties.
  */
 final class PlacementCandidateSelector {
-    private record Rank(int domain, int underloaded, int urgent, int roleOver,
-                        int totalOver, int movement,
-                        long roleLoad, long totalLoad, long affinity,
-                        String nodeId) implements Comparable<Rank> {
-        @Override
-        public int compareTo(Rank other) {
-            int result = Integer.compare(domain, other.domain);
-            if (result == 0) {
-                result = Integer.compare(underloaded, other.underloaded);
-            }
-            if (result == 0) {
-                result = Integer.compare(urgent, other.urgent);
-            }
-            if (result == 0) {
-                result = Integer.compare(roleOver, other.roleOver);
-            }
-            if (result == 0) {
-                result = Integer.compare(totalOver, other.totalOver);
-            }
-            if (result == 0) {
-                result = Integer.compare(movement, other.movement);
-            }
-            if (result == 0) {
-                result = Long.compare(roleLoad, other.roleLoad);
-            }
-            if (result == 0) {
-                result = Long.compare(totalLoad, other.totalLoad);
-            }
-            if (result == 0) {
-                result = Long.compareUnsigned(affinity, other.affinity);
-            }
-            return result == 0 ? nodeId.compareTo(other.nodeId) : result;
-        }
-    }
-
     private final List<PlacementNode> eligible;
-    private final ProjectedNodeLoads loads;
-    private final long voterCeiling;
-    private final long learnerCeiling;
-    private final long totalCeiling;
-    private final long voterFloor;
-    private final long learnerFloor;
-    private final StablePlacementAffinity affinity;
+    private final PlacementBalance balance;
+    private final StablePlacementAffinity affinity = new StablePlacementAffinity();
 
-    PlacementCandidateSelector(List<PlacementNode> eligible, ProjectedNodeLoads loads,
-                               long voterFloor, long learnerFloor, long voterCeiling,
-                               long learnerCeiling, long totalCeiling) {
+    PlacementCandidateSelector(List<PlacementNode> eligible, PlacementBalance balance) {
         this.eligible = eligible;
-        this.loads = loads;
-        this.voterCeiling = voterCeiling;
-        this.learnerCeiling = learnerCeiling;
-        this.totalCeiling = totalCeiling;
-        this.voterFloor = voterFloor;
-        this.learnerFloor = learnerFloor;
-        this.affinity = new StablePlacementAffinity();
+        this.balance = balance;
     }
 
     GroupPlacementTarget select(GroupPlacementRequest request, PlacementPolicy policy,
-                                int remainingGroups) {
+                                PlacementDomains policyDomains, int remainingGroups) {
         List<PlacementNode> candidates = eligible.stream()
-                .filter(node -> request.constraints().allows(node.nodeId())).toList();
+                .filter(node -> request.constraints().allows(node.nodeId()))
+                .filter(node -> policyDomains.allows(node))
+                .toList();
         if (candidates.size() < policy.replicaCount()) {
             throw new PlacementFailure(PlacementFailure.Reason.UNSATISFIABLE_PLACEMENT,
                     request.groupId(), candidates.size());
         }
-        Map<NodeId, Long> ties = affinity.forGroup(request.groupId(), candidates);
-        Set<NodeId> selected = new HashSet<>();
-        Set<String> domains = new HashSet<>();
-        Set<NodeId> voters = new HashSet<>();
-        Set<NodeId> learners = new HashSet<>();
-        for (int slot = 0; slot < policy.voterCount(); slot++) {
-            voters.add(choose(candidates, request, PlacementRole.VOTER,
-                    selected, domains, ties, remainingGroups));
-        }
-        for (int slot = 0; slot < policy.learnerCount(); slot++) {
-            learners.add(choose(candidates, request, PlacementRole.LEARNER,
-                    selected, domains, ties, remainingGroups));
-        }
+        var selection = new Selection(request, candidates, policyDomains, remainingGroups);
+        var voters = selection.assign(PlacementRole.VOTER, policy.voterCount());
+        var learners = selection.assign(PlacementRole.LEARNER, policy.learnerCount());
         return new GroupPlacementTarget(request.groupId(), voters, learners);
     }
 
-    private NodeId choose(List<PlacementNode> candidates, GroupPlacementRequest request,
-                          PlacementRole role, Set<NodeId> selected, Set<String> domains,
-                          Map<NodeId, Long> ties, int remainingGroups) {
-        PlacementNode best = null;
-        Rank bestRank = null;
-        for (PlacementNode candidate : candidates) {
-            NodeId nodeId = candidate.nodeId();
-            if (selected.contains(nodeId)) {
-                continue;
-            }
-            Rank rank = rank(candidate, request, role, domains, ties.get(nodeId),
-                    remainingGroups);
-            if (bestRank == null || rank.compareTo(bestRank) < 0) {
-                best = candidate;
-                bestRank = rank;
-            }
-        }
-        if (best == null) {
-            throw new PlacementFailure(PlacementFailure.Reason.UNSATISFIABLE_PLACEMENT,
-                    request.groupId(), candidates.size());
-        }
-        selected.add(best.nodeId());
-        if (best.failureDomain() != null) {
-            domains.add(best.failureDomain());
-        }
-        loads.assign(best.nodeId(), role);
-        return best.nodeId();
-    }
+    /**
+     * Owns the per-Group occupancy and tie-breaks for exactly one selection.
+     * Each assignment immediately consumes one slot in the session projection.
+     */
+    private final class Selection {
+        private final GroupPlacementRequest request;
+        private final List<PlacementNode> candidates;
+        private final PlacementDomains policyDomains;
+        private final int remainingGroups;
+        private final Map<NodeId, Long> ties;
+        private final Set<NodeId> selected = new HashSet<>();
+        private final Set<String> domains = new HashSet<>();
 
-    private Rank rank(PlacementNode candidate, GroupPlacementRequest request,
-                      PlacementRole role, Set<String> selectedDomains, long tie,
-                      int remainingGroups) {
-        NodeId nodeId = candidate.nodeId();
-        String domain = candidate.failureDomain();
-        int domainRank = domain == null ? 1 : selectedDomains.contains(domain) ? 2 : 0;
-        long roleLoad = loads.roleCount(nodeId, role);
-        long totalLoad = loads.totalCount(nodeId);
-        long roleCeiling = role == PlacementRole.VOTER ? voterCeiling : learnerCeiling;
-        long roleFloor = role == PlacementRole.VOTER ? voterFloor : learnerFloor;
-        long currentRole = role == PlacementRole.VOTER
-                ? candidate.currentLoad().voters() : candidate.currentLoad().learners();
-        boolean underloaded = currentRole < roleFloor && roleLoad < roleFloor;
-        long opportunities = remainingGroups;
-        if (role == PlacementRole.LEARNER) {
-            long futureVoterNeed = Math.max(0,
-                    voterFloor - loads.roleCount(nodeId, PlacementRole.VOTER));
-            opportunities = Math.max(0, opportunities - futureVoterNeed);
+        Selection(GroupPlacementRequest request, List<PlacementNode> candidates,
+                  PlacementDomains policyDomains, int remainingGroups) {
+            this.request = request;
+            this.candidates = candidates;
+            this.policyDomains = policyDomains;
+            this.remainingGroups = remainingGroups;
+            ties = affinity.forGroup(request.groupId(), candidates);
         }
-        boolean urgent = roleFloor > roleLoad
-                && roleFloor - roleLoad >= opportunities;
-        return new Rank(domainRank, underloaded ? 0 : 1, urgent ? 0 : 1,
-                roleLoad >= roleCeiling ? 1 : 0,
-                totalLoad >= totalCeiling ? 1 : 0,
-                role.retained(request.current(), nodeId) ? 0 : 1,
-                roleLoad, totalLoad, tie, nodeId.value());
+
+        Set<NodeId> assign(PlacementRole role, int count) {
+            var assigned = new HashSet<NodeId>();
+            for (int slot = 0; slot < count; slot++) {
+                var node = choose(role);
+                selected.add(node.nodeId());
+                assigned.add(node.nodeId());
+                String domain = policyDomains.domain(node);
+                if (domain != null) {
+                    domains.add(domain);
+                }
+                balance.assign(node.nodeId(), role);
+            }
+            return assigned;
+        }
+
+        private PlacementNode choose(PlacementRole role) {
+            PlacementNode best = null;
+            PlacementBalance.Rank bestRank = null;
+            for (PlacementNode candidate : candidates) {
+                if (selected.contains(candidate.nodeId())) {
+                    continue;
+                }
+                String domain = policyDomains.domain(candidate);
+                boolean occupied = domains.contains(domain);
+                if (occupied && !policyDomains.allowsRepeat(role)) {
+                    continue;
+                }
+                int priority = domain == null ? 1 : occupied ? 2 : 0;
+                var rank = balance.rank(candidate, request.current(), role, priority,
+                        ties.get(candidate.nodeId()), remainingGroups);
+                if (bestRank == null || rank.compareTo(bestRank) < 0) {
+                    best = candidate;
+                    bestRank = rank;
+                }
+            }
+            if (best == null) {
+                throw new PlacementFailure(PlacementFailure.Reason.INSUFFICIENT_VOTER_ZONES,
+                        request.groupId(), candidates.size());
+            }
+            return best;
+        }
     }
 }

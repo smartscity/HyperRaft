@@ -58,7 +58,8 @@ public final class RebalancePlanControl implements AutoCloseable {
         preconditions = new RebalancePreconditions(inventory, observer);
         var stepObserver = new RebalanceStepObserver(administration, observer);
         var steps = new RebalanceStepExecution(store, administration, preconditions, stepObserver);
-        execution = new RebalanceExecution(store, preconditions, new RebalancePlanner(), steps, leadership);
+        execution = new RebalanceExecution(store, preconditions,
+                new RebalancePlanner(inventory.topology()), steps, leadership);
         recovery = new RebalanceRecovery(store, administration, observer, stepObserver,
                 preconditions, execution, leadership);
     }

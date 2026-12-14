@@ -174,6 +174,11 @@ at or below JRaft's. Production capacity remains unverified.
 
 ## Current stage
 
+**Single-cluster, three-zone placement.** [Configure selected groups](docs/03-Configuration/13-Topology-And-Protection.md)
+to keep one voter in each of three zones during placement and governed
+rebalancing. Two healthy, connected voters retain a majority after one
+zone fails. The operator supplies the physical inventory.
+
 Maven Central publication is being prepared under `com.smartscity`. The prepared
 `0.1.0` version targets tag `v0.1.0` and is **not yet a published Maven Central
 release**. The coordinates below refer to the configured client/server modules; `RELEASE_VERSION` is a
