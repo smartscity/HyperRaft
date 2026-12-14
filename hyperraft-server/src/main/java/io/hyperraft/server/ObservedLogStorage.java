@@ -9,6 +9,7 @@ import io.hyperraft.observability.metric.StorageSegmentObservation;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.PrefixCommitStorage;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -100,6 +101,11 @@ final class ObservedLogStorage implements PrefixCommitStorage {
     public Optional<io.hyperraft.storage.log.ReplicationLogBatch> tryReadReplicationBatch(
             long nextIndex, int maxEntries, int maxBytes) {
         return delegate.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes);
+    }
+
+    @Override
+    public Iterator<LogEntry> tryReadCommittedBatch(long fromInclusive, long toInclusive) {
+        return delegate.tryReadCommittedBatch(fromInclusive, toInclusive);
     }
 
     @Override

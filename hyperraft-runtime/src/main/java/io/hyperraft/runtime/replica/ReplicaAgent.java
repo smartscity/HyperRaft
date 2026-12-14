@@ -189,13 +189,23 @@ final class ReplicaAgent {
     }
 
     /**
-     * Collect at most two queued successes before choosing the next publication.
-     * A different message at the head remains a barrier. No waiting or scanning.
+     * Collect two head successes at most, with one optional extra pass for
+     * a paired publication. Two RPCs to two Followers can leave four replies.
+     * Do not wait, skip a message or extend the pass for larger Groups.
      */
     private void collectReadyAcknowledgements() {
         for (int i = 0; i < 2 && lifecycle.running(); i++) {
             if (!inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
-                break;
+                return;
+            }
+        }
+        if (!storage.collectingPairedAppend()) {
+            return;
+        }
+        for (int i = 0; i < 2 && lifecycle.running(); i++) {
+            if (protocol.transfers().hasPending() || protocol.governance().hasPending()
+                    || !inbox.drainAdditionalAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                return;
             }
         }
     }

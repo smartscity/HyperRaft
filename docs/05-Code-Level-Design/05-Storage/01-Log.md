@@ -63,3 +63,19 @@ those transitions. MISS uses the existing shared I/O worker. One legal oversized
 entry can exceed the batch-byte target, matching the existing bounded batch
 policy; payload size is still limited by the log contract. The Server observation
 decorator delegates this capability without changing its semantics.
+
+## Optional committed cache cursor
+
+`LogStorage.tryReadCommittedBatch(fromInclusive, toInclusive)` defaults to
+an empty iterator. This additive capability allows existing adapters to
+retain single reads. It differs from `entries`, which can perform a cold
+read of the entire range, and from a replication view that can include
+uncommitted entries.
+
+The file adapter returns an iterator only for a complete retained,
+committed hit in the bounded recent-entry cache. It checks the metadata
+identity again after lookup. Each consumption checks the poisoned-owner
+guard and rejects a compacted identity. No cache or mutation lock is
+held during application. The [State worker](../08-Runtime/03-State-Storage.md)
+owns the cursor for at most one drain and serializes snapshot installation.
+The Server observation decorator delegates the same capability.

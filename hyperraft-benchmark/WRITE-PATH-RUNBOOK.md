@@ -65,6 +65,15 @@ client in-flight budget.
 
 ## Ordinary HyperRaft write path
 
+The separate [short write experiments](../docs/engineering/Apply-Read-2026-12-14.md)
+support up to 256 outstanding intentions, including the 128 and 256
+checks. This limit applies to the fixed-work driver. The optional
+`benchmark.stage.inflight` property controls fixed-request diagnostics
+and defaults to 64. Timed stage mode retains 64. A driver refill that
+could otherwise exhaust the adapter's 256 pending slots polls the same
+target once more after observing terminal callbacks. This applies equally
+to both engines and leaves all original pending limits intact.
+
 ```sh
 python3 scripts/benchmark/benchmark.py run \
   --suite hyperraft-benchmark/config/write-batching.json \

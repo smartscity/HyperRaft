@@ -81,6 +81,13 @@ The [optional scheduling policies](../03-Configuration/02-Cluster-And-Node.md#wr
 adjust admission timing, batch eligibility and idle polling. Neither a
 successful local offer nor a pacing timeout supplies a vote.
 
+With the [optional read and replication policies](../03-Configuration/02-Cluster-And-Node.md#committed-reads-and-paired-replication),
+equal replication bodies can share encoding within a send loop. A
+completed paired append can consume additional eligible queued replies.
+The State worker can then retrieve a hot committed range while retaining
+the individual index, execution, error and local result boundary for
+each entry. These choices are independent.
+
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
 performs ordered COW business preparation, produces one result command per business
 batch and returns individual results after committed apply. Business batching,

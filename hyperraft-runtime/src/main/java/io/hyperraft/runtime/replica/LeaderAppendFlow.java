@@ -180,7 +180,7 @@ final class LeaderAppendFlow {
     private void submit(LeaderPublication batch, long candidate) {
         var window = batch.window(storage, candidate, timeline);
         timeline.record(Stage.SUBMITTED, batch.entries());
-        storage.submitAppend(batch.entries().getLast().index(), window,
+        storage.submitAppend(batch, window,
                 () -> batch.persist(storage, window, timeline),
                 () -> complete(batch, window), batch::fail);
     }

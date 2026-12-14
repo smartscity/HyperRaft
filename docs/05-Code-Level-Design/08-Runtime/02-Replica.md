@@ -186,8 +186,19 @@ the dispatcher for work never submitted. Submission, I/O and durability
 markers describe the physical list. Reservations and sends describe logical
 batches. A successful local receipt only certifies local persistence.
 
-At successful collection, the dispatcher can process at most two queued
-same-term successes before rechecking quorum. A qualified older prefix,
+The optional [peer encoding strategy](../../engineering/Peer-Fanout-2026-12-14.md)
+retains up to two encoded replication bodies during a multi-peer append
+send loop. Full immutable request equality includes prefix and commit
+metadata. Each peer retains its own envelope, request ID, tracking and
+offer result. Retries and independent catch-up do not share this scope.
+
+At successful collection, the dispatcher normally processes at most two
+queued same-term successes before rechecking quorum. The optional
+[paired collection policy](../../engineering/Paired-Acks-2026-12-14.md)
+can take up to two further eligible head replies for a successfully
+completed two-batch append. It yields to local control and never skips
+an ineligible peer message. Every response still requires correlation
+and the existing durable match and quorum checks. A qualified older prefix,
 including a prefix shorter than the durable tail, may share a ready
 publication after an ACK or append completion. A standalone commit remains
 mandatory when no successor takes responsibility. No speculative index can

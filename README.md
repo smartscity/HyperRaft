@@ -12,18 +12,22 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
-**Local write comparison, December 13, 2026.** The experimental V2 pipeline
-with lookahead, commit sharing and worker notifications led JRaft 1.4.1
-on throughput, mean and P99 together in two of four paired rounds.
-Pooled rates were 568 versus 441 transfers/s with empty history and 516
-versus 447 after 4,096 transfers. HyperRaft used more CPU per transfer
-in both cases and had higher P99 after preload. The prior settings on
-the same binary reached 567 and 472 transfers/s with lower P99 in both
-cases. These short runs used three replicas in one JVM, one group and
-64 outstanding transfers on a busy shared host. The new options remain
-off by default. Default storage remains v1.
-See the [comparison](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.en.md),
-[中文报告](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.zh-CN.md),
+**Local write comparison, December 15, 2026.** On the experimental V2
+pipeline, reusing identical replication encodings was the most promising
+single change at 64 outstanding transfers. With empty history it reached
+618 transfers/s against 356 for the prior settings and 482 for JRaft 1.4.1.
+Its P99 was 256 ms against JRaft's 210 ms. With 4,096 earlier transfers
+it reached 548 transfers/s against JRaft's 615.
+
+All three changes together led JRaft on throughput, mean and P99 in
+two of eight paired rounds across 64, 128 and 256 outstanding transfers.
+Pooled P99 was higher in all four workloads. The short runs used one
+Group and three local replicas in one JVM on a shared host. All new
+options remain off by default. Default storage remains v1.
+See the [comparison](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.en.md),
+[中文报告](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.zh-CN.md),
+[lookahead study](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.en.md),
+[此前预留与唤醒报告](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.zh-CN.md),
 [previous scheduling study](docs/benchmark/analysis/2026-12-13-adaptive-ack/final-report.en.md),
 [earlier pipeline](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.en.md)
 and [v1 comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md).

@@ -199,3 +199,18 @@ scheduling is independent of the log format.
 These options keep [bounded lookahead](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline),
 the configured admission deadline, original RPC windows, quorum checks
 and successful Apply requirements. See the [implementation record](../engineering/Write-Lookahead-2026-12-13.md).
+
+## Committed reads and paired replication
+
+These startup experiments are independent and default to false. A setting
+requests a policy. Its fast path also requires the conditions below.
+
+| JVM property | Eligibility and effect |
+| --- | --- |
+| `hyperraft.experimental.applyBatchRead` | A State drain with at least two committed entries and sufficient remaining budget can request a complete hot range of up to 32 entries. A cache miss or unsupported store uses individual reads. |
+| `hyperraft.experimental.peerFanout` | When an append plan targets several peers, reuse encoding only for equal replication requests in that send loop. The request identifiers remain distinct. |
+| `hyperraft.experimental.pairedAcks` | A pipeline-capable storage owner collecting a successful two-batch Leader append can inspect two more queued successes subject to control priority. Requires `orderedWrites` and `writePipeline`. |
+
+See [State and storage](../05-Code-Level-Design/08-Runtime/03-State-Storage.md)
+and [replication](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline).
+No change to default storage, batch limits, voting rules or completion.

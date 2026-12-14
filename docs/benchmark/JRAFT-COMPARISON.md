@@ -27,6 +27,28 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Committed reads, peer encoding and paired acknowledgements
+
+The [December 15 comparison](analysis/2026-12-15-write-ablation/final-report.en.md)
+([中文](analysis/2026-12-15-write-ablation/final-report.zh-CN.md)) isolates three
+changes against the same binary with the eleven previous V2 switches.
+The previous control and all additions together were run at all widths.
+The wider runs isolated only the extra paired ACK pass.
+
+| Outstanding | Prior transfers | Control / combined / JRaft transfers per second | Control / combined / JRaft P99 in ms |
+| ---: | ---: | ---: | ---: |
+| 64 | 0 | 355.680 / 338.905 / 481.815 | 286.527 / 333.339 / 209.727 |
+| 64 | 4,096 | 434.107 / 637.794 / 615.331 | 237.972 / 241.018 / 206.975 |
+| 128 | 0 | 521.138 / 436.593 / 529.881 | 437.217 / 502.409 / 300.020 |
+| 256 | 0 | 431.603 / 484.649 / 543.787 | 693.306 / 856.715 / 632.173 |
+
+Treat the pooled numbers as directional. With the preloaded combination,
+the two rounds yielded 422.5 and 1,300.8 transfers/s. Adding only peer
+encoding reuse improved throughput and P99 against the control in both
+pooled 64-outstanding workloads. Its CPU per transfer remained higher
+than JRaft's. No individual or combined change met the consistent lead
+criterion. See [the decisions and commands](../engineering/Apply-Read-2026-12-14.md).
+
 ### Bounded lookahead and worker wakeups
 
 The [four-way comparison](analysis/2026-12-13-write-lookahead/final-report.en.md)

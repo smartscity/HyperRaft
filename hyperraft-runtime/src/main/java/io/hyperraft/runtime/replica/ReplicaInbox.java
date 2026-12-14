@@ -249,6 +249,16 @@ final class ReplicaInbox {
     }
 
     /**
+     * Extra collection must yield to local control. The ordinary head check
+     * runs this predicate under the admission lock and dispatches outside it.
+     */
+    boolean drainAdditionalAcknowledgement(java.util.function.Predicate<PeerMessage> eligible,
+                                           Consumer<PeerMessage> handler) {
+        return drainAcknowledgement(message ->
+                changes.isEmpty() && transfers.isEmpty() && eligible.test(message), handler);
+    }
+
+    /**
      * Transfers one bounded work item under the monitor, then invokes its handler
      * on the single dispatcher outside that monitor. Agent serializes lifecycle
      * stop with execution; the transferred work owns callback failure completion.

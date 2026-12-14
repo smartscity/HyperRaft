@@ -93,12 +93,12 @@ final class ReplicaStorage {
      * does the failure continuation own the append receipts.
      */
     void submitAppend(AppendCommitWindow prefix, Runnable io, Runnable after, Consumer<Throwable> failed) {
-        submitAppend(0, prefix, io, after, failed);
+        submitAppend(null, prefix, io, after, failed);
     }
 
-    void submitAppend(long last, AppendCommitWindow prefix, Runnable io, Runnable after,
+    void submitAppend(LeaderPublication publication, AppendCommitWindow prefix, Runnable io, Runnable after,
                       Consumer<Throwable> failed) {
-        submit(io, after, failed, Kind.APPEND, prefix, last);
+        submit(io, after, failed, Kind.APPEND, prefix, publication);
     }
 
     /**
@@ -129,18 +129,27 @@ final class ReplicaStorage {
     }
 
     /**
+     * Only a successfully completed pair can use a second collection pass.
+     * A standalone commit has no associated data publication.
+     */
+    boolean collectingPairedAppend() {
+        return writes.pairedAcks() && collectingPublication()
+                && pending.publication() != null && pending.publication().second() != null;
+    }
+
+    /**
      * The pipeline can bind a successor before append completion using the
      * immutable submitted range. Its I/O and peer offers remain behind that
      * append. Earlier peer offers require a stable tail commit.
      */
     boolean permitsReservation() {
         return pending != null && (pending.kind() == Kind.TAIL_COMMIT
-                || pipeline() && pending.kind() == Kind.APPEND && pending.lastReserved() > 0);
+                || pipeline() && pending.publication() != null);
     }
 
     long reservationBase() {
-        return pending != null && pending.kind() == Kind.APPEND
-                ? pending.lastReserved() : log.lastIndex();
+        return pending != null && pending.publication() != null
+                ? pending.publication().entries().getLast().index() : log.lastIndex();
     }
 
     /**
@@ -162,11 +171,11 @@ final class ReplicaStorage {
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
                         Kind kind, AppendCommitWindow prefix) {
-        submit(io, after, failed, kind, prefix, 0);
+        submit(io, after, failed, kind, prefix, null);
     }
 
     private void submit(Runnable io, Runnable after, Consumer<Throwable> failed,
-                        Kind kind, AppendCommitWindow prefix, long lastReserved) {
+                        Kind kind, AppendCommitWindow prefix, LeaderPublication publication) {
         if (pending != null) {
             throw new IllegalStateException("storage operation already in flight");
         }
@@ -176,7 +185,7 @@ final class ReplicaStorage {
             }
             completionSignal.observeOwner();
             CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
-            pending = new Operation(future, after, failed, kind, prefix, lastReserved);
+            pending = new Operation(future, after, failed, kind, prefix, publication);
             future.whenComplete((ignored, failure) -> completionSignal.signal());
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
@@ -286,13 +295,15 @@ final class ReplicaStorage {
      * Samples the process options once. An ordinary adapter cannot
      * opt in to memory-only prefix reads or pipeline publication.
      */
-    private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline, boolean commitSharing) {
+    private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline, boolean commitSharing,
+                               boolean pairedAcks) {
         static WritePolicy select(LogStorage log) {
             if (log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)) {
                 boolean pipeline = Boolean.getBoolean(WRITE_PIPELINE);
-                return new WritePolicy(capable, pipeline, pipeline && WriteTuning.commitSharing());
+                return new WritePolicy(capable, pipeline, pipeline && WriteTuning.commitSharing(),
+                        pipeline && WriteTuning.pairedAcks());
             }
-            return new WritePolicy(null, false, false);
+            return new WritePolicy(null, false, false, false);
         }
     }
 
@@ -314,5 +325,5 @@ final class ReplicaStorage {
 
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            Kind kind, AppendCommitWindow prefix, long lastReserved) {}
+            Kind kind, AppendCommitWindow prefix, LeaderPublication publication) {}
 }

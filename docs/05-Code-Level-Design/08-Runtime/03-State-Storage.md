@@ -52,6 +52,17 @@ close. An idle worker waiting for that permit has a 10 ms fallback.
 It always rechecks the lifecycle and drains the original FIFO. Notification
 does not grant admission, publish a commit or select an execution order.
 
+With [batched committed reads](../../engineering/Apply-Read-2026-12-14.md),
+`ApplyGroup` selects a reader factory once and opens a fresh cursor for
+each drain. The reader requests up to 32 entries within both the durable
+commit and the remaining work budget. A miss in the
+[storage cache](../05-Storage/01-Log.md#optional-committed-cache-cursor)
+uses single reads through the requested end. Each entry still checks
+admission, Group status, the committed boundary and the expected index.
+Only a successful callback advances the data entry. Control entries
+consume a slot without invoking business code. Failure leaves progress
+at the last successful index. Unconsumed references leave scope on return.
+
 Mailbox capacity reserves one coalesced Apply slot per maximum hosted Group,
 the configured Query capacity, and two auxiliary slots per maximum hosted
 Group. Snapshot and progress-sampling commands share the bounded auxiliary

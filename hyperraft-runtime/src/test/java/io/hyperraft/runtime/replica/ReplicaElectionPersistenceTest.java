@@ -1490,6 +1490,19 @@ class ReplicaElectionPersistenceTest {
                     .toList();
         }
 
+        /**
+         * Returns recorded nonempty replication requests, including the election no-op.
+         */
+        List<PeerMessage> sentDataTo(NodeId peer) {
+            if (!peer.equals(B) && !peer.equals(C)) {
+                throw new IllegalArgumentException("unknown remote peer");
+            }
+            return (peer.equals(B) ? transport.toB : transport.toC).stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION)
+                    .filter(message -> !RaftPeerCodec.replication(message.payload()).entries().isEmpty())
+                    .toList();
+        }
+
         void acknowledgeFromB(PeerMessage request, long index) {
             replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
                     request.requestId(), CLUSTER, GROUP, B,

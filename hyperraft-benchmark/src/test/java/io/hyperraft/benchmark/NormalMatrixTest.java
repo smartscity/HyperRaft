@@ -74,8 +74,25 @@ class NormalMatrixTest {
     @Test
     void scenarioRejectsBoundsBeforeStartingNodes() {
         assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 5, 29, 64, 4096, 0, 0, 32));
-        assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 1, 29, 129, 4096, 0, 0, 32));
+        assertEquals(256, new MatrixScenario("wide", 1, 29, 256, 4096, 0, 0, 32).inflight());
+        assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 1, 29, 257, 4096, 0, 0, 32));
+        assertThrows(IllegalArgumentException.class,
+                () -> new FixedAccountDriver().drive(new FakeTarget(1, 1, false), 512, 1, 257, 0));
         assertThrows(IllegalArgumentException.class, () -> new AccountPayloadCodec(32769));
+    }
+
+    @Test
+    void wideDriverReclaimsCallbacksBeforeRefill() {
+        var target = new FakeTarget(1, 1, false);
+        target.deferRelease = true;
+        var clock = new AtomicLong();
+        var result = new FixedAccountDriver(clock::get, () -> clock.addAndGet(1_000_000))
+                .drive(target, 513, 1, 256, 0);
+        assertTrue(result.valid());
+        assertEquals(513, result.rows().size());
+        assertEquals(256, result.pendingHighWater());
+        assertEquals(256, target.highWater);
+        assertEquals(Map.of("group-1", 513L), result.issuedPerGroup());
     }
 
     @Test
@@ -269,23 +286,33 @@ class NormalMatrixTest {
      * A larger backlog than the timing runs allows two complete successors
      * behind an active batch. Manual worker tests verify their exact order.
      */
-    @Test
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"HYPERRAFT,128", "HYPERRAFT,256", "JRAFT,256"})
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void wideLookaheadPreservesEveryReceiptAcrossThreeReplicas(@TempDir Path root) {
+    void wideLookaheadPreservesEveryReceiptAcrossThreeReplicas(BenchmarkEngine engine, int limit,
+                                                              @TempDir Path root) {
         var previous = new java.util.LinkedHashMap<String, String>();
         for (String key : List.of("orderedWrites", "journalV2", "writePipeline", "adaptiveAck",
                 "batchPolicy", "followerCoalescing", "efficientDispatch", "multiReserve",
-                "commitSharing", "applyWakeup", "replicaIdle")) {
+                "commitSharing", "applyWakeup", "replicaIdle", "applyBatchRead", "pairedAcks", "peerFanout")) {
             String name = "hyperraft.experimental." + key;
             previous.put(name, System.setProperty(name, "true"));
         }
         String window = "benchmark.replication.requests";
         previous.put(window, System.setProperty(window, "2"));
-        try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
-            var result = new FixedAccountDriver().drive(fleet, 384, 1, 128, 0);
+        previous.put("benchmark.alignJraft", System.setProperty("benchmark.alignJraft", "true"));
+        String alignment = "benchmark.replication.windowAlignment";
+        previous.put(alignment, System.setProperty(alignment, "EFFECTIVE_V1"));
+        try (var fleet = MatrixAccountFleet.open(engine, root, 1, 29)) {
+            if (engine == BenchmarkEngine.HYPERRAFT) {
+                for (String option : List.of("applyBatchRead", "pairedAcks", "peerFanout")) {
+                    assertEquals(true, fleet.nativeSettings().get(option), option);
+                }
+            }
+            var result = new FixedAccountDriver().drive(fleet, 384, 1, limit, 0);
             assertTrue(result.valid(), result.rows().toString());
-            assertEquals(128, result.pendingHighWater());
+            assertEquals(limit, result.pendingHighWater());
             assertEquals(Map.of("group-1", 384L), result.issuedPerGroup());
             fleet.verify(Duration.ofSeconds(20));
             fleet.verifyHistory(result.issuedPerGroup());
@@ -316,6 +343,8 @@ class NormalMatrixTest {
         private final List<Waiting> pending = new ArrayList<>();
         private UnaryOperator<Result> response = UnaryOperator.identity();
         private int polls;
+        private boolean deferRelease;
+        private int highWater;
 
         FakeTarget(int groups, int every, boolean fail) {
             this.groups = java.util.stream.IntStream.rangeClosed(1, groups)
@@ -333,6 +362,7 @@ class NormalMatrixTest {
         public CompletableFuture<Result> submit(GroupId group, Request request, Duration timeout) {
             var result = new CompletableFuture<Result>();
             pending.add(new Waiting(request, result));
+            highWater = Math.max(highWater, pending.size());
             return result;
         }
 
@@ -341,6 +371,7 @@ class NormalMatrixTest {
             if (++polls % every != 0) {
                 return false;
             }
+            pending.removeIf(write -> write.result().isDone());
             for (var write : pending) {
                 if (fail) {
                     write.result().completeExceptionally(new IllegalStateException("injected native failure"));
@@ -351,7 +382,9 @@ class NormalMatrixTest {
                             balance - id % 2, balance + id % 2, id)));
                 }
             }
-            pending.clear();
+            if (!deferRelease) {
+                pending.clear();
+            }
             return true;
         }
 

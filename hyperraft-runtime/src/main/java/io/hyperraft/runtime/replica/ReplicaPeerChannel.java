@@ -21,11 +21,12 @@ import java.util.concurrent.CompletionStage;
 /**
  * Adapter from typed Raft payloads to the existing peer envelope and transport.
  */
-final class ReplicaPeerChannel {
+final class ReplicaPeerChannel implements ReplicationSender {
     private final ReplicaTopology topology;
     private final PeerTransport transport;
     private final MembershipLog membership;
     private final ReplicaLifecycle lifecycle;
+    private final boolean shareBodies = Boolean.getBoolean("hyperraft.experimental.peerFanout");
     private long sequence;
 
     ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
@@ -62,11 +63,25 @@ final class ReplicaPeerChannel {
     }
 
     /**
+     * Limits shared encoding to the current multi-peer plan. Delayed
+     * continuations acquire a new sender when their own turn arrives.
+     */
+    ReplicationSender forPlan(AppendReplicationPlan plan) {
+        return shareBodies && plan.offers().size() > 1
+                ? new ReplicationFanout(this, RaftPeerCodec::encode) : this;
+    }
+
+    /**
      * Returns the local transport offer. Only a correlated peer response
      * can establish remote replication progress.
      */
-    CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
-        return send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
+    @Override
+    public CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
+        return sendReplication(peer, id, RaftPeerCodec.encode(request));
+    }
+
+    CompletionStage<Void> sendReplication(NodeId peer, long id, byte[] payload) {
+        return send(peer, MessageType.REPLICATION, id, payload);
     }
 
     void replicationResult(PeerRequest<?> request, ReplicationResult result) {

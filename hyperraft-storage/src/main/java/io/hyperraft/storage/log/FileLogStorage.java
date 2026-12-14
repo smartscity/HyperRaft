@@ -8,6 +8,8 @@ import io.hyperraft.storage.file.DurableFileIo;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -193,6 +195,50 @@ public final class FileLogStorage implements PrefixCommitStorage {
         checkHealthy();
         return Optional.of(new ReplicationLogBatch(previous,
                 prefix == null ? observed.boundaryTerm() : prefix.term(), cached.subList(0, count)));
+    }
+
+    /**
+     * Captures only a complete cache hit below the observed durable commit.
+     * The cache bounds the retained identities and never calls the consumer.
+     */
+    @Override
+    public Iterator<LogEntry> tryReadCommittedBatch(long fromInclusive, long toInclusive) {
+        checkHealthy();
+        DurableLogMetadata observed = metadata;
+        if (fromInclusive <= observed.boundaryIndex() || toInclusive < fromInclusive
+                || toInclusive > observed.commitIndex()) {
+            return Collections.emptyIterator();
+        }
+        var batch = recent.entries(fromInclusive, toInclusive);
+        if (batch == null || metadata != observed) {
+            return Collections.emptyIterator();
+        }
+        checkHealthy();
+        return new CommittedRange(batch.iterator());
+    }
+
+    /**
+     * Keeps the same poisoned-owner and snapshot barriers as a single read.
+     * A newer monotone append cannot change a committed identity.
+     */
+    @lombok.RequiredArgsConstructor
+    private final class CommittedRange implements Iterator<LogEntry> {
+        private final Iterator<LogEntry> entries;
+
+        @Override
+        public boolean hasNext() {
+            return entries.hasNext();
+        }
+
+        @Override
+        public LogEntry next() {
+            checkHealthy();
+            LogEntry entry = entries.next();
+            if (entry.index() <= metadata.boundaryIndex()) {
+                throw new IllegalStateException("committed entry compacted during apply");
+            }
+            return entry;
+        }
     }
 
     /**

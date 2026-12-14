@@ -6,6 +6,7 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.observability.metric.ReplicationObservation;
 import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.replication.leader.ReplicationProgress;
@@ -141,10 +142,11 @@ final class LeaderReplicationFlow {
      */
     void sendAppend(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         requireActiveOffer(plan);
+        var sender = peers.forPlan(plan);
         for (AppendReplicationPlan.Offer offer : plan.offers()) {
-            trackAndSend(offer.peer(), offer.request());
+            trackAndSend(offer.peer(), offer.request(), sender);
             if (!adjacent.isEmpty()) {
-                continueOffer(offer, adjacent);
+                continueOffer(offer, adjacent, sender);
             }
         }
     }
@@ -156,15 +158,17 @@ final class LeaderReplicationFlow {
      */
     void sendContinuation(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         requireActiveOffer(plan);
+        var sender = peers.forPlan(plan);
         for (var offer : plan.offers()) {
-            continueOffer(offer, adjacent);
+            continueOffer(offer, adjacent, sender);
         }
     }
 
-    private void continueOffer(AppendReplicationPlan.Offer offer, List<LogEntry> adjacent) {
+    private void continueOffer(AppendReplicationPlan.Offer offer, List<LogEntry> adjacent,
+                               ReplicationSender sender) {
         var next = session.continuation(offer.peer(), offer.request(), adjacent);
         if (next != null) {
-            trackAndSend(offer.peer(), next);
+            trackAndSend(offer.peer(), next, sender);
         }
     }
 
@@ -239,7 +243,7 @@ final class LeaderReplicationFlow {
             }
             var retry = session.retry(peer, now);
             if (retry != null) {
-                transmit(peer, retry);
+                transmit(peer, retry, peers);
                 sent = true;
                 continue;
             }
@@ -255,7 +259,7 @@ final class LeaderReplicationFlow {
             var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
             if (hot != null) {
                 long id = peers.nextRequestId();
-                transmit(peer, session.track(peer, id, hot, now));
+                transmit(peer, session.track(peer, id, hot, now), peers);
                 if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
                     send(peer);
                 }
@@ -288,16 +292,16 @@ final class LeaderReplicationFlow {
     private void replicate(NodeId peer, List<LogEntry> entries) {
         var request = session.next(peer, election.currentTerm(), storage.log().commitIndex(),
                 entries);
-        trackAndSend(peer, request);
+        trackAndSend(peer, request, peers);
     }
 
-    private void trackAndSend(NodeId peer, io.hyperraft.core.protocol.Replication request) {
+    private void trackAndSend(NodeId peer, Replication request, ReplicationSender sender) {
         long id = peers.nextRequestId();
-        transmit(peer, session.track(peer, id, request, System.nanoTime()));
+        transmit(peer, session.track(peer, id, request, System.nanoTime()), sender);
     }
 
-    private void transmit(NodeId peer, LeaderReplicationSession.Request attempt) {
-        credit.offered(attempt, peers.replicate(peer, attempt.id(), attempt.replication()));
+    private void transmit(NodeId peer, LeaderReplicationSession.Request attempt, ReplicationSender sender) {
+        credit.offered(attempt, sender.replicate(peer, attempt.id(), attempt.replication()));
         var entries = attempt.replication().entries();
         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, entries);
         long bytes = 0;

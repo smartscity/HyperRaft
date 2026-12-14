@@ -1,6 +1,8 @@
 package io.hyperraft.storage.log;
 
 import io.hyperraft.core.log.LogEntry;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +28,18 @@ public interface LogStorage {
     default Optional<ReplicationLogBatch> tryReadReplicationBatch(
             long nextIndex, int maxEntries, int maxBytes) {
         return Optional.empty();
+    }
+
+    /**
+     * Attempts an inclusive committed range from memory without cold I/O.
+     *
+     * <p>Return a contiguous, complete immutable range or an empty iterator
+     * on a miss. The State worker consumes it in one drain, in order, with
+     * snapshot installation serialized. Failures must remain visible at
+     * consumption. Adapters without this capability retain single reads.
+     */
+    default Iterator<LogEntry> tryReadCommittedBatch(long fromInclusive, long toInclusive) {
+        return Collections.emptyIterator();
     }
 
     void append(LogEntry entry);

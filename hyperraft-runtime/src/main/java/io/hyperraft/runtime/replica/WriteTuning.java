@@ -34,4 +34,8 @@ final class WriteTuning {
     static boolean commitSharing() {
         return Boolean.getBoolean("hyperraft.experimental.commitSharing");
     }
+
+    static boolean pairedAcks() {
+        return Boolean.getBoolean("hyperraft.experimental.pairedAcks");
+    }
 }
