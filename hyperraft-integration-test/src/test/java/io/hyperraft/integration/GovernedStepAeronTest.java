@@ -225,8 +225,7 @@ class GovernedStepAeronTest {
     }
 
     private int leader(ClusterHarness cluster) throws Exception {
-        cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
-        int leader = cluster.leaderIndex(GROUP);
+        int leader = cluster.awaitCommittedLeader(GROUP, WAIT);
         get(cluster.server(leader).replica(GROUP).transfers().confirm(UUID.randomUUID(), 0, null, null, BUDGET));
         return leader;
     }

@@ -126,8 +126,11 @@ final class ReplicaAssembler {
                 storage.pipeline() && WriteTuning.multiReserve());
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
                 reservations, opportunity, credit);
+        java.util.function.LongPredicate afterCommit = appends::combineOnAcknowledgement;
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
-                appends::combineOnAcknowledgement);
+                storage.pipeline() && WriteTuning.commitCarry()
+                        ? new CommitCarry(appends, inbox, session, timeline, election) : afterCommit,
+                afterCommit);
         var dispatcher =
                 new PeerMessageDispatcher(
                         Map.of(
@@ -159,6 +162,7 @@ final class ReplicaAssembler {
                 diagnostics,
                 new ReplicaStateSampler(topology, election, protocol, lifecycle, log, apply,
                         diagnostics, identity.incarnation()),
-                observation.agent());
+                observation.agent(),
+                InboxPolling.select(inbox, protocol));
     }
 }

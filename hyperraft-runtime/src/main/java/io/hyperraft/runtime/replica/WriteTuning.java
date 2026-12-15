@@ -38,4 +38,8 @@ final class WriteTuning {
     static boolean pairedAcks() {
         return Boolean.getBoolean("hyperraft.experimental.pairedAcks");
     }
+
+    static boolean commitCarry() {
+        return Boolean.getBoolean("hyperraft.experimental.commitCarry");
+    }
 }

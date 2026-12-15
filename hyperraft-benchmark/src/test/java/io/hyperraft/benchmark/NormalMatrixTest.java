@@ -287,17 +287,27 @@ class NormalMatrixTest {
      * behind an active batch. Manual worker tests verify their exact order.
      */
     @ParameterizedTest
-    @org.junit.jupiter.params.provider.CsvSource({"HYPERRAFT,128", "HYPERRAFT,256", "JRAFT,256"})
+    @org.junit.jupiter.params.provider.CsvSource({"HYPERRAFT,128,false", "HYPERRAFT,256,false",
+            "JRAFT,256,false", "HYPERRAFT,128,true", "HYPERRAFT,256,true"})
     @Timeout(120)
     @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void wideLookaheadPreservesEveryReceiptAcrossThreeReplicas(BenchmarkEngine engine, int limit,
-                                                              @TempDir Path root) {
+                                                              boolean cost, @TempDir Path root) {
         var previous = new java.util.LinkedHashMap<String, String>();
+        var experiments = List.of("compactEncoding", "leanPolling", "commitCarry");
         for (String key : List.of("orderedWrites", "journalV2", "writePipeline", "adaptiveAck",
                 "batchPolicy", "followerCoalescing", "efficientDispatch", "multiReserve",
-                "commitSharing", "applyWakeup", "replicaIdle", "applyBatchRead", "pairedAcks", "peerFanout")) {
+                "commitSharing", "applyWakeup", "replicaIdle", "peerFanout")) {
             String name = "hyperraft.experimental." + key;
             previous.put(name, System.setProperty(name, "true"));
+        }
+        for (String key : List.of("applyBatchRead", "pairedAcks")) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, Boolean.toString(!cost)));
+        }
+        for (String key : experiments) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, Boolean.toString(cost)));
         }
         String window = "benchmark.replication.requests";
         previous.put(window, System.setProperty(window, "2"));
@@ -306,8 +316,12 @@ class NormalMatrixTest {
         previous.put(alignment, System.setProperty(alignment, "EFFECTIVE_V1"));
         try (var fleet = MatrixAccountFleet.open(engine, root, 1, 29)) {
             if (engine == BenchmarkEngine.HYPERRAFT) {
-                for (String option : List.of("applyBatchRead", "pairedAcks", "peerFanout")) {
-                    assertEquals(true, fleet.nativeSettings().get(option), option);
+                var actual = fleet.nativeSettings();
+                assertEquals(true, actual.get("peerFanout"));
+                assertEquals(!cost, actual.get("applyBatchRead"));
+                assertEquals(!cost, actual.get("pairedAcks"));
+                for (String option : experiments) {
+                    assertEquals(cost, actual.get(option), option);
                 }
             }
             var result = new FixedAccountDriver().drive(fleet, 384, 1, limit, 0);

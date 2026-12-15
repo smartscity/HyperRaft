@@ -1,0 +1,9 @@
+OpenJDK 21.0.12.1 Homebrew, 64-bit Server VM
+SHA-256
+e742df6efdfe9941d3f2fa9705512662a389f28dc0f0b13836da14630f6962c7  hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-runtime-0.1.0.jar
+641bd5c175370969ad2ab75c352b601bd684cf666147bc130abcb898c2412cd9  hyperraft-benchmark/build/install/hyperraft-benchmark/lib/hyperraft-core-0.1.0.jar
+3892e9cb790c5cc86ba15b424933faa3328e0240dc3884c38a11fce34db4c935  docs/benchmark/evidence/2026-12-15-encoding/EncodingAllocation.java
+
+entries payloadBytes bodyBytes calls referenceBytes compactBytes
+32 29 1647 128 624640 231424
+32 1024 33487 128 12826624 4306944

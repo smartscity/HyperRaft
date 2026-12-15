@@ -18,6 +18,7 @@ import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public final class RaftPeerCodec {
     private static final byte REPLICATION_VERSION = 3;
@@ -74,11 +75,24 @@ public final class RaftPeerCodec {
         }
     }
 
+    /**
+     * Selects the stateless replication encoder at channel construction.
+     * Each invocation returns its own array with the existing wire layout.
+     */
+    public static Function<Replication, byte[]> replicationEncoder() {
+        return Boolean.getBoolean("hyperraft.experimental.compactEncoding")
+                ? request -> encode(request, EntryPayload.DIRECT) : RaftPeerCodec::encode;
+    }
+
     public static byte[] encode(Replication replication) {
+        return encode(replication, EntryPayload.DEFENSIVE);
+    }
+
+    private static byte[] encode(Replication replication, EntryPayload access) {
         byte[] leader = idBytes(replication.leaderId());
         int size = 1 + 8 * 4 + 4 * 2 + leader.length;
         for (LogEntry entry : replication.entries()) {
-            int length = entry.payload().length;
+            int length = access.length(entry);
             if (length > MAX_ENTRY_BYTES) {
                 throw new IllegalArgumentException("LogEntry payload too large");
             }
@@ -95,7 +109,6 @@ public final class RaftPeerCodec {
         bytes.putInt(leader.length).put(leader);
         bytes.putInt(replication.entries().size());
         for (LogEntry entry : replication.entries()) {
-            byte[] payload = entry.payload();
             bytes.putLong(entry.index())
                     .putLong(entry.term())
                     .put((byte) switch (entry.kind()) {
@@ -103,9 +116,47 @@ public final class RaftPeerCodec {
                         case NO_OP -> 2;
                         case CONFIGURATION -> 3;
                     });
-            bytes.putInt(payload.length).put(payload);
+            access.write(bytes, entry);
         }
         return bytes.array();
+    }
+
+    /**
+     * The body has one exact-sized heap buffer. Direct writes can copy to
+     * its private array after the complete size check, without a scratch
+     * array or an externally supplied buffer implementation.
+     */
+    private enum EntryPayload {
+        DEFENSIVE {
+            @Override
+            int length(LogEntry entry) {
+                return entry.payload().length;
+            }
+
+            @Override
+            void write(ByteBuffer target, LogEntry entry) {
+                BinaryWriter.putBytes(target, entry.payload());
+            }
+        },
+        DIRECT {
+            @Override
+            int length(LogEntry entry) {
+                return entry.payloadLength();
+            }
+
+            @Override
+            void write(ByteBuffer target, LogEntry entry) {
+                int length = entry.payloadLength();
+                target.putInt(length);
+                int offset = target.position();
+                entry.copyPayloadTo(target.array(), target.arrayOffset() + offset);
+                target.position(offset + length);
+            }
+        };
+
+        abstract int length(LogEntry entry);
+
+        abstract void write(ByteBuffer target, LogEntry entry);
     }
 
     public static Replication replication(byte[] payload) {

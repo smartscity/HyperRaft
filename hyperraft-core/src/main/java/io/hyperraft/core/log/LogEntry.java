@@ -38,6 +38,16 @@ public record LogEntry(long index, long term, LogEntryKind kind, byte[] payload)
         return payload.length;
     }
 
+    /**
+     * Copies the entire immutable payload into caller-owned storage at the
+     * specified offset. No reference to either array changes ownership.
+     *
+     * @throws IndexOutOfBoundsException if the destination range is invalid
+     */
+    public void copyPayloadTo(byte[] destination, int offset) {
+        System.arraycopy(payload, 0, destination, offset, payload.length);
+    }
+
     @Override
     public boolean equals(Object other) {
         return other instanceof LogEntry entry && index == entry.index

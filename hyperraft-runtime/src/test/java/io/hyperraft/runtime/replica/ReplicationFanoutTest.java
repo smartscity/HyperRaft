@@ -103,11 +103,38 @@ final class ReplicationFanoutTest {
             assertEquals(List.of(1L, 2L), transport.messages.stream().map(PeerMessage::requestId).toList());
             assertEquals(List.of(9102, 9103), transport.targets.stream().map(Endpoint::port).toList());
         } finally {
-            if (previous == null) {
-                System.clearProperty(OPTION);
-            } else {
-                System.setProperty(OPTION, previous);
-            }
+            restore(OPTION, previous);
+        }
+    }
+
+    @Test
+    void compactBodiesReachBothDirectAndSharedOffersWithIndependentEnvelopes() {
+        String compact = "hyperraft.experimental.compactEncoding";
+        String oldCompact = System.setProperty(compact, "true");
+        String oldFanout = System.setProperty(OPTION, "true");
+        ReplicaPeerChannel channel;
+        try {
+            channel = channel();
+        } finally {
+            restore(compact, oldCompact);
+            restore(OPTION, oldFanout);
+        }
+        var plan = new AppendReplicationPlan(3, List.of(
+                new AppendReplicationPlan.Offer(B, FIRST), new AppendReplicationPlan.Offer(C, FIRST)));
+        var sender = assertInstanceOf(ReplicationFanout.class, channel.forPlan(plan));
+        sender.replicate(B, 11, FIRST);
+        sender.replicate(C, 12, FIRST);
+        channel.replicate(B, 13, NEXT);
+        transport.messages.getFirst().payload()[0] = 0;
+        assertEquals(List.of(FIRST, FIRST, NEXT), transport.requests());
+        assertEquals(List.of(11L, 12L, 13L), transport.messages.stream().map(PeerMessage::requestId).toList());
+    }
+
+    private static void restore(String key, String previous) {
+        if (previous == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, previous);
         }
     }
 

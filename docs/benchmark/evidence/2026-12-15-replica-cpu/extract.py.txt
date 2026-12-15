@@ -1,0 +1,134 @@
+"""Summarize the captured JFR JSON without exposing raw paths, thread names or object addresses."""
+from collections import Counter, defaultdict
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+import sys
+import zipfile
+
+PROFILE = runpy.run_path(str(Path(__file__).with_name("profile.py.txt")))
+AGENT = "io/hyperraft/runtime/replica/ReplicaAgent"
+SOURCE = f"hyperraft-runtime/src/main/java/{AGENT}.java"
+CHECKS = ["status", "acknowledgedHistory", "replicaAgreement", "calculationPlacement"]
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def inputs(root):
+    matrix, = root.glob("output/*/matrix.json")
+    environment = matrix.with_name("environment.json")
+    run = json.loads(matrix.read_text())
+    env = json.loads(environment.read_text())
+    args = json.loads((root / "args.json").read_text())
+    reference = PROFILE["EVIDENCE"]
+    old = json.loads((reference / "run.json").read_text())
+    with zipfile.ZipFile(reference / "source-changes.zip") as archive:
+        source = digest(archive.read(SOURCE))
+    check(source == old["source"]["changedFromBaseline"][SOURCE], "Archived source mismatch")
+    props = old["variants"]["cpu"]
+    settings = run["nativeSettings"]
+    check(all(run[k] == "PASS" for k in CHECKS) and run["engine"] == "HYPERRAFT", "Invalid case")
+    scenario = dict(name="short-history-4096", groups=1, payload=29, inflight=64,
+                    requests=1024, preload=4096, arrivalRate=0, appendEntries=32)
+    check(run["scenario"] == env["scenario"] == scenario and run["accountHistory"] == "SHARED",
+          "Unexpected workload")
+    rows = run["driver"]["rows"]
+    check(len(rows) == 1024 and run["driver"]["pendingHighWater"] == 64
+          and all(row["intent"] == i and row["request"] == i + 4097
+                  and row["group"] == "group-1" and row["outcome"] == "SUCCESS"
+                  for i, row in enumerate(rows)), "Unexpected receipts")
+    flags = env["jvmArguments"]
+    check(flags[:-1] == args["flags"] and flags[-1].startswith("-XX:StartFlightRecording=")
+          and flags[-1].endswith("," + PROFILE["SETTINGS"]), "Unexpected JVM settings")
+    check([s for s in flags if s.startswith("-Dhyperraft.experimental.")] == props,
+          "Unexpected experiment switches")
+    enabled = [s.split("=")[0].split(".")[-1] for s in props]
+    check(all(settings[k] is True for k in enabled)
+          and settings["applyBatchRead"] is settings["pairedAcks"] is False,
+          "Unexpected runtime switches")
+    jars = args["jars"]
+    runtime, = [v for k, v in jars.items() if k.startswith("hyperraft-runtime-")]
+    files = [root / f for f in ("profile.jfr", "data.json", "args.json")] + [matrix, environment]
+    return dict(
+        environment={k: env[k] for k in ("gitCommit", "gitDirty", "jdkVersion", "jdkVendor",
+                                         "os", "architecture", "topology", "storageSyncMode")},
+        scenario=scenario, switches=enabled, checks={k: run[k] for k in CHECKS},
+        warmup=run["warmupRequestsPerGroup"], successfulRows=len(rows),
+        inputSha256={p.name: digest(p.read_bytes()) for p in files},
+        archivedAgentSourceSha256=source, runtimeJarSha256=runtime, jars=len(jars),
+        jarMapSha256=digest(json.dumps(jars, sort_keys=True).encode())
+    )
+
+
+def family(name):
+    if re.fullmatch(r"hyperraft-node-[1-3]-[1-9]", name):
+        return "node worker " + name[-1]
+    if re.fullmatch(r"hyperraft-node-[1-3]-state-[1-9]", name):
+        return "state"
+    if "CompilerThread" in name:
+        return "JIT"
+    if "aeron" in name:
+        return "Aeron"
+    return "main" if name == "main" else "other"
+
+
+def summarize(root):
+    result = inputs(root)
+    groups = defaultdict(Counter)
+    sites = defaultdict(Counter)
+    lines = defaultdict(Counter)
+    events = json.loads((root / "data.json").read_text())["recording"]["events"]
+    for event in events:
+        values = event["values"]
+        thread = (values.get("eventThread") or {}).get("javaName") or ""
+        if event["type"] == "jdk.ThreadCPULoad":
+            group = groups[family(thread)]
+            group["loadSamples"] += 1
+            group["summedLoad"] += values["user"] + values["system"]
+        if event["type"] != "jdk.ObjectAllocationSample":
+            continue
+        group = groups[family(thread)]
+        weight = values["weight"]
+        group["allocationSamples"] += 1
+        group["weightBytes"] += weight
+        frames = (values.get("stackTrace") or {}).get("frames", [])
+        for frame in frames[:5]:
+            method = frame["method"]
+            if method["type"]["name"] != AGENT or method["name"] != "step":
+                continue
+            line = frame["lineNumber"]
+            group["stepWeightBytes"] += weight
+            lines[line]["samples"] += 1
+            lines[line]["weightBytes"] += weight
+            kind = values["objectClass"]["name"].replace(".", "/")
+            if kind.startswith(AGENT + "$$Lambda/"):
+                group["stepLambdaWeightBytes"] += weight
+                site = sites[line, frame["bytecodeIndex"]]
+                site["samples"] += 1
+                site["weightBytes"] += weight
+                lines[line]["lambdaWeightBytes"] += weight
+            break
+    total = sum(groups.values(), Counter())
+    check(total["summedLoad"] > 0 and total["allocationSamples"] > 0, "Missing JFR events")
+    for row in groups.values():
+        row["percentOfSummedLoad"] = round(100 * row["summedLoad"] / total["summedLoad"], 2)
+        row["summedLoad"] = round(row["summedLoad"], 6)
+    total["summedLoad"] = round(total["summedLoad"], 6)
+    result.update(scope="Whole JVM recording, first five exported frames, one attribution per sample",
+                  totals=total, groups=groups, stepBySourceLine=lines,
+                  stepLambdaSites=[dict(line=line, bci=bci, **row)
+                                   for (line, bci), row in sorted(sites.items())])
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps(summarize(Path(sys.argv[1])), indent=2, sort_keys=True))

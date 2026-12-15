@@ -327,7 +327,7 @@ final class LeaderReplicationFlow {
         }
     }
 
-    void onResult(PeerRequest<ReplicationResult> reply, LongPredicate readySuccessor) {
+    void onResult(PeerRequest<ReplicationResult> reply, LongPredicate onIdle, LongPredicate afterCommit) {
         switch (session.acknowledge(reply, election.currentTerm())) {
             case IGNORED -> {
                 return;
@@ -336,7 +336,7 @@ final class LeaderReplicationFlow {
                     reply.payload().matchIndex());
             case ADVANCED -> {
                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-                advanceCommit(readySuccessor, readySuccessor);
+                advanceCommit(onIdle, afterCommit);
                 if (session.behind(reply.source(), storage.log().lastIndex())) {
                     send(reply.source());
                 }

@@ -17,6 +17,7 @@ import io.hyperraft.transport.peer.PeerTransport;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 
 /**
  * Adapter from typed Raft payloads to the existing peer envelope and transport.
@@ -27,6 +28,7 @@ final class ReplicaPeerChannel implements ReplicationSender {
     private final MembershipLog membership;
     private final ReplicaLifecycle lifecycle;
     private final boolean shareBodies = Boolean.getBoolean("hyperraft.experimental.peerFanout");
+    private final Function<Replication, byte[]> encoder = RaftPeerCodec.replicationEncoder();
     private long sequence;
 
     ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
@@ -68,7 +70,7 @@ final class ReplicaPeerChannel implements ReplicationSender {
      */
     ReplicationSender forPlan(AppendReplicationPlan plan) {
         return shareBodies && plan.offers().size() > 1
-                ? new ReplicationFanout(this, RaftPeerCodec::encode) : this;
+                ? new ReplicationFanout(this, encoder) : this;
     }
 
     /**
@@ -77,7 +79,7 @@ final class ReplicaPeerChannel implements ReplicationSender {
      */
     @Override
     public CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
-        return sendReplication(peer, id, RaftPeerCodec.encode(request));
+        return sendReplication(peer, id, encoder.apply(request));
     }
 
     CompletionStage<Void> sendReplication(NodeId peer, long id, byte[] payload) {

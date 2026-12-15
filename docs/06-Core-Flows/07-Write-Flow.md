@@ -88,6 +88,13 @@ The State worker can then retrieve a hot committed range while retaining
 the individual index, execution, error and local result boundary for
 each entry. These choices are independent.
 
+The [replica dispatcher](../05-Code-Level-Design/08-Runtime/02-Replica.md)
+can also reuse its handlers and copy immutable log payloads straight
+into the replication body. With commit carry enabled, one matching
+queued tail reply can be handled before transferring an already qualified
+commit to a ready successor. The dispatcher submits a standalone commit
+if that handoff fails. Neither path waits for a new reply or append.
+
 A separate optional [result replication lane](../05-Code-Level-Design/08-Runtime/09-Result-Replication.md)
 performs ordered COW business preparation, produces one result command per business
 batch and returns individual results after committed apply. Business batching,

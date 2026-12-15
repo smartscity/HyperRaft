@@ -1,0 +1,225 @@
+{
+  "status": "FAILED",
+  "eligible": false,
+  "cases": {
+    "01-before": {
+      "status": "PASS",
+      "tps": 337.81511703395904,
+      "pendingHighWater": 128,
+      "latency": {
+        "count": 1024,
+        "meanMs": 357.0972584199219,
+        "maxMs": 457.184489,
+        "p50Ms": 370.223339,
+        "p95Ms": 455.15413,
+        "p99Ms": 457.043939,
+        "p999Ms": 457.182504
+      },
+      "successful": 1024,
+      "elapsedNanos": 3031243862,
+      "driverDrops": 0,
+      "verifiedHistoryPerGroup": {
+        "group-1": 1024
+      },
+      "committedBefore": {
+        "group-1": 1
+      },
+      "committedAfter": {
+        "group-1": 1025
+      },
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "nativeSettings": {
+        "compactEncoding": false,
+        "durability": "Combined journal force; durable segment checkpoints; committed Apply success",
+        "multiReserve": true,
+        "groups": 1,
+        "journalV2": true,
+        "efficientDispatch": true,
+        "batchPolicy": true,
+        "adaptiveAck": true,
+        "peerFanout": true,
+        "writePipeline": true,
+        "batchWaitNanos": 0,
+        "commitCarry": false,
+        "replicationPolicy": [
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          },
+          {
+            "nativeConfiguredWindow": 2,
+            "nativeInflightByteBudget": 98304,
+            "mode": "EFFECTIVE_V1",
+            "sourceDerivedDataWindow": 2,
+            "requestedEffectiveWindow": 2,
+            "observedDataWindow": "NOT_MEASURED_IN_CASE"
+          }
+        ],
+        "commitSharing": true,
+        "applyWakeup": true,
+        "appendEntries": 32,
+        "followerCoalescing": true,
+        "replicaIdle": true,
+        "applyStripesPerNode": 2,
+        "replicationWindowRequested": 2,
+        "nodes": 3,
+        "orderedWrites": true,
+        "applyBatchRead": false,
+        "pairedAcks": false,
+        "leanPolling": false,
+        "appendBytes": 49152
+      },
+      "storageSyncMode": "checksummed-publication-journal-v2",
+      "workerUsPerSuccess": {
+        "driver": 718.11328125,
+        "node1": 334.9404296875,
+        "node2": 356.35546875,
+        "node3": 129.2607421875,
+        "node4": 129.220703125,
+        "state": 107.345703125,
+        "aeron": 279.2607421875
+      },
+      "cpuMsPerSuccess": 4.57356640625,
+      "allocatedPerSuccess": 20273.765625,
+      "gcCount": 1,
+      "gcMillis": 11
+    },
+    "02-jraft": {
+      "status": "FAILED",
+      "resultStatus": "INVALID",
+      "failure": "java.lang.IllegalStateException: matrix JRaft startup failed",
+      "observedOutcomes": {}
+    },
+    "03-after": {
+      "status": "NOT RUN"
+    },
+    "04-after": {
+      "status": "NOT RUN"
+    },
+    "05-jraft": {
+      "status": "NOT RUN"
+    },
+    "06-before": {
+      "status": "NOT RUN"
+    },
+    "07-diag-before": {
+      "status": "NOT RUN"
+    },
+    "08-diag-after": {
+      "status": "NOT RUN"
+    }
+  },
+  "aggregates": {},
+  "physical": {
+    "01-before": {
+      "counters": {
+        "forces": {
+          "DATA": 118.0,
+          "DIRECTORY": 0.0,
+          "METADATA": 4.0
+        },
+        "appendSeconds": 17.822458693,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.007394344999999999,
+        "storageCount": 123.0
+      },
+      "writeOwner": "node-1",
+      "nodes": {
+        "node-1": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 39.0,
+              "durationCount": 39.0,
+              "seconds": 1.879889516,
+              "meanMs": 48.20229528205128
+            },
+            "METADATA": {
+              "count": 3.0,
+              "durationCount": 3.0,
+              "seconds": 0.170349951,
+              "meanMs": 56.783317000000004
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 40.0,
+              "durationCount": 40.0,
+              "seconds": 2.055856304,
+              "meanMs": 51.39640760000001
+            },
+            "METADATA": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 39.0,
+              "durationCount": 39.0,
+              "seconds": 2.056994776,
+              "meanMs": 52.74345579487179
+            },
+            "METADATA": {
+              "count": 1.0,
+              "durationCount": 1.0,
+              "seconds": 0.019928948000000002,
+              "meanMs": 19.928948000000002
+            },
+            "DIRECTORY": {
+              "count": 0.0,
+              "durationCount": 0.0,
+              "seconds": 0.0,
+              "meanMs": null
+            }
+          }
+        }
+      },
+      "sampledLeaderBefore": [
+        "node-1"
+      ],
+      "sampledLeaderAfter": [
+        "node-1"
+      ],
+      "roleMatchesAppendCounter": true
+    }
+  },
+  "diagnostics": {},
+  "paired": {},
+  "failedCase": "02-jraft",
+  "reason": "child exit 1"
+}

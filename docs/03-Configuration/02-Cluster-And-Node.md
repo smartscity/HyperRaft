@@ -210,6 +210,9 @@ requests a policy. Its fast path also requires the conditions below.
 | `hyperraft.experimental.applyBatchRead` | A State drain with at least two committed entries and sufficient remaining budget can request a complete hot range of up to 32 entries. A cache miss or unsupported store uses individual reads. |
 | `hyperraft.experimental.peerFanout` | When an append plan targets several peers, reuse encoding only for equal replication requests in that send loop. The request identifiers remain distinct. |
 | `hyperraft.experimental.pairedAcks` | A pipeline-capable storage owner collecting a successful two-batch Leader append can inspect two more queued successes subject to control priority. Requires `orderedWrites` and `writePipeline`. |
+| `hyperraft.experimental.compactEncoding` | Copy each immutable entry payload into the final replication body once. Works with direct sends and `peerFanout`. |
+| `hyperraft.experimental.leanPolling` | Reuse replica-local dispatcher callbacks and serialize bounded peer, membership and transfer lanes with the existing inbox monitor. |
+| `hyperraft.experimental.commitCarry` | On the write pipeline, an idle Leader with a qualified durable tail can process one already queued matching data reply before retrying normal commit sharing. No extra wait. Requires `orderedWrites` and `writePipeline`. |
 
 See [State and storage](../05-Code-Level-Design/08-Runtime/03-State-Storage.md)
 and [replication](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline).

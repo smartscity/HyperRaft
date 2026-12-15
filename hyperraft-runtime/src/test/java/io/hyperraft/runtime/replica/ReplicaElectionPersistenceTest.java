@@ -31,6 +31,7 @@ import io.hyperraft.storage.election.FileElectionMetadataStorage;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.storage.log.ConfigurationCodec;
 import io.hyperraft.transport.peer.MessageType;
+import io.hyperraft.transport.peer.PeerAdmission;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
 
@@ -1501,6 +1502,25 @@ class ReplicaElectionPersistenceTest {
                     .filter(message -> message.type() == MessageType.REPLICATION)
                     .filter(message -> !RaftPeerCodec.replication(message.payload()).entries().isEmpty())
                     .toList();
+        }
+
+        /**
+         * Reply to the fresh ReadIndex probe issued after a later data
+         * window opened. The probe carries the older committed index.
+         */
+        void confirmReadFromC(long committed, long match) {
+            long lastData = sentDataTo(C).getLast().requestId();
+            var probe = transport.toC.stream()
+                    .filter(message -> message.type() == MessageType.REPLICATION
+                            && message.requestId() > lastData)
+                    .filter(message -> {
+                        var replication = RaftPeerCodec.replication(message.payload());
+                        return replication.entries().isEmpty() && replication.prevLogIndex() == committed;
+                    })
+                    .findFirst().orElseThrow();
+            var response = new PeerMessage(MessageType.REPLICATION_RESULT, probe.requestId(), CLUSTER, GROUP, C,
+                    RaftPeerCodec.encode(new ReplicationResult(1, true, match, 0)));
+            assertEquals(PeerAdmission.ACCEPTED, replica.onPeerMessage(response));
         }
 
         void acknowledgeFromB(PeerMessage request, long index) {

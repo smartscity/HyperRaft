@@ -26,8 +26,39 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Architecture gate: admitted peer work must never disappear on overload. */
-final class ReplicaInboxBackpressureTest {
+/**
+ * Verifies that admitted peer work survives overload under either queue policy.
+ */
+class ReplicaInboxBackpressureTest {
+    @Test
+    void administrationLanesBoundAdmissionAndRetainPriorityUntilStop() {
+        var inbox = inbox();
+        var target = new NodeId("peer");
+        var action = ReplicaInbox.MembershipAction.ADD_LEARNER;
+        var pending = new ArrayList<java.util.concurrent.CompletableFuture<?>>();
+        for (int i = 0; i < 32; i++) {
+            pending.add(inbox.transferLeadership(target));
+        }
+        assertTrue(inbox.transferLeadership(target).isCompletedExceptionally());
+        for (int i = 0; i < 128; i++) {
+            pending.add(inbox.change(action, target));
+        }
+        assertTrue(inbox.change(action, target).isCompletedExceptionally());
+        pending.forEach(item -> assertFalse(item.isDone()));
+        assertTrue(inbox.drainBatch(peer -> fail(), batch -> fail(), change -> {
+            assertSame(pending.get(32), change.result());
+            assertFalse(Thread.holdsLock(inbox));
+            change.result().complete(null);
+        }, transfer -> fail()));
+        var last = inbox.change(action, target);
+        assertFalse(last.isDone());
+        assertTrue(inbox.transferLeadership(target).isCompletedExceptionally());
+        inbox.stop(new IllegalStateException("test finished"));
+        assertTrue(last.isCompletedExceptionally());
+        assertTrue(pending.remove(32).isDone());
+        pending.forEach(item -> assertTrue(item.isCompletedExceptionally()));
+    }
+
     @Test
     void admittedPeerWakesTheDispatcherAfterNormalAndOverlapChecks() throws Exception {
         try (var dispatcher = Executors.newSingleThreadExecutor()) {
@@ -60,6 +91,32 @@ final class ReplicaInboxBackpressureTest {
         return overlap
                 ? inbox.drainAcknowledgement(message -> true, ignored -> {})
                 : inbox.drain(ignored -> {}, ignored -> {});
+    }
+
+    @Test
+    void transferAdmittedDuringCarrierDecodeKeepsThePeerHeadQueued() {
+        var inbox = inbox();
+        var peer = new NodeId("peer");
+        var head = new PeerMessage(MessageType.REPLICATION_RESULT, 1, new ClusterId("inbox"),
+                new GroupId("group"), peer, new byte[0]);
+        var append = inbox.append(new byte[] {1});
+        assertEquals(PeerAdmission.ACCEPTED, inbox.receive(head));
+        assertNull(inbox.takeCarryReply(message -> {
+            assertFalse(Thread.holdsLock(inbox));
+            inbox.transferLeadership(peer);
+            return new PeerRequest<>(peer, message.requestId(),
+                    new io.hyperraft.core.protocol.ReplicationResult(1, true));
+        }));
+        List<String> events = new ArrayList<>();
+        assertTrue(inbox.drainBatch(ignored -> fail(), ignored -> fail(), ignored -> fail(),
+                transfer -> {
+                    events.add("transfer");
+                    transfer.result().complete(peer);
+                }));
+        assertEquals(List.of("transfer"), events);
+        assertTrue(inbox.drain(message -> assertSame(head, message), ignored -> fail()));
+        inbox.stop(new IllegalStateException("test complete"));
+        assertTrue(append.isCompletedExceptionally());
     }
 
     @Test

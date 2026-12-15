@@ -530,6 +530,38 @@ final class ClusterHarness implements AutoCloseable {
         return leaderIndex(GROUP);
     }
 
+    /**
+     * Waits for a quiescent test cluster to establish its current-term
+     * barrier before the first administrative confirmation or client write.
+     *
+     * <p>A role sample alone can precede the initial durable publication.
+     * Capture the node that actually satisfied the check. A subsequent loss
+     * of leadership still fails the operation without any retry.
+     */
+    int awaitCommittedLeader(GroupId group, Duration timeout) {
+        var selected = new java.util.concurrent.atomic.AtomicInteger(-1);
+        await(() -> {
+            int node = leaderIndex(group);
+            if (node < 0) {
+                return false;
+            }
+            var view = server(node).view(group);
+            if (view.role() != io.hyperraft.consensus.leadership.ReplicaRole.LEADER
+                    || view.commitIndex() == 0 || view.commitIndex() != view.lastLogIndex()
+                    || view.lastLogTerm() != view.currentTerm()) {
+                return false;
+            }
+            for (var peer : activeViews(group)) {
+                if (peer.currentTerm() != view.currentTerm() || !view.nodeId().equals(peer.leaderId())) {
+                    return false;
+                }
+            }
+            selected.set(node);
+            return true;
+        }, timeout);
+        return selected.get();
+    }
+
     int leaderIndex(GroupId groupId) {
         int leader = -1;
         for (int index = 0; index < servers.length; index++) {

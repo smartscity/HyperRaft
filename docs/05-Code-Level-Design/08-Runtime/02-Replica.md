@@ -38,6 +38,13 @@ and signals the dispatcher. An early wake leaves a permit for the next park.
 A wake grants no permission to reorder the queue or bypass outstanding I/O.
 Stop clears the reference. Periodic polling remains available.
 
+[Inbox polling](../../engineering/Write-CPU-2026-12-15.md) can bind
+handlers once at assembly. Each poll still checks the current head and
+protocol state. The inbox monitor serializes every operation on bounded
+peer, change and transfer lanes, including stop and head rechecks.
+Only the lock inside each lane is optional. The append mailbox and
+dispatcher wakeup rules are unchanged.
+
 The election state machine lives in `runtime.replica.election`: only
 `ReplicaElection` crosses that package boundary; `ElectionRound` and
 `ElectionDeadline` stay package-private. Term/vote mutation still belongs to this
@@ -191,6 +198,9 @@ retains up to two encoded replication bodies during a multi-peer append
 send loop. Full immutable request equality includes prefix and commit
 metadata. Each peer retains its own envelope, request ID, tracking and
 offer result. Retries and independent catch-up do not share this scope.
+The channel independently selects a [payload copy strategy](../../engineering/Replication-Encoding-2026-12-15.md)
+that can size immutable entries by length and copy their payloads directly
+into the private replication body. No mutable entry array escapes.
 
 At successful collection, the dispatcher normally processes at most two
 queued same-term successes before rechecking quorum. The optional
@@ -203,6 +213,14 @@ including a prefix shorter than the durable tail, may share a ready
 publication after an ACK or append completion. A standalone commit remains
 mandatory when no successor takes responsibility. No speculative index can
 qualify a vote. See [peer correlation](../04-Replication/03-Progress-Conflict-Catchup.md).
+
+On an idle ACK with the entire durable tail already qualified,
+[commit carry](../../engineering/Commit-Carry-2026-12-15.md) can clear
+one remaining peer reply ahead of queued appends. It requires a live
+same-term data flight for that peer and request ID covering the exact
+tail. The inbox checks head identity and local priority again after
+decoding. The normal carrier policy still decides whether a successor
+is due. The original candidate cannot advance as a result of this check.
 
 With [multiReserve](../../03-Configuration/02-Cluster-And-Node.md#lookahead-and-worker-wakeups),
 `LeaderReservations` can extend a full first reservation with one full

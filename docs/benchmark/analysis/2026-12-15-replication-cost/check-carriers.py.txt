@@ -1,0 +1,61 @@
+"""Check whether a later request had even started at each diagnostic commit.
+
+Run with Python 3.10+ beside evidence/. Uses only emitted monotonic timestamps.
+A request that has started need not have reached the inbox or be eligible.
+"""
+import collections
+import json
+from pathlib import Path
+import zipfile
+
+
+def read(folder, variant):
+    manifest = json.loads((folder / "run.json").read_text())
+    if manifest["status"] != "PASS":
+        raise ValueError("incomplete attempt")
+    case, = [item for item in manifest["cases"] if item["diagnostic"] and item["variant"] == variant]
+    with zipfile.ZipFile(folder / "raw.zip") as archive:
+        def rows(name):
+            return [json.loads(line) for line in archive.read(case["folder"] + "/" + name).splitlines()]
+        events = rows("stages.jfr.jsonl")
+        requests = rows("request-stages.jsonl")
+    times = {e["requestId"]: e["startNanos"] for e in events if e.get("stage") == "REQUEST"}
+    by_index = {r["index"]: times[r["requestId"]] for r in requests}
+    if len(by_index) != len(times) or len(times) != len(requests):
+        raise ValueError("incomplete request correlation")
+    owner, = {e["node"] for e in events if e.get("stage") == "RESERVED"}
+    stages = [e for e in events if e["type"] == "io.hyperraft.WriteStage"
+              and e.get("node") == owner and e.get("group") == "group-1"]
+    commits = json.loads((folder / "summary.json").read_text())["diagnostics"][variant]["commitAdvances"]
+    counts = collections.Counter()
+    for c in commits:
+        n = c["commitThrough"]
+        t, = [e["atNanos"] for e in stages if e["stage"] == "COMMIT_SUBMITTED" and e["lastIndex"] == n]
+        if t != c["dispatched"]:
+            raise ValueError("commit time mismatch")
+        later = [start for index, start in by_index.items() if index > n]
+        if c["mode"] == "shared":
+            counts["shared"] += 1
+        elif c["mode"] == "standalone":
+            if not later:
+                counts["terminal"] += 1
+            elif min(later) > t:
+                counts["future"] += 1
+                print(folder.name, variant, n, "first subsequent issue in ms", (min(later) - t) / 1e6)
+            else:
+                counts["alreadyIssued"] += 1
+        else:
+            counts["unknown"] += 1
+        if folder.name == "empty" and variant == "commit" and n == 68:
+            offsets = {stage: sorted(round((e["atNanos"] - t) / 1e6, 3)
+                       for e in stages if e["stage"] == stage and e["lastIndex"] == n)
+                       for stage in ("ACK", "DURABLE", "COMMIT_DURABLE")}
+            print("index 68, ms relative to submission", offsets)
+    print(folder.name, variant, dict(counts))
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parent / "evidence"
+    for workload in ("empty", "wide128", "wide256"):
+        for policy in ("before", "after", "commit") if workload == "empty" else ("before", "after"):
+            read(root / workload, policy)

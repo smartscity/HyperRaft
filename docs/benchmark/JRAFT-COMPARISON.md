@@ -27,6 +27,25 @@ The [write-path runbook](../../hyperraft-benchmark/WRITE-PATH-RUNBOOK.md#normal-
 links the fixed-work checks and separate timing commands. The December 13
 correctness check passed 128 fixed requests per engine.
 
+### Replication cost, worker CPU and commit durability
+
+The [December 15 follow-up](analysis/2026-12-15-replication-cost/final-report.en.md)
+([中文](analysis/2026-12-15-replication-cost/final-report.zh-CN.md)) takes
+the previous peer fan-out variant as its same-build control. It covers
+36 timed cases and 10 independent diagnostic cases. The first 128-wide
+attempt is archived separately because the JRaft listener could not bind
+before warmup. Only the complete replacement comparison contributes.
+
+The three additions together led that HyperRaft control on throughput,
+mean and P99 in three of eight pairs. They never led JRaft on all three.
+At 64 outstanding, lean polling alone used 6.77% less process CPU per write
+than control with empty history and 11.31% less after preload. With empty
+history its throughput also fell 15.11%. Commit carry alone led JRaft on
+all three latency and throughput measures in both preloaded rounds.
+Its Leader issued 13 metadata forces against 10 for control across those
+two rounds. The observed win cannot be attributed to fewer metadata forces.
+Keep each option experimental. See the [design and validation record](../engineering/Write-CPU-2026-12-15.md).
+
 ### Committed reads, peer encoding and paired acknowledgements
 
 The [December 15 comparison](analysis/2026-12-15-write-ablation/final-report.en.md)

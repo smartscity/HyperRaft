@@ -1,7 +1,7 @@
 # Current Gate results
 
-Generated 2026-12-14 20:01 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
-Final-tree build: Java 21 offline clean build including benchmark, installDist and normalStageTest PASS in 33 min 20 s (100 tasks executed, 989 JUnit entries, 985 passed including 206 integration and 6 diagnostic cases, 4 default skips, 0 failures or errors, 92 Python tests passed). Benchmark: RUN (local short comparison e94a1e095a96, 40 timed cases and 12 separate diagnostics). Combined options led JRaft on throughput, mean and P99 together in 2/8 pairs and the prior settings in 4/8. Formal matrix NOT RUN.
+Generated 2026-12-15 03:24 UTC by `python3 scripts/generate_gate_results.py` from the inventory and Gradle JUnit XML.
+Final-tree build: Java 21 offline clean build including benchmark correctness and normalStageTest with C1 and Serial GC PASS. Benchmark: RUN (local short replication cost comparison, 36 timed cases and 10 independent probes, 2026-12-15). Formal matrix NOT RUN.
 Current Gate totals: 153; PASS=153; FAIL=0; MISSING_TEST=0; MISCLASSIFIED=0.
 A PASS means the mapped test methods passed in the available JUnit reports and the coverage review found them adequate for this Gate's stated assertion.
 Gate closure requires the mapped tests, coverage review, and final-tree clean build to pass together.

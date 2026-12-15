@@ -80,6 +80,15 @@ final class LeaderAppendFlow {
         return storage.pipeline() && combine(null, candidate);
     }
 
+    /**
+     * A held reservation already has a carrier. Only an idle, fully
+     * qualified tail can benefit from clearing one queued peer barrier.
+     */
+    boolean needsCarrier(long candidate) {
+        return !storage.busy() && !reservations.occupied()
+                && candidate == storage.log().lastIndex() && opportunity.available() && canReserve();
+    }
+
     private boolean combine(LeaderPublication predecessor, long candidate) {
         if (storage.pipeline() && reservations.occupied()) {
             return resume(candidate, predecessor);

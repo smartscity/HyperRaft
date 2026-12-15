@@ -13,19 +13,19 @@ operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
 **Local write comparison, December 15, 2026.** On the experimental V2
-pipeline, reusing identical replication encodings was the most promising
-single change at 64 outstanding transfers. With empty history it reached
-618 transfers/s against 356 for the prior settings and 482 for JRaft 1.4.1.
-Its P99 was 256 ms against JRaft's 210 ms. With 4,096 earlier transfers
-it reached 548 transfers/s against JRaft's 615.
+pipeline with peer fan-out, enabling compact encoding, lean polling and
+commit carry together trailed SOFA JRaft 1.4.1 on P99 and process CPU per
+write in all eight paired rounds. Keep the options off by default.
 
-All three changes together led JRaft on throughput, mean and P99 in
-two of eight paired rounds across 64, 128 and 256 outstanding transfers.
-Pooled P99 was higher in all four workloads. The short runs used one
-Group and three local replicas in one JVM on a shared host. All new
-options remain off by default. Default storage remains v1.
-See the [comparison](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.en.md),
-[中文报告](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.zh-CN.md),
+At 64 outstanding transfers after 4,096 earlier writes, commit carry alone
+reached 617 transfers/s against JRaft's 456. P99 was 183 vs 189 ms and
+process CPU per write was 45% higher. With empty history it reached
+357 vs 392 transfers/s. The short runs used one Group and three local
+replicas in one JVM on a shared host. Default storage remains v1.
+See the [current comparison](docs/benchmark/analysis/2026-12-15-replication-cost/final-report.en.md),
+[中文报告](docs/benchmark/analysis/2026-12-15-replication-cost/final-report.zh-CN.md),
+[previous comparison](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.en.md),
+[上一轮报告](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.zh-CN.md),
 [lookahead study](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.en.md),
 [此前预留与唤醒报告](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.zh-CN.md),
 [previous scheduling study](docs/benchmark/analysis/2026-12-13-adaptive-ack/final-report.en.md),

@@ -1,0 +1,196 @@
+"""Verify CPU and force counters, then rebuild diagnostic waits from archived events. Python 3.10+, no JVM or external dependencies."""
+import collections
+import json
+import math
+import statistics
+import zipfile
+from pathlib import Path
+
+
+def require(valid, message):
+    if not valid:
+        raise ValueError(message)
+
+
+def timing(samples):
+    if not samples or min(samples) < 0:
+        return dict(status="UNKNOWN", count=len(samples))
+    tail = sorted(samples)[math.ceil(0.99 * len(samples)) - 1]
+    return dict(status="MEASURED", count=len(samples), meanMs=statistics.mean(samples) / 1e6,
+                p99Ms=tail / 1e6)
+
+
+def split_commit(events, traces, leader):
+    """Partition each durability-to-COMPUTE interval by exact log order, then aggregate."""
+    ordered = sorted(traces, key=lambda x: x['index'])
+    size = len(ordered)
+    require(size > 0 and len(set(x['index'] for x in ordered)) == size, 'missing or duplicated index')
+    owned = [e for e in events if e.get('node') == leader]
+    commits = sorted((e['lastIndex'], e['atNanos']) for e in owned if e.get('stage') == 'COMMIT_DURABLE')
+    require(commits and all(x[0] < y[0] and x[1] <= y[1] for x,y in zip(commits,commits[1:])),
+            'ambiguous commit boundaries')
+    starts = {e['requestId']: e for e in owned if e.get('stage') == 'COMPUTE'}
+    ends = {e['requestId']: e for e in owned if e.get('stage') == 'INSTALL'}
+    groups = collections.defaultdict(list)
+    markers = {}
+    for row in ordered:
+        idx, rid = row['index'], row['requestId']
+        end, durable = next(pair for pair in commits if pair[0] >= idx)
+        t, stop, stages = starts[rid]['startNanos'], ends[rid]['endNanos'], row['stages']
+        require(t - durable == stages['apply_dispatch'] - stages['commit_queue'] - stages['commit_io'],
+                'commit-to-compute disagreement')
+        require(stop - t == stages['compute'] + stages['install'], 'noncontiguous business period')
+        groups[(end,durable)].append((idx, t, stop))
+        markers[idx] = t
+    first, preceding, gaps, totals, individual = [], [], [], [], []
+    for (_, durable), batch in groups.items():
+        head = batch[0][1]
+        previous = None
+        business = 0
+        for idx, t, stop in batch:
+            if previous is not None:
+                require(t >= previous, 'overlapping application intervals')
+                individual.append(t - previous)
+            first.append(head - durable)
+            preceding.append(business)
+            gaps.append(t - head - business)
+            totals.append(t - durable)
+            require(first[-1] + preceding[-1] + gaps[-1] == totals[-1], 'partition mismatch')
+            previous = stop
+            business += stop - t
+    threads = {v['thread'] for v in starts.values()}
+    spans = [e for e in events if e['type'] == 'io.hyperraft.DiagnosticSpan'
+             and e.get('originThread', e.get('thread')) in threads
+             and e.get('stage') in ('APPLY_READ', 'APPLY_BATCH_READ')
+             and e.get('firstIndex') in markers and e['endNanos'] <= markers[e['firstIndex']]]
+    single = [e for e in spans if e['stage']=='APPLY_READ']
+    attempts = [e for e in spans if e['stage']=='APPLY_BATCH_READ']
+    fallback = [a for a in attempts if any(v['firstIndex'] == a['firstIndex']
+                and a['endNanos'] <= v['startNanos'] for v in single)]
+    reads = dict(status='UNKNOWN')
+    indices = [e['firstIndex'] for e in single]
+    keys = [e['firstIndex'] for e in attempts]
+    observed = set(keys) | set(indices)
+    if (len(threads)==1 and len(indices)==len(set(indices)) and len(keys)==len(set(keys))
+            and set(keys) & set(indices) == {v['firstIndex'] for v in fallback}
+            and (observed==set(markers) or (set(keys)-set(indices) and min(markers) in observed))):
+        reads = dict(status='OBSERVED', thread=next(iter(threads)), single=len(single),
+                     attempted=len(attempts), fallback=len(fallback),
+                     batchWithoutSingle=len(attempts)-len(fallback), noSingle=size-len(single),
+                     wallMs=sum(e['endNanos']-e['startNanos'] for e in spans)/1e6)
+    if reads['status']=='OBSERVED':
+        per_index = collections.defaultdict(list)
+        for e in spans:
+            per_index[e['firstIndex']].append((e['startNanos'], e['endNanos']))
+        nested = []
+        for batch in groups.values():
+            previous = None
+            elapsed = 0
+            for idx, t, stop in batch:
+                if previous is not None:
+                    cursor = previous
+                    for a,b in sorted(per_index[idx]):
+                        elapsed += max(0, min(t,b) - max(cursor,a))
+                        cursor = max(cursor, b)
+                nested.append(elapsed)
+                previous = stop
+        require(len(nested)==size and all(0 <= a <= b for a,b in zip(nested,gaps)), 'read outside gap')
+        reads['insideGaps'] = timing(nested)
+    return dict(requests=size, advances=len(groups), first=timing(first), business=timing(preceding),
+                gaps=timing(gaps), individual=timing(individual), total=timing(totals), reads=reads)
+
+
+def verify(archive, case, summary):
+    def rows(name):
+        return [json.loads(line) for line in archive.read(case['folder']+'/'+name+'.jsonl').splitlines()]
+    raw = rows('request-stages')
+    require(len(raw)==case['successful'] and sorted(x['requestId'] for x in raw)==list(range(1,len(raw)+1)),
+            'diagnostic row identity')
+    io = timing([x['stages']['admission'] + x['stages']['storage_queue'] for x in raw])
+    def match(observed, expected):
+        require(all(expected[k] == v for k,v in observed.items()), 'interval values drifted')
+    match(io, summary['intervals']['issueToLogIo'])
+    if case['engine'] == 'JRAFT':
+        require('commitDurableToApply' not in summary['intervals'], 'unexpected JRaft durability marker')
+        return [io]
+    detail = split_commit(rows('stages.jfr'), raw, summary['measured']['leader'])
+    require(detail == summary['commitParts'], 'commit partition differs from raw evidence')
+    match(detail['total'], summary['intervals']['commitDurableToApply'])
+    return [io] + [detail[k] for k in ('total','first','business','gaps')]
+
+
+def verify_resources(archive, run, summary):
+    """Recompute CPU and metadata work from timed cases in the archive."""
+    by_variant = collections.defaultdict(list)
+    for case in run['cases']:
+        if not case['diagnostic']:
+            matrix = json.loads(archive.read(case['folder']+'/matrix.json'))
+            by_variant[case['variant']].append(matrix)
+    require(set(by_variant) == set(summary['aggregates']), 'missing timing groups')
+    for variant, matrices in by_variant.items():
+        stats = summary['aggregates'][variant]
+        writes = sum(len(m['driver']['rows']) for m in matrices)
+        require(writes == 2048 and len(matrices) == 2, 'incomplete timed group')
+        for m in matrices:
+            for key in ('processCpuNanos','allocatedBytes'):
+                before,after = m['resourcesBefore'][key],m['resourcesAfter'][key]
+                known = isinstance(before,int) and isinstance(after,int) and after>=before
+                value = after-before if known else 'UNKNOWN'
+                require(m['resourcesDelta'][key]==value, 'process resource delta mismatch')
+        cpu = sum(m['resourcesDelta']['processCpuNanos'] for m in matrices)
+        allocations = [m['resourcesDelta']['allocatedBytes'] for m in matrices]
+        average = None if 'UNKNOWN' in allocations else sum(allocations)/writes
+        require(average == stats['allocatedPerSuccess'], 'allocation drift')
+        require(cpu/1e6/writes == stats['cpuMsPerSuccess'], 'process CPU drift')
+        for key in ('driver','node1','node2','node3','node4','state','aeron'):
+            readings = [m['workerCpuNanos'][key] for m in matrices]
+            value = None if 'UNKNOWN' in readings else sum(readings)/1000/writes
+            require(value == stats['workerUsPerSuccess'][key], 'worker CPU drift')
+        if variant == 'jraft':
+            continue
+        counters = collections.defaultdict(list)
+        for m in matrices:
+            def delta(node, metric, operation):
+                def snapshot(when):
+                    values = [float(line.rsplit(' ', 1)[1])
+                              for line in m['physical'+when][node].splitlines()
+                              if line.startswith('hyperraft_'+metric+'{')
+                              and (not operation or f'operation="{operation}"' in line)]
+                    return values[0] if len(values) == 1 else None
+                before, after = snapshot('Before'), snapshot('After')
+                return after-before if None not in (before,after) and after>=before else None
+            nodes = m['physicalAfter']
+            owners = [n for n in nodes if delta(n,'append_queue_wait_seconds_count',None)==1024]
+            require(len(nodes)==3 and len(owners)==1, 'ambiguous write owner')
+            for node in nodes:
+                role = 'leader' if node in owners else 'followers'
+                for kind in ('DATA','METADATA'):
+                    counters[role,kind].append(tuple(delta(node, 'storage_force_by_target_'+metric, kind)
+                                                for metric in ('total','duration_seconds_count','duration_seconds_sum')))
+        for (role,kind), values in counters.items():
+            valid = all(count is not None for count,_,_ in values)
+            exact = valid and all(n == observed and dt is not None for n,observed,dt in values)
+            expected = dict(count=sum(n for n,_,_ in values) if valid else None,
+                            seconds=sum(dt for _,_,dt in values) if exact else None)
+            require(expected == stats['forceWork'][role][kind], 'force counters drifted')
+
+
+def read(f):
+    return json.loads(f.read_text(encoding='utf-8'))
+
+
+if __name__ == '__main__':
+    root = Path(__file__).resolve().parent
+    v = read(root/'validation.json')
+    print('Mean / P99 in ms. Issue to log I/O | durable commit to Compute | first | preceding business | preceding gaps')
+    for key in v['eligible'] + v['supplemental']:
+        folder = root/key
+        run, summary = read(folder/'run.json'), read(folder/'summary.json')
+        with zipfile.ZipFile(folder/'raw.zip') as archive:
+            verify_resources(archive,run,summary)
+            print(key, 'CPU, allocation and force counters verified')
+            for case in run['cases']:
+                if case['diagnostic']:
+                    cells = verify(archive, case, summary['diagnostics'][case['variant']])
+                    print(key+'/'+case['id'], *['%.3f / %.3f' % (v['meanMs'], v['p99Ms'])
+                          if v['status']=='MEASURED' else 'UNKNOWN' for v in cells], sep=' | ')

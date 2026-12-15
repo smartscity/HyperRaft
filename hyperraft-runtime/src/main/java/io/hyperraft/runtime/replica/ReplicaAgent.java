@@ -33,6 +33,7 @@ final class ReplicaAgent {
     private final ReplicaDiagnostics diagnostics;
     private final ReplicaStateSampler stateSampler;
     private final AgentObservation observation;
+    private final InboxPolling polling;
     private boolean dispatching;
 
     CompletableFuture<LogEntry> append(byte[] payload,
@@ -90,7 +91,7 @@ final class ReplicaAgent {
                 }
                 if (storage.busy()) {
                     boolean acknowledgementProgress = storage.permitsMemoryReplication()
-                            && inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive);
+                            && polling.acknowledgement().getAsBoolean();
                     if (!lifecycle.running()) {
                         return true;
                     }
@@ -102,7 +103,7 @@ final class ReplicaAgent {
                 }
             }
             if (storage.pipeline() && protocol.awaitingAppendAck(System.nanoTime())) {
-                if (inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                if (polling.acknowledgement().getAsBoolean()) {
                     return true;
                 }
                 if (!inbox.priorityWork()) {
@@ -139,8 +140,7 @@ final class ReplicaAgent {
             if (turnInterrupted()) {
                 return true;
             }
-            boolean inboundProgress = inbox.drainBatch(protocol::receive, protocol::append,
-                    protocol::change, protocol::transferLeadership);
+            boolean inboundProgress = polling.batch().getAsBoolean();
             if (turnInterrupted()) {
                 return true;
             }
@@ -195,7 +195,7 @@ final class ReplicaAgent {
      */
     private void collectReadyAcknowledgements() {
         for (int i = 0; i < 2 && lifecycle.running(); i++) {
-            if (!inbox.drainAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+            if (!polling.acknowledgement().getAsBoolean()) {
                 return;
             }
         }
@@ -204,7 +204,7 @@ final class ReplicaAgent {
         }
         for (int i = 0; i < 2 && lifecycle.running(); i++) {
             if (protocol.transfers().hasPending() || protocol.governance().hasPending()
-                    || !inbox.drainAdditionalAcknowledgement(protocol::canObserveReplication, protocol::receive)) {
+                    || !polling.additional().getAsBoolean()) {
                 return;
             }
         }

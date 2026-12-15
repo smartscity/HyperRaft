@@ -41,6 +41,8 @@ import java.util.function.BiFunction;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 class ApplyPipelineIntegrationTest {
     private static final GroupId GROUP = ClusterHarness.GROUP;
@@ -243,6 +245,37 @@ class ApplyPipelineIntegrationTest {
     @Test
     void oneGroupApplyFailureDoesNotStopAnotherGroup(@TempDir Path temporary)
             throws Exception {
+        checkApplyIsolation(temporary);
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void optimizedWritesKeepApplyFailureLocalToItsGroup(@TempDir Path temporary) throws Exception {
+        var previous = new java.util.LinkedHashMap<String, String>();
+        try {
+            for (String key : List.of("journalV2", "orderedWrites", "writePipeline", "adaptiveAck",
+                    "efficientDispatch", "followerCoalescing", "batchPolicy", "multiReserve", "commitSharing",
+                    "replicaIdle", "applyWakeup", "peerFanout", "compactEncoding", "leanPolling", "commitCarry")) {
+                String name = "hyperraft.experimental." + key;
+                previous.put(name, System.setProperty(name, "true"));
+            }
+            checkApplyIsolation(temporary);
+        } finally {
+            previous.forEach((key, value) -> {
+                if (value == null) {
+                    System.clearProperty(key);
+                } else {
+                    System.setProperty(key, value);
+                }
+            });
+        }
+    }
+
+    /**
+     * Fails A on a shared State stripe and checks the exact B business
+     * history on every replica, including the node where A failed.
+     */
+    private static void checkApplyIsolation(Path temporary) throws Exception {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 1)) {
             cluster.startAll();
@@ -251,6 +284,9 @@ class ApplyPipelineIntegrationTest {
             appendBeforeApplyFailure(cluster, leaderA, A, recorders.get(cluster.id(0), A), 3, 3);
             cluster.await(() -> cluster.server(0).applyView(A).status() == ApplyStatus.APPLY_FAILED,
                     WAIT);
+            for (int node = 0; node < cluster.size(); node++) {
+                assertTrue(recorders.get(cluster.id(node), B).attemptedIndexes().isEmpty());
+            }
             appendRange(cluster, leaderB, B, 1, 3);
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED
@@ -261,6 +297,16 @@ class ApplyPipelineIntegrationTest {
             assertEquals(4, cluster.server(0).view(A).commitIndex());
             assertEquals(4, cluster.server(0).view(B).commitIndex());
             assertIndexes(recorders.get(cluster.id(0), B), 1, 3);
+            awaitApplied(cluster, B, 3, 3);
+            for (int node = 0; node < cluster.size(); node++) {
+                var recorder = recorders.get(cluster.id(node), B);
+                assertEquals(List.of(2L, 3L, 4L), recorder.attemptedIndexes());
+                var entries = recorder.entries();
+                assertEquals(3, entries.size());
+                for (int i = 0; i < entries.size(); i++) {
+                    assertArrayEquals(new byte[] {(byte) (i + 1)}, entries.get(i).payload());
+                }
+            }
             assertTrue(cluster.server(0).running());
         }
     }
@@ -622,7 +668,7 @@ class ApplyPipelineIntegrationTest {
                                     int first, int last, int offset) throws Exception {
         for (int index = first; index <= last; index++) {
             assertEquals(index + offset, append(cluster, leader, group,
-                    new byte[] {(byte) index}).index());
+                    new byte[] {(byte) index}).index(), () -> "replicas " + cluster.activeViews(group));
         }
     }
 

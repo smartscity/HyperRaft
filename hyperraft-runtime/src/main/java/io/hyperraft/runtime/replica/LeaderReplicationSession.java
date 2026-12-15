@@ -208,6 +208,17 @@ final class LeaderReplicationSession {
         return attempt;
     }
 
+    /**
+     * Tests identity without retiring anything. Only a live data flight can
+     * match, excluding ReadIndex and heartbeat responses from this path.
+     */
+    boolean tracksTailData(NodeId peer, long id, long term, long tail) {
+        var window = windows.get(peer);
+        var request = window == null ? null : window.get(id);
+        return request != null && request.matches(id, term)
+                && !request.replication().entries().isEmpty() && request.sentThrough() == tail;
+    }
+
     Acknowledgement acknowledge(PeerRequest<ReplicationResult> reply, long term) {
         PeerReplicationWindow window = windows.get(reply.source());
         Request pending = window == null ? null : window.get(reply.id());

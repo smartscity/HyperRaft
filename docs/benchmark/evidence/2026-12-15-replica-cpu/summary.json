@@ -1,0 +1,215 @@
+{
+  "archivedAgentSourceSha256": "48e0e3276018c47ef15c99a1cb7ac03a9ccb6ccfeeef3a76ac50b01ded1edf22",
+  "checks": {
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "replicaAgreement": "PASS",
+    "status": "PASS"
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "gitCommit": "ff2bc947ffdc1dd2b66bed679881a3d21311e869",
+    "gitDirty": true,
+    "jdkVendor": "Homebrew",
+    "jdkVersion": "21.0.12.1",
+    "os": "Mac OS X 26.5.1",
+    "storageSyncMode": "checksummed-publication-journal-v2",
+    "topology": "same-jvm-loopback-udp"
+  },
+  "groups": {
+    "Aeron": {
+      "allocationSamples": 135,
+      "loadSamples": 449,
+      "percentOfSummedLoad": 8.71,
+      "summedLoad": 1.020228,
+      "weightBytes": 4919592
+    },
+    "JIT": {
+      "allocationSamples": 5,
+      "loadSamples": 207,
+      "percentOfSummedLoad": 44.74,
+      "summedLoad": 5.242605,
+      "weightBytes": 14728
+    },
+    "main": {
+      "allocationSamples": 413,
+      "loadSamples": 103,
+      "percentOfSummedLoad": 16.23,
+      "summedLoad": 1.902154,
+      "weightBytes": 271492944
+    },
+    "node worker 1": {
+      "allocationSamples": 102,
+      "loadSamples": 255,
+      "percentOfSummedLoad": 7.64,
+      "summedLoad": 0.895142,
+      "weightBytes": 3071624
+    },
+    "node worker 2": {
+      "allocationSamples": 527,
+      "loadSamples": 255,
+      "percentOfSummedLoad": 11.13,
+      "stepLambdaWeightBytes": 4634024,
+      "stepWeightBytes": 5549592,
+      "summedLoad": 1.303707,
+      "weightBytes": 26577344
+    },
+    "node worker 3": {
+      "allocationSamples": 47,
+      "loadSamples": 251,
+      "percentOfSummedLoad": 3.47,
+      "summedLoad": 0.407093,
+      "weightBytes": 3552456
+    },
+    "node worker 4": {
+      "allocationSamples": 204,
+      "loadSamples": 138,
+      "percentOfSummedLoad": 2.33,
+      "summedLoad": 0.272959,
+      "weightBytes": 7836776
+    },
+    "other": {
+      "allocationSamples": 199,
+      "loadSamples": 75,
+      "percentOfSummedLoad": 2.09,
+      "summedLoad": 0.244829,
+      "weightBytes": 26310952
+    },
+    "state": {
+      "allocationSamples": 1145,
+      "loadSamples": 366,
+      "percentOfSummedLoad": 3.66,
+      "summedLoad": 0.429469,
+      "weightBytes": 62284536
+    }
+  },
+  "inputSha256": {
+    "args.json": "653599470f479b44a2d067fa485d6cd4371b69fcbdeaf4c8fb584d10efb29f9d",
+    "data.json": "9e97d9176f4df33d2f98b3de595a7261a8bb691e65b1e8e7dbfe6fb1bc913a58",
+    "environment.json": "1e56675a3e65b179961bc01daf012b0c00d4da2e718160b9d9960c2fd4832136",
+    "matrix.json": "d20abd67e6dda10f23f508f444b5834b428208ba819d1f72adea9370ecf21318",
+    "profile.jfr": "8094ad62fbaaadc873e757c085e231a9f15b8573a076cae9a562ffa3fa8260d6"
+  },
+  "jarMapSha256": "6576dd8c608814f08001530d8a6a6ada91c32e9240966af80ec1aeadde21809d",
+  "jars": 60,
+  "runtimeJarSha256": "96b800daa6aaa589c1138ef921c00a1e556b2a992b25deab02ff8bf9ae40c6a4",
+  "scenario": {
+    "appendEntries": 32,
+    "arrivalRate": 0,
+    "groups": 1,
+    "inflight": 64,
+    "name": "short-history-4096",
+    "payload": 29,
+    "preload": 4096,
+    "requests": 1024
+  },
+  "scope": "Whole JVM recording, first five exported frames, one attribution per sample",
+  "stepBySourceLine": {
+    "71": {
+      "samples": 2,
+      "weightBytes": 115552
+    },
+    "87": {
+      "samples": 3,
+      "weightBytes": 221040
+    },
+    "93": {
+      "lambdaWeightBytes": 181360,
+      "samples": 4,
+      "weightBytes": 181360
+    },
+    "105": {
+      "lambdaWeightBytes": 281552,
+      "samples": 9,
+      "weightBytes": 281552
+    },
+    "142": {
+      "lambdaWeightBytes": 1901664,
+      "samples": 36,
+      "weightBytes": 1943352
+    },
+    "143": {
+      "lambdaWeightBytes": 2269448,
+      "samples": 37,
+      "weightBytes": 2269448
+    },
+    "172": {
+      "samples": 11,
+      "weightBytes": 537288
+    }
+  },
+  "stepLambdaSites": [
+    {
+      "bci": 346,
+      "line": 93,
+      "samples": 3,
+      "weightBytes": 156552
+    },
+    {
+      "bci": 360,
+      "line": 93,
+      "samples": 1,
+      "weightBytes": 24808
+    },
+    {
+      "bci": 599,
+      "line": 105,
+      "samples": 5,
+      "weightBytes": 123272
+    },
+    {
+      "bci": 613,
+      "line": 105,
+      "samples": 4,
+      "weightBytes": 158280
+    },
+    {
+      "bci": 1204,
+      "line": 142,
+      "samples": 19,
+      "weightBytes": 971472
+    },
+    {
+      "bci": 1218,
+      "line": 142,
+      "samples": 16,
+      "weightBytes": 930192
+    },
+    {
+      "bci": 1232,
+      "line": 143,
+      "samples": 24,
+      "weightBytes": 1344304
+    },
+    {
+      "bci": 1246,
+      "line": 143,
+      "samples": 13,
+      "weightBytes": 925144
+    }
+  ],
+  "successfulRows": 1024,
+  "switches": [
+    "journalV2",
+    "orderedWrites",
+    "writePipeline",
+    "adaptiveAck",
+    "efficientDispatch",
+    "followerCoalescing",
+    "batchPolicy",
+    "multiReserve",
+    "commitSharing",
+    "replicaIdle",
+    "applyWakeup",
+    "peerFanout"
+  ],
+  "totals": {
+    "allocationSamples": 2777,
+    "loadSamples": 2099,
+    "stepLambdaWeightBytes": 4634024,
+    "stepWeightBytes": 5549592,
+    "summedLoad": 11.718186,
+    "weightBytes": 406060952
+  },
+  "warmup": 512
+}
