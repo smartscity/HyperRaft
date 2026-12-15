@@ -113,6 +113,10 @@ final class RaftClusterHarness implements AutoCloseable {
         return cluster.leaderIndex(GROUP);
     }
 
+    int awaitCommittedLeader() {
+        return cluster.awaitCommittedLeader(GROUP, WAIT);
+    }
+
     int leader() {
         return cluster.leaderIndex(GROUP);
     }

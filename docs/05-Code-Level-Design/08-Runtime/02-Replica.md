@@ -38,6 +38,13 @@ and signals the dispatcher. An early wake leaves a permit for the next park.
 A wake grants no permission to reorder the queue or bypass outstanding I/O.
 Stop clears the reference. Periodic polling remains available.
 
+[Inbox polling](../../engineering/Write-CPU-2026-12-15.md) can bind
+handlers once at assembly. Each poll still checks the current head and
+protocol state. The inbox monitor serializes every operation on bounded
+peer, change and transfer lanes, including stop and head rechecks.
+Only the lock inside each lane is optional. The append mailbox and
+dispatcher wakeup rules are unchanged.
+
 The election state machine lives in `runtime.replica.election`: only
 `ReplicaElection` crosses that package boundary; `ElectionRound` and
 `ElectionDeadline` stay package-private. Term/vote mutation still belongs to this
@@ -73,19 +80,205 @@ heartbeats with no storage mutation use their acceptance-time reset. Failed
 writes never reset the deadline through a success continuation or send a success
 ACK. Stale-term heartbeats never refresh the timer.
 
+## Shutdown and directory handoff
+
+`stop()` closes admission. Only successful completion of `stopAndDrain()`
+authorizes the Node lifecycle owner to replace the Replica or delete its
+files. Cancellation of an individual observer never settles the shared drain.
+The Node waits outside the dispatcher. A callback that requests shutdown on
+the dispatcher must return before waiting.
+
+`ReplicaLifecycle` installs the terminal state and a single drain completion
+before any shutdown callback. `ReplicaAgent` closes storage, inbox, transfer
+and governance admission immediately. Read admission and outbound peer sends
+check the same lifetime. A stop inside a dispatcher callback defers teardown
+until that turn unwinds. This includes an executor handoff whose task was
+accepted before its completion handle returned to the dispatcher.
+
+`ReplicaStorage` rejects submissions from the interrupted turn. An unsent
+term or vote produces no reply. A previously accepted save can still become
+durable. The owner passes its actual completion to both
+[snapshot owners](04-Snapshot-Sink-Recovery.md) before detaching protocol
+continuations. The drain covers their outstanding I/O, installation and
+cleanup. A successful drain establishes quiescence, while recovery uses the
+durable files to determine which operations succeeded.
+
 ## Bounded normal-write progress
 
-The single storage slot remains the reservation barrier for ordinary appends.
-Leader APPEND and monotonic Leader COMMIT operations permit memory-only durable
-prefix replication and same-term successful head ACK observation while pending.
-Cold reads, snapshot work, election persistence and other operations remain full
-barriers. Commit completion rechecks quorum eligibility once because later ACKs
-may have arrived during its I/O; it does not require retransmission to resume.
-Apply notification still follows successful commit persistence.
+The [ordered write experiment](../../03-Configuration/02-Cluster-And-Node.md#ordered-write-experiment)
+controls early reservation and shared publication. With the experiment off
+the dispatcher waits for the current operation to complete before reserving
+another batch and persists commits separately. Receipt lifetime checks and
+bounded peer scheduling apply in either mode.
 
-Storage completion signals unpark the already existing owner thread. The signal
-never executes protocol continuations; failure and success are consumed by the
-owner as before. This avoids waiting for the next idle polling timeout while
-preserving the single storage slot. Local append completion checks durable quorum
-eligibility before delivering local receipt callbacks. Empty-slot ACK priority
-from the earlier experiment is removed; ordinary inbox fairness remains intact.
+The dispatcher owns one storage mutation and at most one bounded append
+batch, either staged or submitted. During a monotonic Leader APPEND or
+COMMIT it can observe same-term successful responses at the head of the
+peer inbox and replicate the durable prefix from memory. Cold reads, term
+persistence, snapshot I/O and destructive writes remain barriers.
+
+### One batch behind a tail commit
+
+Only a Leader commit covering the entire durable tail on a capable adapter
+allows early reservation. The inbox retains a partial batch and its original
+deadline and byte credits. A full batch can transfer only when no peer or
+local control item is queued. Pending leadership and governance commands,
+active transfer or membership work, and deferred cold replication also
+take priority. The owner checks lifetime and term again after completing
+stale requests because a callback can stop the replica.
+
+`LeaderAppendFlow` binds the immutable batch and may send it to eligible
+peers against the existing durable prefix. The owner retains its byte credit
+and local receipts. Early acknowledgements remain subject to local durability,
+term, peer, request and window checks. Commit completion must succeed before
+the reserved append reaches the worker. Dispatch resumes that exact reservation
+before another operation can reuse its indices. A mismatched prefix is fatal.
+A failed predecessor, rejection or shutdown terminates every reserved receipt.
+Already offered entries have an uncertain outcome. The agent serializes stop
+and protocol dispatch without an outer facade lock.
+
+### Commit during an append
+
+At an append completion, a quorum-qualified durable tail may share the
+publication of an already full successor. The owner never waits for the
+batch to fill. `LeaderAppendOpportunity` enforces the same control priorities
+as early reservation. The inbox checks all pinned terms before transferring
+the batch. A mismatch leaves it queued, so its rejection callbacks cannot run
+before the earlier receipts. On synchronous rejection of a combined operation
+the dispatcher fails the predecessor before returning failure to the inbox.
+
+During an ordinary append, including a partial batch, the owner may also
+qualify an older durable prefix while the batch is being forced.
+Both paths use the same
+current-term quorum algorithm. A per-append
+`AppendCommitWindow` transfers only a monotonically increasing index to the
+[storage capability](../05-Storage/01-Log.md#optional-publication-of-an-older-commit).
+The storage worker cannot make Raft decisions. The dispatcher joins the
+publication, signals Apply for any included progress and rechecks late ACKs
+before completing local receipts. A commit-only completion also rechecks
+quorum progress, so no new response is needed.
+
+In a combined publication the commit submission and I/O markers indicate
+the worker's sampling point. V1 samples after the data force. The opt-in
+[journal](../05-Storage/08-Publication-Journal.md) samples before its combined
+force. The markers do not measure the time of the original quorum decision
+or isolate executor queue latency.
+
+Storage signals wake the existing owner. Cold reads and snapshot sends
+deferred during eligible storage work share a bounded scheduling opportunity
+before fresh inbox work. Peer retries keep their original identity. No
+per-Group thread or second storage worker is introduced.
+
+### Shared publication pipeline
+
+The [pipeline option](../../03-Configuration/02-Cluster-And-Node.md#shared-publication-experiment)
+extends the ordered mode above. The active operation holds an immutable
+submitted end. By default one full successor can bind indices after that
+end or after a stable tail during its commit. A submitted append must be
+durable before its successor can be sent. The dispatcher checks the exact
+published prefix, term, leadership and Apply eligibility again before
+local handoff. A queued control or higher-term message prevents further
+lookahead. It may follow a reservation that already owns its range.
+Failed or stopped predecessors terminate all held receipts.
+
+`LeaderPublication` owns at most two adjacent logical batches and their
+independent bindings. A second batch may join when the first reaches its
+entry limit and the second is already full by the mailbox rules. The
+storage worker receives a single contiguous list.
+Each batch retains its own 32-entry and 48 KiB upper bounds. The worker may
+therefore own up to 64 records and 96 KiB, plus one dispatcher reservation
+of at most 32 records and 48 KiB under the original pipeline. Inbox, transport and peer credits remain
+separately bounded. Byte credits are released by the worker on exit, or on
+the dispatcher for work never submitted. Submission, I/O and durability
+markers describe the physical list. Reservations and sends describe logical
+batches. A successful local receipt only certifies local persistence.
+
+The optional [peer encoding strategy](../../engineering/Peer-Fanout-2026-12-14.md)
+retains up to two encoded replication bodies during a multi-peer append
+send loop. Full immutable request equality includes prefix and commit
+metadata. Each peer retains its own envelope, request ID, tracking and
+offer result. Retries and independent catch-up do not share this scope.
+The channel independently selects a [payload copy strategy](../../engineering/Replication-Encoding-2026-12-15.md)
+that can size immutable entries by length and copy their payloads directly
+into the private replication body. No mutable entry array escapes.
+
+At successful collection, the dispatcher normally processes at most two
+queued same-term successes before rechecking quorum. The optional
+[paired collection policy](../../engineering/Paired-Acks-2026-12-14.md)
+can take up to two further eligible head replies for a successfully
+completed two-batch append. It yields to local control and never skips
+an ineligible peer message. Every response still requires correlation
+and the existing durable match and quorum checks. A qualified older prefix,
+including a prefix shorter than the durable tail, may share a ready
+publication after an ACK or append completion. A standalone commit remains
+mandatory when no successor takes responsibility. No speculative index can
+qualify a vote. See [peer correlation](../04-Replication/03-Progress-Conflict-Catchup.md).
+
+On an idle ACK with the entire durable tail already qualified,
+[commit carry](../../engineering/Commit-Carry-2026-12-15.md) can clear
+one remaining peer reply ahead of queued appends. It requires a live
+same-term data flight for that peer and request ID covering the exact
+tail. The inbox checks head identity and local priority again after
+decoding. The normal carrier policy still decides whether a successor
+is due. The original candidate cannot advance as a result of this check.
+
+With [multiReserve](../../03-Configuration/02-Cluster-And-Node.md#lookahead-and-worker-wakeups),
+`LeaderReservations` can extend a full first reservation with one full
+successor after rechecking priority and term. The reserved publication
+accounts for at most 64 records and 96 KiB beyond the active publication.
+Together the two owners can therefore hold at most 128 records and
+192 KiB of log data including record envelopes, in addition to the
+independently bounded inbox and peer windows.
+During an in-flight commit covering the whole durable tail the first
+reservation can be sent early. A later second batch can join only behind
+the exact request still ending that peer's window. A retired first offer
+or a full window leaves ordinary durable catch-up responsible. The local
+publication remains serialized. Early ACKs cannot advance the confirmed
+position beyond local durability or release business results.
+
+With `commitSharing`, the owner can use any already due, term-eligible
+first batch to publish a qualified older prefix. The same opportunity
+exists if additional ACKs qualify another prefix while a standalone
+write commit is in progress. A new handoff after that commit cannot
+retain earlier receipt callbacks. No additional fill timer is started.
+The usual fallback is an immediate standalone commit.
+
+After a successful append with no qualified advance, `PublicationCredit`
+can defer the next physical write while an outstanding data RPC covers the
+published tail. Its deadline is the earlier of one heartbeat interval and
+64 ms after local collection. Receipt binding, reads, heartbeats and peer
+catch-up can still progress. The dispatcher can park until a message or
+its next normal tick. A control barrier, loss of eligibility, cold work,
+an ineligible peer head or expiry ends pacing. A duplicate reply cannot
+renew the deadline. This scheduling delay is distinct from the configured
+mailbox fill wait. There is no grace period for a qualified commit.
+
+The [scheduling experiments](../../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments)
+add three independent choices within the pipeline.
+
+* Adaptive credit considers the effective voters with a confirmed tail
+  plus those with successful local offers covering that tail. The latter
+  can justify pacing only. They never qualify a commit. Joint membership
+  requires both majorities. The remaining wait observed between local
+  publication and a qualifying ACK adjusts the next budget within the
+  fixed cap. See [eligibility and adaptation](../../engineering/Adaptive-Publication-Credit-2026-12-13.md#eligibility-and-adaptation).
+* The optional carrier rule applies only while publishing an already
+  qualified prefix. A partial successor must have reached its original
+  deadline and at least three quarters of its configured entry or byte
+  limit. This threshold applies when `commitSharing` is off. All ordinary
+  term, admission and control checks still apply.
+  If no eligible work is ready, submit the standalone commit immediately.
+* The [follower pairing rule](../../engineering/Follower-Publication-2026-12-13.md)
+  accepts one commit-advancing empty RPC next to contiguous data, in either
+  order. Each original request retains its own matched prefix. Both replies
+  follow the shared durable operation.
+
+Fatal worker failures are collected before the read tick. If a worker fails
+concurrently, the storage adapter preserves the original cause. Terminal
+diagnostics use the last published log positions so that a failed adapter
+cannot hide the failure or prevent drain. Reopening determines durable state.
+
+On an empty pass the optional [dispatcher idle policy](../../engineering/Replica-Idle-2026-12-13.md)
+can extend the requested pause only when the entire captured roster
+is waiting for unfinished follower replication storage on that worker.
+Mixed rosters retain normal polling.

@@ -1,0 +1,45 @@
+"""Collect one short JVM profile from a prebuilt distribution. Run only when authorized."""
+import argparse
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+
+EVIDENCE = Path("docs/benchmark/analysis/2026-12-15-write-ablation/evidence/empty")
+LIB = Path("hyperraft-benchmark/build/install/hyperraft-benchmark/lib")
+EVENTS = "jdk.ThreadCPULoad,jdk.ExecutionSample,jdk.ObjectAllocationSample,jdk.NativeMethodSample"
+SETTINGS = "settings=profile,dumponexit=true,jdk.ExecutionSample#period=2ms,jdk.ThreadCPULoad#period=200ms"
+
+
+def profile(out):
+    java = Path(os.environ["JAVA_HOME"]) / "bin"
+    runner = runpy.run_path(str(EVIDENCE / "runner.py.txt"))
+    old = json.loads((EVIDENCE / "run.json").read_text())
+    jars, hashes = runner["inputs"](LIB.resolve())
+    options = runner["flags"](out / "native", jars[0], False, old["variants"]["cpu"], 64)
+    command = [
+        java / "java", *options,
+        f"-XX:StartFlightRecording=filename={out / 'profile.jfr'},{SETTINGS}",
+        "-cp", os.pathsep.join(map(str, jars)),
+        "io.hyperraft.benchmark.NormalMatrixCase", "HYPERRAFT", out / "output", out / "data",
+        *map(str, runner["scenario"](4096, 64).values())
+    ]
+    out.mkdir()
+    (out / "native").mkdir()
+    (out / "args.json").write_text(json.dumps(dict(flags=options, jars=hashes)))
+    with (out / "vm.log").open("w") as log:
+        subprocess.run(command, stdout=log, stderr=log, check=True, timeout=150)
+    matrix, = out.glob("output/*/matrix.json")
+    result = json.loads(matrix.read_text())
+    if any(result[k] != "PASS" for k in runner["CHECKS"]):
+        raise ValueError("Matrix correctness gate failed")
+    with (out / "data.json").open("w") as data:
+        subprocess.run([java / "jfr", "print", "--json", "--events", EVENTS, out / "profile.jfr"],
+                       stdout=data, check=True, timeout=90)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True, help="new working directory")
+    profile(parser.parse_args().run.resolve())

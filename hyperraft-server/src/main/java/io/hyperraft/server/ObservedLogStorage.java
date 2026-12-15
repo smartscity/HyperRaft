@@ -7,12 +7,14 @@ import io.hyperraft.observability.metric.HistogramHandle;
 import io.hyperraft.observability.metric.ObservationRegistry;
 import io.hyperraft.observability.metric.StorageSegmentObservation;
 import io.hyperraft.storage.log.FileLogStorage;
-import io.hyperraft.storage.log.LogStorage;
+import io.hyperraft.storage.log.PrefixCommitStorage;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.LongSupplier;
 
 /**
  * Observes completed durable log operations at the storage port boundary.
@@ -21,7 +23,7 @@ import java.util.Optional;
  * completes; elapsed time uses a monotonic clock. The decorator delegates all
  * safety checks and persistence ordering unchanged.
  */
-final class ObservedLogStorage implements LogStorage {
+final class ObservedLogStorage implements PrefixCommitStorage {
     @Override
     public io.hyperraft.core.log.LogDurability durability() {
         return delegate.durability();
@@ -61,6 +63,27 @@ final class ObservedLogStorage implements LogStorage {
     public void append(List<LogEntry> entries) {
         long started = System.nanoTime();
         delegate.append(entries);
+        recordAppend(entries, started);
+    }
+
+    @Override
+    public void appendWithCommit(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        long started = System.nanoTime();
+        delegate.appendWithCommit(entries, eligibleCommit);
+        recordAppend(entries, started);
+    }
+
+    @Override
+    public void appendAtPublication(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        long started = System.nanoTime();
+        delegate.appendAtPublication(entries, eligibleCommit);
+        recordAppend(entries, started);
+    }
+
+    /**
+     * Accounts for the batch only after all of its durable bounds are published.
+     */
+    private void recordAppend(List<LogEntry> entries, long started) {
         refreshSegments();
         if (!entries.isEmpty()) {
             long bytes = 0;
@@ -78,6 +101,11 @@ final class ObservedLogStorage implements LogStorage {
     public Optional<io.hyperraft.storage.log.ReplicationLogBatch> tryReadReplicationBatch(
             long nextIndex, int maxEntries, int maxBytes) {
         return delegate.tryReadReplicationBatch(nextIndex, maxEntries, maxBytes);
+    }
+
+    @Override
+    public Iterator<LogEntry> tryReadCommittedBatch(long fromInclusive, long toInclusive) {
+        return delegate.tryReadCommittedBatch(fromInclusive, toInclusive);
     }
 
     @Override

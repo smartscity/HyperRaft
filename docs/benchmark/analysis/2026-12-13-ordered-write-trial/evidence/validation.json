@@ -1,0 +1,80 @@
+{
+  "01-before": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "02-jraft": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "03-after": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "04-after": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "05-jraft": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "06-before": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 1024,
+    "effectiveWindowLimit": 2,
+    "driverDrops": 0,
+    "committedDelta": 1024
+  },
+  "07-diag-h": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 128,
+    "effectiveWindowLimit": 2,
+    "recomputedTraces": 128
+  },
+  "08-diag-j": {
+    "replicaAgreement": "PASS",
+    "acknowledgedHistory": "PASS",
+    "calculationPlacement": "PASS",
+    "status": "PASS",
+    "successful": 128,
+    "effectiveWindowLimit": 2,
+    "recomputedTraces": 128
+  }
+}

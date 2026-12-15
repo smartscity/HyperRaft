@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.consensus.election.Vote;
 import io.hyperraft.consensus.election.VoteResult;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
@@ -16,21 +17,26 @@ import io.hyperraft.transport.peer.PeerTransport;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 
 /**
  * Adapter from typed Raft payloads to the existing peer envelope and transport.
  */
-final class ReplicaPeerChannel {
+final class ReplicaPeerChannel implements ReplicationSender {
     private final ReplicaTopology topology;
     private final PeerTransport transport;
     private final MembershipLog membership;
+    private final ReplicaLifecycle lifecycle;
+    private final boolean shareBodies = Boolean.getBoolean("hyperraft.experimental.peerFanout");
+    private final Function<Replication, byte[]> encoder = RaftPeerCodec.replicationEncoder();
     private long sequence;
 
     ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
-                       MembershipLog membership) {
+                       MembershipLog membership, ReplicaLifecycle lifecycle) {
         this.topology = topology;
         this.transport = java.util.Objects.requireNonNull(transport, "transport");
         this.membership = java.util.Objects.requireNonNull(membership, "membership");
+        this.lifecycle = java.util.Objects.requireNonNull(lifecycle, "lifecycle");
     }
 
     void reset() {
@@ -58,8 +64,26 @@ final class ReplicaPeerChannel {
         send(request.source(), MessageType.VOTE_RESULT, request.id(), RaftPeerCodec.encode(result));
     }
 
-    void replicate(NodeId peer, long id, Replication request) {
-        send(peer, MessageType.REPLICATION, id, RaftPeerCodec.encode(request));
+    /**
+     * Limits shared encoding to the current multi-peer plan. Delayed
+     * continuations acquire a new sender when their own turn arrives.
+     */
+    ReplicationSender forPlan(AppendReplicationPlan plan) {
+        return shareBodies && plan.offers().size() > 1
+                ? new ReplicationFanout(this, encoder) : this;
+    }
+
+    /**
+     * Returns the local transport offer. Only a correlated peer response
+     * can establish remote replication progress.
+     */
+    @Override
+    public CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
+        return sendReplication(peer, id, encoder.apply(request));
+    }
+
+    CompletionStage<Void> sendReplication(NodeId peer, long id, byte[] payload) {
+        return send(peer, MessageType.REPLICATION, id, payload);
     }
 
     void replicationResult(PeerRequest<?> request, ReplicationResult result) {
@@ -94,6 +118,10 @@ final class ReplicaPeerChannel {
     }
 
     private CompletionStage<Void> send(NodeId peer, MessageType type, long id, byte[] payload) {
+        // A synchronous callback in this turn may already have closed the lifetime.
+        if (!lifecycle.running()) {
+            return CompletableFuture.failedFuture(new RuntimeFailure(RuntimeFailure.Reason.SERVER_STOPPED));
+        }
         var endpoint = topology.endpoints().get(peer);
         if (endpoint == null) {
             return CompletableFuture.failedFuture(

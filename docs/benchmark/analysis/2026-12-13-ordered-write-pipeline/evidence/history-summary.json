@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "cases": {
+    "before": {
+      "id": "01-before",
+      "successful": 1024,
+      "driverDrops": 0,
+      "preload": 4096,
+      "verifiedHistory": 5120,
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "tps": 165.9369749968926,
+      "elapsedNanos": 6171017641,
+      "latency": {
+        "count": 1024,
+        "meanMs": 383.98167256347654,
+        "maxMs": 688.531187,
+        "p50Ms": 361.136744,
+        "p95Ms": 590.949135,
+        "p99Ms": 688.399216,
+        "p999Ms": 688.531044
+      },
+      "physical": {
+        "forces": {
+          "DATA": 99.0,
+          "DIRECTORY": 134.0,
+          "METADATA": 135.0
+        },
+        "appendSeconds": 100.03609792200001,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.0036488369999999985,
+        "storageCount": 140.0
+      }
+    },
+    "jraft": {
+      "id": "02-jraft",
+      "successful": 1024,
+      "driverDrops": 0,
+      "preload": 4096,
+      "verifiedHistory": 5120,
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "tps": 459.76597453028415,
+      "elapsedNanos": 2227220057,
+      "latency": {
+        "count": 1024,
+        "meanMs": 136.52598885546874,
+        "maxMs": 186.010364,
+        "p50Ms": 146.522328,
+        "p95Ms": 182.821833,
+        "p99Ms": 185.976608,
+        "p999Ms": 186.007404
+      }
+    },
+    "after": {
+      "id": "03-after",
+      "successful": 1024,
+      "driverDrops": 0,
+      "preload": 4096,
+      "verifiedHistory": 5120,
+      "replicaAgreement": "PASS",
+      "acknowledgedHistory": "PASS",
+      "calculationPlacement": "PASS",
+      "tps": 198.87066546134315,
+      "elapsedNanos": 5149075142,
+      "latency": {
+        "count": 1024,
+        "meanMs": 315.35185453320315,
+        "maxMs": 393.637893,
+        "p50Ms": 316.423165,
+        "p95Ms": 375.257167,
+        "p99Ms": 393.63491,
+        "p999Ms": 393.637432
+      },
+      "physical": {
+        "forces": {
+          "DATA": 99.0,
+          "DIRECTORY": 109.0,
+          "METADATA": 110.0
+        },
+        "appendSeconds": 31.952371797000012,
+        "appendCount": 1024.0,
+        "storageSeconds": 0.014792976,
+        "storageCount": 111.0
+      }
+    }
+  },
+  "wallSeconds": 124.34409372298978,
+  "matchesMeanAndP99": false,
+  "halfMeanNoWorseP99": false
+}

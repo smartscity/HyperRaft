@@ -83,6 +83,22 @@ final class AeronOfferDisciplineTest {
     }
 
     @Test
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void adaptivePeerPollRetainsBackpressuredWorkUntilSuccess(@TempDir Path temporary) throws Exception {
+        String key = "hyperraft.experimental.efficientDispatch";
+        String prior = System.setProperty(key, "true");
+        try {
+            verifyRetryThenSuccess(temporary, Publication.BACK_PRESSURED);
+        } finally {
+            if (prior == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, prior);
+            }
+        }
+    }
+
+    @Test
     void adminActionRetainsAcceptedMessageUntilOfferSucceeds(@TempDir Path temporary)
             throws Exception {
         verifyRetryThenSuccess(temporary, Publication.ADMIN_ACTION);

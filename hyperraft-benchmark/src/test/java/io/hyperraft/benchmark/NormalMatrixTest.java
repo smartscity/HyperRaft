@@ -3,6 +3,7 @@ package io.hyperraft.benchmark;
 import static org.junit.jupiter.api.Assertions.*;
 import io.hyperraft.benchmark.account.AccountCodec;
 import io.hyperraft.benchmark.account.AccountLoadTarget;
+import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.benchmark.account.AccountModel.Request;
 import io.hyperraft.benchmark.account.AccountModel.Result;
 import io.hyperraft.benchmark.account.AccountModel.Status;
@@ -26,6 +27,34 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Fixed-work correctness and deterministic overload accounting, without timing claims.
  */
 class NormalMatrixTest {
+    @Test
+    void followerCatchingUpDuringComparisonCannotHideAnotherLaggingFollower() {
+        var first = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var second = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var leader = new AccountStateMachine(MatrixAccountFleet.BALANCE);
+        var transfer = new Request(1, 1, 0, 1);
+        leader.apply(transfer);
+        var replicas = new java.util.AbstractList<AccountStateMachine>() {
+            @Override
+            public int size() {
+                return 3;
+            }
+
+            @Override
+            public AccountStateMachine get(int index) {
+                if (index == 2 && first.snapshot().revision() == 0) {
+                    first.apply(transfer);
+                }
+                return List.of(first, second, leader).get(index);
+            }
+        };
+        assertFalse(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+        replicas.get(2);
+        assertFalse(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+        second.apply(transfer);
+        assertTrue(HyperRaftMatrixFleet.replicasAgree(leader, replicas));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {29, 4096, 32768})
     void paddingPreservesCommandsAndRejectsMalformedBytes(int size) {
@@ -45,8 +74,25 @@ class NormalMatrixTest {
     @Test
     void scenarioRejectsBoundsBeforeStartingNodes() {
         assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 5, 29, 64, 4096, 0, 0, 32));
-        assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 1, 29, 129, 4096, 0, 0, 32));
+        assertEquals(256, new MatrixScenario("wide", 1, 29, 256, 4096, 0, 0, 32).inflight());
+        assertThrows(IllegalArgumentException.class, () -> new MatrixScenario("bad", 1, 29, 257, 4096, 0, 0, 32));
+        assertThrows(IllegalArgumentException.class,
+                () -> new FixedAccountDriver().drive(new FakeTarget(1, 1, false), 512, 1, 257, 0));
         assertThrows(IllegalArgumentException.class, () -> new AccountPayloadCodec(32769));
+    }
+
+    @Test
+    void wideDriverReclaimsCallbacksBeforeRefill() {
+        var target = new FakeTarget(1, 1, false);
+        target.deferRelease = true;
+        var clock = new AtomicLong();
+        var result = new FixedAccountDriver(clock::get, () -> clock.addAndGet(1_000_000))
+                .drive(target, 513, 1, 256, 0);
+        assertTrue(result.valid());
+        assertEquals(513, result.rows().size());
+        assertEquals(256, result.pendingHighWater());
+        assertEquals(256, target.highWater);
+        assertEquals(Map.of("group-1", 513L), result.issuedPerGroup());
     }
 
     @Test
@@ -177,12 +223,123 @@ class NormalMatrixTest {
             fleet.verifyHistory(result.issuedPerGroup());
             assertEquals(128, result.rows().size());
             assertEquals(window, fleet.nativeSettings().get("replicationWindowRequested"));
+            var mismatch = assertThrows(IllegalStateException.class,
+                    () -> fleet.verifyHistory(Map.of("group-1", 129L)));
+            assertTrue(mismatch.getMessage().contains("replicaIndex=0"));
+            assertTrue(mismatch.getMessage().contains("expected=129, revision=128"));
         } finally {
             if (previous == null) {
                 System.clearProperty("benchmark.replication.requests");
             } else {
                 System.setProperty("benchmark.replication.requests", previous);
             }
+        }
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "true,false,false,false,false", "false,true,false,false,false", "true,true,false,false,false",
+            "true,true,true,false,false", "true,false,true,false,false",
+            "true,true,true,true,false", "true,false,true,true,false",
+            "true,true,true,true,true", "true,false,true,true,true"
+    })
+    @Timeout(120)
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void orderedWriteOptInPreservesEveryAppliedTransferAcrossThreeReplicas(
+            boolean ordered, boolean journal, boolean pipeline, boolean tuned, boolean lookahead,
+            @TempDir Path root) {
+        String option = "hyperraft.experimental.orderedWrites";
+        String storage = "hyperraft.experimental.journalV2";
+        String previous = System.setProperty(option, Boolean.toString(ordered));
+        String priorStorage = System.setProperty(storage, Boolean.toString(journal));
+        String grouping = "hyperraft.experimental.writePipeline";
+        String priorGrouping = System.setProperty(grouping, Boolean.toString(pipeline));
+        var tuning = new java.util.LinkedHashMap<String, String>();
+        for (String key : List.of("adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy")) {
+            tuning.put(key, System.setProperty("hyperraft.experimental." + key, Boolean.toString(tuned)));
+        }
+        var additional = List.of("multiReserve", "commitSharing", "replicaIdle", "applyWakeup");
+        for (String key : additional) {
+            tuning.put(key, System.setProperty("hyperraft.experimental." + key, Boolean.toString(lookahead)));
+        }
+        try (var fleet = MatrixAccountFleet.open(BenchmarkEngine.HYPERRAFT, root, 1, 29)) {
+            var settings = fleet.nativeSettings();
+            tuning.keySet().forEach(key -> assertEquals(additional.contains(key) ? lookahead : tuned,
+                    settings.get(key), key));
+            assertEquals(pipeline, fleet.nativeSettings().get("writePipeline"));
+            assertEquals(journal, fleet.nativeSettings().get("journalV2"));
+            assertEquals(ordered, fleet.nativeSettings().get("orderedWrites"));
+            var result = new FixedAccountDriver().drive(fleet, 128, 1, 64, 0);
+            assertTrue(result.valid(), result.rows().toString());
+            assertEquals(Map.of("group-1", 128L), result.issuedPerGroup());
+            fleet.verify(Duration.ofSeconds(20));
+            fleet.verifyHistory(result.issuedPerGroup());
+        } finally {
+            restoreProperty(option, previous);
+            restoreProperty(storage, priorStorage);
+            restoreProperty(grouping, priorGrouping);
+            tuning.forEach((key, value) -> restoreProperty("hyperraft.experimental." + key, value));
+        }
+    }
+
+    /**
+     * A larger backlog than the timing runs allows two complete successors
+     * behind an active batch. Manual worker tests verify their exact order.
+     */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"HYPERRAFT,128,false", "HYPERRAFT,256,false",
+            "JRAFT,256,false", "HYPERRAFT,128,true", "HYPERRAFT,256,true"})
+    @Timeout(120)
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void wideLookaheadPreservesEveryReceiptAcrossThreeReplicas(BenchmarkEngine engine, int limit,
+                                                              boolean cost, @TempDir Path root) {
+        var previous = new java.util.LinkedHashMap<String, String>();
+        var experiments = List.of("compactEncoding", "leanPolling", "commitCarry");
+        for (String key : List.of("orderedWrites", "journalV2", "writePipeline", "adaptiveAck",
+                "batchPolicy", "followerCoalescing", "efficientDispatch", "multiReserve",
+                "commitSharing", "applyWakeup", "replicaIdle", "peerFanout")) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, "true"));
+        }
+        for (String key : List.of("applyBatchRead", "pairedAcks")) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, Boolean.toString(!cost)));
+        }
+        for (String key : experiments) {
+            String name = "hyperraft.experimental." + key;
+            previous.put(name, System.setProperty(name, Boolean.toString(cost)));
+        }
+        String window = "benchmark.replication.requests";
+        previous.put(window, System.setProperty(window, "2"));
+        previous.put("benchmark.alignJraft", System.setProperty("benchmark.alignJraft", "true"));
+        String alignment = "benchmark.replication.windowAlignment";
+        previous.put(alignment, System.setProperty(alignment, "EFFECTIVE_V1"));
+        try (var fleet = MatrixAccountFleet.open(engine, root, 1, 29)) {
+            if (engine == BenchmarkEngine.HYPERRAFT) {
+                var actual = fleet.nativeSettings();
+                assertEquals(true, actual.get("peerFanout"));
+                assertEquals(!cost, actual.get("applyBatchRead"));
+                assertEquals(!cost, actual.get("pairedAcks"));
+                for (String option : experiments) {
+                    assertEquals(cost, actual.get(option), option);
+                }
+            }
+            var result = new FixedAccountDriver().drive(fleet, 384, 1, limit, 0);
+            assertTrue(result.valid(), result.rows().toString());
+            assertEquals(limit, result.pendingHighWater());
+            assertEquals(Map.of("group-1", 384L), result.issuedPerGroup());
+            fleet.verify(Duration.ofSeconds(20));
+            fleet.verifyHistory(result.issuedPerGroup());
+        } finally {
+            previous.forEach(NormalMatrixTest::restoreProperty);
+        }
+    }
+
+    private static void restoreProperty(String name, String previous) {
+        if (previous == null) {
+            System.clearProperty(name);
+        } else {
+            System.setProperty(name, previous);
         }
     }
 
@@ -200,6 +357,8 @@ class NormalMatrixTest {
         private final List<Waiting> pending = new ArrayList<>();
         private UnaryOperator<Result> response = UnaryOperator.identity();
         private int polls;
+        private boolean deferRelease;
+        private int highWater;
 
         FakeTarget(int groups, int every, boolean fail) {
             this.groups = java.util.stream.IntStream.rangeClosed(1, groups)
@@ -217,6 +376,7 @@ class NormalMatrixTest {
         public CompletableFuture<Result> submit(GroupId group, Request request, Duration timeout) {
             var result = new CompletableFuture<Result>();
             pending.add(new Waiting(request, result));
+            highWater = Math.max(highWater, pending.size());
             return result;
         }
 
@@ -225,6 +385,7 @@ class NormalMatrixTest {
             if (++polls % every != 0) {
                 return false;
             }
+            pending.removeIf(write -> write.result().isDone());
             for (var write : pending) {
                 if (fail) {
                     write.result().completeExceptionally(new IllegalStateException("injected native failure"));
@@ -235,7 +396,9 @@ class NormalMatrixTest {
                             balance - id % 2, balance + id % 2, id)));
                 }
             }
-            pending.clear();
+            if (!deferRelease) {
+                pending.clear();
+            }
             return true;
         }
 

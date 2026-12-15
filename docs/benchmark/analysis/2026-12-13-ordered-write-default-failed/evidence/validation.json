@@ -1,0 +1,66 @@
+{
+  "status": "FAILED",
+  "cases": {
+    "01-before": {
+      "status": "PASS",
+      "driverSuccess": 1024,
+      "warmupRequests": 512,
+      "stageRecording": false,
+      "orderedWritesArgument": "ABSENT"
+    },
+    "02-jraft": {
+      "status": "PASS",
+      "driverSuccess": 1024,
+      "warmupRequests": 512,
+      "stageRecording": false,
+      "orderedWritesArgument": "ABSENT"
+    },
+    "03-after": {
+      "status": "INVALID",
+      "driverSuccess": 1024,
+      "warmupRequests": 512,
+      "stageRecording": false,
+      "orderedWritesArgument": "ABSENT",
+      "failure": "java.lang.IllegalStateException: matrix history mismatch: GroupId[value=group-1]",
+      "preVerificationMetrics": {
+        "node-1": {
+          "raft_role": 0,
+          "log_last_index": 1025,
+          "raft_commit_index": 961,
+          "state_applied_index": 961,
+          "state_applied_entries_total": 960
+        },
+        "node-2": {
+          "raft_role": 0,
+          "log_last_index": 1025,
+          "raft_commit_index": 961,
+          "state_applied_index": 961,
+          "state_applied_entries_total": 960
+        },
+        "node-3": {
+          "raft_role": 1,
+          "log_last_index": 1025,
+          "raft_commit_index": 1025,
+          "state_applied_index": 993,
+          "state_applied_entries_total": 1024
+        }
+      }
+    },
+    "04-after": {
+      "status": "NOT RUN"
+    },
+    "05-jraft": {
+      "status": "NOT RUN"
+    },
+    "06-before": {
+      "status": "NOT RUN"
+    },
+    "07-diag-h": {
+      "status": "NOT RUN"
+    },
+    "08-diag-j": {
+      "status": "NOT RUN"
+    }
+  },
+  "eligibleForComparison": false
+}

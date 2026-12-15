@@ -15,10 +15,27 @@ import java.util.function.LongSupplier;
  *
  * <p>The inbox serializes producers, drain and shutdown. At most one bounded
  * batch and one look-ahead request are retained outside the ring. Credits stay
- * charged until handoff; the Replica then owns at most one storage batch.
+ * charged until handoff. The optional pipeline retains at most two batches
+ * per physical publication and up to two full successors on the dispatcher.
  */
 final class AppendMailbox {
     private record Accepted(ReplicaInbox.Append request, long admittedAt) {}
+
+    /**
+     * Selects which partial batches may leave the mailbox after their
+     * admission deadline. The original carrier policy requires a large
+     * partial successor. Full batches and credit pressure always take priority.
+     */
+    enum Seal {
+        DUE,
+        FULL,
+        COMMIT_CARRIER;
+
+        boolean allowsPartial(AppendSettings settings, int entries, int bytes) {
+            return this == DUE || this == COMMIT_CARRIER
+                    && (entries * 4 >= settings.maxEntries() * 3 || bytes * 4 >= settings.maxBytes() * 3);
+        }
+    }
 
     private final java.util.function.LongConsumer waitObserver;
     private final AppendSettings settings;
@@ -57,6 +74,30 @@ final class AppendMailbox {
     }
 
     List<ReplicaInbox.Append> drain() {
+        return drain(Seal.DUE, -1);
+    }
+
+    boolean isEmpty() {
+        return count == 0;
+    }
+
+    boolean atEntryLimit(int entries) {
+        return entries == settings.maxEntries();
+    }
+
+    /**
+     * Transfers only a full batch. When a term is required, leave the whole
+     * batch in place if rejection would run callbacks ahead of its predecessor.
+     * A negative term permits ordinary filtering after extraction.
+     */
+    List<ReplicaInbox.Append> drainFull(long requiredTerm) {
+        return drain(Seal.FULL, requiredTerm);
+    }
+
+    List<ReplicaInbox.Append> drain(Seal seal, long requiredTerm) {
+        if (count == 0) {
+            return List.of();
+        }
         while (building.size() < settings.maxEntries()) {
             if (head == null) {
                 mailbox.drain(value -> head = value);
@@ -74,8 +115,12 @@ final class AppendMailbox {
         boolean full = building.size() == settings.maxEntries()
                 || head != null || batchBytes == settings.maxBytes()
                 || count == settings.capacity() || bytes == settings.queuedBytes();
-        if (!full && clock.getAsLong() - building.getFirst().admittedAt()
-                < settings.maxWait().toNanos()) {
+        if (!full && (!seal.allowsPartial(settings, building.size(), batchBytes)
+                || clock.getAsLong() - building.getFirst().admittedAt()
+                < settings.maxWait().toNanos())) {
+            return List.of();
+        }
+        if (requiredTerm >= 0 && building.stream().anyMatch(item -> !item.request().acceptsTerm(requiredTerm))) {
             return List.of();
         }
         List<ReplicaInbox.Append> result = building.stream().map(Accepted::request).toList();

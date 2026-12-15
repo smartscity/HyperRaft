@@ -116,12 +116,26 @@ public final class ReplicaTransfers {
         running = true;
     }
 
-    synchronized void close(Throwable cause) {
+    /**
+     * Seals the queue before the dispatcher unwinds a reentrant stop.
+     */
+    synchronized void closeAdmission() {
         running = false;
+    }
+
+    synchronized void close(Throwable cause) {
+        closeAdmission();
         Command<?> command;
         while ((command = queue.poll()) != null) {
             command.result().completeExceptionally(cause);
         }
+    }
+
+    /**
+     * Gives an admitted control command priority over speculative writes.
+     */
+    boolean hasPending() {
+        return !queue.isEmpty();
     }
 
     Command<?> poll() {

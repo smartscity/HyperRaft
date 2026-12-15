@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.observability.metric.InboxObservation;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.failure.RuntimeFailure;
@@ -14,10 +15,10 @@ import io.hyperraft.transport.peer.PeerMessage;
 import java.util.Objects;
 import java.util.List;
 import io.hyperraft.runtime.config.AppendSettings;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -29,6 +30,13 @@ final class ReplicaInbox {
         Append(byte[] payload, CompletableFuture<LogEntry> result,
                io.hyperraft.runtime.state.WriteApplication application) {
             this(payload, result, application, -1);
+        }
+
+        /**
+         * An unpinned request accepts any current Leader term.
+         */
+        boolean acceptsTerm(long term) {
+            return expectedTerm < 0 || expectedTerm == term;
         }
     }
 
@@ -45,10 +53,11 @@ final class ReplicaInbox {
 
     private final ReplicaTopology topology;
     private final Supplier<GroupMembership> membership;
-    private final ArrayBlockingQueue<PeerMessage> messages;
+    private final boolean leanPolling = Boolean.getBoolean("hyperraft.experimental.leanPolling");
+    private final InboxLane<PeerMessage> messages;
     private AppendMailbox appends = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
-    private final ArrayBlockingQueue<Change> changes = new ArrayBlockingQueue<>(128);
-    private final ArrayBlockingQueue<Transfer> transfers = new ArrayBlockingQueue<>(32);
+    private final InboxLane<Change> changes = new InboxLane<>(128, leanPolling);
+    private final InboxLane<Transfer> transfers = new InboxLane<>(32, leanPolling);
     private final InboxObservation observation;
     private boolean accepting;
     private boolean preferAppend;
@@ -77,7 +86,7 @@ final class ReplicaInbox {
                          int peerCapacity, InboxObservation observation) {
         this.topology = Objects.requireNonNull(topology, "topology");
         this.membership = Objects.requireNonNull(membership, "membership");
-        this.messages = new ArrayBlockingQueue<>(peerCapacity);
+        this.messages = new InboxLane<>(peerCapacity, leanPolling);
         this.observation = Objects.requireNonNull(observation, "observation");
         configureAppends(AppendSettings.defaults());
     }
@@ -90,6 +99,10 @@ final class ReplicaInbox {
         observation.appends().capacity(settings.capacity());
         appends = new AppendMailbox(settings, System::nanoTime,
                 nanos -> observation.appendWait().record(nanos / 1_000_000_000.0));
+    }
+
+    boolean leanPolling() {
+        return leanPolling;
     }
 
     synchronized void start() {
@@ -242,6 +255,16 @@ final class ReplicaInbox {
     }
 
     /**
+     * Extra collection must yield to local control. The ordinary head check
+     * runs this predicate under the admission lock and dispatches outside it.
+     */
+    boolean drainAdditionalAcknowledgement(java.util.function.Predicate<PeerMessage> eligible,
+                                           Consumer<PeerMessage> handler) {
+        return drainAcknowledgement(message ->
+                changes.isEmpty() && transfers.isEmpty() && eligible.test(message), handler);
+    }
+
+    /**
      * Transfers one bounded work item under the monitor, then invokes its handler
      * on the single dispatcher outside that monitor. Agent serializes lifecycle
      * stop with execution; the transferred work owns callback failure completion.
@@ -299,22 +322,131 @@ final class ReplicaInbox {
         });
     }
 
+    /**
+     * Transfers one eligible batch only when no peer or control event is ahead of it.
+     * Stop and all producers share this arbitration point.
+     */
+    boolean stageAppend(long requiredTerm, AppendMailbox.Seal seal, Consumer<List<Append>> handler) {
+        ReplicaInboxWork work;
+        synchronized (this) {
+            if (!accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
+                return false;
+            }
+            work = transferAppends(appends.drain(seal, requiredTerm), handler);
+        }
+        if (work == null) {
+            return false;
+        }
+        work.execute();
+        return true;
+    }
+
+    /**
+     * Transfers a second logical batch without waiting for it to fill. A
+     * caller taking ownership must settle the same receipts as ordinary work.
+     */
+    synchronized List<Append> adjacentAppends(long term, int firstSize) {
+        if (priorityWork() || !appends.atEntryLimit(firstSize)) {
+            return List.of();
+        }
+        var batch = appends.drainFull(term);
+        if (!batch.isEmpty()) {
+            accountTransfer(batch);
+        }
+        return batch;
+    }
+
+    synchronized boolean priorityWork() {
+        return !accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty();
+    }
+
+    /**
+     * Decodes a possible second request outside the producer lock. Only
+     * this dispatcher can consume it. Recheck identity and priority on return.
+     */
+    PeerMessage takeAdjacentReplication(java.util.function.Predicate<PeerMessage> eligible) {
+        return takeAdjacent(this::adjacentPeer, message -> eligible.test(message) ? message : null);
+    }
+
+    /**
+     * An already eligible commit can try one matching tail reply only when
+     * that reply is the last peer barrier in front of waiting appends.
+     */
+    PeerRequest<ReplicationResult> takeCarryReply(
+            Function<PeerMessage, PeerRequest<ReplicationResult>> decode) {
+        return takeAdjacent(this::carryHead, decode);
+    }
+
+    private PeerMessage carryHead() {
+        if (!accepting || appends.isEmpty() || !changes.isEmpty()
+                || !transfers.isEmpty() || messages.size() != 1) {
+            return null;
+        }
+        var head = messages.peek();
+        return head.type() == MessageType.REPLICATION_RESULT ? head : null;
+    }
+
+    /**
+     * The single dispatcher decodes without the producer lock. A concurrent
+     * priority change leaves the original head queued for ordinary handling.
+     */
+    private <T> T takeAdjacent(Supplier<PeerMessage> candidate, Function<PeerMessage, T> decode) {
+        PeerMessage head;
+        synchronized (this) {
+            head = candidate.get();
+        }
+        T value = head == null ? null : decode.apply(head);
+        if (value == null) {
+            return null;
+        }
+        synchronized (this) {
+            if (head != candidate.get()) {
+                return null;
+            }
+            messages.remove();
+            observation.peers().drained();
+            return value;
+        }
+    }
+
+    private PeerMessage adjacentPeer() {
+        if (!accepting || !appends.isEmpty() || !changes.isEmpty() || !transfers.isEmpty()) {
+            return null;
+        }
+        var head = messages.peek();
+        return head != null && head.type() == MessageType.REPLICATION ? head : null;
+    }
+
     private ReplicaInboxWork extractAppends(Consumer<List<Append>> handler) {
-        List<Append> batch = appends.drain();
+        return transferAppends(appends.drain(), handler);
+    }
+
+    private ReplicaInboxWork transferAppends(List<Append> batch, Consumer<List<Append>> handler) {
         if (batch.isEmpty()) {
             return null;
         }
+        accountTransfer(batch);
+        return new ReplicaInboxWork.Appends(batch, handler);
+    }
+
+    private void accountTransfer(List<Append> batch) {
         batch.forEach(request -> {
             observation.appends().drained();
             observation.bytes().queued(-request.payload().length - 33L);
         });
         preferAppend = false;
-        return new ReplicaInboxWork.Appends(batch, handler);
+    }
+
+    /**
+     * Stops new publications without running rejection callbacks.
+     */
+    synchronized void closeAdmission() {
+        accepting = false;
+        waitingForPeer = null;
     }
 
     synchronized void stop(Throwable cause) {
-        accepting = false;
-        waitingForPeer = null;
+        closeAdmission();
         while (messages.poll() != null) {
             observation.peers().drained();
         }

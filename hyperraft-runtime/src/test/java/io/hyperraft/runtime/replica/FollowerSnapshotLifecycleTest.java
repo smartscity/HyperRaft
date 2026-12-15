@@ -92,10 +92,19 @@ class FollowerSnapshotLifecycleTest {
     void shutdownBeforePreparationRunsClosesTheLateImage(@TempDir Path root) throws Exception {
         try (Fixture fixture = new Fixture(root, false)) {
             fixture.prepareQueued();
+            var queued = fixture.replica.append(new byte[] {1});
+            var reentered = queued.handle((ignored, failure) ->
+                    fixture.replica.stopAndDrain().toCompletableFuture());
+            var cancelled = fixture.replica.stopAndDrain().toCompletableFuture();
+            assertTrue(cancelled.cancel(false));
+            assertTrue(queued.isCompletedExceptionally());
+            var nested = reentered.get(2, TimeUnit.SECONDS);
             var stopped = fixture.replica.stopAndDrain().toCompletableFuture();
+            assertFalse(nested.isDone());
             assertFalse(stopped.isDone());
             fixture.io.completeNext();
             stopped.get(5, TimeUnit.SECONDS);
+            nested.get(5, TimeUnit.SECONDS);
             assertEquals(1, fixture.machine.prepared.size());
             assertEquals(1, fixture.machine.prepared.getFirst().closes);
             assertEquals(0, fixture.machine.restores);

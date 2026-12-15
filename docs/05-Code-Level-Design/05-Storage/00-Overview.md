@@ -13,4 +13,4 @@ io.hyperraft.storage
 └── snapshot
 ```
 
-The current default uses HyperRaft's segmented-file Raft log, separate election metadata, and streamed Snapshot storage. Server / Runtime initialize the existing Storage ports from `StorageConfig`; segment internals remain inside this module. The [segmented log format and durability design](07-Segmented-Log-Format.md) owns the on-disk schema and recovery ordering.
+The current default uses HyperRaft's segmented-file Raft log, separate election metadata, and streamed Snapshot storage. Server and Runtime initialize the existing Storage ports from `StorageConfig`. Segment internals remain inside this module. The [segmented log format](07-Segmented-Log-Format.md) owns v1 and the shared segment records. The [experimental publication journal](08-Publication-Journal.md) defines v2 recovery and checkpoint ordering on fresh logs.

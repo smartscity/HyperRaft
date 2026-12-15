@@ -22,3 +22,25 @@ Short-log and term conflicts still rewind from the discarded window's base.
 When nextIndex reaches or crosses the compacted boundary, Runtime's existing
 Snapshot transfer flow must complete before ordinary catch-up resumes. Peer
 progress itself owns neither network sessions nor Snapshot file handles.
+
+## Two requests in one physical publication
+
+The [optional pipeline](../08-Runtime/02-Replica.md#shared-publication-pipeline)
+keeps separate per-peer correlation IDs. The second RPC can follow the first
+only while that exact first request ends the active window and capacity allows.
+Its prefix comes from the first request's immutable final entry. Both requests
+carry the prior published commit index. When capacity is unavailable, normal
+catch-up sends the missing suffix later. Each early success is capped to the
+matching request. The largest validated claim for the same peer and term is
+sufficient because the local publication exposes the full range together.
+Only published positions advance peer match and current-term quorum.
+
+`PublicationBatchPolicy` checks continuity, current-term DATA entries and
+per-request count and byte limits. A follower may pair only two already
+queued adjacent requests from the same Leader with distinct IDs. The first
+must extend the exact local tail. The second must extend the first with
+matching index and term. Cap each Leader commit at the end of that individual
+request before taking the maximum. A merged inspection is local to Storage
+handoff. Reply separately with each request's own match limit only after
+successful publication. Conflicts, probes, older entries, configuration
+changes and unpaired requests retain ordinary inspection and recovery.

@@ -14,7 +14,7 @@ final class SnapshotReadIndexIntegrationTest {
     void queriesSucceedAtSnapshotBoundaryAndAfterNewWrites(@TempDir Path root) throws Exception {
         try (var cluster = new RaftClusterHarness(root, 3)) {
             cluster.startCluster();
-            int leader = cluster.awaitLeader();
+            int leader = cluster.awaitCommittedLeader();
             cluster.connectClient(leader);
             assertEquals(7L, cluster.write(7));
             cluster.awaitApplied(cluster.applyView(leader).appliedIndex());

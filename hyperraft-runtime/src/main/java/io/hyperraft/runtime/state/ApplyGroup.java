@@ -13,6 +13,7 @@ import io.hyperraft.observability.metric.StateObservation;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * Mutable apply state belongs to one Group and is advanced only on its stripe.
@@ -22,6 +23,7 @@ final class ApplyGroup {
     private final ApplyProgressPublication progress = new ApplyProgressPublication();
     private final GroupId groupId;
     private final LogStorage log;
+    private final Supplier<CommittedLogReader> readers;
     private final CommittedEntryApplier applier;
     private final StateObservation observation;
     private final int stripe;
@@ -38,6 +40,7 @@ final class ApplyGroup {
                int stripe, StateObservation observation) {
         this.groupId = Objects.requireNonNull(groupId, "groupId");
         this.log = Objects.requireNonNull(log, "log");
+        this.readers = CommittedLogReader.select(log, groupId);
         this.applier = Objects.requireNonNull(applier, "applier");
         this.observation = Objects.requireNonNull(observation, "observation");
         this.stripe = stripe;
@@ -144,10 +147,11 @@ final class ApplyGroup {
     }
 
     void applyCommitted(BooleanSupplier accepting, int maxEntries) {
+        CommittedLogReader reader = readers.get();
         int processed = 0;
         for (; processed < maxEntries && accepting.getAsBoolean()
                 && status == ApplyStatus.RUNNING; processed++) {
-            LogEntry entry = nextCommittedEntry();
+            LogEntry entry = nextCommittedEntry(reader, maxEntries - processed);
             if (entry == null || !apply(entry)) {
                 break;
             }
@@ -157,17 +161,14 @@ final class ApplyGroup {
         progress.publish(appliedIndex, status);
     }
 
-    private LogEntry nextCommittedEntry() {
+    private LogEntry nextCommittedEntry(CommittedLogReader reader, int remaining) {
         long next = appliedIndex + 1;
         try {
-            if (next > log.commitIndex()) {
+            long committed = log.commitIndex();
+            if (next > committed) {
                 return null;
             }
-            LogEntry entry;
-            try (var span = io.hyperraft.observability.DiagnosticSpan.start(
-                    "APPLY_READ", "", groupId.value(), 0, next)) {
-                entry = log.entry(next).orElse(null);
-            }
+            LogEntry entry = reader.read(next, committed, remaining);
             if (entry == null || entry.index() != next) {
                 fail(next, Failure.MISSING_COMMITTED_ENTRY, null);
                 return null;

@@ -1,98 +1,222 @@
 package io.hyperraft.runtime.replica;
 
-import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.observability.WriteTimeline.Stage;
 import io.hyperraft.runtime.failure.RuntimeFailure;
-import io.hyperraft.runtime.failure.RuntimeFailure.Reason;
-import io.hyperraft.runtime.replica.election.ReplicaElection;
-
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-import java.util.function.BooleanSupplier;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Local durable append receipt; quorum commit and business apply are separate
- * completions.
+ * Orders Leader reservations, peer sends and local durable receipts.
+ *
+ * <p>The dispatcher can retain a bounded successor behind a monotone
+ * operation. Only a stable durable prefix permits early offers. Local
+ * storage never executes a later publication ahead of its predecessor.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderAppendFlow {
-    private final ReplicaElection election;
+    private final LeaderWriteAdmission admission;
     private final ReplicaStorage storage;
     private final LeaderReplicationFlow replication;
-    private final BooleanSupplier applyFailed;
     private final ReplicaWriteTimeline timeline;
-    private final io.hyperraft.observability.metric.AppendBytesObservation bytes;
+    private final LeaderReservations reservations;
+    private final LeaderAppendOpportunity opportunity;
+    private final PublicationCredit credit;
 
     void append(List<ReplicaInbox.Append> admitted) {
-        List<ReplicaInbox.Append> requests = admitted.stream().filter(request -> {
-            if (request.expectedTerm() >= 0 && request.expectedTerm() != election.currentTerm()) {
-                request.result().completeExceptionally(new RuntimeFailure(Reason.LEADERSHIP_CHANGED));
-                return false;
+        var requests = admission.eligible(admitted);
+        if (!requests.isEmpty()) {
+            var first = bind(requests, storage.reservationBase());
+            if (storage.permitsReservation()) {
+                reservations.hold(first);
+                send(replication.prepareAppend(first.entries()), List.of());
+            } else {
+                dispatch(LeaderPublication.single(first), 0, null);
             }
-            return true;
-        }).toList();
-        if (requests.isEmpty()) {
-            return;
-        }
-        if (applyFailed.getAsBoolean()) {
-            fail(requests, new RuntimeFailure(Reason.APPLY_FAILED));
-        } else if (election.role() != ReplicaRole.LEADER) {
-            fail(requests, new RuntimeFailure(Reason.NOT_LEADER));
-        } else {
-            var log = storage.log();
-            // The owner cannot admit another batch while ReplicaStorage is busy.
-            // Reserved indices live in this immutable batch, not durable lastIndex.
-            long next = log.lastIndex() + 1;
-            List<LogEntry> entries = new ArrayList<>(requests.size());
-            for (ReplicaInbox.Append request : requests) {
-                LogEntry entry = new LogEntry(next++, election.currentTerm(), request.payload());
-                entries.add(entry);
-                if (request.application() != null) {
-                    request.application().bind(entry);
-                }
-            }
-            List<LogEntry> batch = List.copyOf(entries);
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.RESERVED, batch);
-            AppendReplicationPlan sends = replication.prepareAppend(batch);
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SUBMITTED, batch);
-            Runnable release = bytes.pending(batch.stream().mapToLong(entry -> entry.payloadLength() + 33L).sum());
-            try {
-                storage.submitAppend(
-                        () -> {
-                            try {
-                                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.IO_BEGIN, batch);
-                                log.append(batch);
-                                timeline.record(io.hyperraft.observability.WriteTimeline.Stage.DURABLE, batch);
-                            } finally {
-                                release.run();
-                            }
-                        },
-                        () -> {
-                            // Durable quorum progress precedes caller-owned receipt callbacks.
-                            try {
-                                replication.advanceCommit();
-                            } catch (Throwable failure) {
-                                fail(requests, failure);
-                                throw failure;
-                            }
-                            for (int i = 0; i < requests.size(); i++) {
-                                requests.get(i).result().complete(batch.get(i));
-                            }
-                            replication.sendAll();
-                        },
-                        failure -> fail(requests, failure));
-            } catch (RuntimeException failure) {
-                release.run();
-                throw failure;
-            }
-            replication.sendAppend(sends);
         }
     }
 
-    private static void fail(List<ReplicaInbox.Append> requests, Throwable failure) {
-        requests.forEach(request -> request.result().completeExceptionally(failure));
+    private LeaderAppendBatch bind(List<ReplicaInbox.Append> requests, long previous) {
+        return reservations.bind(requests, previous, admission.election().currentTerm());
+    }
+
+    /**
+     * A pinned stale request must not complete ahead of an earlier append.
+     */
+    boolean stage() {
+        if (reservations.occupied()) {
+            if (!reservations.canExtend() || !canReserve() || !reservations.extend(opportunity)) {
+                return false;
+            }
+            reservations.offerDuringCommit(storage, replication);
+            return true;
+        }
+        if (!canReserve()) {
+            return false;
+        }
+        if (!storage.pipeline()) {
+            return opportunity.tryTake(-1, this::append);
+        }
+        return opportunity.tryTake(admission.election().currentTerm(), requests -> {
+            reservations.hold(bind(requests, storage.reservationBase()));
+            reservations.extend(opportunity);
+            reservations.offerDuringCommit(storage, replication);
+        });
+    }
+
+    boolean awaitingAck(long now) {
+        return credit.occupied(now) && !replication.waitingForStorage()
+                && admission.rejection() == null && opportunity.available()
+                && replication.transmittingTail();
+    }
+
+    /**
+     * An idle ACK gets the same opportunity as a disk completion. There is
+     * no wait for future arrivals and no recursive handoff during active I/O.
+     */
+    boolean combineOnAcknowledgement(long candidate) {
+        credit.qualified(candidate, System.nanoTime());
+        return storage.pipeline() && combine(null, candidate);
+    }
+
+    /**
+     * A held reservation already has a carrier. Only an idle, fully
+     * qualified tail can benefit from clearing one queued peer barrier.
+     */
+    boolean needsCarrier(long candidate) {
+        return !storage.busy() && !reservations.occupied()
+                && candidate == storage.log().lastIndex() && opportunity.available() && canReserve();
+    }
+
+    private boolean combine(LeaderPublication predecessor, long candidate) {
+        if (storage.pipeline() && reservations.occupied()) {
+            return resume(candidate, predecessor);
+        }
+        if (reservations.occupied() || !canReserve()) {
+            return false;
+        }
+        return opportunity.tryCarry(admission.election().currentTerm(), requests -> {
+            try {
+                var publication = LeaderPublication.single(bind(requests, storage.log().lastIndex()));
+                dispatch(publication, candidate, predecessor);
+            } catch (RuntimeException | Error failure) {
+                if (predecessor != null) {
+                    predecessor.fail(failure);
+                }
+                throw failure;
+            }
+        });
+    }
+
+    private boolean canReserve() {
+        return !replication.waitingForStorage() && admission.rejection() == null;
+    }
+
+    boolean resume() {
+        credit.release();
+        return resume(0, null);
+    }
+
+    /**
+     * The previous worker must have published exactly the promised range.
+     * An already sent reservation in ordered mode also needs its prior commit.
+     */
+    private boolean resume(long candidate, LeaderPublication predecessor) {
+        if (!reservations.occupied()) {
+            return false;
+        }
+        var publication = reservations.take(storage, admission);
+        if (storage.pipeline()) {
+            dispatch(publication, candidate, predecessor);
+        } else {
+            try {
+                submit(publication, 0);
+            } catch (RuntimeException | Error failure) {
+                publication.release();
+                publication.fail(failure);
+                throw failure;
+            }
+        }
+        return true;
+    }
+
+    void stop(Throwable failure) {
+        credit.release();
+        reservations.stop(failure);
+    }
+
+    /**
+     * Fills at most one vacant batch slot. Peer windows exclude offers
+     * already in flight or awaiting local durability after a tail commit.
+     */
+    private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor) {
+        var first = publication.first();
+        List<ReplicaInbox.Append> extra = List.of();
+        AppendReplicationPlan sends;
+        try {
+            if (storage.pipeline() && publication.second() == null && canReserve()) {
+                var last = first.entries().getLast();
+                extra = opportunity.adjacent(last.term(), first.entries().size());
+                if (!extra.isEmpty()) {
+                    publication = LeaderPublication.pair(first, bind(extra, last.index()));
+                }
+            }
+            sends = replication.prepareAppend(first.entries());
+            submit(publication, candidate);
+        } catch (RuntimeException | Error failure) {
+            publication.release();
+            if (predecessor != null) {
+                predecessor.fail(failure);
+            }
+            publication.fail(failure);
+            if (publication.second() == null) {
+                extra.forEach(request -> request.result().completeExceptionally(failure));
+            }
+            throw failure;
+        }
+        send(sends, publication.continuation());
+    }
+
+    private void send(AppendReplicationPlan sends, List<LogEntry> next) {
+        try {
+            replication.sendAppend(sends, next);
+        } catch (RuntimeFailure failure) {
+            throw new IllegalStateException("replicated append outcome is unknown", failure);
+        }
+    }
+
+    private void submit(LeaderPublication batch, long candidate) {
+        var window = batch.window(storage, candidate, timeline);
+        timeline.record(Stage.SUBMITTED, batch.entries());
+        storage.submitAppend(batch, window,
+                () -> batch.persist(storage, window, timeline),
+                () -> complete(batch, window), batch::fail);
+    }
+
+    /**
+     * Rechecks any claim that missed publication before invoking receipt callbacks.
+     */
+    private void complete(LeaderPublication batch, AppendCommitWindow window) {
+        try {
+            if (window != null && window.advanced()) {
+                replication.publishedCommit(window.publishedIndex());
+            }
+            if (storage.orderedLog() == null) {
+                replication.advanceCommit();
+            } else {
+                replication.advanceCommit(candidate -> combine(batch, candidate), this::combineOnAcknowledgement);
+            }
+            if (storage.pipeline() && !storage.busy() && replication.transmittingTail()) {
+                credit.acquire(System.nanoTime());
+            }
+        } catch (Throwable failure) {
+            batch.fail(failure);
+            throw failure;
+        }
+        batch.complete();
+        if (admission.lifecycle().running()) {
+            replication.sendAll();
+        }
     }
 }

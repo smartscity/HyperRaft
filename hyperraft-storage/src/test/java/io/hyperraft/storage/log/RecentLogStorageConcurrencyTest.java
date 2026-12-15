@@ -80,6 +80,29 @@ final class RecentLogStorageConcurrencyTest {
     }
 
     @Test
+    void committedCursorRequiresCompleteHotRangeAndRejectsCompactedEntries(@TempDir Path root) {
+        FileLogStorage log = open(root, DurableFileIo.SYSTEM);
+        log.append(List.of(entry(1, 1), entry(2, 1), entry(3, 1)));
+        log.commit(2);
+        assertFalse(log.tryReadCommittedBatch(1, 3).hasNext());
+        var cached = log.tryReadCommittedBatch(1, 2);
+        assertEquals(entry(1, 1), cached.next());
+        log.commit(3);
+        assertEquals(entry(2, 1), cached.next());
+        assertFalse(cached.hasNext());
+        var retained = log.tryReadCommittedBatch(1, 3);
+        log.compactPrefix(1, 1);
+        assertThrows(IllegalStateException.class, retained::next);
+        assertFalse(log.tryReadCommittedBatch(1, 3).hasNext());
+        var reopened = open(root, DurableFileIo.SYSTEM);
+        assertFalse(reopened.tryReadCommittedBatch(2, 3).hasNext());
+        reopened.entry(2).orElseThrow();
+        assertFalse(reopened.tryReadCommittedBatch(2, 3).hasNext());
+        reopened.entry(3).orElseThrow();
+        assertEquals(entry(2, 1), reopened.tryReadCommittedBatch(2, 3).next());
+    }
+
+    @Test
     void committedReadsBypassBlockedAppendButUncommittedReadsStaySerialized(@TempDir Path root)
             throws Exception {
         GateIo io = new GateIo();
@@ -95,6 +118,8 @@ final class RecentLogStorageConcurrencyTest {
                         .get(2, TimeUnit.SECONDS));
                 assertEquals(List.of(entry(1, 1), entry(2, 1)),
                         workers.submit(() -> log.entries(1, 2)).get(2, TimeUnit.SECONDS));
+                assertEquals(entry(1, 1),
+                        workers.submit(() -> log.tryReadCommittedBatch(1, 2).next()).get(2, TimeUnit.SECONDS));
                 var uncommitted = workers.submit(() -> log.entry(3).orElseThrow());
                 assertThrows(TimeoutException.class, () -> uncommitted.get(100, TimeUnit.MILLISECONDS));
                 gate.release.countDown();
@@ -140,6 +165,7 @@ final class RecentLogStorageConcurrencyTest {
         FileLogStorage log = open(root, io);
         log.append(entry(1, 1));
         log.commit(1);
+        var cursor = log.tryReadCommittedBatch(1, 1);
         Gate gate = io.arm(true);
         try (var workers = Executors.newSingleThreadExecutor()) {
             var append = workers.submit(() -> log.append(entry(2, 1)));
@@ -152,6 +178,8 @@ final class RecentLogStorageConcurrencyTest {
         }
         assertThrows(IllegalStateException.class, () -> log.entry(1));
         assertThrows(IllegalStateException.class, () -> log.entries(1, 1));
+        assertThrows(IllegalStateException.class, cursor::next);
+        assertThrows(IllegalStateException.class, () -> log.tryReadCommittedBatch(1, 1));
         FileLogStorage recovered = open(root, DurableFileIo.SYSTEM);
         assertEquals(1, recovered.lastIndex());
         assertEquals(1, recovered.commitIndex());

@@ -75,7 +75,7 @@ final class ReplicaAssembler {
                 () -> session.maxLag(log.lastIndex()), observation.group());
         var storage = new ReplicaStorage(metadata, log, diagnostics,
                 recovered.election(), observation.storageIo());
-        var peers = new ReplicaPeerChannel(topology, transport, membership);
+        var peers = new ReplicaPeerChannel(topology, transport, membership, lifecycle);
         var index =
                 new ReadIndexCoordinator(
                         topology.nodeId(),
@@ -90,9 +90,11 @@ final class ReplicaAssembler {
         Runnable committed = () -> apply.request(topology.groupId());
         var transfer = new LeaderSnapshotFlow(election, storage, peers, snapshots, config);
         var timeline = new ReplicaWriteTimeline(topology.nodeId().value(), topology.groupId().value());
+        var credit = PublicationCredit.select(config.heartbeatInterval(),
+                storage.pipeline() && WriteTuning.adaptiveAck(), topology.nodeId(), membership::current);
         var leader = new LeaderReplicationFlow(
                 election, storage, peers, session, transfer, committed,
-                observation.replication(), observation.queues().peerOutbound(), timeline);
+                observation.replication(), observation.queues().peerOutbound(), timeline, credit);
         var transitions = new RoleTransitionFlow(election, storage, leader, reads,
                 diagnostics, observation.raft());
         var votes = new ElectionFlow(election, storage, peers, transitions, diagnostics,
@@ -100,17 +102,10 @@ final class ReplicaAssembler {
         var install = new FollowerSnapshotFlow(topology.groupId(), election, storage,
                 peers, transitions, apply, snapshots, snapshotMachine, membership,
                 observation.snapshots());
+        var inbox = new ReplicaInbox(topology, membership, observation.queues().inbox());
         var follower = new FollowerAppendFlow(
                 election, storage, peers, transitions, committed, install::installing,
-                membership, observation.replication(), timeline, observation.queues().inbox().bytes());
-        var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log);
-        var appends =
-                new LeaderAppendFlow(
-                        election,
-                        storage,
-                        leader,
-                        () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED, timeline,
-                        observation.queues().inbox().bytes());
+                membership, observation.replication(), timeline, observation.queues().inbox().bytes(), inbox);
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
         var preconditions = new TransferPreconditions(identity, election, membership,
@@ -123,6 +118,19 @@ final class ReplicaAssembler {
                 new io.hyperraft.runtime.replica.transfer.TargetTransferGate(identity),
                 preconditions, quorum, leader, peers, votes, election, governed::blocked);
         var leadership = new LeadershipProtocol(votes, transfers);
+        var writes = new LeaderWriteAdmission(election, lifecycle,
+                () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+        var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install,
+                WriteTuning.carrier(storage));
+        var reservations = new LeaderReservations(observation.queues().inbox().bytes(), timeline,
+                storage.pipeline() && WriteTuning.multiReserve());
+        var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
+                reservations, opportunity, credit);
+        java.util.function.LongPredicate afterCommit = appends::combineOnAcknowledgement;
+        var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
+                storage.pipeline() && WriteTuning.commitCarry()
+                        ? new CommitCarry(appends, inbox, session, timeline, election) : afterCommit,
+                afterCommit);
         var dispatcher =
                 new PeerMessageDispatcher(
                         Map.of(
@@ -147,13 +155,14 @@ final class ReplicaAssembler {
                 changes, membership, governed);
         return new ReplicaAgent(
                 lifecycle,
-                new ReplicaInbox(topology, membership, observation.queues().inbox()),
+                inbox,
                 storage,
                 protocol,
                 new ReplicaReadFlow(reads, election, log),
                 diagnostics,
                 new ReplicaStateSampler(topology, election, protocol, lifecycle, log, apply,
                         diagnostics, identity.incarnation()),
-                observation.agent());
+                observation.agent(),
+                InboxPolling.select(inbox, protocol));
     }
 }

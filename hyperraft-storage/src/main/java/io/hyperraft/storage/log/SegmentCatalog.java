@@ -182,6 +182,18 @@ final class SegmentCatalog {
     }
 
     void append(List<LogEntry> entries) {
+        append(entries, 32);
+    }
+
+    /**
+     * Flushes a bounded journal suffix. The segment writer packs records into
+     * 64 KiB chunks and issues a single data force per touched segment.
+     */
+    void checkpoint(List<LogEntry> entries) {
+        append(entries, entries.size());
+    }
+
+    private void append(List<LogEntry> entries, int limit) {
         int cursor = 0;
         while (cursor < entries.size()) {
             LogSegment active = segments.isEmpty() ? null : segments.lastEntry().getValue();
@@ -196,29 +208,21 @@ final class SegmentCatalog {
                     observer.rotated();
                 }
             }
-            ArrayList<LogEntry> batch = new ArrayList<>(32);
+            int start = cursor;
             int bytes = active.logicalEnd();
-            while (cursor < entries.size() && batch.size() < 32) {
+            while (cursor < entries.size() && cursor - start < limit) {
                 LogEntry entry = entries.get(cursor);
                 int length = LogRecordCodec.RECORD_OVERHEAD + entry.payloadLength();
-                if (!batch.isEmpty() && bytes + length > maxSegmentBytes) {
+                if (bytes + length > maxSegmentBytes) {
                     break;
                 }
-                if (batch.isEmpty() && active.count() > 0 && bytes + length > maxSegmentBytes) {
-                    break;
-                }
-                batch.add(entry);
                 bytes += length;
                 cursor++;
             }
-            if (batch.isEmpty()) {
-                active = LogSegment.create(path(entries.get(cursor).index()),
-                        entries.get(cursor).index(), codec, observer, io);
-                segments.put(active.baseIndex(), active);
-                observer.rotated();
-                continue;
+            if (cursor == start) {
+                throw new IllegalArgumentException("record exceeds empty segment capacity");
             }
-            active.append(batch, codec);
+            active.append(entries.subList(start, cursor), codec);
         }
     }
 

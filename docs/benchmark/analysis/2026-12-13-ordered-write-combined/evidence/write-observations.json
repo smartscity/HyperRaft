@@ -1,0 +1,352 @@
+{
+  "timed": {
+    "01-before": {
+      "writeOwner": "node-1",
+      "nodes": {
+        "node-1": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 1.0044557710000002,
+              "meanMs": 29.542816794117652
+            },
+            "METADATA": {
+              "count": 66.0,
+              "durationCount": 66.0,
+              "seconds": 2.377306298,
+              "meanMs": 36.01979239393939
+            },
+            "DIRECTORY": {
+              "count": 66.0,
+              "durationCount": 66.0,
+              "seconds": 1.816606064,
+              "meanMs": 27.5243343030303
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 1.219965381,
+              "meanMs": 35.88133473529412
+            },
+            "METADATA": {
+              "count": 37.0,
+              "durationCount": 37.0,
+              "seconds": 1.3207239300000002,
+              "meanMs": 35.695241351351356
+            },
+            "DIRECTORY": {
+              "count": 36.0,
+              "durationCount": 36.0,
+              "seconds": 1.386537428,
+              "meanMs": 38.51492855555556
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 1.281200079,
+              "meanMs": 37.68235526470588
+            },
+            "METADATA": {
+              "count": 37.0,
+              "durationCount": 37.0,
+              "seconds": 1.137224186,
+              "meanMs": 30.735788810810813
+            },
+            "DIRECTORY": {
+              "count": 37.0,
+              "durationCount": 37.0,
+              "seconds": 1.365267613,
+              "meanMs": 36.89912467567568
+            }
+          }
+        }
+      }
+    },
+    "03-after": {
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 43.0,
+              "durationCount": 43.0,
+              "seconds": 1.4489210240000001,
+              "meanMs": 33.695837767441866
+            },
+            "METADATA": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.6610177819999998,
+              "meanMs": 37.750404136363635
+            },
+            "DIRECTORY": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.634579211,
+              "meanMs": 37.149527522727276
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 43.0,
+              "durationCount": 43.0,
+              "seconds": 1.380708113,
+              "meanMs": 32.109491000000006
+            },
+            "METADATA": {
+              "count": 48.0,
+              "durationCount": 48.0,
+              "seconds": 1.655185696,
+              "meanMs": 34.48303533333333
+            },
+            "DIRECTORY": {
+              "count": 48.0,
+              "durationCount": 48.0,
+              "seconds": 1.573617852,
+              "meanMs": 32.78370525
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 43.0,
+              "durationCount": 43.0,
+              "seconds": 1.600883246,
+              "meanMs": 37.22984293023256
+            },
+            "METADATA": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.540749614,
+              "meanMs": 35.01703668181818
+            },
+            "DIRECTORY": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.669528383,
+              "meanMs": 37.94382688636364
+            }
+          }
+        }
+      }
+    },
+    "04-after": {
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.39005195,
+              "meanMs": 31.592089772727274
+            },
+            "METADATA": {
+              "count": 45.0,
+              "durationCount": 45.0,
+              "seconds": 1.486021431,
+              "meanMs": 33.02269846666666
+            },
+            "DIRECTORY": {
+              "count": 45.0,
+              "durationCount": 45.0,
+              "seconds": 1.508600167,
+              "meanMs": 33.524448155555554
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.4511750300000001,
+              "meanMs": 32.98125068181818
+            },
+            "METADATA": {
+              "count": 49.0,
+              "durationCount": 49.0,
+              "seconds": 1.6032790989999999,
+              "meanMs": 32.719981612244894
+            },
+            "DIRECTORY": {
+              "count": 49.0,
+              "durationCount": 49.0,
+              "seconds": 1.569606986,
+              "meanMs": 32.03279563265306
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 44.0,
+              "durationCount": 44.0,
+              "seconds": 1.419807154,
+              "meanMs": 32.26834440909091
+            },
+            "METADATA": {
+              "count": 45.0,
+              "durationCount": 45.0,
+              "seconds": 1.4451630069999999,
+              "meanMs": 32.11473348888889
+            },
+            "DIRECTORY": {
+              "count": 45.0,
+              "durationCount": 45.0,
+              "seconds": 1.5272852399999999,
+              "meanMs": 33.939672
+            }
+          }
+        }
+      }
+    },
+    "06-before": {
+      "writeOwner": "node-2",
+      "nodes": {
+        "node-1": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 1.087627886,
+              "meanMs": 31.989055470588234
+            },
+            "METADATA": {
+              "count": 35.0,
+              "durationCount": 35.0,
+              "seconds": 1.165849637,
+              "meanMs": 33.30998962857143
+            },
+            "DIRECTORY": {
+              "count": 35.0,
+              "durationCount": 35.0,
+              "seconds": 1.256208242,
+              "meanMs": 35.891664057142854
+            }
+          }
+        },
+        "node-2": {
+          "appendCount": 1024.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 0.882464481,
+              "meanMs": 25.95483767647059
+            },
+            "METADATA": {
+              "count": 67.0,
+              "durationCount": 67.0,
+              "seconds": 1.954785252,
+              "meanMs": 29.175899283582087
+            },
+            "DIRECTORY": {
+              "count": 67.0,
+              "durationCount": 67.0,
+              "seconds": 1.861336321,
+              "meanMs": 27.781139119402987
+            }
+          }
+        },
+        "node-3": {
+          "appendCount": 0.0,
+          "forces": {
+            "DATA": {
+              "count": 34.0,
+              "durationCount": 34.0,
+              "seconds": 1.177095559,
+              "meanMs": 34.62045761764706
+            },
+            "METADATA": {
+              "count": 36.0,
+              "durationCount": 36.0,
+              "seconds": 1.1541044,
+              "meanMs": 32.058455555555554
+            },
+            "DIRECTORY": {
+              "count": 35.0,
+              "durationCount": 35.0,
+              "seconds": 1.286241595,
+              "meanMs": 36.749759857142855
+            }
+          }
+        }
+      }
+    }
+  },
+  "orders": [
+    {
+      "commitThrough": 3,
+      "appendThrough": 35,
+      "appendFirst": 4,
+      "entries": 32,
+      "bothBeforeReservation": false,
+      "firstAckToReservationMs": -14.191701,
+      "durableToReservationMs": 7.330725,
+      "reservationToHandoffMs": 51.849561
+    },
+    {
+      "commitThrough": 35,
+      "appendThrough": 65,
+      "appendFirst": 36,
+      "entries": 30,
+      "bothBeforeReservation": false,
+      "firstAckToReservationMs": -1.228054,
+      "durableToReservationMs": 0.938056,
+      "reservationToHandoffMs": 36.000523
+    },
+    {
+      "commitThrough": 65,
+      "appendThrough": 67,
+      "appendFirst": 66,
+      "entries": 2,
+      "bothBeforeReservation": false,
+      "firstAckToReservationMs": -19.268553,
+      "durableToReservationMs": 0.720951,
+      "reservationToHandoffMs": 55.361115
+    },
+    {
+      "commitThrough": 67,
+      "appendThrough": 99,
+      "appendFirst": 68,
+      "entries": 32,
+      "bothBeforeReservation": false,
+      "firstAckToReservationMs": -1.089553,
+      "durableToReservationMs": 0.81345,
+      "reservationToHandoffMs": 37.785423
+    },
+    {
+      "commitThrough": 99,
+      "appendThrough": 129,
+      "appendFirst": 100,
+      "entries": 30,
+      "bothBeforeReservation": false,
+      "firstAckToReservationMs": -1.296483,
+      "durableToReservationMs": 1.229781,
+      "reservationToHandoffMs": 53.399435
+    }
+  ]
+}

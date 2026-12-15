@@ -46,21 +46,26 @@ final class ReplicaDiagnostics implements Runnable {
 
     @Override
     public void run() {
-        ReplicaView view = new ReplicaView(
-                                topology.nodeId(),
-                                topology.groupId(),
-                                election.role(),
-                                election.currentTerm(),
-                                election.leaderId(),
-                                election.votedFor(),
-                                election.roundNumber(),
-                                log.lastIndex(),
-                                log.lastTerm(),
-                                log.commitIndex(),
-                                lifecycle.running(),
-                                lifecycle.failure());
-        snapshot = new Snapshot(view, election.snapshot(log.lastIndex(), log.lastTerm()),
-                snapshot == null ? null : snapshot.commit());
+        update(log.lastIndex(), log.lastTerm(), log.commitIndex());
+    }
+
+    /**
+     * Publishes the terminal lifecycle and original failure without probing
+     * a possibly poisoned log or racing an accepted worker during shutdown.
+     * The positions are the last ones observed by this dispatcher.
+     */
+    void stopped() {
+        var last = snapshot.view();
+        update(last.lastLogIndex(), last.lastLogTerm(), last.commitIndex());
+    }
+
+    private void update(long lastIndex, long lastTerm, long commit) {
+        ReplicaView view = new ReplicaView(topology.nodeId(), topology.groupId(),
+                election.role(), election.currentTerm(), election.leaderId(),
+                election.votedFor(), election.roundNumber(), lastIndex, lastTerm,
+                commit, lifecycle.running(), lifecycle.failure());
+        snapshot = new Snapshot(view, election.snapshot(lastIndex, lastTerm),
+                snapshot == null || !view.running() ? null : snapshot.commit());
         publish(view);
     }
 
@@ -71,6 +76,10 @@ final class ReplicaDiagnostics implements Runnable {
                     view.role() == ReplicaRole.LEADER ? 1 : 0);
             observation.set(MetricId.LOG_LAST_INDEX, view.lastLogIndex());
             observation.set(MetricId.RAFT_COMMIT_INDEX, view.commitIndex());
+            if (!view.running()) {
+                observation.set(MetricId.GROUP_HEALTH, 0);
+                return;
+            }
             observation.set(MetricId.STATE_APPLIED_INDEX, appliedIndex.getAsLong());
             observation.set(MetricId.SNAPSHOT_LAST_INCLUDED_INDEX, log.boundaryIndex());
             observation.set(MetricId.REPLICATION_MAX_LAG, maxLag.getAsLong());

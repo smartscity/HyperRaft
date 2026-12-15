@@ -1,0 +1,119 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.consensus.leadership.ReplicaRole;
+import io.hyperraft.observability.WriteTimeline.Stage;
+import io.hyperraft.observability.metric.AppendBytesObservation;
+import io.hyperraft.runtime.failure.RuntimeFailure;
+import java.util.List;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Dispatcher-owned lookahead behind a single storage mutation or pending ACK.
+ *
+ * <p>Retains one publication with one or two distinct batches. Bound requests
+ * leave the inbox exactly once. The dispatcher owns their pending byte credits
+ * until transfer to the submitter or terminal failure.
+ */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+final class LeaderReservations {
+    private final AppendBytesObservation bytes;
+    private final ReplicaWriteTimeline timeline;
+    private final boolean multiple;
+    private LeaderPublication held;
+    private AppendReplicationPlan offered;
+
+    LeaderAppendBatch bind(List<ReplicaInbox.Append> requests, long previous, long term) {
+        var batch = LeaderAppendBatch.reserve(requests, previous, term, bytes);
+        timeline.record(Stage.RESERVED, batch.entries());
+        return batch;
+    }
+
+    boolean occupied() {
+        return held != null;
+    }
+
+    void hold(LeaderAppendBatch first) {
+        if (occupied()) {
+            throw new IllegalStateException("append reservation already held");
+        }
+        held = LeaderPublication.single(first);
+    }
+
+    boolean canExtend() {
+        return multiple && held != null && held.second() == null;
+    }
+
+    /**
+     * Recheck queued control work and the pinned term before taking a second
+     * full batch. Admission failure leaves the inbox in charge of that batch.
+     */
+    boolean extend(LeaderAppendOpportunity opportunity) {
+        if (!canExtend()) {
+            return false;
+        }
+        var last = held.entries().getLast();
+        var next = opportunity.adjacent(last.term(), held.entries().size());
+        if (next.isEmpty()) {
+            return false;
+        }
+        try {
+            held = LeaderPublication.pair(held.first(), bind(next, last.index(), last.term()));
+        } catch (RuntimeException | Error failure) {
+            stop(failure);
+            next.forEach(request -> request.result().completeExceptionally(failure));
+            throw failure;
+        }
+        return true;
+    }
+
+    /**
+     * A tail commit leaves the reserved prefix immutable and durable.
+     * Early offers cannot grant a vote or transfer receipt ownership.
+     */
+    void offerDuringCommit(ReplicaStorage storage, LeaderReplicationFlow replication) {
+        if (!multiple || !storage.persistingTailCommit()) {
+            return;
+        }
+        try {
+            if (offered == null) {
+                offered = replication.prepareAppend(held.first().entries());
+                replication.sendAppend(offered, held.continuation());
+            } else {
+                replication.sendContinuation(offered, held.continuation());
+            }
+        } catch (RuntimeFailure failure) {
+            // Another peer may already own the reservation.
+            throw new IllegalStateException("replicated append outcome is unknown", failure);
+        }
+    }
+
+    /**
+     * Transfers ownership only after validating the exact durable predecessor.
+     * A failed check leaves all credits attached until shutdown.
+     */
+    LeaderPublication take(ReplicaStorage storage, LeaderWriteAdmission admission) {
+        var first = held.entries().getFirst();
+        if (admission.election().role() != ReplicaRole.LEADER
+                || admission.election().currentTerm() != first.term()
+                || storage.log().lastIndex() != first.index() - 1
+                || (!storage.pipeline() && storage.log().commitIndex() != first.index() - 1)
+                || (storage.pipeline() && admission.rejection() != null)) {
+            throw new IllegalStateException("reserved append lost its prefix or admission");
+        }
+        var publication = held;
+        held = null;
+        offered = null;
+        return publication;
+    }
+
+    void stop(Throwable failure) {
+        if (held != null) {
+            var publication = held;
+            held = null;
+            offered = null;
+            publication.release();
+            publication.fail(failure);
+        }
+    }
+}

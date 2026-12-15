@@ -13,9 +13,43 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 class RpcOutboundTest {
     private final Endpoint target = new Endpoint("127.0.0.1", 20001);
+
+    @Test
+    void responseAndCloseWakeTheDisconnectedPollerWithoutCompletingAnOffer() throws Exception {
+        try (var queue = new RpcOutbound(1); var worker = Executors.newSingleThreadExecutor()) {
+            assertFalse(queue.armIfIdle());
+            queue.start();
+            for (boolean closing : new boolean[] {false, true}) {
+                var armed = new CountDownLatch(1);
+                var wake = worker.submit(() -> {
+                    assertTrue(queue.armIfIdle());
+                    armed.countDown();
+                    LockSupport.park(queue);
+                    return !Thread.currentThread().isInterrupted();
+                });
+                try {
+                    assertTrue(armed.await(3, TimeUnit.SECONDS));
+                    if (closing) {
+                        queue.close();
+                        assertFalse(queue.armIfIdle());
+                    } else {
+                        var response = queue.submit(target, new byte[] {1}, Long.MAX_VALUE).toCompletableFuture();
+                        assertFalse(queue.armIfIdle());
+                        assertFalse(response.isDone());
+                        assertEquals(1, queue.drain(item -> 1));
+                        response.join();
+                    }
+                    assertTrue(wake.get(3, TimeUnit.SECONDS));
+                } finally {
+                    wake.cancel(true);
+                }
+            }
+        }
+    }
 
     @Test
     void backpressuredPassDoesNotReportProgressAndYieldsAfterBoundedOffers() {

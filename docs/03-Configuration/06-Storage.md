@@ -53,6 +53,16 @@ snapshot
 
 Exact physical file layout remains an implementation detail.
 
+## Experimental write journal
+
+For an isolated experiment, set `-Dhyperraft.experimental.journalV2=true`
+on each server before opening a **fresh, empty** replica directory. Keep
+the flag for every restart of that directory. Use a pre-existing durable
+storage root. This process option is independent of ordered write admission.
+It does not convert existing v1 or legacy logs. Disabling it cannot downgrade
+a journal. Never mix binaries against a journal or delete its guard to bypass
+recovery. See [format and failure handling](../05-Code-Level-Design/05-Storage/08-Publication-Journal.md).
+
 ## Recovered State Is Not Configuration
 
 Recovered:

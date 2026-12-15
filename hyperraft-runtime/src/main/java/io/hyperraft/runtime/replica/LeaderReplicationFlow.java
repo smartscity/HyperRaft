@@ -6,6 +6,7 @@ import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
 import io.hyperraft.observability.metric.ReplicationObservation;
 import io.hyperraft.observability.metric.QueueSlot;
+import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.core.protocol.InstallSnapshotResult;
 import io.hyperraft.replication.leader.ReplicationProgress;
@@ -14,6 +15,7 @@ import io.hyperraft.runtime.replica.election.ReplicaElection;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.LongPredicate;
 
 /**
  * Leader replication orchestration; progress decisions remain in the
@@ -29,12 +31,15 @@ final class LeaderReplicationFlow {
     private final ReplicationObservation observation;
     private final PeerSendQueue queuedPeers;
     private final ReplicaWriteTimeline timeline;
+    private final PublicationCredit credit;
 
     LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
                           ReplicaPeerChannel peers, LeaderReplicationSession session,
                           LeaderSnapshotFlow snapshots, Runnable committed,
-                          ReplicationObservation observation, QueueSlot peerOutbound, ReplicaWriteTimeline timeline) {
+                          ReplicationObservation observation, QueueSlot peerOutbound, ReplicaWriteTimeline timeline,
+                          PublicationCredit credit) {
         this.timeline = timeline;
+        this.credit = credit;
         this.election = election;
         this.storage = storage;
         this.peers = peers;
@@ -50,6 +55,7 @@ final class LeaderReplicationFlow {
     }
 
     void start() {
+        credit.reset();
         session.start();
         var log = storage.log();
         if (log.term(log.commitIndex()) == election.currentTerm()) {
@@ -134,17 +140,41 @@ final class LeaderReplicationFlow {
      * A failed operation stops the lifetime and clears the session. A successful
      * operation publishes durable lastIndex before deferred ACKs can update matches.
      */
-    void sendAppend(AppendReplicationPlan plan) {
+    void sendAppend(AppendReplicationPlan plan, List<LogEntry> adjacent) {
+        requireActiveOffer(plan);
+        var sender = peers.forPlan(plan);
+        for (AppendReplicationPlan.Offer offer : plan.offers()) {
+            trackAndSend(offer.peer(), offer.request(), sender);
+            if (!adjacent.isEmpty()) {
+                continueOffer(offer, adjacent, sender);
+            }
+        }
+    }
+
+    /**
+     * A second reservation can arrive after the first offer. Its original
+     * identity must still end the current window. Otherwise ordinary
+     * catch-up sends the suffix once local storage makes it visible.
+     */
+    void sendContinuation(AppendReplicationPlan plan, List<LogEntry> adjacent) {
+        requireActiveOffer(plan);
+        var sender = peers.forPlan(plan);
+        for (var offer : plan.offers()) {
+            continueOffer(offer, adjacent, sender);
+        }
+    }
+
+    private void continueOffer(AppendReplicationPlan.Offer offer, List<LogEntry> adjacent,
+                               ReplicationSender sender) {
+        var next = session.continuation(offer.peer(), offer.request(), adjacent);
+        if (next != null) {
+            trackAndSend(offer.peer(), next, sender);
+        }
+    }
+
+    private void requireActiveOffer(AppendReplicationPlan plan) {
         if (!isLeader() || election.currentTerm() != plan.term() || !storage.busy()) {
             throw new IllegalStateException("append replication outside its storage epoch");
-        }
-        for (AppendReplicationPlan.Offer offer : plan.offers()) {
-            long id = peers.nextRequestId();
-            session.track(offer.peer(), id, offer.request(), System.nanoTime());
-            peers.replicate(offer.peer(), id, offer.request());
-            timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, offer.request().entries());
-            observation.sent(offer.request().entries().size(), offer.request().entries().stream()
-                    .mapToLong(LogEntry::payloadLength).sum());
         }
     }
 
@@ -156,12 +186,32 @@ final class LeaderReplicationFlow {
         return pump();
     }
 
+    boolean waitingForStorage() {
+        return queuedPeers.needsStorage();
+    }
+
+    boolean transmittingTail() {
+        var log = storage.log();
+        return isLeader() && log.lastIndex() > log.commitIndex()
+                && credit.transmitting(session, election.currentTerm(), log.lastIndex());
+    }
+
+    /**
+     * Gives a cold peer a bounded opportunity before fresh append admission.
+     */
+    void resumeDeferred() {
+        if (queuedPeers.claimStorageTurn()) {
+            pump();
+        }
+    }
+
     /**
      * Schedules at most one cold batch read on the shared storage executor.
      * The Replica owner constructs and sends the request after read completion.
      */
     private boolean pump() {
-        if (!isLeader() || (storage.busy() && !storage.permitsMemoryReplication())) {
+        if (queuedPeers.isEmpty() || !isLeader()
+                || (storage.busy() && !storage.permitsMemoryReplication())) {
             return false;
         }
         session.reconfigure();
@@ -176,7 +226,7 @@ final class LeaderReplicationFlow {
             long now = System.nanoTime();
             if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
                 if (storage.busy()) {
-                    send(peer);
+                    queuedPeers.defer(peer);
                     continue;
                 }
                 if (session.needsSnapshot(peer) && !snapshots.transferring(peer)) {
@@ -193,15 +243,23 @@ final class LeaderReplicationFlow {
             }
             var retry = session.retry(peer, now);
             if (retry != null) {
-                transmit(peer, retry.id(), retry.replication());
+                transmit(peer, retry, peers);
                 sent = true;
+                continue;
+            }
+            // Both monotonic write continuations enqueue peers again on completion.
+            // Keep retries above this check, even if the peer has no new suffix.
+            long nextIndex = session.nextIndex(peer);
+            if (nextIndex > storage.log().lastIndex()) {
+                if (!storage.busy() && !session.hasInflight(peer)) {
+                    replicate(peer, List.of());
+                }
                 continue;
             }
             var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
             if (hot != null) {
                 long id = peers.nextRequestId();
-                session.track(peer, id, hot, now);
-                transmit(peer, id, hot);
+                transmit(peer, session.track(peer, id, hot, now), peers);
                 if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
                     send(peer);
                 }
@@ -209,14 +267,7 @@ final class LeaderReplicationFlow {
                 continue;
             }
             if (storage.busy()) {
-                send(peer);
-                continue;
-            }
-            long nextIndex = session.nextIndex(peer);
-            if (nextIndex > storage.log().lastIndex()) {
-                if (!session.hasInflight(peer)) {
-                    replicate(peer, List.of());
-                }
+                queuedPeers.defer(peer);
                 continue;
             }
             if (!session.readyForAppend(peer, now)) {
@@ -239,17 +290,19 @@ final class LeaderReplicationFlow {
     }
 
     private void replicate(NodeId peer, List<LogEntry> entries) {
-        long now = System.nanoTime();
         var request = session.next(peer, election.currentTerm(), storage.log().commitIndex(),
                 entries);
-        long id = peers.nextRequestId();
-        session.track(peer, id, request, now);
-        transmit(peer, id, request);
+        trackAndSend(peer, request, peers);
     }
 
-    private void transmit(NodeId peer, long id, io.hyperraft.core.protocol.Replication request) {
-        peers.replicate(peer, id, request);
-        var entries = request.entries();
+    private void trackAndSend(NodeId peer, Replication request, ReplicationSender sender) {
+        long id = peers.nextRequestId();
+        transmit(peer, session.track(peer, id, request, System.nanoTime()), sender);
+    }
+
+    private void transmit(NodeId peer, LeaderReplicationSession.Request attempt, ReplicationSender sender) {
+        credit.offered(attempt, sender.replicate(peer, attempt.id(), attempt.replication()));
+        var entries = attempt.replication().entries();
         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, entries);
         long bytes = 0;
         for (LogEntry entry : entries) {
@@ -274,7 +327,7 @@ final class LeaderReplicationFlow {
         }
     }
 
-    void onResult(PeerRequest<ReplicationResult> reply) {
+    void onResult(PeerRequest<ReplicationResult> reply, LongPredicate onIdle, LongPredicate afterCommit) {
         switch (session.acknowledge(reply, election.currentTerm())) {
             case IGNORED -> {
                 return;
@@ -283,7 +336,7 @@ final class LeaderReplicationFlow {
                     reply.payload().matchIndex());
             case ADVANCED -> {
                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
-                advanceCommit();
+                advanceCommit(onIdle, afterCommit);
                 if (session.behind(reply.source(), storage.log().lastIndex())) {
                     send(reply.source());
                 }
@@ -307,40 +360,79 @@ final class LeaderReplicationFlow {
         }
     }
 
+    /**
+     * Qualifies progress on the dispatcher. During an append only an already
+     * durable older prefix may share the next metadata publication.
+     */
     void advanceCommit() {
-        if (!isLeader() || storage.busy()) {
+        advanceCommit(ignored -> false, ignored -> false);
+    }
+
+    /**
+     * At completion or on a validated ACK, a ready successor may publish a
+     * qualified durable prefix. Never wait for a future append to commit.
+     *
+     * <p>The immediate decision can refer to receipts in the completing
+     * operation. Only the independent after-commit decision may be reused
+     * when a standalone commit makes room for a later qualified prefix.
+     */
+    void advanceCommit(LongPredicate publishWithSuccessor, LongPredicate afterCommit) {
+        if (!isLeader()) {
+            return;
+        }
+        if (storage.busy()) {
+            var window = storage.prefixWindow();
+            if (window != null) {
+                window.offer(session.committableIndex(election.currentTerm(), storage.log().commitIndex()));
+            }
             return;
         }
         session.promoteDurable(election.currentTerm());
         var log = storage.log();
         long candidate = session.committableIndex(election.currentTerm(), log.commitIndex());
         if (candidate > log.commitIndex()) {
+            if ((candidate == log.lastIndex() || storage.pipeline()) && publishWithSuccessor.test(candidate)) {
+                return;
+            }
             timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_SUBMITTED, candidate);
-            storage.submitCommit(
+            storage.submitCommit(candidate,
                     () -> {
                         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_IO_BEGIN, candidate);
                         log.commit(candidate);
                         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMIT_DURABLE, candidate);
                     },
                     () -> {
-                        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMITTED, candidate);
-                        committed.run();
+                        publishedCommit(candidate);
                         sendAll();
-                        // ACKs observed during this commit may already qualify a later prefix.
-                        // Recheck once; any new storage task remains the next owner barrier.
-                        advanceCommit();
+                        // A later prefix can already have quorum. Do not capture
+                        // receipt callbacks belonging to the completed publication.
+                        if (storage.commitSharing()) {
+                            advanceCommit(afterCommit, afterCommit);
+                        } else {
+                            advanceCommit();
+                        }
                     },
                     ignored -> {});
         }
     }
 
+    /**
+     * Signals the State stripe only after successful durable publication.
+     */
+    void publishedCommit(long index) {
+        timeline.record(io.hyperraft.observability.WriteTimeline.Stage.COMMITTED, index);
+        committed.run();
+    }
+
     void stop() {
+        credit.reset();
         snapshots.stop();
         session.stop();
         queuedPeers.clear();
     }
 
     CompletionStage<Void> stop(CompletionStage<Void> pendingIo) {
+        credit.reset();
         var drained = snapshots.stop(pendingIo);
         session.stop();
         queuedPeers.clear();

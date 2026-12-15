@@ -134,3 +134,86 @@ retained bytes on acknowledgement or invalidation. These settings do not change
 local durability, quorum or client completion semantics. No performance-optimal
 window has been established. The benchmark harness alone maps
 `benchmark.replication.requests` to these explicit startup settings.
+
+## Ordered write experiment
+
+The JVM option `-Dhyperraft.experimental.orderedWrites=true` opts into
+[ordered write publication](../05-Code-Level-Design/08-Runtime/02-Replica.md#bounded-normal-write-progress).
+It is **off by default**. Each Replica samples the option once at assembly.
+Set it before process startup and keep it fixed for the process lifetime.
+Adapters without the optional storage capability always use separate operations.
+This switch does not change the peer window, force requirements, storage format
+or Apply boundary. Record the option in the JVM arguments for experiments.
+The [short trial](../benchmark/analysis/2026-12-13-ordered-write-pipeline/final-report.en.md)
+showed a throughput regression on empty history. Keep the default for normal use.
+
+## Shared publication experiment
+
+Set both `-Dhyperraft.experimental.orderedWrites=true` and
+`-Dhyperraft.experimental.writePipeline=true` before server assembly.
+The second option alone has no effect. Adapters must implement
+`PrefixCommitStorage`. The [pipeline](../engineering/Write-Pipeline-2026-12-13.md)
+retains the configured logical batch, RPC and window limits. Up to two
+logical batches can share a physical storage call. A full successor may
+be reserved before the active append finishes. No extra batch timer is used.
+With a prior data request still in flight and its quorum unresolved, the
+next physical write can be deferred for up to one heartbeat interval
+(maximum 64 ms). This limit also applies when the mailbox fill wait is zero.
+
+The [journal option](06-Storage.md#experimental-write-journal) is independent.
+On v1 the storage adapter still splits data forces at its existing limit.
+Use a fresh v2 directory for the journal comparison. Disabling the pipeline
+does not change the storage format or remove its restart requirements.
+
+## Write scheduling experiments
+
+All four JVM options default to false. Set them before constructing servers
+and leave them fixed. The first three require the shared publication
+pipeline above. The last option acts independently in the Aeron adapters.
+
+| JVM property | Effect when enabled |
+| --- | --- |
+| `hyperraft.experimental.adaptiveAck` | Pace a subsequent publication only while current voters could confirm the previous tail. Adapt the wait within the existing heartbeat and 64 ms limits. |
+| `hyperraft.experimental.batchPolicy` | Allow a qualified commit to share an already due successor at least 75% full by entries or bytes. Keep earlier reservation and the optional second batch full-only. |
+| `hyperraft.experimental.followerCoalescing` | Allow a queued commit advance and adjacent data to share one follower persistence operation. |
+| `hyperraft.experimental.efficientDispatch` | Wake the peer poller for local sends and reduce polling on quiet peer and disconnected RPC channels. |
+
+See [scheduling and validation](../engineering/Write-Tuning-2026-12-13.md)
+for the comparison scope. These options do not change the storage format,
+send window, quorum or business success boundary.
+
+## Lookahead and worker wakeups
+
+These optional JVM settings are sampled at construction and default to
+false. Set them before starting the server. The first two depend on the
+shared publication pipeline and the prefix storage capability. Worker
+scheduling is independent of the log format.
+
+| JVM property | Effect when enabled |
+| --- | --- |
+| `hyperraft.experimental.multiReserve` | Let the dispatcher hold a second full batch. During a stable tail commit only, send eligible reserved data before that commit finishes. |
+| `hyperraft.experimental.commitSharing` | Let an already due successor carry a qualified prefix regardless of fill. Recheck available work on standalone write-commit completion. This supersedes `batchPolicy` for that handoff. |
+| `hyperraft.experimental.replicaIdle` | Request up to 1 ms of idle time when all hosted replicas await follower I/O on this dispatcher. Storage and roster changes can wake it earlier. |
+| `hyperraft.experimental.applyWakeup` | Signal the shared State stripe on publication and close. A single retained notification per stripe covers concurrent arrivals. |
+
+These options keep [bounded lookahead](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline),
+the configured admission deadline, original RPC windows, quorum checks
+and successful Apply requirements. See the [implementation record](../engineering/Write-Lookahead-2026-12-13.md).
+
+## Committed reads and paired replication
+
+These startup experiments are independent and default to false. A setting
+requests a policy. Its fast path also requires the conditions below.
+
+| JVM property | Eligibility and effect |
+| --- | --- |
+| `hyperraft.experimental.applyBatchRead` | A State drain with at least two committed entries and sufficient remaining budget can request a complete hot range of up to 32 entries. A cache miss or unsupported store uses individual reads. |
+| `hyperraft.experimental.peerFanout` | When an append plan targets several peers, reuse encoding only for equal replication requests in that send loop. The request identifiers remain distinct. |
+| `hyperraft.experimental.pairedAcks` | A pipeline-capable storage owner collecting a successful two-batch Leader append can inspect two more queued successes subject to control priority. Requires `orderedWrites` and `writePipeline`. |
+| `hyperraft.experimental.compactEncoding` | Copy each immutable entry payload into the final replication body once. Works with direct sends and `peerFanout`. |
+| `hyperraft.experimental.leanPolling` | Reuse replica-local dispatcher callbacks and serialize bounded peer, membership and transfer lanes with the existing inbox monitor. |
+| `hyperraft.experimental.commitCarry` | On the write pipeline, an idle Leader with a qualified durable tail can process one already queued matching data reply before retrying normal commit sharing. No extra wait. Requires `orderedWrites` and `writePipeline`. |
+
+See [State and storage](../05-Code-Level-Design/08-Runtime/03-State-Storage.md)
+and [replication](../05-Code-Level-Design/08-Runtime/02-Replica.md#shared-publication-pipeline).
+No change to default storage, batch limits, voting rules or completion.

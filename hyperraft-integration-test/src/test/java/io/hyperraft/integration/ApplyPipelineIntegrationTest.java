@@ -3,7 +3,9 @@ package io.hyperraft.integration;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.consensus.leadership.ReplicaRole;
@@ -13,6 +15,7 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.state.ApplyStatus;
 import io.hyperraft.runtime.state.CommittedEntryApplier;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
@@ -31,12 +34,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiFunction;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 class ApplyPipelineIntegrationTest {
     private static final GroupId GROUP = ClusterHarness.GROUP;
@@ -236,6 +242,11 @@ class ApplyPipelineIntegrationTest {
                     .contains("APPLIER_FAILURE"));
             assertEquals(List.of(start.after(1), start.after(2), start.after(3)), failing.attemptedIndexes());
             assertEquals(List.of(start.after(1), start.after(2)), indexes(failing.entries()));
+            var rejected = assertThrows(ExecutionException.class,
+                    () -> append(cluster, leader, GROUP, new byte[] {6}));
+            var failure = assertInstanceOf(RuntimeFailure.class, rejected.getCause());
+            assertEquals(RuntimeFailure.Reason.APPLY_FAILED, failure.reason());
+            assertEquals(start.after(5), cluster.server(leader).view().lastLogIndex());
             assertTrue(cluster.server(leader).running());
         }
     }
@@ -243,12 +254,48 @@ class ApplyPipelineIntegrationTest {
     @Test
     void oneGroupApplyFailureDoesNotStopAnotherGroup(@TempDir Path temporary)
             throws Exception {
+        checkApplyIsolation(temporary);
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void optimizedWritesKeepApplyFailureLocalToItsGroup(@TempDir Path temporary) throws Exception {
+        var previous = new java.util.LinkedHashMap<String, String>();
+        try {
+            for (String key : List.of("journalV2", "orderedWrites", "writePipeline", "adaptiveAck",
+                    "efficientDispatch", "followerCoalescing", "batchPolicy", "multiReserve", "commitSharing",
+                    "replicaIdle", "applyWakeup", "peerFanout", "compactEncoding", "leanPolling", "commitCarry")) {
+                String name = "hyperraft.experimental." + key;
+                previous.put(name, System.setProperty(name, "true"));
+            }
+            checkApplyIsolation(temporary);
+        } finally {
+            previous.forEach((key, value) -> {
+                if (value == null) {
+                    System.clearProperty(key);
+                } else {
+                    System.setProperty(key, value);
+                }
+            });
+        }
+    }
+
+    /**
+     * Fails A on a shared State stripe and checks the exact B business
+     * history on every replica, including the node where A failed.
+     */
+    private static void checkApplyIsolation(Path temporary) throws Exception {
         Recorders recorders = new Recorders();
         try (ClusterHarness cluster = cluster(temporary, 3, List.of(A, B), recorders, 1)) {
             cluster.startAll();
             var first = AppliedPrefix.await(cluster, A, recorders);
             var second = AppliedPrefix.await(cluster, B, recorders);
             appendWithFailure(cluster, A, first, recorders.get(cluster.id(0), A), 2, 3);
+            cluster.await(() -> cluster.server(0).applyView(A).status() == ApplyStatus.APPLY_FAILED,
+                    WAIT);
+            for (int node = 0; node < cluster.size(); node++) {
+                assertTrue(recorders.get(cluster.id(node), B).attemptedIndexes().isEmpty());
+            }
             appendRange(cluster, second.leader(), B, 1, 3, second.index());
             cluster.await(() -> cluster.server(0).applyView(A).status()
                     == ApplyStatus.APPLY_FAILED
@@ -259,6 +306,17 @@ class ApplyPipelineIntegrationTest {
             assertEquals(first.after(3), cluster.server(0).view(A).commitIndex());
             assertEquals(second.after(3), cluster.server(0).view(B).commitIndex());
             assertIndexes(recorders.get(cluster.id(0), B), 1, 3);
+            second.awaitApplied(cluster, B, 3);
+            for (int node = 0; node < cluster.size(); node++) {
+                var recorder = recorders.get(cluster.id(node), B);
+                assertEquals(List.of(second.after(1), second.after(2), second.after(3)),
+                        recorder.attemptedIndexes());
+                var entries = recorder.entries();
+                assertEquals(3, entries.size());
+                for (int i = 0; i < entries.size(); i++) {
+                    assertArrayEquals(new byte[] {(byte) (i + 1)}, entries.get(i).payload());
+                }
+            }
             assertTrue(cluster.server(0).running());
         }
     }
@@ -667,7 +725,7 @@ class ApplyPipelineIntegrationTest {
                                     int first, int last, long offset) throws Exception {
         for (int index = first; index <= last; index++) {
             assertEquals(index + offset, append(cluster, leader, group,
-                    new byte[] {(byte) index}).index());
+                    new byte[] {(byte) index}).index(), () -> "replicas " + cluster.activeViews(group));
         }
     }
 

@@ -67,7 +67,10 @@ final class BenchmarkEnvironment {
         data.put("gradleVersion", System.getProperty("benchmark.gradleVersion", "UNKNOWN"));
         data.put("topology", "same-jvm-loopback-udp");
         data.put("isolation", "shared-client-server-cpu");
-        data.put("storageSyncMode", "segmented-wal-force-and-atomic-durable-metadata-v1");
+        data.put("storageSyncMode", engine == BenchmarkEngine.HYPERRAFT
+                && Boolean.getBoolean("hyperraft.experimental.journalV2")
+                ? "checksummed-publication-journal-v2"
+                : "segmented-wal-force-and-atomic-durable-metadata-v1");
         data.put("consistency", "majority-durable-commit-and-leader-apply");
         data.put("businessStateMachine", "counter-increment-v1");
         data.put("readMode", "NO_READS");

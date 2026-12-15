@@ -160,7 +160,7 @@ class TicketedLeadershipTransferTest {
     }
 
     private static int ready(RaftClusterHarness cluster) throws Exception {
-        int leader = cluster.awaitLeader();
+        int leader = cluster.awaitCommittedLeader();
         get(transfers(cluster, leader).confirm(UUID.randomUUID(), 0, null, null, BUDGET));
         return leader;
     }

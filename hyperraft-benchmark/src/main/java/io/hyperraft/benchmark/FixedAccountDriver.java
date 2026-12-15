@@ -22,6 +22,8 @@ import java.util.function.LongSupplier;
  * No retries, executor or unbounded live queue are created.
  */
 final class FixedAccountDriver {
+    static final int MAX_INFLIGHT = 256;
+
     record Row(long intent, String group, long request, long scheduledNanos,
                long issuedNanos, long completedNanos, String outcome, String failure) {}
     record ResultSet(long elapsedNanos, int pendingHighWater, List<Row> rows,
@@ -73,7 +75,7 @@ final class FixedAccountDriver {
     ResultSet drive(AccountLoadTarget target, int perGroup, long firstId, int limit, int rate) {
         if (target.groups().isEmpty() || target.groups().size() > 4 || perGroup < 1
                 || perGroup > 8192 || firstId < 1 || firstId + perGroup > 65536
-                || limit < 1 || limit > 128 || rate < 0 || rate > 5000) {
+                || limit < 1 || limit > MAX_INFLIGHT || rate < 0 || rate > 5000) {
             throw new IllegalArgumentException("fixed driver bounds");
         }
         var groups = List.copyOf(target.groups());
@@ -87,15 +89,10 @@ final class FixedAccountDriver {
         int next = 0;
         int highWater = 0;
         while (next < total || !pending.isEmpty()) {
-            try {
-                target.poll();
-            } catch (RuntimeException failure) {
-                // Accepted tasks still get explicit failed rows below.
-                for (var write : pending) {
-                    write.terminal().complete(new Terminal(clock.getAsLong(), null, failure));
-                }
+            if (!poll(target, pending)) {
                 deadline = Math.min(deadline, clock.getAsLong());
             }
+            int before = pending.size();
             var iterator = pending.iterator();
             while (iterator.hasNext()) {
                 var write = iterator.next();
@@ -111,6 +108,13 @@ final class FixedAccountDriver {
                             success ? "SUCCESS" : "FAILED", success ? "" : terminal.failureDescription()));
                     iterator.remove();
                 }
+            }
+            // Callbacks can complete after the target poll. Reclaim those
+            // credits on both engines before a refill can exceed lane capacity.
+            if (next < total && pending.size() < before && before + limit - pending.size() > MAX_INFLIGHT
+                    && !poll(target, pending)) {
+                deadline = Math.min(deadline, clock.getAsLong());
+                continue;
             }
             long now = clock.getAsLong();
             if (now >= deadline) {
@@ -161,5 +165,20 @@ final class FixedAccountDriver {
         }
         rows.sort(java.util.Comparator.comparingLong(Row::intent));
         return new ResultSet(clock.getAsLong() - start, highWater, List.copyOf(rows), Map.copyOf(issued));
+    }
+
+    /**
+     * A broken target settles all outstanding driver rows explicitly.
+     */
+    private boolean poll(AccountLoadTarget target, List<Pending> pending) {
+        try {
+            target.poll();
+            return true;
+        } catch (RuntimeException failure) {
+            for (var write : pending) {
+                write.terminal().complete(new Terminal(clock.getAsLong(), null, failure));
+            }
+            return false;
+        }
     }
 }

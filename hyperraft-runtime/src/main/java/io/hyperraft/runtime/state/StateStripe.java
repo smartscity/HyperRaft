@@ -10,9 +10,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 
 /**
@@ -32,6 +30,7 @@ final class StateStripe {
     }
 
     private final BatchMailbox<StateWork> queue;
+    private final StateStripeIdle idle = StateStripeIdle.select();
     private final Semaphore queryCredits;
     private final Semaphore auxiliaryCredits;
     private final StateObservation observation;
@@ -112,7 +111,7 @@ final class StateStripe {
             rejectedWork.incrementAndGet();
             return false;
         }
-        if (!queue.tryPublish(new AuxiliaryStateWork(work, auxiliaryCredits,
+        if (!publish(new AuxiliaryStateWork(work, auxiliaryCredits,
                 observation, observation.queuedAt()))) {
             auxiliaryCredits.release();
             rejectedWork.incrementAndGet();
@@ -128,7 +127,7 @@ final class StateStripe {
      * these slots. CommittedApply owns the at-most-one pending invariant.
      */
     boolean offerApply(CommittedApply work) {
-        boolean admitted = running() && queue.tryPublish(work);
+        boolean admitted = running() && publish(work);
         if (!admitted) {
             rejectedWork.incrementAndGet();
         }
@@ -148,7 +147,7 @@ final class StateStripe {
             query.reject();
         } else {
             query.queued();
-            if (!queue.tryPublish(query)) {
+            if (!publish(query)) {
                 rejectedWork.incrementAndGet();
                 query.discard();
                 if (running()) {
@@ -157,6 +156,18 @@ final class StateStripe {
             }
         }
         return query.result();
+    }
+
+    /**
+     * The mailbox takes ownership before the worker can observe a signal.
+     * Rejected work retains its existing caller-side credit and failure path.
+     */
+    private boolean publish(StateWork work) {
+        if (!queue.tryPublish(work)) {
+            return false;
+        }
+        idle.signal();
+        return true;
     }
 
     void releaseQueryCredit() {
@@ -203,7 +214,7 @@ final class StateStripe {
                     throw new InterruptedException("State stripe interrupted");
                 }
                 if (queue.drain(this::execute) == 0) {
-                    LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
+                    idle.awaitWork();
                 }
             }
         } catch (InterruptedException failure) {
@@ -245,6 +256,7 @@ final class StateStripe {
             lifecycle = Lifecycle.STOPPING;
         }
         queue.close();
+        idle.signal();
         if (worker == null) {
             discardQueued();
             lifecycle = Lifecycle.STOPPED;

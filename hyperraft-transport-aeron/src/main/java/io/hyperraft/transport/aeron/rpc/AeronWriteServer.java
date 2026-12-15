@@ -34,6 +34,7 @@ public final class AeronWriteServer implements AutoCloseable {
     private final Endpoint localEndpoint;
     private final AeronTransportConfig config;
     private final RpcOutbound outbound;
+    private final boolean efficientDispatch = Boolean.getBoolean("hyperraft.experimental.efficientDispatch");
     private RpcPublications publications;
     private final AtomicBoolean running = new AtomicBoolean();
     private Aeron aeron;
@@ -147,7 +148,8 @@ public final class AeronWriteServer implements AutoCloseable {
                 int count =
                         outbound.drain(item -> publications.get(item.target()).offer(item.bytes()));
                 if (fragments == 0 && count == 0) {
-                    LockSupport.parkNanos(100_000);
+                    boolean disconnected = efficientDispatch && !requests.isConnected() && outbound.armIfIdle();
+                    LockSupport.parkNanos(disconnected ? 1_000_000 : 100_000);
                 }
             }
         } catch (RuntimeException exception) {

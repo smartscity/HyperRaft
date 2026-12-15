@@ -4,23 +4,26 @@ import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.storage.config.StorageConfig;
-import io.hyperraft.storage.file.AtomicStorageFile;
 import io.hyperraft.storage.file.DurableFileIo;
 import io.hyperraft.storage.file.ReplicaStorageDirectory;
 
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Group-local durable segmented Raft log behind the stable {@link LogStorage} port.
  *
- * <p>Every mutation is serialized by this owner. Segment bytes are forced before
- * the small atomic metadata file publishes a new last index. Callers run these
- * synchronous methods on the shared storage executor.
+ * <p>This owner serializes mutations and publishes logical bounds only after
+ * the selected layout confirms durability. Callers run these synchronous
+ * methods on the shared storage executor.
  */
-public final class FileLogStorage implements LogStorage {
+public final class FileLogStorage implements PrefixCommitStorage {
     @Override
     public io.hyperraft.core.log.LogDurability durability() {
         return io.hyperraft.core.log.LogDurability.SYNC_CONFIRMED;
@@ -34,11 +37,10 @@ public final class FileLogStorage implements LogStorage {
     private static final int MIN_SEGMENT_BYTES = 64 * 1024;
     private static final int MAX_SEGMENT_BYTES = 1024 * 1024 * 1024;
 
-    private final AtomicStorageFile metadataFile;
-    private final SegmentCatalog segments;
+    private final LogLayout layout;
     private final RecentLogEntries recent = new RecentLogEntries(256, 1024 * 1024);
     private volatile DurableLogMetadata metadata;
-    private volatile boolean poisoned;
+    private volatile Throwable mutationFailure;
     private volatile long identityGeneration;
 
     /**
@@ -47,7 +49,7 @@ public final class FileLogStorage implements LogStorage {
      * <p>The caller may publish this snapshot outside the storage monitor.
      */
     public synchronized SegmentStatistics segmentStatistics() {
-        return new SegmentStatistics(segments.segmentCount(), segments.activeSegmentBytes());
+        return new SegmentStatistics(layout.segments.segmentCount(), layout.segments.activeSegmentBytes());
     }
 
     public FileLogStorage(Path root, NodeId nodeId, GroupId groupId) {
@@ -78,41 +80,10 @@ public final class FileLogStorage implements LogStorage {
         if (segmentBytes < MIN_SEGMENT_BYTES || segmentBytes > MAX_SEGMENT_BYTES) {
             throw new IllegalArgumentException("segment size outside supported bounds");
         }
-        ReplicaStorageDirectory directory = ReplicaStorageDirectory.at(root, nodeId, groupId);
-        LogIoObserver safeObserver = LogIoObserver.safe(observer);
-        metadataFile = safeObserver == LogIoObserver.DISABLED && io == DurableFileIo.SYSTEM
-                ? directory.file("log.meta")
-                : new AtomicStorageFile(directory.path().resolve("log.meta"),
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.METADATA, nanos),
-                        safeObserver::wrote,
-                        nanos -> safeObserver.forced(LogIoObserver.ForceTarget.DIRECTORY, nanos), io);
-        segments = new SegmentCatalog(directory.path().resolve("segments"), segmentBytes,
-                new LogRecordCodec(), safeObserver, io);
-        AtomicStorageFile legacy = directory.file("log.data");
-        if (metadataFile.exists()) {
-            metadata = DurableLogMetadata.load(metadataFile);
-            segments.recover(metadata);
-        } else if (legacy.exists()) {
-            migrate(legacy);
-        } else {
-            if (segments.hasFiles()) {
-                throw LogRecordCodec.corrupt("segment files without durable metadata");
-            }
-            metadata = DurableLogMetadata.empty();
-            metadata.save(metadataFile);
-        }
-    }
-
-    private void migrate(AtomicStorageFile legacy) {
-        LogState old = new LogFileCodec().decode(legacy.read(LogFileCodec.MAX_FILE_BYTES));
-        segments.resetForMigration();
-        if (!old.entries().isEmpty()) {
-            segments.append(old.entries());
-        }
-        DurableLogMetadata migrated = new DurableLogMetadata(old.boundaryIndex(),
-                old.boundaryTerm(), old.lastIndex(), old.commitIndex());
-        migrated.save(metadataFile);
-        metadata = migrated;
+        var opened = LogOpening.open(ReplicaStorageDirectory.at(root, nodeId, groupId), segmentBytes,
+                LogIoObserver.safe(observer), io);
+        layout = opened.layout();
+        metadata = opened.bounds();
     }
 
     @Override
@@ -123,17 +94,57 @@ public final class FileLogStorage implements LogStorage {
     @Override
     public synchronized void append(List<LogEntry> entries) {
         checkHealthy();
-        validateReplacement(metadata.lastIndex(), entries);
+        entries = List.copyOf(entries);
         if (entries.isEmpty()) {
             return;
         }
+        var before = metadata;
+        validateReplacement(before.lastIndex(), entries);
+        appendKnown(entries, before.commitIndex());
+    }
+
+    @Override
+    public synchronized void appendWithCommit(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        var batch = List.copyOf(entries);
+        var before = validateSampledAppend(batch, eligibleCommit);
+        publishAppend(batch, () -> layout.appendAfterForce(batch, before, eligibleCommit));
+    }
+
+    @Override
+    public synchronized void appendAtPublication(List<LogEntry> entries, LongSupplier eligibleCommit) {
+        var batch = List.copyOf(entries);
+        var before = validateSampledAppend(batch, eligibleCommit);
+        publishAppend(batch, () -> layout.appendAtPublication(batch, before, eligibleCommit));
+    }
+
+    private DurableLogMetadata validateSampledAppend(List<LogEntry> entries, LongSupplier eligible) {
+        checkHealthy();
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("prefix commit requires a nonempty append");
+        }
+        Objects.requireNonNull(eligible, "eligibleCommit");
+        validateReplacement(metadata.lastIndex(), entries);
+        return metadata;
+    }
+
+    /**
+     * Persists already validated local appends and follower replacements.
+     */
+    private void appendKnown(List<LogEntry> entries, long commit) {
+        var after = new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                entries.getLast().index(), commit);
+        publishAppend(entries, () -> {
+            layout.append(entries, after);
+            return after;
+        });
+    }
+
+    private void publishAppend(List<LogEntry> entries, Supplier<DurableLogMetadata> write) {
         try {
-            segments.append(entries);
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                    entries.getLast().index(), metadata.commitIndex()));
+            metadata = write.get();
             entries.forEach(recent::retain);
-        } catch (RuntimeException failure) {
-            poisoned = true;
+        } catch (RuntimeException | Error failure) {
+            mutationFailure = failure;
             throw failure;
         }
     }
@@ -187,6 +198,50 @@ public final class FileLogStorage implements LogStorage {
     }
 
     /**
+     * Captures only a complete cache hit below the observed durable commit.
+     * The cache bounds the retained identities and never calls the consumer.
+     */
+    @Override
+    public Iterator<LogEntry> tryReadCommittedBatch(long fromInclusive, long toInclusive) {
+        checkHealthy();
+        DurableLogMetadata observed = metadata;
+        if (fromInclusive <= observed.boundaryIndex() || toInclusive < fromInclusive
+                || toInclusive > observed.commitIndex()) {
+            return Collections.emptyIterator();
+        }
+        var batch = recent.entries(fromInclusive, toInclusive);
+        if (batch == null || metadata != observed) {
+            return Collections.emptyIterator();
+        }
+        checkHealthy();
+        return new CommittedRange(batch.iterator());
+    }
+
+    /**
+     * Keeps the same poisoned-owner and snapshot barriers as a single read.
+     * A newer monotone append cannot change a committed identity.
+     */
+    @lombok.RequiredArgsConstructor
+    private final class CommittedRange implements Iterator<LogEntry> {
+        private final Iterator<LogEntry> entries;
+
+        @Override
+        public boolean hasNext() {
+            return entries.hasNext();
+        }
+
+        @Override
+        public LogEntry next() {
+            checkHealthy();
+            LogEntry entry = entries.next();
+            if (entry.index() <= metadata.boundaryIndex()) {
+                throw new IllegalStateException("committed entry compacted during apply");
+            }
+            return entry;
+        }
+    }
+
+    /**
      * Reuses an immutable committed identity without waiting for unrelated WAL or
      * metadata I/O. A miss or concurrent metadata transition takes the original
      * serialized storage path; no uncommitted identity bypasses that monitor.
@@ -214,7 +269,7 @@ public final class FileLogStorage implements LogStorage {
         if (cached != null) {
             return Optional.of(cached);
         }
-        LogEntry loaded = segments.entry(index);
+        LogEntry loaded = layout.entry(index);
         recent.retain(loaded);
         return Optional.of(loaded);
     }
@@ -251,7 +306,7 @@ public final class FileLogStorage implements LogStorage {
         if (cached != null) {
             return cached;
         }
-        List<LogEntry> loaded = segments.entries(fromInclusive, toInclusive);
+        List<LogEntry> loaded = layout.entries(fromInclusive, toInclusive);
         loaded.forEach(recent::retain);
         return loaded;
     }
@@ -292,7 +347,7 @@ public final class FileLogStorage implements LogStorage {
             return 0;
         }
         try {
-            return segments.term(index);
+            return layout.term(index);
         } catch (RuntimeException missing) {
             DurableLogMetadata latest = metadata;
             if (latest != observed && (index <= latest.boundaryIndex()
@@ -319,12 +374,12 @@ public final class FileLogStorage implements LogStorage {
         }
         identityGeneration++;
         try {
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+            publishFence(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
                     lastIndexKept, metadata.commitIndex()));
-            segments.truncateSuffix(lastIndexKept);
+            layout.segments.truncateSuffix(lastIndexKept);
             recent.truncateAfter(lastIndexKept);
-        } catch (RuntimeException failure) {
-            poisoned = true;
+        } catch (RuntimeException | Error failure) {
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
@@ -339,10 +394,12 @@ public final class FileLogStorage implements LogStorage {
         }
         if (index != metadata.commitIndex()) {
             try {
-                publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                        metadata.lastIndex(), index));
-            } catch (RuntimeException failure) {
-                poisoned = true;
+                var after = new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
+                        metadata.lastIndex(), index);
+                layout.commit(after);
+                metadata = after;
+            } catch (RuntimeException | Error failure) {
+                mutationFailure = failure;
                 throw failure;
             }
         }
@@ -352,6 +409,7 @@ public final class FileLogStorage implements LogStorage {
     public synchronized void replaceSuffix(long lastIndexKept, List<LogEntry> replacement,
                                            long newCommitIndex) {
         checkHealthy();
+        replacement = List.copyOf(replacement);
         if (lastIndexKept < metadata.commitIndex() || lastIndexKept > metadata.lastIndex()
                 || newCommitIndex < metadata.commitIndex()
                 || newCommitIndex > lastIndexKept + replacement.size()) {
@@ -363,15 +421,7 @@ public final class FileLogStorage implements LogStorage {
             commit(newCommitIndex);
             return;
         }
-        try {
-            segments.append(replacement);
-            publish(new DurableLogMetadata(metadata.boundaryIndex(), metadata.boundaryTerm(),
-                    replacement.getLast().index(), newCommitIndex));
-            replacement.forEach(recent::retain);
-        } catch (RuntimeException failure) {
-            poisoned = true;
-            throw failure;
-        }
+        appendKnown(replacement, newCommitIndex);
     }
 
     @Override
@@ -387,12 +437,12 @@ public final class FileLogStorage implements LogStorage {
         }
         identityGeneration++;
         try {
-            publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+            publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                     metadata.lastIndex(), metadata.commitIndex()));
-            segments.compactPrefix(lastIncludedIndex);
+            layout.segments.compactPrefix(lastIncludedIndex);
             recent.compactThrough(lastIncludedIndex);
-        } catch (RuntimeException failure) {
-            poisoned = true;
+        } catch (RuntimeException | Error failure) {
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
@@ -419,24 +469,25 @@ public final class FileLogStorage implements LogStorage {
         try {
             recent.clear();
             if (matches) {
-                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                         metadata.lastIndex(), Math.max(lastIncludedIndex, metadata.commitIndex())));
             } else {
-                publish(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
+                publishFence(new DurableLogMetadata(lastIncludedIndex, lastIncludedTerm,
                         lastIncludedIndex, lastIncludedIndex));
-                segments.truncateSuffix(lastIncludedIndex);
+                layout.segments.truncateSuffix(lastIncludedIndex);
             }
-            segments.compactPrefix(lastIncludedIndex);
-        } catch (RuntimeException failure) {
-            poisoned = true;
+            layout.segments.compactPrefix(lastIncludedIndex);
+        } catch (RuntimeException | Error failure) {
+            mutationFailure = failure;
             throw failure;
         } finally {
             identityGeneration++;
         }
     }
 
-    private void publish(DurableLogMetadata after) {
-        after.save(metadataFile);
+    private void publishFence(DurableLogMetadata after) {
+        layout.checkpoint();
+        layout.fence(after);
         metadata = after;
     }
 
@@ -455,8 +506,12 @@ public final class FileLogStorage implements LogStorage {
     }
 
     private void checkHealthy() {
-        if (poisoned) {
-            throw new IllegalStateException("log storage requires recovery after failed mutation");
+        // An owner may read a term after the worker failed but before its
+        // future completed. Retain the original cause across that race.
+        Throwable failure = mutationFailure;
+        if (failure != null) {
+            throw new IllegalStateException("log storage requires recovery after failed mutation: " + failure,
+                    failure);
         }
     }
 }

@@ -1,0 +1,331 @@
+package io.hyperraft.runtime.replica;
+
+import static io.hyperraft.storage.log.LogIoObserver.ForceTarget.DATA;
+import static io.hyperraft.storage.log.LogIoObserver.ForceTarget.METADATA;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.hyperraft.core.identity.ClusterId;
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.Fixture;
+import io.hyperraft.storage.file.ReplicaStorageDirectory;
+import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
+import io.hyperraft.transport.peer.MessageType;
+import io.hyperraft.transport.peer.PeerMessage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Holds each real journal operation behind the manual executor. Peer
+ * acknowledgements can precede local publication, never client success.
+ */
+@ResourceLock(Resources.SYSTEM_PROPERTIES)
+final class LeaderLookaheadTest {
+    private static final String PREFIX = "hyperraft.experimental.";
+    private static final NodeId A = new NodeId("a");
+    private static final NodeId B = new NodeId("b");
+    private static final GroupId GROUP = new GroupId("group");
+    private final Map<String, String> previous = new LinkedHashMap<>();
+    private final List<LogIoObserver.ForceTarget> forces = new ArrayList<>();
+
+    @TempDir
+    Path root;
+
+    @BeforeEach
+    void enable() {
+        for (String option : List.of("orderedWrites", "writePipeline", "journalV2", "adaptiveAck",
+                "batchPolicy", "multiReserve", "commitSharing")) {
+            previous.put(PREFIX + option, System.setProperty(PREFIX + option, "true"));
+        }
+    }
+
+    @AfterEach
+    void restore() {
+        previous.forEach((key, value) -> {
+            if (value == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, value);
+            }
+        });
+    }
+
+    private Fixture open(int window) throws InterruptedException {
+        var fixture = new Fixture(root, window, new LogIoObserver() {
+            @Override
+            public void forced(ForceTarget target, long durationNanos) {
+                forces.add(target);
+            }
+        });
+        fixture.electAndCommitNoOp();
+        forces.clear();
+        return fixture;
+    }
+
+    private static void holdCommit(Fixture fixture) {
+        var writes = fixture.enqueueWrites(32);
+        fixture.replica.step();
+        fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getFirst(), 33);
+        fixture.stepWithIo();
+        assertTrue(writes.stream().allMatch(CompletableFuture::isDone));
+        assertEquals(33, fixture.log.lastIndex());
+        assertEquals(1, fixture.log.commitIndex());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true,true,0", "true,false,true,1", "true,true,false,0", "true,true,true,2"})
+    void onlyThePipelineCanOfferBothBatchesDuringTailCommit(
+            boolean ordered, boolean pipeline, boolean multiple, int early) throws Exception {
+        System.setProperty(PREFIX + "orderedWrites", Boolean.toString(ordered));
+        System.setProperty(PREFIX + "writePipeline", Boolean.toString(pipeline));
+        System.setProperty(PREFIX + "multiReserve", Boolean.toString(multiple));
+        System.setProperty(PREFIX + "commitSharing", "false");
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            var pending = fixture.enqueueWrites(64);
+            fixture.replica.step();
+            assertEquals(1 + early, fixture.sentAfterIndexTwo().size());
+            assertEquals(33, fixture.log.lastIndex());
+            assertTrue(pending.stream().noneMatch(CompletableFuture::isDone));
+            var drain = fixture.replica.stopAndDrain().toCompletableFuture();
+            fixture.executor.completeNext();
+            drain.get(1, TimeUnit.SECONDS);
+            assertTrue(pending.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2})
+    void earlyOffersRespectWindowAndCannotPublishBeforeLocalAppend(int window) throws Exception {
+        try (var fixture = open(window)) {
+            holdCommit(fixture);
+            var writes = fixture.enqueueWrites(64);
+            fixture.replica.step();
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(1 + window, sent.size());
+            for (int i = 1; i <= window; i++) {
+                var data = RaftPeerCodec.replication(sent.get(i).payload());
+                assertEquals(1 + 32 * i, data.prevLogIndex());
+                assertEquals(1, data.leaderCommit());
+                assertEquals(32, data.entries().size());
+            }
+            fixture.acknowledgeFromB(sent.getLast(), 97);
+            if (window == 2) {
+                fixture.acknowledgeFromB(sent.get(1), 65);
+            }
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+            assertEquals(List.of(DATA), forces);
+            fixture.stepWithIo();
+            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(33, fixture.log.lastIndex());
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            assertEquals(sent.size(), fixture.sentAfterIndexTwo().size(), "no duplicate early offer");
+            fixture.stepWithIo();
+            assertEquals(97, fixture.log.lastIndex());
+            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(33 + window * 32, fixture.replica.progress(B).matchIndex());
+            assertEquals(List.of(DATA, METADATA, DATA), forces);
+            for (int i = 0; i < 64; i++) {
+                assertEquals(34 + i, writes.get(i).get(1, TimeUnit.SECONDS).index());
+            }
+            fixture.stepWithIo();
+            assertEquals(33 + window * 32, fixture.log.commitIndex());
+            assertEquals(fixture.log.commitIndex(), new FileLogStorage(root, A, GROUP).commitIndex());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void laterBatchJoinsOnlyALiveFirstOffer(boolean retired) throws Exception {
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var first = fixture.sentAfterIndexTwo().getLast();
+            if (retired) {
+                fixture.acknowledgeFromB(first, 65);
+            }
+            var next = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(retired ? 2 : 3, sent.size());
+            if (!retired) {
+                assertEquals(65, RaftPeerCodec.replication(sent.getLast().payload()).prevLogIndex());
+                assertNotEquals(first.requestId(), sent.getLast().requestId());
+            }
+            assertEquals(33, fixture.log.lastIndex());
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+            assertTrue(next.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            fixture.stepWithIo();
+            assertEquals(97, next.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(List.of(DATA, METADATA, DATA), forces);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void onlyTheTwoReservedBatchesPrecedeALaterHigherTerm(boolean separateArrivals) throws Exception {
+        try (var fixture = open(2)) {
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var next = new ArrayList<>(fixture.enqueueWrites(separateArrivals ? 32 : 64));
+            fixture.replica.step();
+            if (separateArrivals) {
+                next.addAll(fixture.enqueueWrites(32));
+                assertTrue(fixture.replica.step());
+            }
+            var third = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            assertEquals(1, fixture.sentAfterIndexTwo().size(), "unpublished prefix cannot be sent");
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    fixture.sentAfterIndexTwo().getFirst().requestId(), new ClusterId("cluster"), GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, true, 33, 0))));
+            for (int i = 0; i < 8; i++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.replica.view().currentTerm());
+            assertEquals(97, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            assertEquals(97, next.getLast().get(1, TimeUnit.SECONDS).index());
+            assertTrue(third.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+        }
+    }
+
+    @Test
+    void pinnedMismatchKeepsTheSecondBatchInTheMailbox() throws Exception {
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            var first = fixture.enqueueWrites(32);
+            var stale = fixture.replica.append(new byte[] {7}, null, 0);
+            fixture.enqueueWrites(31);
+            fixture.replica.step();
+            assertEquals(2, fixture.sentAfterIndexTwo().size());
+            assertFalse(stale.isDone());
+            fixture.stepWithIo();
+            assertFalse(stale.isDone());
+            fixture.stepWithIo();
+            assertTrue(first.stream().allMatch(CompletableFuture::isDone));
+            assertEquals(65, fixture.log.lastIndex());
+            fixture.replica.close();
+            assertTrue(stale.isCompletedExceptionally());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void readyShortBatchCanCarryOnlyTheQualifiedPrefix(boolean share) throws Exception {
+        System.setProperty(PREFIX + "multiReserve", "false");
+        System.setProperty(PREFIX + "commitSharing", Boolean.toString(share));
+        try (var fixture = open(2)) {
+            System.setProperty(PREFIX + "commitSharing", Boolean.toString(!share));
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var tail = fixture.enqueueWrites(3);
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getFirst(), 33);
+            fixture.stepWithIo();
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(tail.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            var reopened = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, reopened.commitIndex());
+            assertEquals(share ? 36 : 33, reopened.lastIndex());
+            assertEquals(List.of(DATA, share ? DATA : METADATA), forces);
+            assertEquals(share, tail.getLast().isDone());
+        }
+    }
+
+    @Test
+    void progressDuringAPartialCommitRechecksReadyWorkWithoutWaiting() throws Exception {
+        try (var fixture = open(2)) {
+            fixture.enqueueWrites(64);
+            fixture.replica.step();
+            var sent = fixture.sentAfterIndexTwo();
+            fixture.acknowledgeFromB(sent.getFirst(), 33);
+            fixture.stepWithIo();
+            var tail = fixture.enqueueWrites(3);
+            fixture.acknowledgeFromB(sent.getLast(), 65);
+            assertEquals(1, fixture.log.commitIndex());
+            fixture.stepWithIo();
+            assertEquals(33, fixture.log.commitIndex());
+            assertTrue(tail.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, METADATA, DATA), forces);
+            assertEquals(68, fixture.log.lastIndex());
+            assertEquals(65, fixture.log.commitIndex());
+            assertEquals(68, tail.getLast().get(1, TimeUnit.SECONDS).index());
+        }
+    }
+
+    @Test
+    void failedTailCommitCannotPromoteEarlyOffersOrLeakReservations() throws Exception {
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            var receipts = fixture.enqueueWrites(64);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getLast(), 97);
+            Path metadata = ReplicaStorageDirectory.at(root, A, GROUP).path().resolve("log.meta");
+            Files.write(metadata, new byte[] {1}, StandardOpenOption.APPEND);
+            fixture.stepWithIo();
+            assertFalse(fixture.replica.running());
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.replica.stopAndDrain().toCompletableFuture().get(2, TimeUnit.SECONDS);
+            var reopened = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(1, reopened.commitIndex());
+        }
+    }
+
+    @Test
+    void shutdownDrainsTheExistingCommitAndRejectsBothOfferedBatches() throws Exception {
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            var receipts = fixture.enqueueWrites(96);
+            fixture.replica.step();
+            assertEquals(3, fixture.sentAfterIndexTwo().size());
+            var drain = fixture.replica.stopAndDrain().toCompletableFuture();
+            assertFalse(drain.isDone());
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.executor.completeNext();
+            drain.get(1, TimeUnit.SECONDS);
+            var reopened = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(33, reopened.commitIndex());
+        }
+    }
+
+    @Test
+    void rejectedHandoffSettlesTheReservedPairAndQueuedWork() throws Exception {
+        try (var fixture = open(2)) {
+            holdCommit(fixture);
+            var receipts = fixture.enqueueWrites(96);
+            fixture.replica.step();
+            fixture.executor.completeNext();
+            fixture.executor.shutdown();
+            fixture.replica.step();
+            assertFalse(fixture.replica.running());
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertEquals(33, fixture.log.lastIndex());
+            assertEquals(33, fixture.log.commitIndex());
+        }
+    }
+}

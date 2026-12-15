@@ -1,0 +1,47 @@
+"""Aggregate diagnostic samples over one entire JVM run. Excludes no startup, preloading or teardown."""
+import collections,datetime,json,hashlib,os,re,subprocess,sys
+from pathlib import Path
+
+def summarize(path):
+    def sha(f):
+        return hashlib.sha256(f.read_bytes()).hexdigest()
+    recording=path/'profile.jfr'
+    evidence=json.loads(next(path.glob('output/*/matrix.json')).read_text())
+    assert all(evidence[x]=='PASS' for x in ['status','acknowledgedHistory','replicaAgreement','calculationPlacement'])
+    jfr=Path(os.environ['JAVA_HOME'])/'bin'/'jfr'
+    def events(kinds):
+        output=subprocess.check_output([jfr,'print','--json','--stack-depth','10','--events',kinds,recording])
+        return json.loads(output)['recording']['events']
+    roles=collections.defaultdict(set)
+    methods={'ReplicaDispatcher.run','AeronWriteServer.poll','AeronPeerTransport.poll','StateStripe.run'}
+    for event in events('jdk.ThreadPark,jdk.ExecutionSample,jdk.NativeMethodSample'):
+        v=event['values']
+        th=v.get('eventThread') or v.get('sampledThread') or {}
+        name=th.get('javaName') or ''
+        if not re.fullmatch('hyperraft-node-[1-3]-[1-9]',name): continue
+        label=name[-1]
+        for frame in (v.get('stackTrace') or {}).get('frames',[]):
+            method=frame['method']
+            symbol=method['type']['name'].rsplit('/',1)[-1]+'.'+method['name']
+            if symbol in methods: roles[label].add(symbol)
+    samples=collections.defaultdict(collections.Counter)
+    data=events('jdk.ThreadCPULoad')
+    for event in data:
+        v=event['values']
+        name=v['eventThread'].get('javaName') or ''
+        if re.fullmatch('hyperraft-node-[1-3]-[1-9]',name):
+            family='node worker '+name[-1]
+        elif re.fullmatch('hyperraft-node-[1-3]-state-[1-9]',name): family='state'
+        elif 'CompilerThread' in name: family='JIT'
+        elif name=='main': family='main'
+        elif 'aeron' in name: family='Aeron driver and clients'
+        else: family='other'
+        c=samples[family]
+        c['count']+=1
+        c['user']+=v['user']
+        c['system']+=v['system']
+    total=sum(c['user']+c['system'] for c in samples.values())
+    for row in samples.values():row['percentOfSummedLoad']=round(100*(row['user']+row['system'])/total,2)
+    return dict(scope='One profiled HyperRaft JVM including startup, warmup, preload, verification and teardown. ThreadCPULoad at 200 ms. Sum of emitted load fractions, not CPU time per write or an isolated treatment effect.',recordingSha256=sha(recording),inputJars=json.loads((path/'args.json').read_text())['jars'],scenario=evidence['scenario'],options=evidence['nativeSettings'],observedStacksByWorkerSuffix={k:sorted(v) for k,v in roles.items()},firstEvent=data[0]['values']['startTime'],lastEvent=data[-1]['values']['startTime'],loads=dict(sorted(samples.items())))
+if __name__=='__main__':
+    print(json.dumps(summarize(Path(sys.argv[1])),indent=2,sort_keys=True))

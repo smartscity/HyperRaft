@@ -1,0 +1,35 @@
+flowchart TB
+  Overview["T · Combined settings vs JRaft · Issue to result (first trial)<br/>Stage probes on   ·   128 requests per engine   ·   64 in flight   ·   3 replicas   ·   1 group   ·   Mean time in milliseconds"]
+  subgraph H["HyperRaft · T"]
+    direction LR
+    H1["1  Admission<br/>22.733 ms<br/>Issue → reservation"]
+    H9["9  Commit handoff<br/>98.726 ms<br/>After reservation"]
+    H12["12  Apply starts<br/>38.923 ms<br/>After handoff"]
+    H3["3  Computation<br/>0.076 ms<br/>Execute transfer"]
+    H4["4  State installation<br/>0.068 ms<br/>Publish state"]
+    H5["5  Result observed<br/>0.402 ms<br/>Driver sees result"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft · 1.4.1"]
+    direction LR
+    J1["1  Admission<br/>1.848 ms<br/>Issue → log manager"]
+    J9["9  Commit handoff<br/>112.333 ms<br/>After acceptance"]
+    J12["12  Apply starts<br/>3.226 ms<br/>After handoff"]
+    J3["3  Computation<br/>0.044 ms<br/>Execute transfer"]
+    J4["4  State installation<br/>0.041 ms<br/>Publish state"]
+    J5["5  Result observed<br/>0.066 ms<br/>Driver sees result"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+  end
+  subgraph Nested["Included spans · HyperRaft / JRaft (ms)"]
+    direction LR
+    N2["2  Admission to Apply = 9 + 12<br/>137.649 / 115.560"]
+    N9["Within 9<br/>6  Before log I/O  26.297 / 20.542<br/>7  Leader log sync  27.160 / 41.827<br/>8  First replica ACK  62.407 / 79.081"]
+    N12["Within 12<br/>10  Before commit I/O  0.317 / N/A<br/>11  Commit durability  31.342 / N/A"]
+    N2 ~~~ N9 ~~~ N12
+  end
+  Notes["The replica interval includes follower persistence. It can overlap leader log I/O. Nested spans cannot be added to the path.<br/>N/A means no separate JRaft marker. Each peer allows two data RPCs by configuration and source. Actual occupancy was not measured."]
+  Overview ~~~ H ~~~ J ~~~ Nested ~~~ Notes
+  classDef HShade fill:#eaf2ff,stroke:#1251a6,color:#162e44
+  class H1,H9,H12,H3,H4,H5 HShade
+  classDef JShade fill:#e1f6ef,stroke:#006757,color:#162e44
+  class J1,J9,J12,J3,J4,J5 JShade

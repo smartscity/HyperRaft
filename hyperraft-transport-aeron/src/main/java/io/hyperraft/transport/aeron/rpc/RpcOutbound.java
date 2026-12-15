@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.ToLongFunction;
 
 /**
@@ -25,6 +26,7 @@ final class RpcOutbound implements AutoCloseable {
     private final ArrayDeque<Offer> pending = new ArrayDeque<>();
     private boolean accepting;
     private long pendingBytes;
+    private Thread idlePoller;
     private static final long MAX_PENDING_BYTES = 64L * 1024 * 1024;
 
     RpcOutbound(int capacity) {
@@ -52,8 +54,32 @@ final class RpcOutbound implements AutoCloseable {
         CompletableFuture<Void> result = new CompletableFuture<>();
         pendingBytes += bytes.length;
         pending.add(new Offer(target, new UnsafeBuffer(bytes), result, deadline));
+        wakePoller();
         observation.admitted();
         return result;
+    }
+
+    /**
+     * Arms a longer disconnected pause only while no response needs an
+     * offer. A concurrent submit either prevents arming or leaves a permit
+     * for the single RPC poller before it parks.
+     */
+    synchronized boolean armIfIdle() {
+        if (!accepting || !pending.isEmpty()) {
+            return false;
+        }
+        idlePoller = Thread.currentThread();
+        return true;
+    }
+
+    /**
+     * Called under the admission lock after enqueue or on close.
+     */
+    private void wakePoller() {
+        if (idlePoller != null) {
+            LockSupport.unpark(idlePoller);
+            idlePoller = null;
+        }
     }
 
     int drain(ToLongFunction<Offer> sender) {
@@ -106,6 +132,7 @@ final class RpcOutbound implements AutoCloseable {
         List<Offer> abandoned;
         synchronized (this) {
             accepting = false;
+            wakePoller();
             abandoned = new ArrayList<>(pending);
             pending.clear();
             observation.cleared(abandoned.size());

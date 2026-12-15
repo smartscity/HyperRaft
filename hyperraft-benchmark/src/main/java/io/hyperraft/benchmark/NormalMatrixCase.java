@@ -64,10 +64,12 @@ public final class NormalMatrixCase {
                 report.put("nativeSettings", measured.nativeSettings());
                 report.put("physicalBefore", measured.physicalMetrics());
                 var committedBefore = measured.committed();
+                var workers = MatrixThreadCpu.capture();
                 var before = MatrixResources.capture();
                 var result = driver.drive(measured, scenario.requests(), scenario.preload() + 1L,
                         scenario.inflight(), scenario.arrivalRate());
                 var after = MatrixResources.capture();
+                report.put("workerCpuNanos", workers.delta(MatrixThreadCpu.capture()));
                 report.put("driver", result.evidence());
                 report.put("resourcesBefore", before);
                 report.put("resourcesAfter", after);

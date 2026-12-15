@@ -21,7 +21,6 @@ import io.hyperraft.core.topology.ThreeZonePolicy;
 import io.hyperraft.core.topology.TopologyLocation;
 import io.hyperraft.runtime.config.ElectionConfig;
 import io.hyperraft.transport.aeron.config.AeronTransportConfig;
-import io.hyperraft.transport.codec.DefaultCommandCodec;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
@@ -42,7 +41,7 @@ import org.junit.jupiter.api.io.TempDir;
 class RebalancePlanExecutionAeronTest {
     private static final GroupId GROUP = new GroupId("plan-execution");
     private static final GroupId OTHER = new GroupId("plan-unselected");
-    @TempDir Path directory;
+    @TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.ON_SUCCESS) Path directory;
 
     @Test
     void executesStoredPreviewOnceWithOneSharedWorkerAndPreservesBusinessData() throws Exception {
@@ -95,11 +94,8 @@ class RebalancePlanExecutionAeronTest {
             cluster.startAll();
             cluster.await(() -> cluster.leaderIndex(GROUP) >= 0 && cluster.leaderIndex(OTHER) >= 0, Duration.ofSeconds(20));
             int originalLeader = cluster.leaderIndex(GROUP);
-            var entry = cluster.server(originalLeader).append(GROUP,
-                    new DefaultCommandCodec().encode(new CounterStateMachine.Add(7))).get(10, TimeUnit.SECONDS);
-            cluster.await(() -> cluster.server(originalLeader).applyView(GROUP).appliedIndex() >= entry.index(),
-                    Duration.ofSeconds(20));
-            cluster.server(originalLeader).captureSnapshot(GROUP).get(10, TimeUnit.SECONDS);
+            var write = RebalanceSnapshotWrite.capture(cluster, GROUP, originalLeader,
+                    machines.get(cluster.id(originalLeader)).get(GROUP), 7);
             var node = new NodeId("plan-execution-client");
             var endpoint = new Endpoint("127.0.0.1", endpoints.reserve(node));
             endpoints.release(node);
@@ -182,7 +178,7 @@ class RebalancePlanExecutionAeronTest {
                     assertEquals(target.nodes(), actual.hostedNodes());
                     assertFalse(cluster.server(originalLeader).replicas().containsKey(GROUP));
                     assertTrue(cluster.server(5).replicas().containsKey(GROUP));
-                    assertEquals(7, machines.get(cluster.id(5)).get(GROUP).observedValue());
+                    write.verifyDestination(cluster, 5, machines.get(cluster.id(5)).get(GROUP));
                     for (int index = 0; index < cluster.size(); index++) {
                         assertTrue(cluster.server(index).replicas().containsKey(OTHER));
                     }

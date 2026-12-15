@@ -58,6 +58,38 @@ final class PeerReplicationWindow {
         return requests.get(id);
     }
 
+    /**
+     * Requires the exact tracked predecessor, including across a timeout
+     * renewal. An equal payload from another attempt cannot extend this window.
+     */
+    boolean endsWith(Replication request) {
+        return !requests.isEmpty() && requests.lastEntry().getValue().replication() == request;
+    }
+
+    boolean carries(long tail) {
+        if (requests.isEmpty()) {
+            return false;
+        }
+        var last = requests.lastEntry().getValue();
+        return !last.replication().entries().isEmpty() && last.sentThrough() == tail;
+    }
+
+    /**
+     * Requires a contiguous series of successful local offers. A later
+     * request alone cannot repair a failed or still queued predecessor.
+     */
+    boolean offeredThrough(long term, long tail) {
+        if (!carries(tail)) {
+            return false;
+        }
+        for (var request : requests.values()) {
+            if (request.replication().term() != term || !request.offered()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     LeaderReplicationSession.Request retry(long now, long timeout) {
         for (var entry : requests.entrySet()) {
             var request = entry.getValue();

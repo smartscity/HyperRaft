@@ -12,13 +12,25 @@ keep business state close to execution while gaining replication, recovery, and
 operational control. Each group has its own ordered history and state machine;
 applications can distribute independent groups across nodes as they grow.
 
-**Write performance on December 13, 2026.** In a short local test with one
-group, three replicas and 64 outstanding transfers, HyperRaft processed
-141 writes/s and JRaft 1.4.1 processed 425 writes/s. The
-[correctness repairs](docs/engineering/Write-Path-Correctness-2026-12-13.md)
-passed their checks. Both rounds missed latency parity.
-See the [measurements and traces](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.en.md)
-or [中文报告](docs/benchmark/analysis/2026-12-13-write-smoke/final-report.zh-CN.md).
+**Local write comparison, December 15, 2026.** On the experimental V2
+pipeline with peer fan-out, enabling compact encoding, lean polling and
+commit carry together trailed SOFA JRaft 1.4.1 on P99 and process CPU per
+write in all eight paired rounds. Keep the options off by default.
+
+At 64 outstanding transfers after 4,096 earlier writes, commit carry alone
+reached 617 transfers/s against JRaft's 456. P99 was 183 vs 189 ms and
+process CPU per write was 45% higher. With empty history it reached
+357 vs 392 transfers/s. The short runs used one Group and three local
+replicas in one JVM on a shared host. Default storage remains v1.
+See the [current comparison](docs/benchmark/analysis/2026-12-15-replication-cost/final-report.en.md),
+[中文报告](docs/benchmark/analysis/2026-12-15-replication-cost/final-report.zh-CN.md),
+[previous comparison](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.en.md),
+[上一轮报告](docs/benchmark/analysis/2026-12-15-write-ablation/final-report.zh-CN.md),
+[lookahead study](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.en.md),
+[此前预留与唤醒报告](docs/benchmark/analysis/2026-12-13-write-lookahead/final-report.zh-CN.md),
+[previous scheduling study](docs/benchmark/analysis/2026-12-13-adaptive-ack/final-report.en.md),
+[earlier pipeline](docs/benchmark/analysis/2026-12-13-write-pipeline/final-report.en.md)
+and [v1 comparison](docs/benchmark/analysis/2026-12-13-publication-journal/final-report.en.md).
 
 ## Why HyperRaft
 
@@ -114,6 +126,11 @@ Blocking log I/O runs on shared storage workers. Durable completion still follow
 the required data and metadata force operations before replication progress is
 acknowledged. The [storage design](docs/05-Code-Level-Design/05-Storage/07-Segmented-Log-Format.md)
 defines those guarantees.
+
+The [experimental journal](docs/engineering/Write-Publication-2026-12-13.md)
+combines records and their durable bounds in one force per ordinary append
+batch. It periodically copies a bounded suffix into the segmented log.
+Existing directories stay on their original storage path.
 
 ### Make overload predictable
 

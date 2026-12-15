@@ -1,0 +1,35 @@
+flowchart TB
+  Overview["Normal writes from issue to observed completion<br/>Stage probes on   ·   128 requests per engine   ·   64 in flight   ·   3 replicas   ·   1 group   ·   Mean time in milliseconds"]
+  subgraph H["HyperRaft · src 37bb36a38e"]
+    direction LR
+    H1["1  Admission<br/>198.689 ms<br/>Issue → reservation"]
+    H9["9  Commit handoff<br/>186.591 ms<br/>After reservation"]
+    H12["12  Apply starts<br/>108.999 ms<br/>After handoff"]
+    H3["3  Computation<br/>0.034 ms<br/>Execute transfer"]
+    H4["4  State installation<br/>0.027 ms<br/>Publish state"]
+    H5["5  Result observed<br/>0.215 ms<br/>Driver sees result"]
+    H1 --> H9 --> H12 --> H3 --> H4 --> H5
+  end
+  subgraph J["JRaft · 1.4.1"]
+    direction LR
+    J1["1  Admission<br/>1.725 ms<br/>Issue → log manager"]
+    J9["9  Commit handoff<br/>111.441 ms<br/>After acceptance"]
+    J12["12  Apply starts<br/>2.579 ms<br/>After handoff"]
+    J3["3  Computation<br/>0.039 ms<br/>Execute transfer"]
+    J4["4  State installation<br/>0.032 ms<br/>Publish state"]
+    J5["5  Result observed<br/>0.049 ms<br/>Driver sees result"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+  end
+  subgraph Nested["Included spans · HyperRaft / JRaft (ms)"]
+    direction LR
+    N2["2  Admission to Apply = 9 + 12<br/>295.590 / 114.020"]
+    N9["Within 9<br/>6  Before log I/O  1.291 / 21.235<br/>7  Leader log sync  147.575 / 42.511<br/>8  First replica ACK  149.248 / 82.323"]
+    N12["Within 12<br/>10  Before commit I/O  0.040 / N/A<br/>11  Commit metadata  105.521 / N/A"]
+    N2 ~~~ N9 ~~~ N12
+  end
+  Notes["The replica interval includes follower persistence. It can overlap leader log I/O. Shared publication also overlaps batches. Avoid double counting.<br/>N/A means no separate JRaft marker. Each peer allows two data RPCs by configuration and source. Actual occupancy was not measured."]
+  Overview ~~~ H ~~~ J ~~~ Nested ~~~ Notes
+  classDef HShade fill:#eaf2ff,stroke:#1251a6,color:#162e44
+  class H1,H9,H12,H3,H4,H5 HShade
+  classDef JShade fill:#e1f6ef,stroke:#006757,color:#162e44
+  class J1,J9,J12,J3,J4,J5 JShade
