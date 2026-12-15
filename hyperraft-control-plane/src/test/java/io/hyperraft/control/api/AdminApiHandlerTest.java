@@ -250,6 +250,100 @@ class AdminApiHandlerTest {
         }
     }
 
+    /**
+     * Early rejections must keep their original status even when the ignored body is invalid JSON.
+     */
+    @Test
+    void legacyTransferAuthenticatesBeforeCheckingPermissionAndRejectingTheRoute() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            String path = "/api/v1/groups/group/leadership";
+            var anonymous = fixture.call("POST", path, null, null, "{");
+            assertRejection(anonymous, 401, "UNAUTHENTICATED");
+            assertEquals("Bearer", anonymous.headers().firstValue("WWW-Authenticate").orElseThrow());
+            assertRejection(fixture.call("POST", path, VIEWER_KEY, null, "{"),
+                    403, "NOT_AUTHORIZED");
+            assertRejection(fixture.call("POST", path, ADMIN_KEY, null, "{"),
+                    409, "TRANSFER_API_UPGRADE_REQUIRED");
+        }
+    }
+
+    /**
+     * Exercises the handler's configured JSON mapper and verifies that invalid writes never enter the operation history.
+     */
+    @Test
+    void malformedMembershipBodiesAndMissingKeysNeverAdmitWork() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            String path = "/api/v1/groups/group/membership";
+            String valid = "{\"action\":\"ADD_LEARNER\",\"target\":\"n6\"}";
+            String duplicate = "{\"action\":\"ADD_LEARNER\",\"target\":\"n5\",\"target\":\"n6\"}";
+            for (String body : List.of(duplicate, valid + "{}", valid + " ".repeat(16 * 1024))) {
+                assertRejection(fixture.call("POST", path, ADMIN_KEY, "membership", body),
+                        400, "INVALID_REQUEST");
+            }
+            assertRejection(fixture.call("POST", path, ADMIN_KEY, null, valid),
+                    400, "INVALID_REQUEST");
+            var operations = fixture.call("GET", "/api/v1/operations", ADMIN_KEY, null, null);
+            assertEquals(200, operations.statusCode());
+            assertEquals(0, parsed(operations).path("total").asInt(-1));
+            assertEquals(200, fixture.call("GET", "/api/v1/health", VIEWER_KEY, null, null).statusCode());
+        }
+    }
+
+    /**
+     * Separates routing failures, invalid filters and optional capabilities that were never assembled.
+     */
+    @Test
+    void unmatchedRoutesInvalidQueriesAndUnavailableCapabilitiesKeepDistinctErrors() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            assertRejection(fixture.call("POST", "/api/v1/health", ADMIN_KEY, null, null),
+                    404, "NOT_FOUND");
+            assertRejection(fixture.call("POST", "/api/v1/groups/group/snapshots/extra", ADMIN_KEY, "key", null),
+                    404, "NOT_FOUND");
+            assertEquals(0, fixture.captures.get());
+            for (String path : List.of("/api/v1/groups?limit=1&limit=2",
+                    "/api/v1/operations?groupId=group&nodeId=n1")) {
+                assertRejection(fixture.call("GET", path, ADMIN_KEY, null, null),
+                        400, "INVALID_REQUEST");
+            }
+            String operation = "/api/v1/operations/00000000-0000-0000-0000-000000000001/";
+            assertRejection(fixture.call("POST", operation + "unknown", ADMIN_KEY, null, "{"),
+                    404, "NOT_FOUND");
+            for (String path : List.of("/api/v1/groups/group/leadership-transfers", "/api/v1/rebalance/plans",
+                    operation + "execute-transfer", operation + "leadership-recovery")) {
+                assertRejection(fixture.call("POST", path, ADMIN_KEY, "key", "{"),
+                        503, "CAPABILITY_NOT_AVAILABLE");
+            }
+        }
+    }
+
+    /**
+     * A shortage of eligible Nodes produces a typed placement conflict without a partial plan.
+     */
+    @Test
+    void placementShortageDoesNotExposeAnInternalErrorOrPartialTargets() throws Exception {
+        try (Fixture fixture = new Fixture(Set.of(new NodeId("n5"), new NodeId("n6")))) {
+            var response = fixture.call("GET", "/api/v1/placement/preview", ADMIN_KEY, null, null);
+            assertRejection(response, 409, "PLACEMENT_INSUFFICIENT_ELIGIBLE_NODES");
+            assertFalse(parsed(response).has("targets"));
+        }
+    }
+
+    /**
+     * Checks the common non-retryable error envelope produced at the public HTTP boundary.
+     */
+    private void assertRejection(HttpResponse<String> response, int status, String code) throws Exception {
+        assertEquals(status, response.statusCode(), response.body());
+        assertEquals("no-store", response.headers().firstValue("Cache-Control").orElseThrow());
+        assertEquals("nosniff", response.headers().firstValue("X-Content-Type-Options").orElseThrow());
+        var error = parsed(response);
+        assertEquals(code, error.path("code").asText());
+        assertEquals(code.replace('_', ' '), error.path("message").asText());
+        assertTrue(error.path("resource").isNull());
+        assertTrue(error.path("operationId").isNull());
+        assertTrue(error.path("retryable").isBoolean());
+        assertFalse(error.path("retryable").booleanValue());
+    }
+
     private JsonNode parsed(HttpResponse<String> response) throws Exception {
         return json.readTree(response.body());
     }
@@ -265,6 +359,10 @@ class AdminApiHandlerTest {
         private final ControlReadModel reads;
 
         private Fixture() throws Exception {
+            this(Set.of());
+        }
+
+        private Fixture(Set<NodeId> unavailable) throws Exception {
             Map<NodeId, Node> nodes = new HashMap<>();
             Map<NodeId, String> providers = new HashMap<>();
             for (int index = 1; index <= 6; index++) {
@@ -313,7 +411,7 @@ class AdminApiHandlerTest {
             NodeIntentStore intents = new NodeIntentStore() {
                 @Override
                 public NodePlacementState state(NodeId id) {
-                    return NodePlacementState.ACTIVE;
+                    return unavailable.contains(id) ? NodePlacementState.UNAVAILABLE : NodePlacementState.ACTIVE;
                 }
 
                 @Override

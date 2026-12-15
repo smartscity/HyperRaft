@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.log.LogEntryKind;
@@ -34,19 +33,20 @@ class LogReplicationIntegrationTest {
             throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int leader = cluster.leaderIndex();
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int leader = start.leader();
+            long first = start.after(1);
             LogEntry entry = append(cluster, leader, GROUP, "one");
-            assertEquals(2, entry.index());
-            cluster.await(() -> cluster.server(leader).view().commitIndex() == 2
+            assertEquals(first, entry.index());
+            cluster.await(() -> cluster.server(leader).view().commitIndex() == first
                     && cluster.activeViews().stream().filter(view ->
-                            cluster.server(index(view)).replica().entry(2).isPresent())
+                            cluster.server(index(view)).replica().entry(first).isPresent())
                             .count() >= 2, WAIT);
             cluster.await(() -> cluster.activeViews().stream()
-                    .allMatch(view -> view.commitIndex() == 2), WAIT);
+                    .allMatch(view -> view.commitIndex() == first), WAIT);
             assertEquals(LogEntryKind.NO_OP,
-                    cluster.server(leader).replica().entry(1).orElseThrow().kind());
-            assertEquals(entry, cluster.server(leader).replica().entry(2).orElseThrow());
+                    cluster.server(leader).replica().entry(start.index()).orElseThrow().kind());
+            assertEquals(entry, cluster.server(leader).replica().entry(first).orElseThrow());
         }
     }
 
@@ -54,14 +54,14 @@ class LogReplicationIntegrationTest {
     void multipleEntriesConvergeToIdenticalLogs(@TempDir Path temporary) throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int leader = cluster.leaderIndex();
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int leader = start.leader();
             for (int index = 1; index <= 12; index++) {
-                assertEquals(index + 1, append(cluster, leader, GROUP,
+                assertEquals(start.after(index), append(cluster, leader, GROUP,
                         "entry-" + index).index());
             }
-            cluster.await(() -> allHave(cluster, GROUP, 3, 13), WAIT);
-            assertSameLogs(cluster, GROUP, 3, 13);
+            cluster.await(() -> allHave(cluster, GROUP, 3, start.after(12)), WAIT);
+            assertSameLogs(cluster, GROUP, 3, start.after(12));
         }
     }
 
@@ -69,19 +69,19 @@ class LogReplicationIntegrationTest {
     void loneLeaderAppendsLocallyWithoutCommit(@TempDir Path temporary) throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int leader = cluster.leaderIndex();
-            cluster.await(() -> cluster.server(leader).view().commitIndex() == 1, WAIT);
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int leader = start.leader();
             for (int index = 0; index < 3; index++) {
                 if (index != leader) {
                     cluster.stop(index);
                 }
             }
-            append(cluster, leader, GROUP, "uncommitted");
-            assertEquals(2, cluster.server(leader).view().lastLogIndex());
+            var entry = append(cluster, leader, GROUP, "uncommitted");
+            assertEquals(start.after(1), entry.index());
+            assertEquals(start.after(1), cluster.server(leader).view().lastLogIndex());
             long end = System.nanoTime() + Duration.ofMillis(800).toNanos();
             while (System.nanoTime() < end) {
-                assertEquals(1, cluster.server(leader).view().commitIndex());
+                assertEquals(start.index(), cluster.server(leader).view().commitIndex());
                 LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
             }
         }
@@ -92,28 +92,29 @@ class LogReplicationIntegrationTest {
             throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int leader = cluster.leaderIndex();
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int leader = start.leader();
+            long last = start.after(8);
             int disconnected = (leader + 1) % 3;
             cluster.stop(disconnected);
             for (int index = 1; index <= 8; index++) {
                 append(cluster, leader, GROUP, "catchup-" + index);
             }
-            cluster.await(() -> cluster.server(leader).view().commitIndex() == 9, WAIT);
+            cluster.await(() -> cluster.server(leader).view().commitIndex() == last, WAIT);
             cluster.start(disconnected);
-            cluster.await(() -> allHave(cluster, GROUP, 3, 9), WAIT);
-            assertSameLogs(cluster, GROUP, 3, 9);
+            cluster.await(() -> allHave(cluster, GROUP, 3, last), WAIT);
+            assertSameLogs(cluster, GROUP, 3, last);
             cluster.await(() -> {
                 int currentLeader = cluster.leaderIndex();
                 return currentLeader >= 0 && (currentLeader == disconnected
                         || (cluster.server(currentLeader).replica()
                                 .progress(cluster.id(disconnected)) != null
                             && cluster.server(currentLeader).replica()
-                                .progress(cluster.id(disconnected)).matchIndex() == 9));
+                                .progress(cluster.id(disconnected)).matchIndex() == last));
             }, WAIT);
             int currentLeader = cluster.leaderIndex();
             if (currentLeader != disconnected) {
-                assertEquals(10, cluster.server(currentLeader).replica()
+                assertEquals(last + 1, cluster.server(currentLeader).replica()
                         .progress(cluster.id(disconnected)).nextIndex());
             }
         }
@@ -124,11 +125,12 @@ class LogReplicationIntegrationTest {
             throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 5, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 5), WAIT);
-            int leader = cluster.leaderIndex();
-            append(cluster, leader, GROUP, "committed-prefix");
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int leader = start.leader();
+            var prefix = append(cluster, leader, GROUP, "committed-prefix");
+            assertEquals(start.after(1), prefix.index());
             cluster.await(() -> cluster.activeViews().stream()
-                    .allMatch(view -> view.commitIndex() == 2), WAIT);
+                    .allMatch(view -> view.commitIndex() == prefix.index()), WAIT);
             int target = (leader + 1) % 5;
             List<Integer> stopped = new ArrayList<>();
             for (int index = 0; index < 5; index++) {
@@ -139,9 +141,10 @@ class LogReplicationIntegrationTest {
             }
             LogEntry divergent = append(cluster, leader, GROUP, "old-uncommitted");
             cluster.await(() -> cluster.server(leader).replica()
-                    .progress(cluster.id(target)).matchIndex() == 3, WAIT);
-            assertEquals(2, cluster.server(leader).view().commitIndex());
-            assertEquals(divergent, cluster.server(target).replica().entry(3).orElseThrow());
+                    .progress(cluster.id(target)).matchIndex() == start.after(2), WAIT);
+            assertEquals(prefix.index(), cluster.server(leader).view().commitIndex());
+            assertEquals(start.after(2), divergent.index());
+            assertEquals(divergent, cluster.server(target).replica().entry(divergent.index()).orElseThrow());
             cluster.stop(leader);
             cluster.stop(target);
             for (int index : stopped) {
@@ -150,20 +153,21 @@ class LogReplicationIntegrationTest {
             cluster.await(() -> cluster.leaderIndex() >= 0, WAIT);
             int newLeader = cluster.leaderIndex();
             LogEntry expected = append(cluster, newLeader, GROUP, "new-suffix");
-            assertEquals(4, expected.index());
+            assertEquals(start.after(3), expected.index());
             assertTrue(expected.term() > divergent.term());
-            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == 4, WAIT);
+            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == expected.index(), WAIT);
             cluster.stop(newLeader);
             cluster.start(leader);
-            cluster.await(() -> cluster.leaderIndex() >= 0
-                    && cluster.leaderIndex() != newLeader, WAIT);
-            int repairLeader = cluster.leaderIndex();
+            cluster.await(() -> {
+                int current = cluster.leaderIndex();
+                return current >= 0 && current != newLeader;
+            }, WAIT);
             cluster.start(target);
             cluster.await(() -> expected.equals(cluster.server(target).replica()
-                    .entry(4).orElse(null)), WAIT);
+                    .entry(expected.index()).orElse(null)), WAIT);
             cluster.start(newLeader);
-            cluster.await(() -> allHave(cluster, GROUP, 5, 5), WAIT);
-            assertSameLogs(cluster, GROUP, 5, 5);
+            cluster.await(() -> allHave(cluster, GROUP, 5, start.after(4)), WAIT);
+            assertSameLogs(cluster, GROUP, 5, start.after(4));
         }
     }
 
@@ -172,23 +176,25 @@ class LogReplicationIntegrationTest {
             throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int oldLeader = cluster.leaderIndex();
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int oldLeader = start.leader();
             for (int index = 1; index <= 3; index++) {
                 append(cluster, oldLeader, GROUP, "before-" + index);
             }
-            cluster.await(() -> allHave(cluster, GROUP, 3, 4), WAIT);
+            cluster.await(() -> allHave(cluster, GROUP, 3, start.after(3)), WAIT);
             cluster.stop(oldLeader);
-            cluster.await(() -> cluster.leaderIndex() >= 0
-                    && cluster.leaderIndex() != oldLeader
-                    && cluster.server(cluster.leaderIndex()).view().lastLogIndex() == 5,
-                    WAIT);
+            cluster.await(() -> {
+                int current = cluster.leaderIndex();
+                return current >= 0 && current != oldLeader
+                        && cluster.server(current).view().lastLogIndex() == start.after(4);
+            }, WAIT);
             int newLeader = cluster.leaderIndex();
-            assertEquals(6, append(cluster, newLeader, GROUP, "after-failover").index());
-            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == 6, WAIT);
+            var after = append(cluster, newLeader, GROUP, "after-failover");
+            assertEquals(start.after(5), after.index());
+            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == after.index(), WAIT);
             cluster.start(oldLeader);
-            cluster.await(() -> allHave(cluster, GROUP, 3, 6), WAIT);
-            assertSameLogs(cluster, GROUP, 3, 6);
+            cluster.await(() -> allHave(cluster, GROUP, 3, after.index()), WAIT);
+            assertSameLogs(cluster, GROUP, 3, after.index());
         }
     }
 
@@ -197,15 +203,16 @@ class LogReplicationIntegrationTest {
             throws Exception {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING)) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, GROUP, 3), WAIT);
-            int oldLeader = cluster.leaderIndex();
+            var start = ElectionPrefix.await(cluster, GROUP, WAIT);
+            int oldLeader = start.leader();
             for (int index = 0; index < 3; index++) {
                 if (index != oldLeader) {
                     cluster.stop(index);
                 }
             }
             LogEntry old = append(cluster, oldLeader, GROUP, "orphan");
-            assertEquals(1, cluster.server(oldLeader).view().commitIndex());
+            assertEquals(start.after(1), old.index());
+            assertEquals(start.index(), cluster.server(oldLeader).view().commitIndex());
             cluster.stop(oldLeader);
             for (int index = 0; index < 3; index++) {
                 if (index != oldLeader) {
@@ -215,17 +222,17 @@ class LogReplicationIntegrationTest {
             cluster.await(() -> cluster.leaderIndex() >= 0, WAIT);
             int newLeader = cluster.leaderIndex();
             LogEntry replacement = append(cluster, newLeader, GROUP, "replacement");
-            assertEquals(3, replacement.index());
+            assertEquals(start.after(2), replacement.index());
             assertTrue(replacement.term() > old.term());
-            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == 3, WAIT);
+            cluster.await(() -> cluster.server(newLeader).view().commitIndex() == replacement.index(), WAIT);
             cluster.start(oldLeader);
-            cluster.await(() -> allHave(cluster, GROUP, 3, 3), WAIT);
-            assertSameLogs(cluster, GROUP, 3, 3);
+            cluster.await(() -> allHave(cluster, GROUP, 3, replacement.index()), WAIT);
+            assertSameLogs(cluster, GROUP, 3, replacement.index());
             assertArrayEquals(bytes("replacement"), cluster.server(oldLeader)
-                    .replica().entry(3).orElseThrow().payload());
+                    .replica().entry(replacement.index()).orElseThrow().payload());
             assertEquals(LogEntryKind.NO_OP,
-                    cluster.server(oldLeader).replica().entry(2).orElseThrow().kind());
-            assertFalse(old.equals(cluster.server(oldLeader).replica().entry(2).orElseThrow()));
+                    cluster.server(oldLeader).replica().entry(old.index()).orElseThrow().kind());
+            assertFalse(old.equals(cluster.server(oldLeader).replica().entry(old.index()).orElseThrow()));
         }
     }
 
@@ -235,34 +242,66 @@ class LogReplicationIntegrationTest {
         try (ClusterHarness cluster = new ClusterHarness(temporary, 3, TIMING,
                 List.of(A, B))) {
             cluster.startAll();
-            cluster.await(() -> converged(cluster, A, 3) && converged(cluster, B, 3), WAIT);
-            int leaderA = cluster.leaderIndex(A);
-            int leaderB = cluster.leaderIndex(B);
-            append(cluster, leaderA, A, "account-a");
-            cluster.await(() -> allHave(cluster, A, 3, 2), WAIT);
+            cluster.await(() -> ElectionPrefix.converged(cluster, A)
+                    && ElectionPrefix.converged(cluster, B), WAIT);
+            var first = ElectionPrefix.await(cluster, A, WAIT);
+            var second = ElectionPrefix.await(cluster, B, WAIT);
+            var writtenA = append(cluster, first.leader(), A, "account-a");
+            assertEquals(first.after(1), writtenA.index());
+            cluster.await(() -> allHave(cluster, A, 3, writtenA.index()), WAIT);
             for (int index = 0; index < 3; index++) {
-                assertEquals(1, cluster.server(index).view(B).lastLogIndex());
-                assertEquals(1, cluster.server(index).view(B).commitIndex());
+                assertEquals(second.index(), cluster.server(index).view(B).lastLogIndex());
+                assertEquals(second.index(), cluster.server(index).view(B).commitIndex());
             }
-            append(cluster, leaderB, B, "account-b");
-            cluster.await(() -> allHave(cluster, B, 3, 2), WAIT);
+            var writtenB = append(cluster, second.leader(), B, "account-b");
+            assertEquals(second.after(1), writtenB.index());
+            cluster.await(() -> allHave(cluster, B, 3, writtenB.index()), WAIT);
             for (int index = 0; index < 3; index++) {
                 assertArrayEquals(bytes("account-a"), cluster.server(index)
-                        .replica(A).entry(2).orElseThrow().payload());
+                        .replica(A).entry(writtenA.index()).orElseThrow().payload());
                 assertArrayEquals(bytes("account-b"), cluster.server(index)
-                        .replica(B).entry(2).orElseThrow().payload());
+                        .replica(B).entry(writtenB.index()).orElseThrow().payload());
             }
-            for (int index = 0; index < 3; index++) {
-                if (index != leaderA) {
-                    assertEquals(2, cluster.server(leaderA).replica(A)
-                            .progress(cluster.id(index)).matchIndex());
-                }
-                if (index != leaderB) {
-                    assertEquals(2, cluster.server(leaderB).replica(B)
-                            .progress(cluster.id(index)).matchIndex());
-                }
-            }
+            awaitMatched(cluster, first.leader(), A, writtenA.index());
+            awaitMatched(cluster, second.leader(), B, writtenB.index());
         }
+    }
+
+    @Test
+    void anotherElectionBeforeTheFirstWriteAddsOnlyNoOps(@TempDir Path temporary) throws Exception {
+        try (var cluster = new ClusterHarness(temporary, 3, TIMING)) {
+            cluster.startAll();
+            var original = ElectionPrefix.await(cluster, GROUP, WAIT);
+            cluster.stop(original.leader());
+            cluster.await(() -> cluster.leaderIndex() >= 0, WAIT);
+            cluster.start(original.leader());
+            var elected = ElectionPrefix.await(cluster, GROUP, WAIT);
+            assertTrue(elected.index() > original.index());
+            var entry = append(cluster, elected.leader(), GROUP, "first");
+            assertEquals(elected.after(1), entry.index());
+            cluster.await(() -> allHave(cluster, GROUP, 3, entry.index()), WAIT);
+            assertSameLogs(cluster, GROUP, 3, entry.index());
+        }
+    }
+
+    /**
+     * A Follower can publish its commit before the Leader processes the ACK.
+     * Check every peer against the original Leader and the exact written index.
+     */
+    private static void awaitMatched(ClusterHarness cluster, int leader, GroupId group, long expected) {
+        var replica = cluster.server(leader).replica(group);
+        cluster.await(() -> {
+            for (int node = 0; node < cluster.size(); node++) {
+                if (node == leader) {
+                    continue;
+                }
+                var progress = replica.progress(cluster.id(node));
+                if (progress == null || progress.matchIndex() != expected) {
+                    return false;
+                }
+            }
+            return true;
+        }, WAIT);
     }
 
     private static LogEntry append(ClusterHarness cluster, int leader, GroupId group,
@@ -272,19 +311,6 @@ class LogReplicationIntegrationTest {
 
     private static byte[] bytes(String value) {
         return value.getBytes(StandardCharsets.UTF_8);
-    }
-
-    private static boolean converged(ClusterHarness cluster, GroupId group, int count) {
-        List<ReplicaView> views = cluster.activeViews(group);
-        int leader = cluster.leaderIndex(group);
-        if (leader < 0 || views.size() != count) {
-            return false;
-        }
-        ReplicaView leaderView = cluster.server(leader).view(group);
-        return views.stream().filter(view -> view.role() == ReplicaRole.LEADER).count() == 1
-                && views.stream().allMatch(view -> view.currentTerm() == leaderView.currentTerm()
-                        && leaderView.nodeId().equals(view.leaderId())
-                        && view.commitIndex() >= 1);
     }
 
     private static boolean allHave(ClusterHarness cluster, GroupId group,

@@ -7,6 +7,7 @@ import com.sun.net.httpserver.HttpExchange;
 import io.hyperraft.control.operation.ControlFailure;
 import java.io.IOException;
 import java.util.Locale;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -43,6 +44,33 @@ final class AdminRequestBody {
         } catch (JsonProcessingException failure) {
             throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
         }
+    }
+
+    /**
+     * Rejects unknown fields on closed S1 and S2 objects, including nested ones.
+     * The route still selects its required fields and their value constraints.
+     */
+    static void fields(JsonNode value, Set<String> allowed) {
+        if (value == null || !value.isObject()) {
+            throw new IllegalArgumentException("expected JSON object");
+        }
+        value.fieldNames().forEachRemaining(name -> {
+            if (!allowed.contains(name)) {
+                throw new IllegalArgumentException("unexpected field");
+            }
+        });
+    }
+
+    /**
+     * Enforces the existing text bound for membership and transfer fields.
+     */
+    static String required(JsonNode body, String name) {
+        JsonNode value = body.path(name);
+        if (!value.isTextual() || value.textValue().isBlank()
+                || value.textValue().length() > 256) {
+            throw new ControlFailure(ControlFailure.Code.INVALID_REQUEST);
+        }
+        return value.textValue();
     }
 
     /**

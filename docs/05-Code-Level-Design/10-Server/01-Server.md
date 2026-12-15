@@ -34,6 +34,24 @@ owns discovery, fail-fast rules and the existing-log migration boundary.
 
 ## Ownership and lifecycle
 
+`HostingPlan` takes one durable catalog snapshot for initial recovery. The
+bootstrap membership and joining admission floor come from the same seed.
+`ServerApplication` binds the hosted typed subset, checks StateMachine identity
+across Groups and derives the apply, query and Snapshot bindings. Fixed maps
+cannot supply new typed instances. The factory path creates each hosted typed
+machine once and retains the factory for later attachment.
+
+`ReplicaStorageFactory` shares file layout and observation decorators across
+initial and dynamic recovery. Both paths use `ServerReplicaFactory` to construct
+the runtime with the same replication settings, append bounds and admission
+fence. Their State registration boundaries remain distinct.
+
+Until the administration route is bound, assembly owns the catalog lease,
+observation registry, peer transport and each acquired Replica observation.
+Failure releases these handles in reverse order and preserves the original
+error. On handoff, `ServerLifecycle` owns shutdown. Closing before worker
+allocation also releases the transport and lease without starting protocol work.
+
 Server validates the local Node and configured membership against Registry
 facts before assembly. For each locally hosted typed Group it creates or
 accepts one distinct StateMachine, opens storage, and completes committed

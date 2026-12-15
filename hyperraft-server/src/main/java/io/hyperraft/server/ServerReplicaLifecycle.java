@@ -80,7 +80,7 @@ final class ServerReplicaLifecycle {
             throw new IllegalStateException("Replica StateMachine requirement changed");
         }
         var hostingSeed = catalog.hosted().get(groupId);
-        var prepared = factory.prepare(groupId, hostingSeed.bootstrap(), hostingSeed.admissionAfterConfigurationIndex());
+        var prepared = factory.prepare(groupId, hostingSeed);
         boolean snapshotRegistered = false;
         try {
             if (prepared.machine() instanceof SnapshotStateMachine machine) {

@@ -21,6 +21,29 @@ headers. The same-origin Dashboard holds its key only in page memory and
 calls the API; it never speaks Aeron. The CLI also calls only HTTPS API routes
 and obtains its key from `HYPERRAFT_ADMIN_KEY`.
 
+## HTTP dispatch and ownership
+
+`AdminApiHandler` authenticates requests and binds top-level paths to
+capability adapters once per handler. `AdminRequest` parses the path and
+bounded query on the HTTP worker. Its JSON and idempotency accessors are
+lazy so an ignored body cannot replace a permission or upgrade rejection.
+`AdminResponse` carries the status and projected payload. Only the handler
+writes the response and closes the exchange. Failure during response output
+does not start a second response.
+
+| Adapter | Responsibility |
+| --- | --- |
+| `ClusterApi` | Cluster status, sampled inventory via `InventoryApi`, Node reads, drain and placement preview |
+| `GroupApi` | Group reads and mutations, diagnostics, capability and state reads via `ReplicaStateApi` |
+| `OperationApi` | Lists via `OperationCatalog`, owner selection for details, history and cancellation |
+| `LeadershipApi` | S1 preparation, execution and recovery bound to the transfer identity |
+| `RebalanceApi` | S2 plans, governed operations and upgrade checks on legacy writes |
+| `AdminErrors` | Safe typed error projection, including permission-filtered conflict links via `OperationCatalog` |
+
+A known S2 operation takes precedence over S1 or generic operation routes.
+The adapters do not own worker queues, mutate Raft state or retain exchanges
+after dispatch.
+
 ## Resource routes
 
 | Method | Path | Permission | Result |
@@ -179,14 +202,16 @@ operation-bound execute. Recovery GET is read-only; manual term revalidation
 requires its separate permission and a matching operation revision.
 Current acceptance is recorded in [22](22-S1-S2-Implementation.md).
 
-## R3-S2.2 plan API proposal — IN_REVIEW, not implemented
+## R3-S2.2 plan API — approved implementation
 
-S2.1 behavior is approved; the detailed [plan API](19-Rebalance-Plan-API.md)
+The [plan API](19-Rebalance-Plan-API.md)
 owns new plan creation/read/execute and operation-bound recovery routes,
 canonical digests, idempotency, scoped permissions and error semantics.
 [Plan persistence](20-Rebalance-Plan-Persistence.md) owns atomic admission and
 restart reconstruction. S2 operations do not use new-key replay of old receipts.
 Activation rejects the old unbound Rebalance POST instead of silently replanning;
 governed cancellation requires an operation revision and idempotency key.
-These are proposed compatibility changes only. The route tables above still
-describe current code; no OpenAPI or endpoint implementation has been changed.
+For governed deployments, the legacy Membership, Drain and immediate
+Rebalance mutations in the table above return an upgrade requirement after
+authorization. The [implementation record](22-S1-S2-Implementation.md)
+tracks the approved S1 and S2 scope.

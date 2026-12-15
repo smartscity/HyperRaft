@@ -6,19 +6,19 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
-import io.hyperraft.core.membership.model.GroupMembership;
 import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.discovery.Registry;
 import io.hyperraft.observability.ObservationSettings;
 import io.hyperraft.observability.ServerObservability;
 import io.hyperraft.runtime.config.ElectionConfig;
-import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.recovery.RecoveryFailure;
 import io.hyperraft.runtime.state.ApplyCoordinator;
 import io.hyperraft.server.config.ServerConfig;
+import io.hyperraft.server.config.TypedWriteSettings;
 import io.hyperraft.storage.config.StorageConfig;
 import io.hyperraft.storage.election.ElectionMetadata;
 import io.hyperraft.storage.election.FileElectionMetadataStorage;
+import io.hyperraft.storage.file.FileReplicaHostingCatalog.HostingSeed;
 import io.hyperraft.storage.log.FileLogStorage;
 import io.hyperraft.tools.concurrent.BoundedExecutorFactory;
 import io.hyperraft.tools.concurrent.ExecutorSpec;
@@ -127,7 +127,7 @@ class ServerReplicaFactoryTest {
     private static final class PreparationFixture implements AutoCloseable {
         private final Path root;
         private final NodeId node = new NodeId("node");
-        private final GroupMembership membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(node)));
+        private final HostingSeed membership = new HostingSeed(GroupMembershipConfig.voters(Set.of(node)), 0);
         private final ManagedExecutor worker;
         private final ApplyCoordinator apply;
         private final ServerObservability observation;
@@ -142,7 +142,7 @@ class ServerReplicaFactoryTest {
             ObservationSettings settings = new ObservationSettings(
                     true, new InetSocketAddress("127.0.0.1", 0), false);
             ServerConfig config = new ServerConfig(cluster, local,
-                    Map.of(new GroupId("bootstrap"), membership), () -> registry,
+                    Map.of(new GroupId("bootstrap"), membership.bootstrap()), () -> registry,
                     new ElectionConfig(Duration.ofMillis(300), Duration.ofMillis(600),
                             Duration.ofMillis(70)),
                     new AeronTransportConfig(root.resolve("unused-driver").toString(),
@@ -152,8 +152,9 @@ class ServerReplicaFactoryTest {
             apply = new ApplyCoordinator(Map.of(), Map.of(), 1, 32, 16, capacity);
             observation = new ServerObservability(cluster, node, settings);
             apply.start(worker.executor());
-            factory = new ServerReplicaFactory(config, new UnusedTransport(), apply,
-                    ReadSettings.defaults(), null, null, Map.of(), observation);
+            factory = new ServerReplicaFactory(new ReplicaStorageFactory(config, observation),
+                    new UnusedTransport(), apply,
+                    ServerApplication.untyped(Map.of(), TypedWriteSettings.defaults()));
         }
 
         FileLogStorage log(GroupId group) {

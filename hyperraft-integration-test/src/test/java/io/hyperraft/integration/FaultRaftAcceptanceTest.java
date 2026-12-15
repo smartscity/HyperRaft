@@ -286,6 +286,7 @@ final class FaultRaftAcceptanceTest {
         try (FaultClusterHarness cluster = new FaultClusterHarness(
                 "MULTI-FAULT-COMBINED", temporary, 3, List.of(A, B))) {
             cluster.start();
+            cluster.awaitInitialElections();
             int oldLeader = cluster.awaitLeader(A);
             int coldLeader = cluster.awaitLeader(B);
             byte[] base = bytes("base-a");

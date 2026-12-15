@@ -225,7 +225,8 @@ class GovernedStepAeronTest {
     }
 
     private int leader(ClusterHarness cluster) throws Exception {
-        cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
+        // The fourth Node hosts OTHER only until the test issues Ensure.
+        cluster.await(() -> ElectionPrefix.converged(cluster, GROUP, 3), WAIT);
         int leader = cluster.leaderIndex(GROUP);
         get(cluster.server(leader).replica(GROUP).transfers().confirm(UUID.randomUUID(), 0, null, null, BUDGET));
         return leader;

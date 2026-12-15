@@ -392,8 +392,7 @@ class SnapshotFaultAcceptanceTest {
         }
 
         int leader() {
-            cluster.await(() -> cluster.leaderIndex(GROUP) >= 0, WAIT);
-            return cluster.leaderIndex(GROUP);
+            return ElectionPrefix.await(cluster, GROUP, WAIT).leader();
         }
 
         void write(int leader, long amount) throws Exception {

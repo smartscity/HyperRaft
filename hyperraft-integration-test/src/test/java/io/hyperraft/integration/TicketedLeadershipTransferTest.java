@@ -32,8 +32,7 @@ class TicketedLeadershipTransferTest {
     @Test
     void transfersOnceWithDurableElectionAndCanTransferBackInNewTerm() throws Exception {
         try (var cluster = new RaftClusterHarness(directory, 3)) {
-            cluster.startCluster();
-            int first = ready(cluster);
+            int first = startReady(cluster);
             int second = cluster.followers().getFirst();
             var ticket = prepare(cluster, first, second);
             assertEquals(ticket.sourceIncarnation().value(),
@@ -63,8 +62,7 @@ class TicketedLeadershipTransferTest {
     void retirementClosesDelayedTriggerBeforeAnotherAttemptWithoutStoppingWrites() throws Exception {
         try (var faults = new FaultNetwork();
              var cluster = new RaftClusterHarness(directory, 3, 0, faults)) {
-            cluster.startCluster();
-            int source = ready(cluster);
+            int source = startReady(cluster);
             int target = cluster.followers().getFirst();
             faults.delay(envelope -> envelope.message().type() == MessageType.TIMEOUT_NOW);
             var ticket = prepare(cluster, source, target);
@@ -98,8 +96,7 @@ class TicketedLeadershipTransferTest {
     void explicitRecoveryFencesUnreachableTargetAndDoesNotReplayRecovery() throws Exception {
         try (var faults = new FaultNetwork();
              var cluster = new RaftClusterHarness(directory, 3, 0, faults)) {
-            cluster.startCluster();
-            int source = ready(cluster);
+            int source = startReady(cluster);
             int target = cluster.followers().getFirst();
             faults.delay(envelope -> envelope.message().type() == MessageType.TIMEOUT_NOW);
             var ticket = prepare(cluster, source, target);
@@ -132,8 +129,7 @@ class TicketedLeadershipTransferTest {
     @Test
     void sourceRetirementBeforeStartAndRestartNeverReusesTheOldLifetime() throws Exception {
         try (var cluster = new RaftClusterHarness(directory, 3)) {
-            cluster.startCluster();
-            int source = ready(cluster);
+            int source = startReady(cluster);
             int target = cluster.followers().getFirst();
             var ticket = prepare(cluster, source, target);
             var receipt = get(transfers(cluster, source).retireSource(
@@ -151,6 +147,16 @@ class TicketedLeadershipTransferTest {
             assertThrows(Exception.class, () -> get(oldRuntime.transfers().start(ticket, BUDGET)));
             assertThrows(Exception.class, () -> get(transfers(cluster, source).start(ticket, BUDGET)));
         }
+    }
+
+    /**
+     * Establishes the initial term on all voters before requesting the first
+     * quorum proof. Recovery still confirms with the remaining majority.
+     */
+    private static int startReady(RaftClusterHarness cluster) throws Exception {
+        cluster.startCluster();
+        cluster.await(WAIT, () -> ElectionPrefix.converged(cluster.groupView(), cluster.nodeCount()));
+        return ready(cluster);
     }
 
     private static int ready(RaftClusterHarness cluster) throws Exception {

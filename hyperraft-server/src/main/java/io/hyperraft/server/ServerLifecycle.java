@@ -11,8 +11,9 @@ import io.hyperraft.server.rpc.ClientService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-import java.util.function.Supplier;
 import java.net.InetSocketAddress;
+import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Server-owned resource lifecycle, including partial-start rollback and ordered
@@ -84,28 +85,20 @@ final class ServerLifecycle {
 
     private void shutdown() {
         governance.close();
-        if (resources == null) {
-            observability.close();
-            catalog.close();
-            return;
-        }
+        // The provider hands off a transport during assembly, before workers
+        // exist. Releasing it requires no Replica or application shutdown.
+        List<Runnable> steps = resources == null
+                ? List.of(peers::close, observability::close, catalog::close)
+                : List.of(clients::close, snapshots::close, apply::close, peers::close,
+                        resources::close, peers::finishShutdown, observability::close, catalog::close);
         RuntimeException failure = null;
-        for (Runnable step :
-                java.util.List.<Runnable>of(
-                        clients::close,
-                        snapshots::close,
-                        apply::close,
-                        peers::close,
-                        resources::close,
-                        peers::finishShutdown,
-                        observability::close,
-                        catalog::close)) {
+        for (Runnable step : steps) {
             try {
                 step.run();
             } catch (RuntimeException cause) {
                 if (failure == null) {
                     failure = cause;
-                } else {
+                } else if (failure != cause) {
                     failure.addSuppressed(cause);
                 }
             }

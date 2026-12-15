@@ -67,6 +67,15 @@ final class FaultClusterHarness implements AutoCloseable {
         cluster.start(index);
     }
 
+    /**
+     * Requires the same committed startup prefix on every host of each Group
+     * before a scenario captures Leaders and injects its first fault.
+     */
+    void awaitInitialElections() {
+        await("initial elections", groups.getFirst(),
+                () -> groups.stream().allMatch(group -> ElectionPrefix.converged(cluster, group)));
+    }
+
     int awaitLeader(GroupId group) {
         await("leader", group, () -> cluster.leaderIndex(group) >= 0);
         return cluster.leaderIndex(group);
@@ -184,6 +193,12 @@ final class FaultClusterHarness implements AutoCloseable {
                 () -> view(leader, group).commitIndex() >= entry.index());
         await("apply " + entry.index(), group,
                 () -> applied(leader, group) >= entry.index());
+        // After a term change the index may be occupied by a different entry.
+        // Require business evidence for the exact append, without resending it.
+        if (!ledger(leader, group).contains(entry)) {
+            throw new AssertionError(diagnostics("missing applied entry at index "
+                    + entry.index() + " in term " + entry.term(), group));
+        }
         return entry;
     }
 
@@ -260,6 +275,10 @@ final class FaultClusterHarness implements AutoCloseable {
             if (entry.kind() == LogEntryKind.DATA) {
                 entries.add(entry);
             }
+        }
+
+        synchronized boolean contains(LogEntry expected) {
+            return entries.contains(expected);
         }
 
         synchronized List<byte[]> commands() {
