@@ -1,6 +1,7 @@
 package io.hyperraft.runtime.replica;
 
 import static io.hyperraft.runtime.replica.LeaderReplicationSession.Acknowledgement.ADVANCED;
+import static io.hyperraft.runtime.replica.LeaderReplicationSession.Acknowledgement.DEFERRED;
 import static io.hyperraft.runtime.replica.LeaderReplicationSession.Acknowledgement.IGNORED;
 import static io.hyperraft.runtime.replica.LeaderReplicationSession.Acknowledgement.REWOUND;
 import static org.junit.jupiter.api.Assertions.*;
@@ -112,6 +113,53 @@ class AdaptivePublicationCreditTest {
         session.snapshotInstalled(B, 1);
         assertFalse(credit.transmitting(session, 1, 2));
         assertEquals(IGNORED, session.acknowledge(success(B, 2, 2), 1));
+    }
+
+    @Test
+    void aLaterOfferCannotMoveTheExactPrefixOrExtendItsDeadline() {
+        start(2);
+        var prefix = session.next(B, 1, 0, List.of(entry(1), entry(2)));
+        credit.offered(session.track(B, 1, prefix, 0), CompletableFuture.completedFuture(null));
+        assertTrue(credit.transmitting(session, 1, 2));
+        credit.acquire(0);
+
+        var suffix = session.next(B, 1, 0, List.of(entry(3)));
+        var delayed = new CompletableFuture<Void>();
+        credit.offered(session.track(B, 2, suffix, 60 * MS), delayed);
+        assertFalse(session.readyForAppend(B, 60 * MS));
+        assertFalse(session.offeredThrough(B, 1, 1), "an interior entry is not a request boundary");
+        assertFalse(session.offeredThrough(B, 2, 2));
+        assertFalse(session.offeredThrough(B, 1, 3));
+        assertTrue(credit.transmitting(session, 1, 2));
+        delayed.completeExceptionally(new IllegalStateException("full"));
+        assertTrue(session.offeredThrough(B, 1, 2));
+        assertFalse(session.offeredThrough(B, 1, 3));
+        credit.acquire(60 * MS);
+        assertTrue(credit.occupied(64 * MS - 1));
+        assertFalse(credit.occupied(64 * MS));
+        assertEquals(0, session.committableIndex(1, 0));
+    }
+
+    @Test
+    void aSuccessorAckRetiresBothOffersButWaitsForItsOwnDurability() {
+        start(1);
+        send(B, 1, 1, CompletableFuture.completedFuture(null));
+        var suffix = session.next(B, 1, 0, List.of(entry(2)));
+        credit.offered(session.track(B, 2, suffix, 0), CompletableFuture.completedFuture(null));
+        assertTrue(credit.transmitting(session, 1, 1));
+        assertTrue(session.offeredThrough(B, 1, 2));
+        assertEquals(DEFERRED, session.acknowledge(success(B, 2, 2), 1));
+        assertFalse(credit.transmitting(session, 1, 1));
+        assertEquals(IGNORED, session.acknowledge(success(B, 1, 1), 1));
+        assertFalse(session.readyForAppend(B, 0));
+        assertFalse(session.promoteDurable(1));
+        assertEquals(0, session.progress(B).matchIndex());
+        assertEquals(0, session.committableIndex(1, 0));
+        log.append(entry(2));
+        assertTrue(session.promoteDurable(1));
+        assertEquals(2, session.progress(B).matchIndex());
+        assertEquals(2, session.committableIndex(1, 0));
+        assertTrue(session.readyForAppend(B, 0));
     }
 
     @Test

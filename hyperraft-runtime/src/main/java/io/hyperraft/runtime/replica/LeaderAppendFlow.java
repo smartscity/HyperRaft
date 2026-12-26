@@ -45,6 +45,18 @@ final class LeaderAppendFlow {
      * A pinned stale request must not complete ahead of an earlier append.
      */
     boolean stage() {
+        boolean staged = reserve();
+        // A reservation can predate local completion. Recheck all barriers
+        // on the idle turn, after draining replies and servicing retries.
+        if (reservations.canOfferWhilePaced() && !storage.busy() && canReserve()
+                && opportunity.available() && !opportunity.inbox().priorityWork()
+                && credit.occupied(System.nanoTime()) && replication.transmittingTail()) {
+            return reservations.offerWhilePaced(replication) || staged;
+        }
+        return staged;
+    }
+
+    private boolean reserve() {
         if (reservations.occupied()) {
             if (!reservations.canExtend() || !canReserve() || !reservations.extend(opportunity)) {
                 return false;

@@ -1,0 +1,147 @@
+{
+  "pooled": {
+    "C": {
+      "successful": 2048,
+      "elapsedNanos": 3913296747,
+      "tps": 523.3439047447735,
+      "meanMs": 120.38934382226563,
+      "p99Ms": 188.155165,
+      "p999Ms": 188.563384,
+      "cpuMsPerRequest": 1.78443115234375,
+      "leader": {
+        "DATA": {
+          "count": 62,
+          "sumMs": 1781.442463999999,
+          "meanMs": 28.73294296774192
+        },
+        "METADATA": {
+          "count": 29,
+          "sumMs": 594.4341889999998,
+          "meanMs": 20.497730655172408
+        },
+        "DIRECTORY": {
+          "count": 0,
+          "sumMs": 0.0,
+          "meanMs": null
+        }
+      },
+      "followers": {
+        "DATA": {
+          "count": 127,
+          "sumMs": 3994.8758350000003,
+          "meanMs": 31.455715236220474
+        },
+        "METADATA": {
+          "count": 4,
+          "sumMs": 77.512269,
+          "meanMs": 19.37806725
+        },
+        "DIRECTORY": {
+          "count": 0,
+          "sumMs": 0.0,
+          "meanMs": null
+        }
+      }
+    },
+    "J": {
+      "successful": 2048,
+      "elapsedNanos": 4419679047,
+      "tps": 463.38206422254717,
+      "meanMs": 135.42786131201171,
+      "p99Ms": 212.999039,
+      "p999Ms": 223.479372,
+      "cpuMsPerRequest": 1.00065966796875
+    },
+    "M": {
+      "successful": 2048,
+      "elapsedNanos": 3723474845,
+      "tps": 550.0238581576882,
+      "meanMs": 114.22676325,
+      "p99Ms": 192.989071,
+      "p999Ms": 193.003293,
+      "cpuMsPerRequest": 2.23749462890625,
+      "leader": {
+        "DATA": {
+          "count": 66,
+          "sumMs": 1670.2412950000003,
+          "meanMs": 25.30668628787879
+        },
+        "METADATA": {
+          "count": 13,
+          "sumMs": 272.2773800000001,
+          "meanMs": 20.944413846153854
+        },
+        "DIRECTORY": {
+          "count": 0,
+          "sumMs": 0.0,
+          "meanMs": null
+        }
+      },
+      "followers": {
+        "DATA": {
+          "count": 132,
+          "sumMs": 4587.567913,
+          "meanMs": 34.75430237121212
+        },
+        "METADATA": {
+          "count": 19,
+          "sumMs": 568.508712,
+          "meanMs": 29.921511157894734
+        },
+        "DIRECTORY": {
+          "count": 0,
+          "sumMs": 0.0,
+          "meanMs": null
+        }
+      }
+    }
+  },
+  "versusJ": {
+    "M": {
+      "reference": "J",
+      "pairs": [
+        {
+          "round": 1,
+          "gainPct": 20.90591421203094,
+          "thresholdTps": 742.5751452217736,
+          "over50": false
+        },
+        {
+          "round": 2,
+          "gainPct": 16.820659112454763,
+          "thresholdTps": 653.2830074046567,
+          "over50": false
+        }
+      ],
+      "pooled": {
+        "gainPct": 18.697701232892317,
+        "thresholdTps": 695.0730963338208,
+        "over50": false
+      },
+      "allPairsOver50": false
+    },
+    "C": {
+      "reference": "J",
+      "pairs": [
+        {
+          "round": 1,
+          "gainPct": 11.513683704641409,
+          "thresholdTps": 742.5751452217736,
+          "over50": false
+        },
+        {
+          "round": 2,
+          "gainPct": 14.22540283451854,
+          "thresholdTps": 653.2830074046567,
+          "over50": false
+        }
+      ],
+      "pooled": {
+        "gainPct": 12.940043465607399,
+        "thresholdTps": 695.0730963338208,
+        "over50": false
+      },
+      "allPairsOver50": false
+    }
+  }
+}

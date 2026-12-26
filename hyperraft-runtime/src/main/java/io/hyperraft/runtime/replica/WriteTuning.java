@@ -27,8 +27,19 @@ final class WriteTuning {
                 ? AppendMailbox.Seal.COMMIT_CARRIER : AppendMailbox.Seal.FULL;
     }
 
-    static boolean multiReserve() {
-        return Boolean.getBoolean("hyperraft.experimental.multiReserve");
+    /**
+     * The existing multiple-reservation path owns its own early offers.
+     * A paced offer needs both a publication pipeline and adaptive credit.
+     */
+    static LeaderReservations.Mode reservations(ReplicaStorage storage) {
+        if (!storage.pipeline()) {
+            return LeaderReservations.Mode.SINGLE;
+        }
+        if (Boolean.getBoolean("hyperraft.experimental.multiReserve")) {
+            return LeaderReservations.Mode.MULTIPLE;
+        }
+        return adaptiveAck() && Boolean.getBoolean("hyperraft.experimental.pacedOffers")
+                ? LeaderReservations.Mode.PACED : LeaderReservations.Mode.SINGLE;
     }
 
     static boolean commitSharing() {

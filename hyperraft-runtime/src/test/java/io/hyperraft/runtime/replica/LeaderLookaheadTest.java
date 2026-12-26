@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.Fixture;
@@ -43,6 +44,7 @@ final class LeaderLookaheadTest {
     private static final String PREFIX = "hyperraft.experimental.";
     private static final NodeId A = new NodeId("a");
     private static final NodeId B = new NodeId("b");
+    private static final NodeId C = new NodeId("c");
     private static final GroupId GROUP = new GroupId("group");
     private final Map<String, String> previous = new LinkedHashMap<>();
     private final List<LogIoObserver.ForceTarget> forces = new ArrayList<>();
@@ -52,6 +54,7 @@ final class LeaderLookaheadTest {
 
     @BeforeEach
     void enable() {
+        previous.put(PREFIX + "pacedOffers", System.clearProperty(PREFIX + "pacedOffers"));
         for (String option : List.of("orderedWrites", "writePipeline", "journalV2", "adaptiveAck",
                 "batchPolicy", "multiReserve", "commitSharing")) {
             previous.put(PREFIX + option, System.setProperty(PREFIX + option, "true"));
@@ -89,6 +92,153 @@ final class LeaderLookaheadTest {
         assertTrue(writes.stream().allMatch(CompletableFuture::isDone));
         assertEquals(33, fixture.log.lastIndex());
         assertEquals(1, fixture.log.commitIndex());
+    }
+
+    private Fixture openPaced() throws InterruptedException {
+        System.setProperty(PREFIX + "multiReserve", "false");
+        System.setProperty(PREFIX + "pacedOffers", "true");
+        var fixture = open(2);
+        System.clearProperty(PREFIX + "pacedOffers");
+        return fixture;
+    }
+
+    /**
+     * Stage while the prefix is still held by the manual worker. Inspect
+     * the same dispatcher turn that collects it and acquires the credit.
+     */
+    private static List<CompletableFuture<LogEntry>> publishPrefix(Fixture fixture, int queued) {
+        var prefix = fixture.enqueueWrites(32);
+        fixture.replica.step();
+        var pending = fixture.enqueueWrites(queued);
+        fixture.replica.step();
+        assertEquals(1, fixture.sentAfterIndexTwo().size(), "the prefix still needs local I/O");
+        fixture.stepWithIo();
+        assertEquals(33, fixture.log.lastIndex());
+        assertEquals(1, fixture.log.commitIndex());
+        assertTrue(prefix.stream().allMatch(CompletableFuture::isDone));
+        assertTrue(pending.stream().noneMatch(CompletableFuture::isDone));
+        return pending;
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void pacedOfferPreservesTheSharedCommitAndDefersTheSuccessorAck(boolean reversed) throws Exception {
+        try (var fixture = openPaced()) {
+            var pending = publishPrefix(fixture, 32);
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(2, sent.size());
+            assertNotEquals(sent.getFirst().requestId(), sent.getLast().requestId());
+            var suffix = RaftPeerCodec.replication(sent.getLast().payload());
+            assertEquals(33, suffix.prevLogIndex());
+            assertEquals(1, suffix.prevLogTerm());
+            assertEquals(1, suffix.leaderCommit());
+            assertEquals(32, suffix.entries().size());
+            assertEquals(34, suffix.entries().getFirst().index());
+            assertEquals(65, suffix.entries().getLast().index());
+
+            if (reversed) {
+                fixture.acknowledgeFromB(sent.getLast(), 65);
+                fixture.acknowledgeFromB(sent.getFirst(), 33);
+                // B's cumulative reply retired its prefix. Only C can
+                // qualify index 33 while the successor is not durable.
+                var other = fixture.sentDataTo(C).stream()
+                        .filter(message -> RaftPeerCodec.replication(message.payload())
+                                .entries().getLast().index() == 33)
+                        .findFirst().orElseThrow();
+                fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                        other.requestId(), new ClusterId("cluster"), GROUP, C,
+                        RaftPeerCodec.encode(new ReplicationResult(1, true, 33, 0))));
+                fixture.replica.step();
+            } else {
+                fixture.acknowledgeFromB(sent.getFirst(), 33);
+                fixture.acknowledgeFromB(sent.getLast(), 65);
+            }
+            // Drain any reply queued during handoff without releasing I/O.
+            fixture.replica.step();
+            assertEquals(reversed ? 1 : 33, fixture.replica.progress(B).matchIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            assertEquals(List.of(DATA), forces);
+            assertTrue(pending.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(65, fixture.replica.progress(B).matchIndex());
+            assertEquals(65, pending.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(List.of(DATA, DATA), forces);
+            assertEquals(2, fixture.sentAfterIndexTwo().stream().map(PeerMessage::requestId).distinct().count());
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, DATA, METADATA), forces);
+            assertEquals(65, new FileLogStorage(root, A, GROUP).commitIndex());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true,false,2,32", "true,false,false,2,32", "true,true,true,2,32",
+            "true,true,false,1,32", "true,true,false,2,31"})
+    void earlyReplicationRequiresAnEnabledSingleReservationAndFreeSlot(
+            boolean paced, boolean adaptive, boolean multiple, int window, int queued) throws Exception {
+        System.setProperty(PREFIX + "pacedOffers", Boolean.toString(paced));
+        System.setProperty(PREFIX + "adaptiveAck", Boolean.toString(adaptive));
+        System.setProperty(PREFIX + "multiReserve", Boolean.toString(multiple));
+        try (var fixture = open(window)) {
+            System.setProperty(PREFIX + "pacedOffers", Boolean.toString(!paced));
+            publishPrefix(fixture, queued);
+            assertEquals(1, fixture.sentAfterIndexTwo().size());
+        }
+    }
+
+    @Test
+    void queuedHigherTermPreventsPacingANewReservation() throws Exception {
+        try (var fixture = openPaced()) {
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var pending = fixture.enqueueWrites(32);
+            fixture.replica.onPeerMessage(new PeerMessage(MessageType.REPLICATION_RESULT,
+                    fixture.sentAfterIndexTwo().getFirst().requestId(), new ClusterId("cluster"), GROUP, B,
+                    RaftPeerCodec.encode(new ReplicationResult(2, true, 33, 0))));
+            for (int i = 0; i < 8; i++) {
+                fixture.stepWithIo();
+            }
+            assertEquals(2, fixture.replica.view().currentTerm());
+            assertEquals(1, fixture.sentAfterIndexTwo().size());
+            assertEquals(33, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(pending.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+        }
+    }
+
+    @Test
+    void stoppingDuringPacingFindsNoSubmittedSuccessorAndRejectsTheQueue() throws Exception {
+        try (var fixture = openPaced()) {
+            var pending = publishPrefix(fixture, 64);
+            assertEquals(2, fixture.sentAfterIndexTwo().size());
+            assertTrue(fixture.executor.shutdownNow().isEmpty(), "only peer work can run before the ACK");
+            fixture.replica.stopAndDrain().toCompletableFuture().get(1, TimeUnit.SECONDS);
+            assertTrue(pending.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            var reopened = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(1, reopened.commitIndex());
+        }
+    }
+
+    @Test
+    void failedPacedPublicationCannotPromoteTheDeferredAck() throws Exception {
+        try (var fixture = openPaced()) {
+            var pending = publishPrefix(fixture, 32);
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(2, sent.size());
+            fixture.acknowledgeFromB(sent.getFirst(), 33);
+            fixture.acknowledgeFromB(sent.getLast(), 65);
+            fixture.replica.step();
+            Path metadata = ReplicaStorageDirectory.at(root, A, GROUP).path().resolve("log.meta");
+            Files.write(metadata, new byte[] {1}, StandardOpenOption.APPEND);
+            fixture.stepWithIo();
+            assertFalse(fixture.replica.running());
+            assertTrue(pending.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            fixture.replica.stopAndDrain().toCompletableFuture().get(2, TimeUnit.SECONDS);
+            var reopened = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, reopened.lastIndex());
+            assertEquals(1, reopened.commitIndex());
+        }
     }
 
     @ParameterizedTest

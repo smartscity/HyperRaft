@@ -123,7 +123,7 @@ final class ReplicaAssembler {
         var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install,
                 WriteTuning.carrier(storage));
         var reservations = new LeaderReservations(observation.queues().inbox().bytes(), timeline,
-                storage.pipeline() && WriteTuning.multiReserve());
+                WriteTuning.reservations(storage));
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
                 reservations, opportunity, credit);
         java.util.function.LongPredicate afterCommit = appends::combineOnAcknowledgement;

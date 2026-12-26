@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1056" width="1360" height="1056" role="img" aria-labelledby="title description">
+<title id="title">Historical write path for profile T</title><desc id="description">13 Dec 2026   ·   Empty history   ·   Separate probe runs   ·   128 transfers per engine   ·   Mean time in ms Historical diagnostics only. Both main and pacedOffers ran without stage probes in the current comparison.</desc>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif} .number{font-variant-numeric:tabular-nums;font-weight:700}</style>
+<rect x="0" y="0" width="1360" height="1056" fill="#f6f8fa" rx="0" stroke="none"/>
+<text x="40" y="51" fill="#112e40" font-size="34" font-weight="700" text-anchor="start" class="">Historical write path for profile T</text>
+<text x="40" y="86" fill="#536472" font-size="20" font-weight="400" text-anchor="start" class="">13 Dec 2026   ·   Empty history   ·   Separate probe runs   ·   128 transfers per engine   ·   Mean time in ms</text>
+<rect x="40" y="111" width="631" height="63" fill="#125690" rx="10" stroke="none"/>
+<text x="62" y="151" fill="#fff" font-size="23" font-weight="700" text-anchor="start" class="">HyperRaft · T</text>
+<text x="647" y="151" fill="#fff" font-size="24" font-weight="700" text-anchor="end" class="number">149.947 ms</text>
+<rect x="40" y="190" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="205" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="231" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">1</text>
+<text x="113" y="220" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Admission</text>
+<text x="113" y="245" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Reserve and bind log indices</text>
+<text x="648" y="231" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">24.586</text>
+<path d="M356 263v12m-5 -5 5 5 5 -5" stroke="#125690" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="40" y="280" width="631" height="41" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="61" y="307" fill="#125690" font-size="19" font-weight="700" text-anchor="start" class="">2</text>
+<text x="113" y="307" fill="#125690" font-size="18" font-weight="700" text-anchor="start" class="">Admission to business start  (9 + 12)</text>
+<text x="648" y="307" fill="#125690" font-size="20" font-weight="700" text-anchor="end" class="number">124.936</text>
+<rect x="40" y="328" width="631" height="182" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="343" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="369" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">9</text>
+<text x="113" y="358" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Admission to commit handoff</text>
+<text x="113" y="383" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Local durability, term and quorum checks</text>
+<text x="648" y="369" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">76.803</text>
+<rect x="54" y="394" width="603" height="104" fill="#f4f7fa" rx="6" stroke="none"/>
+<text x="76" y="420" fill="#125690" font-size="16" font-weight="700" text-anchor="middle" class="number">6</text>
+<text x="113" y="420" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Before log I/O</text>
+<text x="642" y="420" fill="#125690" font-size="17" font-weight="700" text-anchor="end" class="number">29.350</text>
+<text x="346" y="420" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Wait for storage worker</text>
+<text x="76" y="452" fill="#125690" font-size="16" font-weight="700" text-anchor="middle" class="number">7</text>
+<text x="113" y="452" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Leader log durability</text>
+<text x="642" y="452" fill="#125690" font-size="17" font-weight="700" text-anchor="end" class="number">30.358</text>
+<text x="346" y="452" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Force the V2 journal</text>
+<text x="76" y="484" fill="#125690" font-size="16" font-weight="700" text-anchor="middle" class="number">8</text>
+<text x="113" y="484" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Send to first successful ACK</text>
+<text x="642" y="484" fill="#125690" font-size="17" font-weight="700" text-anchor="end" class="number">43.233</text>
+<text x="346" y="484" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Aeron, including follower sync</text>
+<path d="M356 513v12m-5 -5 5 5 5 -5" stroke="#125690" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="40" y="530" width="631" height="151" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="545" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="571" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">12</text>
+<text x="113" y="560" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Handoff to business execution</text>
+<text x="113" y="585" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Apply after commit publication</text>
+<text x="648" y="571" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">48.133</text>
+<rect x="54" y="596" width="603" height="73" fill="#f4f7fa" rx="6" stroke="none"/>
+<text x="76" y="622" fill="#125690" font-size="16" font-weight="700" text-anchor="middle" class="number">10</text>
+<text x="113" y="622" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Before commit I/O</text>
+<text x="642" y="622" fill="#125690" font-size="17" font-weight="700" text-anchor="end" class="number">0.126</text>
+<text x="76" y="654" fill="#125690" font-size="16" font-weight="700" text-anchor="middle" class="number">11</text>
+<text x="113" y="654" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Commit publication</text>
+<text x="642" y="654" fill="#125690" font-size="17" font-weight="700" text-anchor="end" class="number">41.913</text>
+<path d="M356 684v12m-5 -5 5 5 5 -5" stroke="#125690" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="40" y="701" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="716" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="742" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">3</text>
+<text x="113" y="731" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Transfer computation</text>
+<text x="113" y="756" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Execute the transfer in order</text>
+<text x="648" y="742" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">0.058</text>
+<path d="M356 774v12m-5 -5 5 5 5 -5" stroke="#125690" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="40" y="791" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="806" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="832" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">4</text>
+<text x="113" y="821" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">State installation</text>
+<text x="113" y="846" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Publish state, receipt and outbox</text>
+<text x="648" y="832" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">0.049</text>
+<path d="M356 864v12m-5 -5 5 5 5 -5" stroke="#125690" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="40" y="881" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="54" y="896" width="44" height="39" fill="#eaf3fa" rx="8" stroke="none"/>
+<text x="76" y="922" fill="#125690" font-size="20" font-weight="700" text-anchor="middle" class="number">5</text>
+<text x="113" y="911" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Result observation</text>
+<text x="113" y="936" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Poll and verify the receipt</text>
+<text x="648" y="922" fill="#125690" font-size="24" font-weight="700" text-anchor="end" class="number">0.318</text>
+<rect x="689" y="111" width="631" height="63" fill="#126453" rx="10" stroke="none"/>
+<text x="711" y="151" fill="#fff" font-size="23" font-weight="700" text-anchor="start" class="">SOFA JRaft · 1.4.1</text>
+<text x="1296" y="151" fill="#fff" font-size="24" font-weight="700" text-anchor="end" class="number">118.479 ms</text>
+<rect x="689" y="190" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="205" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="231" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">1</text>
+<text x="762" y="220" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Admission</text>
+<text x="762" y="245" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Enter log manager before assigning indices</text>
+<text x="1297" y="231" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">1.618</text>
+<path d="M1005 263v12m-5 -5 5 5 5 -5" stroke="#126453" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="689" y="280" width="631" height="41" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="710" y="307" fill="#126453" font-size="19" font-weight="700" text-anchor="start" class="">2</text>
+<text x="762" y="307" fill="#126453" font-size="18" font-weight="700" text-anchor="start" class="">Admission to business start  (9 + 12)</text>
+<text x="1297" y="307" fill="#126453" font-size="20" font-weight="700" text-anchor="end" class="number">116.625</text>
+<rect x="689" y="328" width="631" height="182" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="343" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="369" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">9</text>
+<text x="762" y="358" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Admission to commit handoff</text>
+<text x="762" y="383" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Quorum progress triggers an FSM notification</text>
+<text x="1297" y="369" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">111.599</text>
+<rect x="703" y="394" width="603" height="104" fill="#f4f7fa" rx="6" stroke="none"/>
+<text x="725" y="420" fill="#126453" font-size="16" font-weight="700" text-anchor="middle" class="number">6</text>
+<text x="762" y="420" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Before log I/O</text>
+<text x="1291" y="420" fill="#126453" font-size="17" font-weight="700" text-anchor="end" class="number">14.334</text>
+<text x="995" y="420" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Batch submitted tasks</text>
+<text x="725" y="452" fill="#126453" font-size="16" font-weight="700" text-anchor="middle" class="number">7</text>
+<text x="762" y="452" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Leader log durability</text>
+<text x="1291" y="452" fill="#126453" font-size="17" font-weight="700" text-anchor="end" class="number">42.076</text>
+<text x="995" y="452" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Synchronous RocksDB write</text>
+<text x="725" y="484" fill="#126453" font-size="16" font-weight="700" text-anchor="middle" class="number">8</text>
+<text x="762" y="484" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Send to first successful ACK</text>
+<text x="1291" y="484" fill="#126453" font-size="17" font-weight="700" text-anchor="end" class="number">82.981</text>
+<text x="995" y="484" fill="#556e7a" font-size="15" font-weight="400" text-anchor="start" class="">Bolt, including follower sync</text>
+<path d="M1005 513v12m-5 -5 5 5 5 -5" stroke="#126453" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="689" y="530" width="631" height="151" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="545" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="571" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">12</text>
+<text x="762" y="560" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Handoff to business execution</text>
+<text x="762" y="585" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Coalesce notifications and apply in order</text>
+<text x="1297" y="571" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">5.027</text>
+<rect x="703" y="596" width="603" height="73" fill="#f4f7fa" rx="6" stroke="none"/>
+<text x="725" y="622" fill="#126453" font-size="16" font-weight="700" text-anchor="middle" class="number">10</text>
+<text x="762" y="622" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Before commit I/O</text>
+<text x="1291" y="622" fill="#126453" font-size="17" font-weight="700" text-anchor="end" class="number">N/A</text>
+<text x="725" y="654" fill="#126453" font-size="16" font-weight="700" text-anchor="middle" class="number">11</text>
+<text x="762" y="654" fill="#213b50" font-size="16" font-weight="700" text-anchor="start" class="">Commit publication</text>
+<text x="1291" y="654" fill="#126453" font-size="17" font-weight="700" text-anchor="end" class="number">N/A</text>
+<path d="M1005 684v12m-5 -5 5 5 5 -5" stroke="#126453" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="689" y="701" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="716" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="742" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">3</text>
+<text x="762" y="731" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Transfer computation</text>
+<text x="762" y="756" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Execute the transfer in order</text>
+<text x="1297" y="742" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">0.067</text>
+<path d="M1005 774v12m-5 -5 5 5 5 -5" stroke="#126453" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="689" y="791" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="806" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="832" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">4</text>
+<text x="762" y="821" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">State installation</text>
+<text x="762" y="846" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Publish state, receipt and outbox</text>
+<text x="1297" y="832" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">0.060</text>
+<path d="M1005 864v12m-5 -5 5 5 5 -5" stroke="#126453" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="689" y="881" width="631" height="70" fill="white" rx="10" stroke="#d2dfe8"/>
+<rect x="703" y="896" width="44" height="39" fill="#e8f6f1" rx="8" stroke="none"/>
+<text x="725" y="922" fill="#126453" font-size="20" font-weight="700" text-anchor="middle" class="number">5</text>
+<text x="762" y="911" fill="#192f3e" font-size="20" font-weight="700" text-anchor="start" class="">Result observation</text>
+<text x="762" y="936" fill="#536472" font-size="17" font-weight="400" text-anchor="start" class="">Observe completion after callback</text>
+<text x="1297" y="922" fill="#126453" font-size="24" font-weight="700" text-anchor="end" class="number">0.109</text>
+<text x="40" y="994" fill="#405964" font-size="18" font-weight="400" text-anchor="start" class="">Stage 2 covers 9 and 12. Stages 7 and 8 can overlap. N/A means no comparable independent marker.</text>
+<text x="40" y="1027" fill="#784214" font-size="18" font-weight="700" text-anchor="start" class="">Historical diagnostics only. Both main and pacedOffers ran without stage probes in the current comparison.</text>
+</svg>

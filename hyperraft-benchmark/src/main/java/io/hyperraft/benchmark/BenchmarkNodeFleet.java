@@ -166,7 +166,7 @@ public final class BenchmarkNodeFleet implements AutoCloseable {
                 "adaptiveAck", "efficientDispatch", "followerCoalescing", "batchPolicy",
                 "multiReserve", "commitSharing", "replicaIdle", "applyWakeup",
                 "applyBatchRead", "peerFanout", "pairedAcks",
-                "compactEncoding", "leanPolling", "commitCarry")) {
+                "compactEncoding", "leanPolling", "commitCarry", "pacedOffers")) {
             settingsSnapshot.put(option, Boolean.getBoolean("hyperraft.experimental." + option));
         }
         return Map.copyOf(settingsSnapshot);

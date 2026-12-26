@@ -92,7 +92,8 @@ final class LeaderReplicationFlow {
         session.heartbeatSent(now);
         for (NodeId peer : peers.peers()) {
             if (!storage.busy() && session.progress(peer) != null && session.ready(peer, now)
-                    && !session.needsSnapshot(peer)) {
+                    && !session.needsSnapshot(peer)
+                    && session.nextIndex(peer) - 1 <= storage.log().lastIndex()) {
                 var request = session.next(peer, election.currentTerm(),
                         storage.log().commitIndex(), List.of());
                 peers.replicate(peer, peers.nextRequestId(), request);
@@ -134,6 +135,23 @@ final class LeaderReplicationFlow {
     }
 
     /**
+     * Offers one immutable successor of the locally durable tail. The
+     * dispatcher still owns the reservation. A reply past the durable
+     * index stays deferred in the existing session until local publication.
+     * No vote, local I/O or extension of the ACK deadline occurs here.
+     */
+    AppendReplicationPlan offerWhilePaced(List<LogEntry> entries) {
+        var first = entries.getFirst();
+        if (storage.busy() || !storage.pipeline() || !isLeader()
+                || first.term() != election.currentTerm() || first.index() - 1 != storage.log().lastIndex()) {
+            throw new IllegalStateException("paced reservation lost its durable prefix");
+        }
+        var plan = prepareAppend(entries);
+        transmitPlan(plan, List.of());
+        return plan;
+    }
+
+    /**
      * Overlaps peer persistence with an already accepted local storage operation.
      *
      * <p>ReplicaAgent may observe same-term successful ACKs while the append is pending.
@@ -142,6 +160,10 @@ final class LeaderReplicationFlow {
      */
     void sendAppend(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         requireActiveOffer(plan);
+        transmitPlan(plan, adjacent);
+    }
+
+    private void transmitPlan(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         var sender = peers.forPlan(plan);
         for (AppendReplicationPlan.Offer offer : plan.offers()) {
             trackAndSend(offer.peer(), offer.request(), sender);

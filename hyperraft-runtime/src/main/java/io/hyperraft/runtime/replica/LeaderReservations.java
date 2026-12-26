@@ -17,9 +17,13 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LeaderReservations {
+    enum Mode {
+        SINGLE, MULTIPLE, PACED
+    }
+
     private final AppendBytesObservation bytes;
     private final ReplicaWriteTimeline timeline;
-    private final boolean multiple;
+    private final Mode mode;
     private LeaderPublication held;
     private AppendReplicationPlan offered;
 
@@ -40,8 +44,29 @@ final class LeaderReservations {
         held = LeaderPublication.single(first);
     }
 
+    /**
+     * A single full batch can occupy a peer slot during the existing ACK
+     * budget. Never poll for more slots or allocate a second reservation.
+     */
+    boolean canOfferWhilePaced() {
+        return mode == Mode.PACED && held != null && offered == null;
+    }
+
+    /**
+     * Retain ownership until normal submission or stop, even after a send
+     * failure. An empty plan still consumes this reservation's opportunity.
+     */
+    boolean offerWhilePaced(LeaderReplicationFlow replication) {
+        try {
+            offered = replication.offerWhilePaced(held.first().entries());
+            return !offered.offers().isEmpty();
+        } catch (RuntimeFailure failure) {
+            throw new IllegalStateException("replicated append outcome is unknown", failure);
+        }
+    }
+
     boolean canExtend() {
-        return multiple && held != null && held.second() == null;
+        return mode == Mode.MULTIPLE && held != null && held.second() == null;
     }
 
     /**
@@ -72,7 +97,7 @@ final class LeaderReservations {
      * Early offers cannot grant a vote or transfer receipt ownership.
      */
     void offerDuringCommit(ReplicaStorage storage, LeaderReplicationFlow replication) {
-        if (!multiple || !storage.persistingTailCommit()) {
+        if (mode != Mode.MULTIPLE || !storage.persistingTailCommit()) {
             return;
         }
         try {

@@ -1,0 +1,10 @@
+-Dhyperraft.experimental.journalV2=true
+-Dhyperraft.experimental.orderedWrites=true
+-Dhyperraft.experimental.writePipeline=true
+-Dhyperraft.experimental.adaptiveAck=true
+-Dhyperraft.experimental.efficientDispatch=true
+-Dhyperraft.experimental.followerCoalescing=true
+-Dhyperraft.experimental.batchPolicy=true
+-Dhyperraft.experimental.pacedOffers=true
+-Dhyperraft.experimental.commitSharing=true
+-Dhyperraft.experimental.commitCarry=true

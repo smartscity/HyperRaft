@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph Tx["HyperRaft · T · Archived probes · 149.947 ms"]
+    direction TB
+    T1["1 · Admission · 24.586<br/>Reserve and bind log indices"]
+    T9["9 · Admission to commit handoff · 76.803<br/>Local durability, term and quorum checks<br/>6 · Before log I/O · 29.350<br/>7 · Leader log durability · 30.358<br/>8 · Send to first successful ACK · 43.233"]
+    T12["12 · Handoff to business execution · 48.133<br/>Apply after commit publication<br/>10 · Before commit I/O · 0.126<br/>11 · Commit publication · 41.913"]
+    T3["3 · Transfer computation · 0.058<br/>Execute the transfer in order"]
+    T4["4 · State installation · 0.049<br/>Publish state, receipt and outbox"]
+    T5["5 · Result observation · 0.318<br/>Poll and verify the receipt"]
+    T1 --> T9 --> T12 --> T3 --> T4 --> T5
+    T2["2 · Admission to business start · 124.936 ms<br/>9 + 12"]
+    T2 -.- T9
+    T2 -.- T12
+  end
+  subgraph Jx["SOFA JRaft · 1.4.1 · Archived probes · 118.479 ms"]
+    direction TB
+    J1["1 · Admission · 1.618<br/>Enter log manager before assigning indices"]
+    J9["9 · Admission to commit handoff · 111.599<br/>Quorum progress triggers an FSM notification<br/>6 · Before log I/O · 14.334<br/>7 · Leader log durability · 42.076<br/>8 · Send to first successful ACK · 82.981"]
+    J12["12 · Handoff to business execution · 5.027<br/>Coalesce notifications and apply in order<br/>10 · Before commit I/O · N/A<br/>11 · Commit publication · N/A"]
+    J3["3 · Transfer computation · 0.067<br/>Execute the transfer in order"]
+    J4["4 · State installation · 0.060<br/>Publish state, receipt and outbox"]
+    J5["5 · Result observation · 0.109<br/>Observe completion after callback"]
+    J1 --> J9 --> J12 --> J3 --> J4 --> J5
+    J2["2 · Admission to business start · 116.625 ms<br/>9 + 12"]
+    J2 -.- J9
+    J2 -.- J12
+  end
+  X["13 Dec 2026   ·   Empty history   ·   Separate probe runs   ·   128 transfers per engine   ·   Mean time in ms<br/>Stage 2 covers 9 and 12. Stages 7 and 8 can overlap. N/A means no comparable independent marker.<br/>Historical diagnostics only. Both main and pacedOffers ran without stage probes in the current comparison."]
+  Tx ~~~ Jx ~~~ X

@@ -79,15 +79,18 @@ final class PeerReplicationWindow {
      * request alone cannot repair a failed or still queued predecessor.
      */
     boolean offeredThrough(long term, long tail) {
-        if (!carries(tail)) {
-            return false;
-        }
         for (var request : requests.values()) {
-            if (request.replication().term() != term || !request.offered()) {
+            if (request.replication().term() != term || !request.offered()
+                    || request.replication().entries().isEmpty()) {
                 return false;
             }
+            // A queued successor must neither invalidate this exact prefix
+            // nor certify it on behalf of a failed or retired predecessor.
+            if (request.sentThrough() >= tail) {
+                return request.sentThrough() == tail;
+            }
         }
-        return true;
+        return false;
     }
 
     LeaderReplicationSession.Request retry(long now, long timeout) {
