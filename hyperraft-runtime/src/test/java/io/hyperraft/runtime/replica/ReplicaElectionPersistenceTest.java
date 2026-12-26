@@ -22,6 +22,7 @@ import io.hyperraft.core.membership.model.StableMembership;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.failure.RuntimeFailure;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.state.ApplyCoordinator;
@@ -1323,9 +1324,14 @@ class ReplicaElectionPersistenceTest {
         final ReplicaRuntime replica;
 
         Fixture(Path directory, int peerWindow, io.hyperraft.storage.log.LogIoObserver observer) {
+            this(directory, peerWindow, observer, ReadSettings.defaults());
+        }
+
+        Fixture(Path directory, int peerWindow, io.hyperraft.storage.log.LogIoObserver observer,
+                ReadSettings readSettings) {
             log = new FileLogStorage(directory, A, GROUP, FileLogStorage.DEFAULT_SEGMENT_BYTES, observer);
             apply = new ApplyCoordinator(Map.of(GROUP, log), Map.of(GROUP, entry -> {}), 1);
-            replica = assemble(writeTiming(), metadata);
+            replica = assemble(writeTiming(), metadata, readSettings);
             replica.configureReplication(new io.hyperraft.runtime.config.ReplicationWindowSettings(
                     peerWindow, peerWindow * 48 * 1024));
             replica.start(executor);
@@ -1374,6 +1380,11 @@ class ReplicaElectionPersistenceTest {
         }
 
         private ReplicaRuntime assemble(ElectionConfig timing, ElectionMetadataStorage elections) {
+            return assemble(timing, elections, ReadSettings.defaults());
+        }
+
+        private ReplicaRuntime assemble(ElectionConfig timing, ElectionMetadataStorage elections,
+                                        ReadSettings readSettings) {
             var membership = GroupMembership.bootstrap(GroupMembershipConfig.voters(Set.of(A, B, C)));
             return new ReplicaRuntime(
                     CLUSTER,
@@ -1388,7 +1399,8 @@ class ReplicaElectionPersistenceTest {
                     elections,
                     log,
                     transport,
-                    apply);
+                    apply,
+                    readSettings);
         }
 
         void electAndCommitNoOp() throws InterruptedException {

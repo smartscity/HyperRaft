@@ -8,6 +8,7 @@ import io.hyperraft.core.identity.ClusterId;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.protocol.ReplicationResult;
+import io.hyperraft.runtime.config.ReadSettings;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.Fixture;
 import io.hyperraft.storage.log.FileLogStorage;
@@ -70,12 +71,16 @@ final class PairedAcknowledgementTest {
     }
 
     private Fixture open() {
+        return open(ReadSettings.defaults());
+    }
+
+    private Fixture open(ReadSettings reads) {
         return new Fixture(root, 2, new LogIoObserver() {
             @Override
             public void forced(ForceTarget target, long durationNanos) {
                 forces.add(target);
             }
-        });
+        }, reads);
     }
 
     private void elect(Fixture fixture) throws InterruptedException {
@@ -212,7 +217,12 @@ final class PairedAcknowledgementTest {
 
         @Test
         void readIndexConfirmationRemainsAvailableToItsOwnRound() throws Exception {
-            try (var fixture = open()) {
+            // Seal on admission so the next tick sends the probe regardless
+            // of how much wall time elapsed between the two manual turns.
+            var defaults = ReadSettings.defaults();
+            var single = new ReadSettings(1, defaults.maxBatchDelay(), defaults.maxPendingReadsPerGroup(),
+                    defaults.pendingTimeout(), defaults.slowQueryThreshold());
+            try (var fixture = open(single)) {
                 persistTail(fixture);
                 var read = fixture.replica.readIndex(System.nanoTime() + TimeUnit.SECONDS.toNanos(10));
                 fixture.replica.step();
