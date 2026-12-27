@@ -31,6 +31,40 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 class ReplicaInboxBackpressureTest {
     @Test
+    void aFullReservationWakesTheWaitingDispatcherWithoutAnAck() throws Exception {
+        var inbox = inbox();
+        var armed = new CountDownLatch(1);
+        try (var dispatcher = Executors.newSingleThreadExecutor()) {
+            var handled = dispatcher.submit(() -> {
+                assertFalse(drainPeer(inbox, true));
+                armed.countDown();
+                var count = new AtomicLong();
+                while (!Thread.currentThread().isInterrupted() && count.get() == 0) {
+                    LockSupport.park(inbox);
+                    inbox.stageAppend(1, AppendMailbox.Seal.FULL, batch -> {
+                        assertFalse(Thread.holdsLock(inbox));
+                        count.set(batch.size());
+                        batch.forEach(request -> request.result().complete(null));
+                    });
+                }
+                return count.get();
+            });
+            try {
+                assertTrue(armed.await(3, TimeUnit.SECONDS));
+                var results = new ArrayList<java.util.concurrent.CompletableFuture<?>>();
+                for (int i = 0; i < 32; i++) {
+                    results.add(inbox.append(new byte[] {1}));
+                }
+                assertEquals(32L, handled.get(3, TimeUnit.SECONDS));
+                assertTrue(results.stream().allMatch(java.util.concurrent.CompletableFuture::isDone));
+            } finally {
+                handled.cancel(true);
+                inbox.stop(new IllegalStateException("test complete"));
+            }
+        }
+    }
+
+    @Test
     void administrationLanesBoundAdmissionAndRetainPriorityUntilStop() {
         var inbox = inbox();
         var target = new NodeId("peer");

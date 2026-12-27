@@ -1,0 +1,20 @@
+flowchart LR
+    A["请求准入<br/>限额、任期和幂等<br/>满载时返回背压"]
+    B["协议线程预备下一批<br/>固定索引与回执归属<br/>控制消息优先"]
+    C["并发发往两个副本<br/>前驱已落盘 · 回复逐项关联"]
+    D["本地 WAL 单写者<br/>顺序刷盘 · 换代可恢复"]
+    E["本地已持久化<br/>且当前任期达到多数<br/>旧 ACK 不能跨任期生效"]
+    F["提交索引持久化<br/>随批写入或独立刷盘"]
+    G["按序 Apply<br/>状态生效后才能成功回执"]
+    H["结果交付与补发<br/>释放额度后继续准入"]
+    R["故障路径　刷盘失败停止发布，分区或换主任期重检，重启按持久化前缀恢复，超时重试复用幂等回执。"]
+    A --> B
+    B --> C & D
+    C & D --> E --> F --> G --> H --> A
+    E -.-> R
+    classDef updated fill:#e9f2ff,stroke:#91b8e8,color:#163654
+    classDef protocol fill:#e4f5ed,stroke:#87cab5,color:#163654
+    classDef recovery fill:#fff2de,stroke:#edc796,color:#974512
+    class A,B,C,D,H updated
+    class E,F,G protocol
+    class R recovery

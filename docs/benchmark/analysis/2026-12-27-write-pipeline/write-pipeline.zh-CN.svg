@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="588" viewBox="0 0 1140 588">
+<title>HyperRaft 连续写入与持久化边界</title>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#58738d" d="M0 0L7 3.5L0 7Z"/></marker></defs>
+<style>
+text{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#163654;font-size:17px}
+.big{font-size:28px;font-weight:bold}.h{font-size:20px;font-weight:600}.g{fill:#067550}.b{fill:#0953b1}.s{font-size:16px}.r{fill:#974512}
+rect{rx:13}.keep{fill:#e4f5ed;stroke:#87cab5}.new{fill:#e9f2ff;stroke:#91b8e8}.risk{fill:#fff2de;stroke:#edc796}
+path.line{fill:none;stroke:#58738d;stroke-width:2;marker-end:url(#arr)}
+</style>
+<rect width="1140" height="588" fill="#fafcff"/>
+<text class="big" x="36" y="49">HyperRaft 连续写入与持久化边界</text>
+<text x="36" y="83" class="b">蓝色 · 本次协同优化</text><text x="288" y="83" class="g">绿色 · 保持现有协议</text><text x="544" y="83" class="r">橙色 · 故障恢复</text><text x="836" y="83">代码已验证 · 尚未部署</text>
+<rect class="new" x="34" y="176" width="200" height="110"/>
+<text x="51" y="210" class="h">请求准入</text><text x="51" y="241">限额、任期和幂等</text><text x="51" y="266">满载时返回背压</text>
+<rect class="new" x="275" y="176" width="214" height="110"/>
+<text x="292" y="210" class="h">协议线程预备下一批</text><text x="292" y="241">固定索引与回执归属</text><text x="292" y="266">控制消息优先</text>
+<rect class="new" x="539" y="118" width="262" height="93"/>
+<text x="557" y="151" class="h">并发发往两个副本</text><text x="557" y="181">前驱已落盘 · 回复逐项关联</text>
+<rect class="new" x="539" y="248" width="262" height="93"/>
+<text x="557" y="281" class="h">本地 WAL 单写者</text><text x="557" y="311">顺序刷盘 · 换代可恢复</text>
+<rect class="keep" x="853" y="165" width="250" height="133"/>
+<text x="872" y="201" class="h">本地已持久化</text><text x="872" y="231" class="h">且当前任期达到多数</text><text x="872" y="266">旧 ACK 不能跨任期生效</text>
+<rect class="keep" x="853" y="379" width="250" height="79"/>
+<text x="872" y="410" class="h">提交索引持久化</text><text x="872" y="438">随批写入或独立刷盘</text>
+<rect class="keep" x="539" y="379" width="262" height="79"/>
+<text x="557" y="410" class="h">按序 Apply</text><text x="557" y="438">状态生效后才能成功回执</text>
+<rect class="new" x="275" y="379" width="214" height="79"/>
+<text x="292" y="410" class="h">结果交付与补发</text><text x="292" y="438">释放额度后继续准入</text>
+<path class="line" d="M234 231H275"/><path class="line" d="M489 231H512V164H539"/><path class="line" d="M489 231H512V294H539"/>
+<path class="line" d="M801 164H826V202H853"/><path class="line" d="M801 294H826V258H853"/>
+<path class="line" d="M978 298V379"/><path class="line" d="M853 419H801"/><path class="line" d="M539 419H489"/>
+<path class="line" d="M275 419H134V286"/>
+<rect class="risk" x="34" y="492" width="1069" height="68"/>
+<text class="r" x="53" y="520">故障路径　刷盘失败停止发布，分区或换主任期重检，重启按持久化前缀恢复，超时重试复用幂等回执。</text>
+<text class="r s" x="53" y="546">验收　核对账户与交易历史、读屏障、多组隔离和尾延迟。相同负载交错比较，稳定领先 JRaft 50% 才达标。</text>
+</svg>

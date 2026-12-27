@@ -20,11 +20,21 @@ Closing stops admission before draining and failing queued work.
 ## Optional idle scheduling
 
 The [efficient dispatch setting](../../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments)
-arms a peer poller wakeup under the same lock as local sends. The producer
-publishes the offer before signalling. The permit survives a signal before
-park. Close releases the waiter. Four consecutive empty polls keep the
-100 µs pause, then a fully idle peer requests 250 µs. An abort or unsettled
-offer restores the ordinary retry cadence. Remote arrivals still need a poll.
+lets the peer poller wait for local sends and close. The producer admits
+the offer before signalling. When the driver is external or has an explicit
+idle strategy the poller arms under the outbound lock. Four consecutive
+empty polls request 100 µs each, then a quiet poll requests 250 µs.
+
+For an embedded SHARED driver with no idle override, `PeerDriverProgress`
+decorates the default idle strategy. Driver work, accepted local sends and
+close issue coalesced hints. The sole poller clears earlier hints before
+checking both directions, registers as waiter before the final check and
+clears its reference on return. A signal before parking leaves a flag or
+permit. A quiet poll requests at most 1 ms before checking again even if
+the driver emits no hint. A hint carries no message, credit or ACK.
+Controlled poll still admits at most 100 fragments per pass. An abort or
+unsettled offer keeps its original retry cadence. Disabled efficient
+dispatch keeps the existing fixed pause.
 
 The server RPC loop requests a 1 ms pause only on an idle pass with no
 connected subscription and no queued responses. Response admission and

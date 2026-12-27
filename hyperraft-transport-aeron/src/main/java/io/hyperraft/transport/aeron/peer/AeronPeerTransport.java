@@ -33,7 +33,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.LockSupport;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -113,13 +112,13 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         }
         try {
             if (config.embeddedDriver()) {
-                driver =
-                        MediaDriver.launchEmbedded(
-                                new MediaDriver.Context()
-                                        .aeronDirectoryName(config.directory())
-                                        .threadingMode(ThreadingMode.SHARED)
-                                        .dirDeleteOnStart(false)
-                                        .dirDeleteOnShutdown(true));
+                var context = new MediaDriver.Context()
+                        .aeronDirectoryName(config.directory())
+                        .threadingMode(ThreadingMode.SHARED)
+                        .dirDeleteOnStart(false)
+                        .dirDeleteOnShutdown(true);
+                idle.observe(context);
+                driver = MediaDriver.launchEmbedded(context);
             }
             aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
             subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
@@ -219,6 +218,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                         });
         try {
             while (running.get()) {
+                idle.beginTurn();
                 aborted[0] = false;
                 int fragments = subscription.controlledPoll(assembler, 100);
                 int attempted = pendingOffers(fragments == 0 && !aborted[0]);
@@ -228,11 +228,8 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                         settled++;
                     }
                 }
-                long pause = idle.pauseNanos(!aborted[0] && fragments + settled > 0,
+                idle.afterTurn(!aborted[0] && fragments + settled > 0,
                         aborted[0] || attempted > settled);
-                if (pause != 0) {
-                    LockSupport.parkNanos(pause);
-                }
             }
         } catch (RuntimeException exception) {
             if (running.get()) {

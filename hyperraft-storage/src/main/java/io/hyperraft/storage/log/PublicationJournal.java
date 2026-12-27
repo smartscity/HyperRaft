@@ -165,6 +165,14 @@ final class PublicationJournal {
      * change has no records and still consumes one sequence and frame header.
      */
     void append(List<LogEntry> entries, DurableLogMetadata after) {
+        append(entries, after, null);
+    }
+
+    /**
+     * Optionally prepares the encoded records for this generation. The
+     * in-memory copy never certifies an entry or changes the force boundary.
+     */
+    void append(List<LogEntry> entries, DurableLogMetadata after, CheckpointImage image) {
         checkHealthy();
         int size = JournalFrame.encodedBytes(entries);
         if (!current.fits(header, entries.size(), size)) {
@@ -174,6 +182,9 @@ final class PublicationJournal {
         long term = frame.validate(latest(), lastTerm);
         JournalWatermark next = new JournalWatermark(current.sequence() + 1, current.end() + size, after);
         ByteBuffer bytes = frame.encode(header, next.sequence(), size);
+        if (image != null) {
+            frame.stage(bytes, image);
+        }
         int slot = next.sequence() % 2;
         ByteBuffer descriptor = next.encode(header, slot);
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {

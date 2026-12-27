@@ -1,0 +1,33 @@
+{
+  "inherited": "a7a521b43fbd682b24e6c035121260cd68ecd57b",
+  "scope": "Only standalone transport units, unchanged sources, same JUnit, Agrona, Aeron, Linux JDK 21.0.13.1. No reuse of integrated runtime or packaging results. Not included in 382.",
+  "inputs": {
+    "hyperraft-transport-aeron/src/main/java/io/hyperraft/transport/aeron/peer/AeronPeerTransport.java": "34c7941bdc91006c6a5fb464cf48317251b3b3f720fa63cc3fedfacab0e1a6a5",
+    "hyperraft-transport-aeron/src/main/java/io/hyperraft/transport/aeron/peer/PeerDriverProgress.java": "67f8047d2cb30fc9eef2479ced9befbb23097450227853f5d2ca5c2d748bfec6",
+    "hyperraft-transport-aeron/src/main/java/io/hyperraft/transport/aeron/peer/PeerPollIdle.java": "97a79caa56ebba89b4857248389a3beb367f73b7e8f31d36d14aec009fe421c8",
+    "hyperraft-transport-aeron/src/test/java/io/hyperraft/transport/aeron/peer/AeronOfferDisciplineTest.java": "73b6eb1c0d12284078096e5a5530daa1e53a6dcded044312385f964490679ca2",
+    "hyperraft-transport-aeron/src/test/java/io/hyperraft/transport/aeron/peer/PeerDriverProgressTest.java": "0ca656d37249d3ee4f737a95ad6f53d3ad6eb496c526e140b43f10b6d1b4fcd9",
+    "hyperraft-transport-aeron/src/test/java/io/hyperraft/transport/aeron/peer/PeerPollIdleTest.java": "8b6e8a610abda2b27cc2af00bf53762de690cf5465c1c65ba1863fbc097f45ca"
+  },
+  "dependencies": {
+    "apiguardian-api-1.1.2.jar": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
+    "junit-jupiter-5.14.4.jar": "a573c9a99af73e1889d1d3ed7e12067c85cff6a821b96a1916e5ccccc375ae58",
+    "junit-jupiter-api-5.14.4.jar": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
+    "junit-jupiter-engine-5.14.4.jar": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
+    "junit-jupiter-params-5.14.4.jar": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
+    "junit-platform-commons-1.14.4.jar": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
+    "junit-platform-engine-1.14.4.jar": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
+    "junit-platform-launcher-1.14.4.jar": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
+    "lombok-1.18.48.jar": "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b",
+    "opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+    "aeron-annotations-1.51.0.jar": "1756c681b04e2ae67fd3bcc871f2ae2249644c5b63c7effd4e3321f4b19491e6",
+    "aeron-client-1.51.0.jar": "81244eb957e0e3463fa1b512b16d329f7ec1d4f09137d41c30d69afe04549614",
+    "aeron-driver-1.51.0.jar": "1df9dc66d67475264c21ed501f752b228869da98f2fc2126bc8a5f46a4959f02",
+    "agrona-2.5.0.jar": "f6cb921f21e4fbcfa7a1e0654ac622ca168b8bf10ca89989cb6c0925bc8024c4"
+  },
+  "suite": "\nTest run finished after 6148 ms\n[         6 containers found      ]\n[         0 containers skipped    ]\n[         6 containers started    ]\n[         0 containers aborted    ]\n[         6 containers successful ]\n[         0 containers failed     ]\n[        20 tests found           ]\n[         0 tests skipped         ]\n[        20 tests started         ]\n[         0 tests aborted         ]\n[        20 tests successful      ]\n[         0 tests failed          ]\n\n",
+  "command": "bash pass.sh suite",
+  "testRunner": "set -eu\nbase=$PWD\nsha256sum -c --quiet V.sha256 deps.sha256\ncd \"$1\"\ncp=\"$base/V/*:$base/deps/*\"\njavac -J-XX:ActiveProcessorCount=1 -J-Xmx192m --release 21 -cp \"$cp\" -processorpath \"$base/deps/lombok-1.18.48.jar\" -d main \"$base\"/candidate/*.java\njavac -J-XX:ActiveProcessorCount=1 -J-Xmx192m --release 21 -proc:none -cp \"main:$cp\" -d tests \"$base\"/checks/*.java \"$base\"/RunSelected.java\njava -ea -XX:ActiveProcessorCount=2 -Xmx384m -Djava.io.tmpdir=\"$PWD\" --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED -Dhyperraft.experimental.efficientDispatch=true -Dhyperraft.experimental.journalV2=true -cp \"tests:main:$cp\" RunSelected io.hyperraft.transport.aeron.peer.PeerDriverProgressTest io.hyperraft.transport.aeron.peer.PeerPollIdleTest io.hyperraft.transport.aeron.peer.AeronOfferDisciplineTest io.hyperraft.integration.PeerTransportIntegrationTest io.hyperraft.integration.AeronDisciplineAcceptanceTest\n",
+  "source": "docs/benchmark/analysis/2026-12-27-t-drive/evidence/replay.zip",
+  "sha256": "4312869ec069a5d403d0c8a2ab01e9004b8295fe5dcdd68141868ae49c2c3d45"
+}

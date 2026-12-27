@@ -180,10 +180,32 @@ final class LogSegment {
             }
             next = Math.addExact(next, codec.encodedLength(entry));
         }
-        int writtenBytes = next - logicalEnd;
+        persist(entries, codec, next - logicalEnd, null);
+    }
+
+    /**
+     * The journal has validated every entry before staging it. Verify the
+     * attachment point independently before touching an existing segment.
+     */
+    void appendPrepared(List<LogEntry> entries, LogRecordCodec codec, CheckpointImage image, int bytes) {
+        if (entries.getFirst().index() != baseIndex + count) {
+            throw LogRecordCodec.corrupt("checkpoint segment discontinuity");
+        }
+        persist(entries, codec, bytes, image);
+    }
+
+    /**
+     * Both encodings share exactly one data force before offset publication.
+     */
+    private void persist(List<LogEntry> entries, LogRecordCodec codec, int writtenBytes, CheckpointImage image) {
+        int next = Math.addExact(logicalEnd, writtenBytes);
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.position(logicalEnd);
-            writeRecords(channel, entries, codec, writtenBytes);
+            if (image == null) {
+                writeRecords(channel, entries, codec, writtenBytes);
+            } else {
+                image.writeTo(channel, io);
+            }
             observer.wrote(writtenBytes);
             force(channel, false, observer, io);
         } catch (IOException failure) {

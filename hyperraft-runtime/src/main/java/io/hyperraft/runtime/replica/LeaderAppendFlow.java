@@ -32,7 +32,7 @@ final class LeaderAppendFlow {
                 reservations.hold(first);
                 send(replication.prepareAppend(first.entries()), List.of());
             } else {
-                dispatch(LeaderPublication.single(first), 0, null);
+                dispatch(LeaderPublication.single(first), 0, null, null);
             }
         }
     }
@@ -111,7 +111,7 @@ final class LeaderAppendFlow {
         return opportunity.tryCarry(admission.election().currentTerm(), requests -> {
             try {
                 var publication = LeaderPublication.single(bind(requests, storage.log().lastIndex()));
-                dispatch(publication, candidate, predecessor);
+                dispatch(publication, candidate, predecessor, null);
             } catch (RuntimeException | Error failure) {
                 if (predecessor != null) {
                     predecessor.fail(failure);
@@ -138,9 +138,10 @@ final class LeaderAppendFlow {
         if (!reservations.occupied()) {
             return false;
         }
-        var publication = reservations.take(storage, admission);
+        var handoff = reservations.take(storage, admission);
+        var publication = handoff.publication();
         if (storage.pipeline()) {
-            dispatch(publication, candidate, predecessor);
+            dispatch(publication, candidate, predecessor, handoff);
         } else {
             try {
                 submit(publication, 0);
@@ -162,7 +163,8 @@ final class LeaderAppendFlow {
      * Fills at most one vacant batch slot. Peer windows exclude offers
      * already in flight or awaiting local durability after a tail commit.
      */
-    private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor) {
+    private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor,
+                          LeaderReservations.Handoff handoff) {
         var first = publication.first();
         List<ReplicaInbox.Append> extra = List.of();
         AppendReplicationPlan sends;
@@ -188,6 +190,9 @@ final class LeaderAppendFlow {
             throw failure;
         }
         send(sends, publication.continuation());
+        if (handoff != null) {
+            handoff.continueIfPaired(replication, publication);
+        }
     }
 
     private void send(AppendReplicationPlan sends, List<LogEntry> next) {

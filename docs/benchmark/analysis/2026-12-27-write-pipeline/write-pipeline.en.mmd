@@ -1,0 +1,20 @@
+flowchart LR
+    A["Admission<br/>Term, limit, retry ID<br/>Backpressure at cap"]
+    B["Prepare next batch<br/>Bind index and receipt<br/>Prioritize controls"]
+    C["Send to both peers<br/>Stable prefix, tracked ACKs"]
+    D["Local WAL writer<br/>Ordered force and rollover"]
+    E["Local log durable<br/>and term quorum<br/>Fence stale ACKs"]
+    F["Persist commit<br/>Shared or standalone"]
+    G["Ordered Apply<br/>Install before success"]
+    H["Return and refill<br/>Release credit first"]
+    R["Failure   Stop on I/O failure. Recheck term after election. Recover the durable prefix. Reuse receipts on retry."]
+    A --> B
+    B --> C & D
+    C & D --> E --> F --> G --> H --> A
+    E -.-> R
+    classDef updated fill:#e9f2ff,stroke:#91b8e8,color:#163654
+    classDef protocol fill:#e4f5ed,stroke:#87cab5,color:#163654
+    classDef recovery fill:#fff2de,stroke:#edc796,color:#974512
+    class A,B,C,D,H updated
+    class E,F,G protocol
+    class R recovery

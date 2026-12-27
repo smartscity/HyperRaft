@@ -97,14 +97,14 @@ final class LeaderReservations {
      * Early offers cannot grant a vote or transfer receipt ownership.
      */
     void offerDuringCommit(ReplicaStorage storage, LeaderReplicationFlow replication) {
-        if (mode != Mode.MULTIPLE || !storage.persistingTailCommit()) {
+        if (mode == Mode.SINGLE || !storage.persistingTailCommit()) {
             return;
         }
         try {
             if (offered == null) {
                 offered = replication.prepareAppend(held.first().entries());
                 replication.sendAppend(offered, held.continuation());
-            } else {
+            } else if (held.second() != null) {
                 replication.sendContinuation(offered, held.continuation());
             }
         } catch (RuntimeFailure failure) {
@@ -117,7 +117,7 @@ final class LeaderReservations {
      * Transfers ownership only after validating the exact durable predecessor.
      * A failed check leaves all credits attached until shutdown.
      */
-    LeaderPublication take(ReplicaStorage storage, LeaderWriteAdmission admission) {
+    Handoff take(ReplicaStorage storage, LeaderWriteAdmission admission) {
         var first = held.entries().getFirst();
         if (admission.election().role() != ReplicaRole.LEADER
                 || admission.election().currentTerm() != first.term()
@@ -126,10 +126,27 @@ final class LeaderReservations {
                 || (storage.pipeline() && admission.rejection() != null)) {
             throw new IllegalStateException("reserved append lost its prefix or admission");
         }
-        var publication = held;
+        var handoff = new Handoff(held, offered);
         held = null;
         offered = null;
-        return publication;
+        return handoff;
+    }
+
+    /**
+     * The existing first flight can carry a late second batch only once
+     * both batches belong to the accepted local operation. A retired flight
+     * must fall back to ordinary durable catch-up.
+     */
+    record Handoff(LeaderPublication publication, AppendReplicationPlan offered) {
+        void continueIfPaired(LeaderReplicationFlow replication, LeaderPublication submitted) {
+            if (offered != null && publication.second() == null && submitted.second() != null) {
+                try {
+                    replication.sendContinuation(offered, submitted.continuation());
+                } catch (RuntimeFailure failure) {
+                    throw new IllegalStateException("replicated append outcome is unknown", failure);
+                }
+            }
+        }
     }
 
     void stop(Throwable failure) {

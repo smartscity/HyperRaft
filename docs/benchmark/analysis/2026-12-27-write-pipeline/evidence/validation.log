@@ -1,0 +1,19 @@
+2026-12-27 | continuous write integration | parent 0585535
+Gradle 8.14.5 offline installDist and impacted testClasses PASS. Clean build NOT RUN.
+Linux JDK 21.0.13.1 377 passed. macOS JDK 21.0.12.1 5 passed.
+382 checks, 0 failed, 0 skipped, 0 aborted. Prior standalone transport units are excluded.
+Seven-window common benchmark driver on Linux. Three scored rounds, 516096 measured transfers including the parent control. Zero invalid receipts.
+Separate non-scoring leader diagnostics. First setup attempt failed before workload. Corrected directory traversal for the private test user.
+Installed CLI --check PASS. Two engines, three voters each, 512 preload and 128 checked writes per engine.
+Matched 208 archived files to remote SHA-256. Extracted replay.zip and verified the full remote-verify manifest.
+Replayed evidence.py and stages.py offline. Byte-identical combined.json and spans.json.
+Checked source.patch against the git diff and reconstructed source.sha256 on the archived parent.
+Reviewed rendering of both localized SVGs with Quick Look.
+Gate for 1.5 times JRaft NOT MET. Three hosts, external driver, soak and power loss NOT RUN.
+Checked 264 reported values, both diagram source and SVG label sets, 12 source links per language and replay hashes.
+{
+  "markdown_files": 363,
+  "local_links_checked": 4114,
+  "mermaid_blocks": 85,
+  "errors": []
+}

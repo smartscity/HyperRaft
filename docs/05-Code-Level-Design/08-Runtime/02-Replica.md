@@ -236,6 +236,24 @@ or a full window leaves ordinary durable catch-up responsible. The local
 publication remains serialized. Early ACKs cannot advance the confirmed
 position beyond local durability or release business results.
 
+With [paced offers](../../03-Configuration/02-Cluster-And-Node.md#lookahead-and-worker-wakeups)
+the dispatcher retains one full immutable successor. It may send that
+successor while waiting for a prior ACK or during a commit covering the
+entire durable tail. The previous data must already be durable. The inbox
+signals its armed dispatcher when count or byte pressure allows a full
+reservation. The usual dispatch pass still checks term, ordering, capacity
+and control priority. The signal cannot take work off the inbox.
+
+A handoff carries the original offer identities across local submission.
+When one adjacent batch joins at submission, only a peer whose exact
+first flight still ends its window can continue that flight. The session
+enforces the peer credit and deferred durable match bounds. A stale or
+retired request triggers no continuation. Newly available peers still get
+the ordinary append plan and lagging peers can catch up after publication.
+Storage failure or shutdown settles the reservation under the existing
+unknown-outcome rules. Business success requires durable commitment and
+ordered Apply.
+
 With `commitSharing`, the owner can use any already due, term-eligible
 first batch to publish a qualified older prefix. The same opportunity
 exists if additional ACKs qualify another prefix while a standalone

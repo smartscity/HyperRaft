@@ -186,10 +186,24 @@ final class SegmentCatalog {
     }
 
     /**
-     * Flushes a bounded journal suffix. The segment writer packs records into
-     * 64 KiB chunks and issues a single data force per touched segment.
+     * Uses a prepared image only when the entire generation fits the active
+     * segment. Recovered tails and split generations retain normal packing.
      */
-    void checkpoint(List<LogEntry> entries) {
+    void checkpoint(List<LogEntry> entries, CheckpointImage image) {
+        if (image != null && !entries.isEmpty()) {
+            LogSegment active = segments.isEmpty() ? null : segments.lastEntry().getValue();
+            int end = active == null ? LogRecordCodec.HEADER_BYTES : active.logicalEnd();
+            int bytes = image.bytesFor(entries);
+            if (bytes <= maxSegmentBytes - end) {
+                if (active == null) {
+                    long first = entries.getFirst().index();
+                    active = LogSegment.create(path(first), first, codec, observer, io);
+                    segments.put(first, active);
+                }
+                active.appendPrepared(entries, codec, image, bytes);
+                return;
+            }
+        }
         append(entries, entries.size());
     }
 

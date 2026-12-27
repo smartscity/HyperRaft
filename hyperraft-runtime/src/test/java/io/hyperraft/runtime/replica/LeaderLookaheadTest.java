@@ -122,6 +122,65 @@ final class LeaderLookaheadTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
+    void pacedTailCommitRestoresOnlyALiveOfferAtLocalHandoff(boolean retired) throws Exception {
+        try (var fixture = openPaced()) {
+            holdCommit(fixture);
+            var first = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var offered = fixture.sentAfterIndexTwo();
+            assertEquals(2, offered.size());
+            var flight = offered.getLast();
+            assertEquals(33, RaftPeerCodec.replication(flight.payload()).prevLogIndex());
+            if (retired) {
+                fixture.acknowledgeFromB(flight, 65);
+            }
+            var second = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            assertEquals(2, fixture.sentAfterIndexTwo().size());
+            assertEquals(1, fixture.log.commitIndex());
+            assertEquals(33, fixture.log.lastIndex());
+
+            fixture.stepWithIo();
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(retired ? 2 : 3, sent.size());
+            assertEquals(33, fixture.log.commitIndex());
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+            if (!retired) {
+                assertEquals(65, RaftPeerCodec.replication(sent.getLast().payload()).prevLogIndex());
+                assertNotEquals(flight.requestId(), sent.getLast().requestId());
+                fixture.acknowledgeFromB(sent.getLast(), 97);
+                assertEquals(33, fixture.replica.progress(B).matchIndex());
+            }
+            assertTrue(first.stream().noneMatch(CompletableFuture::isDone));
+            assertTrue(second.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(65, first.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(97, second.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(retired ? 65 : 97, fixture.replica.progress(B).matchIndex());
+            assertEquals(List.of(DATA, METADATA, DATA), forces);
+            fixture.stepWithIo();
+            assertEquals(retired ? 65 : 97, new FileLogStorage(root, A, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void shutdownDuringTailCommitRejectsThePacedReservationEvenAfterARemoteAck() throws Exception {
+        try (var fixture = openPaced()) {
+            holdCommit(fixture);
+            var writes = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getLast(), 65);
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+            var draining = fixture.replica.stopAndDrain().toCompletableFuture();
+            fixture.executor.completeNext();
+            draining.get(1, TimeUnit.SECONDS);
+            assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            assertEquals(33, new FileLogStorage(root, A, GROUP).lastIndex());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
     void pacedOfferPreservesTheSharedCommitAndDefersTheSuccessorAck(boolean reversed) throws Exception {
         try (var fixture = openPaced()) {
             var pending = publishPrefix(fixture, 32);

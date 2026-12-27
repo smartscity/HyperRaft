@@ -87,3 +87,20 @@ retiring the in-memory tail. If the old generation survives, its checkpoint
 still bounds the segments and its journal retains the accepted suffix.
 Before any destructive truncation, snapshot replacement or prefix cleanup,
 the storage owner must durably publish the applicable logical fence.
+
+## In-memory preparation for single-segment checkpoints
+
+For a fresh generation, the serialized V2 layout keeps an optional
+`CheckpointImage`. Each validated frame contributes only its complete
+encoded HRRC records to private 64 KiB pages before channel I/O. Its
+maximum page budget is the 1 MiB journal byte limit per active log. This
+copy is disposable. The writer cannot use it as evidence of publication
+or durability. A failed mutation still requires recovery.
+
+Only a complete image matching the tail's first index, last index and
+record count and fitting one segment may use the prepared writer.
+Otherwise the catalog packs records as before. Nonempty recovered tails
+use ordinary packing until a new generation. Page boundaries may split
+records within one segment. Both paths force the segment before publishing
+offsets and retain the same durable generation handoff. The image has no
+reference to a live file or borrowed buffer and is dropped on handoff.

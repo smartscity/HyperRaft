@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="588" viewBox="0 0 1140 588">
+<title>HyperRaft write pipeline and durable boundaries</title>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#58738d" d="M0 0L7 3.5L0 7Z"/></marker></defs>
+<style>
+text{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#163654;font-size:17px}
+.big{font-size:28px;font-weight:bold}.h{font-size:20px;font-weight:600}.g{fill:#067550}.b{fill:#0953b1}.s{font-size:16px}.r{fill:#974512}
+rect{rx:13}.keep{fill:#e4f5ed;stroke:#87cab5}.new{fill:#e9f2ff;stroke:#91b8e8}.risk{fill:#fff2de;stroke:#edc796}
+path.line{fill:none;stroke:#58738d;stroke-width:2;marker-end:url(#arr)}
+</style>
+<rect width="1140" height="588" fill="#fafcff"/>
+<text class="big" x="36" y="49">HyperRaft write pipeline and durable boundaries</text>
+<text x="36" y="83" class="b">Blue · Scheduling</text><text x="288" y="83" class="g">Green · Protocol</text><text x="544" y="83" class="r">Orange · Recovery</text><text x="836" y="83">Tested · No deployment</text>
+<rect class="new" x="34" y="176" width="200" height="110"/>
+<text x="51" y="210" class="h">Admission</text><text x="51" y="241">Term, limit, retry ID</text><text x="51" y="266">Backpressure at cap</text>
+<rect class="new" x="275" y="176" width="214" height="110"/>
+<text x="292" y="210" class="h">Prepare next batch</text><text x="292" y="241">Bind index and receipt</text><text x="292" y="266">Prioritize controls</text>
+<rect class="new" x="539" y="118" width="262" height="93"/>
+<text x="557" y="151" class="h">Send to both peers</text><text x="557" y="181">Stable prefix, tracked ACKs</text>
+<rect class="new" x="539" y="248" width="262" height="93"/>
+<text x="557" y="281" class="h">Local WAL writer</text><text x="557" y="311">Ordered force and rollover</text>
+<rect class="keep" x="853" y="165" width="250" height="133"/>
+<text x="872" y="201" class="h">Local log durable</text><text x="872" y="231" class="h">and term quorum</text><text x="872" y="266">Fence stale ACKs</text>
+<rect class="keep" x="853" y="379" width="250" height="79"/>
+<text x="872" y="410" class="h">Persist commit</text><text x="872" y="438">Shared or standalone</text>
+<rect class="keep" x="539" y="379" width="262" height="79"/>
+<text x="557" y="410" class="h">Ordered Apply</text><text x="557" y="438">Install before success</text>
+<rect class="new" x="275" y="379" width="214" height="79"/>
+<text x="292" y="410" class="h">Return and refill</text><text x="292" y="438">Release credit first</text>
+<path class="line" d="M234 231H275"/><path class="line" d="M489 231H512V164H539"/><path class="line" d="M489 231H512V294H539"/>
+<path class="line" d="M801 164H826V202H853"/><path class="line" d="M801 294H826V258H853"/>
+<path class="line" d="M978 298V379"/><path class="line" d="M853 419H801"/><path class="line" d="M539 419H489"/>
+<path class="line" d="M275 419H134V286"/>
+<rect class="risk" x="34" y="492" width="1069" height="68"/>
+<text class="r" x="53" y="520">Failure   Stop on I/O failure. Recheck term after election. Recover the durable prefix. Reuse receipts on retry.</text>
+<text class="r s" x="53" y="546">Gate   Check accounts, history, read barriers, group isolation and tails. Require a sustained 50% lead under matched load.</text>
+</svg>

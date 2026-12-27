@@ -55,34 +55,42 @@ interface MatrixAccountFleet extends AccountLoadTarget {
             long count = counts.get(group.value());
             var replicas = machines(group);
             for (int replica = 0; replica < replicas.size(); replica++) {
-                var machine = replicas.get(replica);
-                var state = machine.snapshot();
-                long prepared = machine.preparedRequests();
-                long calculations = machine.commandCalculations();
-                if (state.revision() != count || state.receipts().size() != count
-                        || state.outbox().size() != count || prepared != 0
-                        || calculations != count
-                        || state.accounts().get(0).balance() != BALANCE + count % 2
-                        || state.accounts().get(1).balance() != BALANCE - count % 2
-                        || state.accounts().get(0).version() != count
-                        || state.accounts().get(1).version() != count) {
-                    throw new IllegalStateException("matrix history mismatch: " + group
-                            + ", replicaIndex=" + replica + ", expected=" + count
-                            + ", revision=" + state.revision() + ", receipts=" + state.receipts().size()
-                            + ", outbox=" + state.outbox().size() + ", prepared=" + prepared
-                            + ", calculations=" + calculations + ", account0=" + state.accounts().get(0)
-                            + ", account1=" + state.accounts().get(1));
-                }
-                for (int id = 1; id <= count; id++) {
-                    int source = id % 2;
-                    var fact = state.receipts().get((long) id);
-                    if (fact == null || !fact.request().equals(new AccountModel.Request(id, source, 1 - source, 1))
-                            || !matchesTransfer(id, fact.result())
-                            || !state.outbox().get(id - 1).equals(new AccountModel.Event(id, source, 1 - source, 1))) {
-                        throw new IllegalStateException("matrix receipt/outbox mismatch: " + group + "/" + id
-                                + ", replicaIndex=" + replica);
-                    }
-                }
+                verifyReplica(group, replica, replicas.get(replica), count);
+            }
+        }
+    }
+
+    /**
+     * Checks one local replica against the deterministic transfer history.
+     *
+     * <p>Used unchanged for embedded replicas and isolated voter processes.
+     */
+    static void verifyReplica(GroupId group, int replica, AccountStateMachine machine, long count) {
+        var state = machine.snapshot();
+        long prepared = machine.preparedRequests();
+        long calculations = machine.commandCalculations();
+        if (state.revision() != count || state.receipts().size() != count
+                || state.outbox().size() != count || prepared != 0
+                || calculations != count
+                || state.accounts().get(0).balance() != BALANCE + count % 2
+                || state.accounts().get(1).balance() != BALANCE - count % 2
+                || state.accounts().get(0).version() != count
+                || state.accounts().get(1).version() != count) {
+            throw new IllegalStateException("matrix history mismatch: " + group
+                    + ", replicaIndex=" + replica + ", expected=" + count
+                    + ", revision=" + state.revision() + ", receipts=" + state.receipts().size()
+                    + ", outbox=" + state.outbox().size() + ", prepared=" + prepared
+                    + ", calculations=" + calculations + ", account0=" + state.accounts().get(0)
+                    + ", account1=" + state.accounts().get(1));
+        }
+        for (int id = 1; id <= count; id++) {
+            int source = id % 2;
+            var fact = state.receipts().get((long) id);
+            if (fact == null || !fact.request().equals(new AccountModel.Request(id, source, 1 - source, 1))
+                    || !matchesTransfer(id, fact.result())
+                    || !state.outbox().get(id - 1).equals(new AccountModel.Event(id, source, 1 - source, 1))) {
+                throw new IllegalStateException("matrix receipt/outbox mismatch: " + group + "/" + id
+                        + ", replicaIndex=" + replica);
             }
         }
     }

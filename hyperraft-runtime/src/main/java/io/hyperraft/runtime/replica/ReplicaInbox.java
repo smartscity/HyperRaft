@@ -61,7 +61,7 @@ final class ReplicaInbox {
     private final InboxObservation observation;
     private boolean accepting;
     private boolean preferAppend;
-    private Thread waitingForPeer;
+    private Thread waitingDispatcher;
 
     ReplicaInbox(ReplicaTopology topology) {
         this(topology, topology::membership, 4096,
@@ -133,14 +133,22 @@ final class ReplicaInbox {
         }
         if (messages.offer(message)) {
             observation.peers().admitted();
-            if (waitingForPeer != null) {
-                LockSupport.unpark(waitingForPeer);
-                waitingForPeer = null;
-            }
+            signalDispatcher();
             return PeerAdmission.ACCEPTED;
         }
         observation.peers().rejected();
         return PeerAdmission.BACKPRESSURED;
+    }
+
+    /**
+     * Both inbound replies and a full successor can make progress. Producers
+     * publish first under this monitor. A signal before park leaves a permit.
+     */
+    private void signalDispatcher() {
+        if (waitingDispatcher != null) {
+            LockSupport.unpark(waitingDispatcher);
+            waitingDispatcher = null;
+        }
     }
 
     CompletableFuture<LogEntry> append(byte[] payload) {
@@ -173,6 +181,9 @@ final class ReplicaInbox {
         } else {
             observation.appends().admitted();
             observation.bytes().queued(payload.length + 33L);
+            if (waitingDispatcher != null && appends.readyForReservation()) {
+                signalDispatcher();
+            }
         }
         return result;
     }
@@ -242,7 +253,7 @@ final class ReplicaInbox {
         synchronized (this) {
             message = messages.peek();
             if (accepting && message == null) {
-                waitingForPeer = Thread.currentThread();
+                waitingDispatcher = Thread.currentThread();
             }
             if (!accepting || message == null || !eligible.test(message)) {
                 return false;
@@ -275,7 +286,7 @@ final class ReplicaInbox {
         synchronized (this) {
             work = extract(peerHandler, appendHandler, changeHandler, transferHandler);
             // Arm before unlocking so an arrival before the next park leaves a permit.
-            waitingForPeer = accepting && work == null ? Thread.currentThread() : null;
+            waitingDispatcher = accepting && work == null ? Thread.currentThread() : null;
         }
         if (work == null) {
             return false;
@@ -442,7 +453,7 @@ final class ReplicaInbox {
      */
     synchronized void closeAdmission() {
         accepting = false;
-        waitingForPeer = null;
+        waitingDispatcher = null;
     }
 
     synchronized void stop(Throwable cause) {

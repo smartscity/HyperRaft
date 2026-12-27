@@ -191,6 +191,7 @@ scheduling is independent of the log format.
 
 | JVM property | Effect when enabled |
 | --- | --- |
+| `hyperraft.experimental.pacedOffers` | With the shared pipeline, adaptive ACK pacing and single reservation, an immutable successor can use existing peer credit during a prior ACK wait or a tail commit. Its predecessor must already be durable. Defaults to off. Multiple reservation mode takes precedence. |
 | `hyperraft.experimental.multiReserve` | Let the dispatcher hold a second full batch. During a stable tail commit only, send eligible reserved data before that commit finishes. |
 | `hyperraft.experimental.commitSharing` | Let an already due successor carry a qualified prefix regardless of fill. Recheck available work on standalone write-commit completion. This supersedes `batchPolicy` for that handoff. |
 | `hyperraft.experimental.replicaIdle` | Request up to 1 ms of idle time when all hosted replicas await follower I/O on this dispatcher. Storage and roster changes can wake it earlier. |

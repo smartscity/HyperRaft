@@ -16,6 +16,7 @@ import java.util.function.LongSupplier;
 final class JournalLayout extends LogLayout {
     private final PublicationJournal journal;
     private volatile JournalTail tail;
+    private CheckpointImage image;
 
     JournalLayout(SegmentCatalog segments, PublicationJournal journal) {
         super(segments);
@@ -30,6 +31,8 @@ final class JournalLayout extends LogLayout {
         }
         tail = new JournalTail(base.lastIndex());
         tail.add(recovered);
+        // A nonempty recovered suffix has no matching encoded pages.
+        image = recovered.isEmpty() ? new CheckpointImage(base.lastIndex()) : null;
         if (journal.latest().lastIndex() - base.lastIndex() != recovered.size()) {
             throw LogRecordCodec.corrupt("missing journal suffix");
         }
@@ -54,7 +57,7 @@ final class JournalLayout extends LogLayout {
                 return;
             }
         }
-        journal.append(entries, after);
+        journal.append(entries, after, image);
         tail.add(entries);
     }
 
@@ -69,7 +72,7 @@ final class JournalLayout extends LogLayout {
     @Override
     void checkpoint() {
         if (!journal.latest().equals(journal.base())) {
-            segments.checkpoint(tail.records());
+            segments.checkpoint(tail.records(), image);
             fence(journal.latest());
         }
     }
@@ -78,6 +81,7 @@ final class JournalLayout extends LogLayout {
     void fence(DurableLogMetadata after) {
         journal.reset(after);
         tail = new JournalTail(after.lastIndex());
+        image = new CheckpointImage(after.lastIndex());
     }
 
     @Override

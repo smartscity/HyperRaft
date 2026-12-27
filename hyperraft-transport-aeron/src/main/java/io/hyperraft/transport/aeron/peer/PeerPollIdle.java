@@ -1,5 +1,6 @@
 package io.hyperraft.transport.aeron.peer;
 
+import io.aeron.driver.MediaDriver;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -16,6 +17,7 @@ final class PeerPollIdle {
     private static final int QUIET_AFTER = 4;
 
     private final boolean adaptive;
+    private PeerDriverProgress driver;
     private Thread waiter;
     private int emptyPasses;
 
@@ -24,17 +26,53 @@ final class PeerPollIdle {
     }
 
     /**
+     * Installs the optional embedded-driver hint before publishing the running
+     * transport and submitting the single poller.
+     */
+    void observe(MediaDriver.Context context) {
+        if (adaptive) {
+            driver = PeerDriverProgress.install(context);
+        }
+    }
+
+    /**
+     * Consumes prior hints before examining either direction.
+     */
+    void beginTurn() {
+        if (driver != null) {
+            driver.beginTurn();
+        }
+    }
+
+    /**
+     * Quiet turns can wait for either direction. Retried work never depends
+     * on progress in a separate component.
+     */
+    void afterTurn(boolean progress, boolean retry) {
+        if (driver != null && !progress && !retry) {
+            driver.awaitProgress();
+            return;
+        }
+        long pause = pauseNanos(progress, retry);
+        if (pause != 0) {
+            LockSupport.parkNanos(pause);
+        }
+    }
+
+    /**
      * Called while snapshotting outstanding offers, before unlocking.
      */
     void arm(boolean empty) {
-        waiter = adaptive && empty ? Thread.currentThread() : null;
+        waiter = adaptive && driver == null && empty ? Thread.currentThread() : null;
     }
 
     /**
      * Releases the thread reference on admission or close.
      */
     void signal() {
-        if (waiter != null) {
+        if (driver != null) {
+            driver.signal();
+        } else if (waiter != null) {
             LockSupport.unpark(waiter);
             waiter = null;
         }

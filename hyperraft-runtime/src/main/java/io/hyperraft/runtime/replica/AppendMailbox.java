@@ -81,6 +81,15 @@ final class AppendMailbox {
         return count == 0;
     }
 
+    /**
+     * Wakes the dispatcher for a sealable batch even when it is waiting for
+     * an earlier ACK. This is only a hint. Term and seal checks remain in drain.
+     */
+    boolean readyForReservation() {
+        return count >= settings.maxEntries() || bytes >= settings.maxBytes()
+                || count == settings.capacity() || bytes == settings.queuedBytes();
+    }
+
     boolean atEntryLimit(int entries) {
         return entries == settings.maxEntries();
     }

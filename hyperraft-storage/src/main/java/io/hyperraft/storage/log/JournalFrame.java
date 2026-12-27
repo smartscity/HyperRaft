@@ -70,6 +70,14 @@ record JournalFrame(List<LogEntry> entries, DurableLogMetadata after) {
     }
 
     /**
+     * Selects only the segment-compatible records from this encoded frame.
+     * Keep the framing arithmetic with the encoder, including the trailing CRC.
+     */
+    void stage(ByteBuffer encoded, CheckpointImage image) {
+        image.stage(entries, encoded.slice(OVERHEAD - Integer.BYTES, encoded.remaining() - OVERHEAD));
+    }
+
+    /**
      * Consumes one complete checked frame, bounded by the selected descriptor.
      */
     static JournalFrame decode(ByteBuffer input, JournalHeader header, int sequence, int remainingEntries) {
