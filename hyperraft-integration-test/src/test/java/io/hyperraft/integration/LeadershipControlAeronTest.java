@@ -50,20 +50,12 @@ class LeadershipControlAeronTest {
         try (var cluster = new ClusterHarness(directory, 3, config);
              var endpoints = new ReservedEndpoints()) {
             cluster.startAll();
-            // Control routes through the published Admin sample, which may lag
-            // the live role. Wait for that read-only surface before creating an intent.
-            cluster.await(() -> {
-                int elected = cluster.leaderIndex(ClusterHarness.GROUP);
-                if (elected < 0) {
-                    return false;
-                }
-                var server = cluster.server(elected);
-                var sample = server.replica(ClusterHarness.GROUP).stateSample();
-                return sample != null && sample.role() == AdminReplicaState.Role.LEADER
-                        && sample.term() == server.view(ClusterHarness.GROUP).currentTerm();
-            }, Duration.ofSeconds(20));
-            int source = cluster.leaderIndex(ClusterHarness.GROUP);
+            var timeout = Duration.ofSeconds(20);
+            long deadline = System.nanoTime() + timeout.toNanos();
+            int source = cluster.awaitCommittedLeader(ClusterHarness.GROUP, timeout);
             int target = (source + 1) % 3;
+            cluster.await(() -> publishedPair(cluster, source, target),
+                    Duration.ofNanos(deadline - System.nanoTime()));
             var controlId = new NodeId("leadership-control-test");
             var endpoint = new Endpoint("127.0.0.1", endpoints.reserve(controlId));
             endpoints.release(controlId);
@@ -131,5 +123,32 @@ class LeadershipControlAeronTest {
                 }
             }
         }
+    }
+
+    /**
+     * Waits for both routing samples to cover the initial committed configuration.
+     * The first leader sample can precede that commit. Control must still obtain
+     * fresh quorum evidence itself during the single prepare attempt.
+     */
+    private static boolean publishedPair(ClusterHarness cluster, int source, int target) {
+        var group = ClusterHarness.GROUP;
+        var leader = cluster.server(source).replica(group).stateSample();
+        var follower = cluster.server(target).replica(group).stateSample();
+        return cluster.leaderIndex(group) == source
+                && publishedVoter(leader) && publishedVoter(follower)
+                && leader.role() == AdminReplicaState.Role.LEADER
+                && follower.role() == AdminReplicaState.Role.FOLLOWER
+                && leader.term() == cluster.server(source).view(group).currentTerm()
+                && follower.term() == leader.term()
+                && leader.nodeId().equals(follower.leaderId())
+                && leader.membership().equals(follower.membership());
+    }
+
+    private static boolean publishedVoter(AdminReplicaState sample) {
+        return sample != null && sample.lifecycle() == AdminReplicaState.Lifecycle.RUNNING
+                && sample.membership().committed()
+                && sample.membership().kind().equals("STABLE")
+                && sample.membership().voters().contains(sample.nodeId())
+                && sample.replication().durability() == AdminReplicaState.Durability.SYNC_CONFIRMED;
     }
 }

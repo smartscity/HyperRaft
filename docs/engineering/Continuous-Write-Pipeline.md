@@ -193,3 +193,25 @@ completed in 52 seconds with 2 tasks executed and 11 up to date.
 
 Local result in `hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.PeerDriverProgressTest.xml`
 with SHA-256 `9dc329a7e6cfbfc2933cebd40c4dddc13d8d8626388e17ef2bee018c4abe8c32`.
+
+## Leadership transfer fixture
+
+[Run 52077391712](https://github.com/smartscity/HyperRaft/actions/runs/52077391712)
+on `d57d97f` passed Gradle including the corrected poller check and both
+signing rehearsals. Maven reported one failure among 214 integration tests.
+The lost-reply case stopped at Prepare with no quorum evidence before any
+Start. See the [test precondition and limits](../05-Code-Level-Design/12-Control-Plane/22-S1-S2-Implementation.md).
+The stronger read-only readiness check stays within the existing timeout.
+No retry or production change was introduced.
+
+Maven 3.9.15 on macOS JDK 21.0.12.1 ran only LeadershipControlAeronTest,
+source SHA-256 `1d05d70a500309eb172660e1d0817dc006bf7fd506f301cc3c935c50d625ea5b`.
+Both cases passed in 9.593 seconds, zero failures, errors or skips.
+Result in `hyperraft-integration-test/target/surefire-reports/TEST-io.hyperraft.integration.LeadershipControlAeronTest.xml`,
+SHA-256 `a2e99d1633981453acb39227f23d4406723de44b1aa0b2fa35ff261a002f3091`.
+
+```sh
+MAVEN_OPTS="-XX:ActiveProcessorCount=2 -Xmx512m" ./mvnw -o -B -ntp \
+  -pl hyperraft-integration-test -am -Dtest=LeadershipControlAeronTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```

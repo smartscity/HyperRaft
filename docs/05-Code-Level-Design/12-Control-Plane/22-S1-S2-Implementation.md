@@ -7,6 +7,16 @@
 
 ## 有效范围
 
+2026-12-27 的 [Maven 检查](https://github.com/smartscity/HyperRaft/actions/runs/52077391712/job/161025838025)
+在模拟丢失回包的用例中先收到 `NO_QUORUM_EVIDENCE`。此时操作为 `NOT_SENT`，
+尚未进入丢包步骤。日志未记录当时各副本的采样，无法判定缺失的具体字段。
+原用例只要求主节点角色与任期一致，无法保证首次配置已提交。
+现在 `LeadershipControlAeronTest` 在原有 20 秒内等待当前任期提交，
+固定观察到的主节点，并要求主节点和目标从节点的 Admin 样本同任期、同主、
+配置一致且已提交，双方均为运行中的同步持久化投票节点。
+这些准备条件仅用于健康集群测试。生产代码仍独立确认多数派，整个流程只准备一次，
+重复执行仍只允许发送一次 Start。历史结果见下文。
+
 2026-10-24 CI 用例修正：`LeadershipControlAeronTest` 的健康集群前置条件同时等待
 实时 Leader 与同任期的 Admin Leader 采样。两者并非同步发布；只等待实时角色会让
 唯一一次 Prepare 落在尚未发布 Leader 样本的窗口，正确返回 `NO_QUORUM_EVIDENCE`。
