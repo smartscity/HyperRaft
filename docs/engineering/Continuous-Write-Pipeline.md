@@ -129,7 +129,11 @@ set -eu
 evidence="$PWD/docs/benchmark/analysis/2026-12-27-write-pipeline/evidence"
 work=$(mktemp -d)
 unzip -q "$evidence/replay.zip" -d "$work"
-shasum -a 256 --quiet -c "$work/source.sha256"
+mkdir "$work/measured"
+git archive 3176830294fe5501336bdbf486d057ccb015e6a8 -- \
+  hyperraft-runtime/src hyperraft-storage/src hyperraft-transport-aeron/src \
+  hyperraft-benchmark/src scripts/benchmark | tar xf - -C "$work/measured"
+(cd "$work/measured" && shasum -a 256 --quiet -c "$work/source.sha256")
 cd "$work"
 shasum -a 256 --quiet -c remote-verify
 python3 -B evidence.py > replay.json
@@ -154,3 +158,38 @@ No new module, public API, worker, persistent format or wire change.
 Retain the integrated change for its three paired whole-run improvements.
 The second late tail regression, allocation and late CPU costs remain
 recorded in both reports. The sustained comparison target is still open.
+
+## Follow-up on the hosted Gradle check
+
+[Run 52075931122](https://github.com/smartscity/HyperRaft/actions/runs/52075931122)
+on the measured revision `3176830` passed Maven and both signing rehearsals.
+[Gradle](https://github.com/smartscity/HyperRaft/actions/runs/52075931122/job/161021203165)
+reported one failure among 19 Aeron tests. Artifact 17962971469
+(SHA-256 `ac63961764a27678ca09842cdeb8842a0a5ec0c51c49d6eaf1f66fd45c52889a`)
+shows that PeerDriverProgressTest line 68 observed an executor
+`AbstractQueuedSynchronizer$ConditionObject` after the poller finished in
+9 ms. The previous standalone pass did not expose this timing race.
+
+The worker now captures its own blocker before handing control back to
+the executor. The owner still observes the registered progress blocker,
+sends positive work, waits at most three seconds and requires a null
+blocker. The signal implementation and 30-second watchdog did not change.
+The corrected test supersedes that one inherited test result. No production,
+benchmark, build or dependency inputs changed. The measured patch and the
+original failure remain attached to the revision above.
+
+The corrected test source has SHA-256
+`91660983f3dedd98906f7e1202996161d115ed9600f3456fd43fdf78761cf4fd`.
+On 2026-12-27 macOS JDK 21.0.12.1 and Gradle 8.14.5 ran only the affected
+method. One passed, zero failed, skipped or errored in 0.117 s. The build
+completed in 52 seconds with 2 tasks executed and 11 up to date.
+
+```sh
+./gradlew --no-daemon --offline --max-workers 1 --console=plain \
+  -Dorg.gradle.jvmargs="-XX:ActiveProcessorCount=2 -Xmx512m -XX:MaxMetaspaceSize=320m" \
+  -PincludeBenchmark=false :hyperraft-transport-aeron:test \
+  --tests 'io.hyperraft.transport.aeron.peer.PeerDriverProgressTest.positiveWorkWakesARegisteredPollerAndOldHintsDoNotCarryIntoNextTurn'
+```
+
+Local result in `hyperraft-transport-aeron/build/test-results/test/TEST-io.hyperraft.transport.aeron.peer.PeerDriverProgressTest.xml`
+with SHA-256 `9dc329a7e6cfbfc2933cebd40c4dddc13d8d8626388e17ef2bee018c4abe8c32`.

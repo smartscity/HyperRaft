@@ -59,13 +59,14 @@ final class PeerDriverProgressTest {
                 do {
                     progress.awaitProgress();
                 } while (!Thread.currentThread().isInterrupted() && owner.get() != null);
+                // Capture the poller's blocker before this worker returns to the executor queue.
+                return LockSupport.getBlocker(Thread.currentThread());
             });
             try {
-                var thread = awaitPark(owner, progress);
+                awaitPark(owner, progress);
                 owner.set(null);
                 progress.idle(3);
-                task.get(3, TimeUnit.SECONDS);
-                assertNull(LockSupport.getBlocker(thread));
+                assertNull(task.get(3, TimeUnit.SECONDS));
             } finally {
                 task.cancel(true);
             }
@@ -139,12 +140,12 @@ final class PeerDriverProgressTest {
         assertEquals(1, delegate.resets);
     }
 
-    private static Thread awaitPark(AtomicReference<Thread> owner, PeerDriverProgress expected) {
+    private static void awaitPark(AtomicReference<Thread> owner, PeerDriverProgress expected) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
         while (System.nanoTime() < deadline) {
             Thread thread = owner.get();
             if (thread != null && LockSupport.getBlocker(thread) == expected) {
-                return thread;
+                return;
             }
             LockSupport.parkNanos(100_000);
         }
