@@ -127,10 +127,13 @@ final class PeerReplicationWindow {
         var iterator = requests.values().iterator();
         while (iterator.hasNext()) {
             var request = iterator.next();
-            if (request.sentThrough() <= index) {
-                bytes -= size(request.replication());
-                iterator.remove();
+            // The tracked flights are strictly contiguous. A later ACK
+            // can retire several flights but never cross an uncovered one.
+            if (request.sentThrough() > index) {
+                break;
             }
+            bytes -= size(request.replication());
+            iterator.remove();
         }
     }
 
@@ -148,6 +151,10 @@ final class PeerReplicationWindow {
     }
 
     private static long size(Replication request) {
-        return request.entries().stream().mapToLong(entry -> entry.payloadLength() + 21L).sum();
+        long total = 0;
+        for (var entry : request.entries()) {
+            total += entry.payloadLength() + 21L;
+        }
+        return total;
     }
 }

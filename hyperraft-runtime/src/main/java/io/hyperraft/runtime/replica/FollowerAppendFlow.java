@@ -104,14 +104,21 @@ final class FollowerAppendFlow {
             batch = late == null && storage.pipeline()
                     ? FollowerAppendBatch.take(first, storage.log(), inbox, pairing)
                     : FollowerAppendBatch.single(first);
-            observeSecond();
-            release = bytes.pending(retainedBytes(batch));
+            extend();
+            observeSuffix();
+            release = bytes.pending(retainedBytes(batch, 0));
         }
 
-        private long retainedBytes(FollowerAppendBatch selection) {
-            long retained = payloadBytes(selection.requests().getFirst().payload());
-            if (selection.requests().size() == 2) {
-                retained += payloadBytes(selection.requests().getLast().payload());
+        private void extend() {
+            if (batch.requests().size() == 2 && storage.coordinated() && WriteTuning.windowPublication()) {
+                batch = batch.extend(inbox);
+            }
+        }
+
+        private long retainedBytes(FollowerAppendBatch selection, int start) {
+            long retained = 0;
+            for (int i = start; i < selection.requests().size(); i++) {
+                retained += payloadBytes(selection.requests().get(i).payload());
             }
             return retained;
         }
@@ -124,11 +131,11 @@ final class FollowerAppendFlow {
             return retained;
         }
 
-        private void observeSecond() {
-            if (batch.requests().size() == 2) {
-                var second = batch.requests().getLast().payload();
-                timeline.record(Stage.FOLLOWER_RECEIVED, second.entries());
-                observation.received(second.entries().size());
+        private void observeSuffix() {
+            for (int i = 1; i < batch.requests().size(); i++) {
+                var request = batch.requests().get(i).payload();
+                timeline.record(Stage.FOLLOWER_RECEIVED, request.entries());
+                observation.received(request.entries().size());
             }
         }
 
@@ -141,13 +148,14 @@ final class FollowerAppendFlow {
                 var head = replication.inspect(storage.log(), first);
                 if (late != null && head.accepted()) {
                     batch = late.claim();
-                    if (batch.requests().size() == 2) {
-                        observeSecond();
-                        extra = bytes.pending(payloadBytes(batch.requests().getLast().payload()));
+                    extend();
+                    if (batch.requests().size() > 1) {
+                        observeSuffix();
+                        extra = bytes.pending(retainedBytes(batch, 1));
                     }
                 }
-                if (batch.requests().size() == 2) {
-                    timeline.record(Stage.IO_BEGIN, batch.requests().getLast().payload().entries());
+                for (int i = 1; i < batch.requests().size(); i++) {
+                    timeline.record(Stage.IO_BEGIN, batch.requests().get(i).payload().entries());
                 }
                 decision = batch.publication(head, storage.log().lastIndex());
                 persist(batch, decision, configurationIndex);

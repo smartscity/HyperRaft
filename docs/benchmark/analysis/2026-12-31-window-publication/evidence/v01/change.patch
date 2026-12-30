@@ -1,0 +1,474 @@
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderPublication.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderPublication.java
+@@ -6,23 +6,44 @@
+ import java.util.List;
+
+ /**
+- * One ordered storage operation with one or two distinct logical batches.
++ * One ordered storage operation with one to three distinct logical batches.
+  *
+  * <p>The dispatcher owns the bindings and receipts. Only the worker releases
+  * retained bytes once it has accepted the operation. Each peer request keeps
+  * its original logical range even if the journal shares one descriptor.
+  */
+ record LeaderPublication(LeaderAppendBatch first, LeaderAppendBatch second,
+-                         List<LogEntry> entries) {
++                         LeaderAppendBatch third, List<LogEntry> entries) {
+
+     static LeaderPublication single(LeaderAppendBatch first) {
+-        return new LeaderPublication(first, null, first.entries());
++        return new LeaderPublication(first, null, null, first.entries());
+     }
+
+     static LeaderPublication pair(LeaderAppendBatch first, LeaderAppendBatch second) {
+         var records = new ArrayList<>(first.entries());
+         records.addAll(second.entries());
+-        return new LeaderPublication(first, second, List.copyOf(records));
++        return new LeaderPublication(first, second, null, List.copyOf(records));
++    }
++
++    /**
++     * The leader may extend a complete pair once before submitting it.
++     * Retain independent receipts and release actions for all three ranges.
++     */
++    LeaderPublication extend(LeaderAppendBatch suffix) {
++        if (!fullPair() || suffix.entries().size() != HotRefill.ENTRIES
++                || !PublicationBatchPolicy.accepts(suffix.entries(),
++                        entries.getLast().term(), entries.getLast().index())) {
++            throw new IllegalStateException("publication suffix does not extend the pair");
++        }
++        var records = new ArrayList<LogEntry>(entries.size() + suffix.entries().size());
++        records.addAll(entries);
++        records.addAll(suffix.entries());
++        return new LeaderPublication(first, second, suffix, List.copyOf(records));
++    }
++
++    boolean fullPair() {
++        return second != null && third == null && first.entries().size() == HotRefill.ENTRIES
++                && second.entries().size() == HotRefill.ENTRIES;
+     }
+
+     List<LogEntry> continuation() {
+@@ -34,6 +55,9 @@
+         if (second != null) {
+             second.complete();
+         }
++        if (third != null) {
++            third.complete();
++        }
+     }
+
+     void fail(Throwable failure) {
+@@ -41,12 +65,18 @@
+         if (second != null) {
+             second.fail(failure);
+         }
++        if (third != null) {
++            third.fail(failure);
++        }
+     }
+
+     void release() {
+         first.release().run();
+         if (second != null) {
+             second.release().run();
++        }
++        if (third != null) {
++            third.release().run();
+         }
+     }
+
+@@ -71,7 +101,7 @@
+
+     /**
+      * Storage worker only. The physical range is recorded once, including
+-     * both batches when paired. A failed write cannot authorize either one.
++     * all selected batches. A failed write cannot authorize any of them.
+      */
+     void persist(ReplicaStorage storage, AppendCommitWindow window, ReplicaWriteTimeline timeline) {
+         try {
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationSession.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationSession.java
+@@ -115,6 +115,14 @@
+         return refillBudget == 0 || window == null ? null : window.get(reply.id());
+     }
+
++    /**
++     * A fourth slot leaves room for one outstanding predecessor. Every
++     * individual reservation must still pass the live credit check.
++     */
++    boolean wideWindow() {
++        return windowSettings.maxRequests() == 4 && windowSettings.maxBytes() >= 4 * 48 * 1024;
++    }
++
+     boolean pairedWindow() {
+         return refillBudget > 0;
+     }
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReservations.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReservations.java
+@@ -57,6 +57,32 @@
+         }
+     }
+
++    /**
++     * The caller owns the pair. This operation must settle only the extra
++     * admission on failure, even if binding an application ticket throws.
++     */
++    LeaderPublication extendPublication(LeaderPublication pair, LeaderAppendOpportunity opportunity) {
++        var tail = pair.entries().getLast();
++        if (!opportunity.available()) {
++            return pair;
++        }
++        var extra = opportunity.inbox().takeSuffix(tail.term());
++        if (extra.isEmpty()) {
++            return pair;
++        }
++        LeaderAppendBatch suffix = null;
++        try {
++            suffix = bind(extra, tail.index(), tail.term());
++            return pair.extend(suffix);
++        } catch (RuntimeException | Error failure) {
++            if (suffix != null) {
++                suffix.release().run();
++            }
++            extra.forEach(request -> request.result().completeExceptionally(failure));
++            throw failure;
++        }
++    }
++
+     boolean occupied() {
+         return held != null;
+     }
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderAppendFlow.java
+@@ -245,7 +245,7 @@
+     }
+
+     /**
+-     * Fills at most one vacant batch slot. Peer windows exclude offers
++     * Fills only complete adjacent batch slots. Peer windows exclude offers
+      * already in flight or awaiting local durability after a tail commit.
+      */
+     private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor,
+@@ -261,6 +261,10 @@
+                     publication = LeaderPublication.pair(first, bind(extra, last.index()));
+                 }
+             }
++            if (publication.fullPair() && (handoff == null || handoff.offered() == null)
++                    && replication.widePublication() && canReserve()) {
++                publication = reservations.extendPublication(publication, opportunity);
++            }
+             sends = replication.prepareAppend(first.entries());
+             submit(publication, candidate);
+         } catch (RuntimeException | Error failure) {
+@@ -274,7 +278,11 @@
+             }
+             throw failure;
+         }
+-        send(sends, publication.continuation());
++        if (publication.third() == null) {
++            send(sends, publication.continuation());
++        } else {
++            replication.sendThree(sends, publication);
++        }
+         if (handoff != null) {
+             handoff.continueIfPaired(replication, publication);
+         }
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PublicationSchedule.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PublicationSchedule.java
+@@ -37,7 +37,7 @@
+     void collected(LeaderPublication batch, long submitted, long now) {
+         priorApply.reset();
+         pair = null;
+-        if (maximum > 0 && batch.second() != null) {
++        if (maximum > 0 && batch.second() != null && batch.third() == null) {
+             var first = batch.first().entries().getLast();
+             var last = batch.entries().getLast();
+             long budget = Math.min(maximum, now - submitted);
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/LeaderReplicationFlow.java
+@@ -174,6 +174,38 @@
+         transmitPlan(plan, adjacent);
+     }
+
++    boolean widePublication() {
++        return readyPairs && session.wideWindow() && WriteTuning.windowPublication();
++    }
++
++    /**
++     * Extend only an exact tracked predecessor. Missing credit, a slow
++     * replica or an invalidated window leaves the suffix to durable catchup.
++     * The storage command owns all receipts before any peer is contacted.
++     */
++    void sendThree(AppendReplicationPlan plan, LeaderPublication publication) {
++        requireActiveOffer(plan);
++        var sender = peers.forPlan(plan);
++        try {
++            for (var offer : plan.offers()) {
++                var peer = offer.peer();
++                var first = offer.request();
++                trackAndSend(peer, first, sender);
++                var second = session.continuation(peer, first, publication.continuation());
++                if (second == null) {
++                    continue;
++                }
++                trackAndSend(peer, second, sender);
++                var last = session.continuation(peer, second, publication.third().entries());
++                if (last != null) {
++                    trackAndSend(peer, last, sender);
++                }
++            }
++        } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
++            throw new IllegalStateException("replicated append outcome is unknown", failure);
++        }
++    }
++
+     private void transmitPlan(AppendReplicationPlan plan, List<LogEntry> adjacent) {
+         var sender = peers.forPlan(plan);
+         for (AppendReplicationPlan.Offer offer : plan.offers()) {
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/WriteTuning.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/WriteTuning.java
+@@ -6,6 +6,10 @@
+  */
+ final class WriteTuning {
+     private WriteTuning() {}
++
++    static boolean windowPublication() {
++        return Boolean.getBoolean("hyperraft.experimental.windowPublication");
++    }
+
+     static boolean coordinated() {
+         return Boolean.getBoolean("hyperraft.experimental.coordinatedWrites");
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerAppendBatch.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerAppendBatch.java
+@@ -12,9 +12,9 @@
+ import java.util.List;
+
+ /**
+- * Binds at most two original follower RPCs to one storage operation.
++ * Binds at most three original follower RPCs to one storage operation.
+  *
+- * <p>The dispatcher authorizes at most the next queued request, without waiting.
++ * <p>The dispatcher authorizes a bounded contiguous prefix, without waiting.
+  * Current-term DATA must extend a matching durable tail. An enabled follower
+  * can share that publication with an adjacent commit advance. The original
+  * identities and progress limits survive handoff to the worker. Only the first
+@@ -81,7 +81,32 @@
+     }
+
+     /**
+-     * Reuses the first decision at the write boundary. Both RPCs must extend
++     * Claim one additional full DATA head behind a proven pair. The third
++     * identity must be distinct from both earlier requests. Recheck control
++     * work at the inbox transfer and never wait for more messages.
++     */
++    FollowerAppendBatch extend(ReplicaInbox inbox) {
++        if (requests.size() != 2) {
++            return this;
++        }
++        var first = requests.getFirst();
++        var second = requests.getLast();
++        if (!HotRefill.full(first.payload()) || !HotRefill.full(second.payload())) {
++            return this;
++        }
++        var adjacent = new Adjacent(second, Pairing.DATA_ONLY, 0, inbox);
++        var third = inbox.takeAdjacentReplication(message -> {
++            if (message.requestId() == first.id()) {
++                return null;
++            }
++            var next = adjacent.decode(message);
++            return next != null && HotRefill.full(next.payload()) ? next : null;
++        });
++        return third == null ? this : new FollowerAppendBatch(List.of(first, second, third));
++    }
++
++    /**
++     * Reuses the first decision at the write boundary. All RPCs must extend
+      * the frozen durable tail. Even a heartbeat advertising a future commit
+      * can only contribute the prefix that it actually confirmed.
+      */
+@@ -90,15 +115,28 @@
+             return head;
+         }
+         Replication first = requests.getFirst().payload();
+-        Replication next = requests.getLast().payload();
++        Replication next = requests.get(1).payload();
+         if (!head.accepted() || first.prevLogIndex() != durableTail
+                 || head.keepIndex() != durableTail || head.matchIndex() != next.prevLogIndex()
+                 || !head.replacement().equals(first.entries())) {
+             throw new IllegalStateException("follower publication lost its authorized prefix");
+         }
+         long commit = Math.max(head.commitIndex(), eligibleCommit(next));
+-        return new Decision(true, matched(next), 0, durableTail,
+-                concatenate(head.replacement(), next.entries()), commit);
++        if (requests.size() == 2) {
++            return new Decision(true, matched(next), 0, durableTail,
++                    concatenate(head.replacement(), next.entries()), commit);
++        }
++        var third = requests.getLast().payload();
++        if (requests.size() != 3 || matched(next) != third.prevLogIndex()
++                || matchedTerm(next) != third.prevLogTerm() || next.term() != third.term()) {
++            throw new IllegalStateException("invalid third replication prefix");
++        }
++        var entries = new ArrayList<LogEntry>(3 * HotRefill.ENTRIES);
++        entries.addAll(head.replacement());
++        entries.addAll(next.entries());
++        entries.addAll(third.entries());
++        return new Decision(true, matched(third), 0, durableTail, entries,
++                Math.max(commit, eligibleCommit(third)));
+     }
+
+     private static List<LogEntry> concatenate(List<LogEntry> first, List<LogEntry> second) {
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/AppendMailbox.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/AppendMailbox.java
+@@ -172,6 +172,27 @@
+         }
+     }
+
++    /**
++     * Leave a byte-sealed or partially assembled suffix in place. Only a
++     * whole RPC may extend the primary pair, including under capacity pressure.
++     */
++    List<ReplicaInbox.Append> drainSuffix(long term) {
++        if (!atEntryLimit(HotRefill.ENTRIES) || count < HotRefill.ENTRIES) {
++            return List.of();
++        }
++        assemble();
++        if (building.size() != HotRefill.ENTRIES) {
++            return List.of();
++        }
++        var fits = new BatchFit(term, 48 * 1024);
++        for (var item : building) {
++            if (!fits.test(item)) {
++                return List.of();
++            }
++        }
++        return drainFull(term);
++    }
++
+     private void assemble() {
+         while (building.size() < settings.maxEntries()) {
+             if (head == null) {
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/ReplicaInbox.java
+@@ -388,6 +388,20 @@
+     }
+
+     /**
++     * Transfers the last complete range only after checking all priority work.
++     */
++    synchronized List<Append> takeSuffix(long term) {
++        if (priorityWork()) {
++            return List.of();
++        }
++        var batch = appends.drainSuffix(term);
++        if (!batch.isEmpty()) {
++            accountTransfer(batch);
++        }
++        return batch;
++    }
++
++    /**
+      * A negative hint avoids reservation work. The transfer still checks all
+      * lanes and the current term under this monitor.
+      */
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerAppendFlow.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/FollowerAppendFlow.java
+@@ -104,14 +104,21 @@
+             batch = late == null && storage.pipeline()
+                     ? FollowerAppendBatch.take(first, storage.log(), inbox, pairing)
+                     : FollowerAppendBatch.single(first);
+-            observeSecond();
+-            release = bytes.pending(retainedBytes(batch));
+-        }
+-
+-        private long retainedBytes(FollowerAppendBatch selection) {
+-            long retained = payloadBytes(selection.requests().getFirst().payload());
+-            if (selection.requests().size() == 2) {
+-                retained += payloadBytes(selection.requests().getLast().payload());
++            extend();
++            observeSuffix();
++            release = bytes.pending(retainedBytes(batch, 0));
++        }
++
++        private void extend() {
++            if (batch.requests().size() == 2 && storage.coordinated() && WriteTuning.windowPublication()) {
++                batch = batch.extend(inbox);
++            }
++        }
++
++        private long retainedBytes(FollowerAppendBatch selection, int start) {
++            long retained = 0;
++            for (int i = start; i < selection.requests().size(); i++) {
++                retained += payloadBytes(selection.requests().get(i).payload());
+             }
+             return retained;
+         }
+@@ -124,11 +131,11 @@
+             return retained;
+         }
+
+-        private void observeSecond() {
+-            if (batch.requests().size() == 2) {
+-                var second = batch.requests().getLast().payload();
+-                timeline.record(Stage.FOLLOWER_RECEIVED, second.entries());
+-                observation.received(second.entries().size());
++        private void observeSuffix() {
++            for (int i = 1; i < batch.requests().size(); i++) {
++                var request = batch.requests().get(i).payload();
++                timeline.record(Stage.FOLLOWER_RECEIVED, request.entries());
++                observation.received(request.entries().size());
+             }
+         }
+
+@@ -141,13 +148,14 @@
+                 var head = replication.inspect(storage.log(), first);
+                 if (late != null && head.accepted()) {
+                     batch = late.claim();
+-                    if (batch.requests().size() == 2) {
+-                        observeSecond();
+-                        extra = bytes.pending(payloadBytes(batch.requests().getLast().payload()));
++                    extend();
++                    if (batch.requests().size() > 1) {
++                        observeSuffix();
++                        extra = bytes.pending(retainedBytes(batch, 1));
+                     }
+                 }
+-                if (batch.requests().size() == 2) {
+-                    timeline.record(Stage.IO_BEGIN, batch.requests().getLast().payload().entries());
++                for (int i = 1; i < batch.requests().size(); i++) {
++                    timeline.record(Stage.IO_BEGIN, batch.requests().get(i).payload().entries());
+                 }
+                 decision = batch.publication(head, storage.log().lastIndex());
+                 persist(batch, decision, configurationIndex);
+--- a/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PeerReplicationWindow.java
++++ b/hyperraft-runtime/src/main/java/io/hyperraft/runtime/replica/PeerReplicationWindow.java
+@@ -127,10 +127,13 @@
+         var iterator = requests.values().iterator();
+         while (iterator.hasNext()) {
+             var request = iterator.next();
+-            if (request.sentThrough() <= index) {
+-                bytes -= size(request.replication());
+-                iterator.remove();
++            // The tracked flights are strictly contiguous. A later ACK
++            // can retire several flights but never cross an uncovered one.
++            if (request.sentThrough() > index) {
++                break;
+             }
++            bytes -= size(request.replication());
++            iterator.remove();
+         }
+     }
+
+@@ -148,6 +151,10 @@
+     }
+
+     private static long size(Replication request) {
+-        return request.entries().stream().mapToLong(entry -> entry.payloadLength() + 21L).sum();
++        long total = 0;
++        for (var entry : request.entries()) {
++            total += entry.payloadLength() + 21L;
++        }
++        return total;
+     }
+ }

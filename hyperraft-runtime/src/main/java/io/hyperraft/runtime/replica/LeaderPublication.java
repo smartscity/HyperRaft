@@ -6,23 +6,44 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One ordered storage operation with one or two distinct logical batches.
+ * One ordered storage operation with one to three distinct logical batches.
  *
  * <p>The dispatcher owns the bindings and receipts. Only the worker releases
  * retained bytes once it has accepted the operation. Each peer request keeps
  * its original logical range even if the journal shares one descriptor.
  */
 record LeaderPublication(LeaderAppendBatch first, LeaderAppendBatch second,
-                         List<LogEntry> entries) {
+                         LeaderAppendBatch third, List<LogEntry> entries) {
 
     static LeaderPublication single(LeaderAppendBatch first) {
-        return new LeaderPublication(first, null, first.entries());
+        return new LeaderPublication(first, null, null, first.entries());
     }
 
     static LeaderPublication pair(LeaderAppendBatch first, LeaderAppendBatch second) {
         var records = new ArrayList<>(first.entries());
         records.addAll(second.entries());
-        return new LeaderPublication(first, second, List.copyOf(records));
+        return new LeaderPublication(first, second, null, List.copyOf(records));
+    }
+
+    /**
+     * The leader may extend a complete pair once before submitting it.
+     * Retain independent receipts and release actions for all three ranges.
+     */
+    LeaderPublication extend(LeaderAppendBatch suffix) {
+        if (!fullPair() || suffix.entries().size() != HotRefill.ENTRIES
+                || !PublicationBatchPolicy.accepts(suffix.entries(),
+                        entries.getLast().term(), entries.getLast().index())) {
+            throw new IllegalStateException("publication suffix does not extend the pair");
+        }
+        var records = new ArrayList<LogEntry>(entries.size() + suffix.entries().size());
+        records.addAll(entries);
+        records.addAll(suffix.entries());
+        return new LeaderPublication(first, second, suffix, List.copyOf(records));
+    }
+
+    boolean fullPair() {
+        return second != null && third == null && first.entries().size() == HotRefill.ENTRIES
+                && second.entries().size() == HotRefill.ENTRIES;
     }
 
     List<LogEntry> continuation() {
@@ -34,6 +55,9 @@ record LeaderPublication(LeaderAppendBatch first, LeaderAppendBatch second,
         if (second != null) {
             second.complete();
         }
+        if (third != null) {
+            third.complete();
+        }
     }
 
     void fail(Throwable failure) {
@@ -41,12 +65,18 @@ record LeaderPublication(LeaderAppendBatch first, LeaderAppendBatch second,
         if (second != null) {
             second.fail(failure);
         }
+        if (third != null) {
+            third.fail(failure);
+        }
     }
 
     void release() {
         first.release().run();
         if (second != null) {
             second.release().run();
+        }
+        if (third != null) {
+            third.release().run();
         }
     }
 
@@ -71,7 +101,7 @@ record LeaderPublication(LeaderAppendBatch first, LeaderAppendBatch second,
 
     /**
      * Storage worker only. The physical range is recorded once, including
-     * both batches when paired. A failed write cannot authorize either one.
+     * all selected batches. A failed write cannot authorize any of them.
      */
     void persist(ReplicaStorage storage, AppendCommitWindow window, ReplicaWriteTimeline timeline) {
         try {

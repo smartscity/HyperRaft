@@ -1,0 +1,91 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.Fixture;
+import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
+import io.hyperraft.storage.file.ReplicaStorageDirectory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Exercise the real protocol owner with deterministic control over disk completion.
+ */
+final class WindowReservationTest {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void settleTwoPublications(int mode, @TempDir Path root) throws Exception {
+        var forces = new ArrayList<LogIoObserver.ForceTarget>();
+        try (var fixture = new Fixture(root, 4, new LogIoObserver() {
+            @Override
+            public void forced(ForceTarget target, long elapsed) {
+                forces.add(target);
+            }
+        })) {
+            fixture.electAndCommitNoOp();
+            forces.clear();
+            var writes = fixture.enqueueWrites(192);
+            fixture.replica.step();
+            var first = fixture.sentAfterIndexTwo();
+            assertEquals(3, first.size());
+            assertTrue(fixture.replica.step());
+            assertTrue(writes.stream().noneMatch(CompletableFuture::isDone));
+            assertEquals(3, fixture.sentAfterIndexTwo().size());
+            if (mode == 1) {
+                var stopped = fixture.replica.stopAndDrain().toCompletableFuture();
+                assertFalse(stopped.isDone());
+                fixture.executor.completeNext();
+                stopped.get(2, java.util.concurrent.TimeUnit.SECONDS);
+                assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+                assertEquals(97, fixture.log.lastIndex());
+                assertEquals(1, fixture.log.commitIndex());
+                return;
+            }
+            fixture.acknowledgeFromB(first.getLast(), 97);
+            fixture.executor.completeNext();
+            if (mode == 2) {
+                fixture.executor.shutdown();
+            }
+            fixture.replica.step();
+            if (mode == 2) {
+                assertFalse(fixture.replica.running());
+                assertTrue(writes.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+                assertEquals(97, fixture.log.lastIndex());
+                assertEquals(1, fixture.log.commitIndex());
+                return;
+            }
+            assertEquals(6, fixture.sentAfterIndexTwo().size());
+            assertTrue(writes.subList(96, 192).stream().noneMatch(CompletableFuture::isDone));
+            if (mode == 3) {
+                fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getLast(), 193);
+                var dir = ReplicaStorageDirectory.at(root, new NodeId("a"), new GroupId("group")).path();
+                Files.write(dir.resolve("log.meta"), new byte[] {1}, StandardOpenOption.APPEND);
+            }
+            fixture.stepWithIo();
+            if (mode == 3) {
+                assertFalse(fixture.replica.running());
+                assertTrue(writes.subList(96, 192).stream().allMatch(CompletableFuture::isCompletedExceptionally));
+                var restored = new FileLogStorage(root, new NodeId("a"), new GroupId("group"));
+                assertEquals(97, restored.lastIndex());
+                assertEquals(1, restored.commitIndex());
+                return;
+            }
+            assertEquals(193, fixture.log.lastIndex());
+            assertEquals(97, fixture.log.commitIndex());
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA, LogIoObserver.ForceTarget.DATA), forces);
+            for (int i = 0; i < 192; i++) {
+                assertEquals(2+i, writes.get(i).getNow(null).index());
+            }
+        }
+    }
+}

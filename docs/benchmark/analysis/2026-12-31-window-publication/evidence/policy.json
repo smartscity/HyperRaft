@@ -1,0 +1,58 @@
+{
+  "core.Replicator": {
+    "signals": [
+      "long getNextSendIndex();",
+      "RaftOptions.getMaxReplicatorInflightMsgs",
+      "29: if_icmple",
+      "BallotBox.commitAt:"
+    ],
+    "class": "7037672e7399227477d592feac7d548b5c83bb228445950ec8b19db908dba137"
+  },
+  "core.BallotBox": {
+    "signals": [
+      "Ballot.isGranted:",
+      "260: putfield",
+      "Field lastCommittedIndex:J",
+      "295: invokeinterface",
+      "FSMCaller.onCommitted:"
+    ],
+    "class": "7b1119230c0ea4e98d2bcbf76a712e33d303d377dbabaf0d94eed11d117b1ecb"
+  },
+  "core.NodeImpl$LeaderStableClosure": {
+    "signals": [
+      "BallotBox.commitAt:"
+    ],
+    "class": "35dba23544212d75fedc545205afe3f2f8208d064ce56b6996a71f34985d3e90"
+  },
+  "entity.Ballot": {
+    "signals": [
+      "boolean isGranted();",
+      "Field quorum:I",
+      "Field oldQuorum:I"
+    ],
+    "class": "d384c33aae21dcaa3d4166cb1dc13a767226fb602703e3c02c84012a57717025"
+  },
+  "storage.impl.RocksDBLogStorage": {
+    "signals": [
+      "RaftOptions.isSync:",
+      "WriteOptions.setSync:"
+    ],
+    "class": "16934f15cb028fbff2c55d15dd416e04c1e4e4d372c30b71d0290eba0e820d30"
+  },
+  "storage.impl.LocalRaftMetaStorage": {
+    "signals": [
+      "RaftOptions.isSyncMeta:",
+      "setTermAndVotedFor("
+    ],
+    "class": "90a8474399a121d437eaff092efb1afecdab45244e32c0446874a8454580a50f"
+  },
+  "core.FSMCallerImpl": {
+    "signals": [
+      "void doCommitted(",
+      "doApplyTasks:",
+      "LogManager.setAppliedId:"
+    ],
+    "class": "d3c3c9f5157de50b7e79d6f8cb931ab8f66140fcf6050ca1cb791ef241c08c25"
+  },
+  "jar": "bb263a996f3ab831859c579242b6b19eb978d78aaa6d9093e094896e0af26d1b"
+}

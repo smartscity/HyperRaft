@@ -1,0 +1,13 @@
+flowchart LR
+    A["Ingress"]
+    B["Current-term quorum"]
+    C["Durable commit"]
+    D["Ordered Apply"]
+    E["Receipt"]
+    F["Log write and force"]
+    G["Replication and follower durability"]
+    H["Local durability"]
+    I["New request"]
+    A --> F --> H --> B
+    A --> G --> B
+    B --> C --> D --> E --> I --> A

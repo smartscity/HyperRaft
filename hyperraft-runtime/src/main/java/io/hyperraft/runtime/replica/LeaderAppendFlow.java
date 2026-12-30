@@ -74,6 +74,9 @@ final class LeaderAppendFlow {
 
     private boolean reserve() {
         if (reservations.occupied()) {
+            if (reserveWhole()) {
+                return true;
+            }
             if (!reservations.canExtend() || !canReserve() || !reservations.extend(opportunity)) {
                 return false;
             }
@@ -88,9 +91,20 @@ final class LeaderAppendFlow {
         }
         return opportunity.tryTake(admission.election().currentTerm(), requests -> {
             reservations.hold(bind(requests, storage.reservationBase()));
-            reservations.extend(opportunity);
-            reservations.offerDuringCommit(storage, replication);
+            if (!reserveWhole()) {
+                reservations.extend(opportunity);
+                reservations.offerDuringCommit(storage, replication);
+            }
         });
+    }
+
+    /**
+     * Only an unoffered reservation can be transferred. A tail commit
+     * keeps its original single-carrier and standalone fallback rules.
+     */
+    private boolean reserveWhole() {
+        return reservations.canOfferWhilePaced() && replication.widePublication()
+                && !storage.persistingTailCommit() && canReserve() && reservations.reserveWhole(opportunity);
     }
 
     boolean awaitingAck(long now) {
@@ -245,7 +259,7 @@ final class LeaderAppendFlow {
     }
 
     /**
-     * Fills at most one vacant batch slot. Peer windows exclude offers
+     * Fills only complete adjacent batch slots. Peer windows exclude offers
      * already in flight or awaiting local durability after a tail commit.
      */
     private void dispatch(LeaderPublication publication, long candidate, LeaderPublication predecessor,
@@ -261,6 +275,10 @@ final class LeaderAppendFlow {
                     publication = LeaderPublication.pair(first, bind(extra, last.index()));
                 }
             }
+            if (publication.fullPair() && (handoff == null || handoff.offered() == null)
+                    && replication.widePublication() && canReserve()) {
+                publication = reservations.extendPublication(publication, opportunity);
+            }
             sends = replication.prepareAppend(first.entries());
             submit(publication, candidate);
         } catch (RuntimeException | Error failure) {
@@ -274,7 +292,11 @@ final class LeaderAppendFlow {
             }
             throw failure;
         }
-        send(sends, publication.continuation());
+        if (publication.third() == null) {
+            send(sends, publication.continuation());
+        } else {
+            replication.sendThree(sends, publication);
+        }
         if (handoff != null) {
             handoff.continueIfPaired(replication, publication);
         }

@@ -172,6 +172,27 @@ final class AppendMailbox {
         }
     }
 
+    /**
+     * Leave a byte-sealed or partially assembled suffix in place. Only a
+     * whole RPC may extend the primary pair, including under capacity pressure.
+     */
+    List<ReplicaInbox.Append> drainSuffix(long term) {
+        if (!atEntryLimit(HotRefill.ENTRIES) || count < HotRefill.ENTRIES) {
+            return List.of();
+        }
+        assemble();
+        if (building.size() != HotRefill.ENTRIES) {
+            return List.of();
+        }
+        var fits = new BatchFit(term, 48 * 1024);
+        for (var item : building) {
+            if (!fits.test(item)) {
+                return List.of();
+            }
+        }
+        return drainFull(term);
+    }
+
     private void assemble() {
         while (building.size() < settings.maxEntries()) {
             if (head == null) {

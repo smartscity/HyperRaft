@@ -1,0 +1,623 @@
+{
+  "source": "2317276fd8d625e54bb378627283a64212e43367",
+  "patch": "fc20148627be1a90af0e47c1475c31865740f337aac8bbda97ddad171598cc0f",
+  "tests": [
+    "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest#disruptorTypesRemainInsideTheToolsMailboxAdapter()",
+    "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest#domainAndTransportModules_obeyDependencyDirection()",
+    "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest#implementationPackagesDoNotDependBackOnTheirOrchestrators()",
+    "io.hyperraft.runtime.architecture.ArchitectureBoundaryTest#peerIngressHandsOffToBoundedInboxBeforeSingleReplicaDispatcher()",
+    "io.hyperraft.runtime.architecture.ModuleGraphArchitectureTest#packageMapMatchesDirectGradleEdgesWithoutCycles()"
+  ],
+  "jars": {
+    "HdrHistogram-2.2.2.jar": {
+      "linux": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+      "gradle": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+      "identical": true,
+      "members": 108,
+      "diff": []
+    },
+    "LatencyUtils-2.0.3.jar": {
+      "linux": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
+      "gradle": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
+      "identical": true,
+      "members": 31,
+      "diff": []
+    },
+    "aeron-annotations-1.51.0.jar": {
+      "linux": "1756c681b04e2ae67fd3bcc871f2ae2249644c5b63c7effd4e3321f4b19491e6",
+      "gradle": "1756c681b04e2ae67fd3bcc871f2ae2249644c5b63c7effd4e3321f4b19491e6",
+      "identical": true,
+      "members": 46,
+      "diff": []
+    },
+    "aeron-client-1.51.0.jar": {
+      "linux": "81244eb957e0e3463fa1b512b16d329f7ec1d4f09137d41c30d69afe04549614",
+      "gradle": "81244eb957e0e3463fa1b512b16d329f7ec1d4f09137d41c30d69afe04549614",
+      "identical": true,
+      "members": 149,
+      "diff": []
+    },
+    "aeron-driver-1.51.0.jar": {
+      "linux": "1df9dc66d67475264c21ed501f752b228869da98f2fc2126bc8a5f46a4959f02",
+      "gradle": "1df9dc66d67475264c21ed501f752b228869da98f2fc2126bc8a5f46a4959f02",
+      "identical": true,
+      "members": 227,
+      "diff": []
+    },
+    "agrona-2.5.0.jar": {
+      "linux": "f6cb921f21e4fbcfa7a1e0654ac622ca168b8bf10ca89989cb6c0925bc8024c4",
+      "gradle": "f6cb921f21e4fbcfa7a1e0654ac622ca168b8bf10ca89989cb6c0925bc8024c4",
+      "identical": true,
+      "members": 309,
+      "diff": []
+    },
+    "animal-sniffer-annotations-1.17.jar": {
+      "linux": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53",
+      "gradle": "92654f493ecfec52082e76354f0ebf87648dc3d5cec2e3c3cdb947c016747a53",
+      "identical": true,
+      "members": 12,
+      "diff": []
+    },
+    "asm-6.0.jar": {
+      "linux": "dd8971c74a4e697899a8e95caae4ea8760ea6c486dc6b97b1795e75760420461",
+      "gradle": "dd8971c74a4e697899a8e95caae4ea8760ea6c486dc6b97b1795e75760420461",
+      "identical": true,
+      "members": 34,
+      "diff": []
+    },
+    "bolt-1.6.12.jar": {
+      "linux": "2a3db1bb77b4facb5f4bffac8c9c1f62540d76dcab2f374825fc2bccf7364c53",
+      "gradle": "2a3db1bb77b4facb5f4bffac8c9c1f62540d76dcab2f374825fc2bccf7364c53",
+      "identical": true,
+      "members": 240,
+      "diff": []
+    },
+    "byte-buddy-1.18.3.jar": {
+      "linux": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
+      "gradle": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
+      "identical": true,
+      "members": 6220,
+      "diff": []
+    },
+    "checker-qual-2.5.2.jar": {
+      "linux": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a",
+      "gradle": "64b02691c8b9d4e7700f8ee2e742dce7ea2c6e81e662b7522c9ee3bf568c040a",
+      "identical": true,
+      "members": 358,
+      "diff": []
+    },
+    "commons-io-2.20.0.jar": {
+      "linux": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+      "gradle": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+      "identical": true,
+      "members": 415,
+      "diff": []
+    },
+    "commons-lang3-3.18.0.jar": {
+      "linux": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+      "gradle": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+      "identical": true,
+      "members": 444,
+      "diff": []
+    },
+    "commons-math3-3.6.1.jar": {
+      "linux": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+      "gradle": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+      "identical": true,
+      "members": 1402,
+      "diff": []
+    },
+    "disruptor-4.0.0.jar": {
+      "linux": "c2ba80841541272bc815bcadab910d2d716aa563eca15762450ab4c889440505",
+      "gradle": "c2ba80841541272bc815bcadab910d2d716aa563eca15762450ab4c889440505",
+      "identical": true,
+      "members": 90,
+      "diff": []
+    },
+    "error_prone_annotations-2.2.0.jar": {
+      "linux": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
+      "gradle": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
+      "identical": true,
+      "members": 34,
+      "diff": []
+    },
+    "failureaccess-1.0.jar": {
+      "linux": "d084bef9cd07a8537a1753e4850a69b7e8bab1d1e22e9f3a1e4826309a7a2336",
+      "gradle": "d084bef9cd07a8537a1753e4850a69b7e8bab1d1e22e9f3a1e4826309a7a2336",
+      "identical": true,
+      "members": 15,
+      "diff": []
+    },
+    "guava-27.0-jre.jar": {
+      "linux": "63b09db6861011e7fb2481be7790c7fd4b03f0bb884b3de2ecba8823ad19bf3f",
+      "gradle": "63b09db6861011e7fb2481be7790c7fd4b03f0bb884b3de2ecba8823ad19bf3f",
+      "identical": true,
+      "members": 1988,
+      "diff": []
+    },
+    "hessian-3.5.5.jar": {
+      "linux": "0c80589112f82445d47d2ef19748f0cd81fa149dcc0b49f79d7d0791782da5e6",
+      "gradle": "0c80589112f82445d47d2ef19748f0cd81fa149dcc0b49f79d7d0791782da5e6",
+      "identical": true,
+      "members": 352,
+      "diff": []
+    },
+    "hyperraft-benchmark-0.1.0.jar": {
+      "linux": "3497ffd5206fb40eba2f8f0189a6b03578cc7df5d94b59244a289e20535e2c9b",
+      "gradle": "3497ffd5206fb40eba2f8f0189a6b03578cc7df5d94b59244a289e20535e2c9b",
+      "identical": true,
+      "members": 189,
+      "diff": []
+    },
+    "hyperraft-client-0.1.0.jar": {
+      "linux": "17c288b2513e9d6bddc16d15bfc6d8a8011b4dcc1cb73275cd781cb32df89b02",
+      "gradle": "17c288b2513e9d6bddc16d15bfc6d8a8011b4dcc1cb73275cd781cb32df89b02",
+      "identical": true,
+      "members": 46,
+      "diff": []
+    },
+    "hyperraft-consensus-0.1.0.jar": {
+      "linux": "b379afed501c10c109c3de7f99f3f885012aba9b583804f8f559b29c78fb9d1d",
+      "gradle": "b379afed501c10c109c3de7f99f3f885012aba9b583804f8f559b29c78fb9d1d",
+      "identical": true,
+      "members": 15,
+      "diff": []
+    },
+    "hyperraft-core-0.1.0.jar": {
+      "linux": "2cad747474877c60749eb312e6c3af7ce636a00a063adfdbce50e908483b32d8",
+      "gradle": "2cad747474877c60749eb312e6c3af7ce636a00a063adfdbce50e908483b32d8",
+      "identical": true,
+      "members": 94,
+      "diff": []
+    },
+    "hyperraft-discovery-0.1.0.jar": {
+      "linux": "2681a83dca09542473f2544c19fa5a2da158dafefdc78afbabff1e4e7176c23a",
+      "gradle": "2681a83dca09542473f2544c19fa5a2da158dafefdc78afbabff1e4e7176c23a",
+      "identical": true,
+      "members": 7,
+      "diff": []
+    },
+    "hyperraft-observability-0.1.0.jar": {
+      "linux": "a502927ebc864ec3af01ebb9962f09d5d94e162cc5972a0039bd5f61214f8a97",
+      "gradle": "a502927ebc864ec3af01ebb9962f09d5d94e162cc5972a0039bd5f61214f8a97",
+      "identical": true,
+      "members": 85,
+      "diff": []
+    },
+    "hyperraft-replication-0.1.0.jar": {
+      "linux": "61b8c7fa76b4c0af32482b486ed38196f3c4b80062e80cdde0368943e1bfcbdc",
+      "gradle": "61b8c7fa76b4c0af32482b486ed38196f3c4b80062e80cdde0368943e1bfcbdc",
+      "identical": true,
+      "members": 13,
+      "diff": []
+    },
+    "hyperraft-runtime-0.1.0.jar": {
+      "linux": "b7efadf1e407f522415683b9d5c321f2cac08fa2fac7da1893c2947f647ebbbe",
+      "gradle": "a584e1d6925dbb0c07db145c4dd4f7ae432ec13be27eb173b8951aae54e66041",
+      "identical": false,
+      "members": 271,
+      "diff": [
+        "io/hyperraft/runtime/replica/AppendMailbox$Accepted.class",
+        "io/hyperraft/runtime/replica/AppendMailbox$BatchFit.class",
+        "io/hyperraft/runtime/replica/AppendMailbox$Pair.class",
+        "io/hyperraft/runtime/replica/AppendMailbox$Seal.class",
+        "io/hyperraft/runtime/replica/AppendMailbox.class",
+        "io/hyperraft/runtime/replica/FollowerAppendBatch$Adjacent.class",
+        "io/hyperraft/runtime/replica/FollowerAppendBatch$Pairing.class",
+        "io/hyperraft/runtime/replica/FollowerAppendBatch.class",
+        "io/hyperraft/runtime/replica/FollowerAppendFlow$FollowerWrite.class",
+        "io/hyperraft/runtime/replica/FollowerAppendFlow.class",
+        "io/hyperraft/runtime/replica/LeaderAppendFlow.class",
+        "io/hyperraft/runtime/replica/LeaderPublication.class",
+        "io/hyperraft/runtime/replica/LeaderReplicationFlow.class",
+        "io/hyperraft/runtime/replica/LeaderReplicationSession$Acknowledgement.class",
+        "io/hyperraft/runtime/replica/LeaderReplicationSession$Request.class",
+        "io/hyperraft/runtime/replica/LeaderReplicationSession.class",
+        "io/hyperraft/runtime/replica/LeaderReservations$Handoff.class",
+        "io/hyperraft/runtime/replica/LeaderReservations$Mode.class",
+        "io/hyperraft/runtime/replica/LeaderReservations.class",
+        "io/hyperraft/runtime/replica/PeerReplicationWindow.class",
+        "io/hyperraft/runtime/replica/PublicationSchedule$Pair.class",
+        "io/hyperraft/runtime/replica/PublicationSchedule$Phase.class",
+        "io/hyperraft/runtime/replica/PublicationSchedule.class",
+        "io/hyperraft/runtime/replica/ReplicaInbox$Append.class",
+        "io/hyperraft/runtime/replica/ReplicaInbox$Change.class",
+        "io/hyperraft/runtime/replica/ReplicaInbox$MembershipAction.class",
+        "io/hyperraft/runtime/replica/ReplicaInbox$Transfer.class",
+        "io/hyperraft/runtime/replica/ReplicaInbox.class",
+        "io/hyperraft/runtime/replica/WriteTuning.class"
+      ]
+    },
+    "hyperraft-server-0.1.0.jar": {
+      "linux": "804342d68222aa2033133e859bc9afdb068a22c9f236fa3790f4d4c70a8ec6c8",
+      "gradle": "5e8d7bf84603b711769bc1ba7c3fb4882b4ff33b46b84b0b1566d2312e11aa2e",
+      "identical": false,
+      "members": 73,
+      "diff": []
+    },
+    "hyperraft-storage-0.1.0.jar": {
+      "linux": "f36fa7b9488784e2ef4ef7442af029e499fec1adaf920baf0cd0c14df17cb48a",
+      "gradle": "3e6bd6693269ca37c18edcfcfea55f77ee3b69bcaff497f027397bec3f6769e7",
+      "identical": false,
+      "members": 83,
+      "diff": []
+    },
+    "hyperraft-tools-0.1.0.jar": {
+      "linux": "87ea03ebb30f8eddfeede488f28b9a412ea255e0e0787ce732d55668a2628564",
+      "gradle": "87ea03ebb30f8eddfeede488f28b9a412ea255e0e0787ce732d55668a2628564",
+      "identical": true,
+      "members": 23,
+      "diff": []
+    },
+    "hyperraft-transport-0.1.0.jar": {
+      "linux": "202607baf1b98179d5f7af963e3f8d08bba05fa1525c81f838044a35a498a831",
+      "gradle": "a9e2b87591a419be9309a2bdbe2fa508244885a8526aa50cb5c4100cd111ea1c",
+      "identical": false,
+      "members": 142,
+      "diff": []
+    },
+    "hyperraft-transport-aeron-0.1.0.jar": {
+      "linux": "f9d2674d9b69049317ebd5e21bcaeb2895646ef72106866567e42b2b089663b6",
+      "gradle": "c71caae11d5e4aaadedb75a62bb28d31be05c17e9b93571abe5a0f7bc934fc2f",
+      "identical": false,
+      "members": 31,
+      "diff": []
+    },
+    "j2objc-annotations-1.1.jar": {
+      "linux": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6",
+      "gradle": "2994a7eb78f2710bd3d3bfb639b2c94e219cedac0d4d084d516e78c16dddecf6",
+      "identical": true,
+      "members": 23,
+      "diff": []
+    },
+    "jackson-annotations-2.21.jar": {
+      "linux": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+      "gradle": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+      "identical": true,
+      "members": 89,
+      "diff": []
+    },
+    "jackson-core-2.21.7.jar": {
+      "linux": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261",
+      "gradle": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261",
+      "identical": true,
+      "members": 286,
+      "diff": []
+    },
+    "jackson-databind-2.21.7.jar": {
+      "linux": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1",
+      "gradle": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1",
+      "identical": true,
+      "members": 852,
+      "diff": []
+    },
+    "jctools-core-2.1.1.jar": {
+      "linux": "21d1f6c06bca41fc8ededed6dbc7972cff668299f1e4c79ca62a9cb39f2fb4f8",
+      "gradle": "21d1f6c06bca41fc8ededed6dbc7972cff668299f1e4c79ca62a9cb39f2fb4f8",
+      "identical": true,
+      "members": 207,
+      "diff": []
+    },
+    "jmh-core-1.37.jar": {
+      "linux": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+      "gradle": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+      "identical": true,
+      "members": 363,
+      "diff": []
+    },
+    "jna-5.14.0.jar": {
+      "linux": "34ed1e1f27fa896bca50dbc4e99cf3732967cec387a7a0d5e3486c09673fe8c6",
+      "gradle": "34ed1e1f27fa896bca50dbc4e99cf3732967cec387a7a0d5e3486c09673fe8c6",
+      "identical": true,
+      "members": 188,
+      "diff": []
+    },
+    "jopt-simple-5.0.4.jar": {
+      "linux": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+      "gradle": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+      "identical": true,
+      "members": 71,
+      "diff": []
+    },
+    "jraft-core-1.4.1.jar": {
+      "linux": "bb263a996f3ab831859c579242b6b19eb978d78aaa6d9093e094896e0af26d1b",
+      "gradle": "bb263a996f3ab831859c579242b6b19eb978d78aaa6d9093e094896e0af26d1b",
+      "identical": true,
+      "members": 680,
+      "diff": []
+    },
+    "jspecify-1.0.0.jar": {
+      "linux": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+      "gradle": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+      "identical": true,
+      "members": 14,
+      "diff": []
+    },
+    "jsr305-3.0.2.jar": {
+      "linux": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+      "gradle": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+      "identical": true,
+      "members": 46,
+      "diff": []
+    },
+    "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": {
+      "linux": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+      "gradle": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+      "identical": true,
+      "members": 7,
+      "diff": []
+    },
+    "metrics-core-4.0.2.jar": {
+      "linux": "750e2aed52ca23dd1583352b764d5562161ef2f3b7b702f29a170ea6fe6c6bfb",
+      "gradle": "750e2aed52ca23dd1583352b764d5562161ef2f3b7b702f29a170ea6fe6c6bfb",
+      "identical": true,
+      "members": 91,
+      "diff": []
+    },
+    "micrometer-commons-1.16.0.jar": {
+      "linux": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
+      "gradle": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
+      "identical": true,
+      "members": 54,
+      "diff": []
+    },
+    "micrometer-core-1.16.0.jar": {
+      "linux": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
+      "gradle": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
+      "identical": true,
+      "members": 643,
+      "diff": []
+    },
+    "micrometer-observation-1.16.0.jar": {
+      "linux": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
+      "gradle": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
+      "identical": true,
+      "members": 81,
+      "diff": []
+    },
+    "micrometer-registry-prometheus-1.16.0.jar": {
+      "linux": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
+      "gradle": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
+      "identical": true,
+      "members": 26,
+      "diff": []
+    },
+    "netty-all-4.1.42.Final.jar": {
+      "linux": "6d79d4ac3e999c91bb9137128c532ce322a8fe439c28ae8fb8ae0fde622245f9",
+      "gradle": "6d79d4ac3e999c91bb9137128c532ce322a8fe439c28ae8fb8ae0fde622245f9",
+      "identical": true,
+      "members": 2779,
+      "diff": []
+    },
+    "prometheus-metrics-config-1.4.2.jar": {
+      "linux": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
+      "gradle": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
+      "identical": true,
+      "members": 39,
+      "diff": []
+    },
+    "prometheus-metrics-core-1.4.2.jar": {
+      "linux": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
+      "gradle": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
+      "identical": true,
+      "members": 75,
+      "diff": []
+    },
+    "prometheus-metrics-exposition-formats-1.4.2.jar": {
+      "linux": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
+      "gradle": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
+      "identical": true,
+      "members": 826,
+      "diff": []
+    },
+    "prometheus-metrics-exposition-textformats-1.4.2.jar": {
+      "linux": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
+      "gradle": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
+      "identical": true,
+      "members": 23,
+      "diff": []
+    },
+    "prometheus-metrics-model-1.4.2.jar": {
+      "linux": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
+      "gradle": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
+      "identical": true,
+      "members": 93,
+      "diff": []
+    },
+    "prometheus-metrics-tracer-common-1.4.2.jar": {
+      "linux": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
+      "gradle": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
+      "identical": true,
+      "members": 13,
+      "diff": []
+    },
+    "protobuf-java-3.25.5.jar": {
+      "linux": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+      "gradle": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+      "identical": true,
+      "members": 754,
+      "diff": []
+    },
+    "rocksdbjni-8.8.1.jar": {
+      "linux": "012750e10b9c739246dc0ba59ef9b248dd8e31e0df359f8493e8a1aa9596b7ae",
+      "gradle": "012750e10b9c739246dc0ba59ef9b248dd8e31e0df359f8493e8a1aa9596b7ae",
+      "identical": true,
+      "members": 259,
+      "diff": []
+    },
+    "slf4j-api-1.7.21.jar": {
+      "linux": "1d5aeb6bd98b0fdd151269eae941c05f6468a791ea0f1e68d8e7fe518af3e7df",
+      "gradle": "1d5aeb6bd98b0fdd151269eae941c05f6468a791ea0f1e68d8e7fe518af3e7df",
+      "identical": true,
+      "members": 46,
+      "diff": []
+    },
+    "sofa-common-tools-1.4.0.jar": {
+      "linux": "e6ceb045e214bd75652527ca5828a5a6c2ddbd930734055f4449d98f6eb3e3bf",
+      "gradle": "e6ceb045e214bd75652527ca5828a5a6c2ddbd930734055f4449d98f6eb3e3bf",
+      "identical": true,
+      "members": 193,
+      "diff": []
+    }
+  },
+  "command": "./gradlew --offline --no-daemon --max-workers=1 --console=plain -PincludeBenchmark=true :hyperraft-runtime:test --tests io.hyperraft.runtime.architecture.* :hyperraft-benchmark:installDist",
+  "bytecode": {
+    "sources": 12,
+    "classCount": 31,
+    "compiledWithoutParameters": [
+      "javac",
+      "-J-XX:ActiveProcessorCount=1",
+      "-J-Xmx164m",
+      "--release",
+      "21",
+      "-g",
+      "-processorpath",
+      "deps/lombok-1.18.48.jar",
+      "-classpath",
+      "baseline/*:deps/*",
+      "-d",
+      "comparison",
+      "v02/AppendMailbox.java",
+      "v02/FollowerAppendBatch.java",
+      "v02/FollowerAppendFlow.java",
+      "v02/LeaderAppendFlow.java",
+      "v02/LeaderPublication.java",
+      "v02/LeaderReplicationFlow.java",
+      "v02/LeaderReplicationSession.java",
+      "v02/LeaderReservations.java",
+      "v02/PeerReplicationWindow.java",
+      "v02/PublicationSchedule.java",
+      "v02/ReplicaInbox.java",
+      "v02/WriteTuning.java"
+    ],
+    "differentWithoutParameters": [],
+    "javapGradle": "00c299d0c6e72f617284f3f6d1b671b339e4f4a54febc2e54948c093cb18c2a2",
+    "javapMeasured": "00c299d0c6e72f617284f3f6d1b671b339e4f4a54febc2e54948c093cb18c2a2",
+    "classFiles": {
+      "io/hyperraft/runtime/replica/AppendMailbox$Accepted.class": [
+        "ab5b2164561a49f3b2e18d71c582573c8ec14513a3634f3975f3d9f56fb2e50a",
+        "634e3fa89f0d35bdf555e37c7bf691dacacf12f031e1917b687f3f6947ea6b1e"
+      ],
+      "io/hyperraft/runtime/replica/AppendMailbox$BatchFit.class": [
+        "8706c3a012867ce673b54bf591b18ca36da3a7a24c26529953042b8e733ac4f1",
+        "1dd9ddcd3049d47f5ce3d74124cc5f03b49c5b92b044d6dedaa69d76cb945e38"
+      ],
+      "io/hyperraft/runtime/replica/AppendMailbox$Pair.class": [
+        "909562d184a436dd3f728c6e7fe719e43a689f312f6f2bcd82c1ef19503b92a8",
+        "02689a5826d549c1795fd60d24c16c403299818587fec4e356bf29af339b5973"
+      ],
+      "io/hyperraft/runtime/replica/AppendMailbox$Seal.class": [
+        "ae93eb6123ed2be641aaea633090785e3913af71103eafd55d6879e34cf65ed3",
+        "6300e692d2d81108ad635c85a9c8f25db7cf7b64a777f44f387d88592663f0ed"
+      ],
+      "io/hyperraft/runtime/replica/AppendMailbox.class": [
+        "22ab6f840b6d439b9bf700d6e248035e93b9bab2e135c339b85a350393191f8c",
+        "d653a158028946047147880f50c3a2973b8031b0ef2c5ba0899cf5a7387f166f"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendBatch$Adjacent.class": [
+        "a395b9a39d363edfc9fbe696e2485a910871a981801951ef9b9837c955fbdf26",
+        "eb8442db191670ddc6e2c842396709a81c042798582d8e2cb5f508e9de5ef84d"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendBatch$Pairing.class": [
+        "30928e9c86079efc4a904049760e865b3aa041f26d630d846e7a2d177e14ca12",
+        "008ffc97c13871a242e2667602f0cf0ce3808341770ad6031099f749bd493996"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendBatch$Selection.class": [
+        "8100d1912cf1b8c7711d4efa58d907c5b2b6333ca116b8b8316455f146d098b9",
+        "8100d1912cf1b8c7711d4efa58d907c5b2b6333ca116b8b8316455f146d098b9"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendBatch.class": [
+        "0e9806ad7cfba106450a9492c11306b3ec586a01123cdb6d0b89e6a4652c571b",
+        "d72687648ec70cc1a9cf516135a8ce9dd5de71a9b8c55d59820e80ca18535320"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendFlow$FollowerWrite.class": [
+        "84be8666f00696eae81760030a3aaff0429f94c105aae532206ddd417234b8b2",
+        "9835dd384b4b46ad4f1830a58201263e3a7c74a9a54e938861990190e8827c42"
+      ],
+      "io/hyperraft/runtime/replica/FollowerAppendFlow.class": [
+        "e66ad51bee6f22759b3594d9b3e875bc2952f4237dfde240bc96c8b7aa74c3c9",
+        "86d2eed583b5e32e3893b7eb66025e066165be7649808db3a5c439b1c616ccf5"
+      ],
+      "io/hyperraft/runtime/replica/LeaderAppendFlow.class": [
+        "de9eb4580727571a7d73e0c1179f8790541a3af5189f621fcf96bfdbba8277a9",
+        "161ef0b444e3245d8ac1cedbec896964a283c8b29a140b171fce2039e6946ba7"
+      ],
+      "io/hyperraft/runtime/replica/LeaderPublication.class": [
+        "9b1d813f6ff0ae08e07c30fe8b234162576a9fe0445346412c610f353f6d847e",
+        "e663fd750102cf22319559dfba874097f40ffbe0d4649305939943f941e231e9"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReplicationFlow$1.class": [
+        "c0d1f96cfadf72987bf1af7b1f2c1588d3f065998d98edec9ae357294b364708",
+        "c0d1f96cfadf72987bf1af7b1f2c1588d3f065998d98edec9ae357294b364708"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReplicationFlow.class": [
+        "c358ffe453f47659b6fe11198d4b028aa03d445a02c69472a14a8302b8a852e6",
+        "7afc2d3e6876e96346ec416e825c2dfe31e0672096f2f95e1da0f6ceb85183ce"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReplicationSession$Acknowledgement.class": [
+        "a5a9581249e61fbf1f8dd2792054491e52b697ec0efa61ccde49ab8da9148a09",
+        "a814b58956f493144e172492b278d2e1f95f447151a3dd4b4efbaeb7983d9a0a"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReplicationSession$Request.class": [
+        "d63d6b30ff4adbf0128ffae89a33f47a6cbb695a9553e2c8d4dfc442e084188d",
+        "3904c823259b96ae93726258aca5833ab06f2a3fe9122f69219a3c58499a6553"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReplicationSession.class": [
+        "a8f5c5e7254659e0690e05c46c5523bfe923720ff41b25c5edbb960066434034",
+        "ed1068d9733addf0e355bac69b882868e289812ad359a127bfe24e1e0f687b91"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReservations$Handoff.class": [
+        "0412202e4036d1b89128e7ad35f208737a0f4ebea1ed9a8c206b13910101d720",
+        "6494014afe999595029a6b110fb2fb0fda183f754385bc1ac1bced5079377907"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReservations$Mode.class": [
+        "ff8c106036b6b833292f5ccbbd4d78cb3495120b5653eb1b0b358f4318e52c29",
+        "4da6b3a080148728390a00c4e4a46e3b0ad7eb9fff9500c9f31b28001527df85"
+      ],
+      "io/hyperraft/runtime/replica/LeaderReservations.class": [
+        "a5e253e68484a4cd203e426d3784be37feae2baab80e9d717db49935e58579f6",
+        "3587d7d08138f66ad20848c74bdc2fe12ae8212535b969dd7170d21e8f7c03d1"
+      ],
+      "io/hyperraft/runtime/replica/PeerReplicationWindow.class": [
+        "e40dfff68436f864ba1b4bea6dbdad45a156269b151acc96fde6dd605ff93285",
+        "ec7dc6574afea1772fe265455c467216d06d9e1aca441409db9e16ba5c08e4e0"
+      ],
+      "io/hyperraft/runtime/replica/PublicationSchedule$Pair.class": [
+        "d36ac4b0c7ab7bd3f99fa6f27dc59bdd27458deb3e24edb9d1d01673144bdd80",
+        "4f852f7ca927eeadc969241f8995d7f0d642bfb361ee9b10fb06efa891ecd11c"
+      ],
+      "io/hyperraft/runtime/replica/PublicationSchedule$Phase.class": [
+        "2f142cf1de965eca7b4274b6b9377f9b235c694e4a23547a6b8c359006c64ce6",
+        "6ffb0af076575096aa80e7c9d249ef49ff4414dcd578f2dceb0f809b5ed4e2a7"
+      ],
+      "io/hyperraft/runtime/replica/PublicationSchedule.class": [
+        "15dd3d5ad0f32562796e8825b0af906f73a4f88c83a61b88e181440083225ed0",
+        "83a7c0ca71bc309749b390629fa48f680d403331b2aa5426d2d97eeda217ae83"
+      ],
+      "io/hyperraft/runtime/replica/ReplicaInbox$Append.class": [
+        "ea52d1be5506bf162adc0482836cf3a1ebd21d1efdc7695223cd40c6d283bd17",
+        "ff85244fe04ea0e975cecdae61bb4ca1ce6ce06aecdf927a0351f996d74e245d"
+      ],
+      "io/hyperraft/runtime/replica/ReplicaInbox$Change.class": [
+        "597db21d239845eb85552c202eb3540ed0563d633b01deb503514502ce00e040",
+        "09414a582e38ba530d5f85eba496bd22a4bd326f27c924d5e4171601183f0af9"
+      ],
+      "io/hyperraft/runtime/replica/ReplicaInbox$MembershipAction.class": [
+        "44410aad37f00123233b5091821099da98e7a99a2f4a407df1c9ecb038f61c31",
+        "d06009eda097160fc103061b45885c60e1070f5c13acacb2db57c2c619fce80f"
+      ],
+      "io/hyperraft/runtime/replica/ReplicaInbox$Transfer.class": [
+        "edb48ee1f789e9e9ce0e63ebe48a8b1980a338d68db24a4e63b2d51f7522bda2",
+        "d3a57299ee3d916865a1bb3291264906ca9be1b703865ccbafcbc01f0cf60f40"
+      ],
+      "io/hyperraft/runtime/replica/ReplicaInbox.class": [
+        "0541307995b0d402b318a973abcc27e9ddbd06e35b5dc64b9c7dd4c5fddd2a45",
+        "5053fc40478c1a9133401d19b6c3feb1a0cb7bfffbebaf101b41e0b7e7aeb095"
+      ],
+      "io/hyperraft/runtime/replica/WriteTuning.class": [
+        "3c8ca4facf34725992a9817bbca8df8cf3eed78c9095f9efaa5ef3141fc5ea5b",
+        "c2eb8f6db7676bd5c4f1f43acd2a2e0253cf45a13ddfecee6b3e328968ef1107"
+      ]
+    }
+  }
+}

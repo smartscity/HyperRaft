@@ -57,6 +57,32 @@ final class LeaderReservations {
         }
     }
 
+    /**
+     * The caller owns the pair. This operation must settle only the extra
+     * admission on failure, even if binding an application ticket throws.
+     */
+    LeaderPublication extendPublication(LeaderPublication pair, LeaderAppendOpportunity opportunity) {
+        var tail = pair.entries().getLast();
+        if (!opportunity.available()) {
+            return pair;
+        }
+        var extra = opportunity.inbox().takeSuffix(tail.term());
+        if (extra.isEmpty()) {
+            return pair;
+        }
+        LeaderAppendBatch suffix = null;
+        try {
+            suffix = bind(extra, tail.index(), tail.term());
+            return pair.extend(suffix);
+        } catch (RuntimeException | Error failure) {
+            if (suffix != null) {
+                suffix.release().run();
+            }
+            extra.forEach(request -> request.result().completeExceptionally(failure));
+            throw failure;
+        }
+    }
+
     boolean occupied() {
         return held != null;
     }
@@ -73,7 +99,7 @@ final class LeaderReservations {
      * budget. Never poll for more slots or allocate a second reservation.
      */
     boolean canOfferWhilePaced() {
-        return mode == Mode.PACED && held != null && offered == null;
+        return mode == Mode.PACED && held != null && held.second() == null && offered == null;
     }
 
     /**
@@ -95,6 +121,32 @@ final class LeaderReservations {
      */
     boolean canAttachToTail() {
         return mode == Mode.PACED && held == null;
+    }
+
+    /**
+     * Preserve a complete successor across an intervening peer turn. The
+     * reservation owns the first batch already. Both suffixes transfer
+     * together or remain queued. Never extend an offered predecessor.
+     */
+    boolean reserveWhole(LeaderAppendOpportunity opportunity) {
+        if (!canOfferWhilePaced() || held.entries().size() != HotRefill.ENTRIES
+                || !opportunity.available()) {
+            return false;
+        }
+        var tail = held.entries().getLast();
+        var pair = opportunity.inbox().takePair(tail.term());
+        if (pair == null) {
+            return false;
+        }
+        var extra = bindPair(pair, tail.index(), tail.term());
+        try {
+            held = LeaderPublication.pair(held.first(), extra.first()).extend(extra.second());
+            return true;
+        } catch (RuntimeException | Error failure) {
+            extra.release();
+            extra.fail(failure);
+            throw failure;
+        }
     }
 
     boolean canExtend() {

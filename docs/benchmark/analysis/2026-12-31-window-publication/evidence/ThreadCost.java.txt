@@ -1,0 +1,59 @@
+package io.hyperraft.benchmark;
+
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Captures the isolated child JVM only, outside the timed driver interval. */
+final class ThreadCost {
+    private static String role(java.lang.management.ThreadInfo info) {
+        for (var frame : info.getStackTrace()) {
+            String name = frame.getClassName();
+            if (name.endsWith(".ReplicaDispatcher")) return "dispatcher";
+            if (name.endsWith(".AeronPeerTransport")) return "peer";
+            if (name.endsWith(".AeronWriteServer")) return "rpc";
+            if (name.endsWith(".StateStripe")) return "apply";
+        }
+        return "";
+    }
+
+    static Map<String, Object> snapshot() throws Exception {
+        var snapshot = new LinkedHashMap<String, Object>();
+        snapshot.put("start", System.nanoTime());
+        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var threads = new LinkedHashMap<String, Object>();
+        for (long id : bean.getAllThreadIds()) {
+            var info = bean.getThreadInfo(id, 24);
+            if (info != null) {
+                threads.put(Long.toString(id), Map.of("name", info.getThreadName(),
+                        "role", role(info), "cpu", bean.getThreadCpuTime(id), "bytes", bean.getThreadAllocatedBytes(id)));
+            }
+        }
+        var nativeCpu = new LinkedHashMap<String, Object>();
+        try (var entries = Files.newDirectoryStream(Path.of("/proc/self/task"))) {
+            for (Path task : entries) {
+                try {
+                    String name = Files.readString(task.resolve("comm")).trim();
+                    if (name.matches("C[12] Compiler.*|GC Thread.*|G1 .*|VM Thread.*|Sweeper thread.*")) {
+                        long nanos = Long.parseLong(Files.readString(task.resolve("schedstat")).split(" ")[0]);
+                        nativeCpu.put(task.getFileName().toString(), Map.of("name", name, "cpu", nanos));
+                    }
+                } catch (NoSuchFileException terminated) {
+                    // Disappearing threads are not paired.
+                }
+            }
+        }
+        snapshot.put("javaThreads", threads);
+        snapshot.put("vmThreads", nativeCpu);
+        snapshot.put("turns",bench.Turns.capture());
+        snapshot.put("journal", io.hyperraft.storage.log.JournalForces.capture());
+        try (var lines = Files.lines(Path.of("/proc/stat"))) {
+            snapshot.put("ticks",lines.filter(t -> t.startsWith("cpu0 ") || t.startsWith("cpu2 ")).toList());
+        }
+        snapshot.put("end", System.nanoTime());
+        return snapshot;
+    }
+}

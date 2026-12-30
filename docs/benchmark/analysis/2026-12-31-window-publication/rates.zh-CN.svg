@@ -1,0 +1,28 @@
+<svg width="1100" height="578" viewBox="0 0 1100 578" xmlns="http://www.w3.org/2000/svg"><rect width="1100" height="578" fill="#f6f9fc"/><g font-family="Helvetica Neue,Arial,PingFang SC,sans-serif">
+<text x="30" y="42" font-size="27" fill="#172B45" text-anchor="start" font-weight="700">持续写入吞吐  ·  每组各三轮</text>
+<text x="30" y="78" font-size="18" fill="#577088" text-anchor="start" font-weight="500">组 1 两槽  ·  组 2 和组 3 四槽  ·  每次计入后 8,192 笔  ·  单位 TPS</text>
+<text x="30" y="129" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">1   main</text>
+<rect x="202" y="106" width="449.54" height="32" rx="5" fill="#395685"/>
+<text x="1065" y="129" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">9,828.16</text>
+<text x="30" y="185" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">1   JRaft</text>
+<rect x="202" y="162" width="502.42" height="32" rx="5" fill="#be6828"/>
+<text x="1065" y="185" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">10,984.38</text>
+<text x="30" y="241" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">2   main</text>
+<rect x="202" y="218" width="473.84" height="32" rx="5" fill="#395685"/>
+<text x="1065" y="241" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">10,359.50</text>
+<text x="30" y="297" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">2   JRaft</text>
+<rect x="202" y="274" width="720.23" height="32" rx="5" fill="#be6828"/>
+<text x="1065" y="297" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">15,746.27</text>
+<text x="30" y="353" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">2   三批合写</text>
+<rect x="202" y="330" width="521.10" height="32" rx="5" fill="#047965"/>
+<text x="1065" y="353" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">11,392.77</text>
+<text x="30" y="409" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">3   main</text>
+<rect x="202" y="386" width="508.60" height="32" rx="5" fill="#395685"/>
+<text x="1065" y="409" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">11,119.50</text>
+<text x="30" y="465" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">3   JRaft</text>
+<rect x="202" y="442" width="735.00" height="32" rx="5" fill="#be6828"/>
+<text x="1065" y="465" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">16,069.25</text>
+<text x="30" y="521" font-size="18" fill="#172B45" text-anchor="start" font-weight="500">3   预留整批</text>
+<rect x="202" y="498" width="546.16" height="32" rx="5" fill="#047965"/>
+<text x="1065" y="521" font-size="20" fill="#172B45" text-anchor="end" font-weight="600">11,940.63</text>
+</g></svg>

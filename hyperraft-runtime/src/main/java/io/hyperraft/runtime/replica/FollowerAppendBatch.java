@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Binds at most two original follower RPCs to one storage operation.
+ * Binds at most three original follower RPCs to one storage operation.
  *
- * <p>The dispatcher authorizes at most the next queued request, without waiting.
+ * <p>The dispatcher authorizes a bounded contiguous prefix, without waiting.
  * Current-term DATA must extend a matching durable tail. An enabled follower
  * can share that publication with an adjacent commit advance. The original
  * identities and progress limits survive handoff to the worker. Only the first
@@ -81,7 +81,32 @@ record FollowerAppendBatch(List<PeerRequest<Replication>> requests) {
     }
 
     /**
-     * Reuses the first decision at the write boundary. Both RPCs must extend
+     * Claim one additional full DATA head behind a proven pair. The third
+     * identity must be distinct from both earlier requests. Recheck control
+     * work at the inbox transfer and never wait for more messages.
+     */
+    FollowerAppendBatch extend(ReplicaInbox inbox) {
+        if (requests.size() != 2) {
+            return this;
+        }
+        var first = requests.getFirst();
+        var second = requests.getLast();
+        if (!HotRefill.full(first.payload()) || !HotRefill.full(second.payload())) {
+            return this;
+        }
+        var adjacent = new Adjacent(second, Pairing.DATA_ONLY, 0, inbox);
+        var third = inbox.takeAdjacentReplication(message -> {
+            if (message.requestId() == first.id()) {
+                return null;
+            }
+            var next = adjacent.decode(message);
+            return next != null && HotRefill.full(next.payload()) ? next : null;
+        });
+        return third == null ? this : new FollowerAppendBatch(List.of(first, second, third));
+    }
+
+    /**
+     * Reuses the first decision at the write boundary. All RPCs must extend
      * the frozen durable tail. Even a heartbeat advertising a future commit
      * can only contribute the prefix that it actually confirmed.
      */
@@ -90,15 +115,28 @@ record FollowerAppendBatch(List<PeerRequest<Replication>> requests) {
             return head;
         }
         Replication first = requests.getFirst().payload();
-        Replication next = requests.getLast().payload();
+        Replication next = requests.get(1).payload();
         if (!head.accepted() || first.prevLogIndex() != durableTail
                 || head.keepIndex() != durableTail || head.matchIndex() != next.prevLogIndex()
                 || !head.replacement().equals(first.entries())) {
             throw new IllegalStateException("follower publication lost its authorized prefix");
         }
         long commit = Math.max(head.commitIndex(), eligibleCommit(next));
-        return new Decision(true, matched(next), 0, durableTail,
-                concatenate(head.replacement(), next.entries()), commit);
+        if (requests.size() == 2) {
+            return new Decision(true, matched(next), 0, durableTail,
+                    concatenate(head.replacement(), next.entries()), commit);
+        }
+        var third = requests.getLast().payload();
+        if (requests.size() != 3 || matched(next) != third.prevLogIndex()
+                || matchedTerm(next) != third.prevLogTerm() || next.term() != third.term()) {
+            throw new IllegalStateException("invalid third replication prefix");
+        }
+        var entries = new ArrayList<LogEntry>(3 * HotRefill.ENTRIES);
+        entries.addAll(head.replacement());
+        entries.addAll(next.entries());
+        entries.addAll(third.entries());
+        return new Decision(true, matched(third), 0, durableTail, entries,
+                Math.max(commit, eligibleCommit(third)));
     }
 
     private static List<LogEntry> concatenate(List<LogEntry> first, List<LogEntry> second) {

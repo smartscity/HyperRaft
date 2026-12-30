@@ -1,0 +1,20 @@
+{
+  "v01": [
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightLeaderTest]/[test-template:qualifyOnlyCoveredLocalPrefix(int, java.nio.file.Path)]/[test-template-invocation:#1]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightLeaderTest]/[test-template:qualifyOnlyCoveredLocalPrefix(int, java.nio.file.Path)]/[test-template-invocation:#2]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightLeaderTest]/[test-template:qualifyOnlyCoveredLocalPrefix(int, java.nio.file.Path)]/[test-template-invocation:#3]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightLeaderTest]/[test-template:qualifyOnlyCoveredLocalPrefix(int, java.nio.file.Path)]/[test-template-invocation:#4]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#1]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#2]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#3]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#4]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#5]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.FlightFollowerTest]/[test-template:lateOrQueuedTriple(int, int, java.nio.file.Path)]/[test-template-invocation:#6]"
+  ],
+  "v02": [
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.WindowReservationTest]/[test-template:settleTwoPublications(int, java.nio.file.Path)]/[test-template-invocation:#1]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.WindowReservationTest]/[test-template:settleTwoPublications(int, java.nio.file.Path)]/[test-template-invocation:#2]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.WindowReservationTest]/[test-template:settleTwoPublications(int, java.nio.file.Path)]/[test-template-invocation:#3]",
+    "[engine:junit-jupiter]/[class:io.hyperraft.runtime.replica.WindowReservationTest]/[test-template:settleTwoPublications(int, java.nio.file.Path)]/[test-template-invocation:#4]"
+  ]
+}

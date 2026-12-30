@@ -7,6 +7,10 @@ package io.hyperraft.runtime.replica;
 final class WriteTuning {
     private WriteTuning() {}
 
+    static boolean windowPublication() {
+        return Boolean.getBoolean("hyperraft.experimental.windowPublication");
+    }
+
     static boolean coordinated() {
         return Boolean.getBoolean("hyperraft.experimental.coordinatedWrites");
     }

@@ -115,6 +115,14 @@ final class LeaderReplicationSession {
         return refillBudget == 0 || window == null ? null : window.get(reply.id());
     }
 
+    /**
+     * A fourth slot leaves room for one outstanding predecessor. Every
+     * individual reservation must still pass the live credit check.
+     */
+    boolean wideWindow() {
+        return windowSettings.maxRequests() == 4 && windowSettings.maxBytes() >= 4 * 48 * 1024;
+    }
+
     boolean pairedWindow() {
         return refillBudget > 0;
     }

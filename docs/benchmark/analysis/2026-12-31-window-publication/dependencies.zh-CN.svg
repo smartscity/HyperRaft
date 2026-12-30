@@ -1,0 +1,33 @@
+<svg width="1200" height="316" viewBox="0 0 1200 316" xmlns="http://www.w3.org/2000/svg">
+<rect width="1200" height="316" fill="#F7FAFD"/><g font-family="Helvetica Neue, Arial, PingFang SC, sans-serif">
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#5E7189"/></marker></defs>
+<path d="M133 139H150V58H169" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M359 58H386" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M556 58H584V126H611" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M133 151H150V194H169" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M556 194H584V164H611" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M778 145H802" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M971 145H998" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M1090 187V230" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M999 261H490" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<path d="M310 261H75V180" fill="none" stroke="#5E7189" stroke-width="2.3" marker-end="url(#arrow)"/>
+<rect x="16" y="109" width="117" height="71" rx="9" fill="#E2EBF6"/>
+<text x="74.5" y="150.5" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">准入</text>
+<rect x="614" y="103" width="164" height="84" rx="9" fill="#D6EEE9"/>
+<text x="696.0" y="151.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">当前任期多数派</text>
+<rect x="805" y="103" width="166" height="84" rx="9" fill="#D6EEE9"/>
+<text x="888.0" y="151.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">持久提交</text>
+<rect x="1001" y="103" width="179" height="84" rx="9" fill="#E2EBF6"/>
+<text x="1090.5" y="151.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">按序执行</text>
+<rect x="999" y="233" width="181" height="56" rx="9" fill="#E2EBF6"/>
+<text x="1089.5" y="267.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">真实回执</text>
+<rect x="172" y="26" width="187" height="64" rx="9" fill="#E2EBF6"/>
+<text x="265.5" y="64.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">日志写入和同步</text>
+<rect x="172" y="162" width="384" height="64" rx="9" fill="#E2EBF6"/>
+<text x="364.0" y="200.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">复制与副本持久化</text>
+<rect x="389" y="26" width="167" height="64" rx="9" fill="#D6EEE9"/>
+<text x="472.5" y="64.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">本地持久化</text>
+<rect x="310" y="233" width="177" height="56" rx="9" fill="#E2EBF6"/>
+<text x="398.5" y="267.0" font-size="17" fill="#12324F" text-anchor="middle" font-weight="600">新请求</text>
+</g>
+</svg>

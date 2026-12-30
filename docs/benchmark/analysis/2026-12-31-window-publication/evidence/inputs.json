@@ -1,0 +1,46 @@
+{
+  "v01": {
+    "jars": {
+      "hyperraft-runtime-0.1.0.jar": "ea8640e4a4183c2f5220581a246eaaf5bbadcf312f71d255b4e9bbf03ed5ec71"
+    },
+    "originalPatch": "d18becb9cbf2d11aad47bc479b36f064052d81411cc6295a44a52095fd1fd1fb",
+    "patch": "54dcad9e3c584238e8f000125e976d88f54ac00671895703f4e721d89c34c40d",
+    "selected": "87834f5dd7d0525780cc42435e172d187ec4dfeed70ff37079dae5f709a09fb1",
+    "source": {
+      "AppendMailbox.java": "22e668d20fda98ef04823976b7a0fdfdfcaca675fb78ee5e6781f2eea2ebbd54",
+      "FollowerAppendBatch.java": "30ce89942dfc60c74ea648b66f436e6b12481ef89f5566def254efc2908cf4ed",
+      "FollowerAppendFlow.java": "1ea6c5ea19eadef8593f9a0613cb38aed6b3278688872b8a7af3920f508d8d98",
+      "LeaderAppendFlow.java": "d84b95a213f2c88f0f8f651020c871d6cf9678ed5ddc38c1dfc63e945bac835d",
+      "LeaderPublication.java": "1ebdc801c00aedb3f8262bc2044343a2bdb6496415c7010ec601691714150eb0",
+      "LeaderReplicationFlow.java": "715dc04a649a798a81a4ef02a779273bf0cddf6afcb04209a5f1e2b5d33f425e",
+      "LeaderReplicationSession.java": "a0326dd672ebacacb6e6405b7d7609f2e6277b7e3859c6f4c89b44869193594a",
+      "LeaderReservations.java": "9740379bfcf0274f0c696892097f9cf27d0866acf5272e9896f982399a9ec53d",
+      "PeerReplicationWindow.java": "d1c671dd75215370000f8cc9656feebfa84320b4d7a19e14a0fe2708dbf86110",
+      "PublicationSchedule.java": "c59e6aa4de929681e53e9b4f887802d5ee31da79b3d565d9f97682690e962b62",
+      "ReplicaInbox.java": "e2a283ad17b59e82338e6d637e40e186a22fc4681880b91024934e3268ad86a8",
+      "WriteTuning.java": "01ec0fc326baeb268b757b87a4b06cf6ab8a0a140204f303a6c192099f761d0e"
+    }
+  },
+  "v02": {
+    "jars": {
+      "hyperraft-runtime-0.1.0.jar": "b7efadf1e407f522415683b9d5c321f2cac08fa2fac7da1893c2947f647ebbbe"
+    },
+    "originalPatch": "fc20148627be1a90af0e47c1475c31865740f337aac8bbda97ddad171598cc0f",
+    "patch": "122b8e46035b6ae3d8f48e543b9cb14acfcbecaf3073141de989ab96c233f51d",
+    "selected": "aae574c1a2a50e7d172a6aa52e55e90ff6bbe2a6ebdfd9c092d6112059b7d0d1",
+    "source": {
+      "AppendMailbox.java": "22e668d20fda98ef04823976b7a0fdfdfcaca675fb78ee5e6781f2eea2ebbd54",
+      "FollowerAppendBatch.java": "30ce89942dfc60c74ea648b66f436e6b12481ef89f5566def254efc2908cf4ed",
+      "FollowerAppendFlow.java": "1ea6c5ea19eadef8593f9a0613cb38aed6b3278688872b8a7af3920f508d8d98",
+      "LeaderAppendFlow.java": "c97731bec03fd74cc493299d2e8005a60221e5c13381d642a28f05c4e89184bc",
+      "LeaderPublication.java": "1ebdc801c00aedb3f8262bc2044343a2bdb6496415c7010ec601691714150eb0",
+      "LeaderReplicationFlow.java": "715dc04a649a798a81a4ef02a779273bf0cddf6afcb04209a5f1e2b5d33f425e",
+      "LeaderReplicationSession.java": "a0326dd672ebacacb6e6405b7d7609f2e6277b7e3859c6f4c89b44869193594a",
+      "LeaderReservations.java": "8d8c6a2cf6fbbaa4940668e58b5ba7aa4a46cd80e24654dbb17fea8aa6c32c7c",
+      "PeerReplicationWindow.java": "d1c671dd75215370000f8cc9656feebfa84320b4d7a19e14a0fe2708dbf86110",
+      "PublicationSchedule.java": "c59e6aa4de929681e53e9b4f887802d5ee31da79b3d565d9f97682690e962b62",
+      "ReplicaInbox.java": "e2a283ad17b59e82338e6d637e40e186a22fc4681880b91024934e3268ad86a8",
+      "WriteTuning.java": "01ec0fc326baeb268b757b87a4b06cf6ab8a0a140204f303a6c192099f761d0e"
+    }
+  }
+}

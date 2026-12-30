@@ -475,6 +475,45 @@ majority, durable commit and ordered Apply are still required for a
 successful business receipt. A failed storage operation fences the
 replica. No peer acknowledgement substitutes for the failed local write.
 
+### Window-aware WAL publication
+
+The optional `hyperraft.experimental.windowPublication` policy is off by default.
+See the [controlled benchmark](../../benchmark/analysis/2026-12-31-window-publication/final-report.en.md).
+On the leader this policy requires coordinated writes, ready pairs, no
+commit sharing and a four-request peer window with a 192 KiB byte budget.
+It never changes the configured limit. The measured configuration also
+uses the ordinary paced reservation, ordered journal and adaptive ACK path.
+
+* The inbox can transfer a complete third range to a full, unoffered pair.
+  During a paced reservation it can instead transfer two complete suffixes
+  together behind a full, unoffered head. This checks the pinned term,
+  priority work, capacity and 48 KiB per range before transfer. There is
+  no waiting for more input. An incomplete or blocked suffix stays queued.
+* One immutable publication owns up to three 32-entry DATA ranges. A
+  reservation retains the range until submission, stop or rejection. A
+  submitted storage command releases its byte credits on completion or
+  failure. A single journal publication may cover all three ranges and an
+  already qualified older commit. The two-flight split timer has no role
+  in a triple. Independent commit persistence remains available.
+* After submitting the triple the dispatcher offers each range with its
+  own RPC identity and timeout. Continuation requires the exact tracked
+  predecessor, matching term, next index, space and no snapshot barrier.
+  A peer can receive fewer ranges and catch up after local publication.
+  Offering bytes provides no votes. The session retires only a covered
+  prefix. Early responses wait for local durability.
+* A coordinated follower with this option can claim a full third DATA
+  message behind an authorized pair on its existing exclusive storage
+  turn. The receiver examines actual queued messages independent of its
+  own future leader window. Each message needs a distinct ID, same source,
+  same term and exact prefix. Clamp each advertised commit to its own
+  matched index before merging. After successful persistence reply to each
+  message with its original ID and match bound. Never share an ACK.
+* No additional worker or queue is created. The configured peer credit
+  ceiling stays authoritative. The current-term majority, read barriers,
+  persistent commit, ordered Apply, idempotency and recovery keep their
+  existing owners. The wire and disk layouts are unchanged. Restart with
+  the option omitted to restore ordinary publication selection.
+
 ### Commit eligibility across two replication requests
 
 The optional [credit window](../../engineering/Commit-Credit-Window-2026-12-29.md)

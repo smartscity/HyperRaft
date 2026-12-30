@@ -1,0 +1,88 @@
+package bench;
+import java.util.LinkedHashMap;
+import java.util.Map;
+/** Only the isolated one-group driver uses this diagnostic overlay. */
+public final class Turns {
+    public static final long[][] forecasts = new long[17000][1];
+    public static long prefix, overlap;
+    public static long start, polls, scans, visited, sells;
+    public static final long[][] releases = new long[17000][2];
+    public static void reclaim(long id) {
+        releases[(int)id][0] = System.nanoTime();
+        releases[(int)id][1] = ++sells;
+    }
+    private static final long[][] markers = new long[17000][11];
+    private static final long[][] ingress = new long[17000][2];
+    public static void at(long index,int column) {
+        if (markers[(int)index][column]==0) markers[(int)index][column]=System.nanoTime();
+    }
+    private static int id(byte[] bytes) {
+        return ((bytes[11]&255)<<8)|(bytes[12]&255);
+    }
+    public static void bind(long index,byte[] request) {markers[(int)index][0]=id(request);}
+    public static void transfer(byte[] request,long offer,long take) {
+        long[] pair=ingress[id(request)];
+        pair[0]=offer; pair[1]=take;
+    }
+    public static java.util.List<java.util.List<Long>> rows(long[][] values) {
+        return java.util.Arrays.stream(values).map(r->java.util.Arrays.stream(r).boxed().toList()).toList();
+    }
+    private static final long[][] flights=new long[4096][7];
+    private static int count;
+    public static void flight(long peer,long id,long previous,long tail,long confirmed,long local) {
+        long[] a=flights[count++];
+        a[0]=peer;
+        a[1]=id;
+        a[2]=previous;
+        a[3]=tail;
+        a[4]=confirmed;
+        a[5]=local;
+        a[6]=System.nanoTime();
+    }
+    public static void output(Map<String,Object> report) {
+        report.put("flights",rows(java.util.Arrays.copyOf(flights,count))); report.put("polls",polls);
+        report.put("scans",scans);
+        report.put("visited",visited);
+        report.put("markers",rows(markers));
+        report.put("ingress",rows(ingress));
+        report.put("walTasks",rows(io.hyperraft.storage.log.JournalForces.operations()));
+        report.put("forecasts",rows(forecasts));
+        report.put("frames",rows(io.hyperraft.storage.log.JournalForces.results()));
+    }
+    public static volatile long commands, dataRpcs, doubleData, withCommit;
+    public static volatile long probes, searches, attempts, blocked, empty, partial, ready;
+    public static volatile long networkPoll, fragments, notified;
+    public static volatile long cycles, stalled, submitted, collected, queue, collect;
+    public static volatile long poll, timed, signals, inbox, parked, wakes, joined;
+    public static Map<String,Long> capture() {
+        var m=new LinkedHashMap<String,Long>();
+        m.put("networkPoll",networkPoll);
+        m.put("fragments",fragments);
+        m.put("notified",notified);
+        m.put("cycles",cycles); m.put("prefix",prefix); m.put("overlap",overlap);
+        m.put("stalled",stalled);
+        m.put("submitted",submitted);
+        m.put("collected",collected);
+        m.put("queue",queue);
+        m.put("collect",collect);
+        m.put("poll",poll);
+        m.put("timed",timed);
+        m.put("signals",signals);
+        m.put("inbox",inbox);
+        m.put("parked",parked);
+        m.put("wakes",wakes);
+        m.put("joined",joined);
+        m.put("probes",probes);
+        m.put("searches",searches);
+        m.put("attempts",attempts);
+        m.put("blocked",blocked);
+        m.put("empty",empty);
+        m.put("partial",partial);
+        m.put("ready",ready);
+        m.put("commands",commands);
+        m.put("dataRpcs",dataRpcs);
+        m.put("doubleData",doubleData);
+        m.put("withCommit",withCommit);
+        return m;
+    }
+}

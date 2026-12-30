@@ -440,6 +440,54 @@ class FollowerAppendBatchTest {
     }
 
     /**
+     * Exercise queued and late third requests, duplicate identities,
+     * incomplete ranges, failed metadata and a missing predecessor.
+     */
+    @ParameterizedTest
+    @CsvSource({"0,96", "1,96", "2,64", "3,64", "4,0", "5,64"})
+    void lateOrQueuedTriple(int mode, int durable, @TempDir Path root) throws Exception {
+        String option = "hyperraft.experimental.windowPublication";
+        String previous = System.setProperty(option, "true");
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 500));
+            if (mode != 1) {
+                fixture.replica.step();
+            }
+            fixture.deliver(52, request(32, entries(33, 64), 49));
+            fixture.deliver(mode == 2 ? 51 : 53, mode == 5
+                    ? request(65, entries(66, 97), 80)
+                    : request(64, entries(65, mode == 3 ? 95 : 96), 80));
+            if (mode == 1) {
+                fixture.replica.step();
+            }
+            if (mode == 4) {
+                var path = ReplicaStorageDirectory.at(root, LOCAL, GROUP).path().resolve("log.meta");
+                Files.write(path, new byte[] {1}, StandardOpenOption.APPEND);
+            }
+            fixture.worker.completeNext();
+            assertTrue(fixture.transport.sent.isEmpty());
+            var restored = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(durable, restored.lastIndex());
+            fixture.replica.step();
+            if (mode == 4) {
+                assertEquals(0, restored.commitIndex());
+                assertFalse(fixture.replica.running());
+                assertTrue(fixture.transport.sent.isEmpty());
+                assertEquals(0, fixture.apply.view(GROUP).appliedIndex());
+                return;
+            }
+            assertEquals(durable == 96 ? 80 : 49, restored.commitIndex());
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            assertEquals(durable / 32, fixture.transport.sent.size());
+            for (int i = 0; i < durable / 32; i++) {
+                fixture.assertResponse(i, 51 + i, 32 * (i + 1));
+            }
+        } finally {
+            Fixture.restore(option, previous);
+        }
+    }
+
+    /**
      * A deterministic follower with v2 storage and a caller-driven I/O slot.
      */
     private static final class Fixture implements AutoCloseable {

@@ -1,0 +1,169 @@
+package io.hyperraft.storage.log;
+
+import java.util.Map;
+
+/**
+ * Diagnostic counter for the single voter in a disposable measurement JVM.
+ * Logical publication and physical checkpoint events are recorded separately.
+ */
+public final class JournalForces {
+    private static final long[][] frames = new long[4096][7];
+    private static final long[][] tasks = new long[4096][2];
+    private static final long[][] rotations = new long[32][32];
+    private static final java.lang.management.ThreadMXBean CPU=java.lang.management.ManagementFactory.getThreadMXBean();
+
+    static void point(int column) {
+        long[] r=rotating;
+        if(r!=null) {
+            r[column]=System.nanoTime();
+            r[column+1]=CPU.getCurrentThreadCpuTime();
+        }
+    }
+
+    private static final long[] reservation = new long[4];
+
+    static void reserve(int offset) {
+        if (recordFrames) {
+            reservation[offset] = System.nanoTime();
+            reservation[offset + 1] = CPU.getCurrentThreadCpuTime();
+        }
+    }
+
+    public static synchronized long[] reservation() {
+        return reservation.clone();
+    }
+
+    private static int turns;
+    private static long[] rotating;
+    private static long queued, received;
+    private static int used;
+    private static int total;
+    private static final long[][] history = new long[4096][8];
+
+    public static synchronized long[][] history() {
+        return java.util.Arrays.copyOf(history, total);
+    }
+
+    public static Runnable measure(Runnable work) {
+        long submitted=System.nanoTime();
+        return () -> {
+            queued=submitted;
+            received=System.nanoTime();
+            work.run();
+        };
+    }
+
+    static void rotating(long previous, long tail, int count) {
+        if (!recordFrames) return;
+        long[] v=rotations[turns++];
+        v[0]=previous;
+        v[1]=tail;
+        v[2]=count;
+        v[3]=System.nanoTime();
+        rotating=v; point(16);
+    }
+
+    public static void forceAt(int kind, long start) {
+        long end=System.nanoTime();
+        long[] a=rotating;
+        if (a!=null) {
+            a[6+kind]++;
+            a[10+kind]+=end-start;
+        }
+    }
+
+    public static void renaming(long start) {
+        if (rotating!=null) rotating[14]+=System.nanoTime()-start;
+    }
+
+    static void replacing() {
+        if (rotating!=null) { rotating[4]=System.nanoTime(); point(26); }
+    }
+
+    static void replaced(boolean folded) {
+        if (rotating==null) return;
+        var v=rotating;
+        point(28); rotating=null;
+        v[5]=System.nanoTime();
+        v[15]=folded?1:0;
+    }
+
+    public static synchronized long[][] operations() {
+        return java.util.Arrays.copyOf(tasks, used);
+    }
+
+    public static synchronized long[][] checkpoints() {
+        return java.util.Arrays.copyOf(rotations, turns);
+    }
+
+    private static boolean recordFrames;
+    private static long forceStart;
+    private static long forceEnd;
+
+    public static synchronized void start() {
+        if (!CPU.isThreadCpuTimeEnabled() || CPU.getCurrentThreadCpuTime()<0) throw new IllegalStateException();
+        recordFrames = true;
+    }
+
+    public static synchronized long[][] results() {
+        recordFrames = false;
+        return java.util.Arrays.copyOf(frames, used);
+    }
+
+    static synchronized void frame(long start, long before, long after, long tail, int count) {
+        history[total++] = new long[]{before,after,tail,count,start,forceStart,forceEnd,recordFrames?1:0};
+        if (recordFrames) {
+            tasks[used][0]=queued;
+            tasks[used][1]=received;
+            long[] r = frames[used++];
+            r[0] = start;
+            r[1] = forceStart;
+            r[2] = forceEnd;
+            r[3] = before;
+            r[4] = after;
+            r[5] = tail;
+            r[6] = count;
+        }
+    }
+
+    private static long data;
+    private static long dataNs;
+    private static long metadata;
+    private static long metadataNs;
+    private static long carried, shortData, shortCarried, shortEntries;
+    private static long entries;
+    private static long commitOnly;
+
+    static synchronized void record(boolean commit, long begin, long end) {
+        forceStart = begin;
+        forceEnd = end;
+        long elapsed = end - begin;
+        if (commit) {
+            metadata++;
+            metadataNs += elapsed;
+        } else {
+            data++;
+            dataNs += elapsed;
+        }
+    }
+
+    static synchronized void publish(int count, long before, long after) {
+        if (count == 0) {
+            commitOnly++;
+        }
+        if (count > 0 && count < 24) {
+            shortData++;
+            shortEntries+=count;
+            if (after>before) shortCarried++;
+        }
+        entries += count;
+        if (count != 0 && before < after) {
+            carried++;
+        }
+    }
+
+    public static synchronized Map<String, Long> capture() {
+        return Map.of("data", data, "dataNs", dataNs, "metadata", metadata, "metadataNs", metadataNs,
+                "carried", carried, "entries", entries, "commitOnly", commitOnly, "shortData",shortData, "shortCarried",shortCarried, "shortEntries",shortEntries);
+    }
+}

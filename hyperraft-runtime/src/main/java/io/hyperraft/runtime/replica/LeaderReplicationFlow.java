@@ -174,6 +174,38 @@ final class LeaderReplicationFlow {
         transmitPlan(plan, adjacent);
     }
 
+    boolean widePublication() {
+        return readyPairs && session.wideWindow() && WriteTuning.windowPublication();
+    }
+
+    /**
+     * Extend only an exact tracked predecessor. Missing credit, a slow
+     * replica or an invalidated window leaves the suffix to durable catchup.
+     * The storage command owns all receipts before any peer is contacted.
+     */
+    void sendThree(AppendReplicationPlan plan, LeaderPublication publication) {
+        requireActiveOffer(plan);
+        var sender = peers.forPlan(plan);
+        try {
+            for (var offer : plan.offers()) {
+                var peer = offer.peer();
+                var first = offer.request();
+                trackAndSend(peer, first, sender);
+                var second = session.continuation(peer, first, publication.continuation());
+                if (second == null) {
+                    continue;
+                }
+                trackAndSend(peer, second, sender);
+                var last = session.continuation(peer, second, publication.third().entries());
+                if (last != null) {
+                    trackAndSend(peer, last, sender);
+                }
+            }
+        } catch (io.hyperraft.runtime.failure.RuntimeFailure failure) {
+            throw new IllegalStateException("replicated append outcome is unknown", failure);
+        }
+    }
+
     private void transmitPlan(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         var sender = peers.forPlan(plan);
         for (AppendReplicationPlan.Offer offer : plan.offers()) {

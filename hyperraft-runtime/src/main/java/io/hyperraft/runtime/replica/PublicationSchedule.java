@@ -37,7 +37,7 @@ final class PublicationSchedule {
     void collected(LeaderPublication batch, long submitted, long now) {
         priorApply.reset();
         pair = null;
-        if (maximum > 0 && batch.second() != null) {
+        if (maximum > 0 && batch.second() != null && batch.third() == null) {
             var first = batch.first().entries().getLast();
             var last = batch.entries().getLast();
             long budget = Math.min(maximum, now - submitted);

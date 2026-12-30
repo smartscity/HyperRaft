@@ -1,0 +1,89 @@
+package io.hyperraft.runtime.replica;
+
+import io.hyperraft.core.identity.GroupId;
+import io.hyperraft.core.identity.NodeId;
+import io.hyperraft.runtime.peer.RaftPeerCodec;
+import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.Fixture;
+import io.hyperraft.storage.log.FileLogStorage;
+import io.hyperraft.storage.log.LogIoObserver;
+import io.hyperraft.storage.file.ReplicaStorageDirectory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Exercise the real protocol owner with deterministic control over disk completion.
+ */
+final class FlightLeaderTest {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void qualifyOnlyCoveredLocalPrefix(int mode, @TempDir Path root) throws Exception {
+        var forces = new ArrayList<LogIoObserver.ForceTarget>();
+        var a = new NodeId("a");
+        var b = new NodeId("b");
+        var group = new GroupId("group");
+        try (var fixture = new Fixture(root, 4, new LogIoObserver() {
+            @Override
+            public void forced(ForceTarget target, long elapsed) {
+                forces.add(target);
+            }
+        })) {
+            fixture.electAndCommitNoOp();
+            forces.clear();
+            var receipts = fixture.enqueueWrites(96);
+            fixture.replica.step();
+            var wire = fixture.sentAfterIndexTwo();
+            assertEquals(3, wire.size());
+            assertEquals(3, wire.stream().map(r -> r.requestId()).distinct().count());
+            for (int i = 0; i < 3; i++) {
+                var rpc = RaftPeerCodec.replication(wire.get(i).payload());
+                assertEquals(1 + 32 * i, rpc.prevLogIndex());
+                assertEquals(32, rpc.entries().size());
+                assertEquals(1, rpc.leaderCommit());
+            }
+            if (mode == 0) {
+                for (int i = 0; i < 3; i++) {
+                    fixture.acknowledgeFromB(wire.get(i), 33 + 32 * i);
+                }
+            } else if (mode == 3) {
+                fixture.acknowledgeFromB(wire.get(1), 1000);
+            } else {
+                fixture.acknowledgeFromB(wire.getLast(), 97);
+                fixture.acknowledgeFromB(wire.getLast(), 97);
+                fixture.acknowledgeFromB(wire.getFirst(), 33);
+            }
+            assertEquals(1, fixture.replica.progress(b).matchIndex());
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+            assertTrue(forces.isEmpty());
+            if (mode == 2) {
+                var meta = ReplicaStorageDirectory.at(root, a, group).path().resolve("log.meta");
+                Files.write(meta, new byte[] {1}, StandardOpenOption.APPEND);
+                fixture.stepWithIo();
+                assertFalse(fixture.replica.running());
+                assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+                assertEquals(1, new FileLogStorage(root, a, group).commitIndex());
+                return;
+            }
+            fixture.stepWithIo();
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), forces);
+            assertEquals(97, fixture.log.lastIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            int qualified = mode == 3 ? 65 : 97;
+            assertEquals(qualified, fixture.replica.progress(b).matchIndex());
+            for (int i = 0; i < 96; i++) {
+                assertEquals(i + 2, receipts.get(i).getNow(null).index());
+            }
+            fixture.stepWithIo();
+            var recovered = new FileLogStorage(root, a, group);
+            assertEquals(qualified, recovered.commitIndex());
+            assertEquals(97, recovered.lastIndex());
+        }
+    }
+}

@@ -388,6 +388,20 @@ final class ReplicaInbox {
     }
 
     /**
+     * Transfers the last complete range only after checking all priority work.
+     */
+    synchronized List<Append> takeSuffix(long term) {
+        if (priorityWork()) {
+            return List.of();
+        }
+        var batch = appends.drainSuffix(term);
+        if (!batch.isEmpty()) {
+            accountTransfer(batch);
+        }
+        return batch;
+    }
+
+    /**
      * A negative hint avoids reservation work. The transfer still checks all
      * lanes and the current term under this monitor.
      */
