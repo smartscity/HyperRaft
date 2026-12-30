@@ -1,0 +1,48 @@
+{
+  "base": "1339f25afcbebc0baee029570871d68655c9f4fe",
+  "base_storage": 72,
+  "delta": {
+    "hyperraft-runtime-0.1.0.jar": [],
+    "hyperraft-server-0.1.0.jar": [],
+    "hyperraft-storage-0.1.0.jar": [],
+    "hyperraft-transport-0.1.0.jar": [],
+    "hyperraft-transport-aeron-0.1.0.jar": [
+      "io/hyperraft/transport/aeron/peer/AeronPeerTransport.class",
+      "io/hyperraft/transport/aeron/peer/PeerMediaPump.class",
+      "io/hyperraft/transport/aeron/peer/PeerReceiveBurst.class"
+    ]
+  },
+  "exact": 55,
+  "excluded_pilot": 32768,
+  "failed": 0,
+  "integration": 94,
+  "passed": 122,
+  "patch": "ab234a908bb8b1fdfe4074454b528e5ca56344ebf46cd93447098e35efd4cdbb",
+  "scopes": {
+    "application": {
+      "integration": 40,
+      "log_sha256": "7c17c86ee02fd403663008b72313f03d822eba822073c8a7e93025836cf1e9ab",
+      "os": "Linux",
+      "tests": 40
+    },
+    "arch": {
+      "integration": 0,
+      "log_sha256": "e976b0a400a8295f3a009a4fb556ee93f000c551a1e4e117c043edc41bb08e85",
+      "os": "macOS",
+      "tests": 4
+    },
+    "history": {
+      "integration": 54,
+      "log_sha256": "30cc02d714830817b228938f2b7d639fe50f69e8399b3ad27b9b3fa18bef11e8",
+      "os": "Linux",
+      "tests": 56
+    },
+    "local": {
+      "integration": 0,
+      "log_sha256": "0e6d50b48d89fdc0f30983fffe102969f17b1fb06b16d2b21b5180ff302f9bcf",
+      "os": "macOS",
+      "tests": 22
+    }
+  },
+  "skipped": 0
+}

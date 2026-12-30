@@ -10,7 +10,8 @@ import java.util.function.BooleanSupplier;
  * Bounded local correlation ledger. Entries never enter replicated state or snapshots.
  */
 final class PendingApplyResults {
-    private final Semaphore credits = new Semaphore(4096);
+    private static final int CAPACITY = 4096;
+    private final Semaphore credits = new Semaphore(CAPACITY);
     private final ConcurrentHashMap<LogEntry, WriteApplication> bound = new ConcurrentHashMap<>();
 
     WriteApplication reserve(long deadline, BooleanSupplier eligible) {
@@ -26,8 +27,14 @@ final class PendingApplyResults {
         }
     }
 
+    /**
+     * A binding holds its credit from before publication until after
+     * removal. When all credits are free the State stripe can skip hashing
+     * the payload. Never infer this from the replica role, since an earlier
+     * leader may still have locally bound results.
+     */
     WriteApplication find(LogEntry entry) {
-        return bound.get(entry);
+        return credits.availablePermits() == CAPACITY ? null : bound.get(entry);
     }
 
     void release(LogEntry entry, WriteApplication result) {

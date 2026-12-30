@@ -32,6 +32,15 @@ record LeaderAppendOpportunity(ReplicaInbox inbox, LeadershipProtocol leadership
         return available() ? inbox.adjacentAppends(term, firstSize) : List.of();
     }
 
+    /**
+     * Only the full-carrier strategy can defer a partial successor.
+     * A control barrier always ends the scheduling opportunity.
+     */
+    PriorApplyTurn.Sample demand(long term) {
+        return available() ? inbox.armSuccessor(term, carrier == AppendMailbox.Seal.FULL)
+                : PriorApplyTurn.Demand.DISPATCH;
+    }
+
     boolean available() {
         return !leadership.requests().hasPending() && !governed.requests().hasPending()
                 && !leadership.governanceBlocked() && !governed.blocked()

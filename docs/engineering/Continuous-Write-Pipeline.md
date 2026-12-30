@@ -215,3 +215,40 @@ MAVEN_OPTS="-XX:ActiveProcessorCount=2 -Xmx512m" ./mvnw -o -B -ntp \
   -pl hyperraft-integration-test -am -Dtest=LeadershipControlAeronTest \
   -Dsurefire.failIfNoSpecifiedTests=false test
 ```
+
+## Retained experimental write path
+
+The following milestones describe optional execution policies. Neither
+the installation defaults nor the definition of a committed response
+changes. Timings apply only to the configuration in the linked report.
+
+### CW19–24 and CW31–35 · Publication
+
+The dispatcher owns replica state. A writer owns each selected storage
+operation until completion. A completed task signals the dispatcher.
+Control messages, shutdown and failure still fence subsequent work.
+See [coordinated writes](Coordinated-Writes.md).
+
+### CW36–40 and CW47–51 · Replication
+
+Transport admission is bounded. Replica processing preserves the FIFO
+prefix. The follower may share a storage operation between compatible
+requests and retains separate acknowledgements. See [negotiated
+encoding](Outbound-Replication-2026-12-30.md).
+
+## CW82–86 · Dispatch from publication and ingress events
+
+The protocol owner decides when to consume a completion and when to
+schedule ordered Apply. Ingress alone cannot advance the durable prefix
+or make an incomplete result visible. A peer reply alone cannot release
+a client awaiting a local force.
+
+## CW87–91 · Whole-batch publication and follower handoff
+
+The scheduling policy tracks the actual published span, limits pending
+work and checks eligible adjacent entries. The two-slot policies are
+documented in [commit eligibility](Commit-Credit-Window-2026-12-29.md),
+[paired dispatch](Paired-Dispatch-2026-12-30.md) and
+[contiguous readiness](Continuous-Pair-Readiness-2026-12-30.md).
+
+[English report](../benchmark/analysis/2026-12-30-media-continuity/final-report.en.md) · [中文报告](../benchmark/analysis/2026-12-30-media-continuity/final-report.zh-CN.md)

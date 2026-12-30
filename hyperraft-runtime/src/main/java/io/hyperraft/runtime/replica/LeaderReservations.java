@@ -33,6 +33,30 @@ final class LeaderReservations {
         return batch;
     }
 
+    /**
+     * Bind an atomic mailbox transfer outside the monitor. A binding failure
+     * precedes storage admission, so this owner must settle both ranges.
+     */
+    LeaderPublication bindPair(AppendMailbox.Pair pair, long previous, long term) {
+        LeaderAppendBatch first = null;
+        LeaderAppendBatch second = null;
+        try {
+            first = bind(pair.first(), previous, term);
+            second = bind(pair.second(), first.entries().getLast().index(), term);
+            return LeaderPublication.pair(first, second);
+        } catch (RuntimeException | Error failure) {
+            if (first != null) {
+                first.release().run();
+            }
+            if (second != null) {
+                second.release().run();
+            }
+            pair.first().forEach(request -> request.result().completeExceptionally(failure));
+            pair.second().forEach(request -> request.result().completeExceptionally(failure));
+            throw failure;
+        }
+    }
+
     boolean occupied() {
         return held != null;
     }
@@ -63,6 +87,14 @@ final class LeaderReservations {
         } catch (RuntimeFailure failure) {
             throw new IllegalStateException("replicated append outcome is unknown", failure);
         }
+    }
+
+    /**
+     * Only paced single reservations transfer receipt ownership to a tail
+     * slot. Other reservation modes keep their original publication route.
+     */
+    boolean canAttachToTail() {
+        return mode == Mode.PACED && held == null;
     }
 
     boolean canExtend() {
@@ -104,6 +136,12 @@ final class LeaderReservations {
             if (offered == null) {
                 offered = replication.prepareAppend(held.first().entries());
                 replication.sendAppend(offered, held.continuation());
+                if (mode == Mode.PACED && storage.attachToTail(held, timeline)) {
+                    var submitted = held;
+                    held = null;
+                    offered = null;
+                    timeline.record(Stage.SUBMITTED, submitted.entries());
+                }
             } else if (held.second() != null) {
                 replication.sendContinuation(offered, held.continuation());
             }

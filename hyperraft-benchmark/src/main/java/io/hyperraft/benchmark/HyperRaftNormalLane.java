@@ -6,6 +6,7 @@ import io.hyperraft.benchmark.account.AccountStateMachine;
 import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.log.LogEntry;
+import io.hyperraft.runtime.replica.ReplicaView;
 import io.hyperraft.server.HyperRaftServer;
 import io.hyperraft.transport.codec.CommandCodec;
 import java.time.Duration;
@@ -31,6 +32,7 @@ final class HyperRaftNormalLane implements AutoCloseable {
     private final CommandCodec codec;
     private final long term;
     private final List<Pending> pending = new ArrayList<>();
+    private final boolean coordinated = Boolean.getBoolean("hyperraft.experimental.coordinatedWrites");
     private boolean closed;
 
     HyperRaftNormalLane(GroupId group, HyperRaftServer leader,
@@ -56,13 +58,22 @@ final class HyperRaftNormalLane implements AutoCloseable {
         return result;
     }
 
+    /**
+     * A sweep may reuse a negative readiness check until the next poll.
+     * Every success still validates the live Leader term and its own deadline.
+     */
     public boolean poll() {
         int before = pending.size();
+        ReplicaView observed = null;
+        long applied = -1;
         var iterator = pending.iterator();
         while (iterator.hasNext()) {
             Pending write = iterator.next();
             try {
-                var view = leader.view(group);
+                if (observed == null || !coordinated) {
+                    observed = leader.view(group);
+                }
+                var view = observed;
                 if (!view.running() || view.role() != ReplicaRole.LEADER || view.currentTerm() != term
                         || System.nanoTime() >= write.deadline()) {
                     throw new IllegalStateException("UNKNOWN_OUTCOME: account term changed or timed out");
@@ -71,8 +82,21 @@ final class HyperRaftNormalLane implements AutoCloseable {
                     continue;
                 }
                 long index = write.append().join().index();
-                if (view.commitIndex() < index || leader.applyView(group).appliedIndex() < index) {
+                if (view.commitIndex() < index) {
                     continue;
+                }
+                if (applied < 0 || !coordinated) {
+                    applied = leader.applyView(group).appliedIndex();
+                }
+                if (applied < index) {
+                    continue;
+                }
+                if (coordinated) {
+                    view = leader.view(group);
+                    if (!view.running() || view.role() != ReplicaRole.LEADER || view.currentTerm() != term
+                            || view.commitIndex() < index || System.nanoTime() >= write.deadline()) {
+                        throw new IllegalStateException("UNKNOWN_OUTCOME: account term changed or timed out");
+                    }
                 }
                 var fact = machine.snapshot().receipts().get(write.request().id());
                 if (fact == null || !fact.request().equals(write.request())) {

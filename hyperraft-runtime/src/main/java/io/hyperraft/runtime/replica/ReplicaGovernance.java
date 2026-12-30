@@ -24,6 +24,7 @@ public final class ReplicaGovernance {
     private final ArrayBlockingQueue<Command<?>> queue = new ArrayBlockingQueue<>(32);
     private final Semaphore credits = new Semaphore(32);
     private boolean running;
+    private CompletionBatch follower;
 
     ReplicaGovernance(UUID authority) {
         this.authority = authority;
@@ -61,9 +62,22 @@ public final class ReplicaGovernance {
     }
 
     /**
+     * Registers the next accepted control command under its admission lock.
+     * An already queued command vetoes the longer pause.
+     */
+    synchronized boolean armFollower(CompletionBatch events) {
+        if (!queue.isEmpty()) {
+            return false;
+        }
+        follower = events;
+        return true;
+    }
+
+    /**
      * Seals the queue before the dispatcher unwinds a reentrant stop.
      */
     synchronized void closeAdmission() {
+        follower = null;
         running = false;
     }
 
@@ -101,6 +115,9 @@ public final class ReplicaGovernance {
             if (!queue.offer(request)) {
                 request.result().completeExceptionally(
                         new AdminStepFailure(AdminStepFailure.Reason.BACKPRESSURE));
+            } else if (follower != null) {
+                follower.signal();
+                follower = null;
             }
         }
         return request.result();

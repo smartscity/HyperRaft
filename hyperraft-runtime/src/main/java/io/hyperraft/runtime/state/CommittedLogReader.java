@@ -31,6 +31,7 @@ interface CommittedLogReader {
             }
         };
         return Boolean.getBoolean("hyperraft.experimental.applyBatchRead")
+                || Boolean.getBoolean("hyperraft.experimental.coordinatedWrites")
                 ? () -> new Cached(log, group, single) : () -> single;
     }
 

@@ -32,6 +32,7 @@ final class LeaderReplicationFlow {
     private final PeerSendQueue queuedPeers;
     private final ReplicaWriteTimeline timeline;
     private final PublicationCredit credit;
+    private final boolean readyPairs;
 
     LeaderReplicationFlow(ReplicaElection election, ReplicaStorage storage,
                           ReplicaPeerChannel peers, LeaderReplicationSession session,
@@ -40,6 +41,8 @@ final class LeaderReplicationFlow {
                           PublicationCredit credit) {
         this.timeline = timeline;
         this.credit = credit;
+        readyPairs = storage.coordinated() && !storage.commitSharing()
+                && Boolean.getBoolean("hyperraft.experimental.readyPairs");
         this.election = election;
         this.storage = storage;
         this.peers = peers;
@@ -51,7 +54,7 @@ final class LeaderReplicationFlow {
     }
 
     void configure(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
-        session.configure(settings);
+        session.configure(settings, WriteTuning.pairedDispatch(storage));
     }
 
     void start() {
@@ -86,6 +89,14 @@ final class LeaderReplicationFlow {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The heartbeat drives retry checks. Pending sends, including cold
+     * catch-up, veto any extension of the normal polling interval.
+     */
+    boolean quietThrough(long horizon) {
+        return isLeader() && queuedPeers.isEmpty() && !session.heartbeatDue(horizon);
     }
 
     private void heartbeat(long now) {
@@ -166,8 +177,17 @@ final class LeaderReplicationFlow {
     private void transmitPlan(AppendReplicationPlan plan, List<LogEntry> adjacent) {
         var sender = peers.forPlan(plan);
         for (AppendReplicationPlan.Offer offer : plan.offers()) {
-            trackAndSend(offer.peer(), offer.request(), sender);
-            if (!adjacent.isEmpty()) {
+            var peer = offer.peer();
+            var head = session.track(peer, peers.nextRequestId(), offer.request(), System.nanoTime());
+            if (peers.paired() && !adjacent.isEmpty()) {
+                var next = session.continuation(peer, offer.request(), adjacent);
+                if (next != null) {
+                    transmitPair(peer, head, next);
+                    continue;
+                }
+            }
+            transmit(peer, head, sender);
+            if (!peers.paired() && !adjacent.isEmpty()) {
                 continueOffer(offer, adjacent, sender);
             }
         }
@@ -212,6 +232,13 @@ final class LeaderReplicationFlow {
         return queuedPeers.needsStorage();
     }
 
+    /**
+     * Preserve a shared read turn even when an atomic pair transfer fails.
+     */
+    boolean claimPairTurn() {
+        return readyPairs && session.pairedWindow() && !storage.busy() && queuedPeers.claimCommitCarrier();
+    }
+
     boolean transmittingTail() {
         var log = storage.log();
         return isLeader() && log.lastIndex() > log.commitIndex()
@@ -248,7 +275,7 @@ final class LeaderReplicationFlow {
             long now = System.nanoTime();
             if (snapshots.transferring(peer) || session.needsSnapshot(peer)) {
                 if (storage.busy()) {
-                    queuedPeers.defer(peer);
+                    queuedPeers.deferSnapshot(peer);
                     continue;
                 }
                 if (session.needsSnapshot(peer) && !snapshots.transferring(peer)) {
@@ -265,6 +292,7 @@ final class LeaderReplicationFlow {
             }
             var retry = session.retry(peer, now);
             if (retry != null) {
+                peers.onRetry(peer);
                 transmit(peer, retry, peers);
                 sent = true;
                 continue;
@@ -280,12 +308,7 @@ final class LeaderReplicationFlow {
             }
             var hot = session.tryNextInMemory(peer, election.currentTerm(), storage.log().commitIndex());
             if (hot != null) {
-                long id = peers.nextRequestId();
-                transmit(peer, session.track(peer, id, hot, now), peers);
-                if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
-                    send(peer);
-                }
-                sent = true;
+                sent |= sendHot(peer, hot, now);
                 continue;
             }
             if (storage.busy()) {
@@ -311,6 +334,32 @@ final class LeaderReplicationFlow {
         return sent;
     }
 
+    /**
+     * Requeue a yielded peer once behind this pass. No progress is
+     * reported for a yield. Each real send keeps its own identity, retry
+     * and offer result, including when only the second offer fails.
+     */
+    private boolean sendHot(NodeId peer, Replication first, long now) {
+        var refill = session.refill(peer, first, now);
+        if (refill == HotRefill.Action.YIELD) {
+            send(peer);
+            return false;
+        }
+        var head = session.track(peer, peers.nextRequestId(), first, now);
+        if (peers.paired() && refill instanceof HotRefill.Pair pair) {
+            transmitPair(peer, head, pair.second());
+        } else {
+            transmit(peer, head, peers);
+            if (refill instanceof HotRefill.Pair pair) {
+                trackAndSend(peer, pair.second(), peers);
+            }
+        }
+        if (session.behind(peer, storage.log().lastIndex()) && session.readyForAppend(peer, now)) {
+            send(peer);
+        }
+        return true;
+    }
+
     private void replicate(NodeId peer, List<LogEntry> entries) {
         var request = session.next(peer, election.currentTerm(), storage.log().commitIndex(),
                 entries);
@@ -324,6 +373,23 @@ final class LeaderReplicationFlow {
 
     private void transmit(NodeId peer, LeaderReplicationSession.Request attempt, ReplicationSender sender) {
         credit.offered(attempt, sender.replicate(peer, attempt.id(), attempt.replication()));
+        observeSend(attempt);
+    }
+
+    /**
+     * Reserve the existing second slot only after normal continuation validation.
+     * No result is shared between the two independent logical requests.
+     */
+    private void transmitPair(NodeId peer, LeaderReplicationSession.Request head, Replication next) {
+        var tail = session.track(peer, peers.nextRequestId(), next, System.nanoTime());
+        var results = peers.pair(peer, head, tail);
+        credit.offered(head, results.first());
+        credit.offered(tail, results.second());
+        observeSend(head);
+        observeSend(tail);
+    }
+
+    private void observeSend(LeaderReplicationSession.Request attempt) {
         var entries = attempt.replication().entries();
         timeline.record(io.hyperraft.observability.WriteTimeline.Stage.SENT, entries);
         long bytes = 0;
@@ -350,6 +416,8 @@ final class LeaderReplicationFlow {
     }
 
     void onResult(PeerRequest<ReplicationResult> reply, LongPredicate onIdle, LongPredicate afterCommit) {
+        var active = readyPairs ? storage.activeAppend() : null;
+        var prior = active == null ? null : session.predecessor(reply);
         switch (session.acknowledge(reply, election.currentTerm())) {
             case IGNORED -> {
                 return;
@@ -359,6 +427,14 @@ final class LeaderReplicationFlow {
             case ADVANCED -> {
                 timeline.record(io.hyperraft.observability.WriteTimeline.Stage.ACK, reply.payload().matchIndex());
                 advanceCommit(onIdle, afterCommit);
+                if (prior != null && active == storage.activeAppend() && isLeader()
+                        && !snapshots.transferring(reply.source())) {
+                    var plan = PublicationRefill.prepare(active, prior, reply, session,
+                            election.currentTerm(), storage.log().commitIndex());
+                    if (plan != null) {
+                        sendAppend(plan, active.continuation());
+                    }
+                }
                 if (session.behind(reply.source(), storage.log().lastIndex())) {
                     send(reply.source());
                 }
@@ -428,7 +504,7 @@ final class LeaderReplicationFlow {
                         sendAll();
                         // A later prefix can already have quorum. Do not capture
                         // receipt callbacks belonging to the completed publication.
-                        if (storage.commitSharing()) {
+                        if (storage.commitSharing() || storage.coordinated()) {
                             advanceCommit(afterCommit, afterCommit);
                         } else {
                             advanceCommit();

@@ -46,3 +46,31 @@ connection, inbound traffic or a maintenance tick further.
 ## Earlier connection model
 
 `AeronConnection` adapts native Publication/Subscription communication to complete-message `byte[]` send/receive. The shared [RPC codec](../06-Transport/03-Message-Codec-Handler.md) belongs to `hyperraft-transport`, not to the Aeron adapter.
+
+### Coordinated embedded peer reception
+
+Under both coordinated writes and efficient dispatch, an embedded peer
+driver without an idle override uses Aeron INVOKER mode. The existing
+peer worker advances the media driver and the client conductor before
+bounded controlled polling. Synchronous Aeron calls also need that driver
+to progress. The client context binds the same driver invoker and enables
+its conductor invoker before connect. Startup, invocation, publication
+registration and close use the transport lifecycle monitor. Inbound
+admission remains outside it. The media and conductor work counts give no
+Raft or transport receipt authority.
+
+The empty turn uses the existing bounded quiet poller, woken by local
+outbound admission or close. A rejected fragment retains the controlled
+poll position. Offer retries retain credits and deadlines. UDP reception
+and driver timers still need polling. External drivers and custom shared
+idle strategies keep their original owners. This path is experimental.
+See [CW36–40](../../engineering/Continuous-Write-Pipeline.md).
+
+On that invoked path the peer loop still services UDP and the client
+conductor every turn. A separate receive interest checks the subscription
+on the first turn, positive native work, previous progress, an aborted
+admission, a preceding outbound attempt or the existing driver watchdog.
+The previous offer could have progressed media during registration.
+An abort can return zero fragments. In both cases the next poll must
+proceed without another hint. The watchdog remains the fallback for
+unreported progress. It does not release message or byte ownership.

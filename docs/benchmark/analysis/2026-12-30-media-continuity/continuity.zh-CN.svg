@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>同轮收包与实际合批</title>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1200" height="800" rx="0" fill="#f1f5f9"/>
+<text x="38" y="55" text-anchor="start" font-weight="700" font-size="32" fill="#142f46">同轮收包与实际合批</text>
+<text x="38" y="93" text-anchor="start" font-weight="400" font-size="19" fill="#48617a">独立诊断  /  首条发出前已完成两次本地发布  /  前序已确认  /  排除错位合并</text>
+<rect x="36" y="128" width="1128" height="397" rx="12" fill="#fff"/>
+<text x="65" y="177" text-anchor="start" font-weight="600" font-size="19" fill="#48617a">处理方式</text>
+<text x="336" y="177" text-anchor="start" font-weight="600" font-size="19" fill="#23589b">媒体驱动同轮读出</text>
+<text x="756" y="177" text-anchor="start" font-weight="600" font-size="19" fill="#08755c">从副本共用刷盘</text>
+<text x="65" y="232" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">连续双批</text>
+<rect x="336" y="216" width="241" height="20" rx="5" fill="#e8eff4"/>
+<text x="593" y="232" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">0/75</text>
+<rect x="756" y="216" width="241" height="20" rx="5" fill="#e8eff4"/>
+<rect x="756" y="216" width="189.58666666666664" height="20" rx="5" fill="#08755c"/>
+<text x="1013" y="232" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">59/75</text>
+<text x="65" y="309" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">紧凑编码</text>
+<rect x="336" y="293" width="241" height="20" rx="5" fill="#e8eff4"/>
+<text x="593" y="309" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">0/83</text>
+<rect x="756" y="293" width="241" height="20" rx="5" fill="#e8eff4"/>
+<rect x="756" y="293" width="211.96385542168673" height="20" rx="5" fill="#08755c"/>
+<text x="1013" y="309" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">73/83</text>
+<text x="65" y="386" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">紧凑编码 + 成对发送</text>
+<rect x="336" y="370" width="241" height="20" rx="5" fill="#e8eff4"/>
+<text x="593" y="386" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">0/124</text>
+<rect x="756" y="370" width="241" height="20" rx="5" fill="#e8eff4"/>
+<rect x="756" y="370" width="213.79032258064515" height="20" rx="5" fill="#08755c"/>
+<text x="1013" y="386" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">110/124</text>
+<text x="65" y="463" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">紧凑编码 + 连续接收</text>
+<rect x="336" y="447" width="241" height="20" rx="5" fill="#e8eff4"/>
+<rect x="336" y="447" width="235.72262773722628" height="20" rx="5" fill="#23589b"/>
+<text x="593" y="463" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">134/137</text>
+<rect x="756" y="447" width="241" height="20" rx="5" fill="#e8eff4"/>
+<rect x="756" y="447" width="223.4087591240876" height="20" rx="5" fill="#08755c"/>
+<text x="1013" y="463" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">127/137</text>
+<rect x="36" y="552" width="1128" height="210" rx="12" fill="#e1ecef"/>
+<text x="64" y="600" text-anchor="start" font-weight="700" font-size="22" fill="#142f46">连续接收的额外调用</text>
+<text x="65" y="650" text-anchor="start" font-weight="400" font-size="18" fill="#48617a">总调用</text>
+<text x="65" y="700" text-anchor="start" font-weight="700" font-size="34" fill="#142f46">1,187</text>
+<text x="424" y="650" text-anchor="start" font-weight="400" font-size="18" fill="#48617a">读到数据包</text>
+<text x="424" y="700" text-anchor="start" font-weight="700" font-size="34" fill="#142f46">267</text>
+<text x="783" y="650" text-anchor="start" font-weight="400" font-size="18" fill="#48617a">累计占用 µs/笔</text>
+<text x="783" y="700" text-anchor="start" font-weight="700" font-size="34" fill="#142f46">1.038</text>
+<text x="65" y="738" text-anchor="start" font-weight="400" font-size="16" fill="#48617a">两列共用分母，各自计数。单次诊断不计入正式成绩。</text>
+</svg>

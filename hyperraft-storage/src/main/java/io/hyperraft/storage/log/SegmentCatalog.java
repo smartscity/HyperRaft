@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.NavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.stream.Stream;
@@ -28,6 +27,28 @@ final class SegmentCatalog {
     private final LogRecordCodec codec;
     private final LogIoObserver observer;
     private final NavigableMap<Long, LogSegment> segments = new ConcurrentSkipListMap<>();
+
+    private LogSegment reserved;
+
+    /**
+     * Allocate the first empty name off the rollover path. No descriptor
+     * or buffered data survives this call. The name starts above the
+     * authoritative checkpoint, so existing orphan recovery discards it.
+     */
+    void reserveFirst(CheckpointImage image, long first) {
+        if (reserved != null || image == null || !image.canReserve(maxSegmentBytes - LogRecordCodec.HEADER_BYTES)
+                || !segments.isEmpty()) {
+            return;
+        }
+        Path file = path(first);
+        try {
+            Files.createDirectories(directory);
+            Files.createFile(file);
+            reserved = new LogSegment(file, first, observer, io);
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to reserve first segment " + file, failure);
+        }
+    }
 
     int segmentCount() {
         return segments.size();
@@ -190,6 +211,15 @@ final class SegmentCatalog {
      * segment. Recovered tails and split generations retain normal packing.
      */
     void checkpoint(List<LogEntry> entries, CheckpointImage image) {
+        if (reserved != null) {
+            var batch = RolloverBatch.plan(image, entries, List.of(),
+                    maxSegmentBytes - LogRecordCodec.HEADER_BYTES, codec);
+            if (batch == null) {
+                throw LogRecordCodec.corrupt("missing reserved checkpoint image");
+            }
+            publishFirst(batch);
+            return;
+        }
         if (image != null && !entries.isEmpty()) {
             LogSegment active = segments.isEmpty() ? null : segments.lastEntry().getValue();
             int end = active == null ? LogRecordCodec.HEADER_BYTES : active.logicalEnd();
@@ -205,6 +235,40 @@ final class SegmentCatalog {
             }
         }
         append(entries, entries.size());
+    }
+
+    /**
+     * Materializes an overflowing generation and its triggering publication
+     * under one storage owner. A split or recovered suffix still uses checked
+     * segment packing. Neither path changes the authoritative metadata.
+     */
+    void rollover(List<LogEntry> prefix, CheckpointImage image, List<LogEntry> incoming) {
+        LogSegment active = segments.isEmpty() ? null : segments.lastEntry().getValue();
+        int end = active == null ? LogRecordCodec.HEADER_BYTES : active.logicalEnd();
+        var batch = RolloverBatch.plan(image, prefix, incoming, maxSegmentBytes - end, codec);
+        if (batch == null) {
+            checkpoint(prefix, image);
+            append(incoming);
+            return;
+        }
+        if (active == null) {
+            publishFirst(batch);
+        } else {
+            active.rollover(batch, codec, SegmentTarget.EXTEND);
+        }
+    }
+
+    /**
+     * A reservation never authorizes an append. Rollover checks the base,
+     * writes the header from scratch and forces both the file and parent
+     * before the read catalog receives this segment.
+     */
+    private void publishFirst(RolloverBatch batch) {
+        long first = batch.prefix().getFirst().index();
+        LogSegment segment = reserved == null ? new LogSegment(path(first), first, observer, io) : reserved;
+        segment.rollover(batch, codec, reserved == null ? SegmentTarget.CREATE : SegmentTarget.RESERVED);
+        segments.put(first, segment);
+        reserved = null;
     }
 
     private void append(List<LogEntry> entries, int limit) {
@@ -308,7 +372,8 @@ final class SegmentCatalog {
     }
 
     private Path path(long base) {
-        return directory.resolve(String.format(Locale.ROOT, "%020d.log", base));
+        String digits = Long.toString(base);
+        return directory.resolve("0".repeat(20 - digits.length()) + digits + SUFFIX);
     }
 
     private long parseBase(Path path) {

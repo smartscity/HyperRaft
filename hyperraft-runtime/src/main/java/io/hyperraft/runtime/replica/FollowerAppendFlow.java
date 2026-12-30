@@ -10,7 +10,6 @@ import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.runtime.membership.MembershipLog;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 import lombok.AccessLevel;
@@ -70,45 +69,108 @@ final class FollowerAppendFlow {
                             log.firstRetainedIndex()));
             return;
         }
-        var batch = storage.pipeline() ? FollowerAppendBatch.take(request, log, inbox, pairing)
-                : FollowerAppendBatch.single(request);
-        if (batch.requests().size() == 2) {
-            var second = batch.requests().getLast().payload();
-            timeline.record(Stage.FOLLOWER_RECEIVED, second.entries());
-            observation.received(second.entries().size());
-        }
         long beforeCommit = log.commitIndex();
-        long configurationIndex = membership.current().configurationLogIndex();
-        AtomicReference<FollowerReplication.Decision> inspected = new AtomicReference<>();
-        Runnable release = bytes.pending(batch.inspection().entries().stream()
-                .mapToLong(entry -> entry.payloadLength() + 33L).sum());
+        var write = new FollowerWrite(request, membership.current().configurationLogIndex());
         try {
-            storage.submitFollower(
-                    () -> {
-                        try {
-                            inspected.set(persist(batch, configurationIndex));
-                        } finally {
-                            release.run();
-                        }
-                    },
-                    () -> respond(batch, inspected.get(), beforeCommit),
-                    ignored -> {});
+            storage.submitFollower(write, () -> write.respondAfterForce(beforeCommit), ignored -> {});
         } catch (RuntimeException | Error failure) {
-            release.run();
+            write.release.run();
             throw failure;
         }
     }
 
     /**
-     * Keeps prefix inspection and the sole durable mutation on the storage
+     * Owns a single transfer of the follower barrier. An existing second RPC
+     * is bound on the dispatcher. Only an empty inbox can grant the worker
+     * one head check after inspecting the first RPC. The command never waits
+     * for additional input.
+     *
+     * <p>Submission publishes the initial selection and byte credit to the
+     * worker. Successful storage completion publishes the actual selection
+     * and decision back to the dispatcher. Stop may suppress the response
+     * but cannot detach credits from an accepted operation.
+     */
+    private final class FollowerWrite implements Runnable {
+        private final long configurationIndex;
+        private final FollowerAppendBatch.Selection late;
+        private final Runnable release;
+        private FollowerAppendBatch batch;
+        private FollowerReplication.Decision decision;
+
+        private FollowerWrite(PeerRequest<Replication> first, long configurationIndex) {
+            this.configurationIndex = configurationIndex;
+            late = storage.coordinated() && inbox.permitsFollowerHandoff()
+                    ? FollowerAppendBatch.authorize(first, storage.log(), inbox, pairing) : null;
+            batch = late == null && storage.pipeline()
+                    ? FollowerAppendBatch.take(first, storage.log(), inbox, pairing)
+                    : FollowerAppendBatch.single(first);
+            observeSecond();
+            release = bytes.pending(retainedBytes(batch));
+        }
+
+        private long retainedBytes(FollowerAppendBatch selection) {
+            long retained = payloadBytes(selection.requests().getFirst().payload());
+            if (selection.requests().size() == 2) {
+                retained += payloadBytes(selection.requests().getLast().payload());
+            }
+            return retained;
+        }
+
+        private long payloadBytes(Replication request) {
+            long retained = 0;
+            for (var entry : request.entries()) {
+                retained += entry.payloadLength() + 33L;
+            }
+            return retained;
+        }
+
+        private void observeSecond() {
+            if (batch.requests().size() == 2) {
+                var second = batch.requests().getLast().payload();
+                timeline.record(Stage.FOLLOWER_RECEIVED, second.entries());
+                observation.received(second.entries().size());
+            }
+        }
+
+        @Override
+        public void run() {
+            Runnable extra = null;
+            try {
+                var first = batch.requests().getFirst().payload();
+                timeline.record(Stage.IO_BEGIN, first.entries());
+                var head = replication.inspect(storage.log(), first);
+                if (late != null && head.accepted()) {
+                    batch = late.claim();
+                    if (batch.requests().size() == 2) {
+                        observeSecond();
+                        extra = bytes.pending(payloadBytes(batch.requests().getLast().payload()));
+                    }
+                }
+                if (batch.requests().size() == 2) {
+                    timeline.record(Stage.IO_BEGIN, batch.requests().getLast().payload().entries());
+                }
+                decision = batch.publication(head, storage.log().lastIndex());
+                persist(batch, decision, configurationIndex);
+            } finally {
+                if (extra != null) {
+                    extra.run();
+                }
+                release.run();
+            }
+        }
+
+        private void respondAfterForce(long beforeCommit) {
+            respond(batch, decision, beforeCommit);
+        }
+    }
+
+    /**
+     * Keeps the sole durable mutation of the validated batch on the storage
      * worker. A paired commit and data append share the same durability boundary.
      */
-    private FollowerReplication.Decision persist(FollowerAppendBatch batch, long configurationIndex) {
+    private void persist(FollowerAppendBatch batch, FollowerReplication.Decision decision,
+                         long configurationIndex) {
         var log = storage.log();
-        for (var request : batch.requests()) {
-            timeline.record(Stage.IO_BEGIN, request.payload().entries());
-        }
-        var decision = replication.inspect(log, batch.inspection());
         if (decision.accepted()) {
             log.replaceSuffix(decision.keepIndex(), decision.replacement(), decision.commitIndex());
             if (batch.requests().size() == 1) {
@@ -119,11 +181,19 @@ final class FollowerAppendFlow {
                 }
             }
             if (decision.keepIndex() < configurationIndex
-                    || decision.replacement().stream().anyMatch(entry -> entry.kind() == LogEntryKind.CONFIGURATION)) {
+                    || containsConfiguration(decision)) {
                 membership.refresh();
             }
         }
-        return decision;
+    }
+
+    private static boolean containsConfiguration(FollowerReplication.Decision decision) {
+        for (var entry : decision.replacement()) {
+            if (entry.kind() == LogEntryKind.CONFIGURATION) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

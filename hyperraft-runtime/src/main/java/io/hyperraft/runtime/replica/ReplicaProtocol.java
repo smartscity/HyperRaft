@@ -26,6 +26,7 @@ final class ReplicaProtocol {
     private final MembershipChangeFlow changes;
     private final MembershipLog membership;
     private final GovernedMembershipStep governed;
+    private final FollowerApplyHandoff followerApply;
 
     void start(ElectionMetadata metadata) {
         leadership.restore(metadata);
@@ -35,6 +36,14 @@ final class ReplicaProtocol {
 
     boolean heartbeat(long now) {
         return leader.tick(now);
+    }
+
+    /**
+     * Reject a publication pause if any independent leader work is due.
+     */
+    boolean quietPublication(long horizon) {
+        return leader.quietThrough(horizon) && !snapshots.installing()
+                && !appends.priorApplyPending();
     }
 
     void configureReplication(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
@@ -86,10 +95,12 @@ final class ReplicaProtocol {
     }
 
     void receive(PeerMessage message) {
+        followerApply.beforePeer(message.type());
         messages.accept(message);
     }
 
     void append(java.util.List<ReplicaInbox.Append> request) {
+        followerApply.flush();
         appends.append(request);
     }
 
@@ -98,6 +109,21 @@ final class ReplicaProtocol {
      */
     boolean stageAppend() {
         return appends.stage();
+    }
+
+    /**
+     * Checked once after the owner has finished its normal protocol work.
+     */
+    void stageCommitCarrier() {
+        appends.stageCommitCarrier();
+    }
+
+    boolean priorApplyPending() {
+        return appends.priorApplyPending();
+    }
+
+    boolean yieldToPriorApply() {
+        return appends.yieldToPriorApply();
     }
 
     boolean awaitingAppendAck(long now) {
@@ -111,7 +137,15 @@ final class ReplicaProtocol {
         return appends.resume();
     }
 
+    /**
+     * Finish the forced follower notification even on an interrupted pass.
+     */
+    void finishFollowerTurn() {
+        followerApply.flush();
+    }
+
     void change(ReplicaInbox.Change request) {
+        followerApply.flush();
         if (governed.requests().enabled()) {
             request.result().completeExceptionally(new io.hyperraft.core.governance.AdminStepFailure(
                     io.hyperraft.core.governance.AdminStepFailure.Reason.UPGRADE_REQUIRED));
@@ -126,6 +160,7 @@ final class ReplicaProtocol {
     }
 
     void transferLeadership(ReplicaInbox.Transfer request) {
+        followerApply.flush();
         request.result().completeExceptionally(new io.hyperraft.runtime.replica.transfer.TransferFailure(
                 io.hyperraft.runtime.replica.transfer.TransferFailure.Reason.TRANSFER_API_UPGRADE_REQUIRED));
     }

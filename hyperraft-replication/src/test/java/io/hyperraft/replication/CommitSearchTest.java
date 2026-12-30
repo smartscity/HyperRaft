@@ -78,6 +78,36 @@ final class CommitSearchTest {
         }
     }
 
+    /**
+     * Replacing the effective voters invalidates even an exact tail quorum.
+     * A learner or a voter removed by the new side cannot carry the vote.
+     */
+    @Test
+    void tailProofCannotCrossConfigurationOrTerm() {
+        var previous = new GroupMembershipConfig(Set.of(A, B, C), Set.of(LEARNER));
+        var next = new GroupMembershipConfig(Set.of(A, D, E), Set.of(LEARNER));
+        var active = new java.util.concurrent.atomic.AtomicReference<>(GroupMembership.bootstrap(previous));
+        var reads = new AtomicInteger();
+        var leader = new LeaderReplication(A, active::get, log(4096, 33, reads));
+        leader.start();
+        leader.advance(B, 4096);
+        leader.advance(LEARNER, 4096);
+        assertEquals(4096, leader.committableIndex(2, 1));
+        assertEquals(1, leader.committableIndex(3, 1));
+
+        active.set(new GroupMembership(new JointMembership(previous, next), 2));
+        assertEquals(1, leader.committableIndex(2, 1));
+        leader.advance(D, 33);
+        assertEquals(1, leader.committableIndex(2, 1));
+        leader.advance(E, 34);
+        assertEquals(34, leader.committableIndex(2, 1));
+        leader.advance(D, 4096);
+        assertEquals(4096, leader.committableIndex(2, 34));
+        leader.stop();
+        leader.start();
+        assertEquals(34, leader.committableIndex(2, 34));
+    }
+
     private static boolean majority(Set<NodeId> voters, Map<NodeId, Long> positions, long index) {
         int votes = 0;
         for (NodeId voter : voters) {

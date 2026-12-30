@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>HyperRaft compact vs JRaft throughput</title>
+<desc>One host, three JVMs   /   192 requests in flight   /   Up to 32 entries per RPC   /   Two replication slots</desc>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1200" height="800" rx="0" fill="#f1f5f9"/>
+<text x="38" y="55" text-anchor="start" font-weight="700" font-size="32" fill="#142f46">HyperRaft compact vs JRaft throughput</text>
+<text x="38" y="93" text-anchor="start" font-weight="400" font-size="19" fill="#48617a">512 warm-up requests, then two windows of 8,192. Percent change vs JRaft within each block.</text>
+<rect x="36" y="128" width="363" height="165" rx="12" fill="#fff"/>
+<text x="58" y="168" text-anchor="start" font-weight="600" font-size="19" fill="#48617a">Full run   /   TPS</text>
+<text x="58" y="228" text-anchor="start" font-weight="700" font-size="44" fill="#08755c">+4.62%</text>
+<text x="58" y="268" text-anchor="start" font-weight="650" font-size="21" fill="#142f46">9,162.6   /   8,758.4</text>
+<rect x="417" y="128" width="363" height="165" rx="12" fill="#fff"/>
+<text x="439" y="168" text-anchor="start" font-weight="600" font-size="19" fill="#48617a">First window   /   TPS</text>
+<text x="439" y="228" text-anchor="start" font-weight="700" font-size="44" fill="#08755c">+9.84%</text>
+<text x="439" y="268" text-anchor="start" font-weight="650" font-size="21" fill="#142f46">8,122.4   /   7,394.8</text>
+<rect x="798" y="128" width="363" height="165" rx="12" fill="#fff"/>
+<text x="820" y="168" text-anchor="start" font-weight="600" font-size="19" fill="#48617a">Second window   /   TPS</text>
+<text x="820" y="228" text-anchor="start" font-weight="700" font-size="44" fill="#a43823">-2.14%</text>
+<text x="820" y="268" text-anchor="start" font-weight="650" font-size="21" fill="#142f46">10,508.2   /   10,738.5</text>
+<rect x="36" y="320" width="1125" height="396" rx="12" fill="#fff"/>
+<text x="63" y="361" text-anchor="start" font-weight="700" font-size="20" fill="#142f46">Per block</text>
+<text x="278" y="361" text-anchor="middle" font-weight="700" font-size="20" fill="#142f46">Full</text>
+<rect x="278" y="382" width="2" height="300" rx="0" fill="#a9bccc"/>
+<text x="598" y="361" text-anchor="middle" font-weight="700" font-size="20" fill="#142f46">First</text>
+<rect x="598" y="382" width="2" height="300" rx="0" fill="#a9bccc"/>
+<text x="918" y="361" text-anchor="middle" font-weight="700" font-size="20" fill="#142f46">Second</text>
+<rect x="918" y="382" width="2" height="300" rx="0" fill="#a9bccc"/>
+<text x="63" y="430" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">Block 1</text>
+<rect x="278" y="409" width="89.09039646539043" height="28" rx="3" fill="#08755c"/>
+<text x="377.0903964653904" y="430" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+9.90%</text>
+<rect x="598" y="409" width="132.7496053074911" height="28" rx="3" fill="#08755c"/>
+<text x="740.749605307491" y="430" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+14.75%</text>
+<rect x="918" y="409" width="29.9205202073064" height="28" rx="3" fill="#08755c"/>
+<text x="957.9205202073064" y="430" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+3.32%</text>
+<text x="63" y="533" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">Block 2</text>
+<rect x="278" y="512" width="24.941667519566547" height="28" rx="3" fill="#08755c"/>
+<text x="312.9416675195665" y="533" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+2.77%</text>
+<rect x="598" y="512" width="87.04404589902168" height="28" rx="3" fill="#08755c"/>
+<text x="695.0440458990217" y="533" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+9.67%</text>
+<rect x="864.4522257926665" y="512" width="53.54777420733352" height="28" rx="3" fill="#a43823"/>
+<text x="854.4522257926665" y="533" text-anchor="end" font-weight="650" font-size="18" fill="#a43823">-5.95%</text>
+<text x="63" y="636" text-anchor="start" font-weight="650" font-size="19" fill="#142f46">Block 3</text>
+<rect x="278" y="615" width="10.417654336380577" height="28" rx="3" fill="#08755c"/>
+<text x="298.41765433638056" y="636" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+1.16%</text>
+<rect x="598" y="615" width="44.23213369898329" height="28" rx="3" fill="#08755c"/>
+<text x="652.2321336989833" y="636" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">+4.91%</text>
+<rect x="885.6650152291971" y="615" width="32.3349847708029" height="28" rx="3" fill="#a43823"/>
+<text x="875.6650152291971" y="636" text-anchor="end" font-weight="650" font-size="18" fill="#a43823">-3.59%</text>
+<text x="39" y="764" text-anchor="start" font-weight="400" font-size="18" fill="#48617a">Rates are HyperRaft / JRaft. 49,152 requests per arm on one host. Long runs and three physical hosts remain untested.</text>
+</svg>

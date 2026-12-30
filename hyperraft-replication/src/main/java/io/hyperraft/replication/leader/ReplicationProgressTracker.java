@@ -1,5 +1,6 @@
 package io.hyperraft.replication.leader;
 
+import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembership;
 
@@ -45,14 +46,43 @@ final class ReplicationProgressTracker {
         peers.put(peer, require(peer).afterRejection(conflict, boundaryIndex, lastIndex));
     }
 
-    Set<NodeId> replicated(long index, NodeId local) {
-        Set<NodeId> replicated = new HashSet<>();
-        replicated.add(local);
-        peers.values().stream()
-                .filter(peer -> peer.matchIndex() >= index)
-                .map(ReplicationProgress::nodeId)
-                .forEach(replicated::add);
-        return replicated;
+    /**
+     * Probes the durable tail first, then searches the remaining match range.
+     *
+     * <p>Owned by the Leader dispatcher. Between a failed probe and the
+     * greatest smaller peer match the acknowledged set is identical, so
+     * every index in that interval fails the same Stable or Joint quorum.
+     * A success below the tail only raises the lower bound. Scratch votes
+     * live for one search and cannot survive a membership or term change.
+     */
+    long quorumIndex(GroupMembership membership, NodeId local, long committed, long tail) {
+        if (committed >= tail) {
+            return committed;
+        }
+        long low = committed;
+        long high = tail;
+        long index = tail;
+        Set<NodeId> acknowledged = new HashSet<>();
+        while (low < high) {
+            acknowledged.clear();
+            acknowledged.add(local);
+            long smaller = low;
+            for (var peer : peers.values()) {
+                if (peer.matchIndex() >= index) {
+                    acknowledged.add(peer.nodeId());
+                } else {
+                    smaller = Math.max(smaller, peer.matchIndex());
+                }
+            }
+            if (Quorum.reached(membership, acknowledged)) {
+                low = index;
+            } else {
+                high = smaller;
+            }
+            long distance = high - low;
+            index = low + distance / 2 + distance % 2;
+        }
+        return low;
     }
 
     Map<NodeId, ReplicationProgress> snapshot() {

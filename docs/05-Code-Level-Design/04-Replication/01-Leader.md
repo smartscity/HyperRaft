@@ -8,8 +8,12 @@ higher term before interpreting ACKs. Stale request IDs and wrong terms do
 not advance progress. An ACK cannot advance beyond the entries actually sent.
 
 `committableIndex(currentTerm, committedIndex)` finds the highest index with
-the current configuration's quorum using binary search over monotonic match
-positions. Stable membership requires its voter majority; Joint membership
+the current configuration's quorum. The dispatcher probes the local durable
+tail first. On a miss the greatest strictly smaller peer match bounds the
+remaining binary search. No peer changes its vote in the skipped interval.
+Each probe uses the effective membership. Search scratch is local to this
+call and cannot cross a configuration change or a restart.
+Stable membership requires its voter majority. Joint membership
 requires both old and new majorities. Learners never count. The candidate
 advances commit only if its log term equals `currentTerm`; older entries commit
 indirectly. Indexed log terms are nondecreasing. Search is logarithmic in the

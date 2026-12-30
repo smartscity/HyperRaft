@@ -39,6 +39,7 @@ final class LeaderReplicationSession {
     private final PendingDurableAcknowledgements durableAcks = new PendingDurableAcknowledgements();
     private volatile Map<NodeId, ReplicationProgress> snapshot = Map.of();
     private long nextHeartbeat;
+    private long refillBudget;
     @Getter(AccessLevel.PACKAGE)
     @Accessors(fluent = true)
     private long revision;
@@ -82,10 +83,15 @@ final class LeaderReplicationSession {
     }
 
     void configure(io.hyperraft.runtime.config.ReplicationWindowSettings settings) {
+        configure(settings, false);
+    }
+
+    void configure(io.hyperraft.runtime.config.ReplicationWindowSettings settings, boolean paired) {
         if (!snapshot.isEmpty() || !windows.isEmpty()) {
             throw new IllegalStateException("replication settings are immutable while active");
         }
         windowSettings = java.util.Objects.requireNonNull(settings, "settings");
+        refillBudget = HotRefill.budget(paired, settings, heartbeatInterval);
     }
 
     private PeerReplicationWindow window(NodeId peer) {
@@ -98,6 +104,19 @@ final class LeaderReplicationSession {
 
     boolean readyForAppend(NodeId peer, long now) {
         return !durableAcks.contains(peer) && window(peer).canSend();
+    }
+
+    /**
+     * Capture the precise outgoing request before an ACK retires it. This
+     * reference alone cannot authorize a send or a vote.
+     */
+    Request predecessor(PeerRequest<ReplicationResult> reply) {
+        var window = windows.get(reply.source());
+        return refillBudget == 0 || window == null ? null : window.get(reply.id());
+    }
+
+    boolean pairedWindow() {
+        return refillBudget > 0;
     }
 
     boolean hasInflight(NodeId peer) {
@@ -181,6 +200,31 @@ final class LeaderReplicationSession {
     Replication tryNextInMemory(NodeId peer, long term, long commitIndex) {
         return window(peer).canSend()
                 ? replication.tryNextInMemory(peer, term, commitIndex, nextIndex(peer)) : null;
+    }
+
+    /**
+     * Inspect one additional hot batch without moving the send cursor.
+     * Only the normal track operation consumes a request and byte credit.
+     * An older successful offer may briefly yield its free neighbouring
+     * slot, never beyond its original budget or across a retry.
+     */
+    HotRefill refill(NodeId peer, Replication first, long now) {
+        if (refillBudget == 0 || replication.durableIndex() - first.prevLogIndex() < 2 * HotRefill.ENTRIES
+                || !HotRefill.full(first) || durableAcks.contains(peer)) {
+            return HotRefill.Action.SINGLE;
+        }
+        var active = windows.get(peer);
+        if (active == null || !active.canSend() || progress(peer) == null
+                || nextIndex(peer) - 1 != first.prevLogIndex()) {
+            return HotRefill.Action.SINGLE;
+        }
+        boolean occupied = !active.isEmpty();
+        if (occupied && !active.awaitingPeer(first.term(), now, requestTimeout, refillBudget)) {
+            return HotRefill.Action.SINGLE;
+        }
+        var second = replication.tryNextInMemory(peer, first.term(), first.leaderCommit(),
+                first.entries().getLast().index() + 1);
+        return HotRefill.select(first, second, occupied);
     }
 
     List<LogEntry> readBatch(long nextIndex) {

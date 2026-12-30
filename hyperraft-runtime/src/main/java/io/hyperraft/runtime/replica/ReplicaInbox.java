@@ -3,6 +3,7 @@ package io.hyperraft.runtime.replica;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.membership.model.GroupMembership;
+import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.observability.metric.InboxObservation;
 import io.hyperraft.runtime.membership.MembershipLog;
@@ -16,7 +17,6 @@ import java.util.Objects;
 import java.util.List;
 import io.hyperraft.runtime.config.AppendSettings;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -53,7 +53,8 @@ final class ReplicaInbox {
 
     private final ReplicaTopology topology;
     private final Supplier<GroupMembership> membership;
-    private final boolean leanPolling = Boolean.getBoolean("hyperraft.experimental.leanPolling");
+    private final boolean leanPolling = WriteTuning.coordinated()
+            || Boolean.getBoolean("hyperraft.experimental.leanPolling");
     private final InboxLane<PeerMessage> messages;
     private AppendMailbox appends = new AppendMailbox(AppendSettings.defaults(), System::nanoTime);
     private final InboxLane<Change> changes = new InboxLane<>(128, leanPolling);
@@ -61,7 +62,7 @@ final class ReplicaInbox {
     private final InboxObservation observation;
     private boolean accepting;
     private boolean preferAppend;
-    private Thread waitingDispatcher;
+    private final InboxWakeup wakeup = new InboxWakeup();
 
     ReplicaInbox(ReplicaTopology topology) {
         this(topology, topology::membership, 4096,
@@ -133,7 +134,7 @@ final class ReplicaInbox {
         }
         if (messages.offer(message)) {
             observation.peers().admitted();
-            signalDispatcher();
+            wakeup.signal();
             return PeerAdmission.ACCEPTED;
         }
         observation.peers().rejected();
@@ -141,14 +142,28 @@ final class ReplicaInbox {
     }
 
     /**
-     * Both inbound replies and a full successor can make progress. Producers
-     * publish first under this monitor. A signal before park leaves a permit.
+     * Register only after observing an empty inbox under the admission lock.
+     * Even a partial local append must wake a follower for prompt rejection.
      */
-    private void signalDispatcher() {
-        if (waitingDispatcher != null) {
-            LockSupport.unpark(waitingDispatcher);
-            waitingDispatcher = null;
+    synchronized boolean armFollower(CompletionBatch events) {
+        if (!permitsFollowerHandoff()) {
+            return false;
         }
+        wakeup.arm(events, InboxWakeup.Interest.ANY_APPEND);
+        return true;
+    }
+
+    /**
+     * Only the existing storage barrier can suppress partial-append wakes.
+     * Inspect all priority lanes and the seal condition under the producer
+     * monitor. A sealed batch is always left for a normal dispatcher turn.
+     */
+    synchronized boolean armPublication(CompletionBatch events) {
+        if (priorityWork() || appends.readyForReservation()) {
+            return false;
+        }
+        wakeup.arm(events, InboxWakeup.Interest.RESERVATION);
+        return true;
     }
 
     CompletableFuture<LogEntry> append(byte[] payload) {
@@ -181,9 +196,7 @@ final class ReplicaInbox {
         } else {
             observation.appends().admitted();
             observation.bytes().queued(payload.length + 33L);
-            if (waitingDispatcher != null && appends.readyForReservation()) {
-                signalDispatcher();
-            }
+            wakeup.appended(appends);
         }
         return result;
     }
@@ -202,6 +215,7 @@ final class ReplicaInbox {
             observation.changes().rejected();
         } else {
             observation.changes().admitted();
+            wakeup.signal();
         }
         return result;
     }
@@ -222,6 +236,7 @@ final class ReplicaInbox {
             observation.changes().rejected();
         } else {
             observation.changes().admitted();
+            wakeup.signal();
         }
         return result;
     }
@@ -239,6 +254,7 @@ final class ReplicaInbox {
             observation.transfers().rejected();
         } else {
             observation.transfers().admitted();
+            wakeup.signal();
         }
         return result;
     }
@@ -253,7 +269,7 @@ final class ReplicaInbox {
         synchronized (this) {
             message = messages.peek();
             if (accepting && message == null) {
-                waitingDispatcher = Thread.currentThread();
+                wakeup.poll();
             }
             if (!accepting || message == null || !eligible.test(message)) {
                 return false;
@@ -286,7 +302,11 @@ final class ReplicaInbox {
         synchronized (this) {
             work = extract(peerHandler, appendHandler, changeHandler, transferHandler);
             // Arm before unlocking so an arrival before the next park leaves a permit.
-            waitingDispatcher = accepting && work == null ? Thread.currentThread() : null;
+            if (accepting && work == null) {
+                wakeup.poll();
+            } else {
+                wakeup.clear();
+            }
         }
         if (work == null) {
             return false;
@@ -367,16 +387,81 @@ final class ReplicaInbox {
         return batch;
     }
 
+    /**
+     * A negative hint avoids reservation work. The transfer still checks all
+     * lanes and the current term under this monitor.
+     */
+    synchronized boolean reservationReady() {
+        return appends.readyForReservation();
+    }
+
+    /**
+     * Check all lanes and register the seal wake under the producer lock.
+     * No ownership transfer occurs here. Priority arrivals and full batches
+     * wake the dispatcher. Its normal tick also checks deadlines and pins.
+     */
+    synchronized PriorApplyTurn.Sample armSuccessor(long term, boolean wholeBatch) {
+        if (priorityWork()) {
+            return PriorApplyTurn.Demand.DISPATCH;
+        }
+        if (appends.isEmpty()) {
+            wakeup.poll();
+            return PriorApplyTurn.Demand.EMPTY;
+        }
+        if (wholeBatch && appends.partialFor(term)) {
+            wakeup.poll();
+            return appends.arrivals();
+        }
+        return PriorApplyTurn.Demand.DISPATCH;
+    }
+
+    /**
+     * Both batches change owners together. No callbacks or entries are
+     * constructed under the producer lock.
+     */
+    synchronized AppendMailbox.Pair takePair(long term) {
+        if (priorityWork()) {
+            return null;
+        }
+        var pair = appends.takePair(term);
+        if (pair != null) {
+            accountTransfer(pair.first());
+            accountTransfer(pair.second());
+        }
+        return pair;
+    }
+
+    synchronized boolean fullAppend(int count) {
+        return appends.atEntryLimit(count);
+    }
+
+    /**
+     * Queued peer replies are eligible for the normal ACK poll. Local
+     * control and shutdown always terminate a split-publication wait.
+     */
+    synchronized boolean controlPending() {
+        return !accepting || !changes.isEmpty() || !transfers.isEmpty();
+    }
+
     synchronized boolean priorityWork() {
         return !accepting || !messages.isEmpty() || !changes.isEmpty() || !transfers.isEmpty();
     }
 
     /**
-     * Decodes a possible second request outside the producer lock. Only
-     * this dispatcher can consume it. Recheck identity and priority on return.
+     * Only an empty, open inbox allows authorization to survive handoff.
+     * A queued candidate or control work keeps the ordinary dispatcher turn.
      */
-    PeerMessage takeAdjacentReplication(java.util.function.Predicate<PeerMessage> eligible) {
-        return takeAdjacent(this::adjacentPeer, message -> eligible.test(message) ? message : null);
+    synchronized boolean permitsFollowerHandoff() {
+        return appends.isEmpty() && !priorityWork();
+    }
+
+    /**
+     * Decodes outside the producer lock. The dispatcher or its exclusive
+     * follower command may consume one matching head, never concurrently.
+     */
+    PeerRequest<Replication> takeAdjacentReplication(
+            Function<PeerMessage, PeerRequest<Replication>> decode) {
+        return takeAdjacent(this::adjacentPeer, decode);
     }
 
     /**
@@ -398,7 +483,7 @@ final class ReplicaInbox {
     }
 
     /**
-     * The single dispatcher decodes without the producer lock. A concurrent
+     * The exclusive consumer decodes without the producer lock. A concurrent
      * priority change leaves the original head queued for ordinary handling.
      */
     private <T> T takeAdjacent(Supplier<PeerMessage> candidate, Function<PeerMessage, T> decode) {
@@ -453,7 +538,7 @@ final class ReplicaInbox {
      */
     synchronized void closeAdmission() {
         accepting = false;
-        waitingDispatcher = null;
+        wakeup.clear();
     }
 
     synchronized void stop(Throwable cause) {

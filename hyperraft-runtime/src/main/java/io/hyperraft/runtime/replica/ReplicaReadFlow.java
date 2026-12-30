@@ -1,5 +1,6 @@
 package io.hyperraft.runtime.replica;
 
+import io.hyperraft.consensus.leadership.ReplicaRole;
 import io.hyperraft.runtime.replica.election.ReplicaElection;
 import io.hyperraft.storage.log.LogStorage;
 
@@ -26,6 +27,16 @@ final class ReplicaReadFlow {
         boolean worked = reads.tick(now, election, log);
         boolean admitted = reads.admitNext(now, election);
         return worked || admitted;
+    }
+
+    /**
+     * Follower reads are rejected at admission. Previously accepted leader
+     * work must have drained before the dispatcher can rely on peer events.
+     * Check the actual election deadline without resetting it.
+     */
+    boolean quietFollower(long horizon) {
+        return election.role() == ReplicaRole.FOLLOWER && election.phase() == null
+                && !election.expired(horizon) && reads.quiescent();
     }
 
     ReplicaReads requests() {

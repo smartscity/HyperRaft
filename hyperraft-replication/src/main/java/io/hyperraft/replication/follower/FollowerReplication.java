@@ -27,20 +27,26 @@ public final class FollowerReplication {
             return Decision.reject(conflict);
         }
         List<LogEntry> incoming = request.entries();
+        long matched = request.prevLogIndex() + incoming.size();
+        long priorCommit = log.commitIndex();
+        long newCommit = Math.max(priorCommit, Math.min(request.leaderCommit(), matched));
+        if (request.prevLogIndex() == lastIndex) {
+            // Prefix term and snapshot boundary already matched. The immutable
+            // RPC is contiguous, so there is no retained suffix to inspect.
+            return new Decision(true, matched, 0, lastIndex, incoming, newCommit);
+        }
         int firstDifferent = firstDifference(log, incoming);
         long keepIndex =
                 firstDifferent == incoming.size()
                         ? lastIndex
                         : request.prevLogIndex() + firstDifferent;
-        if (keepIndex < log.commitIndex()) {
-            return Decision.reject(log.commitIndex() + 1);
+        if (keepIndex < priorCommit) {
+            return Decision.reject(priorCommit + 1);
         }
         List<LogEntry> replacement =
                 firstDifferent == incoming.size()
                         ? List.of()
                         : incoming.subList(firstDifferent, incoming.size());
-        long matched = request.prevLogIndex() + incoming.size();
-        long newCommit = Math.max(log.commitIndex(), Math.min(request.leaderCommit(), matched));
         return new Decision(true, matched, 0, keepIndex, replacement, newCommit);
     }
 

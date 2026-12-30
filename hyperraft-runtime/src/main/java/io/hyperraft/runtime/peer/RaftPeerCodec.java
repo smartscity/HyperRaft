@@ -88,7 +88,29 @@ public final class RaftPeerCodec {
         return encode(replication, EntryPayload.DEFENSIVE);
     }
 
+    /**
+     * Encodes a negotiated contiguous DATA run. Keep the original v3 size
+     * limit so any retry can always be sent to a legacy peer.
+     */
+    public static byte[] encodeRun(Replication request) {
+        var entries = request.entries();
+        if (entries.isEmpty() || entries.size() > 128) {
+            return encode(request, EntryPayload.DIRECT);
+        }
+        long term = entries.getFirst().term();
+        for (LogEntry entry : entries) {
+            if (entry.kind() != LogEntryKind.DATA || entry.term() != term) {
+                return encode(request, EntryPayload.DIRECT);
+            }
+        }
+        return encode(request, EntryPayload.DIRECT, true);
+    }
+
     private static byte[] encode(Replication replication, EntryPayload access) {
+        return encode(replication, access, false);
+    }
+
+    private static byte[] encode(Replication replication, EntryPayload access, boolean run) {
         byte[] leader = idBytes(replication.leaderId());
         int size = 1 + 8 * 4 + 4 * 2 + leader.length;
         for (LogEntry entry : replication.entries()) {
@@ -101,17 +123,24 @@ public final class RaftPeerCodec {
         if (size > PeerProtocolCodec.MAX_PAYLOAD_BYTES) {
             throw new IllegalArgumentException("Replication payload too large");
         }
+        if (run) {
+            size -= replication.entries().size() * 16 - 8;
+        }
         ByteBuffer bytes = BinaryWriter.allocate(size);
-        bytes.put(REPLICATION_VERSION)
+        bytes.put(run ? (byte) 4 : REPLICATION_VERSION)
                 .putLong(replication.term())
                 .putLong(replication.prevLogIndex());
         bytes.putLong(replication.prevLogTerm()).putLong(replication.leaderCommit());
         bytes.putInt(leader.length).put(leader);
         bytes.putInt(replication.entries().size());
+        if (run) {
+            bytes.putLong(replication.entries().getFirst().term());
+        }
         for (LogEntry entry : replication.entries()) {
-            bytes.putLong(entry.index())
-                    .putLong(entry.term())
-                    .put((byte) switch (entry.kind()) {
+            if (!run) {
+                bytes.putLong(entry.index()).putLong(entry.term());
+            }
+            bytes.put((byte) switch (entry.kind()) {
                         case DATA -> 1;
                         case NO_OP -> 2;
                         case CONFIGURATION -> 3;
@@ -163,7 +192,8 @@ public final class RaftPeerCodec {
         ByteBuffer bytes = read(payload);
         try {
             byte version = bytes.get();
-            if (version != 2 && version != REPLICATION_VERSION) {
+            boolean run = version == 4 && Boolean.getBoolean("hyperraft.experimental.compactRun");
+            if (version != 2 && version != REPLICATION_VERSION && !run) {
                 throw new IllegalArgumentException("Replication version");
             }
             long term = bytes.getLong();
@@ -175,10 +205,15 @@ public final class RaftPeerCodec {
             if (count < 0 || count > 128) {
                 throw new IllegalArgumentException("Replication entry count");
             }
+            if (run && (count == 0 || prevLogIndex > Long.MAX_VALUE - count
+                    || payload.length + count * 16 - 8 > PeerProtocolCodec.MAX_PAYLOAD_BYTES)) {
+                throw new IllegalArgumentException("invalid data run");
+            }
+            long sharedTerm = run ? bytes.getLong() : 0;
             List<LogEntry> entries = new ArrayList<>(count);
             for (int index = 0; index < count; index++) {
-                long logIndex = bytes.getLong();
-                long logTerm = bytes.getLong();
+                long logIndex = run ? prevLogIndex + index + 1 : bytes.getLong();
+                long logTerm = run ? sharedTerm : bytes.getLong();
                 LogEntryKind kind =
                         switch (bytes.get()) {
                             case 1 -> LogEntryKind.DATA;
@@ -191,6 +226,9 @@ public final class RaftPeerCodec {
                             }
                             default -> throw new IllegalArgumentException("LogEntry kind");
                         };
+                if (run && kind != LogEntryKind.DATA) {
+                    throw new IllegalArgumentException("non-data run");
+                }
                 byte[] entryPayload = BinaryReader.readBytes(bytes, MAX_ENTRY_BYTES);
                 entries.add(new LogEntry(logIndex, logTerm, kind, entryPayload));
             }

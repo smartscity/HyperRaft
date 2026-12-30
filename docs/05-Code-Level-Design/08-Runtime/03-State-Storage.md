@@ -9,11 +9,24 @@ bounded `PendingApplyResults` ledger; `WriteApplication` owns the temporary
 typed result lifecycle. Business `StateMachine.apply(Command<R>)` stays
 synchronous and deterministic, with no transport callback.
 
+A local result holds a reservation from before binding until after removal.
+An observation of all permits free proves no binding at that instant. The
+State stripe still executes every committed command. When any credit is
+held, lookup uses the full immutable entry identity, even after step-down.
+
 `ReplicaStorage` owns at most one in-flight durable operation per Replica.
 It submits synchronous Storage operations to the shared Server executor and
 returns continuations to the Replica dispatcher only after completion.
 Storage owns file formats and force ordering; Runtime owns orchestration.
-No Group creates a storage thread or executor. See the
+The coordinated publication lane uses a single command slot and a lazy
+consumer on its existing managed writer. A different Group can bypass a
+busy slot through the bounded server executor. The worker releases the slot
+after I/O and before publishing either outcome. A monitor serializes admission
+and close. The single consumer registers its thread, rechecks the volatile
+slot and parks only while empty. An earlier offer is visible in the slot.
+A later one leaves a permit. Interrupts and extra permits only trigger a
+recheck. Close seals admission and wakes the writer. It reads the slot
+after observing the seal and drains the last accepted command. No Group creates a storage thread or executor. See the
 [durability flow](../../06-Core-Flows/06-Log-Replication-And-Durability-Flow.md)
 and [typed result review](../../engineering/Typed-Write-Result-Review.md).
 

@@ -65,6 +65,13 @@ final class AppendCommitWindow implements LongSupplier {
         return sampled > previousCommit;
     }
 
+    /**
+     * Number of prior entries whose commitment became durable in this write.
+     */
+    long releasedEntries() {
+        return sampled - previousCommit;
+    }
+
     long publishedIndex() {
         return sampled;
     }

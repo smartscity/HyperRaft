@@ -59,9 +59,47 @@ final class ReplicaAgent {
         stateSampler.publish(true);
     }
 
-    synchronized boolean step() {
+    /**
+     * Serializes a roster handoff with storage admission and shutdown.
+     */
+    synchronized void routePublications(PublicationLane lane) {
+        if (lifecycle.running()) {
+            storage.routePublications(lane);
+        }
+    }
+
+    /**
+     * Only the dispatcher checks a quiescent follower. A pending follower
+     * write is resumed by its own outcome. Otherwise register every source
+     * of new local work before allowing the dispatcher to wait.
+     */
+    synchronized boolean armFollower(CompletionBatch events, long horizon) {
         if (dispatching || !lifecycle.running()) {
             return false;
+        }
+        if (storage.busy()) {
+            return storage.awaitingFollowerStorage();
+        }
+        return reads.quietFollower(horizon) && !protocol.snapshotInstalling()
+                && inbox.armFollower(events) && protocol.transfers().armFollower(events)
+                && protocol.governance().armFollower(events);
+    }
+
+    /**
+     * After a quiet pass, subscribe to every source that can advance a
+     * leader while its one data or commit command is on the worker. Keep
+     * stop, roster handoff and admission serialized with this decision.
+     */
+    synchronized boolean armPublication(CompletionBatch events, long horizon) {
+        return !dispatching && lifecycle.running() && storage.awaitingPublication(events)
+                && protocol.quietPublication(horizon) && reads.requests().armPublication(events)
+                && inbox.armPublication(events) && protocol.transfers().armFollower(events)
+                && protocol.governance().armFollower(events);
+    }
+
+    synchronized ReplicaTurn step() {
+        if (dispatching || !lifecycle.running()) {
+            return ReplicaTurn.IDLE;
         }
         long started = System.nanoTime();
         boolean readProgress = false;
@@ -71,101 +109,26 @@ final class ReplicaAgent {
             long now = started;
             readProgress = reads.step(now);
             if (!lifecycle.running()) {
-                return true;
+                return ReplicaTurn.ACTIVE;
             }
-            boolean heartbeatProgress = protocol.heartbeat(now);
-            if (!lifecycle.running()) {
-                return true;
+            ReplicaTurn progress;
+            try {
+                progress = dispatch(now, readProgress);
+            } finally {
+                protocol.finishFollowerTurn();
             }
-            boolean completionProgress = false;
-            if (storage.busy()) {
-                if (storage.collectingPublication()) {
-                    collectReadyAcknowledgements();
-                    if (!lifecycle.running()) {
-                        return true;
-                    }
-                }
-                completionProgress = storage.complete();
-                if (!lifecycle.running()) {
-                    return true;
-                }
-                if (storage.busy()) {
-                    boolean acknowledgementProgress = storage.permitsMemoryReplication()
-                            && polling.acknowledgement().getAsBoolean();
-                    if (!lifecycle.running()) {
-                        return true;
-                    }
-                    boolean replicationProgress = storage.permitsMemoryReplication()
-                            && protocol.scheduleReplication();
-                    boolean staged = storage.permitsReservation() && protocol.stageAppend();
-                    return staged || completionProgress || acknowledgementProgress || replicationProgress
-                            || heartbeatProgress || readProgress;
-                }
+            if (lifecycle.running() && storage.awaitingTailDispatch()) {
+                protocol.stageCommitCarrier();
+                storage.dispatchTail();
             }
-            if (storage.pipeline() && protocol.awaitingAppendAck(System.nanoTime())) {
-                if (polling.acknowledgement().getAsBoolean()) {
-                    return true;
-                }
-                if (!inbox.priorityWork()) {
-                    // Let a newly caught-up voter send or retry the current
-                    // tail even while another peer holds the last credit.
-                    boolean sent = protocol.scheduleReplication();
-                    if (turnInterrupted()) {
-                        return true;
-                    }
-                    boolean staged = protocol.stageAppend();
-                    return staged || sent || completionProgress || heartbeatProgress || readProgress;
-                }
-            }
-            if ((completionProgress || storage.pipeline()) && protocol.resumeAppend()) {
-                return true;
-            }
-            boolean transferProgress = protocol.transferTick(now);
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean snapshotProgress = protocol.snapshotTick();
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean membershipProgress = protocol.membershipTick();
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean governanceProgress = protocol.governanceTick(System.nanoTime());
-            if (turnInterrupted()) {
-                return true;
-            }
-            protocol.resumeDeferredReplication();
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean inboundProgress = polling.batch().getAsBoolean();
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean electionProgress = protocol.elect(System.nanoTime());
-            if (turnInterrupted()) {
-                return true;
-            }
-            boolean replicationProgress = protocol.scheduleReplication();
-            return completionProgress
-                    || electionProgress
-                    || heartbeatProgress
-                    || snapshotProgress
-                    || membershipProgress
-                    || inboundProgress
-                    || transferProgress
-                    || governanceProgress
-                    || replicationProgress
-                    || readProgress;
+            return progress;
         } catch (Throwable cause) {
             if (lifecycle.running()) {
                 observation.failed();
                 beginStop(cause instanceof CompletionException && cause.getCause() != null
                         ? cause.getCause() : cause);
             }
-            return readProgress;
+            return ReplicaTurn.observed(readProgress);
         } finally {
             dispatching = false;
             if (lifecycle.running()) {
@@ -178,6 +141,111 @@ final class ReplicaAgent {
     }
 
     /**
+     * Runs the normal bounded turn. The outer owner closes the storage
+     * handoff even when an earlier protocol barrier ends this pass.
+     */
+    private ReplicaTurn dispatch(long now, boolean readProgress) {
+        boolean heartbeatProgress = protocol.heartbeat(now);
+        if (!lifecycle.running()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean completionProgress = false;
+        boolean follower = storage.followerAppendPending();
+        if (storage.busy()) {
+            if (storage.collectingPublication()) {
+                collectReadyAcknowledgements();
+                if (!lifecycle.running()) {
+                    return ReplicaTurn.ACTIVE;
+                }
+            }
+            completionProgress = storage.complete();
+            if (!lifecycle.running()) {
+                return ReplicaTurn.ACTIVE;
+            }
+            if (storage.busy()) {
+                boolean acknowledgementProgress = storage.permitsMemoryReplication()
+                        && polling.acknowledgement().getAsBoolean();
+                if (!lifecycle.running()) {
+                    return ReplicaTurn.ACTIVE;
+                }
+                boolean replicationProgress = storage.permitsMemoryReplication()
+                        && protocol.scheduleReplication();
+                boolean staged = storage.permitsReservation() && protocol.stageAppend();
+                return ReplicaTurn.observed(staged || completionProgress || acknowledgementProgress || replicationProgress
+                        || heartbeatProgress || readProgress);
+            }
+        }
+        if (protocol.priorApplyPending()) {
+            if (protocol.yieldToPriorApply()) {
+                return ReplicaTurn.observed(completionProgress || heartbeatProgress || readProgress);
+            }
+            if (turnInterrupted()) {
+                return ReplicaTurn.ACTIVE;
+            }
+        }
+        if (storage.pipeline() && protocol.awaitingAppendAck(System.nanoTime())) {
+            if (polling.acknowledgement().getAsBoolean()) {
+                return ReplicaTurn.ACTIVE;
+            }
+            if (!inbox.priorityWork()) {
+                // Let a newly caught-up voter send or retry the current
+                // tail even while another peer holds the last credit.
+                boolean sent = protocol.scheduleReplication();
+                if (turnInterrupted()) {
+                    return ReplicaTurn.ACTIVE;
+                }
+                boolean staged = protocol.stageAppend();
+                return ReplicaTurn.observed(staged || sent || completionProgress || heartbeatProgress || readProgress);
+            }
+        }
+        if ((completionProgress || storage.pipeline()) && protocol.resumeAppend()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean transferProgress = protocol.transferTick(now);
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean snapshotProgress = protocol.snapshotTick();
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean membershipProgress = protocol.membershipTick();
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean governanceProgress = protocol.governanceTick(System.nanoTime());
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        protocol.resumeDeferredReplication();
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean inboundProgress = polling.batch().getAsBoolean();
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean electionProgress = protocol.elect(System.nanoTime());
+        if (turnInterrupted()) {
+            return ReplicaTurn.ACTIVE;
+        }
+        boolean replicationProgress = protocol.scheduleReplication();
+        boolean active = electionProgress
+                || heartbeatProgress
+                || snapshotProgress
+                || membershipProgress
+                || inboundProgress
+                || transferProgress
+                || governanceProgress
+                || replicationProgress
+                || readProgress;
+        if (!active && follower && completionProgress) {
+            return ReplicaTurn.FOLLOWER_DRAINED;
+        }
+        return ReplicaTurn.observed(active || completionProgress);
+    }
+
+    /**
      * Serializes the idle check with stop and the publication of new work.
      */
     synchronized boolean awaitingFollowerStorage() {
@@ -185,7 +253,7 @@ final class ReplicaAgent {
     }
 
     private boolean turnInterrupted() {
-        return storage.busy() || !lifecycle.running();
+        return storage.busy() || !lifecycle.running() || protocol.priorApplyPending();
     }
 
     /**

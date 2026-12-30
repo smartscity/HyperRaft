@@ -43,18 +43,29 @@ final class ReplicaDispatcherIdleTest {
             var both = List.of(first.replica, second.replica);
             var delay = new AtomicLong();
             var adaptive = new ReplicaIdlePolicy(() -> both, true, delay::set);
+            adaptive.afterProgress(both);
+            assertEquals(0, delay.get());
             adaptive.pause(List.of());
             assertEquals(200_000, delay.get());
             submitFollower(first);
             adaptive.pause(both);
             assertEquals(200_000, delay.get());
+            delay.set(0);
+            adaptive.afterProgress(both);
+            assertEquals(0, delay.get(), "mixed roster may still advance");
             submitFollower(second);
+            adaptive.afterProgress(both);
+            assertEquals(1_000_000, delay.get());
+            delay.set(0);
             adaptive.pause(both);
             assertEquals(1_000_000, delay.get());
             var fixed = new ReplicaIdlePolicy(() -> both, false, delay::set);
             fixed.pause(both);
             assertEquals(200_000, delay.get());
             first.executor.completeNext();
+            delay.set(0);
+            adaptive.afterProgress(both);
+            assertEquals(0, delay.get(), "a completed operation vetoes any pause");
             assertFalse(first.replica.awaitingFollowerStorage());
             delay.set(0);
             adaptive.pause(both);
@@ -141,6 +152,35 @@ final class ReplicaDispatcherIdleTest {
             follower.executor.completeNext();
             drain.get(3, TimeUnit.SECONDS);
             assertFalse(follower.replica.running());
+        }
+    }
+
+    @Test
+    void followerCompletionCanRearmOnlyAfterAQuietPass() {
+        try (var follower = open("drained")) {
+            var roster = List.of(follower.replica);
+            var delay = new AtomicLong();
+            var policy = new ReplicaIdlePolicy(() -> roster, true, delay::set);
+            var events = new CompletionBatch();
+            submitFollower(follower);
+            follower.executor.completeNext();
+            events.beginPass();
+            var turn = follower.replica.stepTurn();
+            assertEquals(ReplicaTurn.FOLLOWER_DRAINED, turn);
+            assertEquals(turn, turn.merge(ReplicaTurn.IDLE));
+            assertEquals(turn, ReplicaTurn.IDLE.merge(turn));
+            events.finishPass(policy, roster, turn.merge(ReplicaTurn.ACTIVE));
+            assertEquals(0, delay.get(), "a runnable sibling vetoes a wait");
+            events.finishPass(policy, roster, turn);
+            assertTrue(delay.get() > 0 && delay.get() <= 1_000_000);
+            delay.set(0);
+            events.signal();
+            events.finishPass(policy, roster, turn);
+            assertEquals(0, delay.get());
+            events.beginPass();
+            follower.replica.append(new byte[] {2});
+            events.finishPass(policy, roster, turn);
+            assertEquals(0, delay.get(), "admission must veto even a short poll");
         }
     }
 

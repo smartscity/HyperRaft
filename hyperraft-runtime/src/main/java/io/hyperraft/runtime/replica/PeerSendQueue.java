@@ -15,7 +15,17 @@ final class PeerSendQueue {
     private final int capacity;
     private final LinkedHashSet<NodeId> pending = new LinkedHashSet<>();
     private final QueueSlot observation;
-    private boolean needsStorage;
+    private StorageTurn storageTurn = StorageTurn.NONE;
+
+    /**
+     * One shared service turn. Repeated deferrals cannot grant another
+     * commit carrier before the dispatcher services the pending turn.
+     */
+    private enum StorageTurn {
+        NONE,
+        READ,
+        PROTECTED
+    }
 
     PeerSendQueue(int capacity) {
         this(capacity, QueueSlot.DISABLED);
@@ -43,24 +53,46 @@ final class PeerSendQueue {
     }
 
     /**
-     * Retains a cold read or snapshot in the existing bounded queue. One service
+     * Retains a cold read in the existing bounded queue. One service
      * turn at the next idle boundary is shared by all deferred peers.
      */
     void defer(NodeId peer) {
         offer(peer);
-        needsStorage = true;
+        if (storageTurn == StorageTurn.NONE) {
+            storageTurn = StorageTurn.READ;
+        }
+    }
+
+    /**
+     * Snapshot progress is a barrier even if a read was deferred earlier.
+     */
+    void deferSnapshot(NodeId peer) {
+        offer(peer);
+        storageTurn = StorageTurn.PROTECTED;
     }
 
     boolean needsStorage() {
-        return needsStorage;
+        return storageTurn != StorageTurn.NONE;
+    }
+
+    /**
+     * Allows one attempt to carry an already mandatory commit on a full
+     * successor. The read keeps its place even if the handoff fails.
+     */
+    boolean claimCommitCarrier() {
+        if (storageTurn != StorageTurn.READ) {
+            return false;
+        }
+        storageTurn = StorageTurn.PROTECTED;
+        return true;
     }
 
     /**
      * Consumes one opportunity, never a second queue or a per-peer worker.
      */
     boolean claimStorageTurn() {
-        boolean claimed = needsStorage;
-        needsStorage = false;
+        boolean claimed = needsStorage();
+        storageTurn = StorageTurn.NONE;
         return claimed;
     }
 
@@ -85,6 +117,6 @@ final class PeerSendQueue {
     void clear() {
         observation.cleared(pending.size());
         pending.clear();
-        needsStorage = false;
+        storageTurn = StorageTurn.NONE;
     }
 }

@@ -31,6 +31,7 @@ final class ReplicaStorage {
     private final StorageIoObservation observation;
     private ExecutorService executor;
     private Operation pending;
+    private PublicationLane publications;
     private final StorageCompletionSignal completionSignal = new StorageCompletionSignal();
 
     ReplicaStorage(
@@ -60,6 +61,20 @@ final class ReplicaStorage {
         return recoveredElection;
     }
 
+    /**
+     * The dispatcher installs its shared route before stepping a new roster.
+     * Plain adapters and standalone replicas retain their original executor.
+     */
+    void routePublications(PublicationLane lane) {
+        if (writes.coordinated()) {
+            publications = lane;
+        }
+    }
+
+    boolean coordinated() {
+        return writes.coordinated();
+    }
+
     void saveElection(ReplicaElection election, Runnable after) {
         ElectionMetadata value = new ElectionMetadata(election.currentTerm(), election.votedFor());
         submit(() -> metadata.save(value), after, ignored -> {});
@@ -82,8 +97,23 @@ final class ReplicaStorage {
      * an unfinished operation. Completed failures need prompt collection.
      */
     boolean awaitingFollowerStorage() {
-        return pending != null && pending.kind() == Kind.FOLLOWER_APPEND
-                && completionSignal.targetsCurrentThread() && !pending.future().isDone();
+        return followerAppendPending() && completionSignal.targetsCurrentThread() && !pending.future().isDone();
+    }
+
+    /**
+     * A staged tail still needs dispatch. A finished command, failed or
+     * successful, needs collection. Neither can rely on a future signal.
+     */
+    boolean awaitingPublication(CompletionBatch events) {
+        return permitsMemoryReplication() && !awaitingTailDispatch()
+                && completionSignal.targets(events) && !pending.future().isDone();
+    }
+
+    /**
+     * The dispatcher samples the kind before collecting a completed command.
+     */
+    boolean followerAppendPending() {
+        return pending != null && pending.kind() == Kind.FOLLOWER_APPEND;
     }
 
     /**
@@ -106,7 +136,8 @@ final class ReplicaStorage {
      *
      * <p>Memory-only replication and validated same-term ACK observation may
      * proceed. A commit covering the durable tail can also overlap a bounded
-     * reserved publication. Its local I/O still waits for this commit to finish.
+     * reserved publication. Only a worker that has not claimed this commit
+     * may replace it with a combined publication of that exact prefix.
      * Failure remains fatal and cannot notify Apply through the success callback.
      */
     void submitCommit(long candidate, Runnable io, Runnable after, Consumer<Throwable> failed) {
@@ -143,8 +174,17 @@ final class ReplicaStorage {
      * append. Earlier peer offers require a stable tail commit.
      */
     boolean permitsReservation() {
-        return pending != null && (pending.kind() == Kind.TAIL_COMMIT
+        return pending != null && (persistingTailCommit()
                 || pipeline() && pending.publication() != null);
+    }
+
+    /**
+     * A read-only view for the dispatcher. A completed task, failed
+     * submission or a commit without data cannot grant a fresh offer.
+     */
+    LeaderPublication activeAppend() {
+        return pending != null && pending.kind() == Kind.APPEND && !pending.future().isDone()
+                ? pending.publication() : null;
     }
 
     long reservationBase() {
@@ -183,10 +223,24 @@ final class ReplicaStorage {
             if (executor == null) {
                 throw new RuntimeFailure(RuntimeFailure.Reason.SERVER_STOPPED);
             }
-            completionSignal.observeOwner();
-            CompletableFuture<Void> future = CompletableFuture.runAsync(observation.queued(io), executor);
-            pending = new Operation(future, after, failed, kind, prefix, publication);
-            future.whenComplete((ignored, failure) -> completionSignal.signal());
+            boolean routed = publications != null && (kind.memoryReplication || kind == Kind.FOLLOWER_APPEND);
+            completionSignal.observeOwner(routed ? publications.completions() : null);
+            var slot = kind == Kind.TAIL_COMMIT && writes.coordinated()
+                    ? new TailCommitSlot(orderedLog(), io) : null;
+            Runnable command = slot == null ? io : slot;
+            var future = new CompletableFuture<Void>();
+            var execution = new StorageExecution(observation.queued(command), future, completionSignal);
+            var operation = new Operation(future, after, failed, kind, prefix, publication, slot);
+            if (routed) {
+                if (slot == null) {
+                    publications.execute(execution, executor);
+                } else {
+                    slot.stage(execution);
+                }
+            } else {
+                executor.execute(execution);
+            }
+            pending = operation;
         } catch (RuntimeException failure) {
             if (failure instanceof RejectedExecutionException) {
                 observation.backpressured();
@@ -220,7 +274,7 @@ final class ReplicaStorage {
         try {
             completed.future().join();
         } catch (CompletionException failure) {
-            completed.failed().accept(failure.getCause());
+            completed.reject(failure.getCause());
             if (completed.kind().fatal) {
                 throw failure;
             }
@@ -229,10 +283,10 @@ final class ReplicaStorage {
         try {
             publish.run();
         } catch (RuntimeException | Error failure) {
-            completed.failed().accept(failure);
+            completed.reject(failure);
             throw failure;
         }
-        completed.after().run();
+        completed.finish();
         return true;
     }
 
@@ -246,7 +300,11 @@ final class ReplicaStorage {
      * attached until the snapshot owners have obtained its actual completion.
      */
     void closeAdmission() {
+        if (awaitingTailDispatch()) {
+            pending.slot().cancel(new RuntimeFailure(RuntimeFailure.Reason.SERVER_STOPPED));
+        }
         executor = null;
+        publications = null;
     }
 
     void stop(Throwable cause) {
@@ -255,7 +313,7 @@ final class ReplicaStorage {
         Operation abandoned = pending;
         pending = null;
         if (abandoned != null) {
-            abandoned.failed().accept(cause);
+            abandoned.reject(cause);
         }
     }
 
@@ -284,7 +342,36 @@ final class ReplicaStorage {
      * suffix's first peer send. An append's submitted end is not durable yet.
      */
     boolean persistingTailCommit() {
-        return pending != null && pending.kind() == Kind.TAIL_COMMIT;
+        return pending != null && pending.kind() == Kind.TAIL_COMMIT
+                && (pending.slot() == null || !pending.slot().occupied());
+    }
+
+    /**
+     * Only routed whole-tail commits participate in the same-turn handoff.
+     */
+    boolean awaitingTailDispatch() {
+        return pending != null && pending.slot() != null && pending.slot().awaitingDispatch();
+    }
+
+    /**
+     * Dispatches the command even when no successor joined its force.
+     */
+    void dispatchTail() {
+        if (awaitingTailDispatch()) {
+            try {
+                pending.slot().dispatch(publications, executor);
+            } catch (RejectedExecutionException failure) {
+                observation.backpressured();
+                throw failure;
+            }
+        }
+    }
+
+    /**
+     * Dispatcher-only transfer before the worker starts the tail commit.
+     */
+    boolean attachToTail(LeaderPublication batch, ReplicaWriteTimeline timeline) {
+        return pending != null && pending.slot() != null && pending.slot().attach(batch, timeline);
     }
 
     boolean commitSharing() {
@@ -296,14 +383,15 @@ final class ReplicaStorage {
      * opt in to memory-only prefix reads or pipeline publication.
      */
     private record WritePolicy(PrefixCommitStorage ordered, boolean pipeline, boolean commitSharing,
-                               boolean pairedAcks) {
+                               boolean pairedAcks, boolean coordinated) {
         static WritePolicy select(LogStorage log) {
             if (log instanceof PrefixCommitStorage capable && Boolean.getBoolean(ORDERED_WRITES)) {
                 boolean pipeline = Boolean.getBoolean(WRITE_PIPELINE);
                 return new WritePolicy(capable, pipeline, pipeline && WriteTuning.commitSharing(),
-                        pipeline && WriteTuning.pairedAcks());
+                        pipeline && (WriteTuning.pairedAcks() || WriteTuning.coordinated()),
+                        pipeline && WriteTuning.coordinated());
             }
-            return new WritePolicy(null, false, false, false);
+            return new WritePolicy(null, false, false, false, false);
         }
     }
 
@@ -325,5 +413,26 @@ final class ReplicaStorage {
 
     private record Operation(
             CompletableFuture<Void> future, Runnable after, Consumer<Throwable> failed,
-            Kind kind, AppendCommitWindow prefix, LeaderPublication publication) {}
+            Kind kind, AppendCommitWindow prefix, LeaderPublication publication, TailCommitSlot slot) {
+        void finish() {
+            try {
+                after.run();
+            } catch (RuntimeException | Error failure) {
+                if (slot != null) {
+                    slot.fail(failure);
+                }
+                throw failure;
+            }
+            if (slot != null) {
+                slot.complete();
+            }
+        }
+
+        void reject(Throwable cause) {
+            if (slot != null) {
+                slot.fail(cause);
+            }
+            failed.accept(cause);
+        }
+    }
 }

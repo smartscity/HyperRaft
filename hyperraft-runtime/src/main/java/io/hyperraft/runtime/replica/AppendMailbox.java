@@ -1,9 +1,6 @@
 package io.hyperraft.runtime.replica;
 
 import io.hyperraft.runtime.config.AppendSettings;
-import io.hyperraft.tools.concurrent.mailbox.BatchMailbox;
-import io.hyperraft.tools.concurrent.mailbox.DisruptorMailboxFactory;
-import io.hyperraft.tools.concurrent.mailbox.MailboxSpec;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +37,7 @@ final class AppendMailbox {
     private final java.util.function.LongConsumer waitObserver;
     private final AppendSettings settings;
     private final LongSupplier clock;
-    private final BatchMailbox<Accepted> mailbox;
+    private final InboxFifo<Accepted> mailbox;
     private final List<Accepted> building = new ArrayList<>();
     private Accepted head;
     private int count;
@@ -56,8 +53,7 @@ final class AppendMailbox {
         this.waitObserver = waitObserver;
         this.settings = settings;
         this.clock = clock;
-        mailbox = DisruptorMailboxFactory.INSTANCE.create(
-                new MailboxSpec("replica-appends", settings.capacity(), 1));
+        mailbox = InboxFifo.appendLane(settings.capacity(), WriteTuning.coordinated());
     }
 
     boolean offer(ReplicaInbox.Append request) {
@@ -65,7 +61,7 @@ final class AppendMailbox {
         if (count == settings.capacity() || bytes + size > settings.queuedBytes()) {
             return false;
         }
-        if (!mailbox.tryPublish(new Accepted(request, clock.getAsLong()))) {
+        if (!mailbox.offer(new Accepted(request, clock.getAsLong()))) {
             return false;
         }
         count++;
@@ -103,13 +99,83 @@ final class AppendMailbox {
         return drain(Seal.FULL, requiredTerm);
     }
 
-    List<ReplicaInbox.Append> drain(Seal seal, long requiredTerm) {
-        if (count == 0) {
-            return List.of();
+    /**
+     * Inspect only a partial successor. Moving records into the existing
+     * builder preserves admission time, FIFO order and every byte credit.
+     * The caller holds the inbox monitor throughout inspection.
+     */
+    boolean partialFor(long term) {
+        if (isEmpty() || readyForReservation()) {
+            return false;
         }
+        assemble();
+        for (int i = 0; i < building.size(); i++) {
+            if (!building.get(i).request().acceptsTerm(term)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Sample only the compatible builder inspected under the same inbox lock.
+     * The mailbox retains all entries, their original wait and byte credits.
+     */
+    PriorApplyTurn.Sample arrivals() {
+        return PriorApplyTurn.ArrivalSpan.measure(building.getFirst().admittedAt(),
+                building.getLast().admittedAt(), building.size(), settings.maxEntries());
+    }
+
+    /**
+     * Claims exactly two adjacent full batches or none. The first batch may
+     * already occupy the builder. The second stays in the confined FIFO until
+     * both batches pass the same term and independent byte limits.
+     */
+    Pair takePair(long term) {
+        int width = HotRefill.ENTRIES;
+        if (settings.maxEntries() != width || count < 2 * width
+                || !(mailbox instanceof InboxLane<Accepted> lane)) {
+            return null;
+        }
+        assemble();
+        if (head != null || building.size() != width) {
+            return null;
+        }
+        int limit = Math.min(48 * 1024, settings.maxBytes());
+        var first = new BatchFit(term, limit);
+        for (var item : building) {
+            if (!first.test(item)) {
+                return null;
+            }
+        }
+        if (!lane.matchesPrefix(width, new BatchFit(term, limit))) {
+            return null;
+        }
+        return new Pair(drainFull(term), drainFull(term));
+    }
+
+    record Pair(List<ReplicaInbox.Append> first, List<ReplicaInbox.Append> second) {}
+
+    /**
+     * A per-inspection budget. No cursor or byte credit escapes the monitor.
+     */
+    @lombok.AllArgsConstructor
+    private static final class BatchFit implements java.util.function.Predicate<Accepted> {
+        private final long term;
+        private int remaining;
+
+        @Override
+        public boolean test(Accepted item) {
+            var request = item.request();
+            remaining -= size(request);
+            return remaining >= 0 && request.payload().length <= 32 * 1024 && request.acceptsTerm(term);
+        }
+    }
+
+    private void assemble() {
         while (building.size() < settings.maxEntries()) {
             if (head == null) {
-                mailbox.drain(value -> head = value);
+                head = mailbox.poll();
             }
             if (head == null || batchBytes + size(head.request()) > settings.maxBytes()) {
                 break;
@@ -118,6 +184,13 @@ final class AppendMailbox {
             batchBytes += size(head.request());
             head = null;
         }
+    }
+
+    List<ReplicaInbox.Append> drain(Seal seal, long requiredTerm) {
+        if (count == 0 || (seal == Seal.FULL && !readyForReservation())) {
+            return List.of();
+        }
+        assemble();
         if (building.isEmpty()) {
             return List.of();
         }
@@ -129,12 +202,18 @@ final class AppendMailbox {
                 < settings.maxWait().toNanos())) {
             return List.of();
         }
-        if (requiredTerm >= 0 && building.stream().anyMatch(item -> !item.request().acceptsTerm(requiredTerm))) {
-            return List.of();
+        var drained = new ArrayList<ReplicaInbox.Append>(building.size());
+        for (var item : building) {
+            if (requiredTerm >= 0 && !item.request().acceptsTerm(requiredTerm)) {
+                return List.of();
+            }
+            drained.add(item.request());
         }
-        List<ReplicaInbox.Append> result = building.stream().map(Accepted::request).toList();
+        var result = List.copyOf(drained);
         long now = clock.getAsLong();
-        building.forEach(value -> waitObserver.accept(Math.max(0, now - value.admittedAt())));
+        for (var item : building) {
+            waitObserver.accept(Math.max(0, now - item.admittedAt()));
+        }
         count -= result.size();
         bytes -= batchBytes;
         building.clear();
@@ -149,8 +228,8 @@ final class AppendMailbox {
             reject.accept(head.request());
             head = null;
         }
-        while (mailbox.drain(value -> reject.accept(value.request())) != 0) {
-            // All publications are serialized by ReplicaInbox, including stop.
+        for (Accepted item = mailbox.poll(); item != null; item = mailbox.poll()) {
+            reject.accept(item.request());
         }
         count = 0;
         bytes = 0;

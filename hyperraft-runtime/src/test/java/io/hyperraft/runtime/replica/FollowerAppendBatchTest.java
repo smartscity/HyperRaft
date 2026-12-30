@@ -11,6 +11,7 @@ import io.hyperraft.core.membership.model.GroupMembershipConfig;
 import io.hyperraft.core.protocol.Replication;
 import io.hyperraft.core.protocol.ReplicationResult;
 import io.hyperraft.runtime.config.ElectionConfig;
+import io.hyperraft.replication.follower.FollowerReplication;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.runtime.replica.FollowerAppendBatch.Pairing;
 import io.hyperraft.runtime.replica.ReplicaElectionPersistenceTest.ManualStorageExecutor;
@@ -55,6 +56,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class FollowerAppendBatchTest {
+    private static final String COORDINATED = "hyperraft.experimental.coordinatedWrites";
     private static final ClusterId CLUSTER = new ClusterId("cluster");
     private static final GroupId GROUP = new GroupId("group");
     private static final NodeId LOCAL = new NodeId("local");
@@ -65,6 +67,100 @@ class FollowerAppendBatchTest {
     private static final Map<NodeId, Endpoint> ENDPOINTS = Map.of(
             LOCAL, new Endpoint("localhost", 9101), LEADER, new Endpoint("localhost", 9102),
             OTHER, new Endpoint("localhost", 9103));
+
+    /**
+     * A trailing RPC can arrive while the first command is queued. One
+     * force covers the full pair without conferring the earlier commit
+     * advertisement on the newly appended suffix.
+     */
+    @Test
+    void fullLatePairPreservesBothRpcBoundsAndSurvivesRecovery(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 99));
+            fixture.replica.step();
+            fixture.deliver(52, request(32, entries(33, 64), 4));
+            fixture.worker.completeNext();
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            var restored = new FileLogStorage(root, LOCAL, GROUP);
+            assertEquals(32, restored.commitIndex());
+            assertEquals(64, restored.lastIndex());
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            fixture.assertResponse(1, 52, 64);
+        }
+    }
+
+    @Test
+    void lateDataCanCarryOnlyItsAuthorizedCommitAtWorkerClaim(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.seedUncommittedPrefix();
+            fixture.deliver(51, request(32, List.of(), 99));
+            fixture.replica.step();
+            fixture.deliver(52, request(32, entries(33, 64), 0));
+            fixture.deliver(53, request(64, entries(65, 66), 64));
+            fixture.worker.completeNext();
+            assertEquals(List.of(LogIoObserver.ForceTarget.DATA), fixture.forces);
+            assertEquals(64, fixture.log.lastIndex());
+            assertEquals(32, fixture.log.commitIndex());
+            assertTrue(fixture.transport.sent.isEmpty());
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            fixture.assertResponse(1, 52, 64);
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            fixture.assertResponse(2, 53, 66);
+            assertEquals(64, new FileLogStorage(root, LOCAL, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void closingTheInboxRevokesOnlyTheUnclaimedSuccessor(@TempDir Path root) throws Exception {
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 32));
+            fixture.replica.step();
+            fixture.deliver(52, request(32, entries(33, 64), 64));
+            var drain = fixture.replica.stopAndDrain().toCompletableFuture();
+            assertFalse(drain.isDone());
+            fixture.worker.completeNext();
+            drain.get(2, TimeUnit.SECONDS);
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(32, new FileLogStorage(root, LOCAL, GROUP).lastIndex());
+        }
+    }
+
+    @Test
+    void aLateHigherTermBlocksPairingAndCannotBeSkipped(@TempDir Path root) {
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 16));
+            fixture.replica.step();
+            fixture.deliver(52, new Replication(2, LEADER, 32, 1, 32, List.of()));
+            fixture.deliver(53, request(32, entries(33, 64), 64));
+            fixture.worker.completeNext();
+            assertEquals(32, fixture.log.lastIndex());
+            assertEquals(16, fixture.log.commitIndex());
+            fixture.replica.step();
+            fixture.assertResponse(0, 51, 32);
+            assertEquals(1, fixture.transport.sent.size());
+        }
+    }
+
+    @Test
+    void latePairFailureHasNeitherApplyNorAck(@TempDir Path root) throws Exception {
+        try (var fixture = new Fixture(root, true, true, true)) {
+            fixture.deliver(51, request(0, entries(1, 32), 16));
+            fixture.replica.step();
+            fixture.deliver(52, request(32, List.of(), 32));
+            Path path = ReplicaStorageDirectory.at(root, LOCAL, GROUP).path().resolve("log.meta");
+            Files.write(path, new byte[] {1}, StandardOpenOption.APPEND);
+            fixture.worker.completeNext();
+            fixture.replica.step();
+            assertFalse(fixture.replica.running());
+            assertTrue(fixture.transport.sent.isEmpty());
+            assertEquals(0, fixture.apply.view(GROUP).appliedIndex());
+            assertEquals(0, new FileLogStorage(root, LOCAL, GROUP).commitIndex());
+        }
+    }
 
     @Test
     void oneForcedPublicationRepliesWithEachOriginalIdentityAndCommitCap(@TempDir Path root) {
@@ -314,7 +410,12 @@ class FollowerAppendBatchTest {
         assertEquals(OTHER, control.join());
         var combined = FollowerAppendBatch.take(first, log, inbox, Pairing.DATA_ONLY);
         assertEquals(2, combined.requests().size());
-        assertEquals(3, combined.inspection().leaderCommit());
+        var head = new FollowerReplication().inspect(log, first.payload());
+        var publication = combined.publication(head, log.lastIndex());
+        assertEquals(3, publication.commitIndex());
+        assertEquals(3, publication.matchIndex());
+        assertEquals(entries(2, 3), publication.replacement());
+        assertThrows(IllegalStateException.class, () -> combined.publication(head, log.lastIndex() + 1));
         assertFalse(inbox.drain(ignored -> fail(), ignored -> fail()));
         inbox.stop(new IllegalStateException("finished"));
     }
@@ -357,6 +458,11 @@ class FollowerAppendBatchTest {
         }
 
         private Fixture(Path root, boolean pipeline, boolean coalescing) {
+            this(root, pipeline, coalescing, false);
+        }
+
+        private Fixture(Path root, boolean pipeline, boolean coalescing, boolean coordinated) {
+            String old = System.setProperty(COORDINATED, Boolean.toString(coordinated));
             previousJournal = System.setProperty(JOURNAL, "true");
             String previousOrdered = System.setProperty(ReplicaStorage.ORDERED_WRITES, "true");
             String previousPipeline = System.setProperty(ReplicaStorage.WRITE_PIPELINE, Boolean.toString(pipeline));
@@ -381,6 +487,7 @@ class FollowerAppendBatchTest {
                 restore(JOURNAL, previousJournal);
                 throw failure;
             } finally {
+                restore(COORDINATED, old);
                 restore(COALESCING, previousCoalescing);
                 restore(ReplicaStorage.ORDERED_WRITES, previousOrdered);
                 restore(ReplicaStorage.WRITE_PIPELINE, previousPipeline);

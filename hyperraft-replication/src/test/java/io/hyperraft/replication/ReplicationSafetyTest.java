@@ -2,6 +2,7 @@ package io.hyperraft.replication;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.hyperraft.core.identity.GroupId;
 import io.hyperraft.core.identity.NodeId;
@@ -24,6 +25,27 @@ class ReplicationSafetyTest {
     private static final NodeId LOCAL = new NodeId("node-1");
     private static final NodeId PEER = new NodeId("node-2");
     private static final NodeId THIRD = new NodeId("node-3");
+
+    @Test
+    void exactTailStillRequiresPrefixTermAndCapsAdvertisedCommit(@TempDir Path root) {
+        var log = new FileLogStorage(root, LOCAL, new GroupId("tail"));
+        log.append(new LogEntry(1, 1, new byte[] {1}));
+        log.commit(1);
+        var replication = new FollowerReplication();
+        var entries = List.of(new LogEntry(2, 2, new byte[] {2}));
+        var conflict = new Replication(2, PEER, 1, 2, 99, entries);
+        assertFalse(replication.inspect(log, conflict).accepted());
+        var accepted = replication.inspect(log, new Replication(2, PEER, 1, 1, 99, entries));
+        assertTrue(accepted.accepted());
+        assertEquals(1, accepted.keepIndex());
+        assertEquals(2, accepted.matchIndex());
+        assertEquals(2, accepted.commitIndex());
+        assertEquals(entries, accepted.replacement());
+        var empty = replication.inspect(log, new Replication(2, PEER, 1, 1, 0, List.of()));
+        assertEquals(1, empty.commitIndex());
+        assertTrue(empty.replacement().isEmpty());
+        assertEquals(1, log.lastIndex());
+    }
 
     @Test
     void followerWithShortLog_capsLeaderCommitAtLocalEndWithoutRegression(@TempDir Path root) {

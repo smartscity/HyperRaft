@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>Receiving consecutive packets before persistence</title>
+<desc>One host, three JVMs   /   192 requests in flight   /   Up to 32 entries per RPC   /   Two replication slots</desc>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1200" height="800" rx="0" fill="#f1f5f9"/>
+<text x="36" y="51" text-anchor="start" font-weight="700" font-size="32" fill="#142f46">Receiving consecutive packets before persistence</text>
+<text x="36" y="86" text-anchor="start" font-weight="400" font-size="19" fill="#48617a">One host, three JVMs   /   192 requests in flight   /   Up to 32 entries per RPC   /   Two replication slots</text>
+<rect x="36" y="119" width="263" height="95" rx="12" fill="#dfebfa"/>
+<text x="167" y="157" text-anchor="middle" font-weight="650" font-size="20" fill="#142f46">Media driver</text>
+<text x="167" y="190" text-anchor="middle" font-weight="400" font-size="17" fill="#48617a">One receive follow-up</text>
+<text x="311" y="173" text-anchor="middle" font-weight="700" font-size="20" fill="#48617a">→</text>
+<rect x="323" y="119" width="263" height="95" rx="12" fill="#ddf2ec"/>
+<text x="454" y="157" text-anchor="middle" font-weight="650" font-size="20" fill="#142f46">Poll and admit</text>
+<text x="454" y="190" text-anchor="middle" font-weight="400" font-size="17" fill="#48617a">Bounded admission</text>
+<text x="598" y="173" text-anchor="middle" font-weight="700" font-size="20" fill="#48617a">→</text>
+<rect x="610" y="119" width="263" height="95" rx="12" fill="#ddf2ec"/>
+<text x="741" y="157" text-anchor="middle" font-weight="650" font-size="20" fill="#142f46">Dispatcher</text>
+<text x="741" y="190" text-anchor="middle" font-weight="400" font-size="17" fill="#48617a">Check adjacency</text>
+<text x="885" y="173" text-anchor="middle" font-weight="700" font-size="20" fill="#48617a">↔</text>
+<rect x="897" y="119" width="263" height="95" rx="12" fill="#ddf2ec"/>
+<text x="1028" y="157" text-anchor="middle" font-weight="650" font-size="20" fill="#142f46">WAL owner</text>
+<text x="1028" y="190" text-anchor="middle" font-weight="400" font-size="17" fill="#48617a">Separate durable ACKs</text>
+<text x="37" y="250" text-anchor="start" font-weight="400" font-size="17" fill="#48617a">Active I/O and snapshots keep priority. Success requires local durability, durable quorum, durable commit and ordered Apply.</text>
+<rect x="36" y="280" width="1125" height="372" rx="12" fill="#fff"/>
+<text x="60" y="318" text-anchor="start" font-weight="700" font-size="23" fill="#142f46">Receive burst vs JRaft, TPS</text>
+<rect x="810" y="303" width="15" height="15" rx="3" fill="#23589b"/>
+<text x="834" y="317" text-anchor="start" font-weight="600" font-size="17" fill="#23589b">Receive burst</text>
+<rect x="976" y="303" width="15" height="15" rx="3" fill="#08755c"/>
+<text x="1000" y="317" text-anchor="start" font-weight="600" font-size="17" fill="#08755c">JRaft</text>
+<rect x="186.0" y="347" width="1" height="251" rx="0" fill="#e1e7ee"/>
+<text x="186.0" y="636" text-anchor="middle" font-weight="400" font-size="16" fill="#48617a">0</text>
+<rect x="388.5" y="347" width="1" height="251" rx="0" fill="#e1e7ee"/>
+<text x="388.5" y="636" text-anchor="middle" font-weight="400" font-size="16" fill="#48617a">2,500</text>
+<rect x="591.0" y="347" width="1" height="251" rx="0" fill="#e1e7ee"/>
+<text x="591.0" y="636" text-anchor="middle" font-weight="400" font-size="16" fill="#48617a">5,000</text>
+<rect x="793.5" y="347" width="1" height="251" rx="0" fill="#e1e7ee"/>
+<text x="793.5" y="636" text-anchor="middle" font-weight="400" font-size="16" fill="#48617a">7,500</text>
+<rect x="996.0" y="347" width="1" height="251" rx="0" fill="#e1e7ee"/>
+<text x="996.0" y="636" text-anchor="middle" font-weight="400" font-size="16" fill="#48617a">10,000</text>
+<text x="64" y="376" text-anchor="start" font-weight="650" font-size="18" fill="#142f46">Block 1</text>
+<text x="64" y="401" text-anchor="start" font-weight="600" font-size="17" fill="#08755c">1.107×</text>
+<rect x="186" y="350" width="746.3775704982423" height="23" rx="4" fill="#23589b"/>
+<text x="945.3775704982423" y="368" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">9,214.5</text>
+<rect x="186" y="380" width="674.5317056908783" height="23" rx="4" fill="#08755c"/>
+<text x="873.5317056908783" y="398" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">8,327.6</text>
+<text x="64" y="464" text-anchor="start" font-weight="650" font-size="18" fill="#142f46">Block 2</text>
+<text x="64" y="489" text-anchor="start" font-weight="600" font-size="17" fill="#a43823">0.991×</text>
+<rect x="186" y="438" width="712.3778817036392" height="23" rx="4" fill="#23589b"/>
+<text x="911.3778817036392" y="456" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">8,794.8</text>
+<rect x="186" y="468" width="718.8674203231714" height="23" rx="4" fill="#08755c"/>
+<text x="917.8674203231714" y="486" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">8,874.9</text>
+<text x="64" y="552" text-anchor="start" font-weight="650" font-size="18" fill="#142f46">Block 3</text>
+<text x="64" y="577" text-anchor="start" font-weight="600" font-size="17" fill="#08755c">1.011×</text>
+<rect x="186" y="526" width="746.3454489219674" height="23" rx="4" fill="#23589b"/>
+<text x="945.3454489219674" y="544" text-anchor="start" font-weight="650" font-size="18" fill="#23589b">9,214.1</text>
+<rect x="186" y="556" width="737.9159597514058" height="23" rx="4" fill="#08755c"/>
+<text x="936.9159597514058" y="574" text-anchor="start" font-weight="650" font-size="18" fill="#08755c">9,110.1</text>
+<rect x="36" y="677" width="363" height="99" rx="12" fill="#fff"/>
+<text x="56" y="710" text-anchor="start" font-weight="400" font-size="17" fill="#48617a">Receive burst  /  JRaft, TPS</text>
+<text x="56" y="753" text-anchor="start" font-weight="700" font-size="28" fill="#142f46">9,070  /  8,758</text>
+<rect x="417" y="677" width="363" height="99" rx="12" fill="#fff"/>
+<text x="437" y="710" text-anchor="start" font-weight="400" font-size="17" fill="#48617a">CPU, µs per transaction</text>
+<text x="437" y="753" text-anchor="start" font-weight="700" font-size="28" fill="#142f46">184.94  /  182.09</text>
+<rect x="798" y="677" width="363" height="99" rx="12" fill="#fff"/>
+<text x="818" y="710" text-anchor="start" font-weight="400" font-size="17" fill="#48617a">Blocks above JRaft</text>
+<text x="818" y="753" text-anchor="start" font-weight="700" font-size="28" fill="#a43823">2 / 3</text>
+</svg>

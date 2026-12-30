@@ -16,3 +16,16 @@ blocks ordinary append until its boundary is activated. Storage owns the
 There is no current `FollowerReplication.accept` disk-writing protocol API;
 validation, synchronous Storage operations and Runtime orchestration retain
 their existing boundaries.
+
+An exact matching tail has no retained suffix to compare. Inspection
+returns the immutable incoming entries with commitment capped at the
+matched end and floored by the existing commit. A prefix below the tail
+still requires conflict detection.
+
+For a full follower barrier the dispatcher may authorize one same-term
+extension at the inbox head. After the first inspection the worker can
+claim that extension only under the same queue and stop checks as the
+dispatcher. The storage decision joins the two original ranges directly.
+Each contributes only its own capped commitment. A changed first boundary
+fails closed. The writer cannot send replies. The dispatcher retains
+each request ID and replies in order after the force.

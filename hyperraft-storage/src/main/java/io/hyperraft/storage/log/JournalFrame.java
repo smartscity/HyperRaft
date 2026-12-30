@@ -58,14 +58,36 @@ record JournalFrame(List<LogEntry> entries, DurableLogMetadata after) {
      * Encodes bounded v1 records and protects the frame's identity and bounds.
      */
     ByteBuffer encode(JournalHeader header, int sequence, int size) {
+        return seal(header, sequence, prepare(entries, size));
+    }
+
+    /**
+     * Encodes immutable records without a commit decision. The storage owner
+     * holds this buffer only until it seals the same batch.
+     */
+    static ByteBuffer prepare(List<LogEntry> entries, int size) {
         ByteBuffer bytes = ByteBuffer.allocate(size);
-        bytes.putInt(MAGIC).putInt(JournalHeader.VERSION).putLong(header.generation())
-                .putInt(sequence).putInt(size).putInt(entries.size())
-                .putLong(after.lastIndex()).putLong(after.commitIndex());
+        bytes.position(OVERHEAD - Integer.BYTES);
         for (LogEntry entry : entries) {
             RECORDS.encodeInto(entry, bytes);
         }
-        bytes.putInt(JournalHeader.checksum(bytes, size - Integer.BYTES));
+        return bytes;
+    }
+
+    /**
+     * Binds the qualified bounds and protects both records and header
+     * with the original frame checksum before any write.
+     */
+    ByteBuffer seal(JournalHeader header, int sequence, ByteBuffer bytes) {
+        int size = bytes.capacity();
+        int trailer = size - Integer.BYTES;
+        if (bytes.position() != trailer) {
+            throw new IllegalStateException("incorrect journal record length");
+        }
+        bytes.rewind().putInt(MAGIC).putInt(JournalHeader.VERSION).putLong(header.generation())
+                .putInt(sequence).putInt(size).putInt(entries.size())
+                .putLong(after.lastIndex()).putLong(after.commitIndex());
+        bytes.position(trailer).putInt(JournalHeader.checksum(bytes, trailer));
         return bytes.flip();
     }
 

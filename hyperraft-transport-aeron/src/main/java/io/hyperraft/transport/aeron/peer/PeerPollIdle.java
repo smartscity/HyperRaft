@@ -36,6 +36,15 @@ final class PeerPollIdle {
     }
 
     /**
+     * Notify only the embedded runner when a publication accepts bytes.
+     */
+    void published() {
+        if (driver != null) {
+            driver.published();
+        }
+    }
+
+    /**
      * Consumes prior hints before examining either direction.
      */
     void beginTurn() {

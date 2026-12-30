@@ -26,6 +26,34 @@ final class PeerDriverProgressTest {
     private static final long LONG_WAIT = TimeUnit.SECONDS.toNanos(30);
 
     @Test
+    void publicationWakesTheDriverBeforeAndDuringItsQuietWait() throws Exception {
+        var media = new MediaTurnIdle(LONG_WAIT, LONG_WAIT);
+        var progress = new PeerDriverProgress(media, LONG_WAIT);
+        var owner = new AtomicReference<Thread>();
+        try (var pool = Executors.newSingleThreadExecutor()) {
+            progress.published();
+            progress.published();
+            var task = pool.submit(() -> {
+                progress.idle(1);
+                progress.idle(0);
+                owner.set(Thread.currentThread());
+                do {
+                    progress.idle();
+                } while (!Thread.currentThread().isInterrupted() && owner.get() != null);
+                return LockSupport.getBlocker(Thread.currentThread());
+            });
+            try {
+                awaitPark(owner, media);
+                owner.set(null);
+                progress.published();
+                assertNull(task.get(3, TimeUnit.SECONDS));
+            } finally {
+                task.cancel(true);
+            }
+        }
+    }
+
+    @Test
     void localAndMediaHintsBeforeParkAreConsumedByTheCurrentTurn() throws Exception {
         var progress = new PeerDriverProgress(NoOpIdleStrategy.INSTANCE, LONG_WAIT);
         try (var pool = Executors.newSingleThreadExecutor()) {
@@ -140,7 +168,7 @@ final class PeerDriverProgressTest {
         assertEquals(1, delegate.resets);
     }
 
-    private static void awaitPark(AtomicReference<Thread> owner, PeerDriverProgress expected) {
+    private static void awaitPark(AtomicReference<Thread> owner, Object expected) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
         while (System.nanoTime() < deadline) {
             Thread thread = owner.get();

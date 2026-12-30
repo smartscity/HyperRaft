@@ -362,7 +362,29 @@ public final class ReplicaRuntime implements AutoCloseable {
         return agent.readIndex(deadlineNanos);
     }
 
+    void routePublications(PublicationLane lane) {
+        agent.routePublications(lane);
+    }
+
+    /**
+     * Lets the serial owner arm an idle follower without exposing its queues.
+     */
+    boolean armFollower(CompletionBatch events, long horizon) {
+        return agent.armFollower(events, horizon);
+    }
+
+    /**
+     * Checks a coordinated leader's pending storage barrier on its owner.
+     */
+    boolean armPublication(CompletionBatch events, long horizon) {
+        return agent.armPublication(events, horizon);
+    }
+
     boolean step() {
+        return stepTurn() != ReplicaTurn.IDLE;
+    }
+
+    ReplicaTurn stepTurn() {
         return agent.step();
     }
 

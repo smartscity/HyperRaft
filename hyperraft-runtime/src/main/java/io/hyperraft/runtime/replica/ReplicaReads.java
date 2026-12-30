@@ -27,8 +27,10 @@ final class ReplicaReads {
     private final ReplicaLifecycle lifecycle;
     private final ArrayBlockingQueue<Request> requests;
     private final Semaphore credits;
+    private final int capacity;
     private final ReadIndexObservation observation;
     private final QueueSlot queue;
+    private CompletionBatch admissionWake;
 
     ReplicaReads(
             ReadIndexCoordinator index,
@@ -60,6 +62,7 @@ final class ReplicaReads {
         this.observation = observation;
         this.queue = queue;
         requests = new ArrayBlockingQueue<>(capacity);
+        this.capacity = capacity;
         credits = new Semaphore(capacity);
     }
 
@@ -81,6 +84,10 @@ final class ReplicaReads {
                 credits.release();
                 reject(result);
             } else {
+                if (admissionWake != null) {
+                    admissionWake.signal();
+                    admissionWake = null;
+                }
                 queue.admitted();
                 observation.accepted();
                 result.whenComplete((ignored, failure) -> {
@@ -90,6 +97,26 @@ final class ReplicaReads {
             }
         }
         return result;
+    }
+
+    /**
+     * Register only after every admitted round has returned its credit.
+     * Admission and registration share this monitor. The producer never
+     * runs a read round or interprets a storage result.
+     */
+    synchronized boolean armPublication(CompletionBatch events) {
+        if (!quiescent() || !lifecycle.running()) {
+            return false;
+        }
+        admissionWake = events;
+        return true;
+    }
+
+    /**
+     * Credits also cover requests transferred to a read round.
+     */
+    boolean quiescent() {
+        return credits.availablePermits() == capacity && requests.isEmpty();
     }
 
     boolean tick(long now, ReplicaElection election, LogStorage log) {
@@ -129,6 +156,7 @@ final class ReplicaReads {
     }
 
     synchronized void stop(Throwable cause) {
+        admissionWake = null;
         index.invalidate(Reason.SERVER_STOPPED);
         Request request;
         while ((request = requests.poll()) != null) {

@@ -62,7 +62,12 @@ final class ArchitectureBoundaryTest {
         assertFalse(runtime.contains("ArrayBlockingQueue<PeerMessage>"));
         assertTrue(agent.contains("return inbox.receive(message)"));
         assertTrue(dispatcher.contains("resources.submit(this::run)"));
-        assertTrue(dispatcher.contains("replica.step()"));
+        int roster = dispatcher.indexOf("ReplicaRuntime replica = pass.get(i)");
+        int step = dispatcher.indexOf("progress.merge(replica.stepTurn())");
+        assertTrue(roster >= 0 && step > roster,
+                "the single dispatcher must advance each replica in its roster");
+        assertTrue(step == dispatcher.lastIndexOf("progress.merge(replica.stepTurn())"),
+                "the dispatcher must have one serial step per pass");
         int decode = aeron.indexOf("PeerProtocolCodec.decode(bytes)");
         int admit = aeron.indexOf("inbound.admit(message)");
         assertTrue(decode >= 0 && admit > decode,

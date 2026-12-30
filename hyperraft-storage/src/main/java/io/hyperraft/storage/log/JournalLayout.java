@@ -41,32 +41,52 @@ final class JournalLayout extends LogLayout {
     @Override
     DurableLogMetadata appendAtPublication(List<LogEntry> entries, DurableLogMetadata before,
                                            LongSupplier eligible) {
-        var after = qualifiedBounds(entries, before, eligible);
-        append(entries, after);
+        if (!journal.fits(entries)) {
+            materialize(entries);
+            // The owner can offer newer evidence during the segment force.
+            // Never qualify a record in this incoming batch.
+            var after = qualifiedBounds(entries, before, eligible);
+            fence(after);
+            return after;
+        }
+        segments.reserveFirst(image, journal.base().lastIndex() + 1);
+        var after = journal.appendQualified(entries, before, eligible, image);
+        tail.add(entries);
         return after;
     }
 
     @Override
     void append(List<LogEntry> entries, DurableLogMetadata after) {
-        if (!journal.fits(entries)) {
-            checkpoint();
-            if (!journal.fits(entries)) {
-                // The public list port can receive more than one journal of entries.
-                segments.append(entries);
-                fence(after);
-                return;
-            }
+        if (journal.fits(entries)) {
+            publish(entries, after);
+        } else {
+            materialize(entries);
+            fence(after);
         }
+    }
+
+    private void publish(List<LogEntry> entries, DurableLogMetadata after) {
+        segments.reserveFirst(image, journal.base().lastIndex() + 1);
         journal.append(entries, after, image);
         tail.add(entries);
     }
 
+    /**
+     * Keep the old generation authoritative until all incoming bytes and
+     * the old suffix are forced. Recovery trims any unpublished extension.
+     */
+    private void materialize(List<LogEntry> incoming) {
+        segments.rollover(tail.records(), image, incoming);
+    }
+
     @Override
     void commit(DurableLogMetadata after) {
-        if (!journal.fits(List.of())) {
-            checkpoint();
+        if (journal.fits(List.of())) {
+            journal.append(List.of(), after);
+        } else {
+            materialize(List.of());
+            fence(after);
         }
-        journal.append(List.of(), after);
     }
 
     @Override

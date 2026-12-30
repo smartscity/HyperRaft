@@ -103,8 +103,9 @@ final class ReplicaAssembler {
                 peers, transitions, apply, snapshots, snapshotMachine, membership,
                 observation.snapshots());
         var inbox = new ReplicaInbox(topology, membership, observation.queues().inbox());
+        var followerApply = new FollowerApplyHandoff(storage.coordinated(), committed);
         var follower = new FollowerAppendFlow(
-                election, storage, peers, transitions, committed, install::installing,
+                election, storage, peers, transitions, followerApply, install::installing,
                 membership, observation.replication(), timeline, observation.queues().inbox().bytes(), inbox);
         var changes = new MembershipChangeFlow(election, storage, topology, membership,
                 leader, session, transitions, observation.membership());
@@ -120,15 +121,19 @@ final class ReplicaAssembler {
         var leadership = new LeadershipProtocol(votes, transfers);
         var writes = new LeaderWriteAdmission(election, lifecycle,
                 () -> apply.view(topology.groupId()).status() == ApplyStatus.APPLY_FAILED);
+        var priorApply = new PriorApplyTurn(storage.pipeline() && WriteTuning.coordinated(),
+                config.heartbeatInterval(), () -> apply.view(topology.groupId()));
         var opportunity = new LeaderAppendOpportunity(inbox, leadership, governed, changes, install,
                 WriteTuning.carrier(storage));
+        var schedule = new PublicationSchedule(credit, priorApply,
+                WriteTuning.pairWindow(storage, config.heartbeatInterval()));
         var reservations = new LeaderReservations(observation.queues().inbox().bytes(), timeline,
                 WriteTuning.reservations(storage));
         var appends = new LeaderAppendFlow(writes, storage, leader, timeline,
-                reservations, opportunity, credit);
+                reservations, opportunity, schedule);
         java.util.function.LongPredicate afterCommit = appends::combineOnAcknowledgement;
         var responses = new ReplicationResponseHandler(election, transitions, reads, leader, log,
-                storage.pipeline() && WriteTuning.commitCarry()
+                storage.pipeline() && (WriteTuning.commitCarry() || WriteTuning.coordinated())
                         ? new CommitCarry(appends, inbox, session, timeline, election) : afterCommit,
                 afterCommit);
         var dispatcher =
@@ -138,7 +143,7 @@ final class ReplicaAssembler {
                                 MessageType.VOTE_RESULT,
                                         bind(RaftPeerCodec::voteResult, votes::onResult),
                                 MessageType.REPLICATION,
-                                        bind(RaftPeerCodec::replication, follower::onReplication),
+                                        message -> peers.receive(message, follower::onReplication),
                                 MessageType.REPLICATION_RESULT,
                                         bind(
                                                 RaftPeerCodec::replicationResult,
@@ -152,7 +157,7 @@ final class ReplicaAssembler {
                                         bind(io.hyperraft.runtime.peer.TransferPeerCodec::decode,
                                                 leadership::onTimeoutNow)));
         var protocol = new ReplicaProtocol(leadership, leader, install, appends, dispatcher,
-                changes, membership, governed);
+                changes, membership, governed, followerApply);
         return new ReplicaAgent(
                 lifecycle,
                 inbox,

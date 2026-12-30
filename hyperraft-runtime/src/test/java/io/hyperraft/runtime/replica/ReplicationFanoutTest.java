@@ -81,6 +81,53 @@ final class ReplicationFanoutTest {
     }
 
     @Test
+    void capabilityNeverDisplacesTheSingleDataCredit() {
+        String key = "hyperraft.experimental.compactRun";
+        String prior = System.setProperty(key, "true");
+        try {
+            var single = new SingleCredit();
+            var channel = new ReplicaPeerChannel(topology, single, membership, lifecycle);
+            for (int i = 0; i < 3; i++) {
+                assertTrue(channel.replicate(B, 42, FIRST).toCompletableFuture().isDone());
+                assertEquals(42, single.accepted.requestId());
+                assertEquals(FIRST, RaftPeerCodec.replication(single.accepted.payload()));
+                assertEquals(i + 1, single.refused);
+                channel.onRetry(B);
+                single.accepted = null;
+            }
+        } finally {
+            if (prior == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, prior);
+            }
+        }
+    }
+
+    private static final class SingleCredit implements PeerTransport,
+            io.hyperraft.transport.peer.internal.ReplicationNegotiation {
+        private PeerMessage accepted;
+        private int refused;
+
+        @Override
+        public void start(PeerInbound inbound, Executor executor) {}
+
+        @Override
+        public CompletionStage<Void> send(Endpoint target, PeerMessage message) {
+            if (accepted != null) {
+                refused++;
+                assertEquals(0, message.requestId());
+                return CompletableFuture.failedFuture(new RejectedExecutionException());
+            }
+            accepted = message;
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public void close() {}
+    }
+
+    @Test
     void startupSelectionIsFixedAndOnlyMultipleOffersAcquireAFreshSender() {
         var first = new AppendReplicationPlan.Offer(B, FIRST);
         var second = new AppendReplicationPlan.Offer(C, FIRST);

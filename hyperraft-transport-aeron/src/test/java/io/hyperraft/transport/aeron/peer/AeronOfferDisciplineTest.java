@@ -34,6 +34,46 @@ import java.util.concurrent.locks.LockSupport;
 /** Forces Aeron offer codes while the real adapter owns its queue, credits, and poll lifecycle. */
 final class AeronOfferDisciplineTest {
     @Test
+    void oneCreditAdmitsOnlyHeadAndCloseSettlesIt(@TempDir Path temporary) throws Exception {
+        var calls = new AtomicInteger();
+        try (var workers = Executors.newSingleThreadExecutor();
+                var transport = new AeronPeerTransport(endpoint(), config(temporary, 1, 5000),
+                        (publication, bytes) -> {
+                            calls.incrementAndGet();
+                            return Publication.BACK_PRESSURED;
+                        })) {
+            transport.start(ignored -> PeerAdmission.ACCEPTED, workers);
+            var results = transport.sendPair(endpoint(), message(), message());
+            awaitAttempts(calls);
+            assertFalse(results.first().toCompletableFuture().isDone());
+            assertInstanceOf(RejectedExecutionException.class, assertThrows(ExecutionException.class,
+                    () -> results.second().toCompletableFuture().get(1, TimeUnit.SECONDS)).getCause());
+            transport.close();
+            assertTrue(results.first().toCompletableFuture().isCompletedExceptionally());
+            var stopped = transport.sendPair(endpoint(), message(), message());
+            assertTrue(stopped.first().toCompletableFuture().isCompletedExceptionally());
+            assertTrue(stopped.second().toCompletableFuture().isCompletedExceptionally());
+        }
+    }
+
+    @Test
+    void suffixNativeFailureDoesNotOverwriteHead(@TempDir Path temporary) throws Exception {
+        var calls = new AtomicInteger();
+        try (var workers = Executors.newSingleThreadExecutor();
+                var transport = new AeronPeerTransport(endpoint(), config(temporary, 2, 5000),
+                        (publication, bytes) -> calls.incrementAndGet() == 2 ? Publication.CLOSED : 1)) {
+            transport.start(ignored -> PeerAdmission.ACCEPTED, workers);
+            var results = transport.sendPair(endpoint(), message(), message());
+            results.first().toCompletableFuture().get(3, TimeUnit.SECONDS);
+            assertThrows(ExecutionException.class,
+                    () -> results.second().toCompletableFuture().get(3, TimeUnit.SECONDS));
+            var next = transport.sendPair(endpoint(), message(), message());
+            next.first().toCompletableFuture().get(3, TimeUnit.SECONDS);
+            next.second().toCompletableFuture().get(3, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
     void aSlowNativeOfferDoesNotBlockAdmissionOrConsumeUnboundedCredits(@TempDir Path temporary)
             throws Exception {
         var entered = new CountDownLatch(1);

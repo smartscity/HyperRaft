@@ -1337,7 +1337,7 @@ class ReplicaElectionPersistenceTest {
             replica.start(executor);
         }
 
-        private Fixture(Path directory) {
+        Fixture(Path directory) {
             this(
                     directory,
                     new ElectionConfig(

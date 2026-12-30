@@ -10,9 +10,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * Selects a shared worker's bounded pause after a pass with no progress.
  *
- * <p>Only a roster entirely blocked on follower storage can rely on
- * completion signals. Every other pass retains the ordinary cadence for
- * protocol deadlines, reads, append batching and control work.
+ * <p>After a progress pass only a roster blocked on follower storage can
+ * wait. A quiet coordinated pass can arm either follower ingress or
+ * an active leader publication with no pending timer or runnable work.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReplicaIdlePolicy {
@@ -28,7 +28,8 @@ final class ReplicaIdlePolicy {
      * Samples the scheduling option once at dispatcher construction.
      */
     static ReplicaIdlePolicy configured(Supplier<List<ReplicaRuntime>> roster) {
-        return new ReplicaIdlePolicy(roster, Boolean.getBoolean("hyperraft.experimental.replicaIdle"),
+        return new ReplicaIdlePolicy(roster,
+                Boolean.getBoolean("hyperraft.experimental.replicaIdle") || WriteTuning.coordinated(),
                 LockSupport::parkNanos);
     }
 
@@ -38,9 +39,63 @@ final class ReplicaIdlePolicy {
      */
     void pause(List<ReplicaRuntime> pass) {
         if (!awaitFollowers || !allWaiting(pass)) {
-            park.accept(POLL_NANOS);
+            pollAgain();
             return;
         }
+        awaitCompletion(pass);
+    }
+
+    /**
+     * A coordinated pass has a registered waiter and a shared readiness bit.
+     * Arm under each admission lock before the final roster and event checks.
+     * The leader path requires a completely idle pass. Never sleep past
+     * the horizon used to vet the first replica.
+     */
+    void pause(List<ReplicaRuntime> pass, CompletionBatch events, boolean allowPolling) {
+        if (!awaitFollowers || pass.isEmpty()) {
+            if (allowPolling) {
+                pause(pass);
+            }
+            return;
+        }
+        long horizon = System.nanoTime() + FOLLOWER_IO_NANOS;
+        for (int i = 0; i < pass.size(); i++) {
+            var replica = pass.get(i);
+            if (!replica.armFollower(events, horizon)
+                    && !(allowPolling && replica.armPublication(events, horizon))) {
+                if (allowPolling && !events.ready()) {
+                    pollAgain();
+                }
+                return;
+            }
+        }
+        waiter = Thread.currentThread();
+        try {
+            long remaining = horizon - System.nanoTime();
+            if (remaining > 0 && roster.get() == pass && !events.ready()) {
+                park.accept(remaining);
+            }
+        } finally {
+            waiter = null;
+        }
+    }
+
+    /**
+     * A pass that just submitted follower I/O need not run another full
+     * protocol cycle to discover that every owner is blocked. Never delay
+     * a leader, a collected result or a runnable sibling after progress.
+     */
+    void afterProgress(List<ReplicaRuntime> pass) {
+        if (awaitFollowers && allWaiting(pass)) {
+            awaitCompletion(pass);
+        }
+    }
+
+    private void pollAgain() {
+        park.accept(POLL_NANOS);
+    }
+
+    private void awaitCompletion(List<ReplicaRuntime> pass) {
         waiter = Thread.currentThread();
         try {
             if (roster.get() == pass) {

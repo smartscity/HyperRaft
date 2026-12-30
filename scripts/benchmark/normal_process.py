@@ -13,7 +13,8 @@ import tempfile
 import time
 
 FLAGS = ("journalV2", "orderedWrites", "writePipeline", "adaptiveAck",
-         "efficientDispatch", "followerCoalescing", "batchPolicy", "pacedOffers", "applyWakeup")
+         "efficientDispatch", "followerCoalescing", "batchPolicy", "pacedOffers", "applyWakeup",
+         "coordinatedWrites")
 ENGINES = {"H": "HYPERRAFT", "J": "JRAFT"}
 OPTS = ["-Xms384m", "-Xmx384m", "-XX:ActiveProcessorCount=2",
         "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
@@ -53,7 +54,17 @@ def verify_driver(driver, first, count):
         last = row["issuedNanos"]
 
 
-def verify(cell, engine, count):
+COMPILATION = {"default": (), "c1": ("-XX:TieredStopAtLevel=1",)}
+
+
+def verify_compilation(arguments, profile):
+    """Reject a different compilation policy on any voter of either engine."""
+    actual = tuple(arg for arg in arguments if arg.startswith("-XX:TieredStopAtLevel=")
+                   or arg in ("-XX:-TieredCompilation", "-Xint", "-Xcomp", "-XX:-UseCompiler"))
+    require(actual == COMPILATION[profile], "unexpected compilation policy")
+
+
+def verify(cell, engine, count, compilation="default"):
     voters = [json.loads((cell / f"voter-{n}.json").read_text()) for n in range(3)]
     require(len({v["pid"] for v in voters}) == 3 and len({v["jdk"] for v in voters}) == 1,
             "separate voters and matching JDKs required")
@@ -66,6 +77,7 @@ def verify(cell, engine, count):
         require(v["base"] == voters[0]["base"] and v["base"] >= 512
                 and v["end"] == v["base"] + count and v["history"] == 512 + count,
                 "committed or applied prefix mismatch")
+        verify_compilation(v["arguments"], compilation)
         config = v["settings"]
         policy = config["replicationPolicy"]
         require(policy["mode"] == "EFFECTIVE_V1" and policy["sourceDerivedDataWindow"] == 2
@@ -118,7 +130,7 @@ def stop(children):
             child.wait()
 
 
-def execute(engine, cell, jars, count, deadline):
+def execute(engine, cell, jars, count, deadline, compilation="default"):
     """Keep all three owned children attached until exit, including on startup failure."""
     cell.mkdir()
     ports = endpoints(engine)
@@ -130,7 +142,7 @@ def execute(engine, cell, jars, count, deadline):
                 data = work / f"native-{i}"
                 data.mkdir()
                 log = logs.enter_context((cell / f"voter-{i}.log").open("wb"))
-                options = [*OPTS, f"-Djava.io.tmpdir={data}", f"-Duser.home={data}"]
+                options = [*OPTS, *COMPILATION[compilation], f"-Djava.io.tmpdir={data}", f"-Duser.home={data}"]
                 if engine == "H":
                     options.extend(f"-Dhyperraft.experimental.{key}=true" for key in FLAGS)
                 cmd = ["java", *options, "-cp", str(jars / "*"), "io.hyperraft.benchmark.NormalProcessCase",
@@ -148,7 +160,7 @@ def execute(engine, cell, jars, count, deadline):
             for result in work.glob("voter-*.json"):
                 shutil.copyfile(result, cell / result.name)
             write(cell / "status.json", dict(exitCodes=[p.returncode for p in children], ports=ports))
-    return verify(cell, engine, count)
+    return verify(cell, engine, count, compilation)
 
 
 def main():
@@ -156,6 +168,8 @@ def main():
     parser.add_argument("jars", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--check", action="store_true", help="verify both engines with a short fixture")
+    parser.add_argument("--compilation", choices=tuple(COMPILATION), default="default",
+                        help="use the same JVM compilation policy on all voters of both engines")
     args = parser.parse_args()
     require(not any(os.getenv(k) for k in ("_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS")),
             "unexpected JVM options")
@@ -166,6 +180,7 @@ def main():
     out.mkdir(parents=True)
     count, order = (128, ["HJ"]) if args.check else (7168, ["HJ", "JH", "JH", "HJ"])
     plan = dict(scope="three JVMs on shared loopback, leader-local driver", order=order, requests=count,
+                compilation=args.compilation,
                 jars={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(jars.glob("*.jar"))})
     write(out / "plan.json", plan)
     deadline = time.monotonic() + 560
@@ -175,7 +190,8 @@ def main():
             name = f"{i}-{engine}"
             require(shutil.disk_usage(out).free > 2 * 1024**3 and time.monotonic() < deadline,
                     "insufficient disk or time")
-            case = execute(engine, out / name, jars, count, min(deadline, time.monotonic() + 120))
+            case = execute(engine, out / name, jars, count, min(deadline, time.monotonic() + 120),
+                                    args.compilation)
             records[name] = case
             print(name, "verified", count, flush=True)
     write(out / "summary.json", {

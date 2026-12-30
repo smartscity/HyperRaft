@@ -22,7 +22,7 @@ final class LeaderAppendFlow {
     private final ReplicaWriteTimeline timeline;
     private final LeaderReservations reservations;
     private final LeaderAppendOpportunity opportunity;
-    private final PublicationCredit credit;
+    private final PublicationSchedule schedule;
 
     void append(List<ReplicaInbox.Append> admitted) {
         var requests = admission.eligible(admitted);
@@ -45,15 +45,31 @@ final class LeaderAppendFlow {
      * A pinned stale request must not complete ahead of an earlier append.
      */
     boolean stage() {
-        boolean staged = reserve();
+        boolean staged = opportunity.inbox().reservationReady() && reserve();
         // A reservation can predate local completion. Recheck all barriers
         // on the idle turn, after draining replies and servicing retries.
         if (reservations.canOfferWhilePaced() && !storage.busy() && canReserve()
                 && opportunity.available() && !opportunity.inbox().priorityWork()
-                && credit.occupied(System.nanoTime()) && replication.transmittingTail()) {
+                && schedule.mayOfferSingle(System.nanoTime()) && replication.transmittingTail()) {
             return reservations.offerWhilePaced(replication) || staged;
         }
         return staged;
+    }
+
+    /**
+     * Gives work admitted during completion processing one final opportunity
+     * to join the qualified prefix. Do not wait for a new client, shorten the
+     * existing carrier deadline or bypass a peer or control barrier.
+     */
+    void stageCommitCarrier() {
+        if (!storage.persistingTailCommit() || !reservations.canAttachToTail() || !canReserve()) {
+            return;
+        }
+        long term = admission.election().currentTerm();
+        opportunity.tryCarry(term, requests -> {
+            reservations.hold(bind(requests, storage.reservationBase()));
+            reservations.offerDuringCommit(storage, replication);
+        });
     }
 
     private boolean reserve() {
@@ -78,7 +94,9 @@ final class LeaderAppendFlow {
     }
 
     boolean awaitingAck(long now) {
-        return credit.occupied(now) && !replication.waitingForStorage()
+        return schedule.waiting(admission.election().currentTerm(), now)
+                && (!schedule.deferred() || !opportunity.inbox().controlPending())
+                && !replication.waitingForStorage()
                 && admission.rejection() == null && opportunity.available()
                 && replication.transmittingTail();
     }
@@ -88,7 +106,7 @@ final class LeaderAppendFlow {
      * no wait for future arrivals and no recursive handoff during active I/O.
      */
     boolean combineOnAcknowledgement(long candidate) {
-        credit.qualified(candidate, System.nanoTime());
+        schedule.qualified(candidate, System.nanoTime());
         return storage.pipeline() && combine(null, candidate);
     }
 
@@ -101,14 +119,45 @@ final class LeaderAppendFlow {
                 && candidate == storage.log().lastIndex() && opportunity.available() && canReserve();
     }
 
+    /**
+     * Yield only for an existing successor and an offered second half that
+     * can still reach quorum. The normal dispatcher handles replies and
+     * interrupts the wait for non-ACK work. No predecessor is retained.
+     */
+    private boolean deferSplit(long candidate) {
+        return schedule.tracksPair() && schedule.split(admission.election().currentTerm(), candidate,
+                        storage.log().lastIndex(), System.nanoTime())
+                && !opportunity.inbox().controlPending()
+                && (reservations.occupied() || opportunity.inbox().reservationReady())
+                && canReserve() && opportunity.available() && replication.transmittingTail();
+    }
+
     private boolean combine(LeaderPublication predecessor, long candidate) {
+        if (deferSplit(candidate)) {
+            schedule.defer();
+            return true;
+        }
+        schedule.release();
         if (storage.pipeline() && reservations.occupied()) {
             return resume(candidate, predecessor);
         }
-        if (reservations.occupied() || !canReserve()) {
+        if (reservations.occupied() || admission.rejection() != null) {
             return false;
         }
-        return opportunity.tryCarry(admission.election().currentTerm(), requests -> {
+        long term = admission.election().currentTerm();
+        if (replication.waitingForStorage()) {
+            if (!opportunity.available() || !replication.claimPairTurn()) {
+                return false;
+            }
+            var pair = opportunity.inbox().takePair(term);
+            if (pair == null) {
+                return false;
+            }
+            var publication = reservations.bindPair(pair, storage.log().lastIndex(), term);
+            dispatch(publication, candidate, predecessor, null);
+            return true;
+        }
+        boolean carried = opportunity.tryCarry(term, requests -> {
             try {
                 var publication = LeaderPublication.single(bind(requests, storage.log().lastIndex()));
                 dispatch(publication, candidate, predecessor, null);
@@ -119,6 +168,34 @@ final class LeaderAppendFlow {
                 throw failure;
             }
         });
+        if (carried) {
+            return true;
+        }
+        var prior = schedule.priorApply();
+        if (!prior.enabled()) {
+            return false;
+        }
+        var demand = opportunity.demand(term);
+        return prior.begin(term, candidate, System.nanoTime(), demand);
+    }
+
+    boolean priorApplyPending() {
+        return schedule.priorApply().pending();
+    }
+
+    /**
+     * Recheck the seal, independent Apply and bounded ingress forecast.
+     * Requalify the live prefix on exit, even for standalone publication.
+     */
+    boolean yieldToPriorApply() {
+        var prior = schedule.priorApply();
+        long term = admission.election().currentTerm();
+        var demand = canReserve() ? opportunity.demand(term) : PriorApplyTurn.Demand.DISPATCH;
+        if (prior.keepWaiting(term, System.nanoTime(), demand)) {
+            return true;
+        }
+        replication.advanceCommit(this::combineOnAcknowledgement, this::combineOnAcknowledgement);
+        return false;
     }
 
     private boolean canReserve() {
@@ -126,7 +203,14 @@ final class LeaderAppendFlow {
     }
 
     boolean resume() {
-        credit.release();
+        if (schedule.release()) {
+            // Recalculate the current-term prefix after timeout, cold work,
+            // an ineligible head or loss of the offered quorum.
+            replication.advanceCommit(this::combineOnAcknowledgement, this::combineOnAcknowledgement);
+            if (storage.busy() || priorApplyPending()) {
+                return true;
+            }
+        }
         return resume(0, null);
     }
 
@@ -155,7 +239,8 @@ final class LeaderAppendFlow {
     }
 
     void stop(Throwable failure) {
-        credit.release();
+        schedule.priorApply().reset();
+        schedule.release();
         reservations.stop(failure);
     }
 
@@ -206,17 +291,25 @@ final class LeaderAppendFlow {
     private void submit(LeaderPublication batch, long candidate) {
         var window = batch.window(storage, candidate, timeline);
         timeline.record(Stage.SUBMITTED, batch.entries());
+        long submitted = schedule.priorApply().enabled() ? System.nanoTime() : 0;
         storage.submitAppend(batch, window,
                 () -> batch.persist(storage, window, timeline),
-                () -> complete(batch, window), batch::fail);
+                () -> complete(batch, window, submitted), batch::fail);
     }
 
     /**
      * Rechecks any claim that missed publication before invoking receipt callbacks.
      */
-    private void complete(LeaderPublication batch, AppendCommitWindow window) {
+    private void complete(LeaderPublication batch, AppendCommitWindow window, long submitted) {
         try {
+            var prior = schedule.priorApply();
+            schedule.collected(batch, submitted, System.nanoTime());
             if (window != null && window.advanced()) {
+                if (prior.enabled() && batch.second() == null) {
+                    var last = batch.entries().getLast();
+                    prior.published(last.term(), window.publishedIndex(), last.index(), window.releasedEntries(),
+                            submitted, System.nanoTime(), opportunity.inbox().fullAppend(batch.entries().size()));
+                }
                 replication.publishedCommit(window.publishedIndex());
             }
             if (storage.orderedLog() == null) {
@@ -225,7 +318,7 @@ final class LeaderAppendFlow {
                 replication.advanceCommit(candidate -> combine(batch, candidate), this::combineOnAcknowledgement);
             }
             if (storage.pipeline() && !storage.busy() && replication.transmittingTail()) {
-                credit.acquire(System.nanoTime());
+                schedule.acquire(System.nanoTime());
             }
         } catch (Throwable failure) {
             batch.fail(failure);

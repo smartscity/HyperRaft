@@ -1,0 +1,13 @@
+flowchart LR
+    N0["Media driver<br/>One receive follow-up"]
+    N1["Poll and admit<br/>Bounded admission"]
+    N2["Dispatcher<br/>Check adjacency"]
+    N3["WAL owner<br/>Separate durable ACKs"]
+    N0 --> N1 --> N2 --> N3
+    N3 -->|Success or failure| N2
+    N2 -->|Retry due| N0
+    N2 --> Q["Local durability and durable current-term majority"]
+    Q -->|Durable commit| A["Ordered Apply then receipt"]
+    B1["1 · HyperRaft 9214.5 / JRaft 8327.6 TPS"]
+    B2["2 · HyperRaft 8794.8 / JRaft 8874.9 TPS"]
+    B3["3 · HyperRaft 9214.1 / JRaft 9110.1 TPS"]

@@ -1,0 +1,71 @@
+{
+  "checks_same_names_on_retained_config": 41,
+  "compact_vs_jraft_pct": {
+    "1": {
+      "cpu": -3.9473684210526327,
+      "first": 14.749956145276787,
+      "mean": -8.222850813576986,
+      "p50": -2.928437773443504,
+      "p95": -18.64691698858345,
+      "p99": -14.61638662854573,
+      "p999": -10.398040110155227,
+      "second": 3.3245022452562667,
+      "tps": 9.898932940598936
+    },
+    "2": {
+      "cpu": -1.0238907849829393,
+      "first": 9.671560655446854,
+      "mean": -2.2197928593470584,
+      "p50": 4.185808954507486,
+      "p95": -10.28579946180005,
+      "p99": -20.967413101123977,
+      "p999": -33.311946395954216,
+      "second": -5.9497526897037245,
+      "tps": 2.7712963910629496
+    },
+    "3": {
+      "cpu": -2.348993288590606,
+      "first": 4.914681522109254,
+      "mean": -0.5859864991352826,
+      "p50": 8.28327789615535,
+      "p95": -16.009599480818547,
+      "p99": -21.866515197961423,
+      "p999": -8.34385961137054,
+      "second": -3.5927760856447666,
+      "tps": 1.1575171484867308
+    },
+    "all": {
+      "cpu": -2.4581005586592264,
+      "first": 9.839868704515231,
+      "mean": -3.7986508582129708,
+      "p50": 3.7867040747852077,
+      "p95": -16.04027674246232,
+      "p99": -19.869834338524473,
+      "p999": -24.648393014769653,
+      "second": -2.1442988871853252,
+      "tps": 4.615115870171471
+    }
+  },
+  "elapsed_gap_us": [
+    -12.114412719726545,
+    2.0405866292317683
+  ],
+  "failed": 0,
+  "flags": [
+    "-Dhyperraft.experimental.journalV2=true",
+    "-Dhyperraft.experimental.orderedWrites=true",
+    "-Dhyperraft.experimental.writePipeline=true",
+    "-Dhyperraft.experimental.adaptiveAck=true",
+    "-Dhyperraft.experimental.efficientDispatch=true",
+    "-Dhyperraft.experimental.followerCoalescing=true",
+    "-Dhyperraft.experimental.batchPolicy=true",
+    "-Dhyperraft.experimental.pacedOffers=true",
+    "-Dhyperraft.experimental.applyWakeup=true",
+    "-Dhyperraft.experimental.coordinatedWrites=true",
+    "-Dhyperraft.experimental.creditWindow=true",
+    "-Dhyperraft.experimental.pairedDispatch=true",
+    "-Dhyperraft.experimental.compactRun=true",
+    "-Dhyperraft.experimental.readyPairs=true"
+  ],
+  "skipped": 0
+}

@@ -16,6 +16,7 @@ final class PeerReplicationWindow {
     private final ReplicationWindowSettings limits;
     private final LinkedHashMap<Long, LeaderReplicationSession.Request> requests = new LinkedHashMap<>();
     private long bytes;
+    private long lastAdmissionDeadline;
 
     PeerReplicationWindow(ReplicationWindowSettings limits) {
         this.limits = limits;
@@ -52,6 +53,7 @@ final class PeerReplicationWindow {
         }
         requests.put(request.id(), request);
         bytes += size;
+        lastAdmissionDeadline = request.deadline();
     }
 
     LeaderReplicationSession.Request get(long id) {
@@ -64,6 +66,22 @@ final class PeerReplicationWindow {
      */
     boolean endsWith(Replication request) {
         return !requests.isEmpty() && requests.lastEntry().getValue().replication() == request;
+    }
+
+    /**
+     * The sole remaining data flight must still be the newest admission.
+     * Renewing its timeout cannot renew the refill opportunity. A transport
+     * completion is a hint for scheduling only.
+     */
+    boolean awaitingPeer(long term, long now, long timeout, long budget) {
+        if (requests.size() != 1 || budget <= 0) {
+            return false;
+        }
+        var request = requests.firstEntry().getValue();
+        long age = now - (lastAdmissionDeadline - timeout);
+        return age >= 0 && age < budget && request.deadline() == lastAdmissionDeadline
+                && request.replication().term() == term && request.offered()
+                && HotRefill.full(request.replication());
     }
 
     boolean carries(long tail) {

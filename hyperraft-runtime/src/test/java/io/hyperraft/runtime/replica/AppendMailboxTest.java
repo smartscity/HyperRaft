@@ -145,4 +145,48 @@ class AppendMailboxTest {
         payload[0] = (byte) id;
         return new ReplicaInbox.Append(payload, new CompletableFuture<>(), null);
     }
+
+    @Test
+    void partialInspectionRetainsTheOriginalDeadlineAndPressureSeals() {
+        var clock = new AtomicLong(100);
+        var mailbox = new AppendMailbox(new AppendSettings(3, 100000, 32,
+                49152, Duration.ofNanos(100)), clock::get);
+        var first = request(1, 32);
+        assertTrue(mailbox.offer(first));
+        assertTrue(mailbox.partialFor(3));
+        clock.addAndGet(99);
+        assertTrue(mailbox.drainFull(3).isEmpty());
+        assertTrue(mailbox.partialFor(3));
+        assertTrue(mailbox.drain().isEmpty());
+        clock.incrementAndGet();
+        assertEquals(java.util.List.of(first), mailbox.drain());
+        assertTrue(mailbox.offer(request(2, 32768)));
+        assertTrue(mailbox.partialFor(3));
+        assertTrue(mailbox.offer(request(3, 32768)));
+        assertFalse(mailbox.partialFor(3));
+        assertEquals(1, mailbox.drainFull(3).size());
+        assertTrue(mailbox.partialFor(3));
+        assertTrue(mailbox.offer(request(4, 1)));
+        assertTrue(mailbox.offer(request(5, 1)));
+        assertFalse(mailbox.partialFor(3));
+        assertEquals(3, mailbox.drainFull(3).size());
+    }
+
+    @Test
+    void forecastRetainsOriginalTimestampsAndNeverExtractsPartialWork() {
+        var clock = new AtomicLong(100);
+        var mailbox = new AppendMailbox(AppendSettings.defaults(), clock::get);
+        var first = request(1, 1);
+        var second = request(2, 1);
+        assertTrue(mailbox.offer(first));
+        assertTrue(mailbox.partialFor(3));
+        assertEquals(PriorApplyTurn.Demand.PARTIAL, mailbox.arrivals());
+        clock.set(110);
+        assertTrue(mailbox.offer(second));
+        assertTrue(mailbox.partialFor(3));
+        clock.set(500);
+        assertEquals(new PriorApplyTurn.ArrivalSpan(100, 410), mailbox.arrivals());
+        assertTrue(mailbox.drainFull(3).isEmpty());
+        assertEquals(java.util.List.of(first, second), mailbox.drain());
+    }
 }

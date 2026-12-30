@@ -54,6 +54,7 @@ final class LeaderLookaheadTest {
 
     @BeforeEach
     void enable() {
+        previous.put(PREFIX + "coordinatedWrites", System.clearProperty(PREFIX + "coordinatedWrites"));
         previous.put(PREFIX + "pacedOffers", System.clearProperty(PREFIX + "pacedOffers"));
         for (String option : List.of("orderedWrites", "writePipeline", "journalV2", "adaptiveAck",
                 "batchPolicy", "multiReserve", "commitSharing")) {
@@ -118,6 +119,84 @@ final class LeaderLookaheadTest {
         assertTrue(prefix.stream().allMatch(CompletableFuture::isDone));
         assertTrue(pending.stream().noneMatch(CompletableFuture::isDone));
         return pending;
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void joinedTailPublishesOnlyTheQualifiedPrefix(boolean earlyAck) throws Exception {
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        try (var fixture = openPaced()) {
+            holdCommit(fixture);
+            var receipts = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var sent = fixture.sentAfterIndexTwo().getLast();
+            if (earlyAck) {
+                fixture.acknowledgeFromB(sent, 65);
+                fixture.acknowledgeFromB(sent, 65);
+            }
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+            assertEquals(1, fixture.log.commitIndex());
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+            fixture.executor.completeNext();
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+            fixture.replica.step();
+            assertEquals(65, receipts.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(List.of(DATA, DATA), forces);
+            var recovered = new FileLogStorage(root, A, GROUP);
+            assertEquals(65, recovered.lastIndex());
+            assertEquals(33, recovered.commitIndex());
+            if (!earlyAck) {
+                assertEquals(33, fixture.replica.progress(B).matchIndex());
+                fixture.acknowledgeFromB(sent, 65);
+            }
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, DATA, METADATA), forces);
+            assertEquals(65, new FileLogStorage(root, A, GROUP).commitIndex());
+        }
+    }
+
+    @Test
+    void claimedTailNeverReopensForALateReservation() throws Exception {
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        try (var fixture = openPaced()) {
+            holdCommit(fixture);
+            fixture.executor.completeNext();
+            var receipts = fixture.enqueueWrites(32);
+            fixture.replica.step();
+            assertEquals(List.of(DATA, METADATA), forces);
+            assertTrue(receipts.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, METADATA, DATA), forces);
+            assertEquals(65, receipts.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(33, fixture.log.commitIndex());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void joinedTailRejectsOutstandingReceiptsOnFailureOrStop(boolean stop) throws Exception {
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        try (var fixture = openPaced()) {
+            holdCommit(fixture);
+            var receipts = fixture.enqueueWrites(64);
+            fixture.replica.step();
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getLast(), 65);
+            if (stop) {
+                var drain = fixture.replica.stopAndDrain().toCompletableFuture();
+                assertFalse(drain.isDone());
+                fixture.executor.completeNext();
+                drain.get(2, TimeUnit.SECONDS);
+            } else {
+                Path metadata = ReplicaStorageDirectory.at(root, A, GROUP).path().resolve("log.meta");
+                Files.write(metadata, new byte[] {1}, StandardOpenOption.APPEND);
+                fixture.stepWithIo();
+                assertFalse(fixture.replica.running());
+            }
+            assertTrue(receipts.stream().allMatch(CompletableFuture::isCompletedExceptionally));
+            var recovered = new FileLogStorage(root, A, GROUP);
+            assertEquals(stop ? 65 : 33, recovered.lastIndex());
+            assertEquals(stop ? 33 : 1, recovered.commitIndex());
+        }
     }
 
     @ParameterizedTest
@@ -463,15 +542,113 @@ final class LeaderLookaheadTest {
         }
     }
 
+    /**
+     * The dispatcher must submit the standalone commit immediately. A
+     * short suffix remains queued until the ordinary turn or until enough
+     * work arrives to attach a complete batch before the worker takes it.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 7, 23, 24, 31})
+    void aCommitDoesNotSplitAnAdmittedBatch(int count) throws Exception {
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        System.setProperty(PREFIX + "commitSharing", "false");
+        try (var fixture = openPaced()) {
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var suffix = fixture.enqueueWrites(count);
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getFirst(), 33);
+            fixture.stepWithIo();
+            assertEquals(1, fixture.sentAfterIndexTwo().size());
+            assertEquals(1, fixture.log.commitIndex());
+            var rest = fixture.enqueueWrites(32 - count);
+            fixture.replica.step();
+            var sent = fixture.sentAfterIndexTwo();
+            assertEquals(2, sent.size());
+            assertEquals(32, RaftPeerCodec.replication(sent.getLast().payload()).entries().size());
+            assertTrue(suffix.stream().noneMatch(CompletableFuture::isDone));
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, DATA), forces);
+            assertEquals(33 + count, suffix.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(65, rest.getLast().get(1, TimeUnit.SECONDS).index());
+            var recovered = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, recovered.commitIndex());
+            assertEquals(65, recovered.lastIndex());
+        }
+    }
+
     @Test
-    void progressDuringAPartialCommitRechecksReadyWorkWithoutWaiting() throws Exception {
+    void ordinaryDueSuffixRunsEvenWithoutFurtherTraffic() throws Exception {
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        System.setProperty(PREFIX + "commitSharing", "false");
+        try (var fixture = openPaced()) {
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var suffix = fixture.enqueueWrites(1);
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getFirst(), 33);
+            fixture.stepWithIo();
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, METADATA), forces);
+            assertEquals(33, fixture.log.commitIndex());
+            assertFalse(suffix.getFirst().isDone());
+            fixture.stepWithIo();
+            assertEquals(34, suffix.getFirst().get(1, TimeUnit.SECONDS).index());
+            assertEquals(33, new FileLogStorage(root, A, GROUP).commitIndex());
+        }
+    }
+
+    /**
+     * Duplicate early replies cannot qualify the suffix through its own
+     * force. Reopen after each operation to check the separate boundaries.
+     */
+    @Test
+    void fullTailCarriesAWholeBatchAndDoesNotSplitTheNextOne() throws Exception {
+        int count = 32;
+        System.setProperty(PREFIX + "coordinatedWrites", "true");
+        System.setProperty(PREFIX + "commitSharing", "false");
+        try (var fixture = openPaced()) {
+            fixture.enqueueWrites(32);
+            fixture.replica.step();
+            var suffix = fixture.enqueueWrites(count);
+            fixture.acknowledgeFromB(fixture.sentAfterIndexTwo().getFirst(), 33);
+            fixture.stepWithIo();
+            assertEquals(1, fixture.log.commitIndex());
+            var message = fixture.sentAfterIndexTwo().getLast();
+            assertEquals(33, RaftPeerCodec.replication(message.payload()).prevLogIndex());
+            var next = fixture.enqueueWrites(2);
+            fixture.acknowledgeFromB(message, 33 + count);
+            fixture.acknowledgeFromB(message, 33 + count);
+            assertTrue(suffix.stream().noneMatch(CompletableFuture::isDone));
+            assertEquals(33, fixture.replica.progress(B).matchIndex());
+
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, DATA), forces);
+            var recovered = new FileLogStorage(root, A, GROUP);
+            assertEquals(33, recovered.commitIndex());
+            assertEquals(33 + count, recovered.lastIndex());
+            assertEquals(33 + count, suffix.getLast().get(1, TimeUnit.SECONDS).index());
+            assertTrue(next.stream().noneMatch(CompletableFuture::isDone));
+
+            fixture.stepWithIo();
+            assertEquals(List.of(DATA, DATA, METADATA), forces);
+            assertEquals(33 + count, fixture.log.commitIndex());
+            assertEquals(33 + count, fixture.log.lastIndex());
+            assertTrue(next.stream().noneMatch(CompletableFuture::isDone));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void progressDuringAPartialCommitRechecksReadyWorkWithoutWaiting(boolean coordinated) throws Exception {
+        System.setProperty(PREFIX + "commitSharing", Boolean.toString(!coordinated));
+        System.setProperty(PREFIX + "coordinatedWrites", Boolean.toString(coordinated));
         try (var fixture = open(2)) {
             fixture.enqueueWrites(64);
             fixture.replica.step();
             var sent = fixture.sentAfterIndexTwo();
             fixture.acknowledgeFromB(sent.getFirst(), 33);
             fixture.stepWithIo();
-            var tail = fixture.enqueueWrites(3);
+            int count = coordinated ? 32 : 3;
+            var tail = fixture.enqueueWrites(count);
             fixture.acknowledgeFromB(sent.getLast(), 65);
             assertEquals(1, fixture.log.commitIndex());
             fixture.stepWithIo();
@@ -479,9 +656,9 @@ final class LeaderLookaheadTest {
             assertTrue(tail.stream().noneMatch(CompletableFuture::isDone));
             fixture.stepWithIo();
             assertEquals(List.of(DATA, METADATA, DATA), forces);
-            assertEquals(68, fixture.log.lastIndex());
+            assertEquals(65 + count, fixture.log.lastIndex());
             assertEquals(65, fixture.log.commitIndex());
-            assertEquals(68, tail.getLast().get(1, TimeUnit.SECONDS).index());
+            assertEquals(65 + count, tail.getLast().get(1, TimeUnit.SECONDS).index());
         }
     }
 

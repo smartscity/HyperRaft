@@ -13,6 +13,7 @@ public final class ReplicaDispatcher implements AutoCloseable {
     private final ReplicaIdlePolicy idle;
     private volatile boolean running;
     private Future<?> execution;
+    private PublicationLane publications;
 
     public ReplicaDispatcher(List<ReplicaRuntime> replicas) {
         this.replicas = List.copyOf(replicas);
@@ -60,37 +61,65 @@ public final class ReplicaDispatcher implements AutoCloseable {
             throw new IllegalStateException("dispatcher already running");
         }
         Objects.requireNonNull(resources, "resources");
+        publications = WriteTuning.coordinated() ? new PublicationLane() : null;
         running = true;
         try {
             execution = resources.submit(this::run);
         } catch (RuntimeException exception) {
             running = false;
+            if (publications != null) {
+                publications.close();
+                publications = null;
+            }
             throw exception;
         }
     }
 
     private void run() {
+        var lane = publications;
+        List<ReplicaRuntime> installed = null;
         while (running && !Thread.currentThread().isInterrupted()) {
-            boolean progress = false;
+            if (lane != null) {
+                lane.completions().beginPass();
+            }
+            ReplicaTurn progress = ReplicaTurn.IDLE;
             var pass = replicas;
+            if (lane != null && installed != pass) {
+                for (var replica : pass) {
+                    replica.routePublications(lane);
+                }
+                installed = pass;
+            }
             for (int i = 0; i < pass.size(); i++) {
                 if (!running) {
                     return;
                 }
                 ReplicaRuntime replica = pass.get(i);
-                progress |= replica.step();
+                progress = progress.merge(replica.stepTurn());
             }
-            if (!progress && running) {
-                idle.pause(pass);
+            if (running) {
+                if (lane != null) {
+                    lane.completions().finishPass(idle, pass, progress);
+                } else if (progress == ReplicaTurn.IDLE) {
+                    idle.pause(pass);
+                }
             }
         }
     }
 
     @Override
-    public synchronized void close() {
-        running = false;
-        if (execution != null) {
-            execution.cancel(true);
+    public void close() {
+        PublicationLane lane;
+        synchronized (this) {
+            running = false;
+            if (execution != null) {
+                execution.cancel(true);
+            }
+            lane = publications;
+            publications = null;
+        }
+        if (lane != null) {
+            lane.close();
         }
     }
 }

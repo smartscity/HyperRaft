@@ -1,7 +1,9 @@
 package io.hyperraft.runtime.replica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.hyperraft.core.identity.NodeId;
@@ -59,6 +61,65 @@ class PeerSendQueueTest {
         sends.clear();
         org.junit.jupiter.api.Assertions.assertFalse(sends.needsStorage());
         assertNull(sends.poll());
+    }
+
+    @Test
+    void oneCommitAttemptCannotConsumeOrRenewTheColdReadTurn() {
+        var sends = new PeerSendQueue(2);
+        var slow = new NodeId("slow");
+        var next = new NodeId("next");
+        sends.offer(slow);
+        assertFalse(sends.claimCommitCarrier());
+        sends.defer(slow);
+        assertTrue(sends.claimCommitCarrier());
+        for (int i = 0; i < 128; i++) {
+            sends.defer(next);
+            sends.defer(slow);
+            assertFalse(sends.claimCommitCarrier());
+            assertTrue(sends.needsStorage());
+        }
+        assertTrue(sends.claimStorageTurn());
+        assertEquals(slow, sends.poll());
+        assertEquals(next, sends.poll());
+        assertFalse(sends.claimStorageTurn());
+        sends.defer(next);
+        assertTrue(sends.claimCommitCarrier());
+    }
+
+    @Test
+    void snapshotAndShutdownRetainPriorityOverCarrierAttempts() {
+        var sends = new PeerSendQueue(2);
+        var slow = new NodeId("slow");
+        var snapshot = new NodeId("snapshot");
+        sends.defer(slow);
+        sends.deferSnapshot(snapshot);
+        sends.defer(slow);
+        assertFalse(sends.claimCommitCarrier());
+        assertTrue(sends.claimStorageTurn());
+        assertEquals(slow, sends.poll());
+        assertEquals(snapshot, sends.poll());
+        sends.deferSnapshot(snapshot);
+        assertFalse(sends.claimCommitCarrier());
+        sends.clear();
+        assertFalse(sends.needsStorage());
+        assertFalse(sends.claimCommitCarrier());
+        assertNull(sends.poll());
+    }
+
+    @Test
+    void rejectedDeferralCannotGrantOrResetPublicationCredit() {
+        var sends = new PeerSendQueue(1);
+        var slow = new NodeId("slow");
+        var rejected = new NodeId("rejected");
+        sends.offer(slow);
+        assertThrows(IllegalStateException.class, () -> sends.defer(rejected));
+        assertFalse(sends.needsStorage());
+        sends.defer(slow);
+        assertTrue(sends.claimCommitCarrier());
+        assertThrows(IllegalStateException.class, () -> sends.deferSnapshot(rejected));
+        assertFalse(sends.claimCommitCarrier());
+        assertTrue(sends.claimStorageTurn());
+        assertEquals(slow, sends.poll());
     }
 
     private static final class CountingSlot implements QueueSlot {

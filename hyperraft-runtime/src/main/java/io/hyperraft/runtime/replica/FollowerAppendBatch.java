@@ -2,6 +2,7 @@ package io.hyperraft.runtime.replica;
 
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.protocol.Replication;
+import io.hyperraft.replication.follower.FollowerReplication.Decision;
 import io.hyperraft.runtime.peer.RaftPeerCodec;
 import io.hyperraft.storage.log.LogStorage;
 import io.hyperraft.transport.peer.MessageType;
@@ -11,15 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Binds at most two original follower RPCs to one storage inspection.
+ * Binds at most two original follower RPCs to one storage operation.
  *
- * <p>The dispatcher may take only the next queued request, without waiting.
+ * <p>The dispatcher authorizes at most the next queued request, without waiting.
  * Current-term DATA must extend a matching durable tail. An enabled follower
  * can share that publication with an adjacent commit advance. The original
- * identities and progress limits survive handoff to the worker. The combined
- * view never goes on the wire.
+ * identities and progress limits survive handoff to the worker. Only the first
+ * request needs a retained-prefix lookup. An extension cannot replace
+ * an existing entry or advance the first request’s match.
  */
-record FollowerAppendBatch(List<PeerRequest<Replication>> requests, Replication inspection) {
+record FollowerAppendBatch(List<PeerRequest<Replication>> requests) {
     /**
      * Eligibility for one position in a pair. An empty RPC must independently
      * require commit persistence at its original place in admission order.
@@ -41,7 +43,7 @@ record FollowerAppendBatch(List<PeerRequest<Replication>> requests, Replication 
      * The ordinary path also handles conflicts, catch-up and empty probes.
      */
     static FollowerAppendBatch single(PeerRequest<Replication> request) {
-        return new FollowerAppendBatch(List.of(request), request.payload());
+        return new FollowerAppendBatch(List.of(request));
     }
 
     /**
@@ -50,15 +52,66 @@ record FollowerAppendBatch(List<PeerRequest<Replication>> requests, Replication 
      */
     static FollowerAppendBatch take(PeerRequest<Replication> first, LogStorage log,
                                     ReplicaInbox inbox, Pairing pairing) {
+        return authorize(first, log, inbox, pairing).claim();
+    }
+
+    /**
+     * Freezes the eligibility proof on the dispatcher. A follower storage
+     * barrier excludes protocol mutation until the worker has returned.
+     * No election or log object is captured by the claim.
+     */
+    static Selection authorize(PeerRequest<Replication> first, LogStorage log,
+                               ReplicaInbox inbox, Pairing pairing) {
         Replication request = first.payload();
         long committed = log.commitIndex();
         if (!first.source().equals(request.leaderId()) || !pairing.accepts(request, committed)
                 || request.prevLogIndex() != log.lastIndex() || request.prevLogTerm() != log.lastTerm()) {
-            return single(first);
+            return () -> single(first);
         }
         var continuation = request.entries().isEmpty() ? Pairing.DATA_ONLY : pairing;
-        var adjacent = new Adjacent(first, continuation, Math.max(committed, eligibleCommit(request)));
-        return inbox.takeAdjacentReplication(adjacent::matches) == null ? single(first) : adjacent.batch();
+        return new Adjacent(first, continuation, Math.max(committed, eligibleCommit(request)), inbox);
+    }
+
+    /**
+     * Consumed once by the exclusive owner of the follower storage command.
+     */
+    @FunctionalInterface
+    interface Selection {
+        FollowerAppendBatch claim();
+    }
+
+    /**
+     * Reuses the first decision at the write boundary. Both RPCs must extend
+     * the frozen durable tail. Even a heartbeat advertising a future commit
+     * can only contribute the prefix that it actually confirmed.
+     */
+    Decision publication(Decision head, long durableTail) {
+        if (requests.size() == 1) {
+            return head;
+        }
+        Replication first = requests.getFirst().payload();
+        Replication next = requests.getLast().payload();
+        if (!head.accepted() || first.prevLogIndex() != durableTail
+                || head.keepIndex() != durableTail || head.matchIndex() != next.prevLogIndex()
+                || !head.replacement().equals(first.entries())) {
+            throw new IllegalStateException("follower publication lost its authorized prefix");
+        }
+        long commit = Math.max(head.commitIndex(), eligibleCommit(next));
+        return new Decision(true, matched(next), 0, durableTail,
+                concatenate(head.replacement(), next.entries()), commit);
+    }
+
+    private static List<LogEntry> concatenate(List<LogEntry> first, List<LogEntry> second) {
+        if (first.isEmpty()) {
+            return second;
+        }
+        if (second.isEmpty()) {
+            return first;
+        }
+        var entries = new ArrayList<LogEntry>(first.size() + second.size());
+        entries.addAll(first);
+        entries.addAll(second);
+        return entries;
     }
 
     /**
@@ -84,54 +137,36 @@ record FollowerAppendBatch(List<PeerRequest<Replication>> requests, Replication 
     }
 
     /**
-     * Retains a decoded candidate only for this dispatcher turn. The inbox
-     * rechecks its identity and control priority before transferring it.
+     * Decodes one head without the producer lock. Only the inbox can
+     * transfer the typed request after rechecking identity and priority.
      */
-    @lombok.RequiredArgsConstructor
-    private static final class Adjacent {
-        private final PeerRequest<Replication> first;
-        private final Pairing continuation;
-        private final long priorCommit;
-        private PeerRequest<Replication> second;
+    private record Adjacent(PeerRequest<Replication> first, Pairing continuation,
+                            long priorCommit, ReplicaInbox inbox) implements Selection {
+        @Override
+        public FollowerAppendBatch claim() {
+            var next = inbox.takeAdjacentReplication(this::decode);
+            return next == null ? single(first) : new FollowerAppendBatch(List.of(first, next));
+        }
 
-        /**
-         * Keeps malformed input on the normal message-dispatch path.
-         */
-        private boolean matches(PeerMessage message) {
+        private PeerRequest<Replication> decode(PeerMessage message) {
             if (message.type() != MessageType.REPLICATION || message.requestId() == first.id()
                     || !message.sourceNodeId().equals(first.source())) {
-                return false;
+                return null;
             }
             Replication next;
             try {
                 next = RaftPeerCodec.replication(message.payload());
             } catch (IllegalArgumentException malformed) {
-                return false;
+                return null;
             }
             Replication previous = first.payload();
             if (!next.leaderId().equals(first.source()) || next.term() != previous.term()
                     || next.prevLogIndex() != matched(previous)
                     || next.prevLogTerm() != matchedTerm(previous)
                     || !continuation.accepts(next, priorCommit)) {
-                return false;
+                return null;
             }
-            second = new PeerRequest<>(message.sourceNodeId(), message.requestId(), next);
-            return true;
-        }
-
-        /**
-         * Caps each commit independently before combining it. A large first
-         * commit cannot authorize application of entries from the second RPC.
-         */
-        private FollowerAppendBatch batch() {
-            Replication a = first.payload();
-            Replication b = second.payload();
-            List<LogEntry> entries = new ArrayList<>(a.entries().size() + b.entries().size());
-            entries.addAll(a.entries());
-            entries.addAll(b.entries());
-            long commit = Math.max(eligibleCommit(a), eligibleCommit(b));
-            var inspection = new Replication(a.term(), a.leaderId(), a.prevLogIndex(), a.prevLogTerm(), commit, entries);
-            return new FollowerAppendBatch(List.of(first, second), inspection);
+            return new PeerRequest<>(message.sourceNodeId(), message.requestId(), next);
         }
     }
 }

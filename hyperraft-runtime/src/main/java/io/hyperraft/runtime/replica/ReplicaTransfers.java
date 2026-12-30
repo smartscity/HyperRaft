@@ -27,6 +27,7 @@ public final class ReplicaTransfers {
     private final ArrayBlockingQueue<Command<?>> queue = new ArrayBlockingQueue<>(32);
     private final Semaphore credits = new Semaphore(32);
     private boolean running;
+    private CompletionBatch follower;
 
     /**
      * Prepares one immutable intent after a fresh local quorum confirmation.
@@ -117,9 +118,22 @@ public final class ReplicaTransfers {
     }
 
     /**
+     * Registers the next accepted control command under its admission lock.
+     * An already queued command vetoes the longer pause.
+     */
+    synchronized boolean armFollower(CompletionBatch events) {
+        if (!queue.isEmpty()) {
+            return false;
+        }
+        follower = events;
+        return true;
+    }
+
+    /**
      * Seals the queue before the dispatcher unwinds a reentrant stop.
      */
     synchronized void closeAdmission() {
+        follower = null;
         running = false;
     }
 
@@ -151,6 +165,9 @@ public final class ReplicaTransfers {
             command.result().whenComplete((result, failure) -> credits.release());
             if (!queue.offer(command)) {
                 command.result().completeExceptionally(new RuntimeFailure(Reason.BACKPRESSURE));
+            } else if (follower != null) {
+                follower.signal();
+                follower = null;
             }
         }
         return command.result();

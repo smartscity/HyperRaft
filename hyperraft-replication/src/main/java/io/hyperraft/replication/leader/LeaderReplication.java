@@ -1,6 +1,5 @@
 package io.hyperraft.replication.leader;
 
-import io.hyperraft.consensus.commit.Quorum;
 import io.hyperraft.core.identity.NodeId;
 import io.hyperraft.core.log.LogEntry;
 import io.hyperraft.core.membership.model.GroupMembership;
@@ -151,18 +150,8 @@ public final class LeaderReplication {
      */
     public long committableIndex(long currentTerm, long committedIndex) {
         reconfigure();
-        long low = committedIndex;
-        long high = log.lastIndex();
-        while (low < high) {
-            long distance = high - low;
-            long index = low + distance / 2 + distance % 2;
-            if (Quorum.reached(configured, progress.replicated(index, localNode))) {
-                low = index;
-            } else {
-                high = index - 1;
-            }
-        }
-        return low > committedIndex && log.term(low) == currentTerm ? low : committedIndex;
+        long candidate = progress.quorumIndex(configured, localNode, committedIndex, log.lastIndex());
+        return candidate > committedIndex && log.term(candidate) == currentTerm ? candidate : committedIndex;
     }
 
     public Map<NodeId, ReplicationProgress> progress() {

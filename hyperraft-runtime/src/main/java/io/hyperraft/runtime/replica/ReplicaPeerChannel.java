@@ -14,6 +14,8 @@ import io.hyperraft.runtime.peer.SnapshotPeerCodec;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.PeerTransport;
+import io.hyperraft.transport.peer.internal.PairedOffer;
+import io.hyperraft.transport.peer.internal.ReplicationNegotiation;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -29,11 +31,19 @@ final class ReplicaPeerChannel implements ReplicationSender {
     private final ReplicaLifecycle lifecycle;
     private final boolean shareBodies = Boolean.getBoolean("hyperraft.experimental.peerFanout");
     private final Function<Replication, byte[]> encoder = RaftPeerCodec.replicationEncoder();
+    private final ReplicationVersions versions;
+    private final PairedOffer pairs;
     private long sequence;
 
     ReplicaPeerChannel(ReplicaTopology topology, PeerTransport transport,
                        MembershipLog membership, ReplicaLifecycle lifecycle) {
         this.topology = topology;
+        this.pairs = Boolean.getBoolean("hyperraft.experimental.sendPair")
+                && transport instanceof PairedOffer paired ? paired : null;
+        this.versions = transport instanceof ReplicationNegotiation
+                && Boolean.getBoolean("hyperraft.experimental.compactRun")
+                ? new ReplicationVersions(topology.endpoints().keySet(),
+                        (peer, body) -> sendReplication(peer, 0, body), encoder) : null;
         this.transport = java.util.Objects.requireNonNull(transport, "transport");
         this.membership = java.util.Objects.requireNonNull(membership, "membership");
         this.lifecycle = java.util.Objects.requireNonNull(lifecycle, "lifecycle");
@@ -41,6 +51,9 @@ final class ReplicaPeerChannel implements ReplicationSender {
 
     void reset() {
         sequence = 0;
+        if (versions != null) {
+            versions.reset();
+        }
     }
 
     long nextRequestId() {
@@ -69,7 +82,7 @@ final class ReplicaPeerChannel implements ReplicationSender {
      * continuations acquire a new sender when their own turn arrives.
      */
     ReplicationSender forPlan(AppendReplicationPlan plan) {
-        return shareBodies && plan.offers().size() > 1
+        return versions == null && shareBodies && plan.offers().size() > 1
                 ? new ReplicationFanout(this, encoder) : this;
     }
 
@@ -79,7 +92,62 @@ final class ReplicaPeerChannel implements ReplicationSender {
      */
     @Override
     public CompletionStage<Void> replicate(NodeId peer, long id, Replication request) {
-        return sendReplication(peer, id, encoder.apply(request));
+        var result = sendReplication(peer, id, encode(peer, request));
+        if (versions != null && lifecycle.running()) {
+            versions.afterOffer(peer, request.term());
+        }
+        return result;
+    }
+
+    private byte[] encode(NodeId peer, Replication request) {
+        return versions == null ? encoder.apply(request) : versions.encode(peer, request);
+    }
+
+    boolean paired() {
+        return pairs != null;
+    }
+
+    PairedOffer.Results pair(NodeId peer, LeaderReplicationSession.Request first,
+                             LeaderReplicationSession.Request second) {
+        var endpoint = topology.endpoints().get(peer);
+        if (endpoint == null || !lifecycle.running()) {
+            return new PairedOffer.Results(replicate(peer, first.id(), first.replication()),
+                    replicate(peer, second.id(), second.replication()));
+        }
+        var results = pairs.sendPair(endpoint, envelope(peer, first), envelope(peer, second));
+        if (versions != null && lifecycle.running()) {
+            versions.afterOffer(peer, first.replication().term());
+        }
+        return results;
+    }
+
+    private PeerMessage envelope(NodeId peer, LeaderReplicationSession.Request attempt) {
+        return new PeerMessage(MessageType.REPLICATION, attempt.id(), topology.clusterId(),
+                topology.groupId(), localNode(), encode(peer, attempt.replication()));
+    }
+
+    void onRetry(NodeId peer) {
+        if (versions != null) {
+            versions.forget(peer);
+        }
+    }
+
+    /**
+     * Keep legacy id-zero replication routable. Only the reserved discriminator
+     * can consume a control frame before normal Raft processing.
+     */
+    void receive(PeerMessage message, java.util.function.Consumer<PeerRequest<Replication>> follower) {
+        byte[] payload = message.payload();
+        if (versions != null && message.requestId() == 0 && payload.length > 0 && payload[0] == 127) {
+            if (topology.clusterId().equals(message.clusterId()) && topology.groupId().equals(message.groupId())
+                    && !localNode().equals(message.sourceNodeId())
+                    && membership.current().configuration().participants().contains(message.sourceNodeId())) {
+                versions.receive(message.sourceNodeId(), payload);
+            }
+            return;
+        }
+        follower.accept(new PeerRequest<>(message.sourceNodeId(), message.requestId(),
+                RaftPeerCodec.replication(payload)));
     }
 
     CompletionStage<Void> sendReplication(NodeId peer, long id, byte[] payload) {

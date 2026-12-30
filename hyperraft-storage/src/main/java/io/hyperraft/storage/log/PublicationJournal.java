@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongSupplier;
 
 /**
  * Owns a bounded, replica-local v2 publication file. The storage owner
@@ -173,15 +174,37 @@ final class PublicationJournal {
      * in-memory copy never certifies an entry or changes the force boundary.
      */
     void append(List<LogEntry> entries, DurableLogMetadata after, CheckpointImage image) {
+        publish(entries, after, image, prepare(entries));
+    }
+
+    /**
+     * Leave the qualification window open while encoding the records.
+     * The single sample still excludes the entire incoming batch.
+     */
+    DurableLogMetadata appendQualified(List<LogEntry> entries, DurableLogMetadata before,
+                                       LongSupplier eligible, CheckpointImage image) {
+        ByteBuffer records = prepare(entries);
+        var after = LogLayout.qualifiedBounds(entries, before, eligible);
+        publish(entries, after, image, records);
+        return after;
+    }
+
+    private ByteBuffer prepare(List<LogEntry> entries) {
         checkHealthy();
         int size = JournalFrame.encodedBytes(entries);
         if (!current.fits(header, entries.size(), size)) {
             throw new IllegalArgumentException("journal capacity exceeded");
         }
+        return JournalFrame.prepare(entries, size);
+    }
+
+    private void publish(List<LogEntry> entries, DurableLogMetadata after, CheckpointImage image,
+                         ByteBuffer records) {
+        int size = records.capacity();
         JournalFrame frame = new JournalFrame(entries, after);
         long term = frame.validate(latest(), lastTerm);
         JournalWatermark next = new JournalWatermark(current.sequence() + 1, current.end() + size, after);
-        ByteBuffer bytes = frame.encode(header, next.sequence(), size);
+        ByteBuffer bytes = frame.seal(header, next.sequence(), records);
         if (image != null) {
             frame.stage(bytes, image);
         }

@@ -14,7 +14,7 @@ import org.agrona.concurrent.IdleStrategy;
  */
 @RequiredArgsConstructor
 final class PeerDriverProgress implements IdleStrategy {
-    private static final long WATCHDOG_NANOS = 1_000_000L;
+    static final long WATCHDOG_NANOS = 1_000_000L;
 
     private final IdleStrategy delegate;
     private final long watchdogNanos;
@@ -30,8 +30,10 @@ final class PeerDriverProgress implements IdleStrategy {
                 || System.getProperty(Configuration.SHARED_IDLE_STRATEGY_PROP_NAME) != null) {
             return null;
         }
-        var progress = new PeerDriverProgress(
-                Configuration.agentIdleStrategy(Configuration.SHARED_IDLE_STRATEGY_DEFAULT, null), WATCHDOG_NANOS);
+        IdleStrategy idle = Boolean.getBoolean("hyperraft.experimental.coordinatedWrites")
+                ? new MediaTurnIdle(32_000L, 250_000L)
+                : Configuration.agentIdleStrategy(Configuration.SHARED_IDLE_STRATEGY_DEFAULT, null);
+        var progress = new PeerDriverProgress(idle, WATCHDOG_NANOS);
         context.sharedIdleStrategy(progress);
         return progress;
     }
@@ -67,6 +69,15 @@ final class PeerDriverProgress implements IdleStrategy {
             }
         } finally {
             waiter = null;
+        }
+    }
+
+    /**
+     * Reverse hint from the transport to its own media driver.
+     */
+    void published() {
+        if (delegate instanceof MediaTurnIdle media) {
+            media.published();
         }
     }
 

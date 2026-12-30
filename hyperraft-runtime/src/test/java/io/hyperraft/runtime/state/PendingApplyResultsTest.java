@@ -15,6 +15,24 @@ class PendingApplyResultsTest {
     }
 
     @Test
+    void onlyTheFinalReleaseCanReturnToAnEmptyLedger() {
+        var ledger = new PendingApplyResults();
+        var entry = new LogEntry(1, 1, new byte[] {1});
+        assertNull(ledger.find(entry));
+        try (var active = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            active.bind(entry);
+            var other = ledger.reserve(Long.MAX_VALUE, () -> true);
+            other.close();
+            assertSame(active, ledger.find(entry));
+        }
+        assertNull(ledger.find(entry));
+        try (var replacement = ledger.reserve(Long.MAX_VALUE, () -> true)) {
+            replacement.bind(entry);
+            assertSame(replacement, ledger.find(entry));
+        }
+    }
+
+    @Test
     void identityIncludesTermAndPayloadAndClosingPreventsLateResult() {
         var ledger = new PendingApplyResults();
         var slot = ledger.reserve(Long.MAX_VALUE, () -> true);

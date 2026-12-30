@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -60,12 +61,7 @@ final class LogSegment {
             Files.createDirectories(path.getParent());
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE)) {
-                ByteBuffer header = codec.header(baseIndex);
-                io.write(channel, header);
-                if (header.position() != LogRecordCodec.HEADER_BYTES) {
-                    throw new IOException("incomplete log segment header");
-                }
-                observer.wrote(LogRecordCodec.HEADER_BYTES);
+                writeHeader(channel, codec, baseIndex, observer, io);
                 force(channel, true, observer, io);
             }
             forceDirectory(path.getParent(), observer, io);
@@ -74,6 +70,17 @@ final class LogSegment {
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to create log segment " + path, failure);
         }
+    }
+
+    private static void writeHeader(FileChannel channel, LogRecordCodec codec, long base,
+                                    LogIoObserver observer, DurableFileIo io) throws IOException {
+        ByteBuffer header = codec.header(base);
+        io.write(channel, header);
+        if (header.position() != LogRecordCodec.HEADER_BYTES
+                || channel.position() != LogRecordCodec.HEADER_BYTES) {
+            throw new IOException("incomplete log segment header");
+        }
+        observer.wrote(LogRecordCodec.HEADER_BYTES);
     }
 
     static void forceDirectory(Path directory) throws IOException {
@@ -131,11 +138,13 @@ final class LogSegment {
     }
 
     long term(long index) {
-        return terms[position(index)];
+        int slot = position(index);
+        return terms[slot];
     }
 
     int offset(long index) {
-        return offsets[position(index)];
+        int slot = position(index);
+        return offsets[slot];
     }
 
     private int position(long index) {
@@ -150,14 +159,7 @@ final class LogSegment {
         if (index != baseIndex + count || offset != logicalEnd) {
             throw LogRecordCodec.corrupt("segment index discontinuity");
         }
-        if (count == offsets.length) {
-            int[] largerOffsets = new int[offsets.length * 2];
-            long[] largerTerms = new long[terms.length * 2];
-            System.arraycopy(offsets, 0, largerOffsets, 0, count);
-            System.arraycopy(terms, 0, largerTerms, 0, count);
-            offsets = largerOffsets;
-            terms = largerTerms;
-        }
+        reserve(count + 1);
         offsets[count] = offset;
         terms[count] = term;
         count++;
@@ -195,6 +197,48 @@ final class LogSegment {
     }
 
     /**
+     * Forces a new segment's header with its complete payload. The new name
+     * must also be durable before the caller can publish the checkpoint.
+     * Existing segment offsets remain valid until all writes succeed.
+     */
+    void rollover(RolloverBatch batch, LogRecordCodec codec, SegmentTarget target) {
+        boolean create = target != SegmentTarget.EXTEND;
+        if (batch.prefix().getFirst().index() != baseIndex + count || create && count != 0) {
+            throw LogRecordCodec.corrupt("rollover attachment mismatch");
+        }
+        int next = Math.addExact(logicalEnd, batch.bytes());
+        try {
+            try (FileChannel channel = target.open(path)) {
+                if (target == SegmentTarget.RESERVED && channel.size() != 0) {
+                    throw new IOException("reserved segment is no longer empty");
+                }
+                if (create) {
+                    writeHeader(channel, codec, baseIndex, observer, io);
+                }
+                channel.position(logicalEnd);
+                batch.image().writeTo(channel, io);
+                if (!batch.incoming().isEmpty()) {
+                    writeRecords(channel, batch.incoming(), codec, batch.bytes() - batch.imageBytes());
+                }
+                if (channel.position() != next) {
+                    throw new IOException("incomplete rollover write");
+                }
+                observer.wrote(batch.bytes());
+                force(channel, create, observer, io);
+            }
+            if (create) {
+                forceDirectory(path.getParent(), observer, io);
+                observer.created();
+            }
+        } catch (IOException failure) {
+            throw new StorageIoFailure("unable to persist rollover " + path, failure);
+        }
+        install(batch.image(), batch.prefix(), codec, batch.incoming().size());
+        indexRecords(batch.incoming(), codec);
+        verifyEnd(next);
+    }
+
+    /**
      * Both encodings share exactly one data force before offset publication.
      */
     private void persist(List<LogEntry> entries, LogRecordCodec codec, int writtenBytes, CheckpointImage image) {
@@ -211,9 +255,44 @@ final class LogSegment {
         } catch (IOException failure) {
             throw new StorageIoFailure("unable to append log segment " + path, failure);
         }
+        install(image, entries, codec, 0);
+        verifyEnd(next);
+    }
+
+    /**
+     * Reserve once for the whole forced batch. An existing reader can use
+     * either copy of the old prefix. The volatile count publishes the new
+     * offsets and terms together before the journal changes generation.
+     */
+    private void install(CheckpointImage image, List<LogEntry> entries, LogRecordCodec codec, int attached) {
+        int first = count;
+        int end = Math.addExact(first, entries.size());
+        reserve(Math.addExact(end, attached));
+        if (image == null || image.index() == null) {
+            indexRecords(entries, codec);
+            return;
+        }
+        int next = Math.addExact(logicalEnd, image.bytesFor(entries));
+        image.index().copyTo(offsets, terms, first, logicalEnd, entries.size());
+        logicalEnd = next;
+        count = end;
+    }
+
+    private void reserve(int required) {
+        if (required > offsets.length) {
+            int capacity = Math.max(required, offsets.length * 2);
+            offsets = Arrays.copyOf(offsets, capacity);
+            terms = Arrays.copyOf(terms, capacity);
+        }
+    }
+
+    private void indexRecords(List<LogEntry> entries, LogRecordCodec codec) {
         for (LogEntry entry : entries) {
             index(entry.index(), entry.term(), logicalEnd, codec.encodedLength(entry));
         }
+    }
+
+    private void verifyEnd(int next) {
         if (logicalEnd != next) {
             throw new IllegalStateException("segment append length mismatch");
         }

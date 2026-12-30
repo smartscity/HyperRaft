@@ -20,6 +20,8 @@ import io.hyperraft.transport.peer.PeerMessage;
 import io.hyperraft.transport.peer.MessageType;
 import io.hyperraft.transport.peer.PeerProtocolCodec;
 import io.hyperraft.transport.peer.PeerTransport;
+import io.hyperraft.transport.peer.internal.PairedOffer;
+import io.hyperraft.transport.peer.internal.ReplicationNegotiation;
 
 import org.agrona.concurrent.UnsafeBuffer;
 
@@ -36,7 +38,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public final class AeronPeerTransport implements PeerTransport, AeronCounterSource,
+public final class AeronPeerTransport implements PeerTransport, PairedOffer, ReplicationNegotiation,
+        AeronCounterSource,
         TransportObservationTarget, OutboundQueueObservationTarget {
     private static final Logger LOG = Logger.getLogger(AeronPeerTransport.class.getName());
     private final Endpoint localEndpoint;
@@ -48,6 +51,9 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     private final OfferAttempt offerAttempt;
     private final PeerPollIdle idle = new PeerPollIdle(
             Boolean.getBoolean("hyperraft.experimental.efficientDispatch"));
+    private final PeerMediaPump media = new PeerMediaPump(
+            Boolean.getBoolean("hyperraft.experimental.efficientDispatch")
+                    && Boolean.getBoolean("hyperraft.experimental.coordinatedWrites"));
     private volatile Aeron aeron;
     private volatile TransportObservation observation = TransportObservation.disabled();
     private QueueSlot outboundObservation = QueueSlot.DISABLED;
@@ -111,16 +117,20 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
             throw new IllegalStateException("transport already running");
         }
         try {
+            var client = new Aeron.Context().aeronDirectoryName(config.directory());
             if (config.embeddedDriver()) {
                 var context = new MediaDriver.Context()
                         .aeronDirectoryName(config.directory())
                         .threadingMode(ThreadingMode.SHARED)
                         .dirDeleteOnStart(false)
                         .dirDeleteOnShutdown(true);
-                idle.observe(context);
+                if (!media.select(context)) {
+                    idle.observe(context);
+                }
                 driver = MediaDriver.launchEmbedded(context);
+                media.bind(driver, client);
             }
-            aeron = Aeron.connect(new Aeron.Context().aeronDirectoryName(config.directory()));
+            aeron = Aeron.connect(client);
             subscription = aeron.addSubscription(channel(localEndpoint), config.peerStreamId());
             running.set(true);
             executor.execute(() -> poll(inbound));
@@ -144,27 +154,55 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(message, "message");
         synchronized (outbound) {
-            if (!running.get()) {
-                return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
-            }
-            if (!outboundCredits.tryAcquire()) {
-                observation.outboundBackpressured();
-                outboundObservation.rejected();
-                return CompletableFuture.failedFuture(
-                        new RejectedExecutionException("Aeron outbound queue is full"));
-            }
+            return enqueue(target, message, true);
+        }
+    }
+
+    /**
+     * Publish two independently charged envelopes before signalling the single
+     * poller. The consumer snapshots available work under the same monitor.
+     * Partial admission retains the first result and rejects only the suffix.
+     */
+    @Override
+    public PairedOffer.Results sendPair(Endpoint target, PeerMessage first, PeerMessage second) {
+        Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(first, "first");
+        Objects.requireNonNull(second, "second");
+        synchronized (outbound) {
+            var head = enqueue(target, first, false);
             try {
-                var bytes = new UnsafeBuffer(PeerProtocolCodec.encode(message));
-                CompletableFuture<Void> result = new CompletableFuture<>();
-                outboundObservation.admitted();
-                outbound.add(new Outbound(target, bytes, kind(message.type()), result,
-                        System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
+                return new PairedOffer.Results(head, enqueue(target, second, false));
+            } catch (RuntimeException invalidTail) {
+                return new PairedOffer.Results(head, CompletableFuture.failedFuture(invalidTail));
+            } finally {
                 idle.signal();
-                return result;
-            } catch (RuntimeException | Error failure) {
-                outboundCredits.release();
-                throw failure;
             }
+        }
+    }
+
+    private CompletionStage<Void> enqueue(Endpoint target, PeerMessage message, boolean signal) {
+        if (!running.get()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("transport stopped"));
+        }
+        if (!outboundCredits.tryAcquire()) {
+            observation.outboundBackpressured();
+            outboundObservation.rejected();
+            return CompletableFuture.failedFuture(
+                    new RejectedExecutionException("Aeron outbound queue is full"));
+        }
+        try {
+            var bytes = new UnsafeBuffer(PeerProtocolCodec.encode(message));
+            CompletableFuture<Void> result = new CompletableFuture<>();
+            outboundObservation.admitted();
+            outbound.add(new Outbound(target, bytes, kind(message.type()), result,
+                    System.nanoTime() + config.sendTimeoutMillis() * 1_000_000L));
+            if (signal) {
+                idle.signal();
+            }
+            return result;
+        } catch (RuntimeException | Error failure) {
+            outboundCredits.release();
+            throw failure;
         }
     }
 
@@ -181,6 +219,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
     }
 
     private void poll(PeerInbound inbound) {
+        var interest = new PeerReceiveInterest();
         boolean[] aborted = {false};
         ControlledFragmentAssembler assembler =
                 new ControlledFragmentAssembler(
@@ -219,8 +258,12 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
         try {
             while (running.get()) {
                 idle.beginTurn();
+                boolean mediaProgress = media.invoked() && advanceMedia();
                 aborted[0] = false;
-                int fragments = subscription.controlledPoll(assembler, 100);
+                int fragments = 0;
+                if (!media.invoked() || interest.due(mediaProgress, System.nanoTime())) {
+                    fragments = subscription.controlledPoll(assembler, 100);
+                }
                 int attempted = pendingOffers(fragments == 0 && !aborted[0]);
                 int settled = 0;
                 for (int index = 0; index < attempted; index++) {
@@ -228,7 +271,11 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                         settled++;
                     }
                 }
-                idle.afterTurn(!aborted[0] && fragments + settled > 0,
+                if (media.invoked()) {
+                    interest.afterTurn(fragments, aborted[0], attempted);
+                }
+                idle.afterTurn(!aborted[0] && (fragments + settled > 0
+                                || mediaProgress && attempted == settled),
                         aborted[0] || attempted > settled);
             }
         } catch (RuntimeException exception) {
@@ -237,6 +284,14 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                 close();
             }
         }
+    }
+
+    /**
+     * Keep native invocation exclusive with registration and shutdown.
+     * Inbound admission still runs outside this lifecycle monitor.
+     */
+    private synchronized boolean advanceMedia() {
+        return running.get() && media.advance(aeron);
     }
 
     private synchronized boolean offerNext() {
@@ -255,6 +310,7 @@ public final class AeronPeerTransport implements PeerTransport, AeronCounterSour
                             target -> aeron.addPublication(channel(target), config.peerStreamId()));
             long position = offerAttempt.offer(publication, item.bytes());
             if (position > 0) {
+                idle.published();
                 observation.outbound(item.kind(), item.bytes().capacity());
                 outboundObservation.drained();
                 outboundCredits.release();

@@ -42,8 +42,21 @@ Stop clears the reference. Periodic polling remains available.
 handlers once at assembly. Each poll still checks the current head and
 protocol state. The inbox monitor serializes every operation on bounded
 peer, change and transfer lanes, including stop and head rechecks.
-Only the lock inside each lane is optional. The append mailbox and
-dispatcher wakeup rules are unchanged.
+The default append lane uses the existing ring. The coordinated policy
+may also place the bounded append FIFO under this same monitor. Its owner
+continues to enforce oldest admission time, ordered term validation, byte
+limits, stop settlement and the full-batch wakeup.
+
+The shared dispatcher merges a scheduling result for every group in
+a pass. A completed follower append counts as progress. If nothing
+else progressed through the full protocol turn, the coordinated owner
+can arm the ordinary follower readiness checks without running another
+empty turn. Any active sibling overrides this hint. Failed arming after a
+completion returns immediately.
+The existing election horizon, pending reads, transfer, governance,
+snapshot and ingress checks still apply. A change in roster or a new
+event cancels the wait. Standalone callers retain the progress boolean.
+Only the owner collects the storage outcome and sends a response.
 
 The election state machine lives in `runtime.replica.election`: only
 `ReplicaElection` crosses that package boundary; `ElectionRound` and
@@ -269,7 +282,32 @@ catch-up can still progress. The dispatcher can park until a message or
 its next normal tick. A control barrier, loss of eligibility, cold work,
 an ineligible peer head or expiry ends pacing. A duplicate reply cannot
 renew the deadline. This scheduling delay is distinct from the configured
-mailbox fill wait. There is no grace period for a qualified commit.
+mailbox fill wait. There is no grace period to wait for client arrivals.
+
+The optional [prior Apply turn](../../engineering/Continuous-Write-Pipeline.md)
+adds a bounded scheduling dependency between two existing operations. The
+ordinary policy still immediately persists a qualified prefix. Only a
+successfully collected data publication that carried a full prior committed
+batch can allow a single yield to that active State operation. It requires
+the current durable tail in the same term and the original committed index.
+Empty demand or an unmeasured partial batch can yield only while that
+independent Apply is unfinished. After Apply the coordinated whole-carrier
+policy can use a [measured admission span](../../engineering/Continuous-Write-Pipeline.md#cw8791--whole-batch-publication-and-follower-handoff).
+The compatible builder must have at least two admissions with distinct
+times since collection. Project the entry limit from the mean interval
+between the first and latest admission, rounding up to nanoseconds. Only
+a future seal inside the remaining budget can retain the turn. Replace the
+deadline with that earlier estimate. Slower progress cannot extend it.
+No credit, callback or log position transfers on this hint.
+The maximum delay is bounded at the
+decision by the time of the previous publication, one eighth heartbeat
+and 2 ms, whichever is shortest. The dispatcher checks the original
+absolute deadline on every pass. Priority work, a complete batch, pressure,
+a stale pin, loss of eligibility or expiry ends arbitration. The dispatcher
+rechecks live quorum even for a standalone commit. The due strategy still
+ends the yield on the first append. No new worker or timer is introduced. The 200 µs poll watchdog
+and producer wakeup remain in effect. The deadline bounds the scheduling
+decision, not OS scheduling latency. Restart never restores hints.
 
 The [scheduling experiments](../../03-Configuration/02-Cluster-And-Node.md#write-scheduling-experiments)
 add three independent choices within the pipeline.
@@ -283,7 +321,7 @@ add three independent choices within the pipeline.
 * The optional carrier rule applies only while publishing an already
   qualified prefix. A partial successor must have reached its original
   deadline and at least three quarters of its configured entry or byte
-  limit. This threshold applies when `commitSharing` is off. All ordinary
+  limit. This threshold applies outside coordinated writes when `commitSharing` is off. All ordinary
   term, admission and control checks still apply.
   If no eligible work is ready, submit the standalone commit immediately.
 * The [follower pairing rule](../../engineering/Follower-Publication-2026-12-13.md)
@@ -300,3 +338,177 @@ On an empty pass the optional [dispatcher idle policy](../../engineering/Replica
 can extend the requested pause only when the entire captured roster
 is waiting for unfinished follower replication storage on that worker.
 Mixed rosters retain normal polling.
+
+### Node write execution
+
+The coordinated pipeline can route the log operations of a dispatcher
+roster to one shared node writer. The dispatcher attaches the writer
+before stepping a new roster. A single outstanding claim excludes
+other operations from this lane. A busy lane routes them directly to
+the original bounded executor. A rejected handoff leaves no claim
+behind. The existing storage slot still serializes each replica. Election
+metadata, snapshot work and non-pipeline adapters keep the old executor.
+The dispatcher releases the managed writer on shutdown. No extra
+consensus event, unbounded backlog or per-group worker is involved.
+
+When the dispatcher has followed a leader and validated the durable
+tail, it can authorize the follower operation to take exactly one
+compatible next replication after the worker inspects the first prefix. This is a one-use transfer
+of the same inbox predicate under the existing full follower barrier.
+The worker never dispatches an RPC or advances election state. After
+decoding outside the monitor, the inbox must still be open with the
+same head and no competing priority. Stop closes that admission before
+detaching work. A successful force releases only the original capped
+positions to the dispatcher. An interrupted or failed publication never
+produces a success. Eligibility, entry limits and independent caps follow
+[the existing pairing rules](../../engineering/Follower-Publication-2026-12-13.md).
+
+After a progress pass consisting entirely of blocked followers the
+dispatcher can arm the same bounded completion wait immediately.
+Collection, roster changes, other runnable groups and leader ticks
+take precedence. See [CW19–24](../../engineering/Continuous-Write-Pipeline.md).
+
+With experimental coordinated writes the publication lane coalesces
+completion hints for one dispatcher pass. The dispatcher clears the hint
+before scanning the roster and registers its waiter before the final
+idle check. Each Group keeps its own future, bounded admission, error
+handling and protocol continuation. A wake carries no protocol decision.
+
+For an already qualified full-tail commit, the owner can attach one
+eligible admitted append before submitting the command at the end of
+the same turn. The original prefix alone qualifies for commitment.
+Without a carrier the owner dispatches the standalone command immediately
+at that boundary. The slot settles rejected work and the accepted worker
+owns byte release. This experimental policy remains isolated after the
+[CW31–35 review](../../engineering/Continuous-Write-Pipeline.md).
+
+In the coordinated policy a commit can take only a whole successor
+or one sealed by an existing capacity or byte boundary. Outside the
+[independent Apply turn](../../engineering/Continuous-Write-Pipeline.md#cw8286--dispatch-from-publication-and-ingress-events)
+the commit is issued immediately. The normal append deadline remains
+active and a late full reservation can attach until worker acquisition.
+The independent commit completion rechecks live quorum and admission
+without capturing prior receipts. The separate legacy commitSharing
+override retains its explicit due rule. This supersedes the short split
+experiment. See [CW47–51](../../engineering/Continuous-Write-Pipeline.md).
+
+After an empty coordinated pass the dispatcher may arm a follower's
+empty peer, append and control queues for the same readiness hint used
+by the publication lane. Each admission monitor checks for prior work
+before registering the hint. Any subsequently accepted command signals
+after enqueue. Pre-vote, campaign, a due election, pending reads, snapshot
+installation and unrelated storage barriers veto the follower ingress wait.
+The dispatcher checks readiness again after the scan, verifies the roster
+identity and subtracts the scan time from the existing one millisecond
+watchdog. After progress, only an entirely storage-blocked follower roster
+can use the storage wait. Each WAL outcome remains owned by its group.
+See [CW36–40](../../engineering/Continuous-Write-Pipeline.md).
+
+
+### Coordinated leader publication readiness
+
+After a completely idle pass the same dispatcher can arm an unfinished
+leader data or commit operation. The submitting thread and event set must
+match the storage command. A staged tail command still requires submission.
+The owner rechecks heartbeat horizon, peer send queue, snapshot installation,
+prior Apply, read credits and priority lanes. A pending read, command or
+full reservation prevents this longer park. Read admission and ingress
+publish their next wake under their own admission locks. Peers and controls
+always signal. Partial appends trigger a reservation wake only at an entry,
+byte or pressure boundary. The actual transfer still validates term pins.
+
+All groups on the captured roster must qualify. A sibling with work vetoes
+the wait. The normal quiet tick applies if a group cannot register. The
+existing readiness bit, registration handshake, roster check and remaining
+watchdog cover completions before, during or after registration. No
+protocol state is read on the producer. The storage future and dispatcher
+retain sole responsibility for terminal status and quorum evaluation.
+See [CW82–86](../../engineering/Continuous-Write-Pipeline.md).
+
+
+### Paired dispatch of durable data
+
+The optional [paired dispatch policy](../../engineering/Paired-Dispatch-2026-12-30.md)
+acts on the dispatcher after snapshot and retry checks. Only a configured
+two-request window with at least 96 KiB is eligible. The replication
+session may inspect two contiguous full batches from the durable memory
+view. Both must be ordinary data of the current term. They share the
+same advertised commit bound. A missing or incompatible second batch
+leaves the first send on its ordinary path.
+
+With one slot occupied by a successfully offered full request, the
+dispatcher may return the peer to the end of its existing queue. This
+does not report progress or hold the worker. The interval starts at
+the original tracking time. The window records the last admission
+deadline independently of retransmission. A retry cannot extend the
+interval. A queued peer prevents a long idle wait. A later pass checks
+the then-current window, term and durable log again. Control work,
+scheduling and storage barriers can defer the pass itself.
+
+With both slots free, the dispatcher tracks and offers the two requests
+in order before moving to the next peer. Each has its own identity,
+timeout, offer result and byte accounting. A response still passes
+through the normal correlation, durable progress and quorum checks.
+Neither an offer nor an expired interval changes the match index. No
+additional queue, long-lived payload buffer or per-group worker is used.
+
+### Continuous pairs across dispatch and WAL publication
+
+The experimental [ready pair policy](../../engineering/Continuous-Pair-Readiness-2026-12-30.md)
+is off by default. It requires coordinated writes, adaptive ACK tracking,
+paired dispatch, a two-request window of at least 96 KiB, and no commit
+sharing. The dispatcher's existing queue owns one shared service turn.
+A deferred ordinary read permits a single attempt to carry an already
+qualified commit on two complete, contiguous batches. The inbox checks
+both term and byte budgets under the admission lock before transferring
+either batch. Missing credit, a short prefix or priority work leaves the
+ordinary commit path available. Snapshot deferral protects the turn. The
+next read service pass is still owed after either outcome.
+
+When an exact predecessor reply releases both slots, the dispatcher may
+offer both ranges of an active storage publication to that peer. The
+operation retains both immutable ranges through completion. Each RPC
+still owns its original correlation, retry, timeout and byte accounting.
+Only the already durable commit index travels with the requests. A later
+ACK cannot change a sealed frame. Local durability, a current-term
+majority, durable commit and ordered Apply are still required for a
+successful business receipt. A failed storage operation fences the
+replica. No peer acknowledgement substitutes for the failed local write.
+
+### Commit eligibility across two replication requests
+
+The optional [credit window](../../engineering/Commit-Credit-Window-2026-12-29.md)
+runs only on a coordinated pipeline with adaptive ACK tracking. The
+dispatcher gives `PublicationSchedule` one description of an already
+durable, same-term pair. The split, end and expiration belong to this
+publication only. The application and replication windows remain separate.
+
+When exactly the first half has majority, a reserved or ready successor
+exists and current offers could still reach majority for the tail, the
+dispatcher may collect a later acknowledgement before choosing a carrier.
+It does not offer an early single successor during this interval. The
+deadline starts at local collection and is bounded by the observed task
+duration, one eighth of the heartbeat interval and eight milliseconds.
+Reobserving the split never renews it. No new arrival is required.
+
+The scheduling record grants no votes. An eligible head response follows
+ordinary correlation and current-term checks. Expiration, an ineligible
+head, loss of the offered quorum or a control barrier returns the decision
+to live commit calculation. Only an eligible older prefix may share the
+next force. The standalone commit remains available and shutdown drops
+the scheduling record. The journal, read barrier and receipt contracts
+remain unchanged.
+
+### Follower State scheduling at the turn boundary
+
+In coordinated mode the successful follower continuation records a single
+pending State request only for an actual commit advance. The dispatcher
+can return force-backed match positions to the original peers and accept
+the next replication through the normal inbox before waking State.
+`FollowerApplyHandoff` flushes before other inbound work and in the
+dispatcher pass's `finally` block even if submission or sending fails.
+The ordinary policy still requests State inside the success continuation.
+No queued command depends on another incoming RPC. The stripe reads
+durable commit progress and owns ordered application. Replication results
+are never client receipts. No thread, persistent field, queue, wire
+format or application delivery rule changes.
